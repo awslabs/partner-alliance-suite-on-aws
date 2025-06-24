@@ -50,6 +50,8 @@ describe('DynamoDB Connectivity Tests', () => {
       statut: 'passée',
       dateObtention: '2024-01-01T00:00:00.000Z',
       dateRenouvellement: '2025-12-31T23:59:59.999Z',
+      customerReferenceIds: ['test-ref-1', 'test-ref-2'],
+      packagedOfferingId: 'test-offering-1',
       createdAt: '2024-01-01T00:00:00.000Z',
       updatedAt: '2024-01-01T00:00:00.000Z',
       createdBy: 'test-user',

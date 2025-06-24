@@ -52,8 +52,34 @@ function validateAPNDesignation(data: CreateAPNDesignationRequest): void {
     designation: 'string',
     statut: 'string',
     dateObtention: 'string',
-    dateRenouvellement: 'string'
+    dateRenouvellement: 'string',
+    packagedOfferingId: 'string'
   });
+
+  // Validation des références clients (avec valeur par défaut si non fournie)
+  if (data.customerReferenceIds === undefined) {
+    data.customerReferenceIds = [];
+  }
+  
+  if (!Array.isArray(data.customerReferenceIds)) {
+    throw new Error('customerReferenceIds doit être un tableau');
+  }
+  
+  if (data.customerReferenceIds.length > 4) {
+    throw new Error('Maximum 4 références clients autorisées');
+  }
+
+  // Validation des IDs de références clients
+  data.customerReferenceIds.forEach((id, index) => {
+    if (typeof id !== 'string' || id.trim().length === 0) {
+      throw new Error(`ID de référence client invalide à l'index ${index}`);
+    }
+  });
+
+  // Validation de l'ID d'offre packagée si fourni
+  if (data.packagedOfferingId && (typeof data.packagedOfferingId !== 'string' || data.packagedOfferingId.trim().length === 0)) {
+    throw new Error('ID d\'offre packagée invalide');
+  }
 
   // Validation des longueurs
   validateStringLength(data.nom, 2, 200, 'nom');
@@ -121,6 +147,13 @@ async function listAPNDesignations(event: APIGatewayProxyEvent, context: Context
     // Scan général
     const result = await repository.scan(limit, undefined);
     items = result.items;
+    
+    // Migration des données existantes pour compatibilité
+    items = items.map((item: APNDesignation) => ({
+      ...item,
+      customerReferenceIds: item.customerReferenceIds || [],
+      packagedOfferingId: item.packagedOfferingId || undefined
+    }));
   }
 
   // Filtrage côté application
@@ -170,8 +203,15 @@ async function getAPNDesignation(event: APIGatewayProxyEvent, context: Context):
     throw new Error(`Désignation APN avec l'ID ${id} introuvable`);
   }
 
+  // Migration des données existantes pour compatibilité
+  const migratedItem = {
+    ...item,
+    customerReferenceIds: item.customerReferenceIds || [],
+    packagedOfferingId: item.packagedOfferingId || undefined
+  };
+
   logInfo('APN designation retrieved successfully', { id }, context.awsRequestId);
-  return successResponse(item, 200, context.awsRequestId);
+  return successResponse(migratedItem, 200, context.awsRequestId);
 }
 
 // POST /api/apn-designations - Créer une nouvelle désignation
@@ -204,6 +244,8 @@ async function createAPNDesignation(event: APIGatewayProxyEvent, context: Contex
     statut: data.statut,
     dateObtention: data.dateObtention,
     dateRenouvellement: data.dateRenouvellement,
+    customerReferenceIds: data.customerReferenceIds || [],
+    packagedOfferingId: data.packagedOfferingId || undefined,
     createdAt: now,
     updatedAt: now,
     createdBy: user.userId,
@@ -294,6 +336,29 @@ async function updateAPNDesignation(event: APIGatewayProxyEvent, context: Contex
   const finalStatut = data.statut || existing.statut;
   if (finalStatut === 'passée' && !finalDateObtention) {
     throw new Error('Une date d\'obtention est requise pour une désignation passée');
+  }
+
+  // Validation des références clients si fournies
+  if (data.customerReferenceIds !== undefined) {
+    if (!Array.isArray(data.customerReferenceIds)) {
+      throw new Error('customerReferenceIds doit être un tableau');
+    }
+    
+    if (data.customerReferenceIds.length > 4) {
+      throw new Error('Maximum 4 références clients autorisées');
+    }
+
+    // Validation des IDs de références clients
+    data.customerReferenceIds.forEach((id, index) => {
+      if (typeof id !== 'string' || id.trim().length === 0) {
+        throw new Error(`ID de référence client invalide à l'index ${index}`);
+      }
+    });
+  }
+
+  // Validation de l'ID d'offre packagée si fourni
+  if (data.packagedOfferingId !== undefined && data.packagedOfferingId && (typeof data.packagedOfferingId !== 'string' || data.packagedOfferingId.trim().length === 0)) {
+    throw new Error('ID d\'offre packagée invalide');
   }
 
   // Mise à jour

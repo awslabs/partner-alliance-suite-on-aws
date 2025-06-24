@@ -1,7 +1,10 @@
 <script lang="ts">
-  import { createEventDispatcher } from "svelte";
-  import type { APNDesignation } from "$lib/types/domains.types";
+  import { createEventDispatcher, onMount } from "svelte";
+  import type { APNDesignation, CustomerReference, PackagedOffering } from "$lib/types/domains.types";
+  import { APN_DESIGNATION_STATUSES } from "$lib/types/domains.types";
   import Icon from "$lib/components/ui/Icon.svelte";
+  import { customerReferencesService } from "$lib/services/customer-references.service";
+  import { packagedOfferingsService } from "$lib/services/packaged-offerings.service";
 
   const dispatch = createEventDispatcher();
 
@@ -9,46 +12,99 @@
   export let designation: APNDesignation;
   export let showActions = true;
 
+  // Variables pour les données liées
+  let customerReferences: CustomerReference[] = [];
+  let packagedOffering: PackagedOffering | null = null;
+  let loadingReferences = false;
+  let loadingOffering = false;
+
   const handleEdit = () => {
     dispatch("edit", designation.id);
   };
 
   const handleDelete = () => {
-    dispatch("delete", { id: designation.id, name: designation.name });
+    dispatch("delete", { id: designation.id, name: designation.nom });
+  };
+
+  // Charger les données liées au montage
+  onMount(async () => {
+    await Promise.all([
+      loadCustomerReferences(),
+      loadPackagedOffering()
+    ]);
+  });
+
+  const loadCustomerReferences = async () => {
+    if (!designation.customerReferenceIds || designation.customerReferenceIds.length === 0) return;
+    
+    try {
+      loadingReferences = true;
+      const allReferences = await customerReferencesService.getCustomerReferences({ limit: 100 });
+      const allReferencesData = allReferences.data || (allReferences as any).items || [];
+      
+      customerReferences = allReferencesData.filter((ref: CustomerReference) =>
+        designation.customerReferenceIds.includes(ref.id)
+      );
+    } catch (error) {
+      console.error('Erreur chargement références clients:', error);
+      customerReferences = [];
+    } finally {
+      loadingReferences = false;
+    }
+  };
+
+  const loadPackagedOffering = async () => {
+    if (!designation.packagedOfferingId) return;
+    
+    try {
+      loadingOffering = true;
+      const response = await packagedOfferingsService.getPackagedOffering(designation.packagedOfferingId);
+      packagedOffering = response.data || null;
+    } catch (error) {
+      console.error('Erreur chargement offre packagée:', error);
+      packagedOffering = null;
+    } finally {
+      loadingOffering = false;
+    }
   };
 
   const getStatusBadgeClass = (status: string) => {
-    switch (status) {
-      case "active":
-        return "alert-accent";
-      case "expired":
+    const statusConfig = APN_DESIGNATION_STATUSES.find(s => s.value === status);
+    const color = statusConfig?.color || 'gray';
+    
+    switch (color) {
+      case "green":
+        return "alert-success";
+      case "red":
         return "alert-error";
-      case "suspended":
+      case "yellow":
         return "alert-warning";
-      case "in-progress":
+      case "blue":
         return "alert-info";
+      case "gray":
       default:
-        return "bg-base-100";
+        return "alert-neutral";
     }
   };
 
   const getStatusLabel = (status: string) => {
-    const labels: Record<string, string> = {
-      'active': 'Actif',
-      'expired': 'Expiré',
-      'suspended': 'Suspendu',
-      'in-progress': 'En cours'
-    };
-    return labels[status] || status;
+    const statusConfig = APN_DESIGNATION_STATUSES.find(s => s.value === status);
+    return statusConfig?.label || status;
   };
 
-  const getLevelLabel = (level: string) => {
-    const labels: Record<string, string> = {
-      'select': 'Select',
-      'advanced': 'Advanced',
-      'premier': 'Premier'
+  const getStatusBadgeClassSmall = (status: string) => {
+    const statusConfig = APN_DESIGNATION_STATUSES.find(s => s.value === status);
+    const color = statusConfig?.color || 'gray';
+    
+    const colorMap: Record<string, string> = {
+      gray: 'badge-neutral',
+      blue: 'badge-info',
+      yellow: 'badge-warning',
+      green: 'badge-success',
+      red: 'badge-error'
     };
-    return labels[level] || level;
+    
+    return colorMap[color] || 'badge-neutral';
   };
 
   const formatDate = (dateString: string) => {
@@ -100,130 +156,176 @@
   </div>
 
   <div class="grow">
-    <h2 class="card-title">{designation.name}</h2>
-    <p class="text-base-content/70">{designation.category}</p>
-    {#if designation.subcategory}
-      <p class="text-sm text-base-content/50">{designation.subcategory}</p>
-    {/if}
+    <h2 class="card-title">{designation.nom}</h2>
+    <p class="text-base-content/70">{designation.type}</p>
+    <p class="text-sm text-base-content/50">{designation.designation}</p>
   </div>
   <div class="justify-end flex gap-2">
-    <div class="badge bg-accent">
-      {getLevelLabel(designation.level)}
+    <div class="badge {getStatusBadgeClassSmall(designation.statut)}">
+      {getStatusLabel(designation.statut)}
     </div>
-    {#if designation.expirationDate && isExpiringSoon(designation.expirationDate)}
+    {#if designation.dateRenouvellement && isExpiringSoon(designation.dateRenouvellement)}
       <div class="badge badge-warning">
-        Expire bientôt
+        Renouvellement proche
       </div>
     {/if}
   </div>
 </div>
 
 <!-- Statut de la désignation -->
-<div role="alert" class="mt-8 mx-auto w-1/3 alert {getStatusBadgeClass(designation.status)}">
-  <span>{getStatusLabel(designation.status)}</span>
-  {#if designation.expirationDate && isExpiringSoon(designation.expirationDate)}
-    <span class="text-sm">• Expire le {formatDate(designation.expirationDate)}</span>
+<div role="alert" class="mt-8 mx-auto w-1/3 alert {getStatusBadgeClass(designation.statut)}">
+  <span>{getStatusLabel(designation.statut)}</span>
+  {#if designation.dateRenouvellement && isExpiringSoon(designation.dateRenouvellement)}
+    <span class="text-sm">• Renouvellement le {formatDate(designation.dateRenouvellement)}</span>
   {/if}
 </div>
 
-<!-- Niveau et catégorie -->
+<!-- Informations générales -->
 <div class="card mt-8 mx-auto bg-base-100 shadow-sm w-1/3">
   <div class="card-body">
     <h3 class="card-title">Informations générales</h3>
-    <div>
-      <Icon name="badge-check" className="inline" />
-      Niveau: {getLevelLabel(designation.level)}
-    </div>
-    <div>
-      <Icon name="category" className="inline" />
-      Catégorie: {designation.category}
-    </div>
-    {#if designation.subcategory}
+    <div class="space-y-2">
       <div>
-        <Icon name="tag" className="inline" />
-        Sous-catégorie: {designation.subcategory}
+        <Icon name="badge-check" className="inline mr-2" />
+        <strong>Type:</strong> {designation.type}
+      </div>
+      <div>
+        <Icon name="category" className="inline mr-2" />
+        <strong>Désignation:</strong> {designation.designation}
+      </div>
+      <div>
+        <Icon name="flag" className="inline mr-2" />
+        <strong>Statut:</strong>
+        <span class="badge {getStatusBadgeClassSmall(designation.statut)} badge-sm ml-1">
+          {getStatusLabel(designation.statut)}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Références clients -->
+<div class="card mt-8 mx-auto bg-base-100 shadow-sm w-1/3">
+  <div class="card-body">
+    <h3 class="card-title">
+      <Icon name="users" className="inline mr-2" />
+      Références clients ({(designation.customerReferenceIds || []).length})
+    </h3>
+    
+    {#if (designation.customerReferenceIds || []).length === 0}
+      <div class="text-base-content/50 italic">
+        Aucune référence client associée à cette désignation.
+      </div>
+    {:else if loadingReferences}
+      <div class="flex items-center space-x-2">
+        <span class="loading loading-spinner loading-sm"></span>
+        <span>Chargement des références...</span>
+      </div>
+    {:else if customerReferences.length > 0}
+      <div class="space-y-3">
+        {#each customerReferences as reference}
+          <div class="p-3 bg-base-200 rounded-lg hover:bg-base-300 transition-colors">
+            <div class="flex items-center justify-between">
+              <div class="flex-1">
+                <div class="font-medium">{reference.clientName} - {reference.projectName}</div>
+                <div class="text-sm text-gray-600">
+                  {reference.industry} • {reference.region}
+                </div>
+                {#if reference.services.length > 0}
+                  <div class="text-sm text-gray-500 mt-1">
+                    Services: {reference.services.slice(0, 3).join(', ')}{reference.services.length > 3 ? '...' : ''}
+                  </div>
+                {/if}
+              </div>
+              <div class="flex gap-2">
+                <a
+                  href="/dashboard/customer-references/{reference.id}"
+                  class="btn btn-ghost btn-sm"
+                  title="Voir la référence client"
+                >
+                  <Icon name="eye" size="sm" />
+                </a>
+                <a
+                  href="/dashboard/customer-references/{reference.id}/edit"
+                  class="btn btn-ghost btn-sm"
+                  title="Modifier la référence client"
+                >
+                  <Icon name="pencil" size="sm" />
+                </a>
+              </div>
+            </div>
+          </div>
+        {/each}
+      </div>
+    {:else}
+      <div class="text-base-content/50 italic">
+        Références clients non trouvées (IDs configurés mais données indisponibles)
       </div>
     {/if}
   </div>
 </div>
 
-<!-- Description -->
+<!-- Offre packagée associée -->
 <div class="card mt-8 mx-auto bg-base-100 shadow-sm w-1/3">
   <div class="card-body">
-    <h3 class="card-title">Description</h3>
+    <h3 class="card-title">
+      <Icon name="package" className="inline mr-2" />
+      Offre packagée associée
+    </h3>
     
-    <span class="italic">Cette désignation APN concerne :</span>
-    <p class="border-l-2 border-accent pl-2">{designation.description}</p>
-  </div>
-</div>
-
-<!-- Compétences -->
-<div class="card mt-8 mx-auto bg-base-100 shadow-sm w-1/3">
-  <div class="card-body">
-    <h3 class="card-title">Compétences</h3>
-    <div>
-      {#each (designation.competencies || []) as competency}
-        <span class="badge badge-outline badge-sm mx-1">{competency}</span>
-      {/each}
-      {#if !designation.competencies || designation.competencies.length === 0}
-        <span class="text-base-content/50 italic">Aucune compétence spécifiée</span>
-      {/if}
-    </div>
-  </div>
-</div>
-
-<!-- Bénéfices -->
-<div class="card bg-primary mt-8 mx-auto shadow-sm w-1/3">
-  <div class="card-body text-white">
-    <h3 class="card-title">Bénéfices</h3>
-    <ul class="list-disc list-inside">
-      {#each (designation.benefits || []) as benefit}
-        <li class="text-sm">{benefit}</li>
-      {/each}
-      {#if !designation.benefits || designation.benefits.length === 0}
-        <li class="text-sm italic">Aucun bénéfice spécifié</li>
-      {/if}
-    </ul>
-  </div>
-</div>
-
-<!-- Validations techniques -->
-{#if designation.technicalValidations && designation.technicalValidations.length > 0}
-  <div class="card mt-8 mx-auto bg-base-100 shadow-sm w-1/3">
-    <div class="card-body">
-      <h3 class="card-title">Validations techniques</h3>
-      <div class="space-y-2">
-        {#each designation.technicalValidations as validation}
-          <div class="flex justify-between items-center">
-            <span>{validation.name}</span>
-            <div class="badge {getValidationStatusBadge(validation.status)}">
-              {getValidationStatusLabel(validation.status)}
-            </div>
-          </div>
-        {/each}
+    {#if !designation.packagedOfferingId}
+      <div class="text-base-content/50 italic">
+        Aucune offre packagée associée à cette désignation.
       </div>
-    </div>
-  </div>
-{/if}
-
-<!-- Validations business -->
-{#if designation.businessValidations && designation.businessValidations.length > 0}
-  <div class="card mt-8 mx-auto bg-base-100 shadow-sm w-1/3">
-    <div class="card-body">
-      <h3 class="card-title">Validations business</h3>
-      <div class="space-y-2">
-        {#each designation.businessValidations as validation}
-          <div class="flex justify-between items-center">
-            <span>{validation.name}</span>
-            <div class="badge {getValidationStatusBadge(validation.status)}">
-              {getValidationStatusLabel(validation.status)}
-            </div>
-          </div>
-        {/each}
+    {:else if loadingOffering}
+      <div class="flex items-center space-x-2">
+        <span class="loading loading-spinner loading-sm"></span>
+        <span>Chargement de l'offre...</span>
       </div>
-    </div>
+    {:else if packagedOffering}
+      <div class="p-3 bg-base-200 rounded-lg hover:bg-base-300 transition-colors">
+        <div class="flex items-center justify-between">
+          <div class="flex-1">
+            <div class="font-medium">{packagedOffering.name}</div>
+            <div class="text-sm text-gray-600">
+              {packagedOffering.category} • {packagedOffering.status}
+            </div>
+            {#if packagedOffering.description}
+              <div class="text-sm text-gray-500 mt-1">
+                {packagedOffering.description.substring(0, 100)}{packagedOffering.description.length > 100 ? '...' : ''}
+              </div>
+            {/if}
+            {#if packagedOffering.services.length > 0}
+              <div class="text-sm text-gray-500 mt-1">
+                Services AWS: {packagedOffering.services.slice(0, 5).join(', ')}{packagedOffering.services.length > 5 ? '...' : ''}
+              </div>
+            {/if}
+          </div>
+          <div class="flex gap-2">
+            <a
+              href="/dashboard/packaged-offerings/{packagedOffering.id}"
+              class="btn btn-ghost btn-sm"
+              title="Voir l'offre packagée"
+            >
+              <Icon name="eye" size="sm" />
+            </a>
+            <a
+              href="/dashboard/packaged-offerings/{packagedOffering.id}/edit"
+              class="btn btn-ghost btn-sm"
+              title="Modifier l'offre packagée"
+            >
+              <Icon name="pencil" size="sm" />
+            </a>
+          </div>
+        </div>
+      </div>
+    {:else}
+      <div class="text-base-content/50 italic">
+        Offre packagée non trouvée (ID configuré : {designation.packagedOfferingId})
+      </div>
+    {/if}
   </div>
-{/if}
+</div>
 
 <!-- Informations détaillées -->
 <div class="card mt-8 mx-auto bg-base-100 shadow-sm w-1/3">
@@ -234,66 +336,48 @@
       <table class="table table-sm border-1 border-primary/10">
         <tbody>
           <tr>
-            <td class="w-1/3">Niveau</td>
-            <td>{getLevelLabel(designation.level)}</td>
+            <td class="w-1/3">Type</td>
+            <td>{designation.type}</td>
           </tr>
           <tr>
-            <td>Catégorie</td>
-            <td>{designation.category}</td>
+            <td>Désignation</td>
+            <td>{designation.designation}</td>
           </tr>
-          {#if designation.subcategory}
+          <tr>
+            <td>Statut</td>
+            <td>
+              <span class="badge {getStatusBadgeClassSmall(designation.statut)} badge-sm">
+                {getStatusLabel(designation.statut)}
+              </span>
+            </td>
+          </tr>
+          {#if designation.dateObtention}
             <tr>
-              <td>Sous-catégorie</td>
-              <td>{designation.subcategory}</td>
+              <td>Date d'obtention</td>
+              <td>{formatDate(designation.dateObtention)}</td>
             </tr>
           {/if}
-          <tr>
-            <td>Compétences</td>
-            <td>
-              {#if designation.competencies && designation.competencies.length > 0}
-                {designation.competencies.join(", ")}
-              {:else}
-                <span class="text-base-content/50 italic">Aucune compétence spécifiée</span>
-              {/if}
-            </td>
-          </tr>
-          <tr>
-            <td>Programmes de livraison</td>
-            <td>
-              {#if designation.serviceDeliveryPrograms && designation.serviceDeliveryPrograms.length > 0}
-                {designation.serviceDeliveryPrograms.join(", ")}
-              {:else}
-                <span class="text-base-content/50 italic">Aucun programme spécifié</span>
-              {/if}
-            </td>
-          </tr>
-          <tr>
-            <td>Date d'obtention</td>
-            <td>{formatDate(designation.obtainedDate)}</td>
-          </tr>
-          <tr>
-            <td>Date d'expiration</td>
-            <td class:text-warning={designation.expirationDate && isExpiringSoon(designation.expirationDate)}>
-              {designation.expirationDate ? formatDate(designation.expirationDate) : 'Non définie'}
-              {#if designation.expirationDate && isExpiringSoon(designation.expirationDate)}
-                <span class="badge badge-warning badge-xs ml-2">Expire bientôt</span>
-              {/if}
-            </td>
-          </tr>
-          {#if designation.renewalDate}
+          {#if designation.dateRenouvellement}
             <tr>
               <td>Date de renouvellement</td>
-              <td>{formatDate(designation.renewalDate)}</td>
+              <td class:text-warning={isExpiringSoon(designation.dateRenouvellement)}>
+                {formatDate(designation.dateRenouvellement)}
+                {#if isExpiringSoon(designation.dateRenouvellement)}
+                  <span class="badge badge-warning badge-xs ml-2">Proche</span>
+                {/if}
+              </td>
             </tr>
           {/if}
           <tr>
-            <td>Tags</td>
+            <td>Références clients</td>
             <td>
-              {#if designation.tags && designation.tags.length > 0}
-                {designation.tags.join(", ")}
-              {:else}
-                <span class="text-base-content/50 italic">Aucun tag</span>
-              {/if}
+              {(designation.customerReferenceIds || []).length} référence{(designation.customerReferenceIds || []).length > 1 ? 's' : ''}
+            </td>
+          </tr>
+          <tr>
+            <td>Offre packagée</td>
+            <td>
+              {designation.packagedOfferingId ? 'Associée' : 'Aucune'}
             </td>
           </tr>
           <tr>

@@ -336,6 +336,12 @@ export interface APNDesignation extends BaseEntity {
   statut: APNDesignationStatus;          // Statut d'avancement
   dateObtention?: string;                // Date d'obtention (ISO string, optionnel)
   dateRenouvellement?: string;           // Date de renouvellement (ISO string, optionnel)
+  
+  // Relations avec les références clients (jusqu'à 4)
+  customerReferenceIds: string[];        // IDs des CustomerReference (max 4)
+  
+  // Relation avec une offre packagée (une seule)
+  packagedOfferingId?: string;           // ID de l'offre packagée associée (optionnel)
 }
 
 /**
@@ -458,6 +464,12 @@ export interface CreateAPNDesignationRequest {
   statut: APNDesignationStatus;
   dateObtention?: string;
   dateRenouvellement?: string;
+  
+  // Relations avec les références clients (jusqu'à 4)
+  customerReferenceIds?: string[];       // IDs des CustomerReference (max 4, optionnel)
+  
+  // Relation avec une offre packagée (une seule)
+  packagedOfferingId?: string;           // ID de l'offre packagée associée (optionnel)
 }
 
 /**

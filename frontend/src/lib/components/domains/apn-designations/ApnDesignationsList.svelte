@@ -1,14 +1,17 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
-  import type { APNDesignation, APNDesignationType, APNDesignationStatus } from '$lib/types/domains.types';
-  import { 
+  import { createEventDispatcher, onMount, onDestroy } from 'svelte';
+  import { browser } from '$app/environment';
+  import type { APNDesignation, APNDesignationType, APNDesignationStatus, CustomerReference, PackagedOffering } from '$lib/types/domains.types';
+  import {
     APN_DESIGNATION_TYPES,
     APN_DESIGNATION_STATUSES
   } from '$lib/types/domains.types';
-  import { 
-    apnDesignationsStore, 
+  import {
+    apnDesignationsStore,
     apnDesignationsActions
   } from '$lib/stores/apn-designations';
+  import { customerReferencesService } from '$lib/services/customer-references.service';
+  import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
   import Icon from '$lib/components/ui/Icon.svelte';
 
   // Dispatcher pour les événements
@@ -23,6 +26,73 @@
   let selectedItems: Set<string> = new Set();
   let itemToDelete: APNDesignation | null = null;
   let showDeleteModal = false;
+
+  // Données liées
+  let customerReferences: CustomerReference[] = [];
+  let packagedOfferings: PackagedOffering[] = [];
+  let loadingRelatedData = false;
+
+  // Charger les données liées au montage
+  onMount(async () => {
+    await loadRelatedData();
+    
+    // Ajouter des listeners pour recharger les données quand nécessaire
+    if (browser) {
+      const handleVisibilityChange = () => {
+        if (!document.hidden) {
+          console.log('Page visible, rechargement des données liées...');
+          loadRelatedData();
+        }
+      };
+      
+      const handleFocus = () => {
+        console.log('Fenêtre en focus, rechargement des données liées...');
+        loadRelatedData();
+      };
+      
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      window.addEventListener('focus', handleFocus);
+      
+      // Cleanup
+      onDestroy(() => {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+        window.removeEventListener('focus', handleFocus);
+      });
+    }
+  });
+
+  const loadRelatedData = async () => {
+    try {
+      loadingRelatedData = true;
+      
+      // Forcer le rechargement des données
+      const [referencesResponse, offeringsResponse] = await Promise.all([
+        customerReferencesService.getCustomerReferences({ limit: 100 }),
+        packagedOfferingsService.getPackagedOfferings({ limit: 100 })
+      ]);
+      
+      customerReferences = referencesResponse.data || (referencesResponse as any).items || [];
+      packagedOfferings = offeringsResponse.data || (offeringsResponse as any).items || [];
+      
+      console.log('Données rechargées:', {
+        customerReferences: customerReferences.length,
+        packagedOfferings: packagedOfferings.length
+      });
+    } catch (error) {
+      console.error('Erreur chargement données liées:', error);
+    } finally {
+      loadingRelatedData = false;
+    }
+  };
+
+  // Fonctions utilitaires pour récupérer les données liées
+  const getCustomerReference = (id: string): CustomerReference | undefined => {
+    return customerReferences.find(ref => ref.id === id);
+  };
+
+  const getPackagedOffering = (id: string): PackagedOffering | undefined => {
+    return packagedOfferings.find(off => off.id === id);
+  };
 
   // Sélection des éléments
   const handleSelectAll = (event: Event) => {
@@ -131,8 +201,11 @@
       <div class="flex gap-3">
         <button
           class="btn btn-outline"
-          on:click={() => dispatch('refresh')}
-          disabled={loading}
+          on:click={() => {
+            dispatch('refresh');
+            loadRelatedData();
+          }}
+          disabled={loading || loadingRelatedData}
         >
           <Icon name="refresh" size="sm" />
           Actualiser
@@ -142,6 +215,13 @@
           Nouvelle désignation
         </a>
       </div>
+      
+      {#if loadingRelatedData}
+        <div class="alert alert-info mt-4">
+          <span class="loading loading-spinner loading-sm"></span>
+          <span>Chargement des données liées (références clients et offres packagées)...</span>
+        </div>
+      {/if}
     </div>
 
     <!-- État de chargement -->
@@ -197,9 +277,13 @@
               <th>Type</th>
               <th>Désignation</th>
               <th>Statut</th>
+              <th>Réf. Client 1</th>
+              <th>Réf. Client 2</th>
+              <th>Réf. Client 3</th>
+              <th>Réf. Client 4</th>
+              <th>Offre packagée</th>
               <th>Date d'obtention</th>
               <th>Date de renouvellement</th>
-              <th>Date de création</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -239,13 +323,44 @@
                     {getStatusLabel(designation.statut)}
                   </div>
                 </td>
+                <!-- Colonnes pour les 4 références clients possibles -->
+                {#each Array(4) as _, index}
+                  <td>
+                    {#if (designation.customerReferenceIds || [])[index]}
+                      {@const refId = (designation.customerReferenceIds || [])[index]}
+                      {@const reference = getCustomerReference(refId)}
+                      {#if reference}
+                        <a href="/dashboard/customer-references/{reference.id}" class="link link-primary text-sm">
+                          {reference.clientName}
+                        </a>
+                      {:else}
+                        <span class="text-error text-sm">Réf. {refId} (introuvable)</span>
+                      {/if}
+                    {:else}
+                      <span class="text-gray-400">-</span>
+                    {/if}
+                  </td>
+                {/each}
+                <td>
+                  {#if designation.packagedOfferingId}
+                    {@const offering = getPackagedOffering(designation.packagedOfferingId)}
+                    {#if offering}
+                      <a href="/dashboard/packaged-offerings/{offering.id}" class="link link-primary text-sm">
+                        {offering.name}
+                      </a>
+                    {:else}
+                      <span class="text-error text-sm">Offre {designation.packagedOfferingId} (introuvable)</span>
+                    {/if}
+                  {:else}
+                    <span class="text-gray-400">-</span>
+                  {/if}
+                </td>
                 <td class="text-sm opacity-70">
                   {formatDate(designation.dateObtention)}
                 </td>
                 <td class="text-sm opacity-70">
                   {formatDate(designation.dateRenouvellement)}
                 </td>
-                <td class="text-sm opacity-70">{formatDate(designation.createdAt)}</td>
                 <td>
                   <div class="flex gap-2">
                     <button

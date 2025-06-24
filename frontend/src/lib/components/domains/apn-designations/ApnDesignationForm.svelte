@@ -1,17 +1,21 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
-  import type { 
-    APNDesignation, 
-    CreateAPNDesignationRequest, 
+  import { createEventDispatcher, onMount } from 'svelte';
+  import type {
+    APNDesignation,
+    CreateAPNDesignationRequest,
     UpdateAPNDesignationRequest,
     APNDesignationType,
-    APNDesignationStatus
+    APNDesignationStatus,
+    CustomerReference,
+    PackagedOffering
   } from '$lib/types/domains.types';
-  import { 
+  import {
     APN_DESIGNATION_TYPES,
     APN_DESIGNATION_STATUSES,
     AVAILABLE_DESIGNATIONS
   } from '$lib/types/domains.types';
+  import { customerReferencesService } from '$lib/services/customer-references.service';
+  import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
 
   // Props
   export let designation: APNDesignation | null = null;
@@ -31,12 +35,14 @@
       type: designationData?.type || "Competency" as APNDesignationType,
       designation: designationData?.designation || "",
       statut: designationData?.statut || "à démarrer" as APNDesignationStatus,
-      dateObtention: designationData?.dateObtention 
-        ? designationData.dateObtention.split("T")[0] 
+      dateObtention: designationData?.dateObtention
+        ? designationData.dateObtention.split("T")[0]
         : "",
-      dateRenouvellement: designationData?.dateRenouvellement 
-        ? designationData.dateRenouvellement.split("T")[0] 
-        : ""
+      dateRenouvellement: designationData?.dateRenouvellement
+        ? designationData.dateRenouvellement.split("T")[0]
+        : "",
+      customerReferenceIds: designationData?.customerReferenceIds || [],
+      packagedOfferingId: designationData?.packagedOfferingId || ""
     };
   };
 
@@ -70,6 +76,58 @@
   $: if (formData.type && !availableDesignations.includes(formData.designation)) {
     formData.designation = availableDesignations[0] || "";
   }
+
+  // Variables pour les références clients et offres packagées
+  let customerReferences: CustomerReference[] = [];
+  let packagedOfferings: PackagedOffering[] = [];
+  let loadingCustomerReferences = false;
+  let loadingPackagedOfferings = false;
+  let customerReferencesError: string | null = null;
+  let packagedOfferingsError: string | null = null;
+
+  // Charger les données au montage du composant
+  onMount(async () => {
+    await Promise.all([
+      loadCustomerReferences(),
+      loadPackagedOfferings()
+    ]);
+  });
+
+  const loadCustomerReferences = async () => {
+    try {
+      loadingCustomerReferences = true;
+      customerReferencesError = null;
+      const response = await customerReferencesService.getCustomerReferences({
+        limit: 100
+      });
+      customerReferences = response.data || (response as any).items || [];
+      console.log('🔍 Références clients chargées:', customerReferences.length);
+    } catch (error) {
+      console.error('Erreur chargement références clients:', error);
+      customerReferencesError = 'Impossible de charger les références clients';
+      customerReferences = [];
+    } finally {
+      loadingCustomerReferences = false;
+    }
+  };
+
+  const loadPackagedOfferings = async () => {
+    try {
+      loadingPackagedOfferings = true;
+      packagedOfferingsError = null;
+      const response = await packagedOfferingsService.getPackagedOfferings({
+        limit: 100
+      });
+      packagedOfferings = response.data || (response as any).items || [];
+      console.log('🔍 Offres packagées chargées:', packagedOfferings.length);
+    } catch (error) {
+      console.error('Erreur chargement offres packagées:', error);
+      packagedOfferingsError = 'Impossible de charger les offres packagées';
+      packagedOfferings = [];
+    } finally {
+      loadingPackagedOfferings = false;
+    }
+  };
 
   const validateForm = (): boolean => {
     validationErrors = {};
@@ -109,6 +167,11 @@
       validationErrors.dateObtention = "Une date d'obtention est requise pour une désignation passée";
     }
 
+    // Validation des références clients (maximum 4)
+    if ((formData.customerReferenceIds || []).length > 4) {
+      validationErrors.customerReferenceIds = "Maximum 4 références clients autorisées";
+    }
+
     return Object.keys(validationErrors).length === 0;
   };
 
@@ -120,7 +183,9 @@
         designation: formData.designation,
         statut: formData.statut,
         dateObtention: formData.dateObtention || undefined,
-        dateRenouvellement: formData.dateRenouvellement || undefined
+        dateRenouvellement: formData.dateRenouvellement || undefined,
+        customerReferenceIds: formData.customerReferenceIds || [],
+        packagedOfferingId: formData.packagedOfferingId || undefined
       };
 
       if (designation) {
@@ -157,6 +222,17 @@
     
     return colorMap[color] || 'badge-neutral';
   }
+
+  // Fonctions pour gérer les références clients
+  const addCustomerReference = (referenceId: string) => {
+    if (referenceId && !formData.customerReferenceIds.includes(referenceId) && formData.customerReferenceIds.length < 4) {
+      formData.customerReferenceIds = [...formData.customerReferenceIds, referenceId];
+    }
+  };
+
+  const removeCustomerReference = (referenceId: string) => {
+    formData.customerReferenceIds = formData.customerReferenceIds.filter(id => id !== referenceId);
+  };
 </script>
 
 <form on:submit|preventDefault={handleSubmit} class="mx-auto w-md">
@@ -321,6 +397,184 @@
           </span>
         </div>
       {/if}
+    </div>
+  </div>
+
+  <!-- Références clients -->
+  <div class="card bg-base-100 mb-8 shadow">
+    <div class="card-body w-full">
+      <h3 class="card-title">Références clients</h3>
+      <p class="text-sm text-gray-600 mb-4">
+        Sélectionnez jusqu'à 4 références clients qui démontrent votre expertise pour cette désignation APN.
+      </p>
+
+      {#if customerReferencesError}
+        <div role="alert" class="mb-4 alert alert-soft alert-error">
+          {customerReferencesError}
+          <button
+            type="button"
+            class="btn btn-sm btn-outline ml-2"
+            on:click={loadCustomerReferences}
+          >
+            Réessayer
+          </button>
+        </div>
+      {/if}
+
+      {#if validationErrors.customerReferenceIds}
+        <div role="alert" class="mb-4 alert alert-soft alert-error">
+          {validationErrors.customerReferenceIds}
+        </div>
+      {/if}
+
+      <!-- Références sélectionnées -->
+      {#if formData.customerReferenceIds.length > 0}
+        <div class="mb-4">
+          <h4 class="font-semibold mb-2">Références sélectionnées ({formData.customerReferenceIds.length}/4) :</h4>
+          <div class="space-y-2">
+            {#each formData.customerReferenceIds as referenceId}
+              {@const reference = customerReferences.find(ref => ref.id === referenceId)}
+              {#if reference}
+                <div class="flex items-center justify-between p-3 bg-base-200 rounded-lg">
+                  <div class="flex-1">
+                    <div class="font-medium">{reference.clientName} - {reference.projectName}</div>
+                    <div class="text-sm text-gray-600">
+                      {reference.industry} • {reference.region}
+                    </div>
+                    {#if reference.services.length > 0}
+                      <div class="text-sm text-gray-500 mt-1">
+                        Services: {reference.services.slice(0, 3).join(', ')}{reference.services.length > 3 ? '...' : ''}
+                      </div>
+                    {/if}
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm text-error"
+                    on:click={() => removeCustomerReference(referenceId)}
+                    disabled={loading}
+                  >
+                    ×
+                  </button>
+                </div>
+              {:else}
+                <div class="flex items-center justify-between p-3 bg-error/10 rounded-lg">
+                  <div class="text-error">Référence introuvable (ID: {referenceId})</div>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm text-error"
+                    on:click={() => removeCustomerReference(referenceId)}
+                    disabled={loading}
+                  >
+                    ×
+                  </button>
+                </div>
+              {/if}
+            {/each}
+          </div>
+        </div>
+      {/if}
+
+      <!-- Ajouter une référence -->
+      {#if formData.customerReferenceIds.length < 4}
+        <div class="mt-4">
+          <label class="select w-full">
+            <span class="label w-64">Ajouter une référence client</span>
+            <select
+              disabled={loadingCustomerReferences || loading}
+              on:change={(e) => {
+                const referenceId = e.currentTarget.value;
+                if (referenceId) {
+                  addCustomerReference(referenceId);
+                  e.currentTarget.value = '';
+                }
+              }}
+            >
+              <option value="">Sélectionnez une référence...</option>
+              {#if loadingCustomerReferences}
+                <option disabled>Chargement des références...</option>
+              {:else}
+                {#each customerReferences.filter(ref => !formData.customerReferenceIds.includes(ref.id)) as reference}
+                  <option value={reference.id}>
+                    {reference.clientName} - {reference.projectName} ({reference.industry})
+                  </option>
+                {/each}
+              {/if}
+            </select>
+          </label>
+        </div>
+      {:else}
+        <div class="alert alert-info">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span>Vous avez atteint le maximum de 4 références clients.</span>
+        </div>
+      {/if}
+    </div>
+  </div>
+
+  <!-- Offre packagée associée -->
+  <div class="card bg-base-100 mb-8 shadow">
+    <div class="card-body w-full">
+      <h3 class="card-title">Offre packagée associée</h3>
+      <p class="text-sm text-gray-600 mb-4">
+        Sélectionnez une offre packagée qui est liée à cette désignation APN (optionnel).
+      </p>
+
+      {#if packagedOfferingsError}
+        <div role="alert" class="mb-4 alert alert-soft alert-error">
+          {packagedOfferingsError}
+          <button
+            type="button"
+            class="btn btn-sm btn-outline ml-2"
+            on:click={loadPackagedOfferings}
+          >
+            Réessayer
+          </button>
+        </div>
+      {/if}
+
+      <div class="mt-2">
+        <label class="select w-full">
+          <span class="label w-64">Offre packagée</span>
+          <select
+            id="packagedOfferingId"
+            bind:value={formData.packagedOfferingId}
+            disabled={loadingPackagedOfferings || loading}
+          >
+            <option value="">Aucune offre sélectionnée</option>
+            {#if loadingPackagedOfferings}
+              <option disabled>Chargement des offres...</option>
+            {:else}
+              {#each packagedOfferings as offering}
+                <option value={offering.id}>
+                  {offering.name} ({offering.category})
+                </option>
+              {/each}
+            {/if}
+          </select>
+        </label>
+        
+        {#if formData.packagedOfferingId}
+          {@const selectedOffering = packagedOfferings.find(off => off.id === formData.packagedOfferingId)}
+          {#if selectedOffering}
+            <div class="mt-3 p-3 bg-base-200 rounded-lg">
+              <h4 class="font-semibold text-sm mb-2">Aperçu de l'offre sélectionnée :</h4>
+              <div class="text-sm space-y-1">
+                <p><strong>Nom :</strong> {selectedOffering.name}</p>
+                <p><strong>Catégorie :</strong> {selectedOffering.category}</p>
+                <p><strong>Statut :</strong> {selectedOffering.status}</p>
+                {#if selectedOffering.description}
+                  <p><strong>Description :</strong> {selectedOffering.description.substring(0, 150)}{selectedOffering.description.length > 150 ? '...' : ''}</p>
+                {/if}
+                {#if selectedOffering.services.length > 0}
+                  <p><strong>Services AWS :</strong> {selectedOffering.services.slice(0, 5).join(', ')}{selectedOffering.services.length > 5 ? '...' : ''}</p>
+                {/if}
+              </div>
+            </div>
+          {/if}
+        {/if}
+      </div>
     </div>
   </div>
 
