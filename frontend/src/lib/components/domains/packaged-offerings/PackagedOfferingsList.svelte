@@ -116,28 +116,47 @@
     return pricing.model || 'N/A';
   };
 
-  // Charger les références clients au montage du composant
+  // Charger les références clients de manière intelligente
   onMount(async () => {
-    await loadCustomerReferences();
+    await loadRelatedData();
   });
 
-  const loadCustomerReferences = async () => {
+  const loadRelatedData = async () => {
     try {
       loadingCustomerReferences = true;
-      const response = await customerReferencesService.getCustomerReferences({
-        limit: 100 // Limite maximale autorisée par l'API
+      console.log('🔄 Chargement intelligent des données liées...');
+      
+      // Extraire les IDs uniques des références clients depuis les offres packagées
+      const customerReferenceIds = new Set<string>();
+      
+      packagedOfferings.forEach(offering => {
+        if (offering.primaryCustomerReferenceId) {
+          customerReferenceIds.add(offering.primaryCustomerReferenceId);
+        }
       });
       
-      // Créer un map pour un accès rapide par ID
-      customerReferencesMap = new Map();
-      const references = response.data || (response as any).items || [];
-      references.forEach(ref => {
-        customerReferencesMap.set(ref.id, ref);
-      });
+      const uniqueIds = Array.from(customerReferenceIds);
+      console.log(`📋 ${uniqueIds.length} références clients uniques à charger:`, uniqueIds);
       
-      console.log('🔍 Map des références clients créée:', customerReferencesMap.size, 'références');
+      if (uniqueIds.length > 0) {
+        // Utiliser le service batch pour charger seulement les références nécessaires
+        const response = await customerReferencesService.getCustomerReferencesByIds(uniqueIds);
+        
+        // Créer un map pour un accès rapide par ID
+        customerReferencesMap = new Map();
+        const references = response.data || [];
+        references.forEach((ref: CustomerReference) => {
+          customerReferencesMap.set(ref.id, ref);
+        });
+        
+        console.log(`✅ ${references.length}/${uniqueIds.length} références clients chargées avec succès`);
+      } else {
+        console.log('ℹ️ Aucune référence client à charger');
+        customerReferencesMap = new Map();
+      }
     } catch (error) {
-      console.error('Erreur chargement références clients:', error);
+      console.error('❌ Erreur chargement données liées:', error);
+      customerReferencesMap = new Map();
     } finally {
       loadingCustomerReferences = false;
     }
@@ -150,7 +169,7 @@
     return ref;
   };
 
-  // Debug: Log des offres packagées reçues
+  // Recharger les données liées quand les offres packagées changent
   $: if (packagedOfferings && packagedOfferings.length > 0) {
     console.log('📦 Offres packagées reçues:', packagedOfferings.length);
     packagedOfferings.forEach((offering, index) => {
@@ -161,6 +180,9 @@
         hasProperty: 'primaryCustomerReferenceId' in offering
       });
     });
+    
+    // Recharger les données liées avec les nouveaux IDs
+    loadRelatedData();
   }
 </script>
 

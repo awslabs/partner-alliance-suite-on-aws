@@ -44,6 +44,7 @@
   let customerReferences: CustomerReference[] = [];
   let packagedOfferings: PackagedOffering[] = [];
   let loadingRelatedData = false;
+  let relatedDataLoaded = false;
 
   // Variables pour les event listeners
   let handleVisibilityChange: (() => void) | null = null;
@@ -51,8 +52,6 @@
 
   // Charger les données liées au montage
   onMount(async () => {
-    await loadRelatedData();
-    
     // Ajouter des listeners pour recharger les données quand nécessaire
     if (browser) {
       handleVisibilityChange = () => {
@@ -72,6 +71,18 @@
     }
   });
 
+  // Charger les données liées quand les désignations changent
+  $: if (designations && designations.length > 0 && !loadingRelatedData && !relatedDataLoaded) {
+    console.log('Désignations chargées, chargement des données liées...');
+    console.log('🔍 Désignations avec références:', designations.map(d => ({
+      id: d.id,
+      nom: d.nom,
+      customerReferenceIds: d.customerReferenceIds,
+      packagedOfferingId: d.packagedOfferingId
+    })));
+    loadRelatedData();
+  }
+
   // Cleanup des event listeners
   onDestroy(() => {
     if (browser && handleVisibilityChange && handleFocus) {
@@ -81,36 +92,131 @@
   });
 
   const loadRelatedData = async () => {
+    if (loadingRelatedData) {
+      console.log('Chargement des données liées déjà en cours, ignoré');
+      return;
+    }
+
+    if (!designations || designations.length === 0) {
+      console.log('Aucune désignation disponible, chargement des données liées ignoré');
+      return;
+    }
+
     try {
       loadingRelatedData = true;
+      console.log('🔄 Début du chargement intelligent des données liées...');
       
-      // Forcer le rechargement des données
-      const [referencesResponse, offeringsResponse] = await Promise.all([
-        customerReferencesService.getCustomerReferences({ limit: 100 }),
-        packagedOfferingsService.getPackagedOfferings({ limit: 100 })
-      ]);
+      // Collecter tous les IDs nécessaires depuis les désignations
+      const neededCustomerRefIds = new Set<string>();
+      const neededOfferingIds = new Set<string>();
       
-      customerReferences = referencesResponse.data || (referencesResponse as any).items || [];
-      packagedOfferings = offeringsResponse.data || (offeringsResponse as any).items || [];
+      designations.forEach(designation => {
+        // Ajouter les IDs des références clients
+        if (designation.customerReferenceIds) {
+          designation.customerReferenceIds.forEach(id => neededCustomerRefIds.add(id));
+        }
+        
+        // Ajouter l'ID de l'offre packagée
+        if (designation.packagedOfferingId) {
+          neededOfferingIds.add(designation.packagedOfferingId);
+        }
+      });
       
-      console.log('Données rechargées:', {
+      console.log(`🎯 IDs nécessaires: ${neededCustomerRefIds.size} références clients, ${neededOfferingIds.size} offres packagées`);
+      
+      // Charger spécifiquement les données nécessaires par IDs
+      const promises: Promise<any>[] = [];
+      
+      // Charger les références clients nécessaires par IDs
+      if (neededCustomerRefIds.size > 0) {
+        const customerRefIdsArray = Array.from(neededCustomerRefIds);
+        console.log(`🎯 Chargement de ${customerRefIdsArray.length} références clients spécifiques`);
+        promises.push(customerReferencesService.getCustomerReferencesByIds(customerRefIdsArray));
+      }
+      
+      // Charger les offres packagées nécessaires par IDs
+      if (neededOfferingIds.size > 0) {
+        const offeringIdsArray = Array.from(neededOfferingIds);
+        console.log(`🎯 Chargement de ${offeringIdsArray.length} offres packagées spécifiques`);
+        promises.push(packagedOfferingsService.getPackagedOfferingsByIds(offeringIdsArray));
+      }
+      
+      const responses = await Promise.all(promises);
+      
+      // Traiter les réponses
+      let referencesResponse = null;
+      let offeringsResponse = null;
+      
+      if (neededCustomerRefIds.size > 0) {
+        referencesResponse = responses[0];
+        if (neededOfferingIds.size > 0) {
+          offeringsResponse = responses[1];
+        }
+      } else if (neededOfferingIds.size > 0) {
+        offeringsResponse = responses[0];
+      }
+      
+      // Assigner les données récupérées
+      if (referencesResponse) {
+        customerReferences = referencesResponse.data || [];
+        console.log(`📋 ${customerReferences.length}/${neededCustomerRefIds.size} références clients chargées`);
+        
+        // Log des références manquantes
+        const foundIds = new Set(customerReferences.map((ref: any) => ref.id));
+        const missingIds = Array.from(neededCustomerRefIds).filter(id => !foundIds.has(id));
+        if (missingIds.length > 0) {
+          console.warn(`⚠️ Références clients manquantes: ${missingIds.join(', ')}`);
+        }
+      }
+      
+      if (offeringsResponse) {
+        packagedOfferings = offeringsResponse.data || [];
+        console.log(`📦 ${packagedOfferings.length}/${neededOfferingIds.size} offres packagées chargées`);
+        
+        // Log des offres manquantes
+        const foundIds = new Set(packagedOfferings.map((off: any) => off.id));
+        const missingIds = Array.from(neededOfferingIds).filter(id => !foundIds.has(id));
+        if (missingIds.length > 0) {
+          console.warn(`⚠️ Offres packagées manquantes: ${missingIds.join(', ')}`);
+        }
+      }
+      
+      console.log('✅ Chargement intelligent terminé:', {
         customerReferences: customerReferences.length,
         packagedOfferings: packagedOfferings.length
       });
+      
+      relatedDataLoaded = true;
     } catch (error) {
-      console.error('Erreur chargement données liées:', error);
+      console.error('❌ Erreur chargement données liées:', error);
     } finally {
       loadingRelatedData = false;
     }
   };
 
-  // Fonctions utilitaires pour récupérer les données liées
-  const getCustomerReference = (id: string): CustomerReference | undefined => {
-    return customerReferences.find(ref => ref.id === id);
+  // Fonctions utilitaires pour récupérer les données liées (réactives)
+  $: getCustomerReference = (id: string): CustomerReference | undefined => {
+    const found = customerReferences.find(ref => ref.id === id);
+    if (!found && customerReferences.length > 0) {
+      console.log(`❌ Référence client non trouvée pour ID: ${id}`, {
+        searchedId: id,
+        availableIds: customerReferences.slice(0, 5).map(r => r.id),
+        totalReferences: customerReferences.length
+      });
+    }
+    return found;
   };
 
-  const getPackagedOffering = (id: string): PackagedOffering | undefined => {
-    return packagedOfferings.find(off => off.id === id);
+  $: getPackagedOffering = (id: string): PackagedOffering | undefined => {
+    const found = packagedOfferings.find(off => off.id === id);
+    if (!found && packagedOfferings.length > 0) {
+      console.log(`❌ Offre packagée non trouvée pour ID: ${id}`, {
+        searchedId: id,
+        availableIds: packagedOfferings.slice(0, 5).map(o => o.id),
+        totalOfferings: packagedOfferings.length
+      });
+    }
+    return found;
   };
 
   // Sélection des éléments
@@ -226,6 +332,7 @@
         <button
           class="btn btn-outline"
           on:click={() => {
+            relatedDataLoaded = false;
             dispatch('refresh');
             loadRelatedData();
           }}

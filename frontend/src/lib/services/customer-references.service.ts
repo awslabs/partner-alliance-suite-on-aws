@@ -44,6 +44,61 @@ export class CustomerReferencesService {
   }
 
   /**
+   * Récupérer des références clients par leurs IDs
+   */
+  async getCustomerReferencesByIds(ids: string[]): Promise<any> {
+    try {
+      console.log(`🔍 Récupération de ${ids.length} références clients par IDs`);
+      
+      // Si pas d'IDs, retourner un tableau vide
+      if (ids.length === 0) {
+        return { success: true, data: [], pagination: { total: 0 } };
+      }
+      
+      // Diviser les IDs en chunks de 100 maximum (limite API)
+      const chunks = [];
+      for (let i = 0; i < ids.length; i += 100) {
+        chunks.push(ids.slice(i, i + 100));
+      }
+      
+      console.log(`📦 Division en ${chunks.length} chunks pour respecter la limite API`);
+      
+      // Récupérer chaque chunk via l'endpoint batch
+      const allReferences = [];
+      for (let i = 0; i < chunks.length; i++) {
+        const chunk = chunks[i];
+        console.log(`🔄 Chargement du chunk ${i + 1}/${chunks.length} (${chunk.length} IDs)`);
+        
+        try {
+          // Utiliser le nouvel endpoint batch avec apiService
+          const batchResponse = await apiService.post<CustomerReference[]>(`${this.endpoint}/batch`, {
+            ids: chunk
+          });
+          
+          if (batchResponse.success && batchResponse.data) {
+            allReferences.push(...batchResponse.data);
+            console.log(`✅ Chunk ${i + 1}: ${batchResponse.data.length}/${chunk.length} références trouvées`);
+          }
+        } catch (error) {
+          console.error(`❌ Erreur chunk ${i + 1}:`, error);
+          // Continue avec les autres chunks même si un échoue
+        }
+      }
+      
+      console.log(`🎯 Total: ${allReferences.length}/${ids.length} références clients récupérées`);
+      
+      return {
+        success: true,
+        data: allReferences,
+        pagination: { total: allReferences.length }
+      };
+    } catch (error) {
+      console.error('Erreur récupération références clients par IDs:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Récupérer une référence client par ID
    */
   async getCustomerReference(id: string): Promise<ApiResponse<CustomerReference>> {

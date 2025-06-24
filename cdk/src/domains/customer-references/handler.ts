@@ -5,7 +5,8 @@ import {
   UpdateCustomerReferenceRequest,
   CustomerReferenceStatus
 } from '../../shared/types';
-import { createRepository } from '../../shared/infrastructure/dynamodb-client';
+import { createRepository, dynamoDbClient } from '../../shared/infrastructure/dynamodb-client';
+import { BatchGetCommand } from '@aws-sdk/lib-dynamodb';
 import {
   successResponse,
   paginatedResponse,
@@ -167,6 +168,54 @@ async function getCustomerReferencesStats(event: APIGatewayProxyEvent, context: 
   
   logInfo('Customer references stats calculated successfully', { total, active, recentlyAdded }, context.awsRequestId);
   return successResponse(stats, 200, context.awsRequestId);
+}
+
+// POST /customer-references/batch - Récupérer des références par IDs
+async function getCustomerReferencesByIds(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  logInfo('Getting customer references by IDs', undefined, context.awsRequestId);
+  
+  const data = parseJsonBody<{ ids: string[] }>(event.body, event.isBase64Encoded);
+  
+  if (!data.ids || !Array.isArray(data.ids) || data.ids.length === 0) {
+    throw new Error('IDs array is required and must not be empty');
+  }
+  
+  if (data.ids.length > 100) {
+    throw new Error('Maximum 100 IDs allowed per request');
+  }
+  
+  logInfo('Batch request for customer references', { count: data.ids.length }, context.awsRequestId);
+  
+  // Pour DynamoDB, nous devons faire un scan car nous n'avons que les IDs (partition keys)
+  // sans les sort keys (createdAt). BatchGet nécessite les clés complètes.
+  const result = await repository.scan();
+  const allItems = result.items;
+  
+  // Filtrer pour ne garder que les IDs demandés
+  const requestedIds = new Set(data.ids);
+  const foundItems = allItems.filter(item => requestedIds.has(item.id));
+  
+  logInfo('Customer references found by IDs', {
+    requested: data.ids.length,
+    found: foundItems.length
+  }, context.awsRequestId);
+  
+  // Retourner une réponse paginée pour la cohérence avec les autres endpoints
+  const response = paginatedResponse(
+    foundItems,
+    {
+      page: 1,
+      limit: foundItems.length,
+      total: foundItems.length,
+      totalPages: 1,
+      hasNext: false,
+      hasPrevious: false
+    },
+    200,
+    context.awsRequestId
+  );
+  
+  return response;
 }
 
 // GET /customer-references - Lister toutes les références
@@ -406,7 +455,11 @@ export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, con
       }
     
     case 'POST':
-      return await createCustomerReference(event, context);
+      if (path.includes('/batch')) {
+        return await getCustomerReferencesByIds(event, context);
+      } else {
+        return await createCustomerReference(event, context);
+      }
     
     case 'PUT':
       if (pathParameters?.id) {

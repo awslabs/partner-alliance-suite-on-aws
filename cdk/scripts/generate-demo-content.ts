@@ -486,6 +486,160 @@ async function batchInsert(tableName: string, items: Record<string, any>[], batc
   }
 }
 
+// Fonction de validation et correction des données
+function validateAndFixData(
+  customerReferences: CustomerReference[],
+  packagedOfferings: PackagedOffering[],
+  apnDesignations: APNDesignation[]
+): {
+  customerReferences: CustomerReference[],
+  packagedOfferings: PackagedOffering[],
+  apnDesignations: APNDesignation[]
+} {
+  console.log('🔍 Validation et correction des données...');
+  
+  // Créer des maps pour une recherche rapide
+  const customerRefMap = new Map(customerReferences.map(ref => [ref.id, ref]));
+  const packagedOfferingMap = new Map(packagedOfferings.map(off => [off.id, off]));
+  
+  let fixedPackagedOfferings = 0;
+  let fixedApnDesignations = 0;
+  
+  // Corriger les offres packagées
+  const correctedPackagedOfferings = packagedOfferings.map(offering => {
+    let needsFix = false;
+    
+    // Vérifier primaryCustomerReferenceId
+    if (offering.primaryCustomerReferenceId && !customerRefMap.has(offering.primaryCustomerReferenceId)) {
+      console.log(`   ⚠️  Correction offre ${offering.name}: primaryCustomerReferenceId invalide`);
+      offering.primaryCustomerReferenceId = customerReferences[0].id;
+      needsFix = true;
+    }
+    
+    // Vérifier customerReferenceIds
+    const validCustomerReferenceIds = offering.customerReferenceIds.filter(id => customerRefMap.has(id));
+    if (validCustomerReferenceIds.length !== offering.customerReferenceIds.length) {
+      console.log(`   ⚠️  Correction offre ${offering.name}: ${offering.customerReferenceIds.length - validCustomerReferenceIds.length} références invalides supprimées`);
+      offering.customerReferenceIds = validCustomerReferenceIds;
+      needsFix = true;
+    }
+    
+    // S'assurer qu'il y a au moins une référence client
+    if (offering.customerReferenceIds.length === 0) {
+      const randomRefs = customerReferences.slice(0, 3);
+      offering.customerReferenceIds = randomRefs.map(ref => ref.id);
+      offering.primaryCustomerReferenceId = randomRefs[0].id;
+      console.log(`   ⚠️  Correction offre ${offering.name}: ajout de références clients par défaut`);
+      needsFix = true;
+    }
+    
+    if (needsFix) fixedPackagedOfferings++;
+    return offering;
+  });
+  
+  // Corriger les désignations APN
+  const correctedApnDesignations = apnDesignations.map(designation => {
+    let needsFix = false;
+    
+    // Vérifier customerReferenceIds
+    const validCustomerReferenceIds = designation.customerReferenceIds.filter(id => customerRefMap.has(id));
+    if (validCustomerReferenceIds.length !== designation.customerReferenceIds.length) {
+      console.log(`   ⚠️  Correction désignation ${designation.nom}: ${designation.customerReferenceIds.length - validCustomerReferenceIds.length} références invalides supprimées`);
+      designation.customerReferenceIds = validCustomerReferenceIds;
+      needsFix = true;
+    }
+    
+    // S'assurer qu'il y a au moins une référence client
+    if (designation.customerReferenceIds.length === 0) {
+      const randomRefs = customerReferences.slice(0, 2);
+      designation.customerReferenceIds = randomRefs.map(ref => ref.id);
+      console.log(`   ⚠️  Correction désignation ${designation.nom}: ajout de références clients par défaut`);
+      needsFix = true;
+    }
+    
+    // Vérifier packagedOfferingId
+    if (designation.packagedOfferingId && !packagedOfferingMap.has(designation.packagedOfferingId)) {
+      console.log(`   ⚠️  Correction désignation ${designation.nom}: packagedOfferingId invalide supprimé`);
+      designation.packagedOfferingId = undefined;
+      needsFix = true;
+    }
+    
+    if (needsFix) fixedApnDesignations++;
+    return designation;
+  });
+  
+  console.log(`   ✅ Corrections appliquées:`);
+  console.log(`      • ${fixedPackagedOfferings} offres packagées corrigées`);
+  console.log(`      • ${fixedApnDesignations} désignations APN corrigées`);
+  
+  return {
+    customerReferences,
+    packagedOfferings: correctedPackagedOfferings,
+    apnDesignations: correctedApnDesignations
+  };
+}
+
+// Fonction de validation finale
+function validateDataIntegrity(
+  customerReferences: CustomerReference[],
+  packagedOfferings: PackagedOffering[],
+  apnDesignations: APNDesignation[]
+): boolean {
+  console.log('🔍 Validation finale de l\'intégrité des données...');
+  
+  const customerRefIds = new Set(customerReferences.map(ref => ref.id));
+  const packagedOfferingIds = new Set(packagedOfferings.map(off => off.id));
+  
+  let isValid = true;
+  let totalErrors = 0;
+  
+  // Vérifier les offres packagées
+  for (const offering of packagedOfferings) {
+    // Vérifier primaryCustomerReferenceId
+    if (offering.primaryCustomerReferenceId && !customerRefIds.has(offering.primaryCustomerReferenceId)) {
+      console.log(`   ❌ Offre ${offering.name}: primaryCustomerReferenceId invalide: ${offering.primaryCustomerReferenceId}`);
+      isValid = false;
+      totalErrors++;
+    }
+    
+    // Vérifier customerReferenceIds
+    for (const refId of offering.customerReferenceIds) {
+      if (!customerRefIds.has(refId)) {
+        console.log(`   ❌ Offre ${offering.name}: customerReferenceId invalide: ${refId}`);
+        isValid = false;
+        totalErrors++;
+      }
+    }
+  }
+  
+  // Vérifier les désignations APN
+  for (const designation of apnDesignations) {
+    // Vérifier customerReferenceIds
+    for (const refId of designation.customerReferenceIds) {
+      if (!customerRefIds.has(refId)) {
+        console.log(`   ❌ Désignation ${designation.nom}: customerReferenceId invalide: ${refId}`);
+        isValid = false;
+        totalErrors++;
+      }
+    }
+    
+    // Vérifier packagedOfferingId
+    if (designation.packagedOfferingId && !packagedOfferingIds.has(designation.packagedOfferingId)) {
+      console.log(`   ❌ Désignation ${designation.nom}: packagedOfferingId invalide: ${designation.packagedOfferingId}`);
+      isValid = false;
+      totalErrors++;
+    }
+  }
+  
+  if (isValid) {
+    console.log('   ✅ Toutes les données sont cohérentes !');
+  } else {
+    console.log(`   ❌ ${totalErrors} erreurs de cohérence détectées !`);
+  }
+  
+  return isValid;
+}
+
 // Fonction principale
 async function main(): Promise<void> {
   console.log('🚀 Génération du contenu de démonstration...\n');
@@ -493,17 +647,32 @@ async function main(): Promise<void> {
   try {
     // Génération des données
     console.log('📊 Génération des données...');
-    const customerReferences = generateCustomerReferences(113);
+    let customerReferences = generateCustomerReferences(113);
     console.log(`   ✅ ${customerReferences.length} références clients générées`);
 
-    const packagedOfferings = generatePackagedOfferings(14, customerReferences);
+    let packagedOfferings = generatePackagedOfferings(14, customerReferences);
     console.log(`   ✅ ${packagedOfferings.length} package offerings générés`);
 
-    const apnDesignations = generateAPNDesignations(9, customerReferences, packagedOfferings);
+    let apnDesignations = generateAPNDesignations(9, customerReferences, packagedOfferings);
     console.log(`   ✅ ${apnDesignations.length} APN designations générées\n`);
 
+    // Validation et correction des données
+    const correctedData = validateAndFixData(customerReferences, packagedOfferings, apnDesignations);
+    customerReferences = correctedData.customerReferences;
+    packagedOfferings = correctedData.packagedOfferings;
+    apnDesignations = correctedData.apnDesignations;
+
+    // Validation finale
+    console.log('');
+    const isValid = validateDataIntegrity(customerReferences, packagedOfferings, apnDesignations);
+    
+    if (!isValid) {
+      console.error('❌ Les données ne sont pas cohérentes après correction. Arrêt du script.');
+      process.exit(1);
+    }
+
     // Insertion dans DynamoDB
-    console.log('💾 Insertion dans DynamoDB...');
+    console.log('\n💾 Insertion dans DynamoDB...');
     
     await batchInsert(TABLES.CUSTOMER_REFERENCES, customerReferences);
     await batchInsert(TABLES.PACKAGED_OFFERINGS, packagedOfferings);
@@ -518,6 +687,8 @@ async function main(): Promise<void> {
     console.log(`   • Package offerings → Customer references: ${packagedOfferings.reduce((sum, po) => sum + po.customerReferenceIds.length, 0)} liens`);
     console.log(`   • APN designations → Customer references: ${apnDesignations.reduce((sum, apn) => sum + apn.customerReferenceIds.length, 0)} liens`);
     console.log(`   • APN designations → Package offerings: ${apnDesignations.filter(apn => apn.packagedOfferingId).length} liens`);
+    
+    console.log('\n✅ Toutes les données sont garanties cohérentes !');
 
   } catch (error) {
     console.error('❌ Erreur lors de la génération:', error);

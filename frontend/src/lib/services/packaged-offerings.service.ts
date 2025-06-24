@@ -32,6 +32,79 @@ export class PackagedOfferingsService {
   }
 
   /**
+   * Récupérer des offres packagées par leurs IDs
+   */
+  async getPackagedOfferingsByIds(ids: string[]): Promise<PaginatedResponse<PackagedOffering>> {
+    try {
+      console.log(`🔍 Récupération de ${ids.length} offres packagées par IDs`);
+      
+      // Si pas d'IDs, retourner un tableau vide
+      if (ids.length === 0) {
+        return {
+          success: true,
+          data: [],
+          pagination: {
+            page: 1,
+            limit: 100,
+            total: 0,
+            totalPages: 0,
+            hasNext: false,
+            hasPrevious: false
+          }
+        } as PaginatedResponse<PackagedOffering>;
+      }
+      
+      // Diviser les IDs en chunks de 100 maximum (limite API)
+      const chunks = [];
+      for (let i = 0; i < ids.length; i += 100) {
+        chunks.push(ids.slice(i, i + 100));
+      }
+      
+      console.log(`📦 Division en ${chunks.length} chunks pour respecter la limite API`);
+      
+      // Récupérer chaque chunk via l'endpoint batch
+      const allOfferings = [];
+      for (let i = 0; i < chunks.length; i++) {
+        const chunk = chunks[i];
+        console.log(`🔄 Chargement du chunk ${i + 1}/${chunks.length} (${chunk.length} IDs)`);
+        
+        try {
+          // Utiliser le nouvel endpoint batch avec apiService
+          const batchResponse = await apiService.post<PackagedOffering[]>(`${this.endpoint}/batch`, {
+            ids: chunk
+          });
+          
+          if (batchResponse.success && batchResponse.data) {
+            allOfferings.push(...batchResponse.data);
+            console.log(`✅ Chunk ${i + 1}: ${batchResponse.data.length}/${chunk.length} offres trouvées`);
+          }
+        } catch (error) {
+          console.error(`❌ Erreur chunk ${i + 1}:`, error);
+          // Continue avec les autres chunks même si un échoue
+        }
+      }
+      
+      console.log(`🎯 Total: ${allOfferings.length}/${ids.length} offres packagées récupérées`);
+      
+      return {
+        success: true,
+        data: allOfferings,
+        pagination: {
+          page: 1,
+          limit: 100,
+          total: allOfferings.length,
+          totalPages: Math.ceil(allOfferings.length / 100),
+          hasNext: false,
+          hasPrevious: false
+        }
+      } as PaginatedResponse<PackagedOffering>;
+    } catch (error) {
+      console.error('Erreur récupération offres packagées par IDs:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Récupérer une offre packagée par ID
    */
   async getPackagedOffering(id: string): Promise<ApiResponse<PackagedOffering>> {

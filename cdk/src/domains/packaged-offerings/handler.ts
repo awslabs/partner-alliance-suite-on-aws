@@ -294,6 +294,35 @@ async function deletePackagedOffering(event: APIGatewayProxyEvent, context: Cont
   return noContentResponse();
 }
 
+// POST /packaged-offerings/batch - Récupérer des offres par IDs
+async function getPackagedOfferingsByIds(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const data = parseJsonBody<{ ids: string[] }>(event.body, event.isBase64Encoded);
+  
+  logInfo('Getting packaged offerings by IDs', { idsCount: data.ids?.length }, context.awsRequestId);
+  
+  if (!data.ids || !Array.isArray(data.ids) || data.ids.length === 0) {
+    throw new Error('IDs array is required and must not be empty');
+  }
+  
+  if (data.ids.length > 100) {
+    throw new Error('Cannot request more than 100 packaged offerings at once');
+  }
+  
+  // Récupérer toutes les offres et filtrer par IDs
+  const result = await repository.scan();
+  const allItems = result.items;
+  
+  // Filtrer les items qui correspondent aux IDs demandés
+  const requestedItems = allItems.filter(item => data.ids.includes(item.id));
+  
+  logInfo('Packaged offerings retrieved by IDs', {
+    requested: data.ids.length,
+    found: requestedItems.length
+  }, context.awsRequestId);
+  
+  return successResponse(requestedItems, 200, context.awsRequestId);
+}
+
 // Handler principal avec routage
 export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> => {
   // Gestion des événements de test direct (non API Gateway)
@@ -328,7 +357,11 @@ export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, con
       }
     
     case 'POST':
-      return await createPackagedOffering(event, context);
+      if (path.includes('/batch')) {
+        return await getPackagedOfferingsByIds(event, context);
+      } else {
+        return await createPackagedOffering(event, context);
+      }
     
     case 'PUT':
       if (pathParameters?.id) {

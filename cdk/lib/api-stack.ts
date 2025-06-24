@@ -182,6 +182,7 @@ export class ApiStack extends cdk.Stack {
     const customerReferencesResource = this.api.root.addResource('customer-references');
     const customerReferenceResource = customerReferencesResource.addResource('{id}');
     const customerReferencesStatsResource = customerReferencesResource.addResource('stats');
+    const customerReferencesBatchResource = customerReferencesResource.addResource('batch');
 
     // Intégrations Lambda pour Customer References
     const customerReferencesIntegration = new apigateway.LambdaIntegration(this.customerReferencesFunction, {
@@ -258,10 +259,21 @@ export class ApiStack extends cdk.Stack {
       ...corsMethodOptions,
     });
 
+    // Batch endpoint for Customer References
+    customerReferencesBatchResource.addMethod('POST', customerReferencesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
+      ...corsMethodOptions,
+    });
+
     // Routes Packaged Offerings
     const packagedOfferingsResource = this.api.root.addResource('packaged-offerings');
     const packagedOfferingResource = packagedOfferingsResource.addResource('{id}');
     const packagedOfferingsStatsResource = packagedOfferingsResource.addResource('stats');
+    const packagedOfferingsBatchResource = packagedOfferingsResource.addResource('batch');
 
     // Intégrations Lambda pour Packaged Offerings
     const packagedOfferingsIntegration = new apigateway.LambdaIntegration(this.packagedOfferingsFunction, {
@@ -299,6 +311,16 @@ export class ApiStack extends cdk.Stack {
     packagedOfferingsStatsResource.addMethod('GET', packagedOfferingsIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Batch endpoint for Packaged Offerings
+    packagedOfferingsBatchResource.addMethod('POST', packagedOfferingsIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
       ...corsMethodOptions,
     });
 
