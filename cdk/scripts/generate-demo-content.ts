@@ -1,0 +1,531 @@
+#!/usr/bin/env ts-node
+
+/**
+ * Script de génération de contenu de démonstration
+ *
+ * Ce script génère :
+ * - 113 références clients
+ * - 14 package offerings (avec références aux clients)
+ * - 9 APN designations (avec références aux clients et package offerings)
+ *
+ * Usage: npm run generate-demo-content
+ */
+
+import { randomUUID } from 'crypto';
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocumentClient, PutCommand, BatchWriteCommand } from '@aws-sdk/lib-dynamodb';
+import { fromIni } from '@aws-sdk/credential-providers';
+import {
+  CustomerReference,
+  PackagedOffering,
+  APNDesignation,
+  ContactPerson,
+  CustomerReferenceStatus,
+  PackagedOfferingStatus,
+  APNDesignationStatus,
+  APNDesignationType,
+  AVAILABLE_DESIGNATIONS
+} from '../src/shared/types/index';
+
+// Configuration AWS avec profil dev
+const client = new DynamoDBClient({
+  region: process.env.AWS_REGION || 'us-east-1',
+  credentials: fromIni({ profile: 'dev' })
+});
+
+const dynamoDbClient = DynamoDBDocumentClient.from(client, {
+  marshallOptions: {
+    convertEmptyValues: true,
+    removeUndefinedValues: true,
+    convertClassInstanceToMap: true,
+  },
+  unmarshallOptions: {
+    wrapNumbers: false,
+  },
+});
+
+// Noms des tables
+const TABLES = {
+  CUSTOMER_REFERENCES: 'CustomerReferences',
+  PACKAGED_OFFERINGS: 'PackagedOfferings',
+  APN_DESIGNATIONS: 'APNDesignations'
+};
+
+// Données de base pour la génération
+const INDUSTRIES = [
+  'Technology', 'Finance', 'Healthcare', 'Retail', 'Manufacturing',
+  'Education', 'Government', 'Media', 'Transportation', 'Energy',
+  'Real Estate', 'Non-Profit', 'Automotive', 'Telecommunications'
+];
+
+const REGIONS = [
+  'North America', 'Europe', 'Asia Pacific', 'Latin America', 
+  'Middle East', 'Africa', 'Global'
+];
+
+const AWS_SERVICES = [
+  'EC2', 'Lambda', 'S3', 'DynamoDB', 'RDS', 'API Gateway',
+  'CloudFront', 'VPC', 'IAM', 'Cognito', 'SQS', 'SNS',
+  'CloudWatch', 'CloudFormation', 'ECS', 'EKS', 'Fargate'
+];
+
+const COMPANY_NAMES = [
+  'TechCorp Solutions', 'Global Finance Ltd', 'HealthTech Innovations', 
+  'RetailMax Systems', 'Manufacturing Pro', 'EduTech Platform',
+  'GovCloud Services', 'MediaStream Corp', 'TransLogistics Inc',
+  'EnergyFlow Systems', 'PropTech Solutions', 'CharityConnect',
+  'AutoTech Industries', 'TelecomNext', 'DataAnalytics Pro',
+  'CloudFirst Corp', 'SecureBank Systems', 'MedDevice Solutions',
+  'ShopSmart Technologies', 'IndustrialIoT Corp', 'LearnOnline Platform',
+  'CityServices Tech', 'StreamMedia Solutions', 'LogiTech Transport',
+  'GreenEnergy Systems', 'RealEstate Digital', 'NonProfit Cloud',
+  'SmartCar Technologies', 'ConnectTel Systems', 'FinanceSecure Corp',
+  'HealthCloud Solutions', 'RetailAnalytics Inc', 'ManufacturingAI',
+  'EduCloud Platform', 'GovTech Solutions', 'MediaCloud Corp',
+  'TransportTech Inc', 'EnergyAnalytics', 'PropCloud Systems',
+  'CharityTech Solutions', 'AutoCloud Corp', 'TelecomCloud Inc',
+  'DataSecure Systems', 'CloudAnalytics Pro', 'BankTech Solutions',
+  'MedCloud Innovations', 'ShopCloud Technologies', 'IndustrialCloud',
+  'LearnTech Platform', 'CityCloud Services', 'StreamTech Solutions',
+  'LogiCloud Transport', 'GreenTech Systems', 'RealCloud Digital',
+  'NonProfitTech', 'SmartTech Industries', 'ConnectCloud Systems',
+  'SecureFinance Corp', 'HealthTech Cloud', 'RetailTech Inc',
+  'ManufacturingCloud', 'EduTech Solutions', 'GovCloud Corp',
+  'MediaTech Solutions', 'TransportCloud Inc', 'EnergyTech Systems',
+  'PropTech Digital', 'CharityCloud Solutions', 'AutoTech Cloud',
+  'TelecomTech Corp', 'DataCloud Systems', 'AnalyticsCloud Pro',
+  'BankCloud Solutions', 'MedTech Innovations', 'ShopTech Cloud',
+  'IndustrialTech Corp', 'LearnCloud Platform', 'CityTech Solutions',
+  'StreamCloud Corp', 'LogiTech Cloud', 'GreenCloud Systems',
+  'RealTech Digital', 'NonProfitCloud', 'SmartCloud Industries',
+  'ConnectTech Systems', 'SecureCloud Corp', 'HealthAnalytics',
+  'RetailCloud Inc', 'ManufacturingTech', 'EduAnalytics Platform',
+  'GovAnalytics Corp', 'MediaAnalytics Solutions', 'TransportAnalytics',
+  'EnergyCloud Systems', 'PropAnalytics Digital', 'CharityAnalytics',
+  'AutoAnalytics Corp', 'TelecomAnalytics', 'DataTech Systems',
+  'CloudTech Pro', 'BankAnalytics Solutions', 'MedAnalytics Corp',
+  'ShopAnalytics Tech', 'IndustrialAnalytics', 'LearnAnalytics',
+  'CityAnalytics Tech', 'StreamAnalytics Corp', 'LogiAnalytics',
+  'GreenAnalytics Systems', 'RealAnalytics Digital', 'NonProfitAnalytics',
+  'SmartAnalytics Corp', 'ConnectAnalytics', 'SecureAnalytics Corp',
+  'HealthData Solutions', 'RetailData Inc', 'ManufacturingData',
+  'EduData Platform', 'GovData Corp', 'MediaData Solutions',
+  'TransportData Inc', 'EnergyData Systems', 'PropData Digital',
+  'CharityData Solutions', 'AutoData Corp', 'TelecomData Inc',
+  'DataFlow Systems', 'CloudData Pro', 'BankData Solutions'
+];
+
+const PROJECT_TYPES = [
+  'Cloud Migration', 'Digital Transformation', 'Data Analytics Platform',
+  'Serverless Architecture', 'Microservices Implementation', 'DevOps Automation',
+  'Security Enhancement', 'Cost Optimization', 'Performance Optimization',
+  'Disaster Recovery', 'Multi-Region Deployment', 'Container Orchestration',
+  'Machine Learning Pipeline', 'Real-time Analytics', 'API Modernization'
+];
+
+const PACKAGE_CATEGORIES = [
+  'Cloud Migration', 'Data & Analytics', 'DevOps & Automation',
+  'Security & Compliance', 'Serverless Solutions', 'Container Solutions',
+  'Machine Learning', 'IoT Solutions', 'API Development', 'Monitoring & Observability'
+];
+
+// Utilitaires
+function generateId(): string {
+  try {
+    return randomUUID();
+  } catch {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+      const r = Math.random() * 16 | 0;
+      const v = c == 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  }
+}
+
+function generateTimestamp(): string {
+  return new Date().toISOString();
+}
+
+function randomChoice<T>(array: T[]): T {
+  return array[Math.floor(Math.random() * array.length)];
+}
+
+function randomChoices<T>(array: T[], count: number): T[] {
+  const shuffled = [...array].sort(() => 0.5 - Math.random());
+  return shuffled.slice(0, Math.min(count, array.length));
+}
+
+function randomInt(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function generateEmail(name: string, company: string): string {
+  const firstName = name.split(' ')[0].toLowerCase();
+  const companyDomain = company.toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+    .substring(0, 10);
+  return `${firstName}@${companyDomain}.com`;
+}
+
+function generatePhone(): string {
+  const formats = [
+    '+1-555-###-####',
+    '+33-1-##-##-##-##',
+    '+44-20-####-####',
+    '+49-30-########'
+  ];
+  const format = randomChoice(formats);
+  return format.replace(/#/g, () => Math.floor(Math.random() * 10).toString());
+}
+
+// Génération des données
+function generateCustomerReferences(count: number): CustomerReference[] {
+  const references: CustomerReference[] = [];
+  const now = new Date();
+  
+  for (let i = 0; i < count; i++) {
+    const clientName = randomChoice(COMPANY_NAMES);
+    const projectType = randomChoice(PROJECT_TYPES);
+    const industry = randomChoice(INDUSTRIES);
+    const region = randomChoice(REGIONS);
+    const services = randomChoices(AWS_SERVICES, randomInt(3, 8));
+    const createdDate = new Date(now.getTime() - randomInt(0, 365 * 24 * 60 * 60 * 1000));
+    
+    const contactName = `${randomChoice(['John', 'Jane', 'Michael', 'Sarah', 'David', 'Lisa', 'Robert', 'Emily'])} ${randomChoice(['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis'])}`;
+    
+    const contactPerson: ContactPerson = {
+      name: contactName,
+      title: randomChoice(['CTO', 'IT Director', 'VP Engineering', 'Lead Architect', 'DevOps Manager']),
+      email: generateEmail(contactName, clientName),
+      phone: generatePhone()
+    };
+
+    const outcomes = [
+      `Reduced infrastructure costs by ${randomInt(20, 60)}%`,
+      `Improved application performance by ${randomInt(30, 80)}%`,
+      `Reduced deployment time by ${randomInt(40, 90)}%`,
+      `Enhanced security posture`,
+      `Achieved 99.9% uptime`,
+      `Scaled to handle ${randomInt(10, 100)}x more traffic`
+    ];
+
+    const reference: CustomerReference = {
+      id: generateId(),
+      createdAt: createdDate.toISOString(),
+      updatedAt: createdDate.toISOString(),
+      clientName,
+      projectName: `${clientName} ${projectType}`,
+      description: `Comprehensive ${projectType.toLowerCase()} project for ${clientName} in the ${industry.toLowerCase()} sector. This project involved modernizing their infrastructure using AWS services to improve scalability, security, and cost-effectiveness. The solution leveraged ${services.slice(0, 3).join(', ')} and other AWS services to deliver a robust, cloud-native architecture.`,
+      industry,
+      region,
+      services,
+      outcomes: randomChoices(outcomes, randomInt(2, 4)),
+      testimonial: `"The team delivered exceptional results, transforming our infrastructure and significantly improving our operational efficiency. The ${projectType.toLowerCase()} was completed on time and exceeded our expectations." - ${contactName}, ${contactPerson.title}`,
+      contactPerson,
+      status: randomChoice(['active', 'active', 'active', 'inactive'] as CustomerReferenceStatus[]),
+      isPublic: Math.random() > 0.3, // 70% public
+      publishedDate: Math.random() > 0.5 ? createdDate.toISOString() : undefined,
+      tags: [
+        industry.toLowerCase(),
+        region.toLowerCase().replace(' ', '-'),
+        ...services.slice(0, 3).map(s => s.toLowerCase())
+      ],
+      logoUrl: `https://logo.clearbit.com/${clientName.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`,
+      caseStudyUrl: Math.random() > 0.7 ? `https://aws.amazon.com/solutions/case-studies/${clientName.toLowerCase().replace(/[^a-z0-9]/g, '-')}/` : undefined
+    };
+
+    references.push(reference);
+  }
+
+  return references;
+}
+
+function generatePackagedOfferings(count: number, customerReferences: CustomerReference[]): PackagedOffering[] {
+  const offerings: PackagedOffering[] = [];
+  const now = new Date();
+
+  const offeringTemplates = [
+    {
+      name: 'AWS Cloud Migration Accelerator',
+      category: 'Cloud Migration',
+      description: 'Comprehensive cloud migration service to move your workloads to AWS with minimal downtime and maximum efficiency.',
+      services: ['EC2', 'S3', 'RDS', 'VPC', 'CloudFormation'],
+      features: ['Assessment & Planning', 'Migration Strategy', 'Automated Migration Tools', 'Testing & Validation'],
+      duration: { min: 8, max: 16, unit: 'weeks' as const }
+    },
+    {
+      name: 'Serverless Application Development',
+      category: 'Serverless Solutions',
+      description: 'Build scalable, cost-effective applications using AWS serverless technologies.',
+      services: ['Lambda', 'API Gateway', 'DynamoDB', 'S3', 'CloudWatch'],
+      features: ['Event-driven Architecture', 'Auto-scaling', 'Pay-per-use Model', 'Monitoring & Logging'],
+      duration: { min: 6, max: 12, unit: 'weeks' as const }
+    },
+    {
+      name: 'Data Analytics Platform',
+      category: 'Data & Analytics',
+      description: 'End-to-end data analytics solution for real-time insights and business intelligence.',
+      services: ['Kinesis', 'Glue', 'Athena', 'QuickSight', 'S3'],
+      features: ['Real-time Processing', 'Data Lake Architecture', 'Interactive Dashboards', 'ML Integration'],
+      duration: { min: 10, max: 20, unit: 'weeks' as const }
+    },
+    {
+      name: 'DevOps Automation Suite',
+      category: 'DevOps & Automation',
+      description: 'Complete CI/CD pipeline implementation with infrastructure as code.',
+      services: ['CodePipeline', 'CodeBuild', 'CodeDeploy', 'CloudFormation', 'ECR'],
+      features: ['Automated Testing', 'Infrastructure as Code', 'Blue-Green Deployment', 'Monitoring'],
+      duration: { min: 4, max: 8, unit: 'weeks' as const }
+    },
+    {
+      name: 'Container Orchestration Platform',
+      category: 'Container Solutions',
+      description: 'Kubernetes-based container platform for microservices architecture.',
+      services: ['EKS', 'ECR', 'Fargate', 'Load Balancer', 'CloudWatch'],
+      features: ['Auto-scaling', 'Service Mesh', 'Security Scanning', 'Multi-AZ Deployment'],
+      duration: { min: 6, max: 14, unit: 'weeks' as const }
+    },
+    {
+      name: 'Security & Compliance Framework',
+      category: 'Security & Compliance',
+      description: 'Comprehensive security implementation following AWS best practices and compliance standards.',
+      services: ['IAM', 'WAF', 'Shield', 'KMS', 'CloudTrail'],
+      features: ['Identity Management', 'Threat Detection', 'Compliance Monitoring', 'Encryption'],
+      duration: { min: 8, max: 12, unit: 'weeks' as const }
+    },
+    {
+      name: 'Machine Learning Pipeline',
+      category: 'Machine Learning',
+      description: 'End-to-end ML pipeline for model training, deployment, and monitoring.',
+      services: ['SageMaker', 'Lambda', 'S3', 'Kinesis', 'CloudWatch'],
+      features: ['Model Training', 'Automated Deployment', 'A/B Testing', 'Performance Monitoring'],
+      duration: { min: 12, max: 24, unit: 'weeks' as const }
+    },
+    {
+      name: 'IoT Data Processing Platform',
+      category: 'IoT Solutions',
+      description: 'Scalable IoT platform for device management and data processing.',
+      services: ['IoT Core', 'Kinesis', 'Lambda', 'DynamoDB', 'QuickSight'],
+      features: ['Device Management', 'Real-time Processing', 'Data Visualization', 'Alerting'],
+      duration: { min: 10, max: 18, unit: 'weeks' as const }
+    },
+    {
+      name: 'API Management Platform',
+      category: 'API Development',
+      description: 'Complete API lifecycle management with security and monitoring.',
+      services: ['API Gateway', 'Lambda', 'Cognito', 'CloudWatch', 'WAF'],
+      features: ['API Design', 'Authentication', 'Rate Limiting', 'Analytics'],
+      duration: { min: 4, max: 10, unit: 'weeks' as const }
+    },
+    {
+      name: 'Monitoring & Observability Suite',
+      category: 'Monitoring & Observability',
+      description: 'Comprehensive monitoring solution for applications and infrastructure.',
+      services: ['CloudWatch', 'X-Ray', 'CloudTrail', 'SNS', 'Lambda'],
+      features: ['Application Monitoring', 'Distributed Tracing', 'Alerting', 'Log Analysis'],
+      duration: { min: 3, max: 6, unit: 'weeks' as const }
+    }
+  ];
+
+  for (let i = 0; i < count; i++) {
+    const template = offeringTemplates[i % offeringTemplates.length];
+    const createdDate = new Date(now.getTime() - randomInt(0, 180 * 24 * 60 * 60 * 1000));
+    
+    // Sélectionner des références clients aléatoires (2-6 références par offering)
+    const selectedReferences = randomChoices(customerReferences, randomInt(2, 6));
+    const primaryReference = randomChoice(selectedReferences);
+
+    const offering: PackagedOffering = {
+      id: generateId(),
+      createdAt: createdDate.toISOString(),
+      updatedAt: createdDate.toISOString(),
+      name: i > 9 ? `${template.name} v${Math.floor(i/10) + 2}` : template.name,
+      description: template.description,
+      category: template.category,
+      subcategory: randomChoice(['Standard', 'Premium', 'Enterprise']),
+      services: template.services,
+      features: template.features,
+      benefits: [
+        'Faster time to market',
+        'Reduced operational costs',
+        'Improved scalability',
+        'Enhanced security',
+        'Better performance'
+      ],
+      targetAudience: [
+        randomChoice(['Startups', 'SMBs', 'Enterprise']),
+        randomChoice(['Technology', 'Finance', 'Healthcare', 'Retail'])
+      ],
+      prerequisites: [
+        'AWS Account setup',
+        'Basic cloud knowledge',
+        'Dedicated project team'
+      ],
+      deliverables: [
+        'Architecture documentation',
+        'Implementation guide',
+        'Training materials',
+        'Support documentation'
+      ],
+      duration: template.duration,
+      pricing: {
+        model: randomChoice(['fixed', 'hourly', 'custom']),
+        amount: Math.random() > 0.5 ? randomInt(50000, 500000) : undefined,
+        currency: 'USD',
+        description: 'Pricing varies based on scope and requirements'
+      },
+      status: randomChoice(['active', 'active', 'active', 'review', 'draft'] as PackagedOfferingStatus[]),
+      tags: [
+        template.category.toLowerCase().replace(' ', '-'),
+        ...template.services.slice(0, 3).map(s => s.toLowerCase())
+      ],
+      documentationUrl: `https://docs.company.com/offerings/${template.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}`,
+      salesSheetUrl: `https://sales.company.com/sheets/${template.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}.pdf`,
+      primaryCustomerReferenceId: primaryReference.id,
+      customerReferenceIds: selectedReferences.map(ref => ref.id),
+      apn: Math.random() > 0.5 ? {
+        ftr: Math.random() > 0.5,
+        fieldReadyKit: Math.random() > 0.7 ? {
+          salesKitUrl: `https://private.company.com/apn/sales-kit-${generateId()}.pdf`,
+          techKitUrl: `https://private.company.com/apn/tech-kit-${generateId()}.pdf`
+        } : undefined,
+        solutionId: Math.random() > 0.6 ? `S-${randomInt(100000, 999999)}` : undefined
+      } : undefined
+    };
+
+    offerings.push(offering);
+  }
+
+  return offerings;
+}
+
+function generateAPNDesignations(count: number, customerReferences: CustomerReference[], packagedOfferings: PackagedOffering[]): APNDesignation[] {
+  const designations: APNDesignation[] = [];
+  const now = new Date();
+
+  const designationTemplates = [
+    { type: 'Competency' as APNDesignationType, designation: 'Migration Competency' },
+    { type: 'Competency' as APNDesignationType, designation: 'Data & Analytics Competency' },
+    { type: 'Competency' as APNDesignationType, designation: 'DevOps Competency' },
+    { type: 'Competency' as APNDesignationType, designation: 'Security Competency' },
+    { type: 'Competency' as APNDesignationType, designation: 'Serverless Competency' },
+    { type: 'Service Delivery' as APNDesignationType, designation: 'Migration Consulting Services' },
+    { type: 'Service Delivery' as APNDesignationType, designation: 'Application Development Services' },
+    { type: 'Service Ready' as APNDesignationType, designation: 'Well-Architected Review' },
+    { type: 'MSP' as APNDesignationType, designation: 'Managed Service Provider (MSP)' }
+  ];
+
+  for (let i = 0; i < count; i++) {
+    const template = designationTemplates[i % designationTemplates.length];
+    const createdDate = new Date(now.getTime() - randomInt(0, 365 * 24 * 60 * 60 * 1000));
+    
+    // Sélectionner des références clients (max 4)
+    const selectedReferences = randomChoices(customerReferences, randomInt(2, 4));
+    
+    // Sélectionner une offre packagée associée (optionnel)
+    const associatedOffering = Math.random() > 0.3 ? randomChoice(packagedOfferings) : undefined;
+
+    const statuses: APNDesignationStatus[] = ['à démarrer', 'en cours', 'soumise', 'passée', 'archivée'];
+    const status = randomChoice(statuses);
+    
+    let dateObtention: string | undefined;
+    let dateRenouvellement: string | undefined;
+    
+    if (status === 'passée') {
+      dateObtention = new Date(createdDate.getTime() + randomInt(30, 180) * 24 * 60 * 60 * 1000).toISOString();
+      dateRenouvellement = new Date(new Date(dateObtention).getTime() + 365 * 24 * 60 * 60 * 1000).toISOString();
+    }
+
+    const designation: APNDesignation = {
+      id: generateId(),
+      createdAt: createdDate.toISOString(),
+      updatedAt: createdDate.toISOString(),
+      nom: `${template.designation} ${i > 8 ? `(${Math.floor(i/9) + 1})` : ''}`,
+      type: template.type,
+      designation: template.designation,
+      statut: status,
+      dateObtention,
+      dateRenouvellement,
+      customerReferenceIds: selectedReferences.map(ref => ref.id),
+      packagedOfferingId: associatedOffering?.id
+    };
+
+    designations.push(designation);
+  }
+
+  return designations;
+}
+
+// Fonction pour insérer les données par batch
+async function batchInsert(tableName: string, items: Record<string, any>[], batchSize: number = 25): Promise<void> {
+  console.log(`📝 Insertion de ${items.length} éléments dans ${tableName}...`);
+  
+  for (let i = 0; i < items.length; i += batchSize) {
+    const batch = items.slice(i, i + batchSize);
+    const putRequests = batch.map(item => ({
+      PutRequest: { Item: item as Record<string, any> }
+    }));
+
+    try {
+      await dynamoDbClient.send(new BatchWriteCommand({
+        RequestItems: {
+          [tableName]: putRequests
+        }
+      }));
+      
+      console.log(`   ✅ Batch ${Math.floor(i/batchSize) + 1}/${Math.ceil(items.length/batchSize)} inséré`);
+      
+      // Petite pause pour éviter le throttling
+      if (i + batchSize < items.length) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+    } catch (error) {
+      console.error(`   ❌ Erreur lors de l'insertion du batch ${Math.floor(i/batchSize) + 1}:`, error);
+      throw error;
+    }
+  }
+}
+
+// Fonction principale
+async function main(): Promise<void> {
+  console.log('🚀 Génération du contenu de démonstration...\n');
+
+  try {
+    // Génération des données
+    console.log('📊 Génération des données...');
+    const customerReferences = generateCustomerReferences(113);
+    console.log(`   ✅ ${customerReferences.length} références clients générées`);
+
+    const packagedOfferings = generatePackagedOfferings(14, customerReferences);
+    console.log(`   ✅ ${packagedOfferings.length} package offerings générés`);
+
+    const apnDesignations = generateAPNDesignations(9, customerReferences, packagedOfferings);
+    console.log(`   ✅ ${apnDesignations.length} APN designations générées\n`);
+
+    // Insertion dans DynamoDB
+    console.log('💾 Insertion dans DynamoDB...');
+    
+    await batchInsert(TABLES.CUSTOMER_REFERENCES, customerReferences);
+    await batchInsert(TABLES.PACKAGED_OFFERINGS, packagedOfferings);
+    await batchInsert(TABLES.APN_DESIGNATIONS, apnDesignations);
+
+    console.log('\n🎉 Génération terminée avec succès !');
+    console.log('\n📈 Résumé:');
+    console.log(`   • ${customerReferences.length} références clients`);
+    console.log(`   • ${packagedOfferings.length} package offerings`);
+    console.log(`   • ${apnDesignations.length} APN designations`);
+    console.log('\n🔗 Relations créées:');
+    console.log(`   • Package offerings → Customer references: ${packagedOfferings.reduce((sum, po) => sum + po.customerReferenceIds.length, 0)} liens`);
+    console.log(`   • APN designations → Customer references: ${apnDesignations.reduce((sum, apn) => sum + apn.customerReferenceIds.length, 0)} liens`);
+    console.log(`   • APN designations → Package offerings: ${apnDesignations.filter(apn => apn.packagedOfferingId).length} liens`);
+
+  } catch (error) {
+    console.error('❌ Erreur lors de la génération:', error);
+    process.exit(1);
+  }
+}
+
+// Exécution du script
+if (require.main === module) {
+  main().catch(console.error);
+}

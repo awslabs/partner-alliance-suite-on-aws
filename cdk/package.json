@@ -27,7 +27,8 @@
     "deploy:database": "npm run build && cdk deploy  --profile dev DatabaseStack",
     "destroy": "cdk destroy --all  --profile dev",
     "clean-tables-content": "cross-env AWS_PROFILE=dev npx ts-node scripts/clean-tables-content.ts",
-    "clean-tables-content:force": "cross-env AWS_PROFILE=dev npx ts-node scripts/clean-tables-content.ts --force"
+    "clean-tables-content:force": "cross-env AWS_PROFILE=dev npx ts-node scripts/clean-tables-content.ts --force",
+    "generate-demo-content": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-demo-content.ts"
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.149",
