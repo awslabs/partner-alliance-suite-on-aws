@@ -211,6 +211,9 @@ export interface PackagedOffering extends BaseEntity {
   tags: string[];
   documentationUrl?: string;
   salesSheetUrl?: string;
+  
+  // Relations avec les références clients
+  primaryCustomerReferenceId?: string; // ID de la référence client principale (optionnel)
   customerReferenceIds: string[]; // IDs des CustomerReference existantes
   
   // APN Information (optionnel)
@@ -283,6 +286,9 @@ export interface CreatePackagedOfferingRequest {
   tags: string[];
   documentationUrl?: string;
   salesSheetUrl?: string;
+  
+  // Relations avec les références clients
+  primaryCustomerReferenceId?: string; // ID de la référence client principale (optionnel)
   customerReferenceIds: string[];
   
   // APN Information (optionnel)

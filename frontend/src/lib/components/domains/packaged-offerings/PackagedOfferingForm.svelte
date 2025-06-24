@@ -1,12 +1,14 @@
 <script lang="ts">
-  import { createEventDispatcher } from "svelte";
+  import { createEventDispatcher, onMount } from "svelte";
   import type {
     PackagedOffering,
     CreatePackagedOfferingRequest,
     UpdatePackagedOfferingRequest,
     PackagedOfferingStatus,
+    CustomerReference,
   } from "$lib/types/domains.types";
   import { PACKAGED_OFFERING_CATEGORIES } from "$lib/types/domains.types";
+  import { customerReferencesService } from "$lib/services/customer-references.service";
 
   const dispatch = createEventDispatcher();
 
@@ -54,6 +56,7 @@
       tags: offeringData?.tags || [],
       documentationUrl: offeringData?.documentationUrl || "",
       salesSheetUrl: offeringData?.salesSheetUrl || "",
+      primaryCustomerReferenceId: offeringData?.primaryCustomerReferenceId || "",
       customerReferenceIds: offeringData?.customerReferenceIds || [],
       apn: {
         ftr: offeringData?.apn?.ftr || false,
@@ -156,6 +159,37 @@
   let deliverablesText = "";
   let tagsText = "";
   let targetAudienceText = "";
+
+  // Variables pour les références clients
+  let customerReferences: CustomerReference[] = [];
+  let loadingCustomerReferences = false;
+  let customerReferencesError: string | null = null;
+
+  // Charger les références clients au montage du composant
+  onMount(async () => {
+    await loadCustomerReferences();
+  });
+
+  const loadCustomerReferences = async () => {
+    try {
+      loadingCustomerReferences = true;
+      customerReferencesError = null;
+      const response = await customerReferencesService.getCustomerReferences({
+        limit: 100 // Limite maximale autorisée par l'API
+        // Pas de filtre par status pour l'instant car cela peut causer des problèmes
+      });
+      
+      // Le service peut retourner soit response.data soit response.items
+      customerReferences = response.data || (response as any).items || [];
+      console.log('🔍 Références clients chargées:', customerReferences.length, customerReferences);
+    } catch (error) {
+      console.error('Erreur chargement références clients:', error);
+      customerReferencesError = 'Impossible de charger les références clients';
+      customerReferences = [];
+    } finally {
+      loadingCustomerReferences = false;
+    }
+  };
 
   const validateForm = (): boolean => {
     validationErrors = {};
@@ -464,6 +498,69 @@
           <div role="alert" class="mt-4 alert alert-soft alert-error">
             {validationErrors.status}
           </div>
+        {/if}
+      </div>
+    </div>
+  </div>
+
+  <!-- Référence client principale -->
+  <div class="card bg-base-100 mb-8 shadow">
+    <div class="card-body w-full">
+      <h3 class="card-title">Référence client principale</h3>
+      <p class="text-sm text-gray-600 mb-4">
+        Sélectionnez une référence client qui servira d'exemple principal pour cette offre packagée.
+      </p>
+
+      {#if customerReferencesError}
+        <div role="alert" class="mb-4 alert alert-soft alert-error">
+          {customerReferencesError}
+          <button
+            type="button"
+            class="btn btn-sm btn-outline ml-2"
+            on:click={loadCustomerReferences}
+          >
+            Réessayer
+          </button>
+        </div>
+      {/if}
+
+      <div class="mt-2">
+        <label class="select w-full">
+          <span class="label w-64">Référence client</span>
+          <select
+            id="primaryCustomerReferenceId"
+            bind:value={formData.primaryCustomerReferenceId}
+            disabled={loadingCustomerReferences}
+          >
+            <option value="">Aucune référence sélectionnée</option>
+            {#if loadingCustomerReferences}
+              <option disabled>Chargement des références...</option>
+            {:else}
+              {#each customerReferences as reference}
+                <option value={reference.id}>
+                  {reference.clientName} - {reference.projectName}
+                </option>
+              {/each}
+            {/if}
+          </select>
+        </label>
+        
+        {#if formData.primaryCustomerReferenceId}
+          {@const selectedReference = customerReferences.find(ref => ref.id === formData.primaryCustomerReferenceId)}
+          {#if selectedReference}
+            <div class="mt-3 p-3 bg-base-200 rounded-lg">
+              <h4 class="font-semibold text-sm mb-2">Aperçu de la référence sélectionnée :</h4>
+              <div class="text-sm space-y-1">
+                <p><strong>Client :</strong> {selectedReference.clientName}</p>
+                <p><strong>Projet :</strong> {selectedReference.projectName}</p>
+                <p><strong>Secteur :</strong> {selectedReference.industry}</p>
+                <p><strong>Région :</strong> {selectedReference.region}</p>
+                {#if selectedReference.description}
+                  <p><strong>Description :</strong> {selectedReference.description.substring(0, 150)}{selectedReference.description.length > 150 ? '...' : ''}</p>
+                {/if}
+              </div>
+            </div>
+          {/if}
         {/if}
       </div>
     </div>

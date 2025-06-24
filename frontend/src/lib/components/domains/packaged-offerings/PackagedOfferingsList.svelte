@@ -1,9 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
-  import type { PackagedOffering } from '$lib/types/domains.types';
+  import type { PackagedOffering, CustomerReference } from '$lib/types/domains.types';
   import { PACKAGED_OFFERING_CATEGORIES } from '$lib/types/domains.types';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { customerReferencesService } from '$lib/services/customer-references.service';
   
   // Props
   export let packagedOfferings: PackagedOffering[] = [];
@@ -20,6 +21,10 @@
   let selectedItems: Set<string> = new Set();
   let showDeleteConfirm = false;
   let itemToDelete: PackagedOffering | null = null;
+  
+  // Map pour stocker les références clients par ID
+  let customerReferencesMap: Map<string, CustomerReference> = new Map();
+  let loadingCustomerReferences = false;
   
   const handleSelectAll = (event: Event) => {
     const target = event.target as HTMLInputElement;
@@ -99,6 +104,53 @@
     }
     return pricing.model || 'N/A';
   };
+
+  // Charger les références clients au montage du composant
+  onMount(async () => {
+    await loadCustomerReferences();
+  });
+
+  const loadCustomerReferences = async () => {
+    try {
+      loadingCustomerReferences = true;
+      const response = await customerReferencesService.getCustomerReferences({
+        limit: 100 // Limite maximale autorisée par l'API
+      });
+      
+      // Créer un map pour un accès rapide par ID
+      customerReferencesMap = new Map();
+      const references = response.data || (response as any).items || [];
+      references.forEach(ref => {
+        customerReferencesMap.set(ref.id, ref);
+      });
+      
+      console.log('🔍 Map des références clients créée:', customerReferencesMap.size, 'références');
+    } catch (error) {
+      console.error('Erreur chargement références clients:', error);
+    } finally {
+      loadingCustomerReferences = false;
+    }
+  };
+
+  const getCustomerReferenceInfo = (referenceId?: string) => {
+    if (!referenceId) return null;
+    const ref = customerReferencesMap.get(referenceId);
+    console.log('🔍 Recherche référence client:', referenceId, 'trouvée:', !!ref, ref?.clientName);
+    return ref;
+  };
+
+  // Debug: Log des offres packagées reçues
+  $: if (packagedOfferings && packagedOfferings.length > 0) {
+    console.log('📦 Offres packagées reçues:', packagedOfferings.length);
+    packagedOfferings.forEach((offering, index) => {
+      console.log(`📦 Offre ${index + 1}:`, {
+        name: offering.name,
+        id: offering.id,
+        primaryCustomerReferenceId: offering.primaryCustomerReferenceId,
+        hasProperty: 'primaryCustomerReferenceId' in offering
+      });
+    });
+  }
 </script>
 
 <div class="card bg-base-100 shadow">
@@ -177,6 +229,7 @@
               </th>
               <th>Nom de l'offre</th>
               <th>Catégorie</th>
+              <th>Référence client</th>
               <th>Services AWS</th>
               <th>Durée</th>
               <th>Tarification</th>
@@ -217,6 +270,34 @@
                       <div class="text-xs opacity-50 mt-1">{offering.subcategory}</div>
                     {/if}
                   </div>
+                </td>
+                <td>
+                  {#if offering.primaryCustomerReferenceId}
+                    {@const customerRef = getCustomerReferenceInfo(offering.primaryCustomerReferenceId)}
+                    {#if customerRef}
+                      <div>
+                        <a
+                          href="/dashboard/customer-references/{customerRef.id}"
+                          class="link link-primary font-medium text-sm"
+                          title="Voir la référence client"
+                        >
+                          {customerRef.clientName}
+                        </a>
+                        <div class="text-xs opacity-70 mt-1">
+                          {customerRef.projectName}
+                        </div>
+                      </div>
+                    {:else if loadingCustomerReferences}
+                      <div class="flex items-center gap-2">
+                        <span class="loading loading-spinner loading-xs"></span>
+                        <span class="text-xs opacity-70">Chargement...</span>
+                      </div>
+                    {:else}
+                      <div class="text-xs opacity-50">Référence introuvable</div>
+                    {/if}
+                  {:else}
+                    <div class="text-xs opacity-50">Aucune référence</div>
+                  {/if}
                 </td>
                 <td>
                   <div class="flex flex-wrap gap-1">
