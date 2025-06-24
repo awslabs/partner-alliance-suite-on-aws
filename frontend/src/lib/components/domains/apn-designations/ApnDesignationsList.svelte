@@ -32,32 +32,38 @@
   let packagedOfferings: PackagedOffering[] = [];
   let loadingRelatedData = false;
 
+  // Variables pour les event listeners
+  let handleVisibilityChange: (() => void) | null = null;
+  let handleFocus: (() => void) | null = null;
+
   // Charger les données liées au montage
   onMount(async () => {
     await loadRelatedData();
     
     // Ajouter des listeners pour recharger les données quand nécessaire
     if (browser) {
-      const handleVisibilityChange = () => {
+      handleVisibilityChange = () => {
         if (!document.hidden) {
           console.log('Page visible, rechargement des données liées...');
           loadRelatedData();
         }
       };
       
-      const handleFocus = () => {
+      handleFocus = () => {
         console.log('Fenêtre en focus, rechargement des données liées...');
         loadRelatedData();
       };
       
       document.addEventListener('visibilitychange', handleVisibilityChange);
       window.addEventListener('focus', handleFocus);
-      
-      // Cleanup
-      onDestroy(() => {
-        document.removeEventListener('visibilitychange', handleVisibilityChange);
-        window.removeEventListener('focus', handleFocus);
-      });
+    }
+  });
+
+  // Cleanup des event listeners
+  onDestroy(() => {
+    if (browser && handleVisibilityChange && handleFocus) {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleFocus);
     }
   });
 
@@ -215,13 +221,6 @@
           Nouvelle désignation
         </a>
       </div>
-      
-      {#if loadingRelatedData}
-        <div class="alert alert-info mt-4">
-          <span class="loading loading-spinner loading-sm"></span>
-          <span>Chargement des données liées (références clients et offres packagées)...</span>
-        </div>
-      {/if}
     </div>
 
     <!-- État de chargement -->
