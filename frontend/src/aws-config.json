@@ -1,10 +1,10 @@
 {
     "aws":  {
                 "region":  "us-east-1",
-                "apiUrl":  "https://rq2dqluisb.execute-api.us-east-1.amazonaws.com/prod/",
-                "userPoolId":  "us-east-1_uQwm0rdD1",
-                "userPoolWebClientId":  "i8m2norlh1tjsiimt3e5qpil",
-                "identityPoolId":  "us-east-1:db763734-0f0f-432f-9201-93e6db2702f3"
+                "apiUrl":  "https://irsxl4uk93.execute-api.us-east-1.amazonaws.com/prod/",
+                "userPoolId":  "us-east-1_9VlsRYSY7",
+                "userPoolWebClientId":  "5i04g8hses03biqudp63a5sopi",
+                "identityPoolId":  "us-east-1:4b3d0ced-a3e4-44ad-8fde-53bed83b478a"
             },
     "database":  {
                      "tableName":  null
@@ -18,12 +18,12 @@
                      "awsAccountId":  "461835864922",
                      "environment":  "dev",
                      "awsRegion":  "us-east-1",
-                     "generatedAt":  "2025-06-23T15:15:15.794Z",
+                     "generatedAt":  "2025-06-24T16:01:13.238Z",
                      "awsProfile":  "dev"
                  },
     "cognito":  {
                     "domainURL":  null,
-                    "authority":  "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_uQwm0rdD1",
+                    "authority":  "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_9VlsRYSY7",
                     "domainName":  null
                 },
     "api":  {
@@ -32,6 +32,6 @@
                                   "apnDesignations":  "/apn-designations",
                                   "customerReferences":  "/customer-references"
                               },
-                "baseUrl":  "https://rq2dqluisb.execute-api.us-east-1.amazonaws.com/prod/"
+                "baseUrl":  "https://irsxl4uk93.execute-api.us-east-1.amazonaws.com/prod/"
             }
 }

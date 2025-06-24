@@ -25,13 +25,16 @@
     "deploy:auth": "npm run build && cdk deploy  --profile dev AuthStack",
     "deploy:api": "npm run build && cdk deploy  --profile dev ApiStack",
     "deploy:database": "npm run build && cdk deploy  --profile dev DatabaseStack",
-    "destroy": "cdk destroy --all  --profile dev"
+    "destroy": "cdk destroy --all  --profile dev",
+    "clean-tables-content": "cross-env AWS_PROFILE=dev npx ts-node scripts/clean-tables-content.ts",
+    "clean-tables-content:force": "cross-env AWS_PROFILE=dev npx ts-node scripts/clean-tables-content.ts --force"
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.149",
     "@types/jest": "^29.4.0",
     "@types/node": "18.14.6",
     "aws-cdk": "2.87.0",
+    "cross-env": "^7.0.3",
     "jest": "^29.5.0",
     "ts-jest": "^29.1.0",
     "ts-node": "^10.9.1",

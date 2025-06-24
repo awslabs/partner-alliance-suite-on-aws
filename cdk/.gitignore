@@ -124,6 +124,3 @@ cdk.out
 # Test output
 test-results/
 coverage/
-
-# Build artifacts
-lib/

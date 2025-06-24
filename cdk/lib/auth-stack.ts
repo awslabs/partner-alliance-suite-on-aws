@@ -1,0 +1,258 @@
+import * as cdk from 'aws-cdk-lib';
+import * as cognito from 'aws-cdk-lib/aws-cognito';
+import * as iam from 'aws-cdk-lib/aws-iam';
+import { Construct } from 'constructs';
+
+export class AuthStack extends cdk.Stack {
+  public readonly userPool: cognito.UserPool;
+  public readonly userPoolClient: cognito.UserPoolClient;
+  public readonly identityPool: cognito.CfnIdentityPool;
+  public readonly authenticatedRole: iam.Role;
+  public readonly unauthenticatedRole: iam.Role;
+
+  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
+    super(scope, id, props);
+
+    // Cognito User Pool (persistant) - utilise un ID fixe pour éviter la duplication
+    this.userPool = new cognito.UserPool(this, 'ChurrosMachineUserPool', {
+      userPoolName: 'churros-machine-users',
+      selfSignUpEnabled: true,
+      signInAliases: {
+        email: true,
+        username: true,
+      },
+      autoVerify: {
+        email: true,
+      },
+      standardAttributes: {
+        email: {
+          required: true,
+          mutable: true,
+        },
+        givenName: {
+          required: true,
+          mutable: true,
+        },
+        familyName: {
+          required: true,
+          mutable: true,
+        },
+      },
+      passwordPolicy: {
+        minLength: 8,
+        requireLowercase: true,
+        requireUppercase: true,
+        requireDigits: true,
+        requireSymbols: false,
+      },
+      accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
+      // Configuration de persistance - le User Pool ne sera jamais supprimé
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
+    });
+
+    // Ajout de tags pour identifier les ressources
+    cdk.Tags.of(this.userPool).add('Project', 'churros-machine');
+    cdk.Tags.of(this.userPool).add('Environment', 'production');
+
+    // Génération d'un hash unique pour le domaine
+    const domainHash = cdk.Fn.select(0, cdk.Fn.split('-', cdk.Fn.select(2, cdk.Fn.split('/', this.stackId))));
+    const domainPrefix = `churros-machine-${domainHash}`;
+
+    // Domaine Cognito pour l'authentification OIDC
+    const userPoolDomain = new cognito.UserPoolDomain(this, 'UserPoolDomain', {
+      userPool: this.userPool,
+      cognitoDomain: {
+        domainPrefix: domainPrefix,
+      },
+    });
+
+    // Resource Server pour définir les scopes API personnalisés
+    const readScope = { scopeName: 'read', scopeDescription: 'Read access to API resources' };
+    const writeScope = { scopeName: 'write', scopeDescription: 'Write access to API resources' };
+    const adminScope = { scopeName: 'admin', scopeDescription: 'Admin access to all API resources' };
+
+    const resourceServer = new cognito.UserPoolResourceServer(this, 'ApiResourceServer', {
+      userPool: this.userPool,
+      identifier: 'churros-machine-api',
+      userPoolResourceServerName: 'Churros Machine API',
+      scopes: [readScope, writeScope, adminScope],
+    });
+
+    // User Pool Client avec configuration pour API Gateway
+    this.userPoolClient = new cognito.UserPoolClient(this, 'UserPoolClient', {
+      userPool: this.userPool,
+      userPoolClientName: 'Churros Machine - Application de gestion',
+      generateSecret: false, // Pour les applications frontend
+      authFlows: {
+        userSrp: true,
+        userPassword: true,
+        adminUserPassword: true,
+      },
+      oAuth: {
+        flows: {
+          authorizationCodeGrant: true,
+          implicitCodeGrant: false, // Désactivé pour plus de sécurité
+          clientCredentials: false, // Pas nécessaire pour les apps frontend
+        },
+        scopes: [
+          cognito.OAuthScope.EMAIL,
+          cognito.OAuthScope.OPENID,
+          cognito.OAuthScope.PROFILE,
+          // Ajout des scopes du Resource Server pour l'API Gateway
+          cognito.OAuthScope.resourceServer(resourceServer, readScope),
+          cognito.OAuthScope.resourceServer(resourceServer, writeScope),
+          cognito.OAuthScope.resourceServer(resourceServer, adminScope),
+        ],
+        callbackUrls: [
+          'http://localhost:5173/auth/callback',
+          'https://localhost:5173/auth/callback',
+          // Ajoutez ici vos URLs de production
+        ],
+        logoutUrls: [
+          'http://localhost:5173/login',
+          'https://localhost:5173/login',
+          // Ajoutez ici vos URLs de production
+        ],
+      },
+      preventUserExistenceErrors: true,
+      refreshTokenValidity: cdk.Duration.days(30),
+      accessTokenValidity: cdk.Duration.hours(1),
+      idTokenValidity: cdk.Duration.hours(1),
+      supportedIdentityProviders: [
+        cognito.UserPoolClientIdentityProvider.COGNITO,
+      ],
+    });
+
+    // S'assurer que le UserPoolClient est créé après le ResourceServer
+    this.userPoolClient.node.addDependency(resourceServer);
+
+    // Personnalisation de l'interface utilisateur Cognito
+    const uiCustomization = new cognito.CfnUserPoolUICustomizationAttachment(this, 'UserPoolUICustomization', {
+      userPoolId: this.userPool.userPoolId,
+      clientId: this.userPoolClient.userPoolClientId,
+      css: `.banner-customizable { background-color: #3b82f6; color: white; padding: 20px; text-align: center; } .label-customizable { color: #1f2937; font-weight: 600; } .textDescription-customizable { color: #6b7280; } .submitButton-customizable { background-color: #3b82f6; border-color: #3b82f6; border-radius: 6px; font-weight: 500; } .submitButton-customizable:hover { background-color: #2563eb; } .redirect-customizable { display: none; }`
+    });
+
+    // S'assurer que la personnalisation UI est créée après le domaine
+    uiCustomization.addDependency(userPoolDomain.node.defaultChild as cdk.CfnResource);
+
+    // Création de l'Identity Pool pour permettre l'accès aux ressources AWS
+    this.identityPool = new cognito.CfnIdentityPool(this, 'ChurrosMachineIdentityPool', {
+      identityPoolName: 'churros-machine-identity-pool',
+      allowUnauthenticatedIdentities: false,
+      cognitoIdentityProviders: [{
+        clientId: this.userPoolClient.userPoolClientId,
+        providerName: this.userPool.userPoolProviderName,
+        serverSideTokenCheck: false,
+      }],
+    });
+
+    // Rôle IAM pour les utilisateurs authentifiés
+    this.authenticatedRole = new iam.Role(this, 'ChurrosMachineAuthenticatedRole', {
+      roleName: 'churros-machine-authenticated-role',
+      assumedBy: new iam.FederatedPrincipal('cognito-identity.amazonaws.com', {
+        'StringEquals': {
+          'cognito-identity.amazonaws.com:aud': this.identityPool.ref,
+        },
+        'ForAnyValue:StringLike': {
+          'cognito-identity.amazonaws.com:amr': 'authenticated',
+        },
+      }, 'sts:AssumeRoleWithWebIdentity'),
+      description: 'Role for authenticated users to access API Gateway',
+    });
+
+    // Rôle IAM pour les utilisateurs non authentifiés (minimal)
+    this.unauthenticatedRole = new iam.Role(this, 'ChurrosMachineUnauthenticatedRole', {
+      roleName: 'churros-machine-unauthenticated-role',
+      assumedBy: new iam.FederatedPrincipal('cognito-identity.amazonaws.com', {
+        'StringEquals': {
+          'cognito-identity.amazonaws.com:aud': this.identityPool.ref,
+        },
+        'ForAnyValue:StringLike': {
+          'cognito-identity.amazonaws.com:amr': 'unauthenticated',
+        },
+      }, 'sts:AssumeRoleWithWebIdentity'),
+      description: 'Role for unauthenticated users (minimal permissions)',
+    });
+
+    // Note: Les permissions spécifiques à l'API Gateway seront ajoutées dans ApiStack
+    // pour éviter les dépendances circulaires
+
+    // Attribution des rôles à l'Identity Pool
+    new cognito.CfnIdentityPoolRoleAttachment(this, 'IdentityPoolRoleAttachment', {
+      identityPoolId: this.identityPool.ref,
+      roles: {
+        authenticated: this.authenticatedRole.roleArn,
+        unauthenticated: this.unauthenticatedRole.roleArn,
+      },
+    });
+
+    // Outputs pour référencer dans d'autres stacks
+    new cdk.CfnOutput(this, 'UserPoolId', {
+      value: this.userPool.userPoolId,
+      description: 'Cognito User Pool ID',
+      exportName: 'UserPoolId',
+    });
+
+    new cdk.CfnOutput(this, 'UserPoolClientId', {
+      value: this.userPoolClient.userPoolClientId,
+      description: 'Cognito User Pool Client ID',
+      exportName: 'UserPoolClientId',
+    });
+
+    new cdk.CfnOutput(this, 'UserPoolArn', {
+      value: this.userPool.userPoolArn,
+      description: 'Cognito User Pool ARN',
+      exportName: 'UserPoolArn',
+    });
+
+    new cdk.CfnOutput(this, 'CognitoDomainName', {
+      value: userPoolDomain.domainName,
+      description: 'Cognito User Pool OIDC Domain',
+      exportName: 'CognitoDomainName',
+    });
+
+    new cdk.CfnOutput(this, 'CognitoDomainURL', {
+      value: `https://${userPoolDomain.domainName}.auth.${this.region}.amazoncognito.com`,
+      description: 'Cognito User Pool Domain URL',
+      exportName: 'CognitoDomainURL',
+    });
+
+    new cdk.CfnOutput(this, 'UserPoolClientName', {
+      value: this.userPoolClient.userPoolClientName || 'Churros Machine - Application de gestion',
+      description: 'Cognito User Pool Client Name',
+      exportName: 'UserPoolClientName',
+    });
+
+    new cdk.CfnOutput(this, 'IdentityPoolId', {
+      value: this.identityPool.ref,
+      description: 'Cognito Identity Pool ID',
+      exportName: 'IdentityPoolId',
+    });
+
+    new cdk.CfnOutput(this, 'AuthenticatedRoleArn', {
+      value: this.authenticatedRole.roleArn,
+      description: 'Authenticated Role ARN',
+      exportName: 'AuthenticatedRoleArn',
+    });
+
+    new cdk.CfnOutput(this, 'UnauthenticatedRoleArn', {
+      value: this.unauthenticatedRole.roleArn,
+      description: 'Unauthenticated Role ARN',
+      exportName: 'UnauthenticatedRoleArn',
+    });
+
+    // Outputs supplémentaires pour l'identification des ressources
+    new cdk.CfnOutput(this, 'UserPoolName', {
+      value: 'churros-machine-users',
+      description: 'Cognito User Pool Name',
+      exportName: 'UserPoolName',
+    });
+
+    new cdk.CfnOutput(this, 'IdentityPoolName', {
+      value: 'churros-machine-identity-pool',
+      description: 'Cognito Identity Pool Name',
+      exportName: 'IdentityPoolName',
+    });
+  }
+}

@@ -1,0 +1,372 @@
+import * as cdk from 'aws-cdk-lib';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as apigateway from 'aws-cdk-lib/aws-apigateway';
+import * as cognito from 'aws-cdk-lib/aws-cognito';
+import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
+import * as iam from 'aws-cdk-lib/aws-iam';
+import { Construct } from 'constructs';
+import * as path from 'path';
+
+interface ApiStackProps extends cdk.StackProps {
+  userPool: cognito.UserPool;
+  userPoolClient: cognito.UserPoolClient;
+  authenticatedRole: iam.Role;
+  tables: {
+    customerReferences: dynamodb.Table;
+    packagedOfferings: dynamodb.Table;
+    apnDesignations: dynamodb.Table;
+  };
+}
+
+export class ApiStack extends cdk.Stack {
+  public readonly api: apigateway.RestApi;
+  public readonly customerReferencesFunction: lambda.Function;
+  public readonly packagedOfferingsFunction: lambda.Function;
+  public readonly apnDesignationsFunction: lambda.Function;
+
+  constructor(scope: Construct, id: string, props: ApiStackProps) {
+    super(scope, id, props);
+
+    // Création de l'API Gateway
+    this.api = new apigateway.RestApi(this, 'ChurrosMachineApi', {
+      restApiName: 'Churros Machine API',
+      description: 'Churros Machine API with Cognito Authentication',
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent',
+          'Access-Control-Request-Method',
+          'Access-Control-Request-Headers'
+        ],
+        allowCredentials: false,
+        exposeHeaders: [
+          'Content-Length',
+          'Content-Type',
+          'Date',
+          'X-Amzn-RequestId',
+          'Access-Control-Allow-Origin',
+          'Access-Control-Allow-Methods',
+          'Access-Control-Allow-Headers'
+        ]
+      },
+      deployOptions: {
+        stageName: 'prod',
+        throttlingRateLimit: 100,
+        throttlingBurstLimit: 200,
+        loggingLevel: apigateway.MethodLoggingLevel.INFO,
+        dataTraceEnabled: true,
+        metricsEnabled: true,
+      },
+    });
+
+    // Authorizer Cognito avec configuration explicite et debug
+    const cognitoAuthorizer = new apigateway.CognitoUserPoolsAuthorizer(this, 'CognitoAuthorizer', {
+      cognitoUserPools: [props.userPool],
+      identitySource: 'method.request.header.Authorization',
+      authorizerName: 'CognitoAuthorizer',
+      resultsCacheTtl: cdk.Duration.minutes(5), // Réduire le cache pour debug
+    });
+
+    // Debug: Afficher les informations de l'authorizer
+    new cdk.CfnOutput(this, 'AuthorizerUserPoolArn', {
+      value: props.userPool.userPoolArn,
+      description: 'User Pool ARN utilisé par l\'authorizer',
+      exportName: 'AuthorizerUserPoolArn',
+    });
+
+    // Politique IAM commune pour DynamoDB
+    const dynamoDbPolicy = new iam.PolicyStatement({
+      effect: iam.Effect.ALLOW,
+      actions: [
+        'dynamodb:GetItem',
+        'dynamodb:PutItem',
+        'dynamodb:UpdateItem',
+        'dynamodb:DeleteItem',
+        'dynamodb:Query',
+        'dynamodb:Scan',
+      ],
+      resources: [
+        props.tables.customerReferences.tableArn,
+        props.tables.packagedOfferings.tableArn,
+        props.tables.apnDesignations.tableArn,
+        `${props.tables.customerReferences.tableArn}/index/*`,
+        `${props.tables.packagedOfferings.tableArn}/index/*`,
+        `${props.tables.apnDesignations.tableArn}/index/*`,
+      ],
+    });
+
+    // Lambda Function pour Customer References
+    this.customerReferencesFunction = new lambda.Function(this, 'CustomerReferencesFunction', {
+      runtime: lambda.Runtime.NODEJS_18_X,
+      handler: 'domains/customer-references/handler.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      functionName: 'customer-references',
+      environment: {
+        CUSTOMER_REFERENCES_TABLE_NAME: props.tables.customerReferences.tableName,
+        NODE_ENV: 'production',
+      },
+      timeout: cdk.Duration.seconds(30),
+      memorySize: 256,
+      description: 'Customer References domain handler',
+    });
+
+    // Lambda Function pour Packaged Offerings
+    this.packagedOfferingsFunction = new lambda.Function(this, 'PackagedOfferingsFunction', {
+      runtime: lambda.Runtime.NODEJS_18_X,
+      handler: 'domains/packaged-offerings/handler.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      functionName: 'packaged-offerings',
+      environment: {
+        PACKAGED_OFFERINGS_TABLE_NAME: props.tables.packagedOfferings.tableName,
+        NODE_ENV: 'production',
+      },
+      timeout: cdk.Duration.seconds(30),
+      memorySize: 256,
+      description: 'Packaged Offerings domain handler',
+    });
+
+    // Lambda Function pour APN Designations
+    this.apnDesignationsFunction = new lambda.Function(this, 'APNDesignationsFunction', {
+      runtime: lambda.Runtime.NODEJS_18_X,
+      handler: 'domains/apn-designations/handler.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      functionName: 'apn-designations',
+      environment: {
+        APN_DESIGNATIONS_TABLE_NAME: props.tables.apnDesignations.tableName,
+        NODE_ENV: 'production',
+      },
+      timeout: cdk.Duration.seconds(30),
+      memorySize: 256,
+      description: 'APN Designations domain handler',
+    });
+
+    // Attribution des permissions DynamoDB aux fonctions Lambda
+    this.customerReferencesFunction.addToRolePolicy(dynamoDbPolicy);
+    this.packagedOfferingsFunction.addToRolePolicy(dynamoDbPolicy);
+    this.apnDesignationsFunction.addToRolePolicy(dynamoDbPolicy);
+
+    // Ajout des permissions API Gateway au rôle authentifié de l'Identity Pool
+    // Utilisation d'un ARN générique pour éviter la dépendance circulaire
+    const apiGatewayPolicy = new iam.PolicyStatement({
+      effect: iam.Effect.ALLOW,
+      actions: [
+        'execute-api:Invoke'
+      ],
+      resources: [
+        `arn:aws:execute-api:${this.region}:${this.account}:*/*/*`
+      ]
+    });
+
+    // Ajouter la politique au rôle authentifié
+    props.authenticatedRole.addToPolicy(apiGatewayPolicy);
+
+    // Log pour debug
+    new cdk.CfnOutput(this, 'ApiGatewayExecuteApiArn', {
+      value: `arn:aws:execute-api:${this.region}:${this.account}:${this.api.restApiId}/*/*`,
+      description: 'API Gateway Execute API ARN for permissions',
+      exportName: 'ApiGatewayExecuteApiArn',
+    });
+
+    // Routes directes par domaine (sans préfixe /api)
+    
+    // Routes Customer References
+    const customerReferencesResource = this.api.root.addResource('customer-references');
+    const customerReferenceResource = customerReferencesResource.addResource('{id}');
+    const customerReferencesStatsResource = customerReferencesResource.addResource('stats');
+
+    // Intégrations Lambda pour Customer References
+    const customerReferencesIntegration = new apigateway.LambdaIntegration(this.customerReferencesFunction, {
+      proxy: true,
+    });
+
+    // Configuration CORS commune pour les méthodes
+    const corsMethodOptions = {
+      methodResponses: [{
+        statusCode: '200',
+        responseHeaders: {
+          'Access-Control-Allow-Origin': true,
+          'Access-Control-Allow-Headers': true,
+          'Access-Control-Allow-Methods': true,
+        },
+      }],
+    };
+
+    // Méthodes Customer References avec configuration d'authorizer corrigée
+    customerReferencesResource.addMethod('GET', customerReferencesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
+      ...corsMethodOptions,
+    });
+    
+    customerReferencesResource.addMethod('POST', customerReferencesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
+      ...corsMethodOptions,
+    });
+    
+    // La méthode OPTIONS est automatiquement créée par la configuration CORS
+    
+    customerReferenceResource.addMethod('GET', customerReferencesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
+      ...corsMethodOptions,
+    });
+    
+    customerReferenceResource.addMethod('PUT', customerReferencesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
+      ...corsMethodOptions,
+    });
+    
+    customerReferenceResource.addMethod('DELETE', customerReferencesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
+      ...corsMethodOptions,
+    });
+
+    // Stats endpoint for Customer References
+    customerReferencesStatsResource.addMethod('GET', customerReferencesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
+      ...corsMethodOptions,
+    });
+
+    // Routes Packaged Offerings
+    const packagedOfferingsResource = this.api.root.addResource('packaged-offerings');
+    const packagedOfferingResource = packagedOfferingsResource.addResource('{id}');
+    const packagedOfferingsStatsResource = packagedOfferingsResource.addResource('stats');
+
+    // Intégrations Lambda pour Packaged Offerings
+    const packagedOfferingsIntegration = new apigateway.LambdaIntegration(this.packagedOfferingsFunction, {
+      proxy: true,
+    });
+
+    // Méthodes Packaged Offerings
+    packagedOfferingsResource.addMethod('GET', packagedOfferingsIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    packagedOfferingsResource.addMethod('POST', packagedOfferingsIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    packagedOfferingResource.addMethod('GET', packagedOfferingsIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    packagedOfferingResource.addMethod('PUT', packagedOfferingsIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    packagedOfferingResource.addMethod('DELETE', packagedOfferingsIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Stats endpoint for Packaged Offerings
+    packagedOfferingsStatsResource.addMethod('GET', packagedOfferingsIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Routes APN Designations
+    const apnDesignationsResource = this.api.root.addResource('apn-designations');
+    const apnDesignationResource = apnDesignationsResource.addResource('{id}');
+
+    // Intégrations Lambda pour APN Designations
+    const apnDesignationsIntegration = new apigateway.LambdaIntegration(this.apnDesignationsFunction, {
+      proxy: true,
+    });
+
+    // Méthodes APN Designations
+    apnDesignationsResource.addMethod('GET', apnDesignationsIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    apnDesignationsResource.addMethod('POST', apnDesignationsIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    apnDesignationResource.addMethod('GET', apnDesignationsIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    apnDesignationResource.addMethod('PUT', apnDesignationsIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    apnDesignationResource.addMethod('DELETE', apnDesignationsIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Outputs
+    new cdk.CfnOutput(this, 'ApiUrl', {
+      value: this.api.url,
+      description: 'API Gateway URL',
+      exportName: 'ApiUrl',
+    });
+
+    new cdk.CfnOutput(this, 'ApiId', {
+      value: this.api.restApiId,
+      description: 'API Gateway ID',
+      exportName: 'ApiId',
+    });
+
+    new cdk.CfnOutput(this, 'CustomerReferencesFunctionName', {
+      value: this.customerReferencesFunction.functionName,
+      description: 'Customer References Lambda Function Name',
+      exportName: 'CustomerReferencesFunctionName',
+    });
+
+    new cdk.CfnOutput(this, 'PackagedOfferingsFunctionName', {
+      value: this.packagedOfferingsFunction.functionName,
+      description: 'Packaged Offerings Lambda Function Name',
+      exportName: 'PackagedOfferingsFunctionName',
+    });
+
+    new cdk.CfnOutput(this, 'APNDesignationsFunctionName', {
+      value: this.apnDesignationsFunction.functionName,
+      description: 'APN Designations Lambda Function Name',
+      exportName: 'APNDesignationsFunctionName',
+    });
+  }
+}
