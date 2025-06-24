@@ -1,0 +1,378 @@
+import { APIGatewayProxyEvent, APIGatewayProxyResult, Context } from 'aws-lambda';
+import {
+  CustomerReference,
+  CreateCustomerReferenceRequest,
+  UpdateCustomerReferenceRequest,
+  CustomerReferenceStatus
+} from '../../shared/types';
+import { createRepository } from '../../shared/infrastructure/dynamodb-client';
+import {
+  successResponse,
+  paginatedResponse,
+  noContentResponse,
+  methodNotAllowedResponse,
+  corsResponse
+} from '../../shared/utils/response.utils';
+import {
+  withErrorHandling,
+  parseJsonBody,
+  getPathParameter,
+  getPaginationParams,
+  getUserFromEvent,
+  generateId,
+  generateTimestamp,
+  logInfo
+} from '../../shared/utils/error.utils';
+import {
+  validateRequiredFields,
+  validateFieldTypes,
+  validateEnumField,
+  validateContactPerson,
+  validateStringLength,
+  isValidEmail,
+  isValidUrl,
+  isValidISODate
+} from '../../shared/utils/validation.utils';
+
+// Repository DynamoDB pour Customer References
+const repository = createRepository<CustomerReference>(process.env.CUSTOMER_REFERENCES_TABLE_NAME!);
+
+// Fonction utilitaire pour nettoyer les données avant stockage DynamoDB
+function sanitizeForDynamoDB(obj: any): any {
+  if (obj === null || obj === undefined) {
+    return null;
+  }
+  
+  if (Array.isArray(obj)) {
+    return obj.filter(item => item !== null && item !== undefined && item !== '').map(sanitizeForDynamoDB);
+  }
+  
+  if (typeof obj === 'object') {
+    const cleaned: any = {};
+    for (const [key, value] of Object.entries(obj)) {
+      if (value !== null && value !== undefined && value !== '') {
+        cleaned[key] = sanitizeForDynamoDB(value);
+      }
+    }
+    return cleaned;
+  }
+  
+  // Pour les strings vides, les convertir en null pour DynamoDB
+  if (typeof obj === 'string' && obj.trim() === '') {
+    return null;
+  }
+  
+  return obj;
+}
+
+// Validation spécifique au domaine Customer References
+function validateCustomerReference(data: CreateCustomerReferenceRequest): void {
+  // Champs requis
+  validateRequiredFields(data, [
+    'clientName', 'projectName', 'description', 'industry',
+    'region', 'services', 'outcomes', 'status', 'isPublic', 'tags'
+  ]);
+
+  // Types de champs
+  validateFieldTypes(data, {
+    clientName: 'string',
+    projectName: 'string',
+    description: 'string',
+    industry: 'string',
+    region: 'string',
+    status: 'string',
+    isPublic: 'boolean',
+    publishedDate: 'string',
+    testimonial: 'string',
+    logoUrl: 'string',
+    caseStudyUrl: 'string'
+  });
+
+  // Validation du status
+  const validStatuses: CustomerReferenceStatus[] = ['active', 'inactive', 'pending', 'archived'];
+  if (!validStatuses.includes(data.status as CustomerReferenceStatus)) {
+    throw new Error(`Invalid status. Must be one of: ${validStatuses.join(', ')}`);
+  }
+
+  // Validation des longueurs
+  validateStringLength(data.clientName, 2, 100, 'clientName');
+  validateStringLength(data.projectName, 2, 200, 'projectName');
+  validateStringLength(data.description, 10, 2000, 'description');
+
+  // Validation des tableaux
+  if (!Array.isArray(data.services) || data.services.length === 0) {
+    throw new Error('Services must be a non-empty array');
+  }
+  if (!Array.isArray(data.outcomes) || data.outcomes.length === 0) {
+    throw new Error('Outcomes must be a non-empty array');
+  }
+  if (!Array.isArray(data.tags)) {
+    throw new Error('Tags must be an array');
+  }
+
+  // Validation des URLs
+  if (data.logoUrl && !isValidUrl(data.logoUrl)) {
+    throw new Error('Invalid logo URL format');
+  }
+  if (data.caseStudyUrl && !isValidUrl(data.caseStudyUrl)) {
+    throw new Error('Invalid case study URL format');
+  }
+
+  // Validation de la date de publication
+  if (data.publishedDate && !isValidISODate(data.publishedDate)) {
+    throw new Error('Invalid published date format. Use ISO date format (YYYY-MM-DD)');
+  }
+
+  // Validation du contact
+  validateContactPerson(data.contactPerson);
+}
+
+// GET /customer-references/stats - Obtenir les statistiques des références clients
+async function getCustomerReferencesStats(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  logInfo('Getting customer references stats', undefined, context.awsRequestId);
+  
+  // Récupérer toutes les références pour calculer les statistiques
+  const result = await repository.scan();
+  const items = result.items;
+  
+  // Calculer les statistiques
+  const total = items.length;
+  const active = items.filter(item => item.status === 'active').length;
+  const byIndustry: Record<string, number> = {};
+  const byStatus: Record<string, number> = {};
+  
+  // Calculer les références récemment ajoutées (derniers 30 jours)
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+  const recentlyAdded = items.filter(item =>
+    new Date(item.createdAt) >= thirtyDaysAgo
+  ).length;
+  
+  // Grouper par industrie et par status
+  items.forEach(item => {
+    const industry = item.industry || 'Unknown';
+    byIndustry[industry] = (byIndustry[industry] || 0) + 1;
+    
+    const status = item.status || 'unknown';
+    byStatus[status] = (byStatus[status] || 0) + 1;
+  });
+  
+  const stats = {
+    total,
+    active,
+    byIndustry,
+    byStatus,
+    recentlyAdded
+  };
+  
+  logInfo('Customer references stats calculated successfully', { total, active, recentlyAdded }, context.awsRequestId);
+  return successResponse(stats, 200, context.awsRequestId);
+}
+
+// GET /customer-references - Lister toutes les références
+async function listCustomerReferences(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  logInfo('Listing customer references', undefined, context.awsRequestId);
+  
+  const { page, limit } = getPaginationParams(event);
+  const offset = (page - 1) * limit;
+  
+  // Scan avec pagination
+  const result = await repository.scan(limit, undefined);
+  
+  // Simulation de pagination (dans un vrai projet, utiliser LastEvaluatedKey)
+  const items = result.items.slice(offset, offset + limit);
+  
+  const response = paginatedResponse(
+    items,
+    {
+      page,
+      limit,
+      total: result.items.length,
+      totalPages: Math.ceil(result.items.length / limit),
+      hasNext: page * limit < result.items.length,
+      hasPrevious: page > 1
+    },
+    200,
+    context.awsRequestId
+  );
+
+  logInfo('Customer references listed successfully', { count: items.length }, context.awsRequestId);
+  return response;
+}
+
+// GET /api/customer-references/{id} - Obtenir une référence spécifique
+async function getCustomerReference(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const id = getPathParameter(event, 'id');
+  logInfo('Getting customer reference', { id }, context.awsRequestId);
+  
+  // Utiliser un scan avec filter car nous n'avons que l'ID (partition key) sans le sort key (createdAt)
+  const result = await repository.scan();
+  const item = result.items.find(item => item.id === id);
+  
+  if (!item) {
+    throw new Error(`Customer reference with id ${id} not found`);
+  }
+  
+  logInfo('Customer reference retrieved successfully', { id }, context.awsRequestId);
+  return successResponse(item, 200, context.awsRequestId);
+}
+
+// POST /api/customer-references - Créer une nouvelle référence
+async function createCustomerReference(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const user = getUserFromEvent(event);
+  const data = parseJsonBody<CreateCustomerReferenceRequest>(event.body, event.isBase64Encoded);
+  
+  logInfo('Creating customer reference', { clientName: data.clientName }, context.awsRequestId);
+  
+  // Validation
+  validateCustomerReference(data);
+  
+  // Création de l'entité
+  const now = generateTimestamp();
+  const customerReference: CustomerReference = {
+    id: generateId(),
+    ...data,
+    createdAt: now,
+    updatedAt: now,
+    createdBy: user.userId,
+    updatedBy: user.userId,
+  };
+  
+  // Nettoyer les données avant sauvegarde pour éviter les problèmes DynamoDB
+  const sanitizedReference = sanitizeForDynamoDB(customerReference);
+  
+  // Sauvegarde
+  await repository.put(sanitizedReference);
+  
+  logInfo('Customer reference created successfully', { id: sanitizedReference.id }, context.awsRequestId);
+  return successResponse(sanitizedReference, 201, context.awsRequestId);
+}
+
+// PUT /api/customer-references/{id} - Mettre à jour une référence
+async function updateCustomerReference(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const id = getPathParameter(event, 'id');
+  const user = getUserFromEvent(event);
+  const data = parseJsonBody<UpdateCustomerReferenceRequest>(event.body, event.isBase64Encoded);
+  
+  logInfo('Updating customer reference', { id }, context.awsRequestId);
+  
+  // Vérifier que la référence existe
+  const result = await repository.scan();
+  const existing = result.items.find(item => item.id === id);
+  if (!existing) {
+    throw new Error(`Customer reference with id ${id} not found`);
+  }
+  
+  // Validation des données de mise à jour
+  if (data.clientName) validateStringLength(data.clientName, 2, 100, 'clientName');
+  if (data.projectName) validateStringLength(data.projectName, 2, 200, 'projectName');
+  if (data.description) validateStringLength(data.description, 10, 2000, 'description');
+  if (data.logoUrl && !isValidUrl(data.logoUrl)) {
+    throw new Error('Invalid logo URL format');
+  }
+  if (data.caseStudyUrl && !isValidUrl(data.caseStudyUrl)) {
+    throw new Error('Invalid case study URL format');
+  }
+  if (data.contactPerson) validateContactPerson(data.contactPerson);
+  
+  // Validation du status pour les mises à jour
+  if (data.status) {
+    const validStatuses: CustomerReferenceStatus[] = ['active', 'inactive', 'pending', 'archived'];
+    if (!validStatuses.includes(data.status as CustomerReferenceStatus)) {
+      throw new Error(`Invalid status. Must be one of: ${validStatuses.join(', ')}`);
+    }
+  }
+  
+  // Validation de la date de publication pour les mises à jour
+  if (data.publishedDate && !isValidISODate(data.publishedDate)) {
+    throw new Error('Invalid published date format. Use ISO date format (YYYY-MM-DD)');
+  }
+  
+  // Mise à jour
+  const updatedReference: CustomerReference = {
+    ...existing,
+    ...data,
+    id, // S'assurer que l'ID ne change pas
+    updatedAt: generateTimestamp(),
+    updatedBy: user.userId,
+  };
+  
+  // Nettoyer les données avant sauvegarde pour éviter les problèmes DynamoDB
+  const sanitizedReference = sanitizeForDynamoDB(updatedReference);
+  
+  await repository.put(sanitizedReference);
+  
+  logInfo('Customer reference updated successfully', { id }, context.awsRequestId);
+  return successResponse(sanitizedReference, 200, context.awsRequestId);
+}
+
+// DELETE /api/customer-references/{id} - Supprimer une référence
+async function deleteCustomerReference(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const id = getPathParameter(event, 'id');
+  logInfo('Deleting customer reference', { id }, context.awsRequestId);
+  
+  // Vérifier que la référence existe
+  const result = await repository.scan();
+  const existing = result.items.find(item => item.id === id);
+  if (!existing) {
+    throw new Error(`Customer reference with id ${id} not found`);
+  }
+  
+  // Pour supprimer, nous devons fournir la clé complète (id + createdAt)
+  await repository.delete(id, existing.createdAt);
+  
+  logInfo('Customer reference deleted successfully', { id }, context.awsRequestId);
+  return noContentResponse();
+}
+
+// Handler principal avec routage
+export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> => {
+  // Gestion des événements de test direct (non API Gateway)
+  if (!event.httpMethod) {
+    logInfo('Direct Lambda test event received', event, context.awsRequestId);
+    return successResponse({
+      message: 'Customer References Lambda function is working correctly',
+      timestamp: generateTimestamp(),
+      functionName: 'customer-references',
+      testEvent: event
+    }, 200, context.awsRequestId);
+  }
+
+  // Gestion CORS preflight
+  if (event.httpMethod === 'OPTIONS') {
+    return corsResponse();
+  }
+  
+  const method = event.httpMethod;
+  const pathParameters = event.pathParameters;
+  const path = event.path || event.resource || '';
+  
+  // Routage basé sur la méthode HTTP et les paramètres
+  switch (method) {
+    case 'GET':
+      if (path.includes('/stats')) {
+        return await getCustomerReferencesStats(event, context);
+      } else if (pathParameters?.id) {
+        return await getCustomerReference(event, context);
+      } else {
+        return await listCustomerReferences(event, context);
+      }
+    
+    case 'POST':
+      return await createCustomerReference(event, context);
+    
+    case 'PUT':
+      if (pathParameters?.id) {
+        return await updateCustomerReference(event, context);
+      }
+      break;
+    
+    case 'DELETE':
+      if (pathParameters?.id) {
+        return await deleteCustomerReference(event, context);
+      }
+      break;
+  }
+  
+  return methodNotAllowedResponse(method, context.awsRequestId);
+});

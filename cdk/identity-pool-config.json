@@ -1,0 +1,11 @@
+{
+  "IdentityPoolName": "churros-machine-identity-pool",
+  "AllowUnauthenticatedIdentities": false,
+  "CognitoIdentityProviders": [
+    {
+      "ProviderName": "cognito-idp.us-east-1.amazonaws.com/us-east-1_jK7ACCPhZ",
+      "ClientId": "5lkqps4c1f2jgmhedaovh22a1e",
+      "ServerSideTokenCheck": false
+    }
+  ]
+}

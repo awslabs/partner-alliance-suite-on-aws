@@ -1,0 +1,440 @@
+// ============================================================================
+// TYPES CENTRALISÉS - API ET DATA ALIGNÉS
+// ============================================================================
+
+// Types communs
+export interface BaseEntity {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  createdBy?: string;
+  updatedBy?: string;
+}
+
+// ============================================================================
+// CUSTOMER REFERENCES DOMAIN
+// ============================================================================
+
+/**
+ * Customer Reference Status - Statut d'une référence client
+ */
+export type CustomerReferenceStatus = 'active' | 'inactive' | 'pending' | 'archived';
+
+/**
+ * Contact Person - Informations de contact pour une référence client
+ */
+export interface ContactPerson {
+  name: string;        // Nom complet du contact
+  title: string;       // Titre/poste (ex: "CTO", "IT Director")
+  email: string;       // Email de contact (validé)
+  phone?: string;      // Téléphone (optionnel, format international recommandé)
+}
+
+/**
+ * Customer Reference - Référence client complète
+ * Représente un projet réalisé pour un client avec tous les détails
+ */
+export interface CustomerReference extends BaseEntity {
+  // Informations client et projet
+  clientName: string;           // Nom du client/entreprise
+  projectName: string;          // Nom du projet
+  description: string;          // Description détaillée du projet (10-2000 caractères)
+  
+  // Classification
+  industry: string;             // Secteur d'activité (ex: "Technology", "Finance", "Healthcare")
+  region: string;               // Région géographique (ex: "Europe", "North America", "APAC")
+  
+  // Détails techniques et résultats
+  services: string[];           // Services AWS utilisés (ex: ["Lambda", "DynamoDB", "API Gateway"])
+  outcomes: string[];           // Résultats obtenus (ex: ["Reduced costs by 30%", "Improved performance"])
+  
+  // Informations complémentaires
+  testimonial?: string;         // Témoignage client (optionnel)
+  contactPerson?: ContactPerson; // Contact référent (optionnel)
+  
+  // Métadonnées
+  status: CustomerReferenceStatus; // Statut de la référence (active, inactive, pending, archived)
+  isPublic: boolean;            // Référence publique ou confidentielle
+  publishedDate?: string;       // Date de publication (ISO string, optionnel)
+  tags: string[];               // Tags pour classification/recherche
+  logoUrl?: string;             // URL du logo client (optionnel)
+  caseStudyUrl?: string;        // URL de l'étude de cas détaillée (optionnel)
+}
+
+/**
+ * Create Customer Reference Request - Données pour créer une nouvelle référence
+ */
+export interface CreateCustomerReferenceRequest {
+  clientName: string;
+  projectName: string;
+  description: string;
+  industry: string;
+  region: string;
+  services: string[];
+  outcomes: string[];
+  testimonial?: string;
+  contactPerson?: ContactPerson;
+  status: CustomerReferenceStatus;
+  isPublic: boolean;
+  publishedDate?: string;
+  tags: string[];
+  logoUrl?: string;
+  caseStudyUrl?: string;
+}
+
+/**
+ * Update Customer Reference Request - Données pour mettre à jour une référence
+ */
+export interface UpdateCustomerReferenceRequest extends Partial<CreateCustomerReferenceRequest> {
+  id: string;
+}
+
+// ============================================================================
+// PACKAGED OFFERINGS DOMAIN
+// ============================================================================
+
+/**
+ * Packaged Offering Status - Statut d'une offre packagée pour gérer son cycle de vie
+ */
+export type PackagedOfferingStatus =
+  | 'draft'        // Brouillon - En cours de création/modification
+  | 'review'       // En révision - Prêt pour validation
+  | 'active'       // Actif - Disponible pour les clients
+  | 'inactive'     // Inactif - Temporairement indisponible
+  | 'deprecated'   // Déprécié - Remplacé par une nouvelle version
+  | 'archived';    // Archivé - Conservé pour historique
+
+export interface PackagedOffering extends BaseEntity {
+  name: string;
+  description: string;
+  category: string;
+  subcategory?: string;
+  services: string[];
+  features: string[];
+  benefits: string[];
+  targetAudience: string[];
+  prerequisites: string[];
+  deliverables: string[];
+  duration: {
+    min: number;
+    max: number;
+    unit: 'days' | 'weeks' | 'months' | 'tbd';
+  };
+  pricing: {
+    model: 'fixed' | 'hourly' | 'monthly' | 'custom';
+    amount?: number;
+    currency?: string;
+    description?: string;
+  };
+  status: PackagedOfferingStatus;
+  tags: string[];
+  documentationUrl?: string;
+  salesSheetUrl?: string;
+  customerReferenceIds: string[]; // IDs des CustomerReference existantes
+  
+  // APN Information (optionnel)
+  apn?: {
+    ftr?: boolean; // Foundational Technical Review
+    fieldReadyKit?: {
+      salesKitUrl?: string; // URL du Sales Kit (privée)
+      techKitUrl?: string;  // URL du Tech Kit (privée)
+    };
+    solutionId?: string; // S-ID - Solution ID donné par l'APN
+  };
+}
+
+export interface CreatePackagedOfferingRequest {
+  name: string;
+  description: string;
+  category: string;
+  subcategory?: string;
+  services: string[];
+  features: string[];
+  benefits: string[];
+  targetAudience: string[];
+  prerequisites: string[];
+  deliverables: string[];
+  duration: {
+    min: number;
+    max: number;
+    unit: 'days' | 'weeks' | 'months' | 'tbd';
+  };
+  pricing: {
+    model: 'fixed' | 'hourly' | 'monthly' | 'custom';
+    amount?: number;
+    currency?: string;
+    description?: string;
+  };
+  status: PackagedOfferingStatus;
+  tags: string[];
+  documentationUrl?: string;
+  salesSheetUrl?: string;
+  customerReferenceIds: string[];
+  
+  // APN Information (optionnel)
+  apn?: {
+    ftr?: boolean; // Foundational Technical Review
+    fieldReadyKit?: {
+      salesKitUrl?: string; // URL du Sales Kit (privée)
+      techKitUrl?: string;  // URL du Tech Kit (privée)
+    };
+    solutionId?: string; // S-ID - Solution ID donné par l'APN
+  };
+}
+
+export interface UpdatePackagedOfferingRequest extends Partial<CreatePackagedOfferingRequest> {
+  id: string;
+}
+
+// ============================================================================
+// APN DESIGNATIONS DOMAIN - NOUVEAU MODÈLE
+// ============================================================================
+
+/**
+ * Type de désignation APN
+ */
+export type APNDesignationType = 'Competency' | 'Service Delivery' | 'MSP' | 'Service Ready';
+
+/**
+ * Statut d'avancement d'une désignation APN
+ */
+export type APNDesignationStatus = 
+  | 'à démarrer'     // Pas encore commencé
+  | 'en cours'       // En cours de passage
+  | 'soumise'        // Soumise pour validation
+  | 'passée'         // Obtenue avec succès
+  | 'archivée';      // Archivée (expirée ou abandonnée)
+
+/**
+ * Désignation APN - Nouveau modèle selon vos spécifications
+ */
+export interface APNDesignation extends BaseEntity {
+  nom: string;                           // Nom de la désignation
+  type: APNDesignationType;              // Type : Competency, Service Delivery, MSP ou Service Ready
+  designation: string;                   // La désignation spécifique (ex: "Migration Competency")
+  statut: APNDesignationStatus;          // Statut d'avancement
+  dateObtention?: string;                // Date d'obtention (ISO string, optionnel)
+  dateRenouvellement?: string;           // Date de renouvellement (ISO string, optionnel)
+}
+
+/**
+ * Constantes pour les types de désignations APN
+ */
+export const APN_DESIGNATION_TYPES: { value: APNDesignationType; label: string }[] = [
+  { value: 'Competency', label: 'Competency' },
+  { value: 'Service Delivery', label: 'Service Delivery' },
+  { value: 'MSP', label: 'MSP' },
+  { value: 'Service Ready', label: 'Service Ready' }
+];
+
+/**
+ * Constantes pour les statuts de désignations APN
+ */
+export const APN_DESIGNATION_STATUSES: { 
+  value: APNDesignationStatus; 
+  label: string; 
+  color: string; 
+  description: string 
+}[] = [
+  { 
+    value: 'à démarrer', 
+    label: 'À démarrer', 
+    color: 'gray', 
+    description: 'Désignation pas encore commencée' 
+  },
+  { 
+    value: 'en cours', 
+    label: 'En cours', 
+    color: 'blue', 
+    description: 'Passage de la désignation en cours' 
+  },
+  { 
+    value: 'soumise', 
+    label: 'Soumise', 
+    color: 'yellow', 
+    description: 'Soumise pour validation AWS' 
+  },
+  { 
+    value: 'passée', 
+    label: 'Passée', 
+    color: 'green', 
+    description: 'Désignation obtenue avec succès' 
+  },
+  { 
+    value: 'archivée', 
+    label: 'Archivée', 
+    color: 'red', 
+    description: 'Désignation archivée (expirée ou abandonnée)' 
+  }
+];
+
+/**
+ * Liste des désignations disponibles par type
+ */
+export const AVAILABLE_DESIGNATIONS: Record<APNDesignationType, string[]> = {
+  'Competency': [
+    'Migration Competency',
+    'Data & Analytics Competency',
+    'Machine Learning Competency',
+    'DevOps Competency',
+    'Security Competency',
+    'Networking Competency',
+    'Storage Competency',
+    'Database Competency',
+    'Containers Competency',
+    'Serverless Competency',
+    'IoT Competency',
+    'SAP Competency',
+    'Microsoft Workloads Competency',
+    'VMware Cloud on AWS Competency',
+    'Oracle Competency',
+    'Mainframe Modernization Competency',
+    'Digital Customer Experience Competency',
+    'Digital Workplace Competency',
+    'Advertising & Marketing Technology Competency',
+    'Smart Cities Competency',
+    'Industrial Software Competency',
+    'Financial Services Competency',
+    'Healthcare Competency',
+    'Education Competency',
+    'Retail Competency',
+    'Government Competency',
+    'Automotive Competency',
+    'Energy Competency',
+    'Media & Entertainment Competency',
+    'Travel & Hospitality Competency',
+    'Life Sciences Competency'
+  ],
+  'Service Delivery': [
+    'Migration Consulting Services',
+    'Application Development Services',
+    'DevOps Implementation Services',
+    'Data Analytics Consulting Services',
+    'Security Assessment Services',
+    'Cloud Architecture Services',
+    'Training & Education Services',
+    'Support Services'
+  ],
+  'Service Ready': [
+    'Well-Architected Review',
+    'Migration Readiness Assessment',
+    'Security Assessment',
+    'Cost Optimization Assessment',
+    'Performance Efficiency Assessment'
+  ],
+  'MSP': [
+    'Managed Service Provider (MSP)'
+  ]
+};
+
+/**
+ * Requête de création d'une désignation APN
+ */
+export interface CreateAPNDesignationRequest {
+  nom: string;
+  type: APNDesignationType;
+  designation: string;
+  statut: APNDesignationStatus;
+  dateObtention?: string;
+  dateRenouvellement?: string;
+}
+
+/**
+ * Requête de mise à jour d'une désignation APN
+ */
+export interface UpdateAPNDesignationRequest extends Partial<CreateAPNDesignationRequest> {
+  id: string;
+}
+
+// ============================================================================
+// API RESPONSE TYPES
+// ============================================================================
+
+export interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  error?: {
+    code: string;
+    message: string;
+    details?: any;
+  };
+  metadata?: {
+    timestamp: string;
+    requestId: string;
+    version: string;
+  };
+}
+
+export interface PaginatedResponse<T> extends ApiResponse<T[]> {
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrevious: boolean;
+  };
+}
+
+// ============================================================================
+// LAMBDA EVENT TYPES
+// ============================================================================
+
+export interface APIGatewayProxyEventWithAuth {
+  httpMethod: string;
+  path: string;
+  pathParameters: { [key: string]: string } | null;
+  queryStringParameters: { [key: string]: string } | null;
+  headers: { [key: string]: string };
+  body: string | null;
+  requestContext: {
+    authorizer: {
+      claims: {
+        sub: string;
+        email: string;
+        'cognito:username': string;
+        [key: string]: string;
+      };
+    };
+    requestId: string;
+    httpMethod: string;
+    path: string;
+  };
+}
+
+// ============================================================================
+// ERROR TYPES
+// ============================================================================
+
+export class DomainError extends Error {
+  constructor(
+    message: string,
+    public code: string,
+    public statusCode: number = 400,
+    public details?: any
+  ) {
+    super(message);
+    this.name = 'DomainError';
+  }
+}
+
+export class ValidationError extends DomainError {
+  constructor(message: string, details?: any) {
+    super(message, 'VALIDATION_ERROR', 400, details);
+    this.name = 'ValidationError';
+  }
+}
+
+export class NotFoundError extends DomainError {
+  constructor(resource: string, id: string) {
+    super(`${resource} with id ${id} not found`, 'NOT_FOUND', 404);
+    this.name = 'NotFoundError';
+  }
+}
+
+export class UnauthorizedError extends DomainError {
+  constructor(message: string = 'Unauthorized') {
+    super(message, 'UNAUTHORIZED', 401);
+    this.name = 'UnauthorizedError';
+  }
+}

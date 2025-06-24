@@ -1,0 +1,37 @@
+{
+    "aws":  {
+                "region":  "us-east-1",
+                "apiUrl":  "https://rq2dqluisb.execute-api.us-east-1.amazonaws.com/prod/",
+                "userPoolId":  "us-east-1_uQwm0rdD1",
+                "userPoolWebClientId":  "i8m2norlh1tjsiimt3e5qpil",
+                "identityPoolId":  "us-east-1:db763734-0f0f-432f-9201-93e6db2702f3"
+            },
+    "database":  {
+                     "tableName":  null
+                 },
+    "app":  {
+                "environment":  "dev",
+                "name":  "Churros Machine Frontend",
+                "version":  "1.0.0"
+            },
+    "metadata":  {
+                     "awsAccountId":  "461835864922",
+                     "environment":  "dev",
+                     "awsRegion":  "us-east-1",
+                     "generatedAt":  "2025-06-23T15:15:15.794Z",
+                     "awsProfile":  "dev"
+                 },
+    "cognito":  {
+                    "domainURL":  null,
+                    "authority":  "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_uQwm0rdD1",
+                    "domainName":  null
+                },
+    "api":  {
+                "endpoints":  {
+                                  "packagedOfferings":  "/packaged-offerings",
+                                  "apnDesignations":  "/apn-designations",
+                                  "customerReferences":  "/customer-references"
+                              },
+                "baseUrl":  "https://rq2dqluisb.execute-api.us-east-1.amazonaws.com/prod/"
+            }
+}

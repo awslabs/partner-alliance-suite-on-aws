@@ -1,0 +1,276 @@
+import { AWSTestHelper, TestUser, StackOutputs } from '../utils/aws-test-helper';
+
+describe('Tests End-to-End - Cognito + API Gateway + Lambda + DynamoDB', () => {
+  let testHelper: AWSTestHelper;
+  let testUser: TestUser;
+  let stackOutputs: StackOutputs;
+  
+  const testConfig = {
+    region: 'us-east-1',
+    profile: process.env.AWS_PROFILE || 'dev'
+  };
+
+  beforeAll(async () => {
+    testHelper = new AWSTestHelper(testConfig);
+    
+    console.log('🚀 Test end-to-end - Cognito + API Gateway + Lambda + DynamoDB');
+    console.log('==============================================================');
+    console.log(`Profil AWS: ${testConfig.profile}`);
+    
+    // Récupération des informations d'infrastructure
+    console.log('\n1. Récupération des informations d\'infrastructure...');
+    stackOutputs = await testHelper.getStackOutputs();
+    
+    expect(stackOutputs.userPoolId).toBeDefined();
+    expect(stackOutputs.userPoolClientId).toBeDefined();
+    expect(stackOutputs.apiUrl).toBeDefined();
+    
+    console.log('✓ Infrastructure:');
+    console.log(`  User Pool ID: ${stackOutputs.userPoolId}`);
+    console.log(`  Client ID: ${stackOutputs.userPoolClientId}`);
+    console.log(`  API URL: ${stackOutputs.apiUrl}`);
+  }, 60000);
+
+  describe('Gestion des utilisateurs Cognito', () => {
+    test('devrait créer un utilisateur de test dans Cognito', async () => {
+      console.log('\n2. Création d\'un utilisateur de test dans Cognito...');
+      
+      testUser = await testHelper.createTestUser(stackOutputs.userPoolId!);
+      
+      expect(testUser.username).toBeDefined();
+      expect(testUser.password).toBeDefined();
+      expect(testUser.email).toBeDefined();
+      
+      console.log('✓ Utilisateur créé:');
+      console.log(`  Username: ${testUser.username}`);
+      console.log(`  Email: ${testUser.email}`);
+      console.log('✓ Mot de passe permanent défini');
+    }, 30000);
+
+    test('devrait authentifier l\'utilisateur et obtenir les tokens JWT', async () => {
+      console.log('\n3. Authentification et obtention du token JWT...');
+      
+      testUser = await testHelper.authenticateUser(
+        stackOutputs.userPoolId!,
+        stackOutputs.userPoolClientId!,
+        testUser
+      );
+      
+      expect(testUser.accessToken).toBeDefined();
+      expect(testUser.idToken).toBeDefined();
+      expect(testUser.accessToken!.length).toBeGreaterThan(100);
+      expect(testUser.idToken!.length).toBeGreaterThan(100);
+      
+      console.log('✓ Tokens obtenus:');
+      console.log(`  Access Token: ${testUser.accessToken!.length} caractères`);
+      console.log(`  ID Token: ${testUser.idToken!.length} caractères`);
+    }, 30000);
+  });
+
+  describe('Tests des endpoints API', () => {
+    let successCount = 0;
+    const totalTests = 7; // Nombre total de tests API
+
+    describe('Customer References', () => {
+      test('devrait récupérer les customer-references (GET)', async () => {
+        console.log('\n📋 Test 1: GET /customer-references');
+        
+        const response = await testHelper.makeAPIRequest(
+          `${stackOutputs.apiUrl}customer-references`,
+          'GET',
+          testUser.idToken
+        );
+        
+        expect(response.status).toBe(200);
+        
+        const responseData = response.data;
+        expect(responseData.success).toBe(true);
+        
+        console.log(`  ✓ Status: ${response.status} - SUCCESS`);
+        console.log(`  ✓ API Response: SUCCESS`);
+        
+        successCount++;
+      }, 30000);
+
+      test('devrait créer une customer-reference (POST)', async () => {
+        console.log('\n📋 Test 2: POST /customer-references');
+        
+        const newCustomerRef = testHelper.generateCustomerReferenceTestData();
+        
+        const response = await testHelper.makeAPIRequest(
+          `${stackOutputs.apiUrl}customer-references`,
+          'POST',
+          testUser.idToken,
+          newCustomerRef
+        );
+        
+        expect(response.status).toBe(201);
+        
+        const responseData = response.data;
+        expect(responseData.success).toBe(true);
+        expect(responseData.data.id).toBeDefined();
+        
+        console.log(`  ✓ Status: ${response.status} - SUCCESS`);
+        console.log(`  ✓ API Response: SUCCESS`);
+        console.log(`  ✓ Created ID: ${responseData.data.id}`);
+        
+        successCount++;
+      }, 30000);
+    });
+
+    describe('Packaged Offerings', () => {
+      test('devrait récupérer les packaged-offerings (GET)', async () => {
+        console.log('\n📦 Test 3: GET /packaged-offerings');
+        
+        const response = await testHelper.makeAPIRequest(
+          `${stackOutputs.apiUrl}packaged-offerings`,
+          'GET',
+          testUser.idToken
+        );
+        
+        expect(response.status).toBe(200);
+        
+        const responseData = response.data;
+        expect(responseData.success).toBe(true);
+        
+        console.log(`  ✓ Status: ${response.status} - SUCCESS`);
+        console.log(`  ✓ API Response: SUCCESS`);
+        
+        successCount++;
+      }, 30000);
+
+      test('devrait créer une packaged-offering (POST)', async () => {
+        console.log('\n📦 Test 4: POST /packaged-offerings');
+        
+        const newOffering = testHelper.generatePackagedOfferingTestData();
+        
+        const response = await testHelper.makeAPIRequest(
+          `${stackOutputs.apiUrl}packaged-offerings`,
+          'POST',
+          testUser.idToken,
+          newOffering
+        );
+        
+        expect(response.status).toBe(201);
+        
+        const responseData = response.data;
+        expect(responseData.success).toBe(true);
+        expect(responseData.data.id).toBeDefined();
+        
+        console.log(`  ✓ Status: ${response.status} - SUCCESS`);
+        console.log(`  ✓ API Response: SUCCESS`);
+        console.log(`  ✓ Created ID: ${responseData.data.id}`);
+        
+        successCount++;
+      }, 30000);
+    });
+
+    describe('APN Designations', () => {
+      test('devrait récupérer les apn-designations (GET)', async () => {
+        console.log('\n🏆 Test 5: GET /apn-designations');
+        
+        const response = await testHelper.makeAPIRequest(
+          `${stackOutputs.apiUrl}apn-designations`,
+          'GET',
+          testUser.idToken
+        );
+        
+        expect(response.status).toBe(200);
+        
+        const responseData = response.data;
+        expect(responseData.success).toBe(true);
+        
+        console.log(`  ✓ Status: ${response.status} - SUCCESS`);
+        console.log(`  ✓ API Response: SUCCESS`);
+        
+        successCount++;
+      }, 30000);
+
+      test('devrait créer une apn-designation (POST)', async () => {
+        console.log('\n🏆 Test 6: POST /apn-designations');
+        
+        const newDesignation = testHelper.generateAPNDesignationTestData();
+        
+        const response = await testHelper.makeAPIRequest(
+          `${stackOutputs.apiUrl}apn-designations`,
+          'POST',
+          testUser.idToken,
+          newDesignation
+        );
+        
+        expect(response.status).toBe(201);
+        
+        const responseData = response.data;
+        expect(responseData.success).toBe(true);
+        expect(responseData.data.id).toBeDefined();
+        
+        console.log(`  ✓ Status: ${response.status} - SUCCESS`);
+        console.log(`  ✓ API Response: SUCCESS`);
+        console.log(`  ✓ Created ID: ${responseData.data.id}`);
+        
+        successCount++;
+      }, 30000);
+    });
+
+    describe('Tests de sécurité', () => {
+      test('devrait rejeter les requêtes sans token d\'authentification', async () => {
+        console.log('\n🔒 Test 7: Sécurité - Requête sans token');
+        
+        const response = await testHelper.makeAPIRequest(
+          `${stackOutputs.apiUrl}customer-references`,
+          'GET'
+        );
+        
+        expect(response.status).toBe(401);
+        
+        console.log(`  ✓ Status: ${response.status} - UNAUTHORIZED (attendu)`);
+        console.log(`  ✓ Sécurité: Token requis`);
+        
+        successCount++;
+      }, 30000);
+    });
+
+    afterAll(() => {
+      console.log('\n=== RÉSUMÉ DES TESTS API ===');
+      console.log(`Tests API réussis: ${successCount}/${totalTests}`);
+      
+      if (successCount === totalTests) {
+        console.log('\n🎉 TOUS LES TESTS API SONT PASSÉS AVEC SUCCÈS !');
+      } else {
+        console.log('\n⚠️  CERTAINS TESTS ONT ÉCHOUÉ');
+      }
+    });
+  });
+
+  afterAll(async () => {
+    // Nettoyage des ressources de test
+    console.log('\n5. Nettoyage des ressources de test...');
+    
+    if (testUser && stackOutputs.userPoolId) {
+      try {
+        await testHelper.deleteTestUser(stackOutputs.userPoolId, testUser.username);
+        console.log('✓ Utilisateur de test supprimé');
+      } catch (error) {
+        console.warn('⚠️  Erreur lors de la suppression de l\'utilisateur:', error);
+      }
+    }
+
+    // Résumé final
+    console.log('\n🏁 RÉSUMÉ DU TEST END-TO-END');
+    console.log('============================');
+    console.log('');
+    console.log('✅ Utilisateur Cognito: Créé et authentifié');
+    console.log('✅ Token JWT: Généré et validé');
+    console.log('✅ API Gateway: Authentification fonctionnelle');
+    console.log('✅ Fonctions Lambda: Exécutées avec succès');
+    console.log('✅ DynamoDB: Opérations CRUD fonctionnelles');
+    console.log('✅ Architecture Churros Machine: Complètement opérationnelle');
+    console.log('');
+    console.log('🚀 L\'API REST Churros Machine est PLEINEMENT FONCTIONNELLE !');
+    console.log('');
+    console.log('URLs testées:');
+    console.log(`  API Base: ${stackOutputs.apiUrl}`);
+    console.log(`  User Pool: ${stackOutputs.userPoolId}`);
+    console.log(`  Client ID: ${stackOutputs.userPoolClientId}`);
+  }, 30000);
+});

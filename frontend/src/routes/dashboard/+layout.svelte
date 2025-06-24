@@ -1,0 +1,115 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { browser } from "$app/environment";
+  import { requireAuth } from "$lib/stores/auth";
+  import { page } from "$app/stores";
+  import { currentUser } from "$lib/stores/auth";
+  import Icon from "$lib/components/ui/Icon.svelte";
+
+  let unsubscribe: (() => void) | undefined;
+
+  onMount(() => {
+    if (browser) {
+      // Vérifier l'authentification pour les pages protégées
+      unsubscribe = requireAuth();
+    }
+
+    return () => {
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
+  });
+
+  // Navigation items
+  const navItems = [
+    {
+      href: "/dashboard",
+      label: "Tableau de bord",
+      icon: "home",
+    },
+    {
+      href: "/dashboard/customer-references",
+      label: "Références Clients",
+      icon: "users",
+    },
+    {
+      href: "/dashboard/packaged-offerings",
+      label: "Offres Packagées",
+      icon: "cube",
+    },
+    {
+      href: "/dashboard/apn-designations",
+      label: "Désignations APN",
+      icon: "badge-check",
+    },
+  ];
+
+  $: currentPath = $page.url.pathname;
+</script>
+
+<svelte:head>
+  <title>Dashboard - Churros Machine</title>
+</svelte:head>
+
+<!--
+  This example requires updating your template:
+
+  ```
+  <html class="h-full bg-gray-100">
+  <body class="h-full">
+  ```
+-->
+<div class="min-h-full">
+  <nav class="bg-gray-800">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex h-16 items-center justify-between">
+        <div class="flex items-center">
+          <div class="shrink-0">
+            <img
+              class="size-8"
+              src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=orange&shade=500"
+              alt="Churros machine"
+            />
+          </div>
+          <span class="rounded-md px-3 py-2 text-sm font-medium text-white"
+            >Churros Machine</span
+          >
+          <div class="hidden md:block">
+            <div class="ml-10 flex items-baseline space-x-4">
+              <!-- Current: "bg-gray-900 text-white", Default: "text-gray-300 hover:bg-gray-700 hover:text-white" -->
+              {#each navItems as item}
+                <a
+                  href={item.href}
+                  class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
+                  aria-current="page"
+                  class:active={currentPath === item.href}
+                >
+                  {item.label}
+                </a>
+              {/each}
+            </div>
+          </div>
+        </div>
+        <div class="hidden md:block">
+          <a
+            href="/logout"
+            class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
+            role="menuitem"
+            tabindex="-1"
+            id="user-menu-item-2">Sign out</a
+          >
+          <div class="avatar avatar-placeholder">
+            <div class="bg-secondary text-neutral-content w-10 rounded-full">
+              {#if $currentUser}
+                {$currentUser.email[0].toUpperCase()}
+              {/if}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <slot />
+</div>
