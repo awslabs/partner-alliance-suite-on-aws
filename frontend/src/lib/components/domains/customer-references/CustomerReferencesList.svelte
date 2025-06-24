@@ -3,17 +3,28 @@
   import { goto } from "$app/navigation";
   import type { CustomerReference } from "$lib/types/domains.types";
   import Icon from "$lib/components/ui/Icon.svelte";
+  import Pagination from "$lib/components/ui/Pagination.svelte";
 
   // Props
   export let customerReferences: CustomerReference[] = [];
   export let loading = false;
   export let error: string | null = null;
+  export let pagination = {
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 0,
+    hasNext: false,
+    hasPrevious: false
+  };
 
   // Events
   import { createEventDispatcher } from "svelte";
   const dispatch = createEventDispatcher<{
     refresh: void;
     delete: { id: string };
+    pageChange: { page: number };
+    limitChange: { limit: number };
   }>();
 
   let selectedItems: Set<string> = new Set();
@@ -69,7 +80,12 @@
     <div class="flex justify-between items-center mb-6">
       <div>
         <p class="text-sm text-base-content/70">
-          {customerReferences?.length || 0} référence{(customerReferences?.length || 0) !== 1 ? "s" : ""}
+          {pagination.total || 0} référence{(pagination.total || 0) !== 1 ? "s" : ""} au total
+          {#if customerReferences?.length > 0}
+            <span class="text-xs opacity-60">
+              ({customerReferences.length} affichée{customerReferences.length !== 1 ? "s" : ""})
+            </span>
+          {/if}
         </p>
       </div>
       <div class="flex gap-3">
@@ -255,6 +271,21 @@
             {/each}
           </tbody>
         </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="mt-6 border-t pt-4">
+        <Pagination
+          currentPage={pagination.page}
+          totalPages={pagination.totalPages}
+          total={pagination.total}
+          limit={pagination.limit}
+          hasNext={pagination.hasNext}
+          hasPrevious={pagination.hasPrevious}
+          {loading}
+          on:pageChange={(e) => dispatch('pageChange', e.detail)}
+          on:limitChange={(e) => dispatch('limitChange', e.detail)}
+        />
       </div>
     {/if}
   </div>

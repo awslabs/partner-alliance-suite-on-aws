@@ -548,6 +548,42 @@ export const apnDesignationsActions = {
       loadingStats: false,
       loadingMetadata: false
     });
+  },
+
+  // Changer de page
+  async changePage(page: number): Promise<void> {
+    const currentState = get(apnDesignationsStore);
+    await this.loadApnDesignations({
+      ...currentState.filters,
+      page,
+      limit: currentState.pagination.limit,
+      sortBy: currentState.sortBy,
+      sortOrder: currentState.sortOrder
+    });
+  },
+
+  // Changer la limite par page
+  async changeLimit(limit: number): Promise<void> {
+    const currentState = get(apnDesignationsStore);
+    await this.loadApnDesignations({
+      ...currentState.filters,
+      page: 1, // Reset à la première page
+      limit,
+      sortBy: currentState.sortBy,
+      sortOrder: currentState.sortOrder
+    });
+  },
+
+  // Actualiser les données
+  async refresh(): Promise<void> {
+    const currentState = get(apnDesignationsStore);
+    await this.loadApnDesignations({
+      ...currentState.filters,
+      page: currentState.pagination.page,
+      limit: currentState.pagination.limit,
+      sortBy: currentState.sortBy,
+      sortOrder: currentState.sortOrder
+    });
   }
 };
 

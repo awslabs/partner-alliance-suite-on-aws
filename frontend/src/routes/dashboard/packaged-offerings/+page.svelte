@@ -5,6 +5,7 @@
     packagedOfferings,
     packagedOfferingsLoading,
     packagedOfferingsError,
+    packagedOfferingsPagination,
     packagedOfferingsActions
   } from "$lib/stores/packaged-offerings";
 
@@ -61,6 +62,18 @@
       console.error(`❌ Échec de la suppression de l'offre packagée ${id}`);
     }
   };
+
+  const handlePageChange = async (event: CustomEvent<{ page: number }>) => {
+    const { page } = event.detail;
+    console.log('📄 Changement de page:', page);
+    await packagedOfferingsActions.changePage(page);
+  };
+
+  const handleLimitChange = async (event: CustomEvent<{ limit: number }>) => {
+    const { limit } = event.detail;
+    console.log('📊 Changement de limite:', limit);
+    await packagedOfferingsActions.changeLimit(limit);
+  };
 </script>
 
 <svelte:head>
@@ -89,8 +102,18 @@
       packagedOfferings={items}
       {loading}
       {error}
+      pagination={{
+        page: $packagedOfferingsPagination.page,
+        limit: $packagedOfferingsPagination.limit,
+        total: $packagedOfferingsPagination.total,
+        totalPages: $packagedOfferingsPagination.totalPages,
+        hasNext: $packagedOfferingsPagination.page * $packagedOfferingsPagination.limit < $packagedOfferingsPagination.total,
+        hasPrevious: $packagedOfferingsPagination.page > 1
+      }}
       on:refresh={handleRefresh}
       on:delete={handleDelete}
+      on:pageChange={handlePageChange}
+      on:limitChange={handleLimitChange}
     />
   </div>
 </main>

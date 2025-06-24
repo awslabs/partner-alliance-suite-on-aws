@@ -19,6 +19,8 @@ interface CustomerReferencesState {
     limit: number;
     total: number;
     totalPages: number;
+    hasNext: boolean;
+    hasPrevious: boolean;
   };
   filters: {
     search: string;
@@ -45,7 +47,9 @@ const initialState: CustomerReferencesState = {
     page: 1,
     limit: 10,
     total: 0,
-    totalPages: 0
+    totalPages: 0,
+    hasNext: false,
+    hasPrevious: false
   },
   filters: {
     search: '',
@@ -99,18 +103,88 @@ export const customerReferencesActions = {
         ...params
       };
 
-      const response: PaginatedResponse<CustomerReference> = await customerReferencesService.getCustomerReferences(requestParams);
+      const response: any = await customerReferencesService.getCustomerReferences(requestParams);
+
+      // Gérer les différentes structures de réponse possibles
+      let items: CustomerReference[] = [];
+      let pagination = {
+        page: 1,
+        limit: 10,
+        total: 0,
+        totalPages: 0,
+        hasNext: false,
+        hasPrevious: false
+      };
+
+      if (response) {
+        // Structure PaginatedResponse: {items: [...], page: 1, limit: 10, total: 2, hasNext: false, hasPrevious: false}
+        if (response.items && Array.isArray(response.items)) {
+          items = response.items;
+          pagination = {
+            page: response.page || 1,
+            limit: response.limit || 10,
+            total: response.total || 0,
+            totalPages: Math.ceil((response.total || 0) / (response.limit || 10)),
+            hasNext: response.hasNext || false,
+            hasPrevious: response.hasPrevious || false
+          };
+        }
+        // Structure API: {success: true, data: [...], pagination: {...}}
+        else if (response.success && response.data && Array.isArray(response.data)) {
+          items = response.data;
+          if (response.pagination) {
+            pagination = {
+              page: response.pagination.page || 1,
+              limit: response.pagination.limit || 10,
+              total: response.pagination.total || 0,
+              totalPages: response.pagination.totalPages || Math.ceil((response.pagination.total || 0) / (response.pagination.limit || 10)),
+              hasNext: response.pagination.hasNext || false,
+              hasPrevious: response.pagination.hasPrevious || false
+            };
+          } else {
+            pagination = {
+              page: 1,
+              limit: response.data.length,
+              total: response.data.length,
+              totalPages: 1,
+              hasNext: false,
+              hasPrevious: false
+            };
+          }
+        }
+        // Structure directe si response est un tableau (fallback)
+        else if (Array.isArray(response)) {
+          items = response;
+          pagination = {
+            page: 1,
+            limit: response.length,
+            total: response.length,
+            totalPages: 1,
+            hasNext: false,
+            hasPrevious: false
+          };
+        }
+      }
+
+      console.log('📊 Données références clients reçues:', {
+        responseType: typeof response,
+        hasSuccess: response?.success,
+        hasData: response?.data ? 'oui' : 'non',
+        hasItems: response?.items ? 'oui' : 'non',
+        dataType: Array.isArray(response?.data) ? 'array' : typeof response?.data,
+        itemsType: Array.isArray(response?.items) ? 'array' : typeof response?.items,
+        dataLength: Array.isArray(response?.data) ? response.data.length : 'N/A',
+        itemsLength: Array.isArray(response?.items) ? response.items.length : 'N/A',
+        hasPagination: response?.pagination ? 'oui' : 'non',
+        itemsExtracted: items.length,
+        paginationExtracted: pagination
+      });
 
       customerReferencesStore.update(state => ({
         ...state,
-        items: Array.isArray(response.items) ? response.items : [],
+        items,
         loading: false,
-        pagination: {
-          page: response.page || 1,
-          limit: response.limit || 10,
-          total: response.total || 0,
-          totalPages: Math.ceil((response.total || 0) / (response.limit || 10))
-        },
+        pagination,
         filters: {
           ...state.filters,
           ...params
@@ -288,18 +362,53 @@ export const customerReferencesActions = {
     }));
 
     try {
-      const response = await customerReferencesService.searchCustomerReferences(query, filters);
+      const response: any = await customerReferencesService.searchCustomerReferences(query, filters);
+      
+      // Gérer les différentes structures de réponse possibles
+      let items: CustomerReference[] = [];
+      let pagination = {
+        page: 1,
+        limit: 10,
+        total: 0,
+        totalPages: 0,
+        hasNext: false,
+        hasPrevious: false
+      };
+
+      if (response) {
+        // Structure PaginatedResponse: {items: [...], page: 1, limit: 10, total: 2, hasNext: false, hasPrevious: false}
+        if (response.items && Array.isArray(response.items)) {
+          items = response.items;
+          pagination = {
+            page: response.page || 1,
+            limit: response.limit || 10,
+            total: response.total || 0,
+            totalPages: Math.ceil((response.total || 0) / (response.limit || 10)),
+            hasNext: response.hasNext || false,
+            hasPrevious: response.hasPrevious || false
+          };
+        }
+        // Structure API: {success: true, data: [...], pagination: {...}}
+        else if (response.success && response.data && Array.isArray(response.data)) {
+          items = response.data;
+          if (response.pagination) {
+            pagination = {
+              page: response.pagination.page || 1,
+              limit: response.pagination.limit || 10,
+              total: response.pagination.total || 0,
+              totalPages: response.pagination.totalPages || Math.ceil((response.pagination.total || 0) / (response.pagination.limit || 10)),
+              hasNext: response.pagination.hasNext || false,
+              hasPrevious: response.pagination.hasPrevious || false
+            };
+          }
+        }
+      }
       
       customerReferencesStore.update(state => ({
         ...state,
-        items: Array.isArray(response.items) ? response.items : [],
+        items,
         loading: false,
-        pagination: {
-          page: response.page || 1,
-          limit: response.limit || 10,
-          total: response.total || 0,
-          totalPages: Math.ceil((response.total || 0) / (response.limit || 10))
-        }
+        pagination
       }));
     } catch (error: any) {
       console.error('Erreur recherche références clients:', error);

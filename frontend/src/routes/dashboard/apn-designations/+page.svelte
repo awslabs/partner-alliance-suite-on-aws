@@ -4,6 +4,7 @@
   import type { APNDesignation } from '$lib/types/domains.types';
   import ApnDesignationsList from "$lib/components/domains/apn-designations/ApnDesignationsList.svelte";
   import {
+    apnDesignationsStore,
     apnDesignationsActions
   } from "$lib/stores/apn-designations";
 
@@ -32,6 +33,18 @@
   function handleCreate() {
     goto('/dashboard/apn-designations/create');
   }
+
+  const handlePageChange = async (event: CustomEvent<{ page: number }>) => {
+    const { page } = event.detail;
+    console.log('📄 Changement de page APN:', page);
+    await apnDesignationsActions.changePage(page);
+  };
+
+  const handleLimitChange = async (event: CustomEvent<{ limit: number }>) => {
+    const { limit } = event.detail;
+    console.log('📊 Changement de limite APN:', limit);
+    await apnDesignationsActions.changeLimit(limit);
+  };
 </script>
 
 <svelte:head>
@@ -61,9 +74,19 @@
 
     <!-- Liste des désignations -->
     <ApnDesignationsList
+      pagination={{
+        page: $apnDesignationsStore.pagination.page,
+        limit: $apnDesignationsStore.pagination.limit,
+        total: $apnDesignationsStore.pagination.total,
+        totalPages: $apnDesignationsStore.pagination.totalPages,
+        hasNext: $apnDesignationsStore.pagination.page * $apnDesignationsStore.pagination.limit < $apnDesignationsStore.pagination.total,
+        hasPrevious: $apnDesignationsStore.pagination.page > 1
+      }}
       on:edit={handleEdit}
       on:view={handleView}
       on:refresh={handleRefresh}
+      on:pageChange={handlePageChange}
+      on:limitChange={handleLimitChange}
     />
   </div>
 </main>

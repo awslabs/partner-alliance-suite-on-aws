@@ -21,25 +21,21 @@ export class CustomerReferencesService {
     industry?: string;
     sortBy?: string;
     sortOrder?: 'asc' | 'desc';
-  }): Promise<PaginatedResponse<CustomerReference>> {
+  }): Promise<any> {
     try {
+      console.log('🔍 Paramètres envoyés à l\'API:', params);
+      
       const response = await apiService.getPaginated<CustomerReference>(this.endpoint, params);
       
-      // L'API retourne { data: [...], pagination: {...} }
-      // Mais le store attend { items: [...], page: 1, limit: 10, total: 2, hasNext: false, hasPrevious: false }
-      if ((response as any).data && (response as any).pagination) {
-        const apiResponse = response as any;
-        return {
-          items: apiResponse.data,
-          page: apiResponse.pagination.page,
-          limit: apiResponse.pagination.limit,
-          total: apiResponse.pagination.total,
-          hasNext: apiResponse.pagination.hasNext,
-          hasPrevious: apiResponse.pagination.hasPrevious
-        };
-      }
+      console.log('🔍 Réponse API références clients:', {
+        success: response?.success,
+        dataLength: response?.data?.length,
+        pagination: response?.pagination,
+        total: response?.pagination?.total
+      });
       
-      // Fallback si le format est déjà correct
+      // L'API retourne { success: true, data: [...], pagination: {...} }
+      // Le store gère maintenant cette structure directement
       return response;
     } catch (error) {
       console.error('Erreur récupération références clients:', error);
@@ -107,7 +103,7 @@ export class CustomerReferencesService {
   async searchCustomerReferences(query: string, filters?: {
     industry?: string;
     services?: string[];
-  }): Promise<PaginatedResponse<CustomerReference>> {
+  }): Promise<any> {
     try {
       const params = {
         search: query,
@@ -117,19 +113,10 @@ export class CustomerReferencesService {
 
       const response = await apiService.getPaginated<CustomerReference>(this.endpoint, params);
       
-      // Transformer la réponse API au format attendu par le store
-      if ((response as any).data && (response as any).pagination) {
-        const apiResponse = response as any;
-        return {
-          items: apiResponse.data,
-          page: apiResponse.pagination.page,
-          limit: apiResponse.pagination.limit,
-          total: apiResponse.pagination.total,
-          hasNext: apiResponse.pagination.hasNext,
-          hasPrevious: apiResponse.pagination.hasPrevious
-        };
-      }
+      console.log('🔍 Réponse API recherche références clients:', response);
       
+      // L'API retourne { success: true, data: [...], pagination: {...} }
+      // Le store gère maintenant cette structure directement
       return response;
     } catch (error) {
       console.error('Erreur recherche références clients:', error);

@@ -174,29 +174,76 @@ async function listCustomerReferences(event: APIGatewayProxyEvent, context: Cont
   logInfo('Listing customer references', undefined, context.awsRequestId);
   
   const { page, limit } = getPaginationParams(event);
+  
+  // Filtrage par statut si spécifié
+  const status = event.queryStringParameters?.status;
+  const industry = event.queryStringParameters?.industry;
+  const search = event.queryStringParameters?.search;
+  
+  logInfo('Pagination params', { page, limit, status, industry, search }, context.awsRequestId);
+  
+  // Récupérer TOUS les éléments d'abord
+  const result = await repository.scan();
+  let allItems = result.items;
+  
+  logInfo('Total items from DB', { count: allItems.length }, context.awsRequestId);
+  
+  // Filtrage côté application
+  if (status) {
+    allItems = allItems.filter((item: any) => item.status === status);
+  }
+  
+  if (industry) {
+    allItems = allItems.filter((item: any) => item.industry === industry);
+  }
+  
+  if (search) {
+    const searchLower = search.toLowerCase();
+    allItems = allItems.filter((item: any) =>
+      item.clientName.toLowerCase().includes(searchLower) ||
+      item.projectName?.toLowerCase().includes(searchLower) ||
+      item.description.toLowerCase().includes(searchLower)
+    );
+  }
+  
+  // Tri par date de création (plus récent en premier)
+  allItems.sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  
+  // Pagination côté application
+  const total = allItems.length;
   const offset = (page - 1) * limit;
+  const paginatedItems = allItems.slice(offset, offset + limit);
   
-  // Scan avec pagination
-  const result = await repository.scan(limit, undefined);
-  
-  // Simulation de pagination (dans un vrai projet, utiliser LastEvaluatedKey)
-  const items = result.items.slice(offset, offset + limit);
+  logInfo('Pagination applied', {
+    total,
+    page,
+    limit,
+    offset,
+    paginatedCount: paginatedItems.length,
+    totalPages: Math.ceil(total / limit)
+  }, context.awsRequestId);
   
   const response = paginatedResponse(
-    items,
+    paginatedItems,
     {
       page,
       limit,
-      total: result.items.length,
-      totalPages: Math.ceil(result.items.length / limit),
-      hasNext: page * limit < result.items.length,
+      total,
+      totalPages: Math.ceil(total / limit),
+      hasNext: page * limit < total,
       hasPrevious: page > 1
     },
     200,
     context.awsRequestId
   );
 
-  logInfo('Customer references listed successfully', { count: items.length }, context.awsRequestId);
+  logInfo('Customer references listed successfully', {
+    returned: paginatedItems.length,
+    total,
+    page,
+    totalPages: Math.ceil(total / limit)
+  }, context.awsRequestId);
+  
   return response;
 }
 

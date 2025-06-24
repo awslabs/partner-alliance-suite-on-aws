@@ -126,7 +126,6 @@ async function listAPNDesignations(event: APIGatewayProxyEvent, context: Context
   logInfo('Listing APN designations', undefined, context.awsRequestId);
 
   const { page, limit } = getPaginationParams(event);
-  const offset = (page - 1) * limit;
 
   // Filtrage par statut si spécifié
   const statut = event.queryStringParameters?.statut;
@@ -136,25 +135,30 @@ async function listAPNDesignations(event: APIGatewayProxyEvent, context: Context
   let items: APNDesignation[];
   
   if (statut) {
-    // Utiliser l'index StatutIndex
-    items = await repository.queryByIndex(
-      'StatutIndex',
-      'statut = :statut',
-      { ':statut': statut },
-      limit
-    );
+    // Utiliser l'index StatutIndex si disponible
+    try {
+      items = await repository.queryByIndex(
+        'StatutIndex',
+        'statut = :statut',
+        { ':statut': statut }
+      );
+    } catch (error) {
+      // Fallback vers scan si l'index n'existe pas
+      const result = await repository.scan();
+      items = result.items.filter((item: APNDesignation) => item.statut === statut);
+    }
   } else {
     // Scan général
-    const result = await repository.scan(limit, undefined);
+    const result = await repository.scan();
     items = result.items;
-    
-    // Migration des données existantes pour compatibilité
-    items = items.map((item: APNDesignation) => ({
-      ...item,
-      customerReferenceIds: item.customerReferenceIds || [],
-      packagedOfferingId: item.packagedOfferingId || undefined
-    }));
   }
+  
+  // Migration des données existantes pour compatibilité
+  items = items.map((item: APNDesignation) => ({
+    ...item,
+    customerReferenceIds: item.customerReferenceIds || [],
+    packagedOfferingId: item.packagedOfferingId || undefined
+  }));
 
   // Filtrage côté application
   if (type) {
@@ -163,7 +167,7 @@ async function listAPNDesignations(event: APIGatewayProxyEvent, context: Context
 
   if (search) {
     const searchLower = search.toLowerCase();
-    items = items.filter((item: APNDesignation) => 
+    items = items.filter((item: APNDesignation) =>
       item.nom.toLowerCase().includes(searchLower) ||
       item.designation.toLowerCase().includes(searchLower)
     );
@@ -172,7 +176,9 @@ async function listAPNDesignations(event: APIGatewayProxyEvent, context: Context
   // Tri par date de création (plus récent en premier)
   items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
-  // Pagination
+  // Pagination côté application
+  const total = items.length;
+  const offset = (page - 1) * limit;
   const paginatedItems = items.slice(offset, offset + limit);
 
   const response = paginatedResponse(
@@ -180,16 +186,16 @@ async function listAPNDesignations(event: APIGatewayProxyEvent, context: Context
     {
       page,
       limit,
-      total: items.length,
-      totalPages: Math.ceil(items.length / limit),
-      hasNext: page * limit < items.length,
+      total,
+      totalPages: Math.ceil(total / limit),
+      hasNext: page * limit < total,
       hasPrevious: page > 1
     },
     200,
     context.awsRequestId
   );
 
-  logInfo('APN designations listed successfully', { count: paginatedItems.length }, context.awsRequestId);
+  logInfo('APN designations listed successfully', { count: paginatedItems.length, total }, context.awsRequestId);
   return response;
 }
 

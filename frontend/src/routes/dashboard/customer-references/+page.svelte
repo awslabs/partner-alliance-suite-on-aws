@@ -5,6 +5,7 @@
     customerReferences,
     customerReferencesLoading,
     customerReferencesError,
+    customerReferencesPagination,
     customerReferencesActions
   } from "$lib/stores/customer-references";
 
@@ -12,7 +13,8 @@
   $: console.log('Store state:', {
     references: $customerReferences,
     loading: $customerReferencesLoading,
-    error: $customerReferencesError
+    error: $customerReferencesError,
+    pagination: $customerReferencesPagination
   });
 
   onMount(() => {
@@ -30,6 +32,18 @@
     const { id } = event.detail;
     console.log('Delete requested for:', id);
     await customerReferencesActions.deleteCustomerReference(id);
+  };
+
+  const handlePageChange = async (event: CustomEvent<{ page: number }>) => {
+    const { page } = event.detail;
+    console.log('Page change requested:', page);
+    await customerReferencesActions.changePage(page);
+  };
+
+  const handleLimitChange = async (event: CustomEvent<{ limit: number }>) => {
+    const { limit } = event.detail;
+    console.log('Limit change requested:', limit);
+    await customerReferencesActions.changeLimit(limit);
   };
 </script>
 
@@ -60,8 +74,11 @@
       customerReferences={$customerReferences}
       loading={$customerReferencesLoading}
       error={$customerReferencesError}
+      pagination={$customerReferencesPagination}
       on:refresh={handleRefresh}
       on:delete={handleDelete}
+      on:pageChange={handlePageChange}
+      on:limitChange={handleLimitChange}
     />
   </div>
 </main>

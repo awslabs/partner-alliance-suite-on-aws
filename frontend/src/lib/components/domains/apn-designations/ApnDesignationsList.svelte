@@ -13,6 +13,17 @@
   import { customerReferencesService } from '$lib/services/customer-references.service';
   import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import Pagination from '$lib/components/ui/Pagination.svelte';
+
+  // Props pour la pagination
+  export let pagination = {
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 0,
+    hasNext: false,
+    hasPrevious: false
+  };
 
   // Dispatcher pour les événements
   const dispatch = createEventDispatcher<{
@@ -20,6 +31,8 @@
     view: { designation: APNDesignation };
     delete: { designation: APNDesignation };
     refresh: void;
+    pageChange: { page: number };
+    limitChange: { limit: number };
   }>();
 
   // État local
@@ -201,7 +214,12 @@
     <div class="flex justify-between items-center mb-6">
       <div>
         <p class="text-sm text-base-content/70">
-          {designations?.length || 0} désignation{(designations?.length || 0) !== 1 ? 's' : ''}
+          {pagination.total || 0} désignation{(pagination.total || 0) !== 1 ? 's' : ''} au total
+          {#if designations?.length > 0}
+            <span class="text-xs opacity-60">
+              ({designations.length} affichée{designations.length !== 1 ? 's' : ''})
+            </span>
+          {/if}
         </p>
       </div>
       <div class="flex gap-3">
@@ -389,6 +407,21 @@
             {/each}
           </tbody>
         </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="mt-6 border-t pt-4">
+        <Pagination
+          currentPage={pagination.page}
+          totalPages={pagination.totalPages}
+          total={pagination.total}
+          limit={pagination.limit}
+          hasNext={pagination.hasNext}
+          hasPrevious={pagination.hasPrevious}
+          loading={loading}
+          on:pageChange={(e) => dispatch('pageChange', e.detail)}
+          on:limitChange={(e) => dispatch('limitChange', e.detail)}
+        />
       </div>
     {/if}
   </div>
