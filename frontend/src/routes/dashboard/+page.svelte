@@ -11,6 +11,10 @@
     packagedOfferingsStats,
     packagedOfferingsActions,
   } from "$lib/stores/packaged-offerings";
+  import {
+    apnDesignationsStats,
+    apnDesignationsActions,
+  } from "$lib/stores/apn-designations";
   import Icon from "$lib/components/ui/Icon.svelte";
 
   onMount(() => {
@@ -19,6 +23,7 @@
       // Charger les statistiques
       customerReferencesActions.loadStats();
       packagedOfferingsActions.loadStats();
+      apnDesignationsActions.loadStats();
     }
   });
 
@@ -78,8 +83,12 @@
             <Icon name="badge-check" size="xl" />
           </div>
           <div class="stat-title">APN Designations</div>
-          <div class="stat-value text-accent">--</div>
-          <div class="stat-desc">Désignations APN</div>
+          <div class="stat-value text-accent">
+            {$apnDesignationsStats?.total || 0}
+          </div>
+          <div class="stat-desc">
+            {$apnDesignationsStats?.passees || 0} passées
+          </div>
         </div>
       </div>
 
