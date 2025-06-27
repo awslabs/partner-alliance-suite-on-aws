@@ -28,6 +28,10 @@
       label: "Tableau de bord",
       icon: "home",
     },
+  ];
+
+  // Portfolio items (grouped under dropdown)
+  const portfolioItems = [
     {
       href: "/dashboard/customer-references",
       label: "Références Clients",
@@ -44,6 +48,9 @@
       icon: "badge-check",
     },
   ];
+
+  // Check if current path is within portfolio section
+  $: isPortfolioActive = portfolioItems.some(item => currentPath.startsWith(item.href));
 
   $: currentPath = $page.url.pathname;
 </script>
@@ -77,17 +84,48 @@
           >
           <div class="hidden md:block">
             <div class="ml-10 flex items-baseline space-x-4">
-              <!-- Current: "bg-gray-900 text-white", Default: "text-gray-300 hover:bg-gray-700 hover:text-white" -->
+              <!-- Navigation items -->
               {#each navItems as item}
                 <a
                   href={item.href}
                   class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
-                  aria-current="page"
-                  class:active={currentPath === item.href}
+                  class:bg-gray-900={currentPath === item.href}
+                  class:text-white={currentPath === item.href}
                 >
                   {item.label}
                 </a>
               {/each}
+
+              <!-- Portfolio Dropdown -->
+              <div class="dropdown dropdown-hover">
+                <div
+                  tabindex="0"
+                  role="button"
+                  class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer flex items-center gap-1"
+                  class:bg-gray-900={isPortfolioActive}
+                  class:text-white={isPortfolioActive}
+                >
+                  Portfolio
+                  <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+                <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200">
+                  {#each portfolioItems as item}
+                    <li>
+                      <a
+                        href={item.href}
+                        class="text-gray-700 hover:bg-gray-100 rounded-md"
+                        class:bg-blue-50={currentPath.startsWith(item.href)}
+                        class:text-blue-700={currentPath.startsWith(item.href)}
+                        class:font-medium={currentPath.startsWith(item.href)}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  {/each}
+                </ul>
+              </div>
             </div>
           </div>
         </div>
