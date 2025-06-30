@@ -79,7 +79,4 @@
 </main>
 
 <style>
-  .container {
-    max-width: 80rem;
-  }
 </style>

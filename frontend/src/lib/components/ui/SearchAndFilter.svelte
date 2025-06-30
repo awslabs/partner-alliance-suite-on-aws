@@ -97,10 +97,11 @@
       <div class="flex flex-wrap gap-2">
         {#each filters as filter}
           <div class="form-control">
-            <label class="label py-0">
+            <label class="label py-0" for="filter-{filter.key}">
               <span class="label-text text-xs">{filter.label}</span>
             </label>
             <select
+              id="filter-{filter.key}"
               class="select select-bordered select-sm"
               bind:value={filter.value}
               disabled={loading}

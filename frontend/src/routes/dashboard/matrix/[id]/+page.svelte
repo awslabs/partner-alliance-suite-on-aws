@@ -48,10 +48,10 @@
 
   function getStatusClass(status: string) {
     switch (status) {
-      case 'draft': return 'status-draft';
-      case 'active': return 'status-active';
-      case 'archived': return 'status-archived';
-      default: return '';
+      case 'draft': return 'badge-warning';
+      case 'active': return 'badge-success';
+      case 'archived': return 'badge-error';
+      default: return 'badge-neutral';
     }
   }
 </script>
@@ -84,14 +84,13 @@
         Retour à la liste
       </button>
       {#if $currentMatrix}
-        <button class="btn btn-outline btn-error" on:click={handleDelete}>
-          <Icon name="trash" />
-          Supprimer
-        </button>
-        <button class="btn btn-primary shadow-none" on:click={handleEdit}>
+        <a
+          href="/dashboard/matrix/{$currentMatrix.id}/edit"
+          class="btn btn-primary shadow-none"
+        >
           <Icon name="pencil" />
           Modifier
-        </button>
+        </a>
       {/if}
     </div>
   </div>
@@ -99,19 +98,19 @@
 
 <main>
   {#if $isLoading}
-    <div class="loading-container">
+    <div class="flex flex-col items-center justify-center py-16 gap-4">
       <div class="loading loading-spinner loading-lg"></div>
-      <p>Chargement de la matrice...</p>
+      <p class="text-lg text-gray-600">Chargement de la matrice...</p>
     </div>
   {:else if $matrixError}
-    <div class="error-container">
+    <div class="max-w-2xl mx-auto mt-8 text-center">
       <div class="alert alert-error">
         <div>
-          <h3>Erreur de chargement</h3>
+          <h3 class="font-bold">Erreur de chargement</h3>
           <p>{$matrixError}</p>
         </div>
       </div>
-      <div class="error-actions">
+      <div class="flex justify-center gap-4 mt-6">
         <button class="btn btn-outline" on:click={handleBack}>
           Retour à la liste
         </button>
@@ -126,55 +125,52 @@
   {:else if $currentMatrix}
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <!-- Informations générales -->
-      <div class="matrix-info-card">
-        <div class="card-header">
-          <h2>Informations générales</h2>
-        </div>
-        <div class="card-content">
-          <div class="info-grid">
-            <div class="info-item">
-              <label>Nom de la matrice</label>
-              <p>{$currentMatrix.name}</p>
+      <div class="card bg-base-100 shadow-xl mb-6">
+        <div class="card-body">
+          <h2 class="card-title text-xl mb-4">Informations générales</h2>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="space-y-1">
+              <span class="text-sm font-medium text-gray-500 uppercase tracking-wide">Nom de la matrice</span>
+              <p class="text-base text-gray-900">{$currentMatrix.name}</p>
             </div>
             
             {#if $currentMatrix.description}
-              <div class="info-item">
-                <label>Description</label>
-                <p>{$currentMatrix.description}</p>
+              <div class="space-y-1 md:col-span-2">
+                <span class="text-sm font-medium text-gray-500 uppercase tracking-wide">Description</span>
+                <p class="text-base text-gray-900">{$currentMatrix.description}</p>
               </div>
             {/if}
             
-            <div class="info-item">
-              <label>Statut</label>
-              <span class="status {getStatusClass($currentMatrix.status)}">
+            <div class="space-y-1">
+              <span class="text-sm font-medium text-gray-500 uppercase tracking-wide">Statut</span>
+              <div class="badge {getStatusClass($currentMatrix.status)} badge-lg">
                 {getStatusLabel($currentMatrix.status)}
-              </span>
+              </div>
             </div>
             
-            <div class="info-item">
-              <label>Dimensions</label>
-              <p>{$currentMatrix.verticals.length} × {$currentMatrix.horizontals.length}</p>
+            <div class="space-y-1">
+              <span class="text-sm font-medium text-gray-500 uppercase tracking-wide">Dimensions</span>
+              <p class="text-base text-gray-900">{$currentMatrix.verticals.length} × {$currentMatrix.horizontals.length}</p>
             </div>
             
-            <div class="info-item">
-              <label>Créé le</label>
-              <p>{new Date($currentMatrix.createdAt).toLocaleDateString('fr-FR')}</p>
+            <div class="space-y-1">
+              <span class="text-sm font-medium text-gray-500 uppercase tracking-wide">Créé le</span>
+              <p class="text-base text-gray-900">{new Date($currentMatrix.createdAt).toLocaleDateString('fr-FR')}</p>
             </div>
             
-            <div class="info-item">
-              <label>Modifié le</label>
-              <p>{new Date($currentMatrix.updatedAt).toLocaleDateString('fr-FR')}</p>
+            <div class="space-y-1">
+              <span class="text-sm font-medium text-gray-500 uppercase tracking-wide">Modifié le</span>
+              <p class="text-base text-gray-900">{new Date($currentMatrix.updatedAt).toLocaleDateString('fr-FR')}</p>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Matrice -->
-      <div class="matrix-display-card">
-        <div class="card-header">
-          <h2>Matrice de solutions</h2>
-        </div>
-        <div class="card-content">
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title text-xl mb-4">Matrice de solutions</h2>
           <MatrixGrid
             matrix={$currentMatrix}
             readonly={true}
@@ -183,9 +179,9 @@
       </div>
     </div>
   {:else}
-    <div class="not-found-container">
-      <div class="not-found-content">
-        <div class="not-found-icon">
+    <div class="flex items-center justify-center min-h-96">
+      <div class="text-center max-w-md">
+        <div class="w-16 h-16 mx-auto mb-4 text-gray-400">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
@@ -195,8 +191,8 @@
             />
           </svg>
         </div>
-        <h3>Matrice non trouvée</h3>
-        <p>La matrice de solutions demandée n'existe pas ou a été supprimée.</p>
+        <h3 class="text-xl font-semibold text-gray-900 mb-2">Matrice non trouvée</h3>
+        <p class="text-gray-600 mb-6">La matrice de solutions demandée n'existe pas ou a été supprimée.</p>
         <button class="btn btn-primary" on:click={handleBack}>
           Retour à la liste
         </button>
@@ -204,155 +200,3 @@
     </div>
   {/if}
 </main>
-
-<style>
-  .loading-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 4rem 0;
-    gap: 1rem;
-  }
-
-  .loading-container p {
-    color: #6b7280;
-    font-size: 1.125rem;
-  }
-
-  .error-container {
-    max-width: 600px;
-    margin: 2rem auto;
-    text-align: center;
-  }
-
-  .error-actions {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-    margin-top: 1.5rem;
-  }
-
-  .matrix-info-card,
-  .matrix-display-card {
-    background: white;
-    border-radius: 0.5rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    margin-bottom: 2rem;
-  }
-
-  .card-header {
-    padding: 1.5rem 1.5rem 0 1.5rem;
-    border-bottom: 1px solid #e5e7eb;
-    margin-bottom: 1.5rem;
-  }
-
-  .card-header h2 {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: #1f2937;
-    margin: 0 0 1.5rem 0;
-  }
-
-  .card-content {
-    padding: 0 1.5rem 1.5rem 1.5rem;
-  }
-
-  .info-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1.5rem;
-  }
-
-  .info-item {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .info-item label {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: #6b7280;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .info-item p {
-    font-size: 1rem;
-    color: #1f2937;
-    margin: 0;
-    word-break: break-word;
-  }
-
-  .status {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.375rem 0.875rem;
-    border-radius: 9999px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    width: fit-content;
-    min-height: 1.75rem;
-    border: 1px solid transparent;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  }
-
-  .status-draft {
-    background-color: #fef3c7;
-    color: #92400e;
-    border-color: #fbbf24;
-  }
-
-  .status-active {
-    background-color: #d1fae5;
-    color: #065f46;
-    border-color: #10b981;
-  }
-
-  .status-archived {
-    background-color: #fee2e2;
-    color: #991b1b;
-    border-color: #ef4444;
-  }
-
-  .not-found-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 400px;
-  }
-
-  .not-found-content {
-    text-align: center;
-    max-width: 400px;
-  }
-
-  .not-found-icon {
-    width: 4rem;
-    height: 4rem;
-    color: #9ca3af;
-    margin: 0 auto 1rem;
-  }
-
-  .not-found-content h3 {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: #1f2937;
-    margin-bottom: 0.5rem;
-  }
-
-  .not-found-content p {
-    color: #6b7280;
-    margin-bottom: 1.5rem;
-  }
-
-  /* Responsive */
-  @media (max-width: 768px) {
-    .info-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>
