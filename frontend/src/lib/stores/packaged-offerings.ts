@@ -411,14 +411,37 @@ export const packagedOfferingsActions = {
         totalPages: 0
       };
 
-      // Structure PaginatedResponse<T>: {items: T[], total: number, page: number, limit: number, hasNext: boolean, hasPrevious: boolean}
-      items = response.items || [];
-      pagination = {
-        page: response.page || 1,
-        limit: response.limit || 10,
-        total: response.total || 0,
-        totalPages: Math.ceil((response.total || 0) / (response.limit || 10))
-      };
+      if (response) {
+        // Structure API actuelle: {success: true, data: [...], pagination: {...}}
+        if (response.success && response.data && Array.isArray(response.data)) {
+          items = response.data;
+          if (response.pagination) {
+            pagination = {
+              page: response.pagination.page || 1,
+              limit: response.pagination.limit || 10,
+              total: response.pagination.total || 0,
+              totalPages: response.pagination.totalPages || Math.ceil((response.pagination.total || 0) / (response.pagination.limit || 10))
+            };
+          } else {
+            pagination = {
+              page: 1,
+              limit: response.data.length,
+              total: response.data.length,
+              totalPages: 1
+            };
+          }
+        }
+        // Structure directe si response est un tableau (fallback)
+        else if (Array.isArray(response)) {
+          items = response;
+          pagination = {
+            page: 1,
+            limit: response.length,
+            total: response.length,
+            totalPages: 1
+          };
+        }
+      }
 
       packagedOfferingsStore.update(state => ({
         ...state,

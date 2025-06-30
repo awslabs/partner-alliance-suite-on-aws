@@ -15,6 +15,7 @@ interface ApiStackProps extends cdk.StackProps {
     customerReferences: dynamodb.Table;
     packagedOfferings: dynamodb.Table;
     apnDesignations: dynamodb.Table;
+    solutionMatrix: dynamodb.Table;
   };
 }
 
@@ -23,6 +24,7 @@ export class ApiStack extends cdk.Stack {
   public readonly customerReferencesFunction: lambda.Function;
   public readonly packagedOfferingsFunction: lambda.Function;
   public readonly apnDesignationsFunction: lambda.Function;
+  public readonly solutionMatrixFunction: lambda.Function;
 
   constructor(scope: Construct, id: string, props: ApiStackProps) {
     super(scope, id, props);
@@ -98,9 +100,11 @@ export class ApiStack extends cdk.Stack {
         props.tables.customerReferences.tableArn,
         props.tables.packagedOfferings.tableArn,
         props.tables.apnDesignations.tableArn,
+        props.tables.solutionMatrix.tableArn,
         `${props.tables.customerReferences.tableArn}/index/*`,
         `${props.tables.packagedOfferings.tableArn}/index/*`,
         `${props.tables.apnDesignations.tableArn}/index/*`,
+        `${props.tables.solutionMatrix.tableArn}/index/*`,
       ],
     });
 
@@ -149,10 +153,28 @@ export class ApiStack extends cdk.Stack {
       description: 'APN Designations domain handler',
     });
 
+    // Lambda Function pour Solution Matrix
+    this.solutionMatrixFunction = new lambda.Function(this, 'SolutionMatrixFunction', {
+      runtime: lambda.Runtime.NODEJS_18_X,
+      handler: 'domains/solution-matrix/handler.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      functionName: 'solution-matrix',
+      environment: {
+        SOLUTION_MATRIX_TABLE_NAME: props.tables.solutionMatrix.tableName,
+        CUSTOMER_REFERENCES_TABLE_NAME: props.tables.customerReferences.tableName,
+        PACKAGED_OFFERINGS_TABLE_NAME: props.tables.packagedOfferings.tableName,
+        NODE_ENV: 'production',
+      },
+      timeout: cdk.Duration.seconds(30),
+      memorySize: 256,
+      description: 'Solution Matrix domain handler',
+    });
+
     // Attribution des permissions DynamoDB aux fonctions Lambda
     this.customerReferencesFunction.addToRolePolicy(dynamoDbPolicy);
     this.packagedOfferingsFunction.addToRolePolicy(dynamoDbPolicy);
     this.apnDesignationsFunction.addToRolePolicy(dynamoDbPolicy);
+    this.solutionMatrixFunction.addToRolePolicy(dynamoDbPolicy);
 
     // Ajout des permissions API Gateway au rôle authentifié de l'Identity Pool
     // Utilisation d'un ARN générique pour éviter la dépendance circulaire
@@ -360,6 +382,66 @@ export class ApiStack extends cdk.Stack {
       ...corsMethodOptions,
     });
 
+    // Routes Solution Matrix
+    const solutionMatrixResource = this.api.root.addResource('solution-matrix');
+    const solutionMatrixItemResource = solutionMatrixResource.addResource('{id}');
+    const solutionMatrixLinkedDataResource = solutionMatrixItemResource.addResource('linked-data');
+    const solutionMatrixValidateLinksResource = solutionMatrixItemResource.addResource('validate-links');
+    const solutionMatrixCellResource = solutionMatrixItemResource.addResource('cell').addResource('{vertical}').addResource('{horizontal}');
+
+    // Intégrations Lambda pour Solution Matrix
+    const solutionMatrixIntegration = new apigateway.LambdaIntegration(this.solutionMatrixFunction, {
+      proxy: true,
+    });
+
+    // Méthodes Solution Matrix
+    solutionMatrixResource.addMethod('GET', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    solutionMatrixResource.addMethod('POST', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    solutionMatrixItemResource.addMethod('GET', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    solutionMatrixItemResource.addMethod('PUT', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    solutionMatrixItemResource.addMethod('DELETE', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Endpoint pour récupérer les données liées
+    solutionMatrixLinkedDataResource.addMethod('GET', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Endpoint pour valider les liens
+    solutionMatrixValidateLinksResource.addMethod('POST', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Endpoint pour mettre à jour une cellule spécifique
+    solutionMatrixCellResource.addMethod('PUT', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
     // Outputs
     new cdk.CfnOutput(this, 'ApiUrl', {
       value: this.api.url,
@@ -389,6 +471,12 @@ export class ApiStack extends cdk.Stack {
       value: this.apnDesignationsFunction.functionName,
       description: 'APN Designations Lambda Function Name',
       exportName: 'APNDesignationsFunctionName',
+    });
+
+    new cdk.CfnOutput(this, 'SolutionMatrixFunctionName', {
+      value: this.solutionMatrixFunction.functionName,
+      description: 'Solution Matrix Lambda Function Name',
+      exportName: 'SolutionMatrixFunctionName',
     });
   }
 }

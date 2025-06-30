@@ -63,30 +63,35 @@
 <div class="page-container">
   <!-- Breadcrumbs -->
   <nav class="breadcrumbs">
-    <ul>
-      <li><a href="/dashboard">Dashboard</a></li>
-      <li><a href="/dashboard/customer-references">Customer References</a></li>
-      {#if $currentCustomerReference}
-        <li><a href="/dashboard/customer-references/{$currentCustomerReference.id}">{$currentCustomerReference.clientName}</a></li>
-      {/if}
-      <li>Modifier</li>
-    </ul>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <ul>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/dashboard/customer-references">Customer References</a></li>
+        {#if $currentCustomerReference}
+          <li><a href="/dashboard/customer-references/{$currentCustomerReference.id}">{$currentCustomerReference.clientName}</a></li>
+        {/if}
+        <li>Modifier</li>
+      </ul>
+    </div>
   </nav>
 
   <!-- Page Header -->
   <div class="page-header">
-    <div class="header-content">
-      <div class="header-text">
-        <h1>
-          {$currentCustomerReference ? `Modifier ${$currentCustomerReference.clientName}` : 'Modifier la référence client'}
-        </h1>
-        <p>Modifiez les informations de la référence client</p>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="header-content">
+        <div class="header-text">
+          <h1>
+            {$currentCustomerReference ? `Modifier ${$currentCustomerReference.clientName}` : 'Modifier la référence client'}
+          </h1>
+          <p>Modifiez les informations de la référence client</p>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Main Content -->
   <div class="page-content">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     {#if $customerReferencesLoading && !$currentCustomerReference}
       <div class="loading-container">
         <div class="loading loading-spinner loading-lg"></div>
@@ -140,6 +145,7 @@
         </div>
       </div>
     {/if}
+    </div>
   </div>
 </div>
 

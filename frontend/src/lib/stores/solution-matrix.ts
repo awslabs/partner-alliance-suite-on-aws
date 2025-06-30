@@ -1,0 +1,346 @@
+import { writable, derived, get } from 'svelte/store';
+import type { 
+  SolutionMatrix, 
+  CreateSolutionMatrixRequest,
+  UpdateSolutionMatrixRequest,
+  UpdateCellContentRequest,
+  LinkedDataResponse
+} from '$lib/types/solution-matrix';
+import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
+
+// Types pour le store
+interface SolutionMatrixStore {
+  // Données
+  matrices: SolutionMatrix[];
+  currentMatrix: SolutionMatrix | null;
+  linkedData: LinkedDataResponse | null;
+  
+  // États de chargement
+  isLoading: boolean;
+  isLoadingMatrix: boolean;
+  isLoadingLinkedData: boolean;
+  isSaving: boolean;
+  
+  // Pagination
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrevious: boolean;
+  } | null;
+  
+  // Filtres
+  filters: {
+    status?: string;
+    search?: string;
+  };
+  
+  // Erreurs
+  error: string | null;
+  
+  // État de modification
+  isDirty: boolean;
+  lastSaved: string | null;
+}
+
+// État initial
+const initialState: SolutionMatrixStore = {
+  matrices: [],
+  currentMatrix: null,
+  linkedData: null,
+  isLoading: false,
+  isLoadingMatrix: false,
+  isLoadingLinkedData: false,
+  isSaving: false,
+  pagination: null,
+  filters: {},
+  error: null,
+  isDirty: false,
+  lastSaved: null
+};
+
+// Store principal
+const { subscribe, set, update } = writable<SolutionMatrixStore>(initialState);
+
+// Actions du store
+export const solutionMatrixStore = {
+  subscribe,
+  
+  // Réinitialiser le store
+  reset: () => set(initialState),
+  
+  // Charger la liste des matrices
+  loadMatrices: async (params?: { page?: number; limit?: number; status?: string; search?: string }) => {
+    update(state => ({ ...state, isLoading: true, error: null }));
+    
+    try {
+      const response = await SolutionMatrixService.list(params);
+      
+      update(state => ({
+        ...state,
+        matrices: response.data,
+        pagination: response.pagination,
+        filters: params || {},
+        isLoading: false
+      }));
+    } catch (error) {
+      console.error('Erreur lors du chargement des matrices:', error);
+      update(state => ({
+        ...state,
+        error: 'Erreur lors du chargement des matrices',
+        isLoading: false
+      }));
+    }
+  },
+  
+  // Charger une matrice spécifique
+  loadMatrix: async (id: string) => {
+    update(state => ({ ...state, isLoadingMatrix: true, error: null }));
+    
+    try {
+      const matrix = await SolutionMatrixService.getById(id);
+      
+      update(state => ({
+        ...state,
+        currentMatrix: matrix,
+        isLoadingMatrix: false,
+        isDirty: false
+      }));
+      
+      return matrix;
+    } catch (error) {
+      console.error('Erreur lors du chargement de la matrice:', error);
+      update(state => ({
+        ...state,
+        error: 'Erreur lors du chargement de la matrice',
+        isLoadingMatrix: false
+      }));
+      throw error;
+    }
+  },
+  
+  // Créer une nouvelle matrice
+  createMatrix: async (data: CreateSolutionMatrixRequest) => {
+    update(state => ({ ...state, isSaving: true, error: null }));
+    
+    try {
+      const matrix = await SolutionMatrixService.create(data);
+      
+      update(state => ({
+        ...state,
+        currentMatrix: matrix,
+        matrices: [matrix, ...state.matrices],
+        isSaving: false,
+        isDirty: false,
+        lastSaved: new Date().toISOString()
+      }));
+      
+      return matrix;
+    } catch (error) {
+      console.error('Erreur lors de la création de la matrice:', error);
+      update(state => ({
+        ...state,
+        error: 'Erreur lors de la création de la matrice',
+        isSaving: false
+      }));
+      throw error;
+    }
+  },
+  
+  // Mettre à jour une matrice
+  updateMatrix: async (id: string, data: UpdateSolutionMatrixRequest) => {
+    update(state => ({ ...state, isSaving: true, error: null }));
+    
+    try {
+      const matrix = await SolutionMatrixService.update(id, data);
+      
+      update(state => ({
+        ...state,
+        currentMatrix: matrix,
+        matrices: state.matrices.map(m => m.id === id ? matrix : m),
+        isSaving: false,
+        isDirty: false,
+        lastSaved: new Date().toISOString()
+      }));
+      
+      return matrix;
+    } catch (error) {
+      console.error('Erreur lors de la mise à jour de la matrice:', error);
+      update(state => ({
+        ...state,
+        error: 'Erreur lors de la mise à jour de la matrice',
+        isSaving: false
+      }));
+      throw error;
+    }
+  },
+  
+  // Supprimer une matrice
+  deleteMatrix: async (id: string) => {
+    update(state => ({ ...state, isLoading: true, error: null }));
+    
+    try {
+      await SolutionMatrixService.delete(id);
+      
+      update(state => ({
+        ...state,
+        matrices: state.matrices.filter(m => m.id !== id),
+        currentMatrix: state.currentMatrix?.id === id ? null : state.currentMatrix,
+        isLoading: false
+      }));
+    } catch (error) {
+      console.error('Erreur lors de la suppression de la matrice:', error);
+      update(state => ({
+        ...state,
+        error: 'Erreur lors de la suppression de la matrice',
+        isLoading: false
+      }));
+      throw error;
+    }
+  },
+  
+  // Mettre à jour le contenu d'une cellule
+  updateCell: async (matrixId: string, verticalIndex: number, horizontalIndex: number, content: UpdateCellContentRequest) => {
+    const currentState = get({ subscribe });
+    if (!currentState.currentMatrix) return;
+    
+    update(state => ({ ...state, isSaving: true, error: null }));
+    
+    try {
+      const updatedCell = await SolutionMatrixService.updateCell(matrixId, verticalIndex, horizontalIndex, content);
+      
+      update(state => {
+        if (!state.currentMatrix) return state;
+        
+        // Mettre à jour la cellule dans la matrice locale
+        const updatedMatrix = { ...state.currentMatrix };
+        if (updatedMatrix.cells[verticalIndex] && updatedMatrix.cells[verticalIndex][horizontalIndex]) {
+          updatedMatrix.cells[verticalIndex][horizontalIndex] = updatedCell;
+        }
+        
+        return {
+          ...state,
+          currentMatrix: updatedMatrix,
+          isSaving: false,
+          isDirty: false,
+          lastSaved: new Date().toISOString()
+        };
+      });
+      
+      return updatedCell;
+    } catch (error) {
+      console.error('Erreur lors de la mise à jour de la cellule:', error);
+      update(state => ({
+        ...state,
+        error: 'Erreur lors de la mise à jour de la cellule',
+        isSaving: false
+      }));
+      throw error;
+    }
+  },
+  
+  // Charger les données liées
+  loadLinkedData: async (matrixId: string) => {
+    update(state => ({ ...state, isLoadingLinkedData: true, error: null }));
+    
+    try {
+      const linkedData = await SolutionMatrixService.getLinkedData(matrixId);
+      
+      update(state => ({
+        ...state,
+        linkedData,
+        isLoadingLinkedData: false
+      }));
+      
+      return linkedData;
+    } catch (error) {
+      console.error('Erreur lors du chargement des données liées:', error);
+      update(state => ({
+        ...state,
+        error: 'Erreur lors du chargement des données liées',
+        isLoadingLinkedData: false
+      }));
+      throw error;
+    }
+  },
+  
+  // Marquer comme modifié
+  markAsDirty: () => {
+    update(state => ({ ...state, isDirty: true }));
+  },
+  
+  // Effacer les erreurs
+  clearError: () => {
+    update(state => ({ ...state, error: null }));
+  },
+  
+  // Définir la matrice courante
+  setCurrentMatrix: (matrix: SolutionMatrix | null) => {
+    update(state => ({ ...state, currentMatrix: matrix, isDirty: false }));
+  },
+
+  // Initialiser une nouvelle matrice pour la création
+  initializeNewMatrix: () => {
+    const newMatrix: SolutionMatrix = {
+      id: '',
+      version: 1,
+      name: 'Nouvelle Matrice',
+      description: '',
+      verticals: ['Vertical Dimension 1', 'Vertical Dimension 2', 'Vertical Dimension 3'],
+      horizontals: ['Horizontal Dimension 1', 'Horizontal Dimension 2', 'Horizontal Dimension 3'],
+      cells: Array(3).fill(null).map((_, v) =>
+        Array(3).fill(null).map((_, h) => ({
+          verticalIndex: v,
+          horizontalIndex: h,
+          content: {
+            customTexts: [],
+            linkedReferences: [],
+            linkedOfferings: [],
+            lastUpdated: new Date().toISOString(),
+            updatedBy: ''
+          }
+        }))
+      ),
+      status: 'draft',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      createdBy: '',
+      updatedBy: ''
+    };
+    
+    update(state => ({
+      ...state,
+      currentMatrix: newMatrix,
+      isDirty: false,
+      error: null
+    }));
+  }
+};
+
+// Stores dérivés pour un accès facile aux données
+export const currentMatrix = derived(
+  { subscribe },
+  $store => $store.currentMatrix
+);
+
+export const isLoading = derived(
+  { subscribe },
+  $store => $store.isLoading || $store.isLoadingMatrix || $store.isSaving
+);
+
+export const matrices = derived(
+  { subscribe },
+  $store => $store.matrices
+);
+
+export const matrixError = derived(
+  { subscribe },
+  $store => $store.error
+);
+
+export const isDirty = derived(
+  { subscribe },
+  $store => $store.isDirty
+);

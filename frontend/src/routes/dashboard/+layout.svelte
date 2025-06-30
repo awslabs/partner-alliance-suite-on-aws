@@ -49,8 +49,25 @@
     },
   ];
 
+  // Design items (grouped under dropdown)
+  const designItems = [
+    {
+      href: "/dashboard/matrix",
+      label: "Matrix",
+      icon: "table",
+    },
+    {
+      href: "/dashboard/offer",
+      label: "Offre",
+      icon: "arrow-left",
+    },
+  ];
+
   // Check if current path is within portfolio section
   $: isPortfolioActive = portfolioItems.some(item => currentPath.startsWith(item.href));
+  
+  // Check if current path is within design section
+  $: isDesignActive = designItems.some(item => currentPath.startsWith(item.href));
 
   $: currentPath = $page.url.pathname;
 </script>
@@ -112,6 +129,37 @@
                 </div>
                 <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200">
                   {#each portfolioItems as item}
+                    <li>
+                      <a
+                        href={item.href}
+                        class="text-gray-700 hover:bg-gray-100 rounded-md"
+                        class:bg-blue-50={currentPath.startsWith(item.href)}
+                        class:text-blue-700={currentPath.startsWith(item.href)}
+                        class:font-medium={currentPath.startsWith(item.href)}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  {/each}
+                </ul>
+              </div>
+
+              <!-- Design Dropdown -->
+              <div class="dropdown dropdown-hover">
+                <div
+                  tabindex="0"
+                  role="button"
+                  class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer flex items-center gap-1"
+                  class:bg-gray-900={isDesignActive}
+                  class:text-white={isDesignActive}
+                >
+                  Design
+                  <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+                <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200">
+                  {#each designItems as item}
                     <li>
                       <a
                         href={item.href}

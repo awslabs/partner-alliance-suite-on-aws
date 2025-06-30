@@ -134,7 +134,6 @@
       <div class="form-container">
         <ApnDesignationForm
           designation={$selectedApnDesignation}
-          mode="edit"
           loading={loading}
           on:submit={handleUpdate}
           on:cancel={handleCancel}

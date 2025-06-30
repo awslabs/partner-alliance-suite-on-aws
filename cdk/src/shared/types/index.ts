@@ -365,6 +365,116 @@ export interface UpdateAPNDesignationRequest extends Partial<CreateAPNDesignatio
 }
 
 // ============================================================================
+// SOLUTION MATRIX DOMAIN
+// ============================================================================
+
+/**
+ * Solution Matrix Status - Statut d'une matrice de solutions
+ */
+export type SolutionMatrixStatus = 'draft' | 'published' | 'archived';
+
+/**
+ * Linked Entity - Entité liée dans une cellule de matrice
+ */
+export interface LinkedEntity {
+  type: 'customer-reference' | 'packaged-offering';
+  id: string;                   // ID de l'entité liée
+  displayName?: string;         // Nom d'affichage optionnel (cache)
+  addedAt: string;             // Date d'ajout du lien
+  addedBy: string;             // Utilisateur qui a ajouté le lien
+}
+
+/**
+ * Cell Content - Contenu hybride d'une cellule de matrice
+ */
+export interface CellContent {
+  // Contenu personnalisé
+  customText?: string;           // Texte libre saisi par l'utilisateur
+  customNote?: string;          // Note/commentaire additionnel
+  
+  // Liens vers entités existantes
+  linkedReferences: LinkedEntity[];  // Références clients liées
+  linkedOfferings: LinkedEntity[];   // Offres packagées liées
+  
+  // Métadonnées
+  lastUpdated: string;
+  updatedBy: string;
+}
+
+/**
+ * Matrix Cell - Cellule individuelle de la matrice
+ */
+export interface MatrixCell {
+  verticalIndex: number;         // Index dans le tableau verticals
+  horizontalIndex: number;       // Index dans le tableau horizontals
+  content: CellContent;          // Contenu hybride de la cellule
+}
+
+/**
+ * Solution Matrix - Matrice de solutions complète
+ */
+export interface SolutionMatrix extends BaseEntity {
+  version: number;               // Numéro de version (1, 2, 3...)
+  name: string;                  // Nom de la version (ex: "Q1 2024")
+  description?: string;          // Description optionnelle
+  verticals: string[];           // ["Luxe", "Finance", "Secteur Public"]
+  horizontals: string[];         // ["Data", "IA", "SAP", "Mobile"]
+  cells: MatrixCell[][];         // Matrice 2D des cellules
+  status: SolutionMatrixStatus;  // Statut de la matrice
+}
+
+/**
+ * Create Solution Matrix Request - Données pour créer une nouvelle matrice
+ */
+export interface CreateSolutionMatrixRequest {
+  name: string;
+  description?: string;
+  verticals: string[];
+  horizontals: string[];
+  status?: SolutionMatrixStatus;
+}
+
+/**
+ * Update Solution Matrix Request - Données pour mettre à jour une matrice
+ */
+export interface UpdateSolutionMatrixRequest extends Partial<CreateSolutionMatrixRequest> {
+  cells?: MatrixCell[][];
+}
+
+/**
+ * Update Cell Content Request - Données pour mettre à jour le contenu d'une cellule
+ */
+export interface UpdateCellContentRequest {
+  customText?: string;
+  customNote?: string;
+  linkedReferences?: LinkedEntity[];
+  linkedOfferings?: LinkedEntity[];
+}
+
+/**
+ * Validate Links Request - Requête pour valider des liens
+ */
+export interface ValidateLinksRequest {
+  links: LinkedEntity[];
+}
+
+/**
+ * Validate Links Response - Réponse de validation des liens
+ */
+export interface ValidateLinksResponse {
+  validLinks: LinkedEntity[];
+  invalidLinks: string[];
+}
+
+/**
+ * Linked Data Response - Données liées récupérées pour une matrice
+ */
+export interface LinkedDataResponse {
+  customerReferences: CustomerReference[];
+  packagedOfferings: PackagedOffering[];
+}
+
+// ============================================================================
 // API RESPONSE TYPES
 // ============================================================================
 
