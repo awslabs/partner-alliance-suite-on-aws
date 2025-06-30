@@ -316,6 +316,26 @@ export const solutionMatrixStore = {
       isDirty: false,
       error: null
     }));
+  },
+
+  // Changer de page
+  changePage: async (page: number) => {
+    const currentState = get({ subscribe });
+    await solutionMatrixStore.loadMatrices({
+      ...currentState.filters,
+      page,
+      limit: currentState.pagination?.limit || 10
+    });
+  },
+
+  // Changer la limite par page
+  changeLimit: async (limit: number) => {
+    const currentState = get({ subscribe });
+    await solutionMatrixStore.loadMatrices({
+      ...currentState.filters,
+      page: 1, // Retour à la première page
+      limit
+    });
   }
 };
 
@@ -343,4 +363,16 @@ export const matrixError = derived(
 export const isDirty = derived(
   { subscribe },
   $store => $store.isDirty
+);
+
+export const matrixPagination = derived(
+  { subscribe },
+  $store => $store.pagination || {
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 0,
+    hasNext: false,
+    hasPrevious: false
+  }
 );
