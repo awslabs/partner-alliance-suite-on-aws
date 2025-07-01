@@ -221,3 +221,211 @@ export function generateId(): string {
 export function generateTimestamp(): string {
   return new Date().toISOString();
 }
+
+// ============================================================================
+// SOLUTION MATRIX ROADMAP - DÉFINITION CANONIQUE
+// ============================================================================
+
+/**
+ * Roadmap Activity - Activité dans un chantier de roadmap
+ */
+export interface RoadmapActivity {
+  id: string;
+  name: string;
+  startDate: string; // Format YYYY-MM-DD
+  endDate: string;   // Format YYYY-MM-DD
+  createdAt: string;
+  createdBy: string;
+}
+
+/**
+ * Roadmap Milestone - Jalon dans un chantier de roadmap
+ */
+export interface RoadmapMilestone {
+  id: string;
+  name: string;
+  date: string; // Format YYYY-MM-DD
+  metric?: string;
+  createdAt: string;
+  createdBy: string;
+}
+
+/**
+ * Roadmap Workstream - Chantier de roadmap
+ */
+export interface RoadmapWorkstream {
+  id: string;
+  name: string;
+  color: string; // Couleur hexadécimale
+  activities: RoadmapActivity[];
+  milestones: RoadmapMilestone[];
+  order: number;
+}
+
+/**
+ * Roadmap Configuration - Configuration complète d'une roadmap
+ */
+export interface RoadmapConfig {
+  startQuarter: string; // Format "Q1 2026"
+  endQuarter: string;   // Format "Q4 2027"
+  workstreams: RoadmapWorkstream[];
+  createdAt: string;
+  updatedAt: string;
+  createdBy?: string;
+  updatedBy?: string;
+}
+
+/**
+ * Create Roadmap Request - Données pour créer une roadmap
+ */
+export interface CreateRoadmapRequest {
+  startQuarter: string;
+  endQuarter: string;
+}
+
+/**
+ * Update Roadmap Request - Données pour mettre à jour une roadmap
+ */
+export interface UpdateRoadmapRequest {
+  startQuarter?: string;
+  endQuarter?: string;
+  workstreams?: RoadmapWorkstream[];
+}
+
+/**
+ * Create Workstream Request - Données pour créer un chantier
+ */
+export interface CreateWorkstreamRequest {
+  name: string;
+  color?: string;
+}
+
+/**
+ * Update Workstream Request - Données pour mettre à jour un chantier
+ */
+export interface UpdateWorkstreamRequest {
+  name?: string;
+  color?: string;
+  order?: number;
+}
+
+/**
+ * Create Activity Request - Données pour créer une activité
+ */
+export interface CreateActivityRequest {
+  name: string;
+  startDate: string;
+  endDate: string;
+}
+
+/**
+ * Update Activity Request - Données pour mettre à jour une activité
+ */
+export interface UpdateActivityRequest {
+  name?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+/**
+ * Create Milestone Request - Données pour créer un milestone
+ */
+export interface CreateMilestoneRequest {
+  name: string;
+  date: string;
+  metric?: string;
+}
+
+/**
+ * Update Milestone Request - Données pour mettre à jour un milestone
+ */
+export interface UpdateMilestoneRequest {
+  name?: string;
+  date?: string;
+  metric?: string;
+}
+
+// ============================================================================
+// ROADMAP VALIDATION RULES - RÈGLES DE VALIDATION ROADMAP
+// ============================================================================
+
+export const RoadmapValidation = {
+  quarter: { pattern: /^Q[1-4] \d{4}$/ },
+  workstream: {
+    name: { min: 1, max: 100 },
+    color: { pattern: /^#[0-9A-Fa-f]{6}$/ }
+  },
+  activity: {
+    name: { min: 1, max: 200 },
+    dateFormat: { pattern: /^\d{4}-\d{2}-\d{2}$/ }
+  },
+  milestone: {
+    name: { min: 1, max: 200 },
+    dateFormat: { pattern: /^\d{4}-\d{2}-\d{2}$/ },
+    metric: { max: 100 }
+  }
+} as const;
+
+/**
+ * Couleurs par défaut pour les chantiers
+ */
+export const DEFAULT_WORKSTREAM_COLORS = [
+  '#3B82F6', // Blue
+  '#10B981', // Green
+  '#8B5CF6', // Purple
+  '#F59E0B', // Orange
+  '#EF4444', // Red
+  '#06B6D4', // Cyan
+  '#84CC16', // Lime
+  '#F97316'  // Orange-600
+] as const;
+
+/**
+ * Chantiers par défaut
+ */
+export const DEFAULT_WORKSTREAMS = [
+  { name: 'BUILD', color: '#3B82F6' },
+  { name: 'SALE', color: '#10B981' },
+  { name: 'SCALE', color: '#8B5CF6' },
+  { name: 'APN', color: '#F59E0B' }
+] as const;
+
+/**
+ * Valide un format de trimestre (ex: "Q1 2026")
+ */
+export function isValidQuarter(quarter: string): boolean {
+  return RoadmapValidation.quarter.pattern.test(quarter);
+}
+
+/**
+ * Valide une couleur hexadécimale
+ */
+export function isValidHexColor(color: string): boolean {
+  return RoadmapValidation.workstream.color.pattern.test(color);
+}
+
+/**
+ * Valide un format de date YYYY-MM-DD
+ */
+export function isValidDateFormat(date: string): boolean {
+  return RoadmapValidation.activity.dateFormat.pattern.test(date);
+}
+
+/**
+ * Compare deux trimestres pour déterminer l'ordre chronologique
+ */
+export function compareQuarters(quarter1: string, quarter2: string): number {
+  const [q1, year1] = quarter1.split(' ');
+  const [q2, year2] = quarter2.split(' ');
+  
+  const year1Num = parseInt(year1);
+  const year2Num = parseInt(year2);
+  const q1Num = parseInt(q1.substring(1));
+  const q2Num = parseInt(q2.substring(1));
+  
+  if (year1Num !== year2Num) {
+    return year1Num - year2Num;
+  }
+  
+  return q1Num - q2Num;
+}

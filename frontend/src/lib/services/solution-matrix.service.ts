@@ -6,7 +6,16 @@ import type {
   UpdateCellContentRequest,
   LinkedDataResponse,
   ValidateLinksRequest,
-  ValidateLinksResponse
+  ValidateLinksResponse,
+  RoadmapConfig,
+  CreateRoadmapRequest,
+  UpdateRoadmapRequest,
+  CreateWorkstreamRequest,
+  UpdateWorkstreamRequest,
+  CreateActivityRequest,
+  UpdateActivityRequest,
+  CreateMilestoneRequest,
+  UpdateMilestoneRequest
 } from '$lib/types/solution-matrix';
 
 export class SolutionMatrixService {
@@ -106,5 +115,107 @@ export class SolutionMatrixService {
   static async validateLinks(matrixId: string, request: ValidateLinksRequest): Promise<ValidateLinksResponse> {
     const response = await apiService.post(`${this.BASE_PATH}/${matrixId}/validate-links`, request);
     return response.data;
+  }
+
+  // Méthodes pour la roadmap
+
+  /**
+   * Créer une roadmap pour une matrice
+   */
+  static async createRoadmap(matrixId: string, data: CreateRoadmapRequest): Promise<RoadmapConfig> {
+    const response = await apiService.post(`${this.BASE_PATH}/${matrixId}/roadmap`, data);
+    return response.data;
+  }
+
+  /**
+   * Obtenir la roadmap d'une matrice
+   */
+  static async getRoadmap(matrixId: string): Promise<RoadmapConfig> {
+    const response = await apiService.get(`${this.BASE_PATH}/${matrixId}/roadmap`);
+    return response.data;
+  }
+
+  /**
+   * Mettre à jour la roadmap d'une matrice
+   */
+  static async updateRoadmap(matrixId: string, data: UpdateRoadmapRequest): Promise<RoadmapConfig> {
+    const response = await apiService.put(`${this.BASE_PATH}/${matrixId}/roadmap`, data);
+    return response.data;
+  }
+
+  /**
+   * Supprimer la roadmap d'une matrice
+   */
+  static async deleteRoadmap(matrixId: string): Promise<void> {
+    await apiService.delete(`${this.BASE_PATH}/${matrixId}/roadmap`);
+  }
+
+  /**
+   * Créer un chantier (workstream)
+   */
+  static async createWorkstream(matrixId: string, data: CreateWorkstreamRequest): Promise<any> {
+    const response = await apiService.post(`${this.BASE_PATH}/${matrixId}/roadmap/workstreams`, data);
+    return response.data;
+  }
+
+  /**
+   * Mettre à jour un chantier
+   */
+  static async updateWorkstream(matrixId: string, workstreamId: string, data: UpdateWorkstreamRequest): Promise<any> {
+    const response = await apiService.put(`${this.BASE_PATH}/${matrixId}/roadmap/workstreams/${workstreamId}`, data);
+    return response.data;
+  }
+
+  /**
+   * Supprimer un chantier
+   */
+  static async deleteWorkstream(matrixId: string, workstreamId: string): Promise<void> {
+    await apiService.delete(`${this.BASE_PATH}/${matrixId}/roadmap/workstreams/${workstreamId}`);
+  }
+
+  /**
+   * Créer une activité dans un chantier
+   */
+  static async createActivity(matrixId: string, workstreamId: string, data: CreateActivityRequest): Promise<any> {
+    const response = await apiService.post(`${this.BASE_PATH}/${matrixId}/roadmap/workstreams/${workstreamId}/activities`, data);
+    return response.data;
+  }
+
+  /**
+   * Mettre à jour une activité
+   */
+  static async updateActivity(matrixId: string, workstreamId: string, activityId: string, data: UpdateActivityRequest): Promise<any> {
+    const response = await apiService.put(`${this.BASE_PATH}/${matrixId}/roadmap/workstreams/${workstreamId}/activities/${activityId}`, data);
+    return response.data;
+  }
+
+  /**
+   * Supprimer une activité
+   */
+  static async deleteActivity(matrixId: string, workstreamId: string, activityId: string): Promise<void> {
+    await apiService.delete(`${this.BASE_PATH}/${matrixId}/roadmap/workstreams/${workstreamId}/activities/${activityId}`);
+  }
+
+  /**
+   * Créer un milestone dans un chantier
+   */
+  static async createMilestone(matrixId: string, workstreamId: string, data: CreateMilestoneRequest): Promise<any> {
+    const response = await apiService.post(`${this.BASE_PATH}/${matrixId}/roadmap/workstreams/${workstreamId}/milestones`, data);
+    return response.data;
+  }
+
+  /**
+   * Mettre à jour un milestone
+   */
+  static async updateMilestone(matrixId: string, workstreamId: string, milestoneId: string, data: UpdateMilestoneRequest): Promise<any> {
+    const response = await apiService.put(`${this.BASE_PATH}/${matrixId}/roadmap/workstreams/${workstreamId}/milestones/${milestoneId}`, data);
+    return response.data;
+  }
+
+  /**
+   * Supprimer un milestone
+   */
+  static async deleteMilestone(matrixId: string, workstreamId: string, milestoneId: string): Promise<void> {
+    await apiService.delete(`${this.BASE_PATH}/${matrixId}/roadmap/workstreams/${workstreamId}/milestones/${milestoneId}`);
   }
 }

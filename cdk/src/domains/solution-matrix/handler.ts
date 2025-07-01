@@ -12,7 +12,22 @@ import {
   LinkedEntity,
   MatrixCell,
   CellContent,
-  SolutionMatrixStatus
+  SolutionMatrixStatus,
+  RoadmapConfig,
+  CreateRoadmapRequest,
+  UpdateRoadmapRequest,
+  CreateWorkstreamRequest,
+  UpdateWorkstreamRequest,
+  CreateActivityRequest,
+  UpdateActivityRequest,
+  CreateMilestoneRequest,
+  UpdateMilestoneRequest,
+  RoadmapWorkstream,
+  RoadmapActivity,
+  RoadmapMilestone,
+  DEFAULT_WORKSTREAMS,
+  DEFAULT_WORKSTREAM_COLORS,
+  ROADMAP_VALIDATION
 } from '../../shared/types';
 import { createRepository, dynamoDbClient } from '../../shared/infrastructure/dynamodb-client';
 import { BatchGetCommand } from '@aws-sdk/lib-dynamodb';
@@ -540,6 +555,366 @@ async function validateLinks(event: APIGatewayProxyEvent, context: Context): Pro
   return successResponse(response, 200, context.awsRequestId);
 }
 
+// ============================================================================
+// ROADMAP HANDLERS
+// ============================================================================
+
+// Fonctions utilitaires pour la roadmap
+function validateRoadmapConfig(data: CreateRoadmapRequest): void {
+  validateRequiredFields(data, ['startQuarter', 'endQuarter']);
+  
+  if (!ROADMAP_VALIDATION.quarter.test(data.startQuarter)) {
+    throw new Error('Invalid startQuarter format. Expected format: Q1 2026');
+  }
+  
+  if (!ROADMAP_VALIDATION.quarter.test(data.endQuarter)) {
+    throw new Error('Invalid endQuarter format. Expected format: Q4 2027');
+  }
+  
+  // Vérifier que la date de fin est après la date de début
+  const startYear = parseInt(data.startQuarter.split(' ')[1]);
+  const startQ = parseInt(data.startQuarter.split(' ')[0].substring(1));
+  const endYear = parseInt(data.endQuarter.split(' ')[1]);
+  const endQ = parseInt(data.endQuarter.split(' ')[0].substring(1));
+  
+  if (endYear < startYear || (endYear === startYear && endQ <= startQ)) {
+    throw new Error('End quarter must be after start quarter');
+  }
+}
+
+function validateWorkstream(data: CreateWorkstreamRequest): void {
+  validateRequiredFields(data, ['name']);
+  validateStringLength(data.name, 1, 100, 'name');
+  
+  if (data.color && !ROADMAP_VALIDATION.hexColor.test(data.color)) {
+    throw new Error('Invalid color format. Expected format: #RRGGBB');
+  }
+}
+
+function validateActivity(data: CreateActivityRequest): void {
+  validateRequiredFields(data, ['name', 'startDate', 'endDate']);
+  validateStringLength(data.name, 1, 200, 'name');
+  
+  if (!ROADMAP_VALIDATION.dateFormat.test(data.startDate)) {
+    throw new Error('Invalid startDate format. Expected format: YYYY-MM-DD');
+  }
+  
+  if (!ROADMAP_VALIDATION.dateFormat.test(data.endDate)) {
+    throw new Error('Invalid endDate format. Expected format: YYYY-MM-DD');
+  }
+  
+  if (new Date(data.endDate) <= new Date(data.startDate)) {
+    throw new Error('End date must be after start date');
+  }
+}
+
+function validateMilestone(data: CreateMilestoneRequest): void {
+  validateRequiredFields(data, ['name', 'date']);
+  validateStringLength(data.name, 1, 200, 'name');
+  
+  if (!ROADMAP_VALIDATION.dateFormat.test(data.date)) {
+    throw new Error('Invalid date format. Expected format: YYYY-MM-DD');
+  }
+  
+  if (data.metric) {
+    validateStringLength(data.metric, 0, 100, 'metric');
+  }
+}
+
+// POST /solution-matrix/{id}/roadmap - Créer une roadmap
+async function createRoadmap(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const id = getPathParameter(event, 'id');
+  const user = getUserFromEvent(event);
+  const data = parseJsonBody<CreateRoadmapRequest>(event.body, event.isBase64Encoded);
+  
+  logInfo('Creating roadmap for solution matrix', { id }, context.awsRequestId);
+  
+  // Validation
+  validateRoadmapConfig(data);
+  
+  // Vérifier que la matrice existe
+  const existing = await repository.get(id);
+  if (!existing) {
+    throw new Error(`Solution matrix with id ${id} not found`);
+  }
+  
+  // Vérifier qu'il n'y a pas déjà une roadmap
+  if (existing.roadmap) {
+    throw new Error('Roadmap already exists for this matrix');
+  }
+  
+  // Créer la roadmap vide (sans chantiers par défaut)
+  const now = generateTimestamp();
+  const roadmap: RoadmapConfig = {
+    startQuarter: data.startQuarter,
+    endQuarter: data.endQuarter,
+    workstreams: [], // Pas de chantiers par défaut
+    createdAt: now,
+    updatedAt: now,
+    createdBy: user.userId,
+    updatedBy: user.userId
+  };
+  
+  // Mettre à jour la matrice
+  const updatedMatrix: SolutionMatrix = {
+    ...existing,
+    roadmap,
+    updatedAt: now,
+    updatedBy: user.userId
+  };
+  
+  const sanitizedMatrix = sanitizeForDynamoDB(updatedMatrix);
+  await repository.put(sanitizedMatrix);
+  
+  logInfo('Roadmap created successfully', { id }, context.awsRequestId);
+  return successResponse(roadmap, 201, context.awsRequestId);
+}
+
+// GET /solution-matrix/{id}/roadmap - Obtenir la roadmap
+async function getRoadmap(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const id = getPathParameter(event, 'id');
+  logInfo('Getting roadmap for solution matrix', { id }, context.awsRequestId);
+  
+  const matrix = await repository.get(id);
+  if (!matrix) {
+    throw new Error(`Solution matrix with id ${id} not found`);
+  }
+  
+  if (!matrix.roadmap) {
+    throw new Error('No roadmap found for this matrix');
+  }
+  
+  logInfo('Roadmap retrieved successfully', { id }, context.awsRequestId);
+  return successResponse(matrix.roadmap, 200, context.awsRequestId);
+}
+
+// PUT /solution-matrix/{id}/roadmap - Mettre à jour la roadmap
+async function updateRoadmap(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const id = getPathParameter(event, 'id');
+  const user = getUserFromEvent(event);
+  const data = parseJsonBody<UpdateRoadmapRequest>(event.body, event.isBase64Encoded);
+  
+  logInfo('Updating roadmap for solution matrix', { id }, context.awsRequestId);
+  
+  const existing = await repository.get(id);
+  if (!existing) {
+    throw new Error(`Solution matrix with id ${id} not found`);
+  }
+  
+  if (!existing.roadmap) {
+    throw new Error('No roadmap found for this matrix');
+  }
+  
+  // Validation des nouvelles données
+  if (data.startQuarter && !ROADMAP_VALIDATION.quarter.test(data.startQuarter)) {
+    throw new Error('Invalid startQuarter format');
+  }
+  if (data.endQuarter && !ROADMAP_VALIDATION.quarter.test(data.endQuarter)) {
+    throw new Error('Invalid endQuarter format');
+  }
+  
+  // Mettre à jour la roadmap
+  const now = generateTimestamp();
+  const updatedRoadmap: RoadmapConfig = {
+    ...existing.roadmap,
+    ...data,
+    updatedAt: now,
+    updatedBy: user.userId
+  };
+  
+  const updatedMatrix: SolutionMatrix = {
+    ...existing,
+    roadmap: updatedRoadmap,
+    updatedAt: now,
+    updatedBy: user.userId
+  };
+  
+  const sanitizedMatrix = sanitizeForDynamoDB(updatedMatrix);
+  await repository.put(sanitizedMatrix);
+  
+  logInfo('Roadmap updated successfully', { id }, context.awsRequestId);
+  return successResponse(updatedRoadmap, 200, context.awsRequestId);
+}
+
+// DELETE /solution-matrix/{id}/roadmap - Supprimer la roadmap
+async function deleteRoadmap(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const id = getPathParameter(event, 'id');
+  const user = getUserFromEvent(event);
+  
+  logInfo('Deleting roadmap for solution matrix', { id }, context.awsRequestId);
+  
+  const existing = await repository.get(id);
+  if (!existing) {
+    throw new Error(`Solution matrix with id ${id} not found`);
+  }
+  
+  if (!existing.roadmap) {
+    throw new Error('No roadmap found for this matrix');
+  }
+  
+  // Supprimer la roadmap
+  const updatedMatrix: SolutionMatrix = {
+    ...existing,
+    roadmap: undefined,
+    updatedAt: generateTimestamp(),
+    updatedBy: user.userId
+  };
+  
+  const sanitizedMatrix = sanitizeForDynamoDB(updatedMatrix);
+  await repository.put(sanitizedMatrix);
+  
+  logInfo('Roadmap deleted successfully', { id }, context.awsRequestId);
+  return noContentResponse();
+}
+
+// POST /solution-matrix/{id}/roadmap/workstreams - Créer un chantier
+async function createWorkstream(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const id = getPathParameter(event, 'id');
+  const user = getUserFromEvent(event);
+  const data = parseJsonBody<CreateWorkstreamRequest>(event.body, event.isBase64Encoded);
+  
+  logInfo('Creating workstream for roadmap', { id }, context.awsRequestId);
+  
+  validateWorkstream(data);
+  
+  const existing = await repository.get(id);
+  if (!existing || !existing.roadmap) {
+    throw new Error('Matrix or roadmap not found');
+  }
+  
+  const newWorkstream: RoadmapWorkstream = {
+    id: generateId(),
+    name: data.name,
+    color: data.color || DEFAULT_WORKSTREAM_COLORS[existing.roadmap.workstreams.length % DEFAULT_WORKSTREAM_COLORS.length],
+    activities: [],
+    milestones: [],
+    order: existing.roadmap.workstreams.length
+  };
+  
+  const now = generateTimestamp();
+  const updatedRoadmap: RoadmapConfig = {
+    ...existing.roadmap,
+    workstreams: [...existing.roadmap.workstreams, newWorkstream],
+    updatedAt: now,
+    updatedBy: user.userId
+  };
+  
+  const updatedMatrix: SolutionMatrix = {
+    ...existing,
+    roadmap: updatedRoadmap,
+    updatedAt: now,
+    updatedBy: user.userId
+  };
+  
+  const sanitizedMatrix = sanitizeForDynamoDB(updatedMatrix);
+  await repository.put(sanitizedMatrix);
+  
+  logInfo('Workstream created successfully', { id, workstreamId: newWorkstream.id }, context.awsRequestId);
+  return successResponse(newWorkstream, 201, context.awsRequestId);
+}
+
+// POST /solution-matrix/{id}/roadmap/workstreams/{workstreamId}/activities - Créer une activité
+async function createActivity(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const id = getPathParameter(event, 'id');
+  const workstreamId = getPathParameter(event, 'workstreamId');
+  const user = getUserFromEvent(event);
+  const data = parseJsonBody<CreateActivityRequest>(event.body, event.isBase64Encoded);
+  
+  logInfo('Creating activity for workstream', { id, workstreamId }, context.awsRequestId);
+  
+  validateActivity(data);
+  
+  const existing = await repository.get(id);
+  if (!existing || !existing.roadmap) {
+    throw new Error('Matrix or roadmap not found');
+  }
+  
+  const workstream = existing.roadmap.workstreams.find(ws => ws.id === workstreamId);
+  if (!workstream) {
+    throw new Error('Workstream not found');
+  }
+  
+  const newActivity: RoadmapActivity = {
+    id: generateId(),
+    name: data.name,
+    startDate: data.startDate,
+    endDate: data.endDate,
+    createdAt: generateTimestamp(),
+    createdBy: user.userId
+  };
+  
+  workstream.activities.push(newActivity);
+  
+  const now = generateTimestamp();
+  const updatedMatrix: SolutionMatrix = {
+    ...existing,
+    roadmap: {
+      ...existing.roadmap,
+      updatedAt: now,
+      updatedBy: user.userId
+    },
+    updatedAt: now,
+    updatedBy: user.userId
+  };
+  
+  const sanitizedMatrix = sanitizeForDynamoDB(updatedMatrix);
+  await repository.put(sanitizedMatrix);
+  
+  logInfo('Activity created successfully', { id, workstreamId, activityId: newActivity.id }, context.awsRequestId);
+  return successResponse(newActivity, 201, context.awsRequestId);
+}
+
+// POST /solution-matrix/{id}/roadmap/workstreams/{workstreamId}/milestones - Créer un milestone
+async function createMilestone(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const id = getPathParameter(event, 'id');
+  const workstreamId = getPathParameter(event, 'workstreamId');
+  const user = getUserFromEvent(event);
+  const data = parseJsonBody<CreateMilestoneRequest>(event.body, event.isBase64Encoded);
+  
+  logInfo('Creating milestone for workstream', { id, workstreamId }, context.awsRequestId);
+  
+  validateMilestone(data);
+  
+  const existing = await repository.get(id);
+  if (!existing || !existing.roadmap) {
+    throw new Error('Matrix or roadmap not found');
+  }
+  
+  const workstream = existing.roadmap.workstreams.find(ws => ws.id === workstreamId);
+  if (!workstream) {
+    throw new Error('Workstream not found');
+  }
+  
+  const newMilestone: RoadmapMilestone = {
+    id: generateId(),
+    name: data.name,
+    date: data.date,
+    metric: data.metric,
+    createdAt: generateTimestamp(),
+    createdBy: user.userId
+  };
+  
+  workstream.milestones.push(newMilestone);
+  
+  const now = generateTimestamp();
+  const updatedMatrix: SolutionMatrix = {
+    ...existing,
+    roadmap: {
+      ...existing.roadmap,
+      updatedAt: now,
+      updatedBy: user.userId
+    },
+    updatedAt: now,
+    updatedBy: user.userId
+  };
+  
+  const sanitizedMatrix = sanitizeForDynamoDB(updatedMatrix);
+  await repository.put(sanitizedMatrix);
+  
+  logInfo('Milestone created successfully', { id, workstreamId, milestoneId: newMilestone.id }, context.awsRequestId);
+  return successResponse(newMilestone, 201, context.awsRequestId);
+}
+
 // Handler principal avec routage
 export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> => {
   // Gestion des événements de test direct (non API Gateway)
@@ -565,7 +940,9 @@ export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, con
   // Routage basé sur la méthode HTTP et les paramètres
   switch (method) {
     case 'GET':
-      if (path.includes('/linked-data')) {
+      if (path.includes('/roadmap') && !path.includes('/workstreams')) {
+        return await getRoadmap(event, context);
+      } else if (path.includes('/linked-data')) {
         return await getLinkedData(event, context);
       } else if (pathParameters?.id) {
         return await getSolutionMatrix(event, context);
@@ -574,14 +951,24 @@ export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, con
       }
     
     case 'POST':
-      if (path.includes('/validate-links')) {
+      if (path.includes('/roadmap/workstreams') && path.includes('/milestones')) {
+        return await createMilestone(event, context);
+      } else if (path.includes('/roadmap/workstreams') && path.includes('/activities')) {
+        return await createActivity(event, context);
+      } else if (path.includes('/roadmap/workstreams')) {
+        return await createWorkstream(event, context);
+      } else if (path.includes('/roadmap')) {
+        return await createRoadmap(event, context);
+      } else if (path.includes('/validate-links')) {
         return await validateLinks(event, context);
       } else {
         return await createSolutionMatrix(event, context);
       }
     
     case 'PUT':
-      if (path.includes('/cell/')) {
+      if (path.includes('/roadmap') && !path.includes('/workstreams')) {
+        return await updateRoadmap(event, context);
+      } else if (path.includes('/cell/')) {
         return await updateMatrixCell(event, context);
       } else if (pathParameters?.id) {
         return await updateSolutionMatrix(event, context);
@@ -589,7 +976,9 @@ export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, con
       break;
     
     case 'DELETE':
-      if (pathParameters?.id) {
+      if (path.includes('/roadmap') && !path.includes('/workstreams')) {
+        return await deleteRoadmap(event, context);
+      } else if (pathParameters?.id) {
         return await deleteSolutionMatrix(event, context);
       }
       break;

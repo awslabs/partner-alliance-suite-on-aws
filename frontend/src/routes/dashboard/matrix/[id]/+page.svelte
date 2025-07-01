@@ -4,7 +4,9 @@
   import { goto } from '$app/navigation';
   import { solutionMatrixStore, currentMatrix, isLoading, matrixError } from '$lib/stores/solution-matrix';
   import MatrixGrid from '$lib/components/solution-matrix/MatrixGrid.svelte';
+  import RoadmapGrid from '$lib/components/roadmap/RoadmapGrid.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
 
   $: matrixId = $page.params.id;
 
@@ -23,6 +25,26 @@
       goto(`/dashboard/matrix/${$currentMatrix.id}/edit`);
     }
   };
+
+  // États pour la roadmap
+  let isDeletingRoadmap = false;
+
+  const handleDeleteRoadmap = async () => {
+    if (!matrixId || !confirm('Êtes-vous sûr de vouloir supprimer la roadmap ?')) return;
+
+    isDeletingRoadmap = true;
+
+    try {
+      await SolutionMatrixService.deleteRoadmap(matrixId);
+      await solutionMatrixStore.loadMatrix(matrixId);
+    } catch (error) {
+      console.error('Erreur lors de la suppression de la roadmap:', error);
+      alert('Erreur lors de la suppression de la roadmap.');
+    } finally {
+      isDeletingRoadmap = false;
+    }
+  };
+
 
   const handleDelete = async () => {
     if (!$currentMatrix) return;
@@ -89,7 +111,7 @@
           class="btn btn-primary shadow-none"
         >
           <Icon name="pencil" />
-          Modifier
+          Modifier la matrice
         </a>
       {/if}
     </div>
@@ -125,7 +147,7 @@
   {:else if $currentMatrix}
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <!-- Informations générales -->
-      <div class="card bg-base-100 shadow-xl mb-6">
+      <div class="card bg-base-100 shadow mb-6">
         <div class="card-body">
           <h2 class="card-title text-xl mb-4">Informations générales</h2>
           
@@ -168,7 +190,7 @@
       </div>
 
       <!-- Matrice -->
-      <div class="card bg-base-100 shadow-xl">
+      <div class="card bg-base-100 shadow mb-6">
         <div class="card-body">
           <h2 class="card-title text-xl mb-4">Matrice de solutions</h2>
           <MatrixGrid
@@ -177,6 +199,65 @@
           />
         </div>
       </div>
+
+
+      <!-- Roadmap -->
+      {#if $currentMatrix.roadmap}
+        <div class="card bg-base-100 shadow">
+          <div class="card-body">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="card-title text-xl">Roadmap</h2>
+              <div class="flex items-center gap-2">
+                <div class="text-sm text-gray-500">
+                  {$currentMatrix.roadmap.startQuarter} - {$currentMatrix.roadmap.endQuarter}
+                </div>
+                <div class="flex gap-2">
+                  <a
+                    href="/dashboard/matrix/{matrixId}/roadmap/edit"
+                    class="btn btn-secondary btn-sm"
+                  >
+                    <Icon name="pencil" />
+                    Modifier la roadmap
+                  </a>
+                  <button class="btn btn-error btn-outline btn-sm" on:click={handleDeleteRoadmap} disabled={isDeletingRoadmap}>
+                    {#if isDeletingRoadmap}
+                      <span class="loading loading-spinner loading-sm"></span>
+                    {:else}
+                      <Icon name="trash" />
+                    {/if}
+                    Supprimer la roadmap
+                  </button>
+                </div>
+              </div>
+            </div>
+            <RoadmapGrid
+              roadmap={$currentMatrix.roadmap}
+              readonly={true}
+              matrixId={matrixId}
+              on:roadmapUpdated={() => solutionMatrixStore.loadMatrix(matrixId)}
+            />
+          </div>
+        </div>
+      {:else}
+        <div class="card bg-base-100 shadow">
+          <div class="card-body">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="card-title text-xl">Roadmap</h2>
+              <a
+                href="/dashboard/matrix/{matrixId}/roadmap/edit"
+                class="btn btn-accent"
+              >
+                <Icon name="plus" />
+                Créer une roadmap
+              </a>
+            </div>
+            <div class="text-center py-8 text-gray-500">
+              <p>Aucune roadmap n'a été créée pour cette matrice.</p>
+              <p class="text-sm mt-2">Cliquez sur "Créer une roadmap" pour commencer.</p>
+            </div>
+          </div>
+        </div>
+      {/if}
     </div>
   {:else}
     <div class="flex items-center justify-center min-h-96">

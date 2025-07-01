@@ -1,0 +1,149 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { page } from '$app/stores';
+  import { goto } from '$app/navigation';
+  import { solutionMatrixStore, currentMatrix, isLoading, matrixError } from '$lib/stores/solution-matrix';
+  import RoadmapGrid from '$lib/components/roadmap/RoadmapGrid.svelte';
+  import Icon from '$lib/components/ui/Icon.svelte';
+
+  $: matrixId = $page.params.id;
+
+  onMount(() => {
+    if (matrixId) {
+      solutionMatrixStore.loadMatrix(matrixId);
+    }
+  });
+
+  const handleBack = () => {
+    goto(`/dashboard/matrix/${matrixId}`);
+  };
+
+  const handleEdit = () => {
+    goto(`/dashboard/matrix/${matrixId}/roadmap/edit`);
+  };
+</script>
+
+<svelte:head>
+  <title>
+    Roadmap - {$currentMatrix?.name || 'Matrice'} - Churros Machine
+  </title>
+</svelte:head>
+
+<header class="bg-white shadow-sm">
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div class="breadcrumbs text-sm">
+      <ul>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/dashboard/matrix">Matrices de Solutions</a></li>
+        <li><a href="/dashboard/matrix/{matrixId}">{$currentMatrix?.name || 'Matrice'}</a></li>
+        <li>Roadmap</li>
+      </ul>
+    </div>
+    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
+      Roadmap - {$currentMatrix?.name || ''}
+    </h1>
+    <div class="flex justify-end gap-2">
+      <button class="btn btn-outline" on:click={handleBack}>
+        <Icon name="back" />
+        Retour à la matrice
+      </button>
+      {#if $currentMatrix?.roadmap}
+        <button class="btn btn-primary" on:click={handleEdit}>
+          <Icon name="pencil" />
+          Modifier
+        </button>
+      {/if}
+    </div>
+  </div>
+</header>
+
+<main>
+  {#if $isLoading}
+    <div class="flex flex-col items-center justify-center py-16 gap-4">
+      <div class="loading loading-spinner loading-lg"></div>
+      <p class="text-lg text-gray-600">Chargement de la roadmap...</p>
+    </div>
+  {:else if $matrixError}
+    <div class="max-w-2xl mx-auto mt-8 text-center">
+      <div class="alert alert-error">
+        <div>
+          <h3 class="font-bold">Erreur de chargement</h3>
+          <p>{$matrixError}</p>
+        </div>
+      </div>
+      <div class="flex justify-center gap-4 mt-6">
+        <button class="btn btn-outline" on:click={handleBack}>
+          Retour à la matrice
+        </button>
+        <button
+          class="btn btn-primary"
+          on:click={() => solutionMatrixStore.loadMatrix(matrixId)}
+        >
+          Réessayer
+        </button>
+      </div>
+    </div>
+  {:else if $currentMatrix?.roadmap}
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <!-- Informations de la roadmap -->
+      <div class="card bg-base-100 shadow-xl mb-6">
+        <div class="card-body">
+          <h2 class="card-title text-xl mb-4">Informations de la roadmap</h2>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="space-y-1">
+              <span class="text-sm font-medium text-gray-500 uppercase tracking-wide">Période</span>
+              <p class="text-base text-gray-900">
+                {$currentMatrix.roadmap.startQuarter} - {$currentMatrix.roadmap.endQuarter}
+              </p>
+            </div>
+            
+            <div class="space-y-1">
+              <span class="text-sm font-medium text-gray-500 uppercase tracking-wide">Nombre de chantiers</span>
+              <p class="text-base text-gray-900">{$currentMatrix.roadmap.workstreams.length}</p>
+            </div>
+            
+            <div class="space-y-1">
+              <span class="text-sm font-medium text-gray-500 uppercase tracking-wide">Dernière modification</span>
+              <p class="text-base text-gray-900">
+                {new Date($currentMatrix.roadmap.updatedAt).toLocaleDateString('fr-FR')}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille de roadmap -->
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title text-xl mb-4">Roadmap</h2>
+          <RoadmapGrid
+            roadmap={$currentMatrix.roadmap}
+            readonly={true}
+          />
+        </div>
+      </div>
+    </div>
+  {:else}
+    <div class="flex items-center justify-center min-h-96">
+      <div class="text-center max-w-md">
+        <div class="w-16 h-16 mx-auto mb-4 text-gray-400">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+            />
+          </svg>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucune roadmap</h3>
+        <p class="text-gray-600 mb-6">Cette matrice n'a pas encore de roadmap associée.</p>
+        <a href="/dashboard/matrix/{matrixId}/roadmap/create" class="btn btn-primary">
+          <Icon name="plus" />
+          Créer une roadmap
+        </a>
+      </div>
+    </div>
+  {/if}
+</main>

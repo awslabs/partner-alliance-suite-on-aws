@@ -46,6 +46,7 @@ export interface SolutionMatrix {
   verticals: string[]; // Groupes de clients (affichés en colonnes)
   horizontals: string[]; // Gammes de services (affichées en lignes)
   cells: MatrixCell[][];
+  roadmap?: RoadmapConfig; // Configuration de la roadmap
   status: SolutionMatrixStatus;
   createdAt: string;
   updatedAt: string;
@@ -84,4 +85,135 @@ export interface ValidateLinksRequest {
 export interface ValidateLinksResponse {
   validLinks: LinkedEntity[];
   invalidLinks: string[];
+}
+
+// Types pour la roadmap
+export type ActivityStatus = 'planned' | 'in-progress' | 'completed' | 'blocked';
+export type MilestoneStatus = 'planned' | 'in-progress' | 'completed' | 'blocked';
+
+export interface RoadmapActivity {
+  id: string;
+  name: string;
+  description?: string;
+  startDate: string; // Format YYYY-MM-DD
+  endDate: string;   // Format YYYY-MM-DD
+  startQuarter: string; // Format "Q1 2026"
+  endQuarter: string;   // Format "Q4 2027"
+  status: ActivityStatus;
+  createdAt: string;
+  createdBy: string;
+}
+
+export interface RoadmapMilestone {
+  id: string;
+  name: string;
+  description?: string;
+  date: string; // Format YYYY-MM-DD
+  quarter: string; // Format "Q1 2026"
+  metric?: string;
+  status: MilestoneStatus;
+  createdAt: string;
+  createdBy: string;
+}
+
+export interface RoadmapWorkstream {
+  id: string;
+  name: string;
+  description?: string;
+  color: string; // Couleur hexadécimale
+  activities: RoadmapActivity[];
+  milestones: RoadmapMilestone[];
+  order: number;
+}
+
+// Types étendus pour l'édition
+export interface ActivityConfig {
+  id: string;
+  name: string;
+  description?: string;
+  startQuarter: string;
+  endQuarter: string;
+  status: ActivityStatus;
+  startDate?: string; // Optionnel pour compatibilité
+  endDate?: string;   // Optionnel pour compatibilité
+  createdAt?: string; // Optionnel pour compatibilité
+  createdBy?: string; // Optionnel pour compatibilité
+}
+
+export interface MilestoneConfig {
+  id: string;
+  name: string;
+  description?: string;
+  quarter: string;
+  status: MilestoneStatus;
+  date?: string;      // Optionnel pour compatibilité
+  metric?: string;    // Optionnel pour compatibilité
+  createdAt?: string; // Optionnel pour compatibilité
+  createdBy?: string; // Optionnel pour compatibilité
+}
+
+export interface WorkstreamConfig {
+  id: string;
+  name: string;
+  description?: string;
+  activities: ActivityConfig[];
+  milestones: MilestoneConfig[];
+  color?: string;     // Optionnel pour compatibilité
+  order?: number;     // Optionnel pour compatibilité
+}
+
+export interface RoadmapConfig {
+  startQuarter: string; // Format "Q1 2026"
+  endQuarter: string;   // Format "Q4 2027"
+  workstreams: WorkstreamConfig[];
+  createdAt: string;
+  updatedAt: string;
+  createdBy?: string;
+  updatedBy?: string;
+}
+
+export interface CreateRoadmapRequest {
+  startQuarter: string;
+  endQuarter: string;
+}
+
+export interface UpdateRoadmapRequest {
+  startQuarter?: string;
+  endQuarter?: string;
+  workstreams?: RoadmapWorkstream[];
+}
+
+export interface CreateWorkstreamRequest {
+  name: string;
+  color?: string;
+}
+
+export interface UpdateWorkstreamRequest {
+  name?: string;
+  color?: string;
+  order?: number;
+}
+
+export interface CreateActivityRequest {
+  name: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface UpdateActivityRequest {
+  name?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface CreateMilestoneRequest {
+  name: string;
+  date: string;
+  metric?: string;
+}
+
+export interface UpdateMilestoneRequest {
+  name?: string;
+  date?: string;
+  metric?: string;
 }

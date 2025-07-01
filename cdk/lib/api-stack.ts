@@ -442,6 +442,88 @@ export class ApiStack extends cdk.Stack {
       ...corsMethodOptions,
     });
 
+    // Routes Roadmap pour Solution Matrix
+    const solutionMatrixRoadmapResource = solutionMatrixItemResource.addResource('roadmap');
+    const solutionMatrixWorkstreamsResource = solutionMatrixRoadmapResource.addResource('workstreams');
+    const solutionMatrixWorkstreamResource = solutionMatrixWorkstreamsResource.addResource('{workstreamId}');
+    const solutionMatrixActivitiesResource = solutionMatrixWorkstreamResource.addResource('activities');
+    const solutionMatrixActivityResource = solutionMatrixActivitiesResource.addResource('{activityId}');
+    const solutionMatrixMilestonesResource = solutionMatrixWorkstreamResource.addResource('milestones');
+    const solutionMatrixMilestoneResource = solutionMatrixMilestonesResource.addResource('{milestoneId}');
+
+    // Méthodes Roadmap
+    solutionMatrixRoadmapResource.addMethod('GET', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    solutionMatrixRoadmapResource.addMethod('POST', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    solutionMatrixRoadmapResource.addMethod('PUT', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    solutionMatrixRoadmapResource.addMethod('DELETE', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Méthodes Workstreams
+    solutionMatrixWorkstreamsResource.addMethod('POST', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    solutionMatrixWorkstreamResource.addMethod('PUT', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    solutionMatrixWorkstreamResource.addMethod('DELETE', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Méthodes Activities
+    solutionMatrixActivitiesResource.addMethod('POST', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    solutionMatrixActivityResource.addMethod('PUT', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    solutionMatrixActivityResource.addMethod('DELETE', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Méthodes Milestones
+    solutionMatrixMilestonesResource.addMethod('POST', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    solutionMatrixMilestoneResource.addMethod('PUT', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    solutionMatrixMilestoneResource.addMethod('DELETE', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
     // Outputs
     new cdk.CfnOutput(this, 'ApiUrl', {
       value: this.api.url,

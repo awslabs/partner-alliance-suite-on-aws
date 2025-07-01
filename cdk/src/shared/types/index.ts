@@ -420,6 +420,7 @@ export interface SolutionMatrix extends BaseEntity {
   verticals: string[];           // Groupes de clients (affichés en colonnes) - ex: ["Finance", "Healthcare", "Retail"]
   horizontals: string[];         // Gammes de services (affichées en lignes) - ex: ["Data & Analytics", "Cloud Migration", "DevOps"]
   cells: MatrixCell[][];         // Matrice 2D des cellules
+  roadmap?: RoadmapConfig;       // Configuration de la roadmap (optionnel)
   status: SolutionMatrixStatus;  // Statut de la matrice
 }
 
@@ -566,3 +567,159 @@ export class UnauthorizedError extends DomainError {
     this.name = 'UnauthorizedError';
   }
 }
+
+// ============================================================================
+// SOLUTION MATRIX ROADMAP DOMAIN
+// ============================================================================
+
+/**
+ * Roadmap Activity - Activité dans un chantier de roadmap
+ */
+export interface RoadmapActivity {
+  id: string;
+  name: string;
+  startDate: string; // Format YYYY-MM-DD
+  endDate: string;   // Format YYYY-MM-DD
+  createdAt: string;
+  createdBy: string;
+}
+
+/**
+ * Roadmap Milestone - Jalon dans un chantier de roadmap
+ */
+export interface RoadmapMilestone {
+  id: string;
+  name: string;
+  date: string; // Format YYYY-MM-DD
+  metric?: string;
+  createdAt: string;
+  createdBy: string;
+}
+
+/**
+ * Roadmap Workstream - Chantier de roadmap
+ */
+export interface RoadmapWorkstream {
+  id: string;
+  name: string;
+  color: string; // Couleur hexadécimale
+  activities: RoadmapActivity[];
+  milestones: RoadmapMilestone[];
+  order: number;
+}
+
+/**
+ * Roadmap Configuration - Configuration complète d'une roadmap
+ */
+export interface RoadmapConfig {
+  startQuarter: string; // Format "Q1 2026"
+  endQuarter: string;   // Format "Q4 2027"
+  workstreams: RoadmapWorkstream[];
+  createdAt: string;
+  updatedAt: string;
+  createdBy?: string;
+  updatedBy?: string;
+}
+
+/**
+ * Create Roadmap Request - Données pour créer une roadmap
+ */
+export interface CreateRoadmapRequest {
+  startQuarter: string;
+  endQuarter: string;
+}
+
+/**
+ * Update Roadmap Request - Données pour mettre à jour une roadmap
+ */
+export interface UpdateRoadmapRequest {
+  startQuarter?: string;
+  endQuarter?: string;
+  workstreams?: RoadmapWorkstream[];
+}
+
+/**
+ * Create Workstream Request - Données pour créer un chantier
+ */
+export interface CreateWorkstreamRequest {
+  name: string;
+  color?: string;
+}
+
+/**
+ * Update Workstream Request - Données pour mettre à jour un chantier
+ */
+export interface UpdateWorkstreamRequest {
+  name?: string;
+  color?: string;
+  order?: number;
+}
+
+/**
+ * Create Activity Request - Données pour créer une activité
+ */
+export interface CreateActivityRequest {
+  name: string;
+  startDate: string;
+  endDate: string;
+}
+
+/**
+ * Update Activity Request - Données pour mettre à jour une activité
+ */
+export interface UpdateActivityRequest {
+  name?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+/**
+ * Create Milestone Request - Données pour créer un milestone
+ */
+export interface CreateMilestoneRequest {
+  name: string;
+  date: string;
+  metric?: string;
+}
+
+/**
+ * Update Milestone Request - Données pour mettre à jour un milestone
+ */
+export interface UpdateMilestoneRequest {
+  name?: string;
+  date?: string;
+  metric?: string;
+}
+
+/**
+ * Couleurs par défaut pour les chantiers
+ */
+export const DEFAULT_WORKSTREAM_COLORS = [
+  '#3B82F6', // Blue
+  '#10B981', // Green
+  '#8B5CF6', // Purple
+  '#F59E0B', // Orange
+  '#EF4444', // Red
+  '#06B6D4', // Cyan
+  '#84CC16', // Lime
+  '#F97316'  // Orange-600
+] as const;
+
+/**
+ * Chantiers par défaut
+ */
+export const DEFAULT_WORKSTREAMS = [
+  { name: 'BUILD', color: '#3B82F6' },
+  { name: 'SALE', color: '#10B981' },
+  { name: 'SCALE', color: '#8B5CF6' },
+  { name: 'APN', color: '#F59E0B' }
+] as const;
+
+/**
+ * Validation patterns pour roadmap
+ */
+export const ROADMAP_VALIDATION = {
+  quarter: /^Q[1-4] \d{4}$/,
+  dateFormat: /^\d{4}-\d{2}-\d{2}$/,
+  hexColor: /^#[0-9A-Fa-f]{6}$/
+} as const;
