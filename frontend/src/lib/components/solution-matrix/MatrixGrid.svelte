@@ -23,7 +23,7 @@
     addHorizontal: void;
   }>();
 
-  // Édition des en-têtes verticaux
+  // Édition des en-têtes verticaux (gammes de services - lignes)
   function startEditingVertical(index: number) {
     if (readonly) return;
     editingVerticalIndex = index;
@@ -47,7 +47,7 @@
     editingValue = '';
   }
 
-  // Édition des en-têtes horizontaux
+  // Édition des en-têtes horizontaux (groupes de clients - colonnes)
   function startEditingHorizontal(index: number) {
     if (readonly) return;
     editingHorizontalIndex = index;
@@ -120,7 +120,7 @@
 
 <div class="flex-1 bg-white rounded-lg shadow-sm p-4">
   <div class="grid gap-px bg-gray-300 border border-gray-300 rounded overflow-hidden w-full"
-       style="grid-template-columns: 200px repeat({matrix.horizontals.length}, 1fr);">
+       style="grid-template-columns: 200px repeat({matrix.verticals.length}, 1fr);">
     
     <!-- Cellule de contrôle en haut à gauche -->
     <div class="bg-gray-100 p-3 flex items-center justify-center gap-3">
@@ -128,7 +128,7 @@
         <button
           on:click={addVertical}
           class="p-2 text-primary hover:bg-primary/10 rounded transition-colors flex items-center justify-center cursor-pointer"
-          title="Ajouter une ligne"
+          title="Ajouter une gamme de services (ligne)"
         >
           <!-- Icône pour ajouter une ligne (grille horizontale avec +) -->
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -144,7 +144,7 @@
         <button
           on:click={addHorizontal}
           class="p-2 text-secondary hover:bg-secondary/10 rounded transition-colors flex items-center justify-center cursor-pointer"
-          title="Ajouter une colonne"
+          title="Ajouter un groupe de clients (colonne)"
         >
           <!-- Icône pour ajouter une colonne (grille verticale avec +) -->
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -160,24 +160,24 @@
       {/if}
     </div>
     
-    <!-- En-têtes horizontaux -->
-    {#each matrix.horizontals as header, index}
+    <!-- En-têtes de colonnes (verticals = groupes de clients) -->
+    {#each matrix.verticals as header, index}
       <div class="bg-gray-50 p-3 font-semibold text-center group relative">
-        {#if editingHorizontalIndex === index}
+        {#if editingVerticalIndex === index}
           <div class="flex items-center gap-2">
             <input
               bind:value={editingValue}
               on:keydown={handleKeydown}
-              on:blur={saveHorizontal}
+              on:blur={saveVertical}
               class="flex-1 px-2 py-1 text-sm border-2 border-blue-500 rounded focus:outline-none"
-              placeholder="Nom de la dimension horizontale"
+              placeholder="Nom du groupe de clients"
             />
-            <button on:click={saveHorizontal} class="p-1 text-green-600 hover:bg-green-50 rounded" aria-label="Sauvegarder">
+            <button on:click={saveVertical} class="p-1 text-green-600 hover:bg-green-50 rounded" aria-label="Sauvegarder">
               <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
               </svg>
             </button>
-            <button on:click={cancelHorizontalEdit} class="p-1 text-gray-600 hover:bg-gray-50 rounded" aria-label="Annuler">
+            <button on:click={cancelVerticalEdit} class="p-1 text-gray-600 hover:bg-gray-50 rounded" aria-label="Annuler">
               <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -186,7 +186,7 @@
         {:else}
           <div class="flex items-center justify-between">
             <button 
-              on:click={() => startEditingHorizontal(index)}
+              on:click={() => startEditingVertical(index)}
               class="flex-1 text-left hover:text-blue-600 transition-colors"
             >
               {header}
@@ -194,21 +194,21 @@
             {#if !readonly}
               <div class="opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
                 <button
-                  on:click={() => startEditingHorizontal(index)}
+                  on:click={() => startEditingVertical(index)}
                   class="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
                   title="Modifier"
-                  aria-label="Modifier la dimension horizontale"
+                  aria-label="Modifier le groupe de clients"
                 >
                   <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                   </svg>
                 </button>
-                {#if matrix.horizontals.length > 1}
+                {#if matrix.verticals.length > 1}
                   <button
-                    on:click={() => removeHorizontal(index)}
+                    on:click={() => removeVertical(index)}
                     class="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
                     title="Supprimer"
-                    aria-label="Supprimer la dimension horizontale"
+                    aria-label="Supprimer le groupe de clients"
                   >
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -222,26 +222,26 @@
       </div>
     {/each}
     
-    <!-- Lignes avec en-têtes verticaux et cellules -->
-    {#each matrix.verticals as verticalHeader, verticalIndex}
-      <!-- En-tête vertical -->
+    <!-- Lignes avec en-têtes de lignes (horizontals = gammes de services) -->
+    {#each matrix.horizontals as horizontalHeader, horizontalIndex}
+      <!-- En-tête de ligne (vertical = gamme de services) -->
       <div class="bg-gray-50 p-3 font-semibold text-center group relative min-h-[120px] flex items-center justify-center">
-        {#if editingVerticalIndex === verticalIndex}
+        {#if editingHorizontalIndex === horizontalIndex}
           <div class="flex flex-col items-center gap-2 w-full">
             <input
               bind:value={editingValue}
               on:keydown={handleKeydown}
-              on:blur={saveVertical}
+              on:blur={saveHorizontal}
               class="w-full px-2 py-1 text-sm border-2 border-blue-500 rounded focus:outline-none text-center"
-              placeholder="Nom de la dimension verticale"
+              placeholder="Nom de la gamme de services"
             />
             <div class="flex gap-1">
-              <button on:click={saveVertical} class="p-1 text-green-600 hover:bg-green-50 rounded" aria-label="Sauvegarder">
+              <button on:click={saveHorizontal} class="p-1 text-green-600 hover:bg-green-50 rounded" aria-label="Sauvegarder">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                 </svg>
               </button>
-              <button on:click={cancelVerticalEdit} class="p-1 text-gray-600 hover:bg-gray-50 rounded" aria-label="Annuler">
+              <button on:click={cancelHorizontalEdit} class="p-1 text-gray-600 hover:bg-gray-50 rounded" aria-label="Annuler">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -251,30 +251,30 @@
         {:else}
           <div class="flex flex-col items-center justify-center h-full w-full">
             <button 
-              on:click={() => startEditingVertical(verticalIndex)}
+              on:click={() => startEditingHorizontal(horizontalIndex)}
               class="text-center hover:text-blue-600 transition-colors mb-2 transform rotate-0"
               style="writing-mode: vertical-rl; text-orientation: mixed;"
             >
-              {verticalHeader}
+              {horizontalHeader}
             </button>
             {#if !readonly}
               <div class="opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-1">
                 <button
-                  on:click={() => startEditingVertical(verticalIndex)}
+                  on:click={() => startEditingHorizontal(horizontalIndex)}
                   class="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
                   title="Modifier"
-                  aria-label="Modifier la dimension verticale"
+                  aria-label="Modifier la gamme de services"
                 >
                   <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                   </svg>
                 </button>
-                {#if matrix.verticals.length > 1}
+                {#if matrix.horizontals.length > 1}
                   <button
-                    on:click={() => removeVertical(verticalIndex)}
+                    on:click={() => removeHorizontal(horizontalIndex)}
                     class="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
                     title="Supprimer"
-                    aria-label="Supprimer la dimension verticale"
+                    aria-label="Supprimer la gamme de services"
                   >
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -288,17 +288,17 @@
       </div>
       
       <!-- Cellules de la ligne -->
-      {#each matrix.horizontals as _, horizontalIndex}
+      {#each matrix.verticals as _, verticalIndex}
         <MatrixCell
-          content={matrix.cells[verticalIndex]?.[horizontalIndex]?.content || {
+          content={matrix.cells[horizontalIndex]?.[verticalIndex]?.content || {
             customTexts: [],
             linkedReferences: [],
             linkedOfferings: [],
             lastUpdated: new Date().toISOString(),
             updatedBy: ''
           }}
-          {verticalIndex}
-          {horizontalIndex}
+          verticalIndex={verticalIndex}
+          horizontalIndex={horizontalIndex}
           {readonly}
           on:update={handleCellUpdate}
         />

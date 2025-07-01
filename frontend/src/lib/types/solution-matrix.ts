@@ -43,8 +43,8 @@ export interface SolutionMatrix {
   version: number;
   name: string;
   description?: string;
-  verticals: string[];
-  horizontals: string[];
+  verticals: string[]; // Groupes de clients (affichés en colonnes)
+  horizontals: string[]; // Gammes de services (affichées en lignes)
   cells: MatrixCell[][];
   status: SolutionMatrixStatus;
   createdAt: string;
@@ -56,8 +56,8 @@ export interface SolutionMatrix {
 export interface CreateSolutionMatrixRequest {
   name: string;
   description?: string;
-  verticals: string[];
-  horizontals: string[];
+  verticals: string[]; // Groupes de clients (affichés en colonnes)
+  horizontals: string[]; // Gammes de services (affichées en lignes)
   status?: SolutionMatrixStatus;
 }
 

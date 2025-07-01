@@ -182,7 +182,7 @@
                   on:change={() => solutionMatrixStore.markAsDirty()}
                 >
                   <option value="draft">Brouillon</option>
-                  <option value="active">Actif</option>
+                  <option value="published">Publié</option>
                   <option value="archived">Archivé</option>
                 </select>
               </div>

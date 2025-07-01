@@ -312,12 +312,12 @@
             {hasContent ? 'border-l-2 border-l-blue-500' : ''}
             {readonly ? 'bg-gray-50' : 'hover:bg-gray-50 cursor-pointer'}"
      on:click={hasContent ? null : startEditing}
-     on:keydown={(e) => e.key === 'Enter' && !hasContent && startEditing()}
-     role="button"
-     tabindex="0">
+     on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && !hasContent && startEditing()}
+     role={hasContent ? null : "button"}
+     tabindex={hasContent ? null : 0}>
   
   {#if isEditing}
-    <div class="flex-1 p-3 flex flex-col gap-3" on:click|stopPropagation on:keydown|stopPropagation role="button" tabindex="0">
+    <div class="flex-1 p-3 flex flex-col gap-3" on:click|stopPropagation on:keydown|stopPropagation>
       {#if showAddMenu}
         <div class="flex flex-col gap-2">
           <h4 class="text-sm font-medium text-gray-700 mb-2">Ajouter un élément :</h4>

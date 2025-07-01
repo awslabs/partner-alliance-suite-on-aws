@@ -35,6 +35,11 @@ const TABLES_CONFIG = {
     name: 'APNDesignations',
     partitionKey: 'id',
     sortKey: null
+  },
+  SolutionMatrix: {
+    name: 'SolutionMatrix',
+    partitionKey: 'id',
+    sortKey: null
   }
 };
 

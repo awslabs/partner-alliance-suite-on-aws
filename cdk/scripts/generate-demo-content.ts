@@ -7,6 +7,7 @@
  * - 113 références clients
  * - 14 package offerings (avec références aux clients)
  * - 9 APN designations (avec références aux clients et package offerings)
+ * - 2 matrices de solution (avec mix d'offres packagées, références client et descriptions manuelles)
  *
  * Usage: npm run generate-demo-content
  */
@@ -19,11 +20,16 @@ import {
   CustomerReference,
   PackagedOffering,
   APNDesignation,
+  SolutionMatrix,
+  MatrixCell,
+  CellContent,
+  LinkedEntity,
   ContactPerson,
   CustomerReferenceStatus,
   PackagedOfferingStatus,
   APNDesignationStatus,
   APNDesignationType,
+  SolutionMatrixStatus,
   AVAILABLE_DESIGNATIONS
 } from '../src/shared/types/index';
 
@@ -48,7 +54,8 @@ const dynamoDbClient = DynamoDBDocumentClient.from(client, {
 const TABLES = {
   CUSTOMER_REFERENCES: 'CustomerReferences',
   PACKAGED_OFFERINGS: 'PackagedOfferings',
-  APN_DESIGNATIONS: 'APNDesignations'
+  APN_DESIGNATIONS: 'APNDesignations',
+  SOLUTION_MATRIX: 'SolutionMatrix'
 };
 
 // Données de base pour la génération
@@ -456,6 +463,212 @@ function generateAPNDesignations(count: number, customerReferences: CustomerRefe
   return designations;
 }
 
+function generateSolutionMatrices(customerReferences: CustomerReference[], packagedOfferings: PackagedOffering[]): SolutionMatrix[] {
+  const matrices: SolutionMatrix[] = [];
+  const now = new Date();
+
+  // Matrice 1: Solutions par Gammes de Services et Secteurs Clients
+  // Horizontaux = gammes de services (lignes) | Verticaux = secteurs clients (colonnes)
+  const matrix1Horizontals = ['Data & Analytics', 'Cloud Migration', 'DevOps & Automation', 'Security & Compliance', 'AI/ML & Serverless'];
+  const matrix1Verticals = ['Finance', 'Healthcare', 'Retail', 'Manufacturing', 'Government'];
+  
+  const matrix1Cells: MatrixCell[][] = [];
+  
+  // Parcourir les lignes (horizontaux = technologies)
+  for (let h = 0; h < matrix1Horizontals.length; h++) {
+    const row: MatrixCell[] = [];
+    // Parcourir les colonnes (verticaux = secteurs)
+    for (let v = 0; v < matrix1Verticals.length; v++) {
+      // Sélectionner des références clients par secteur (colonnes)
+      const relevantReferences = customerReferences
+        .filter(ref => ref.industry.toLowerCase().includes(matrix1Verticals[v].toLowerCase()))
+        .slice(0, randomInt(1, 3));
+      
+      // Sélectionner des offres par technologie (lignes)
+      const relevantOfferings = packagedOfferings
+        .filter(off =>
+          off.category.toLowerCase().includes(matrix1Horizontals[h].toLowerCase().split(' ')[0]) ||
+          off.name.toLowerCase().includes(matrix1Horizontals[h].toLowerCase().split(' ')[0])
+        )
+        .slice(0, randomInt(0, 2));
+
+      const linkedReferences: LinkedEntity[] = relevantReferences.map(ref => ({
+        type: 'customer-reference' as const,
+        id: ref.id,
+        displayName: ref.clientName,
+        addedAt: now.toISOString(),
+        addedBy: 'demo-generator'
+      }));
+
+      const linkedOfferings: LinkedEntity[] = relevantOfferings.map(off => ({
+        type: 'packaged-offering' as const,
+        id: off.id,
+        displayName: off.name,
+        addedAt: now.toISOString(),
+        addedBy: 'demo-generator'
+      }));
+
+      // Générer du contenu personnalisé pour certaines cellules
+      const customTexts = [
+        `Solutions ${matrix1Horizontals[h]} spécialisées pour le secteur ${matrix1Verticals[v]}`,
+        `Expertise approfondie en ${matrix1Horizontals[h]} avec focus ${matrix1Verticals[v]}`,
+        `Approche intégrée ${matrix1Horizontals[h]} adaptée aux enjeux ${matrix1Verticals[v]}`,
+        `Solutions innovantes ${matrix1Horizontals[h]} pour transformer le secteur ${matrix1Verticals[v]}`
+      ];
+
+      const content: CellContent = {
+        customText: Math.random() > 0.3 ? randomChoice(customTexts) : undefined,
+        customNote: Math.random() > 0.7 ? `Note: Expertise renforcée dans ce domaine avec ${randomInt(3, 10)} projets réalisés` : undefined,
+        linkedReferences,
+        linkedOfferings,
+        lastUpdated: now.toISOString(),
+        updatedBy: 'demo-generator'
+      };
+
+      row.push({
+        verticalIndex: v,    // Index de colonne (secteur)
+        horizontalIndex: h,  // Index de ligne (technologie)
+        content
+      });
+    }
+    matrix1Cells.push(row);
+  }
+
+  const matrix1: SolutionMatrix = {
+    id: generateId(),
+    createdAt: now.toISOString(),
+    updatedAt: now.toISOString(),
+    version: 1,
+    name: 'Solutions par Gammes de Services et Secteurs - Q1 2024',
+    description: 'Matrice présentant nos gammes de services (lignes) organisées par secteur client (colonnes)',
+    verticals: matrix1Verticals,     // Colonnes = secteurs
+    horizontals: matrix1Horizontals, // Lignes = technologies
+    cells: matrix1Cells,
+    status: 'published' as SolutionMatrixStatus
+  };
+
+  matrices.push(matrix1);
+
+  // Matrice 2: Solutions par Services AWS et Types d'Entreprises
+  // Horizontaux = services AWS (lignes) | Verticaux = types d'entreprises (colonnes)
+  const matrix2Horizontals = ['Compute & Storage', 'Database & Analytics', 'Networking & CDN', 'Security & Identity', 'Serverless & Containers'];
+  const matrix2Verticals = ['Startup', 'SMB', 'Enterprise', 'Public Sector', 'Global Corp'];
+  
+  const matrix2Cells: MatrixCell[][] = [];
+  
+  // Parcourir les lignes (horizontaux = services AWS)
+  for (let h = 0; h < matrix2Horizontals.length; h++) {
+    const row: MatrixCell[] = [];
+    // Parcourir les colonnes (verticaux = types d'entreprises)
+    for (let v = 0; v < matrix2Verticals.length; v++) {
+      // Sélectionner des références clients par type d'entreprise (colonnes)
+      const relevantReferences = customerReferences
+        .filter(ref => {
+          const vertical = matrix2Verticals[v].toLowerCase();
+          if (vertical.includes('startup')) {
+            return ref.clientName.toLowerCase().includes('tech') || ref.clientName.toLowerCase().includes('start');
+          }
+          if (vertical.includes('smb')) {
+            return ref.industry.toLowerCase().includes('retail') || ref.industry.toLowerCase().includes('education');
+          }
+          if (vertical.includes('enterprise')) {
+            return ref.industry.toLowerCase().includes('finance') || ref.industry.toLowerCase().includes('manufacturing');
+          }
+          if (vertical.includes('public')) {
+            return ref.industry.toLowerCase().includes('government') || ref.industry.toLowerCase().includes('education');
+          }
+          if (vertical.includes('global')) {
+            return ref.region.toLowerCase().includes('global') || Math.random() > 0.6;
+          }
+          return Math.random() > 0.5;
+        })
+        .slice(0, randomInt(1, 2));
+      
+      // Sélectionner des offres par catégorie de service AWS (lignes)
+      const relevantOfferings = packagedOfferings
+        .filter(off => {
+          const horizontal = matrix2Horizontals[h].toLowerCase();
+          return off.services.some(service => {
+            if (horizontal.includes('compute') || horizontal.includes('storage')) {
+              return ['ec2', 's3', 'ebs', 'efs'].some(s => service.toLowerCase().includes(s));
+            }
+            if (horizontal.includes('database') || horizontal.includes('analytics')) {
+              return ['rds', 'dynamodb', 'redshift', 'athena', 'glue'].some(s => service.toLowerCase().includes(s));
+            }
+            if (horizontal.includes('networking') || horizontal.includes('cdn')) {
+              return ['vpc', 'cloudfront', 'route53', 'elb'].some(s => service.toLowerCase().includes(s));
+            }
+            if (horizontal.includes('security') || horizontal.includes('identity')) {
+              return ['iam', 'cognito', 'waf', 'shield'].some(s => service.toLowerCase().includes(s));
+            }
+            if (horizontal.includes('serverless') || horizontal.includes('containers')) {
+              return ['lambda', 'fargate', 'ecs', 'eks'].some(s => service.toLowerCase().includes(s));
+            }
+            return false;
+          });
+        })
+        .slice(0, randomInt(0, 2));
+
+      const linkedReferences: LinkedEntity[] = relevantReferences.map(ref => ({
+        type: 'customer-reference' as const,
+        id: ref.id,
+        displayName: ref.clientName,
+        addedAt: now.toISOString(),
+        addedBy: 'demo-generator'
+      }));
+
+      const linkedOfferings: LinkedEntity[] = relevantOfferings.map(off => ({
+        type: 'packaged-offering' as const,
+        id: off.id,
+        displayName: off.name,
+        addedAt: now.toISOString(),
+        addedBy: 'demo-generator'
+      }));
+
+      // Contenu personnalisé avec focus sur le type d'entreprise
+      const enterpriseTexts = [
+        `Solutions ${matrix2Horizontals[h]} adaptées aux ${matrix2Verticals[v]}`,
+        `Expertise ${matrix2Horizontals[h]} pour les besoins ${matrix2Verticals[v]}`,
+        `Approche ${matrix2Horizontals[h]} spécialisée ${matrix2Verticals[v]}`,
+        `Solutions ${matrix2Horizontals[h]} sur mesure pour ${matrix2Verticals[v]}`
+      ];
+
+      const content: CellContent = {
+        customText: Math.random() > 0.4 ? randomChoice(enterpriseTexts) : undefined,
+        customNote: Math.random() > 0.8 ? `Approche adaptée à la taille et aux besoins spécifiques des ${matrix2Verticals[v]}` : undefined,
+        linkedReferences,
+        linkedOfferings,
+        lastUpdated: now.toISOString(),
+        updatedBy: 'demo-generator'
+      };
+
+      row.push({
+        verticalIndex: v,    // Index de colonne (type d'entreprise)
+        horizontalIndex: h,  // Index de ligne (service AWS)
+        content
+      });
+    }
+    matrix2Cells.push(row);
+  }
+
+  const matrix2: SolutionMatrix = {
+    id: generateId(),
+    createdAt: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 jours plus tôt
+    updatedAt: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+    version: 1,
+    name: 'Solutions par Services AWS et Types d\'Entreprises - Q4 2023',
+    description: 'Matrice présentant nos solutions AWS (lignes) organisées par type d\'entreprise cliente (colonnes)',
+    verticals: matrix2Verticals,     // Colonnes = types d'entreprises
+    horizontals: matrix2Horizontals, // Lignes = services AWS
+    cells: matrix2Cells,
+    status: 'published' as SolutionMatrixStatus
+  };
+
+  matrices.push(matrix2);
+
+  return matrices;
+}
+
 // Fonction pour insérer les données par batch
 async function batchInsert(tableName: string, items: Record<string, any>[], batchSize: number = 25): Promise<void> {
   console.log(`📝 Insertion de ${items.length} éléments dans ${tableName}...`);
@@ -654,7 +867,10 @@ async function main(): Promise<void> {
     console.log(`   ✅ ${packagedOfferings.length} package offerings générés`);
 
     let apnDesignations = generateAPNDesignations(9, customerReferences, packagedOfferings);
-    console.log(`   ✅ ${apnDesignations.length} APN designations générées\n`);
+    console.log(`   ✅ ${apnDesignations.length} APN designations générées`);
+
+    let solutionMatrices = generateSolutionMatrices(customerReferences, packagedOfferings);
+    console.log(`   ✅ ${solutionMatrices.length} matrices de solution générées\n`);
 
     // Validation et correction des données
     const correctedData = validateAndFixData(customerReferences, packagedOfferings, apnDesignations);
@@ -677,16 +893,33 @@ async function main(): Promise<void> {
     await batchInsert(TABLES.CUSTOMER_REFERENCES, customerReferences);
     await batchInsert(TABLES.PACKAGED_OFFERINGS, packagedOfferings);
     await batchInsert(TABLES.APN_DESIGNATIONS, apnDesignations);
+    await batchInsert(TABLES.SOLUTION_MATRIX, solutionMatrices);
 
     console.log('\n🎉 Génération terminée avec succès !');
     console.log('\n📈 Résumé:');
     console.log(`   • ${customerReferences.length} références clients`);
     console.log(`   • ${packagedOfferings.length} package offerings`);
     console.log(`   • ${apnDesignations.length} APN designations`);
+    console.log(`   • ${solutionMatrices.length} matrices de solution`);
     console.log('\n🔗 Relations créées:');
     console.log(`   • Package offerings → Customer references: ${packagedOfferings.reduce((sum, po) => sum + po.customerReferenceIds.length, 0)} liens`);
     console.log(`   • APN designations → Customer references: ${apnDesignations.reduce((sum, apn) => sum + apn.customerReferenceIds.length, 0)} liens`);
     console.log(`   • APN designations → Package offerings: ${apnDesignations.filter(apn => apn.packagedOfferingId).length} liens`);
+    
+    // Statistiques des matrices
+    const totalMatrixCells = solutionMatrices.reduce((sum, matrix) =>
+      sum + (matrix.verticals.length * matrix.horizontals.length), 0);
+    const cellsWithCustomText = solutionMatrices.reduce((sum, matrix) =>
+      sum + matrix.cells.flat().filter(cell => cell.content.customText).length, 0);
+    const cellsWithLinkedReferences = solutionMatrices.reduce((sum, matrix) =>
+      sum + matrix.cells.flat().filter(cell => cell.content.linkedReferences.length > 0).length, 0);
+    const cellsWithLinkedOfferings = solutionMatrices.reduce((sum, matrix) =>
+      sum + matrix.cells.flat().filter(cell => cell.content.linkedOfferings.length > 0).length, 0);
+    
+    console.log(`   • Matrices → Cellules totales: ${totalMatrixCells}`);
+    console.log(`   • Matrices → Cellules avec texte personnalisé: ${cellsWithCustomText}`);
+    console.log(`   • Matrices → Cellules avec références clients: ${cellsWithLinkedReferences}`);
+    console.log(`   • Matrices → Cellules avec offres packagées: ${cellsWithLinkedOfferings}`);
     
     console.log('\n✅ Toutes les données sont garanties cohérentes !');
 

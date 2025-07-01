@@ -417,8 +417,8 @@ export interface SolutionMatrix extends BaseEntity {
   version: number;               // Numéro de version (1, 2, 3...)
   name: string;                  // Nom de la version (ex: "Q1 2024")
   description?: string;          // Description optionnelle
-  verticals: string[];           // ["Luxe", "Finance", "Secteur Public"]
-  horizontals: string[];         // ["Data", "IA", "SAP", "Mobile"]
+  verticals: string[];           // Groupes de clients (affichés en colonnes) - ex: ["Finance", "Healthcare", "Retail"]
+  horizontals: string[];         // Gammes de services (affichées en lignes) - ex: ["Data & Analytics", "Cloud Migration", "DevOps"]
   cells: MatrixCell[][];         // Matrice 2D des cellules
   status: SolutionMatrixStatus;  // Statut de la matrice
 }
@@ -429,8 +429,8 @@ export interface SolutionMatrix extends BaseEntity {
 export interface CreateSolutionMatrixRequest {
   name: string;
   description?: string;
-  verticals: string[];
-  horizontals: string[];
+  verticals: string[];           // Groupes de clients (affichés en colonnes)
+  horizontals: string[];         // Gammes de services (affichées en lignes)
   status?: SolutionMatrixStatus;
 }
 

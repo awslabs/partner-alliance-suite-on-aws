@@ -1,12 +1,9 @@
 <script lang="ts">
   import { onMount, createEventDispatcher } from 'svelte';
-  import { solutionMatrixStore, currentMatrix, isLoading, matrixError, isDirty } from '$lib/stores/solution-matrix';
+  import { solutionMatrixStore, currentMatrix, isLoading, matrixError } from '$lib/stores/solution-matrix';
   import type {
     SolutionMatrix,
-    CreateSolutionMatrixRequest,
-    UpdateSolutionMatrixRequest,
-    CellContent,
-    UpdateCellContentRequest
+    CellContent
   } from '$lib/types/solution-matrix';
   import MatrixGrid from './MatrixGrid.svelte';
   import LoadingSpinner from '../common/LoadingSpinner.svelte';
@@ -17,22 +14,12 @@
   export let mode: 'view' | 'edit' | 'create' = 'view';
   export let readonly = false;
 
-  // État local
-  let matrix: SolutionMatrix | null = null;
-  let editingTitle = false;
-  let titleInput = '';
+  // État local (variables supprimées car non utilisées)
 
-  // Dispatcher pour les événements
-  const dispatch = createEventDispatcher<{
-    save: SolutionMatrix;
-    cancel: void;
-    delete: string;
-  }>();
+  // Dispatcher supprimé car non utilisé
 
   // Réactivité
   $: matrix = $currentMatrix;
-  $: canEdit = mode !== 'view' && !readonly;
-  $: hasChanges = $isDirty;
 
   // Charger la matrice au montage
   onMount(async () => {
@@ -49,10 +36,10 @@
         version: 1,
         name: 'Nouvelle Matrice',
         description: '',
-        verticals: ['Horizontal Dimension 1', 'Horizontal Dimension 2', 'Horizontal Dimension 3'],
-        horizontals: ['Vertical Dimension 1', 'Vertical Dimension 2', 'Vertical Dimension 3'],
-        cells: Array(3).fill(null).map((_, v) =>
-          Array(3).fill(null).map((_, h) => ({
+        verticals: ['Client Group 1', 'Client Group 2', 'Client Group 3'],
+        horizontals: ['Service Range 1', 'Service Range 2', 'Service Range 3'],
+        cells: Array(3).fill(null).map((_, h) =>
+          Array(3).fill(null).map((_, v) => ({
             verticalIndex: v,
             horizontalIndex: h,
             content: {
@@ -74,42 +61,8 @@
     }
   });
 
-  // Fonctions d'édition du titre
-  function startEditingTitle() {
-    if (!canEdit || !matrix) return;
-    editingTitle = true;
-    titleInput = matrix.name;
-  }
-
-  function saveTitle() {
-    if (!matrix || titleInput.trim() === '') return;
-    
-    matrix.name = titleInput.trim();
-    editingTitle = false;
-    solutionMatrixStore.markAsDirty();
-  }
-
-  function cancelTitleEdit() {
-    editingTitle = false;
-    titleInput = matrix?.name || '';
-  }
-
-
-  // Gestion des en-têtes
-  function handleHeadersChange(event: CustomEvent<{ verticals: string[]; horizontals: string[] }>) {
-    if (!matrix) return;
-    
-    const { verticals, horizontals } = event.detail;
-    const oldVerticalCount = matrix.verticals.length;
-    const oldHorizontalCount = matrix.horizontals.length;
-    
-    matrix.verticals = verticals;
-    matrix.horizontals = horizontals;
-    
-    // Ajuster la grille de cellules
-    adjustCellsGrid(oldVerticalCount, oldHorizontalCount, verticals.length, horizontals.length);
-    solutionMatrixStore.markAsDirty();
-  }
+  // Fonctions d'édition du titre supprimées car non utilisées
+  // Gestion des en-têtes supprimée car non utilisée
 
   // Ajuster la grille de cellules lors du changement d'en-têtes
   function adjustCellsGrid(oldV: number, oldH: number, newV: number, newH: number) {
@@ -117,12 +70,13 @@
     
     const newCells = [];
     
-    for (let v = 0; v < newV; v++) {
+    // h = horizontalIndex (lignes), v = verticalIndex (colonnes)
+    for (let h = 0; h < newH; h++) {
       const row = [];
-      for (let h = 0; h < newH; h++) {
-        if (v < oldV && h < oldH && matrix.cells[v] && matrix.cells[v][h]) {
+      for (let v = 0; v < newV; v++) {
+        if (h < oldH && v < oldV && matrix.cells[h] && matrix.cells[h][v]) {
           // Conserver la cellule existante
-          row.push(matrix.cells[v][h]);
+          row.push(matrix.cells[h][v]);
         } else {
           // Créer une nouvelle cellule vide
           row.push({
@@ -151,8 +105,8 @@
     const { verticalIndex, horizontalIndex, content } = event.detail;
     
     // Mettre à jour localement seulement
-    if (matrix.cells[verticalIndex] && matrix.cells[verticalIndex][horizontalIndex]) {
-      matrix.cells[verticalIndex][horizontalIndex].content = content;
+    if (matrix.cells[horizontalIndex] && matrix.cells[horizontalIndex][verticalIndex]) {
+      matrix.cells[horizontalIndex][verticalIndex].content = content;
       solutionMatrixStore.markAsDirty();
     }
     
@@ -182,7 +136,8 @@
     
     const { index } = event.detail;
     const newVerticals = matrix.verticals.filter((_, i) => i !== index);
-    const newCells = matrix.cells.filter((_, i) => i !== index);
+    // Supprimer la colonne (verticalIndex) de chaque ligne
+    const newCells = matrix.cells.map(row => row.filter((_, i) => i !== index));
     
     matrix.verticals = newVerticals;
     matrix.cells = newCells;
@@ -194,7 +149,8 @@
     
     const { index } = event.detail;
     const newHorizontals = matrix.horizontals.filter((_, i) => i !== index);
-    const newCells = matrix.cells.map(row => row.filter((_, i) => i !== index));
+    // Supprimer la ligne (horizontalIndex)
+    const newCells = matrix.cells.filter((_, i) => i !== index);
     
     matrix.horizontals = newHorizontals;
     matrix.cells = newCells;
@@ -205,12 +161,10 @@
   function handleAddVertical() {
     if (!matrix) return;
     
-    const newVerticals = [...matrix.verticals, `Horizontal Dimension ${matrix.verticals.length + 1}`];
-    const newCells = [...matrix.cells];
-    
-    // Ajouter une nouvelle ligne à la fin
-    const newRow = [];
-    for (let h = 0; h < matrix.horizontals.length; h++) {
+    const newVerticals = [...matrix.verticals, `Client Group ${matrix.verticals.length + 1}`];
+    // Ajouter une nouvelle colonne à chaque ligne existante
+    const newCells = matrix.cells.map((row, h) => {
+      const newRow = [...row];
       newRow.push({
         verticalIndex: matrix.verticals.length,
         horizontalIndex: h,
@@ -222,8 +176,8 @@
           updatedBy: ''
         }
       });
-    }
-    newCells.push(newRow);
+      return newRow;
+    });
     
     matrix.verticals = newVerticals;
     matrix.cells = newCells;
@@ -233,9 +187,12 @@
   function handleAddHorizontal() {
     if (!matrix) return;
     
-    const newHorizontals = [...matrix.horizontals, `Vertical Dimension ${matrix.horizontals.length + 1}`];
-    const newCells = matrix.cells.map((row, v) => {
-      const newRow = [...row];
+    const newHorizontals = [...matrix.horizontals, `Service Range ${matrix.horizontals.length + 1}`];
+    const newCells = [...matrix.cells];
+    
+    // Ajouter une nouvelle ligne à la fin
+    const newRow = [];
+    for (let v = 0; v < matrix.verticals.length; v++) {
       newRow.push({
         verticalIndex: v,
         horizontalIndex: matrix.horizontals.length,
@@ -247,84 +204,19 @@
           updatedBy: ''
         }
       });
-      return newRow;
-    });
+    }
+    newCells.push(newRow);
     
     matrix.horizontals = newHorizontals;
     matrix.cells = newCells;
     solutionMatrixStore.markAsDirty();
   }
 
-  // Sauvegarde
-  async function save() {
-    if (!matrix) return;
-    
-    try {
-      if (mode === 'create') {
-        const createData: CreateSolutionMatrixRequest = {
-          name: matrix.name,
-          description: matrix.description,
-          verticals: matrix.verticals,
-          horizontals: matrix.horizontals,
-          status: matrix.status
-        };
-        const savedMatrix = await solutionMatrixStore.createMatrix(createData);
-        dispatch('save', savedMatrix);
-      } else if (matrixId) {
-        const updateData: UpdateSolutionMatrixRequest = {
-          name: matrix.name,
-          description: matrix.description,
-          verticals: matrix.verticals,
-          horizontals: matrix.horizontals,
-          status: matrix.status,
-          cells: matrix.cells
-        };
-        const savedMatrix = await solutionMatrixStore.updateMatrix(matrixId, updateData);
-        dispatch('save', savedMatrix);
-      }
-    } catch (error) {
-      console.error('Erreur lors de la sauvegarde:', error);
-    }
-  }
+  // Fonctions de sauvegarde, annulation et suppression supprimées car non utilisées
 
-  // Annulation
-  function cancel() {
-    if (matrixId && mode !== 'create') {
-      solutionMatrixStore.loadMatrix(matrixId);
-    }
-    dispatch('cancel');
-  }
-
-  // Suppression
-  async function deleteMatrix() {
-    if (!matrixId || !confirm('Êtes-vous sûr de vouloir supprimer cette matrice ?')) return;
-    
-    try {
-      await solutionMatrixStore.deleteMatrix(matrixId);
-      dispatch('delete', matrixId);
-    } catch (error) {
-      console.error('Erreur lors de la suppression:', error);
-    }
-  }
-
-  // Gestion des raccourcis clavier
-  function handleKeydown(event: KeyboardEvent) {
-    if (event.ctrlKey || event.metaKey) {
-      if (event.key === 's') {
-        event.preventDefault();
-        if (canEdit && hasChanges) {
-          save();
-        }
-      } else if (event.key === 'Escape') {
-        if (editingTitle) {
-          cancelTitleEdit();
-        }
-      }
-    }
-  }
+  // Gestion des raccourcis clavier supprimée car non utilisée
 </script>
 
-<svelte:window on:keydown={handleKeydown} />
 
 <div class="matrix-editor">
   {#if $isLoading}
@@ -350,13 +242,7 @@
       on:addHorizontal={handleAddHorizontal}
     />
 
-    <!-- Indicateur de modifications non sauvegardées -->
-    {#if hasChanges}
-      <div class="fixed bottom-8 right-8 bg-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 text-sm z-50">
-        <i class="fas fa-circle text-yellow-500"></i>
-        Modifications non sauvegardées
-      </div>
-    {/if}
+    <!-- Indicateur de modifications supprimé car non utilisé -->
   {:else}
     <div class="flex flex-col items-center justify-center h-72 text-center text-gray-500">
       <i class="fas fa-table text-5xl text-gray-400 mb-4"></i>

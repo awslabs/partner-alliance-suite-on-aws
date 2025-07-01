@@ -73,7 +73,7 @@
   function getStatusLabel(status: string) {
     switch (status) {
       case 'draft': return 'Brouillon';
-      case 'active': return 'Actif';
+      case 'published': return 'Publié';
       case 'archived': return 'Archivé';
       default: return status;
     }
@@ -82,7 +82,7 @@
   function getStatusBadgeClass(status: string) {
     switch (status) {
       case 'draft': return 'badge-warning';
-      case 'active': return 'badge-success';
+      case 'published': return 'badge-success';
       case 'archived': return 'badge-error';
       default: return 'badge-neutral';
     }
@@ -207,11 +207,11 @@
                   <div class="text-sm">
                     <div class="flex items-center gap-1">
                       <Icon name="arrow-right" size="sm" />
-                      <span>{matrix.horizontals.length} horizontales</span>
+                      <span>{matrix.horizontals.length} gammes services (lignes)</span>
                     </div>
                     <div class="flex items-center gap-1">
                       <Icon name="arrow-down" size="sm" />
-                      <span>{matrix.verticals.length} verticales</span>
+                      <span>{matrix.verticals.length} groupes clients (colonnes)</span>
                     </div>
                   </div>
                 </td>

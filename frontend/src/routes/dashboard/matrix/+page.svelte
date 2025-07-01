@@ -56,7 +56,7 @@
       Matrices de Solutions
     </h1>
     <h2 class="text-lg text-base-content/70 mt-2">
-      Gérez vos matrices de solutions croisant dimensions horizontales et verticales
+      Gérez vos matrices de solutions croisant gammes de services (lignes) et groupes de clients (colonnes)
     </h2>
   </div>
 </header>
