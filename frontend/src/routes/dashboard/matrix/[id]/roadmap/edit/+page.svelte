@@ -5,6 +5,7 @@
   import { solutionMatrixStore, currentMatrix, isLoading, matrixError } from '$lib/stores/solution-matrix';
   import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import RoadmapView from '$lib/components/roadmap/RoadmapView.svelte';
   import type { RoadmapConfig, WorkstreamConfig, ActivityConfig, MilestoneConfig, ActivityStatus, MilestoneStatus } from '$lib/types/solution-matrix';
 
   $: matrixId = $page.params.id;
@@ -52,20 +53,47 @@
   // Initialiser les données de roadmap
   $: if ($currentMatrix && !roadmapData) {
     if ($currentMatrix.roadmap) {
-      // Roadmap existante - la copier
-      roadmapData = JSON.parse(JSON.stringify($currentMatrix.roadmap));
-      
-      // Pré-remplir les chantiers par défaut s'ils n'existent pas
-      if (roadmapData && (!roadmapData.workstreams || roadmapData.workstreams.length === 0)) {
-        roadmapData.workstreams = getDefaultWorkstreams();
-        isModified = true;
-      }
+      // Roadmap existante - la copier et convertir au format d'édition
+      const existingRoadmap = $currentMatrix.roadmap;
+      roadmapData = {
+        startQuarter: existingRoadmap.startQuarter,
+        endQuarter: existingRoadmap.endQuarter,
+        workstreams: existingRoadmap.workstreams.map(ws => ({
+          id: ws.id,
+          name: ws.name,
+          description: ws.description || '',
+          color: ws.color || '#3B82F6',
+          order: ws.order || 0,
+          activities: ws.activities.map(activity => ({
+            id: activity.id,
+            name: activity.name,
+            description: activity.description || '',
+            startQuarter: activity.startQuarter || convertDateToQuarter(activity.startDate || ''),
+            endQuarter: activity.endQuarter || convertDateToQuarter(activity.endDate || ''),
+            status: activity.status,
+            createdAt: activity.createdAt,
+            createdBy: activity.createdBy
+          })),
+          milestones: ws.milestones.map(milestone => ({
+            id: milestone.id,
+            name: milestone.name,
+            description: milestone.description || '',
+            quarter: milestone.quarter || convertDateToQuarter(milestone.date || ''),
+            metric: milestone.metric,
+            status: milestone.status,
+            createdAt: milestone.createdAt,
+            createdBy: milestone.createdBy
+          }))
+        })),
+        createdAt: existingRoadmap.createdAt,
+        updatedAt: existingRoadmap.updatedAt
+      };
     } else {
       // Nouvelle roadmap - créer une structure par défaut
       roadmapData = {
-        startQuarter: 'Q1 2026',
-        endQuarter: 'Q4 2027',
-        workstreams: getDefaultWorkstreams(),
+        startQuarter: 'Q1 2024',
+        endQuarter: 'Q4 2025',
+        workstreams: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };
@@ -73,59 +101,16 @@
     }
   }
 
-  // Générer les chantiers par défaut basés sur la matrice
-  function getDefaultWorkstreams(): WorkstreamConfig[] {
-    if (!$currentMatrix) return [];
-
-    const defaultWorkstreams: WorkstreamConfig[] = [
-      {
-        id: 'assessment',
-        name: 'Évaluation et Audit',
-        description: 'Phase d\'évaluation des besoins et audit de l\'existant',
-        activities: [],
-        milestones: [],
-        color: '#3B82F6',
-        order: 1
-      },
-      {
-        id: 'design',
-        name: 'Conception et Architecture',
-        description: 'Conception de l\'architecture et des solutions',
-        activities: [],
-        milestones: [],
-        color: '#10B981',
-        order: 2
-      },
-      {
-        id: 'implementation',
-        name: 'Implémentation',
-        description: 'Mise en œuvre des solutions',
-        activities: [],
-        milestones: [],
-        color: '#F59E0B',
-        order: 3
-      },
-      {
-        id: 'testing',
-        name: 'Tests et Validation',
-        description: 'Phase de tests et validation des solutions',
-        activities: [],
-        milestones: [],
-        color: '#8B5CF6',
-        order: 4
-      },
-      {
-        id: 'deployment',
-        name: 'Déploiement',
-        description: 'Déploiement en production',
-        activities: [],
-        milestones: [],
-        color: '#EF4444',
-        order: 5
-      }
-    ];
-
-    return defaultWorkstreams;
+  // Fonction pour convertir une date en trimestre
+  function convertDateToQuarter(dateString: string): string {
+    if (!dateString) return 'Q1 2024';
+    
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1; // getMonth() retourne 0-11
+    const quarter = Math.ceil(month / 3);
+    
+    return `Q${quarter} ${year}`;
   }
 
   // Générer les options de trimestres et années
@@ -175,19 +160,15 @@
     return yearGroups;
   }
 
-  $: quarterOptions = generateQuarterOptions();
-  $: yearGroups = generateYearGroups();
-  $: years = [...new Set(quarterOptions.map(q => q.split(' ')[1]))];
-  
-  // Variables réactives pour l'alignement des jalons
-  $: milestoneLayers = roadmapData ? calculateMilestoneLayers(roadmapData.workstreams) : new Map();
-  $: maxMilestoneLayer = Math.max(0, ...Array.from(milestoneLayers.values()));
+  $: quarterOptions = roadmapData ? generateQuarterOptions() : [];
+  $: yearGroups = roadmapData ? generateYearGroups() : [];
+  $: years = quarterOptions.length > 0 ? [...new Set(quarterOptions.map(q => q.split(' ')[1]))] : [];
 
   // Grouper les trimestres par année pour l'affichage
-  const getQuartersByYear = () => {
-    if (!roadmapData) return {};
+  const getQuartersByYear = (quarters: string[]) => {
+    if (!roadmapData || quarters.length === 0) return {};
     const result: { [year: string]: string[] } = {};
-    quarterOptions.forEach(quarter => {
+    quarters.forEach(quarter => {
       const year = quarter.split(' ')[1];
       if (!result[year]) result[year] = [];
       result[year].push(quarter);
@@ -195,33 +176,58 @@
     return result;
   };
 
-  $: quartersByYear = getQuartersByYear();
+  $: quartersByYear = getQuartersByYear(quarterOptions);
 
   // Calculer la largeur d'une activité en pourcentage
   const getActivityWidth = (activity: ActivityConfig): { startPos: number; width: number } => {
+    if (quarterOptions.length === 0) {
+      return { startPos: 0, width: 100 };
+    }
+    
     const startIndex = quarterOptions.indexOf(activity.startQuarter);
     const endIndex = quarterOptions.indexOf(activity.endQuarter);
     const totalQuarters = quarterOptions.length;
     
-    const startPercent = startIndex / totalQuarters * 100;
-    const endPercent = (endIndex + 1) / totalQuarters * 100;
+    // Si les trimestres ne sont pas trouvés, utiliser des valeurs par défaut
+    const safeStartIndex = startIndex >= 0 ? startIndex : 0;
+    const safeEndIndex = endIndex >= 0 ? endIndex : safeStartIndex;
+    
+    const startPercent = safeStartIndex / totalQuarters * 100;
+    const endPercent = (safeEndIndex + 1) / totalQuarters * 100;
     
     return {
       startPos: startPercent,
-      width: endPercent - startPercent
+      width: Math.max(endPercent - startPercent, 100 / totalQuarters) // Largeur minimale d'un trimestre
     };
   };
 
   // Calculer la position d'un milestone en pourcentage
   const getMilestonePosition = (milestone: MilestoneConfig): number => {
+    if (quarterOptions.length === 0) {
+      return 50; // Position au centre par défaut
+    }
+    
     const quarterIndex = quarterOptions.indexOf(milestone.quarter);
     const totalQuarters = quarterOptions.length;
-    return (quarterIndex + 0.5) / totalQuarters * 100; // Centré dans le trimestre
+    
+    // Si le trimestre n'est pas trouvé, utiliser une valeur par défaut
+    const safeQuarterIndex = quarterIndex >= 0 ? quarterIndex : 0;
+    
+    return (safeQuarterIndex + 0.5) / totalQuarters * 100; // Centré dans le trimestre
   };
 
   // Fonction pour calculer les conflits de superposition des activités
   function calculateActivityLayers(activities: ActivityConfig[]): Map<string, number> {
     const layers = new Map<string, number>();
+    
+    if (quarterOptions.length === 0) {
+      // Si pas de trimestres, assigner des couches séquentielles
+      activities.forEach((activity, index) => {
+        layers.set(activity.id, index);
+      });
+      return layers;
+    }
+    
     const sortedActivities = [...activities].sort((a, b) => {
       const aStart = quarterOptions.indexOf(a.startQuarter);
       const bStart = quarterOptions.indexOf(b.startQuarter);
@@ -231,6 +237,10 @@
     sortedActivities.forEach(activity => {
       const startIndex = quarterOptions.indexOf(activity.startQuarter);
       const endIndex = quarterOptions.indexOf(activity.endQuarter);
+      
+      // Utiliser des valeurs sûres si les trimestres ne sont pas trouvés
+      const safeStartIndex = startIndex >= 0 ? startIndex : 0;
+      const safeEndIndex = endIndex >= 0 ? endIndex : safeStartIndex;
       
       // Trouver la première couche disponible
       let layer = 0;
@@ -246,9 +256,11 @@
             if (otherActivity) {
               const otherStartIndex = quarterOptions.indexOf(otherActivity.startQuarter);
               const otherEndIndex = quarterOptions.indexOf(otherActivity.endQuarter);
+              const safeOtherStartIndex = otherStartIndex >= 0 ? otherStartIndex : 0;
+              const safeOtherEndIndex = otherEndIndex >= 0 ? otherEndIndex : safeOtherStartIndex;
               
               // Vérifier s'il y a chevauchement
-              if (!(endIndex < otherStartIndex || startIndex > otherEndIndex)) {
+              if (!(safeEndIndex < safeOtherStartIndex || safeStartIndex > safeOtherEndIndex)) {
                 layerAvailable = false;
                 break;
               }
@@ -267,61 +279,59 @@
     return layers;
   }
 
-  // Fonction pour calculer les couches des jalons (alignement global)
-  function calculateMilestoneLayers(allWorkstreams: WorkstreamConfig[]): Map<string, number> {
-    const layers = new Map<string, number>();
-    const allMilestones: { milestone: MilestoneConfig, workstreamId: string }[] = [];
+  // Gestionnaires d'événements pour le composant RoadmapView
+  function handleUpdateWorkstream(event: CustomEvent) {
+    const { workstreamId, name } = event.detail;
+    if (!roadmapData) return;
     
-    // Collecter tous les jalons de tous les chantiers
-    allWorkstreams.forEach(workstream => {
-      workstream.milestones.forEach(milestone => {
-        allMilestones.push({ milestone, workstreamId: workstream.id });
-      });
-    });
+    const workstream = roadmapData.workstreams.find(w => w.id === workstreamId);
+    if (workstream && workstream.name !== name) {
+      workstream.name = name;
+      isModified = true;
+      // Force la réactivité
+      roadmapData = roadmapData;
+    }
+  }
 
-    // Trier par trimestre
-    const sortedMilestones = allMilestones.sort((a, b) => {
-      const aQuarter = quarterOptions.indexOf(a.milestone.quarter);
-      const bQuarter = quarterOptions.indexOf(b.milestone.quarter);
-      return aQuarter - bQuarter;
-    });
+  function handleAddWorkstream(event: CustomEvent) {
+    const { name } = event.detail;
+    if (!roadmapData || !name.trim()) return;
+    
+    const newWorkstream: WorkstreamConfig = {
+      id: `workstream-${Date.now()}`,
+      name: name.trim(),
+      description: '',
+      activities: [],
+      milestones: []
+    };
+    
+    roadmapData.workstreams.push(newWorkstream);
+    console.log('Nouveau chantier ajouté:', newWorkstream);
+    console.log('Total chantiers:', roadmapData.workstreams.length);
+    isModified = true;
+    
+    // Force la réactivité
+    roadmapData = roadmapData;
+  }
 
-    // Assigner les couches globalement
-    sortedMilestones.forEach(({ milestone }) => {
-      const quarterIndex = quarterOptions.indexOf(milestone.quarter);
-      
-      // Trouver la première couche disponible pour ce trimestre
-      let layer = 0;
-      let layerAvailable = false;
-      
-      while (!layerAvailable) {
-        layerAvailable = true;
-        
-        // Vérifier si cette couche est libre dans ce trimestre
-        for (const [otherMilestoneId, otherLayer] of layers.entries()) {
-          if (otherLayer === layer) {
-            const otherMilestone = allMilestones.find(m => m.milestone.id === otherMilestoneId)?.milestone;
-            if (otherMilestone) {
-              const otherQuarterIndex = quarterOptions.indexOf(otherMilestone.quarter);
-              
-              // Si même trimestre, conflit
-              if (quarterIndex === otherQuarterIndex) {
-                layerAvailable = false;
-                break;
-              }
-            }
-          }
-        }
-        
-        if (!layerAvailable) {
-          layer++;
-        }
-      }
-      
-      layers.set(milestone.id, layer);
-    });
+  function handleRemoveWorkstream(event: CustomEvent) {
+    const { workstreamId } = event.detail;
+    if (!roadmapData) return;
+    
+    roadmapData.workstreams = roadmapData.workstreams.filter(w => w.id !== workstreamId);
+    isModified = true;
+    // Force la réactivité
+    roadmapData = roadmapData;
+  }
 
-    return layers;
+  function handleOpenActivityModal(event: CustomEvent) {
+    const { workstreamId, activity } = event.detail;
+    openActivityModal(workstreamId, activity);
+  }
+
+  function handleOpenMilestoneModal(event: CustomEvent) {
+    const { workstreamId, milestone } = event.detail;
+    openMilestoneModal(workstreamId, milestone);
   }
 
   // Gestion des chantiers
@@ -718,217 +728,21 @@
         </div>
       {/if}
 
-      <!-- Roadmap avec design moderne -->
-      <div class="roadmap-container overflow-x-auto">
-        <div class="roadmap-grid min-w-max">
-          <!-- En-tête avec les années et trimestres -->
-          <div class="roadmap-header bg-base-200 sticky top-0 z-10">
-            <!-- Ligne des années -->
-            <div class="year-row flex border-b border-base-300">
-              <div class="workstream-column w-48 p-3 font-semibold border-r border-base-300 flex items-center justify-between">
-                <span>Chantiers</span>
-                <button
-                  class="btn btn-ghost btn-xs opacity-50 hover:opacity-100"
-                  on:click={() => showAddWorkstream = true}
-                  title="Ajouter un chantier"
-                >
-                  <Icon name="plus" />
-                </button>
-              </div>
-              {#each years as year}
-                <div
-                  class="year-header text-center font-semibold p-3 border-r border-base-300"
-                  style="width: {quartersByYear[year].length * 150}px;"
-                >
-                  {year}
-                </div>
-              {/each}
-            </div>
-            
-            <!-- Ligne des trimestres -->
-            <div class="quarter-row flex border-b-2 border-base-300">
-              <div class="workstream-column w-48 border-r border-base-300"></div>
-              {#each quarterOptions as quarter}
-                <div class="quarter-header text-center p-2 border-r border-base-300 text-sm" style="width: 150px;">
-                  {quarter.split(' ')[0]}
-                </div>
-              {/each}
-            </div>
-          </div>
-
-          <!-- Corps de la roadmap -->
-          <div class="roadmap-body">
-            {#each roadmapData.workstreams as workstream (workstream.id)}
-              {@const activityLayers = calculateActivityLayers(workstream.activities)}
-              {@const maxLayers = Math.max(1, activityLayers.size > 0 ? Math.max(...Array.from(activityLayers.values()).map(v => Number(v))) + 1 : 1)}
-              {@const milestoneMinHeight = Math.max(76, maxMilestoneLayer * 26 + 78)}
-              {@const minHeight = Math.max(64, Math.max(maxLayers * 32 + 16, milestoneMinHeight))}
-              <div class="workstream-row flex border-b border-base-300 hover group" style="background-color: {workstream.color || '#3B82F6'}10; min-height: {minHeight}px;">
-                <!-- Colonne du nom du chantier -->
-                <div class="workstream-name w-48 p-3 border-r border-base-300 flex flex-col gap-2">
-                  <div class="flex items-center">
-                    {#if editingWorkstream === workstream.id}
-                      <input
-                        type="text"
-                        class="input input-bordered input-xs flex-1"
-                        bind:value={newWorkstreamName}
-                        on:blur={() => saveWorkstreamName(workstream.id)}
-                        on:keydown={(e) => {
-                          if (e.key === 'Enter') {
-                            saveWorkstreamName(workstream.id);
-                          } else if (e.key === 'Escape') {
-                            cancelEditWorkstream();
-                          }
-                        }}
-                      />
-                    {:else}
-                      <span
-                        class="font-medium cursor-pointer flex-1"
-                        role="button"
-                        tabindex="0"
-                        on:click={() => startEditWorkstream(workstream.id)}
-                        on:keydown={(e) => e.key === 'Enter' && startEditWorkstream(workstream.id)}
-                      >
-                        {workstream.name}
-                      </span>
-                    {/if}
-                  </div>
-                  
-                  <!-- Boutons de contrôle sous le titre -->
-                  <div class="flex flex-wrap gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button
-                      class="btn btn-ghost p-1 h-6 min-h-6 text-xs"
-                      on:click={() => startEditWorkstream(workstream.id)}
-                      title="Modifier le nom"
-                    >
-                      <Icon name="pencil" className="w-3 h-3" />
-                    </button>
-                    <button
-                      class="btn btn-ghost p-1 h-6 min-h-6 text-xs"
-                      on:click={() => openActivityModal(workstream.id)}
-                      title="Ajouter une activité"
-                    >
-                      <Icon name="plus" className="w-3 h-3" />
-                    </button>
-                    <button
-                      class="btn btn-ghost p-1 h-6 min-h-6 text-xs"
-                      on:click={() => openMilestoneModal(workstream.id)}
-                      title="Ajouter un milestone"
-                    >
-                      <Icon name="star" className="w-3 h-3" />
-                    </button>
-                    <button
-                      class="btn btn-ghost btn-error p-1 h-6 min-h-6 text-xs"
-                      on:click={() => removeWorkstream(workstream.id)}
-                      title="Supprimer le chantier"
-                    >
-                      <Icon name="trash" className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-                
-                <!-- Zone des activités et milestones -->
-                <div class="activities-zone relative flex-1" style="width: {quarterOptions.length * 150}px;">
-                  <!-- Lignes de séparation des trimestres -->
-                  {#each quarterOptions as _, qIndex}
-                    <div
-                      class="quarter-separator absolute top-0 bottom-0 border-r border-base-300"
-                      style="left: {(qIndex + 1) * 150}px;"
-                    ></div>
-                  {/each}
-                  
-                  <!-- Activités -->
-                  {#each workstream.activities as activity}
-                    {@const activityPos = getActivityWidth(activity)}
-                    {@const layer = activityLayers.get(activity.id) || 0}
-                    {@const verticalOffset = layer * 34} <!-- Décalage vertical basé sur la couche avec plus d'espace -->
-                    <div
-                      class="activity absolute h-8 rounded-l-md rounded-r-none bg-opacity-80 flex items-center px-2 text-white text-xs font-medium shadow-sm cursor-pointer"
-                      style="
-                        left: calc({activityPos.startPos}% + 2px);
-                        width: calc({activityPos.width}% - 4px);
-                        top: {10 + verticalOffset}px;
-                        background-color: {workstream.color || '#3B82F6'};
-                        clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
-                      "
-                      role="button"
-                      tabindex="0"
-                      title="{activity.name} ({activity.startQuarter} - {activity.endQuarter})"
-                      on:click={() => openActivityModal(workstream.id, activity)}
-                      on:keydown={(e) => e.key === 'Enter' && openActivityModal(workstream.id, activity)}
-                    >
-                      <span class="truncate">{activity.name}</span>
-                    </div>
-                  {/each}
-                  
-                  <!-- Milestones superposés sur les activités -->
-                  {#each workstream.milestones as milestone}
-                    {@const milestonePos = getMilestonePosition(milestone)}
-                    {@const milestoneLayer = milestoneLayers.get(milestone.id) || 0}
-                    {@const milestoneVerticalOffset = milestoneLayer * 26} <!-- Décalage basé sur la couche globale -->
-                    <div
-                      class="milestone absolute w-6 h-6 flex items-center justify-center z-20"
-                      style="left: calc({milestonePos}% - 12px); top: {10 + milestoneVerticalOffset}px;"
-                      role="button"
-                      tabindex="0"
-                      title="{milestone.name} - {milestone.quarter}"
-                      on:click={() => openMilestoneModal(workstream.id, milestone)}
-                      on:keydown={(e) => e.key === 'Enter' && openMilestoneModal(workstream.id, milestone)}
-                    >
-                      <span class="text-amber-500 text-xl cursor-pointer hover:scale-110 transition-transform">★</span>
-                    </div>
-                  {/each}
-                </div>
-              </div>
-            {/each}
-
-            <!-- Ligne pour ajouter un nouveau chantier -->
-            {#if showAddWorkstream}
-              <div class="workstream-row flex border-b border-base-300 min-h-16 bg-base-100">
-                <div class="workstream-name w-48 p-3 border-r border-base-300 flex items-center justify-between">
-                  <div class="flex items-center flex-1">
-                    <input
-                      type="text"
-                      class="input input-bordered input-xs flex-1"
-                      placeholder="Nom du nouveau chantier"
-                      bind:value={newWorkstreamName}
-                      on:keydown={(e) => {
-                        if (e.key === 'Enter') {
-                          addWorkstream();
-                        } else if (e.key === 'Escape') {
-                          showAddWorkstream = false;
-                          newWorkstreamName = '';
-                        }
-                      }}
-                    />
-                  </div>
-                  <div class="flex gap-1">
-                    <button
-                      class="btn btn-ghost btn-xs btn-success"
-                      on:click={addWorkstream}
-                      disabled={!newWorkstreamName.trim()}
-                    >
-                      <Icon name="check-circle" />
-                    </button>
-                    <button
-                      class="btn btn-ghost btn-xs"
-                      on:click={() => {
-                        showAddWorkstream = false;
-                        newWorkstreamName = '';
-                      }}
-                    >
-                      <Icon name="x" />
-                    </button>
-                  </div>
-                </div>
-                <div class="flex-1" style="width: {quarterOptions.length * 150}px;">
-                  <!-- Zone vide pour l'alignement -->
-                </div>
-              </div>
-            {/if}
-          </div>
-        </div>
-      </div>
+      <!-- Utiliser le composant RoadmapView centralisé -->
+      {#if roadmapData}
+        <RoadmapView
+          roadmap={roadmapData}
+          readonly={false}
+          {quarterOptions}
+          {years}
+          {quartersByYear}
+          on:updateWorkstream={handleUpdateWorkstream}
+          on:addWorkstream={handleAddWorkstream}
+          on:removeWorkstream={handleRemoveWorkstream}
+          on:openActivityModal={handleOpenActivityModal}
+          on:openMilestoneModal={handleOpenMilestoneModal}
+        />
+      {/if}
     </div>
   {/if}
 </main>

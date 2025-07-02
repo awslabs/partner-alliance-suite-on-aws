@@ -30,7 +30,13 @@ import {
   APNDesignationStatus,
   APNDesignationType,
   SolutionMatrixStatus,
-  AVAILABLE_DESIGNATIONS
+  AVAILABLE_DESIGNATIONS,
+  RoadmapConfig,
+  RoadmapWorkstream,
+  RoadmapActivity,
+  RoadmapMilestone,
+  DEFAULT_WORKSTREAMS,
+  DEFAULT_WORKSTREAM_COLORS
 } from '../src/shared/types/index';
 
 // Configuration AWS avec profil dev
@@ -463,6 +469,180 @@ function generateAPNDesignations(count: number, customerReferences: CustomerRefe
   return designations;
 }
 
+// Génération des roadmaps
+function generateRoadmapConfig(startQuarter: string, endQuarter: string): RoadmapConfig {
+  const now = new Date();
+  
+  // Générer les chantiers avec des couleurs par défaut
+  const workstreams: RoadmapWorkstream[] = DEFAULT_WORKSTREAMS.map((template, index) => {
+    const workstream: RoadmapWorkstream = {
+      id: generateId(),
+      name: template.name,
+      color: template.color,
+      activities: [],
+      milestones: [],
+      order: index
+    };
+
+    // Générer des activités pour chaque chantier
+    const activities = generateActivitiesForWorkstream(workstream.name, startQuarter, endQuarter);
+    workstream.activities = activities;
+
+    // Générer des jalons pour chaque chantier
+    const milestones = generateMilestonesForWorkstream(workstream.name, startQuarter, endQuarter);
+    workstream.milestones = milestones;
+
+    return workstream;
+  });
+
+  return {
+    startQuarter,
+    endQuarter,
+    workstreams,
+    createdAt: now.toISOString(),
+    updatedAt: now.toISOString(),
+    createdBy: 'demo-generator',
+    updatedBy: 'demo-generator'
+  };
+}
+
+function generateActivitiesForWorkstream(workstreamName: string, startQuarter: string, endQuarter: string): RoadmapActivity[] {
+  const activities: RoadmapActivity[] = [];
+  const now = new Date();
+
+  // Définir les activités par chantier
+  const activityTemplates: Record<string, string[]> = {
+    'BUILD': [
+      'Développement MVP Solution Analytics',
+      'Implémentation Architecture Serverless',
+      'Création Framework DevOps',
+      'Développement Plateforme IoT',
+      'Mise en place CI/CD Pipeline'
+    ],
+    'SALE': [
+      'Création Sales Kit Migration',
+      'Formation équipe commerciale',
+      'Développement Case Studies',
+      'Préparation démonstrations clients',
+      'Mise à jour documentation commerciale'
+    ],
+    'SCALE': [
+      'Recrutement équipe technique',
+      'Formation certifications AWS',
+      'Expansion équipe delivery',
+      'Mise en place processus qualité',
+      'Développement partenariats'
+    ],
+    'APN': [
+      'Préparation Migration Competency',
+      'Soumission Data Analytics Competency',
+      'Renouvellement DevOps Competency',
+      'Préparation MSP Designation',
+      'Audit Security Competency'
+    ]
+  };
+
+  const templates = activityTemplates[workstreamName] || ['Activité générique'];
+  
+  // Générer 3-5 activités par chantier
+  const activityCount = randomInt(3, 5);
+  const selectedTemplates = randomChoices(templates, activityCount);
+
+  selectedTemplates.forEach((template, index) => {
+    // Calculer des dates réalistes sur la période
+    const startDate = generateRandomDateInQuarterRange(startQuarter, endQuarter, index / selectedTemplates.length);
+    const endDate = generateRandomDateInQuarterRange(startQuarter, endQuarter, (index + 0.5) / selectedTemplates.length);
+
+    activities.push({
+      id: generateId(),
+      name: template,
+      startDate: startDate.toISOString().split('T')[0],
+      endDate: endDate.toISOString().split('T')[0],
+      createdAt: now.toISOString(),
+      createdBy: 'demo-generator'
+    });
+  });
+
+  return activities;
+}
+
+function generateMilestonesForWorkstream(workstreamName: string, startQuarter: string, endQuarter: string): RoadmapMilestone[] {
+  const milestones: RoadmapMilestone[] = [];
+  const now = new Date();
+
+  // Définir les jalons par chantier
+  const milestoneTemplates: Record<string, Array<{name: string, metric?: string}>> = {
+    'BUILD': [
+      { name: 'MVP Analytics Livré', metric: '100% fonctionnalités core' },
+      { name: 'Architecture Serverless Validée', metric: 'Performance < 200ms' },
+      { name: 'Framework DevOps Opérationnel', metric: 'Déploiement < 10min' }
+    ],
+    'SALE': [
+      { name: 'Sales Kit Finalisé', metric: '5 supports commerciaux' },
+      { name: 'Équipe Formée', metric: '100% équipe certifiée' },
+      { name: 'Pipeline Commercial Actif', metric: '10 prospects qualifiés' }
+    ],
+    'SCALE': [
+      { name: 'Équipe Renforcée', metric: '+5 consultants' },
+      { name: 'Certifications Obtenues', metric: '80% équipe certifiée AWS' },
+      { name: 'Processus Qualité Actifs', metric: 'ISO 27001 compliance' }
+    ],
+    'APN': [
+      { name: 'Migration Competency Obtenue', metric: 'Désignation validée AWS' },
+      { name: 'Data Analytics Soumise', metric: 'Dossier complet soumis' },
+      { name: 'MSP Status Actif', metric: 'Certification MSP renouvelée' }
+    ]
+  };
+
+  const templates = milestoneTemplates[workstreamName] || [{ name: 'Jalon générique' }];
+  
+  // Générer 2-3 jalons par chantier
+  const milestoneCount = randomInt(2, 3);
+  const selectedTemplates = randomChoices(templates, milestoneCount);
+
+  selectedTemplates.forEach((template, index) => {
+    // Calculer des dates de jalons réparties sur la période
+    const date = generateRandomDateInQuarterRange(startQuarter, endQuarter, (index + 1) / (selectedTemplates.length + 1));
+
+    milestones.push({
+      id: generateId(),
+      name: template.name,
+      date: date.toISOString().split('T')[0],
+      metric: template.metric,
+      createdAt: now.toISOString(),
+      createdBy: 'demo-generator'
+    });
+  });
+
+  return milestones;
+}
+
+function generateRandomDateInQuarterRange(startQuarter: string, endQuarter: string, position: number): Date {
+  const startDate = quarterToDate(startQuarter);
+  const endDate = quarterToDate(endQuarter, true); // Fin du trimestre
+  
+  const timeDiff = endDate.getTime() - startDate.getTime();
+  const randomTime = startDate.getTime() + (timeDiff * position);
+  
+  return new Date(randomTime);
+}
+
+function quarterToDate(quarter: string, endOfQuarter: boolean = false): Date {
+  const [q, year] = quarter.split(' ');
+  const quarterNum = parseInt(q.replace('Q', ''));
+  const yearNum = parseInt(year);
+  
+  const month = (quarterNum - 1) * 3; // Q1=0, Q2=3, Q3=6, Q4=9
+  
+  if (endOfQuarter) {
+    // Dernier jour du trimestre
+    return new Date(yearNum, month + 3, 0); // 0 = dernier jour du mois précédent
+  } else {
+    // Premier jour du trimestre
+    return new Date(yearNum, month, 1);
+  }
+}
+
 function generateSolutionMatrices(customerReferences: CustomerReference[], packagedOfferings: PackagedOffering[]): SolutionMatrix[] {
   const matrices: SolutionMatrix[] = [];
   const now = new Date();
@@ -544,6 +724,7 @@ function generateSolutionMatrices(customerReferences: CustomerReference[], packa
     verticals: matrix1Verticals,     // Colonnes = secteurs
     horizontals: matrix1Horizontals, // Lignes = technologies
     cells: matrix1Cells,
+    roadmap: generateRoadmapConfig('Q1 2024', 'Q4 2025'), // Roadmap sur 2 ans
     status: 'published' as SolutionMatrixStatus
   };
 
@@ -661,6 +842,7 @@ function generateSolutionMatrices(customerReferences: CustomerReference[], packa
     verticals: matrix2Verticals,     // Colonnes = types d'entreprises
     horizontals: matrix2Horizontals, // Lignes = services AWS
     cells: matrix2Cells,
+    roadmap: generateRoadmapConfig('Q4 2023', 'Q3 2025'), // Roadmap sur ~2 ans
     status: 'published' as SolutionMatrixStatus
   };
 
@@ -920,6 +1102,20 @@ async function main(): Promise<void> {
     console.log(`   • Matrices → Cellules avec texte personnalisé: ${cellsWithCustomText}`);
     console.log(`   • Matrices → Cellules avec références clients: ${cellsWithLinkedReferences}`);
     console.log(`   • Matrices → Cellules avec offres packagées: ${cellsWithLinkedOfferings}`);
+    
+    // Statistiques des roadmaps
+    const matricesWithRoadmaps = solutionMatrices.filter(matrix => matrix.roadmap).length;
+    const totalWorkstreams = solutionMatrices.reduce((sum, matrix) =>
+      sum + (matrix.roadmap?.workstreams.length || 0), 0);
+    const totalActivities = solutionMatrices.reduce((sum, matrix) =>
+      sum + (matrix.roadmap?.workstreams.reduce((wsSum, ws) => wsSum + ws.activities.length, 0) || 0), 0);
+    const totalMilestones = solutionMatrices.reduce((sum, matrix) =>
+      sum + (matrix.roadmap?.workstreams.reduce((wsSum, ws) => wsSum + ws.milestones.length, 0) || 0), 0);
+    
+    console.log(`   • Matrices → Roadmaps générées: ${matricesWithRoadmaps}`);
+    console.log(`   • Roadmaps → Chantiers totaux: ${totalWorkstreams}`);
+    console.log(`   • Roadmaps → Activités totales: ${totalActivities}`);
+    console.log(`   • Roadmaps → Jalons totaux: ${totalMilestones}`);
     
     console.log('\n✅ Toutes les données sont garanties cohérentes !');
 

@@ -4,7 +4,7 @@
   import { goto } from '$app/navigation';
   import { solutionMatrixStore, currentMatrix, isLoading, matrixError } from '$lib/stores/solution-matrix';
   import MatrixGrid from '$lib/components/solution-matrix/MatrixGrid.svelte';
-  import RoadmapGrid from '$lib/components/roadmap/RoadmapGrid.svelte';
+  import RoadmapView from '$lib/components/roadmap/RoadmapView.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
 
@@ -62,7 +62,7 @@
   function getStatusLabel(status: string) {
     switch (status) {
       case 'draft': return 'Brouillon';
-      case 'active': return 'Actif';
+      case 'published': return 'Publié';
       case 'archived': return 'Archivé';
       default: return status;
     }
@@ -71,11 +71,82 @@
   function getStatusClass(status: string) {
     switch (status) {
       case 'draft': return 'badge-warning';
-      case 'active': return 'badge-success';
+      case 'published': return 'badge-success';
       case 'archived': return 'badge-error';
       default: return 'badge-neutral';
     }
   }
+
+  // Générer les options de trimestres et années pour le composant RoadmapView
+  function generateQuarterOptions(roadmap: any): string[] {
+    if (!roadmap) return [];
+    
+    const startYear = parseInt(roadmap.startQuarter.split(' ')[1]);
+    const startQ = parseInt(roadmap.startQuarter.split(' ')[0].substring(1));
+    const endYear = parseInt(roadmap.endQuarter.split(' ')[1]);
+    const endQ = parseInt(roadmap.endQuarter.split(' ')[0].substring(1));
+    
+    const quarters = [];
+    for (let year = startYear; year <= endYear; year++) {
+      const startQuarter = year === startYear ? startQ : 1;
+      const endQuarter = year === endYear ? endQ : 4;
+      
+      for (let q = startQuarter; q <= endQuarter; q++) {
+        quarters.push(`Q${q} ${year}`);
+      }
+    }
+    
+    return quarters;
+  }
+
+  function getQuartersByYear(quarters: string[]) {
+    const result: { [year: string]: string[] } = {};
+    quarters.forEach(quarter => {
+      const year = quarter.split(' ')[1];
+      if (!result[year]) result[year] = [];
+      result[year].push(quarter);
+    });
+    return result;
+  }
+
+  // Convertir la roadmap au format attendu par le composant
+  function convertRoadmapData(roadmap: any) {
+    if (!roadmap) return null;
+    
+    return {
+      ...roadmap,
+      workstreams: roadmap.workstreams.map((ws: any) => ({
+        ...ws,
+        activities: ws.activities.map((activity: any) => ({
+          ...activity,
+          startQuarter: activity.startQuarter || convertDateToQuarter(activity.startDate || ''),
+          endQuarter: activity.endQuarter || convertDateToQuarter(activity.endDate || ''),
+          status: activity.status || 'planned',
+        })),
+        milestones: ws.milestones.map((milestone: any) => ({
+          ...milestone,
+          quarter: milestone.quarter || convertDateToQuarter(milestone.date || ''),
+          status: milestone.status || 'planned',
+        }))
+      }))
+    };
+  }
+
+  function convertDateToQuarter(dateString: string): string {
+    if (!dateString) return 'Q1 2024';
+    
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const quarter = Math.ceil(month / 3);
+    
+    return `Q${quarter} ${year}`;
+  }
+
+  $: convertedRoadmap = convertRoadmapData($currentMatrix?.roadmap);
+  $: quarterOptions = convertedRoadmap ? generateQuarterOptions(convertedRoadmap) : [];
+  $: years = quarterOptions.length > 0 ? [...new Set(quarterOptions.map(q => q.split(' ')[1]))] : [];
+  $: quartersByYear = getQuartersByYear(quarterOptions);
 </script>
 
 <svelte:head>
@@ -166,9 +237,11 @@
             
             <div class="space-y-1">
               <span class="text-sm font-medium text-gray-500 uppercase tracking-wide">Statut</span>
-              <div class="badge {getStatusClass($currentMatrix.status)} badge-lg">
-                {getStatusLabel($currentMatrix.status)}
-              </div>
+              <p class="text-base text-gray-900">
+                <span class="badge {getStatusClass($currentMatrix.status)} badge-lg">
+                  {getStatusLabel($currentMatrix.status)}
+                </span>
+              </p>
             </div>
             
             <div class="space-y-1">
@@ -230,12 +303,15 @@
                 </div>
               </div>
             </div>
-            <RoadmapGrid
-              roadmap={$currentMatrix.roadmap}
-              readonly={true}
-              matrixId={matrixId}
-              on:roadmapUpdated={() => solutionMatrixStore.loadMatrix(matrixId)}
-            />
+            {#if convertedRoadmap}
+              <RoadmapView
+                roadmap={convertedRoadmap}
+                readonly={true}
+                {quarterOptions}
+                {years}
+                {quartersByYear}
+              />
+            {/if}
           </div>
         </div>
       {:else}

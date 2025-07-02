@@ -1,0 +1,545 @@
+<script lang="ts">
+  import { createEventDispatcher } from 'svelte';
+  import Icon from '$lib/components/ui/Icon.svelte';
+  import type { RoadmapConfig, WorkstreamConfig, ActivityConfig, MilestoneConfig } from '$lib/types/solution-matrix';
+
+  export let roadmap: RoadmapConfig;
+  export let readonly = false;
+  export let quarterOptions: string[] = [];
+  export let years: string[] = [];
+  export let quartersByYear: { [year: string]: string[] } = {};
+
+  const dispatch = createEventDispatcher();
+
+  // États pour l'édition (uniquement si pas readonly)
+  let editingWorkstream: string | null = null;
+  let newWorkstreamName = '';
+  let showAddWorkstream = false;
+
+  // Calculer la largeur d'une activité en pourcentage
+  const getActivityWidth = (activity: ActivityConfig): { startPos: number; width: number } => {
+    if (quarterOptions.length === 0) {
+      return { startPos: 0, width: 100 };
+    }
+    
+    const startIndex = quarterOptions.indexOf(activity.startQuarter);
+    const endIndex = quarterOptions.indexOf(activity.endQuarter);
+    const totalQuarters = quarterOptions.length;
+    
+    // Si les trimestres ne sont pas trouvés, utiliser des valeurs par défaut
+    const safeStartIndex = startIndex >= 0 ? startIndex : 0;
+    const safeEndIndex = endIndex >= 0 ? endIndex : safeStartIndex;
+    
+    const startPercent = safeStartIndex / totalQuarters * 100;
+    const endPercent = (safeEndIndex + 1) / totalQuarters * 100;
+    
+    return {
+      startPos: startPercent,
+      width: Math.max(endPercent - startPercent, 100 / totalQuarters) // Largeur minimale d'un trimestre
+    };
+  };
+
+  // Calculer la position d'un milestone en pourcentage
+  const getMilestonePosition = (milestone: MilestoneConfig): number => {
+    if (quarterOptions.length === 0) {
+      return 50; // Position au centre par défaut
+    }
+    
+    const quarterIndex = quarterOptions.indexOf(milestone.quarter);
+    const totalQuarters = quarterOptions.length;
+    
+    // Si le trimestre n'est pas trouvé, utiliser une valeur par défaut
+    const safeQuarterIndex = quarterIndex >= 0 ? quarterIndex : 0;
+    
+    return (safeQuarterIndex + 0.5) / totalQuarters * 100; // Centré dans le trimestre
+  };
+
+  // Fonction pour calculer les conflits de superposition des activités
+  function calculateActivityLayers(activities: ActivityConfig[]): Map<string, number> {
+    const layers = new Map<string, number>();
+    
+    if (quarterOptions.length === 0) {
+      // Si pas de trimestres, assigner des couches séquentielles
+      activities.forEach((activity, index) => {
+        layers.set(activity.id, index);
+      });
+      return layers;
+    }
+    
+    const sortedActivities = [...activities].sort((a, b) => {
+      const aStart = quarterOptions.indexOf(a.startQuarter);
+      const bStart = quarterOptions.indexOf(b.startQuarter);
+      return aStart - bStart;
+    });
+
+    sortedActivities.forEach(activity => {
+      const startIndex = quarterOptions.indexOf(activity.startQuarter);
+      const endIndex = quarterOptions.indexOf(activity.endQuarter);
+      
+      // Utiliser des valeurs sûres si les trimestres ne sont pas trouvés
+      const safeStartIndex = startIndex >= 0 ? startIndex : 0;
+      const safeEndIndex = endIndex >= 0 ? endIndex : safeStartIndex;
+      
+      // Trouver la première couche disponible
+      let layer = 0;
+      let layerAvailable = false;
+      
+      while (!layerAvailable) {
+        layerAvailable = true;
+        
+        // Vérifier si cette couche est libre pour toute la durée de l'activité
+        for (const [otherActivityId, otherLayer] of layers.entries()) {
+          if (otherLayer === layer) {
+            const otherActivity = activities.find(a => a.id === otherActivityId);
+            if (otherActivity) {
+              const otherStartIndex = quarterOptions.indexOf(otherActivity.startQuarter);
+              const otherEndIndex = quarterOptions.indexOf(otherActivity.endQuarter);
+              const safeOtherStartIndex = otherStartIndex >= 0 ? otherStartIndex : 0;
+              const safeOtherEndIndex = otherEndIndex >= 0 ? otherEndIndex : safeOtherStartIndex;
+              
+              // Vérifier s'il y a chevauchement
+              if (!(safeEndIndex < safeOtherStartIndex || safeStartIndex > safeOtherEndIndex)) {
+                layerAvailable = false;
+                break;
+              }
+            }
+          }
+        }
+        
+        if (!layerAvailable) {
+          layer++;
+        }
+      }
+      
+      layers.set(activity.id, layer);
+    });
+
+    return layers;
+  }
+
+  // Fonctions d'édition (uniquement si pas readonly)
+  function startEditWorkstream(workstreamId: string) {
+    if (readonly) return;
+    editingWorkstream = workstreamId;
+    const workstream = roadmap.workstreams.find(w => w.id === workstreamId);
+    if (workstream) {
+      newWorkstreamName = workstream.name;
+    }
+  }
+
+  function saveWorkstreamName(workstreamId: string) {
+    if (readonly || !newWorkstreamName.trim()) return;
+    dispatch('updateWorkstream', { workstreamId, name: newWorkstreamName.trim() });
+    editingWorkstream = null;
+    newWorkstreamName = '';
+  }
+
+  function cancelEditWorkstream() {
+    editingWorkstream = null;
+    newWorkstreamName = '';
+  }
+
+  function addWorkstream() {
+    if (readonly || !newWorkstreamName.trim()) return;
+    dispatch('addWorkstream', { name: newWorkstreamName.trim() });
+    showAddWorkstream = false;
+    newWorkstreamName = '';
+  }
+
+  function removeWorkstream(workstreamId: string) {
+    if (readonly) return;
+    if (confirm('Êtes-vous sûr de vouloir supprimer ce chantier ?')) {
+      dispatch('removeWorkstream', { workstreamId });
+    }
+  }
+
+  function openActivityModal(workstreamId: string, activity?: ActivityConfig) {
+    if (readonly) return;
+    dispatch('openActivityModal', { workstreamId, activity });
+  }
+
+  function openMilestoneModal(workstreamId: string, milestone?: MilestoneConfig) {
+    if (readonly) return;
+    dispatch('openMilestoneModal', { workstreamId, milestone });
+  }
+
+  // Fonction pour obtenir les classes CSS selon le statut de l'activité
+  function getActivityClasses(activity: ActivityConfig) {
+    switch (activity.status) {
+      case 'completed':
+        return {
+          bgClass: 'bg-gray-400',
+          textClass: 'text-white',
+          opacityClass: 'opacity-70',
+          borderClass: '',
+          extraClasses: 'saturate-50'
+        };
+      
+      case 'blocked':
+        return {
+          bgClass: 'bg-white',
+          textClass: 'text-error',
+          opacityClass: 'opacity-100',
+          borderClass: 'border-2 border-dashed border-error',
+          extraClasses: ''
+        };
+      
+      case 'in-progress':
+        return {
+          bgClass: '', // Sera défini par la couleur du workstream
+          textClass: 'text-white',
+          opacityClass: 'opacity-90',
+          borderClass: 'border-2 border-solid',
+          extraClasses: 'ring-2 ring-opacity-50'
+        };
+      
+      case 'planned':
+      default:
+        return {
+          bgClass: '', // Sera défini par la couleur du workstream
+          textClass: 'text-white',
+          opacityClass: 'opacity-80',
+          borderClass: '',
+          extraClasses: ''
+        };
+    }
+  }
+
+  // Fonction pour obtenir les classes CSS selon le statut du jalon
+  function getMilestoneClasses(milestone: MilestoneConfig) {
+    switch (milestone.status) {
+      case 'completed':
+        return 'text-success opacity-100';
+      
+      case 'blocked':
+        return 'text-error opacity-100';
+      
+      case 'in-progress':
+        return 'text-warning opacity-100';
+      
+      case 'planned':
+      default:
+        return 'text-warning opacity-80';
+    }
+  }
+
+  // Fonction pour obtenir la couleur de fond selon le workstream (pour les activités normales)
+  function getWorkstreamBgClass(color: string) {
+    // Mapping des couleurs hex vers les classes Tailwind
+    const colorMap: { [key: string]: string } = {
+      '#3B82F6': 'bg-blue-500',
+      '#10B981': 'bg-emerald-500',
+      '#8B5CF6': 'bg-violet-500',
+      '#F59E0B': 'bg-amber-500',
+      '#EF4444': 'bg-red-500',
+      '#6B7280': 'bg-gray-500',
+      '#EC4899': 'bg-pink-500',
+      '#14B8A6': 'bg-teal-500'
+    };
+    
+    return colorMap[color] || 'bg-blue-500';
+  }
+
+  // Fonction pour obtenir le label du statut
+  function getStatusLabel(status: string) {
+    switch (status) {
+      case 'completed': return 'Terminé';
+      case 'in-progress': return 'En cours';
+      case 'planned': return 'Planifié';
+      case 'blocked': return 'Bloqué';
+      default: return status;
+    }
+  }
+</script>
+
+<div class="roadmap-container overflow-x-auto">
+  <div class="roadmap-grid min-w-max">
+    <!-- En-tête avec les années et trimestres -->
+    <div class="roadmap-header bg-base-200 sticky top-0 z-10">
+      <!-- Ligne des années -->
+      <div class="year-row flex border-b border-base-300">
+        <div class="workstream-column w-48 p-3 font-semibold border-r border-base-300 flex items-center justify-between">
+          <span>Chantiers</span>
+          {#if !readonly}
+            <button
+              class="btn btn-ghost btn-xs opacity-50 hover:opacity-100"
+              on:click={() => showAddWorkstream = true}
+              title="Ajouter un chantier"
+            >
+              <Icon name="plus" />
+            </button>
+          {/if}
+        </div>
+        {#each years as year}
+          <div
+            class="year-header text-center font-semibold p-3 border-r border-base-300"
+            style="width: {quartersByYear[year] ? quartersByYear[year].length * 150 : 150}px;"
+          >
+            {year}
+          </div>
+        {/each}
+      </div>
+      
+      <!-- Ligne des trimestres -->
+      <div class="quarter-row flex border-b-2 border-base-300">
+        <div class="workstream-column w-48 border-r border-base-300"></div>
+        {#each quarterOptions as quarter}
+          <div class="quarter-header text-center p-2 border-r border-base-300 text-sm" style="width: 150px;">
+            {quarter.split(' ')[0]}
+          </div>
+        {/each}
+      </div>
+    </div>
+
+    <!-- Corps de la roadmap -->
+    <div class="roadmap-body">
+      {#each (roadmap?.workstreams || []) as workstream (workstream.id)}
+        {@const activityLayers = calculateActivityLayers(workstream.activities)}
+        {@const maxLayers = Math.max(1, activityLayers.size > 0 ? Math.max(...Array.from(activityLayers.values()).map(v => Number(v))) + 1 : 1)}
+        {@const milestonesZoneHeight = 50} <!-- Hauteur fixe pour les milestones -->
+        {@const activitiesZoneHeight = Math.max(60, maxLayers * 34 + 20)}
+        {@const minHeight = milestonesZoneHeight + activitiesZoneHeight} <!-- Zone jalons + zone activités -->
+        <div class="workstream-row flex border-b border-base-300 {readonly ? '' : 'hover group'}" style="background-color: {workstream.color || '#3B82F6'}10; min-height: {minHeight}px;">
+          <!-- Colonne du nom du chantier -->
+          <div class="workstream-name w-48 p-3 border-r border-base-300 flex flex-col gap-2">
+            <div class="flex items-center">
+              {#if editingWorkstream === workstream.id && !readonly}
+                <input
+                  type="text"
+                  class="input input-bordered input-xs flex-1"
+                  bind:value={newWorkstreamName}
+                  on:blur={() => saveWorkstreamName(workstream.id)}
+                  on:keydown={(e) => {
+                    if (e.key === 'Enter') {
+                      saveWorkstreamName(workstream.id);
+                    } else if (e.key === 'Escape') {
+                      cancelEditWorkstream();
+                    }
+                  }}
+                />
+              {:else}
+                {#if readonly}
+                  <span class="font-medium flex-1">
+                    {workstream.name}
+                  </span>
+                {:else}
+                  <span
+                    class="font-medium cursor-pointer flex-1"
+                    role="button"
+                    tabindex="0"
+                    on:click={() => startEditWorkstream(workstream.id)}
+                    on:keydown={(e) => e.key === 'Enter' && startEditWorkstream(workstream.id)}
+                  >
+                    {workstream.name}
+                  </span>
+                {/if}
+              {/if}
+            </div>
+            
+            <!-- Boutons de contrôle sous le titre - visibles uniquement au survol et si pas readonly -->
+            {#if !readonly}
+              <div class="flex flex-wrap gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button
+                  class="btn btn-ghost p-1 h-6 min-h-6 text-xs"
+                  on:click={() => startEditWorkstream(workstream.id)}
+                  title="Modifier le nom"
+                >
+                  <Icon name="pencil" className="w-3 h-3" />
+                </button>
+                <button
+                  class="btn btn-ghost p-1 h-6 min-h-6 text-xs"
+                  on:click={() => openActivityModal(workstream.id)}
+                  title="Ajouter une activité"
+                >
+                  <Icon name="plus" className="w-3 h-3" />
+                </button>
+                <button
+                  class="btn btn-ghost p-1 h-6 min-h-6 text-xs"
+                  on:click={() => openMilestoneModal(workstream.id)}
+                  title="Ajouter un milestone"
+                >
+                  <Icon name="star" className="w-3 h-3" />
+                </button>
+                <button
+                  class="btn btn-ghost btn-error p-1 h-6 min-h-6 text-xs"
+                  on:click={() => removeWorkstream(workstream.id)}
+                  title="Supprimer le chantier"
+                >
+                  <Icon name="trash" className="w-3 h-3" />
+                </button>
+              </div>
+            {/if}
+          </div>
+          
+          <!-- Zone principale divisée en deux parties -->
+          <div class="main-zone relative flex-1" style="width: {quarterOptions.length * 150}px;">
+            <!-- Lignes de séparation des trimestres -->
+            {#each quarterOptions as _, qIndex}
+              <div
+                class="quarter-separator absolute top-0 bottom-0 border-r border-base-300"
+                style="left: {(qIndex + 1) * 150}px;"
+              ></div>
+            {/each}
+            
+            <!-- Zone des activités (partie haute) -->
+            <div class="activities-zone absolute top-0 left-0 right-0 border-b border-gray-200" style="height: {activitiesZoneHeight}px;">
+              {#each workstream.activities as activity}
+                {@const activityPos = getActivityWidth(activity)}
+                {@const layer = activityLayers.get(activity.id) || 0}
+                {@const verticalOffset = layer * 34}
+                {@const activityClasses = getActivityClasses(activity)}
+                {@const workstreamBgClass = getWorkstreamBgClass(workstream.color || '#3B82F6')}
+                {#if readonly}
+                  <div
+                    class="activity absolute h-8 rounded-l-md rounded-r-none flex items-center px-2 text-xs font-medium shadow-sm transition-all duration-200 {activityClasses.textClass} {activityClasses.opacityClass} {activityClasses.borderClass} {activityClasses.extraClasses} {activityClasses.bgClass || workstreamBgClass}"
+                    style="
+                      left: calc({activityPos.startPos}% + 2px);
+                      width: calc({activityPos.width}% - 4px);
+                      top: {10 + verticalOffset}px;
+                      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
+                      {activityClasses.borderClass && activity.status === 'in-progress' ? `border-color: ${workstream.color || '#3B82F6'};` : ''}
+                    "
+                    title="{activity.name} ({activity.startQuarter} - {activity.endQuarter}) - {getStatusLabel(activity.status)}"
+                  >
+                    <span class="truncate">{activity.name}</span>
+                  </div>
+                {:else}
+                  <div
+                    class="activity absolute h-8 rounded-l-md rounded-r-none flex items-center px-2 text-xs font-medium shadow-sm transition-all duration-200 cursor-pointer hover:shadow-md hover:-translate-y-0.5 {activityClasses.textClass} {activityClasses.opacityClass} {activityClasses.borderClass} {activityClasses.extraClasses} {activityClasses.bgClass || workstreamBgClass}"
+                    style="
+                      left: calc({activityPos.startPos}% + 2px);
+                      width: calc({activityPos.width}% - 4px);
+                      top: {10 + verticalOffset}px;
+                      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
+                      {activityClasses.borderClass && activity.status === 'in-progress' ? `border-color: ${workstream.color || '#3B82F6'};` : ''}
+                    "
+                    role="button"
+                    tabindex="0"
+                    title="{activity.name} ({activity.startQuarter} - {activity.endQuarter}) - {getStatusLabel(activity.status)}"
+                    on:click={() => openActivityModal(workstream.id, activity)}
+                    on:keydown={(e) => e.key === 'Enter' && openActivityModal(workstream.id, activity)}
+                  >
+                    <span class="truncate">{activity.name}</span>
+                  </div>
+                {/if}
+              {/each}
+            </div>
+            
+            <!-- Zone des jalons (partie basse) - hauteur fixe -->
+            <div class="milestones-zone absolute left-0 right-0 bottom-0" style="height: {milestonesZoneHeight}px; background-color: {workstream.color || '#3B82F6'}05;">
+              <!-- Ligne de référence pour les jalons -->
+              <div class="milestone-reference-line absolute w-full border-t border-gray-300 opacity-20" style="top: 25px;"></div>
+              
+              <!-- Jalons de ce chantier -->
+              {#each workstream.milestones as milestone}
+                {@const milestonePos = getMilestonePosition(milestone)}
+                {@const milestoneClasses = getMilestoneClasses(milestone)}
+                {#if readonly}
+                  <div
+                    class="milestone absolute flex items-center justify-center"
+                    style="left: {milestonePos}%; top: 15px; width: 24px; height: 24px; transform: translateX(-50%);"
+                    title="{milestone.name} - {milestone.quarter} - {getStatusLabel(milestone.status)}"
+                  >
+                    <span
+                      class="text-xl hover:scale-110 transition-transform drop-shadow-sm {milestoneClasses}"
+                    >★</span>
+                  </div>
+                {:else}
+                  <div
+                    class="milestone absolute flex items-center justify-center"
+                    style="left: {milestonePos}%; top: 15px; width: 24px; height: 24px; transform: translateX(-50%);"
+                    role="button"
+                    tabindex="0"
+                    title="{milestone.name} - {milestone.quarter} - {getStatusLabel(milestone.status)}"
+                    on:click={() => openMilestoneModal(workstream.id, milestone)}
+                    on:keydown={(e) => e.key === 'Enter' && openMilestoneModal(workstream.id, milestone)}
+                  >
+                    <span
+                      class="text-xl cursor-pointer hover:scale-110 transition-transform drop-shadow-sm {milestoneClasses}"
+                    >★</span>
+                  </div>
+                {/if}
+              {/each}
+            </div>
+          </div>
+        </div>
+      {/each}
+
+      <!-- Ligne pour ajouter un nouveau chantier -->
+      {#if !readonly && showAddWorkstream}
+        <div class="workstream-row flex border-b border-base-300 min-h-16 bg-base-100">
+          <div class="workstream-name w-48 p-3 border-r border-base-300 flex flex-col gap-2">
+            <div class="flex items-center">
+              <input
+                type="text"
+                class="input input-bordered input-xs flex-1"
+                placeholder="Nom du nouveau chantier"
+                bind:value={newWorkstreamName}
+                on:keydown={(e) => {
+                  if (e.key === 'Enter') {
+                    addWorkstream();
+                  } else if (e.key === 'Escape') {
+                    showAddWorkstream = false;
+                    newWorkstreamName = '';
+                  }
+                }}
+              />
+            </div>
+            <div class="flex gap-1">
+              <button
+                class="btn btn-ghost btn-xs btn-success"
+                on:click={addWorkstream}
+                disabled={!newWorkstreamName.trim()}
+              >
+                <Icon name="check-circle" />
+              </button>
+              <button
+                class="btn btn-ghost btn-xs"
+                on:click={() => {
+                  showAddWorkstream = false;
+                  newWorkstreamName = '';
+                }}
+              >
+                <Icon name="x" />
+              </button>
+            </div>
+          </div>
+          <div class="flex-1" style="width: {quarterOptions.length * 150}px;">
+            <!-- Zone vide pour l'alignement -->
+          </div>
+        </div>
+      {/if}
+    </div>
+  </div>
+</div>
+
+<style>
+  .roadmap-container {
+    max-height: 70vh;
+  }
+  
+  .activity {
+    transition: all 0.2s ease;
+  }
+  
+  .activity:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+  
+  .milestone {
+    transition: all 0.2s ease;
+  }
+  
+  .milestone:hover {
+    transform: scale(1.1);
+  }
+  
+  .quarter-separator {
+    pointer-events: none;
+  }
+  
+  .milestone-reference-line {
+    pointer-events: none;
+  }
+</style>
