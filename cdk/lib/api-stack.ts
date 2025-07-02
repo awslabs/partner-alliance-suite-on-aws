@@ -153,7 +153,7 @@ export class ApiStack extends cdk.Stack {
       description: 'APN Designations domain handler',
     });
 
-    // Lambda Function pour Solution Matrix
+    // Lambda Function pour Solution Matrix (avec plus de ressources pour l'export PPTX)
     this.solutionMatrixFunction = new lambda.Function(this, 'SolutionMatrixFunction', {
       runtime: lambda.Runtime.NODEJS_18_X,
       handler: 'domains/solution-matrix/handler.handler',
@@ -165,9 +165,9 @@ export class ApiStack extends cdk.Stack {
         PACKAGED_OFFERINGS_TABLE_NAME: props.tables.packagedOfferings.tableName,
         NODE_ENV: 'production',
       },
-      timeout: cdk.Duration.seconds(30),
-      memorySize: 256,
-      description: 'Solution Matrix domain handler',
+      timeout: cdk.Duration.seconds(60), // Augmenté pour l'export PPTX
+      memorySize: 512, // Augmenté pour l'export PPTX
+      description: 'Solution Matrix domain handler with PPTX export',
     });
 
     // Attribution des permissions DynamoDB aux fonctions Lambda
@@ -522,6 +522,30 @@ export class ApiStack extends cdk.Stack {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
       ...corsMethodOptions,
+    });
+
+    // Routes Export pour Solution Matrix
+    const solutionMatrixExportResource = solutionMatrixItemResource.addResource('export');
+    const solutionMatrixExportPptxResource = solutionMatrixExportResource.addResource('pptx');
+
+    // Méthodes Export PPTX - Configuration spéciale pour les fichiers binaires
+    solutionMatrixExportPptxResource.addMethod('POST', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      methodResponses: [{
+        statusCode: '200',
+        responseParameters: {
+          'method.response.header.Access-Control-Allow-Origin': true,
+          'method.response.header.Access-Control-Allow-Headers': true,
+          'method.response.header.Access-Control-Allow-Methods': true,
+          'method.response.header.Content-Type': true,
+          'method.response.header.Content-Disposition': true,
+          'method.response.header.Content-Length': true,
+        },
+      }],
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
     });
 
     // Outputs

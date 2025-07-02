@@ -29,6 +29,7 @@ import {
   DEFAULT_WORKSTREAM_COLORS,
   ROADMAP_VALIDATION
 } from '../../shared/types';
+import { exportHandler, exportOptionsHandler } from './handlers/export-handler';
 import { createRepository, dynamoDbClient } from '../../shared/infrastructure/dynamodb-client';
 import { BatchGetCommand } from '@aws-sdk/lib-dynamodb';
 import {
@@ -930,6 +931,10 @@ export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, con
 
   // Gestion CORS preflight
   if (event.httpMethod === 'OPTIONS') {
+    // Gestion spéciale pour les routes d'export
+    if (event.path && event.path.includes('/export/')) {
+      return await exportOptionsHandler(event);
+    }
     return corsResponse();
   }
   
@@ -951,7 +956,9 @@ export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, con
       }
     
     case 'POST':
-      if (path.includes('/roadmap/workstreams') && path.includes('/milestones')) {
+      if (path.includes('/export/pptx')) {
+        return await exportHandler(event);
+      } else if (path.includes('/roadmap/workstreams') && path.includes('/milestones')) {
         return await createMilestone(event, context);
       } else if (path.includes('/roadmap/workstreams') && path.includes('/activities')) {
         return await createActivity(event, context);

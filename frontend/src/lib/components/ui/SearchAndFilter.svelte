@@ -23,7 +23,7 @@
 
   // Local state
   let searchInput: HTMLInputElement;
-  let searchTimeout: number;
+  let searchTimeout: ReturnType<typeof setTimeout>;
 
   // Handle search with debounce
   function handleSearchInput(event: Event) {

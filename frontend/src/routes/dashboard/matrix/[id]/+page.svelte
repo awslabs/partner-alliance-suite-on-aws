@@ -5,6 +5,7 @@
   import { solutionMatrixStore, currentMatrix, isLoading, matrixError } from '$lib/stores/solution-matrix';
   import MatrixGrid from '$lib/components/solution-matrix/MatrixGrid.svelte';
   import RoadmapView from '$lib/components/roadmap/RoadmapView.svelte';
+  import ExportManager from '$lib/components/export/ExportManager.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
 
@@ -147,6 +148,21 @@
   $: quarterOptions = convertedRoadmap ? generateQuarterOptions(convertedRoadmap) : [];
   $: years = quarterOptions.length > 0 ? [...new Set(quarterOptions.map(q => q.split(' ')[1]))] : [];
   $: quartersByYear = getQuartersByYear(quarterOptions);
+
+  // Gestion des événements d'export
+  function handleExportStart(event: CustomEvent) {
+    console.log('Export démarré:', event.detail);
+  }
+
+  function handleExportSuccess(event: CustomEvent) {
+    console.log('Export réussi:', event.detail);
+    // Optionnel: afficher une notification de succès
+  }
+
+  function handleExportError(event: CustomEvent) {
+    console.error('Erreur d\'export:', event.detail);
+    // Optionnel: afficher une notification d'erreur
+  }
 </script>
 
 <svelte:head>
@@ -177,6 +193,12 @@
         Retour à la liste
       </button>
       {#if $currentMatrix}
+        <ExportManager
+          {matrixId}
+          on:export-start={handleExportStart}
+          on:export-success={handleExportSuccess}
+          on:export-error={handleExportError}
+        />
         <a
           href="/dashboard/matrix/{$currentMatrix.id}/edit"
           class="btn btn-primary shadow-none"

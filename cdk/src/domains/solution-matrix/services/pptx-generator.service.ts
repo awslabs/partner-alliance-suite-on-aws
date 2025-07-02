@@ -1,0 +1,532 @@
+import type {
+  PptxSlideConfig,
+  MatrixExportData,
+  RoadmapExportData,
+  ExportOptions,
+  ExportError
+} from '../types/export.types';
+import { ExportErrorCodes } from '../types/export.types';
+
+export class PptxGeneratorService {
+  private pptx: any;
+
+  constructor() {
+    // L'initialisation sera faite de manière asynchrone
+    this.pptx = null;
+  }
+
+  /**
+   * Initialise PptxGenJS de manière asynchrone
+   */
+  private async initializePptxGenJS(): Promise<void> {
+    if (this.pptx) return;
+
+    try {
+      console.log('Initializing PptxGenJS...');
+      // Import dynamique avec require pour éviter les erreurs TypeScript
+      const PptxGenJS = require('pptxgenjs');
+      console.log('PptxGenJS loaded successfully');
+      this.pptx = new PptxGenJS();
+      this.initializePresentation();
+      console.log('PptxGenJS initialized successfully');
+    } catch (error: any) {
+      console.error('Failed to load pptxgenjs:', {
+        error: error.message,
+        stack: error.stack,
+        moduleAvailable: typeof require !== 'undefined'
+      });
+      throw new Error(`PPTX generation library not available: ${error.message}`);
+    }
+  }
+
+  /**
+   * Initialise la présentation avec les paramètres de base
+   */
+  private initializePresentation(): void {
+    // Configuration de base de la présentation
+    this.pptx.defineLayout({
+      name: 'MATRIX_LAYOUT',
+      width: 10,
+      height: 7.5
+    });
+
+    this.pptx.layout = 'MATRIX_LAYOUT';
+
+    // Métadonnées de la présentation
+    this.pptx.author = 'Churros Machine';
+    this.pptx.company = 'AWS Solutions';
+    this.pptx.subject = 'Matrice de Solutions - Export';
+  }
+
+  /**
+   * Génère un fichier PPTX complet
+   */
+  async generatePptx(
+    matrixData: MatrixExportData,
+    roadmapData?: RoadmapExportData,
+    options: ExportOptions = { includeMatrix: true, includeRoadmap: false }
+  ): Promise<Buffer> {
+    try {
+      console.log('Starting PPTX generation...');
+      
+      // Initialiser PptxGenJS si nécessaire
+      await this.initializePptxGenJS();
+      console.log('PptxGenJS initialized');
+
+      // Générer directement les slides de matrice (pas de slide de titre séparé)
+      if (options.includeMatrix) {
+        console.log('Adding matrix slides...');
+        await this.addMatrixSlides(matrixData);
+      }
+
+      // Générer le buffer
+      console.log('Generating PPTX buffer...');
+      const pptxBuffer = await this.pptx.write({ outputType: 'nodebuffer' });
+      console.log('PPTX buffer generated successfully, size:', pptxBuffer.length);
+      
+      return pptxBuffer;
+
+    } catch (error: any) {
+      console.error('Erreur lors de la génération PPTX:', {
+        error: error.message,
+        stack: error.stack,
+        matrixName: matrixData?.name,
+        hasRoadmap: !!roadmapData,
+        options
+      });
+      throw new Error(`Erreur de génération PPTX: ${error.message || 'Unknown error'}`);
+    }
+  }
+
+  /**
+   * Ajoute les slides de matrice (avec division automatique si nécessaire)
+   */
+  private async addMatrixSlides(matrixData: MatrixExportData): Promise<void> {
+    const maxCols = 6; // Maximum 6 colonnes par slide (5 + header)
+    const maxRows = 8; // Maximum 8 lignes par slide (7 + header)
+    
+    const totalCols = matrixData.verticals.length;
+    const totalRows = matrixData.horizontals.length;
+    
+    console.log(`Matrix size: ${totalRows} rows × ${totalCols} cols`);
+    
+    // Si la matrice est petite, un seul slide suffit
+    if (totalCols <= maxCols - 1 && totalRows <= maxRows - 1) {
+      console.log('Matrix fits in single slide');
+      await this.addMatrixSlide(matrixData);
+      return;
+    }
+    
+    // Diviser la matrice en plusieurs slides
+    console.log('Matrix too large, splitting into multiple slides');
+    
+    const colChunks = Math.ceil(totalCols / (maxCols - 1));
+    const rowChunks = Math.ceil(totalRows / (maxRows - 1));
+    
+    let slideNumber = 1;
+    
+    for (let rowChunk = 0; rowChunk < rowChunks; rowChunk++) {
+      for (let colChunk = 0; colChunk < colChunks; colChunk++) {
+        const startRow = rowChunk * (maxRows - 1);
+        const endRow = Math.min(startRow + (maxRows - 1), totalRows);
+        const startCol = colChunk * (maxCols - 1);
+        const endCol = Math.min(startCol + (maxCols - 1), totalCols);
+        
+        // Créer une sous-matrice
+        const subMatrix: MatrixExportData = {
+          ...matrixData,
+          verticals: matrixData.verticals.slice(startCol, endCol),
+          horizontals: matrixData.horizontals.slice(startRow, endRow),
+          cells: matrixData.cells.slice(startRow, endRow).map(row =>
+            row.slice(startCol, endCol)
+          )
+        };
+        
+        const slideTitle = colChunks > 1 || rowChunks > 1
+          ? `${matrixData.name} - Partie ${slideNumber}/${colChunks * rowChunks}`
+          : matrixData.name;
+        
+        console.log(`Creating slide ${slideNumber}: rows ${startRow}-${endRow-1}, cols ${startCol}-${endCol-1}`);
+        await this.addMatrixSlide(subMatrix, slideTitle);
+        slideNumber++;
+      }
+    }
+  }
+
+  /**
+   * Ajoute un slide avec la matrice de solutions
+   */
+  private async addMatrixSlide(matrixData: MatrixExportData, customTitle?: string): Promise<void> {
+    const slide = this.pptx.addSlide();
+
+    // Titre compact avec toutes les informations sur une ligne
+    const title = customTitle || matrixData.name;
+    const status = this.getStatusLabel(matrixData.status);
+    const lastModified = new Date(matrixData.updatedAt).toLocaleDateString('fr-FR');
+    const dimensions = `${matrixData.verticals.length} groupes clients × ${matrixData.horizontals.length} gammes de services`;
+    
+    const compactTitle = `${title} | ${dimensions} | ${status} | Modifié: ${lastModified}`;
+    
+    slide.addText(compactTitle, {
+      x: 0.3,
+      y: 0.1,
+      w: 9.4,
+      h: 0.4,
+      fontSize: 12,
+      bold: true,
+      color: '363636',
+      align: 'center'
+    });
+
+    // Créer le tableau de la matrice avec plus d'espace
+    await this.addMatrixTable(slide, matrixData);
+  }
+
+  /**
+   * Ajoute le tableau de la matrice au slide
+   */
+  private async addMatrixTable(slide: any, matrixData: MatrixExportData): Promise<void> {
+    const rows = matrixData.horizontals.length + 1; // +1 pour l'en-tête
+    const cols = matrixData.verticals.length + 1; // +1 pour l'en-tête
+
+    // Préparer les données du tableau
+    const tableData: any[][] = [];
+
+    // Ligne d'en-tête avec style
+    const headerRow = ['', ...matrixData.verticals.map(v => this.truncateText(v, 20))];
+    tableData.push(headerRow);
+
+    // Lignes de données
+    for (let h = 0; h < matrixData.horizontals.length; h++) {
+      const row = [this.truncateText(matrixData.horizontals[h], 25)];
+      
+      for (let v = 0; v < matrixData.verticals.length; v++) {
+        const cellData = matrixData.cells[h]?.[v];
+        const cellText = this.formatCellContent(cellData);
+        row.push(cellText);
+      }
+      
+      tableData.push(row);
+    }
+
+    // Calculer la taille de police adaptée
+    const fontSize = this.calculateFontSize(cols, rows);
+    
+    // Maximiser l'utilisation de l'espace disponible
+    slide.addTable(tableData, {
+      x: 0.2,        // Commencer plus près du bord
+      y: 0.6,        // Commencer juste après le titre compact
+      w: 9.6,        // Utiliser presque toute la largeur
+      h: 6.8,        // Utiliser presque toute la hauteur disponible
+      fontSize: fontSize,
+      border: { pt: 1, color: 'CCCCCC' },
+      fill: { color: 'FFFFFF' },
+      colW: this.calculateColumnWidths(cols),
+      rowH: this.calculateRowHeights(rows),
+      // Style pour l'en-tête
+      rowOptions: [
+        { fill: { color: 'E8F4FD' }, fontFace: 'Arial', fontSize: fontSize + 1, bold: true }
+      ],
+      // Style pour la première colonne
+      colOptions: [
+        { fill: { color: 'F8F9FA' }, fontFace: 'Arial', fontSize: fontSize, bold: true }
+      ]
+    });
+  }
+
+  /**
+   * Ajoute un slide avec la roadmap
+   */
+  private async addRoadmapSlide(roadmapData: RoadmapExportData): Promise<void> {
+    const slide = this.pptx.addSlide();
+
+    // Titre du slide
+    slide.addText('Roadmap', {
+      x: 0.5,
+      y: 0.3,
+      w: 9,
+      h: 0.8,
+      fontSize: 24,
+      bold: true,
+      color: '363636',
+      align: 'center'
+    });
+
+    // Période de la roadmap
+    const period = `${roadmapData.startQuarter} - ${roadmapData.endQuarter}`;
+    slide.addText(period, {
+      x: 0.5,
+      y: 1.0,
+      w: 9,
+      h: 0.4,
+      fontSize: 14,
+      color: '666666',
+      align: 'center'
+    });
+
+    // Ajouter la timeline
+    await this.addRoadmapTimeline(slide, roadmapData);
+  }
+
+  /**
+   * Ajoute la timeline de la roadmap
+   */
+  private async addRoadmapTimeline(slide: any, roadmapData: RoadmapExportData): Promise<void> {
+    const startY = 2.0;
+    const timelineHeight = 4.5;
+    const workstreamHeight = timelineHeight / Math.max(roadmapData.workstreams.length, 1);
+
+    // En-tête avec les trimestres
+    const quarterWidth = 8 / roadmapData.quarters.length;
+    roadmapData.quarters.forEach((quarter, index) => {
+      slide.addText(quarter, {
+        x: 1.5 + (index * quarterWidth),
+        y: startY - 0.4,
+        w: quarterWidth,
+        h: 0.3,
+        fontSize: 9,
+        align: 'center',
+        color: '666666'
+      });
+    });
+
+    // Chantiers et activités
+    roadmapData.workstreams.forEach((workstream, wsIndex) => {
+      const y = startY + (wsIndex * workstreamHeight);
+
+      // Nom du chantier
+      slide.addText(workstream.name, {
+        x: 0.5,
+        y: y + (workstreamHeight / 2) - 0.15,
+        w: 1,
+        h: 0.3,
+        fontSize: 10,
+        bold: true,
+        align: 'right',
+        color: '363636'
+      });
+
+      // Activités du chantier
+      workstream.activities.forEach((activity, actIndex) => {
+        const activityColor = this.getActivityColor(activity.status, workstream.color);
+        const startPos = this.getQuarterPosition(activity.startQuarter, roadmapData.quarters);
+        const endPos = this.getQuarterPosition(activity.endQuarter, roadmapData.quarters);
+        
+        if (startPos >= 0 && endPos >= 0) {
+          const x = 1.5 + (startPos * quarterWidth);
+          const width = Math.max((endPos - startPos + 1) * quarterWidth, quarterWidth * 0.5);
+          const activityY = y + (actIndex * 0.2) + 0.1;
+
+          // Barre d'activité (utiliser une forme rectangulaire simple)
+          slide.addShape('rect', {
+            x,
+            y: activityY,
+            w: width,
+            h: 0.15,
+            fill: { color: activityColor },
+            line: { color: activityColor, width: 1 }
+          });
+
+          // Nom de l'activité (si assez de place)
+          if (width > 1) {
+            slide.addText(activity.name, {
+              x,
+              y: activityY,
+              w: width,
+              h: 0.15,
+              fontSize: 8,
+              color: 'FFFFFF',
+              align: 'center',
+              valign: 'middle'
+            });
+          }
+        }
+      });
+
+      // Jalons du chantier
+      workstream.milestones.forEach((milestone) => {
+        const milestonePos = this.getQuarterPosition(milestone.quarter, roadmapData.quarters);
+        if (milestonePos >= 0) {
+          const x = 1.5 + (milestonePos * quarterWidth) + (quarterWidth / 2);
+          const milestoneY = y + workstreamHeight - 0.3;
+
+          // Icône de jalon (étoile)
+          slide.addText('★', {
+            x: x - 0.1,
+            y: milestoneY,
+            w: 0.2,
+            h: 0.2,
+            fontSize: 12,
+            color: this.getMilestoneColor(milestone.status),
+            align: 'center'
+          });
+        }
+      });
+    });
+  }
+
+  /**
+   * Formate le contenu d'une cellule pour l'affichage
+   */
+  private formatCellContent(cellData?: any): string {
+    if (!cellData || cellData.isEmpty) {
+      return '';
+    }
+
+    const parts: string[] = [];
+    const maxLength = 150; // Limite de caractères par cellule
+    const maxItems = 3; // Maximum 3 éléments par type
+
+    // Textes personnalisés (limités)
+    if (cellData.customTexts && cellData.customTexts.length > 0) {
+      const limitedTexts = cellData.customTexts.slice(0, maxItems);
+      parts.push(...limitedTexts);
+      if (cellData.customTexts.length > maxItems) {
+        parts.push(`... (+${cellData.customTexts.length - maxItems} autres)`);
+      }
+    }
+
+    // Note personnalisée (tronquée si trop longue)
+    if (cellData.customNote) {
+      const note = cellData.customNote.length > 50
+        ? cellData.customNote.substring(0, 47) + '...'
+        : cellData.customNote;
+      parts.push(note);
+    }
+
+    // Références liées (limitées)
+    if (cellData.linkedReferences && cellData.linkedReferences.length > 0) {
+      const limitedRefs = cellData.linkedReferences.slice(0, maxItems);
+      let refText = `Réf: ${limitedRefs.join(', ')}`;
+      if (cellData.linkedReferences.length > maxItems) {
+        refText += ` (+${cellData.linkedReferences.length - maxItems})`;
+      }
+      parts.push(refText);
+    }
+
+    // Offres liées (limitées)
+    if (cellData.linkedOfferings && cellData.linkedOfferings.length > 0) {
+      const limitedOfferings = cellData.linkedOfferings.slice(0, maxItems);
+      let offerText = `Offres: ${limitedOfferings.join(', ')}`;
+      if (cellData.linkedOfferings.length > maxItems) {
+        offerText += ` (+${cellData.linkedOfferings.length - maxItems})`;
+      }
+      parts.push(offerText);
+    }
+
+    // Joindre et tronquer si nécessaire
+    let result = parts.join('\n');
+    if (result.length > maxLength) {
+      result = result.substring(0, maxLength - 3) + '...';
+    }
+
+    return result;
+  }
+
+  /**
+   * Calcule les largeurs des colonnes
+   */
+  private calculateColumnWidths(cols: number): number[] {
+    const headerWidth = 1.8; // Largeur de la première colonne (un peu plus large)
+    const remainingWidth = 7.8; // Plus d'espace disponible (9.6 - 1.8)
+    const colWidth = remainingWidth / (cols - 1);
+    
+    return [headerWidth, ...Array(cols - 1).fill(colWidth)];
+  }
+
+  /**
+   * Calcule les hauteurs des lignes
+   */
+  private calculateRowHeights(rows: number): number[] {
+    const headerHeight = 0.5; // Légèrement plus haut pour l'en-tête
+    const availableHeight = 6.3; // Plus d'espace disponible (6.8 - 0.5 header)
+    const rowHeight = Math.max(availableHeight / (rows - 1), 0.4); // Minimum 0.4 par ligne
+    
+    return [headerHeight, ...Array(rows - 1).fill(rowHeight)];
+  }
+
+  /**
+   * Obtient la position d'un trimestre dans la timeline
+   */
+  private getQuarterPosition(quarter: string, quarters: string[]): number {
+    return quarters.indexOf(quarter);
+  }
+
+  /**
+   * Obtient la couleur d'une activité selon son statut
+   */
+  private getActivityColor(status: string, workstreamColor?: string): string {
+    switch (status) {
+      case 'completed':
+        return '28A745'; // Vert
+      case 'in-progress':
+        return workstreamColor?.replace('#', '') || '007BFF'; // Bleu ou couleur du chantier
+      case 'blocked':
+        return 'DC3545'; // Rouge
+      case 'planned':
+      default:
+        return '6C757D'; // Gris
+    }
+  }
+
+  /**
+   * Obtient la couleur d'un jalon selon son statut
+   */
+  private getMilestoneColor(status: string): string {
+    switch (status) {
+      case 'completed':
+        return '28A745'; // Vert
+      case 'in-progress':
+        return 'FFC107'; // Jaune
+      case 'blocked':
+        return 'DC3545'; // Rouge
+      case 'planned':
+      default:
+        return '6C757D'; // Gris
+    }
+  }
+
+  /**
+   * Obtient le label d'un statut
+   */
+  private getStatusLabel(status: string): string {
+    switch (status) {
+      case 'draft':
+        return 'Brouillon';
+      case 'published':
+        return 'Publié';
+      case 'archived':
+        return 'Archivé';
+      default:
+        return status;
+    }
+  }
+
+  /**
+   * Tronque un texte à une longueur donnée
+   */
+  private truncateText(text: string, maxLength: number): string {
+    if (!text || text.length <= maxLength) {
+      return text || '';
+    }
+    return text.substring(0, maxLength - 3) + '...';
+  }
+
+  /**
+   * Calcule la taille de police adaptée selon la taille de la matrice
+   */
+  private calculateFontSize(cols: number, rows: number): number {
+    // Taille de base
+    let fontSize = 10;
+    
+    // Réduire la taille si beaucoup de colonnes
+    if (cols > 5) fontSize = 9;
+    if (cols > 7) fontSize = 8;
+    
+    // Réduire encore si beaucoup de lignes
+    if (rows > 6) fontSize = Math.max(fontSize - 1, 7);
+    if (rows > 8) fontSize = Math.max(fontSize - 1, 6);
+    
+    return fontSize;
+  }
+}

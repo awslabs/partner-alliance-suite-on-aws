@@ -344,6 +344,48 @@ export class ApiService {
   }
 
   /**
+   * Télécharger un fichier via POST (pour les exports)
+   */
+  async postDownloadFile(url: string, data?: any): Promise<Blob> {
+    try {
+      // Pour les exports Lambda qui retournent du Base64, on doit récupérer le texte d'abord
+      const response = await this.client.post(url, data, {
+        responseType: 'text' // Récupérer comme texte pour gérer le Base64
+      });
+      
+      // Vérifier si la réponse est du Base64 (Lambda avec isBase64Encoded: true)
+      if (typeof response.data === 'string') {
+        try {
+          // Essayer de décoder le Base64
+          const binaryString = atob(response.data);
+          const bytes = new Uint8Array(binaryString.length);
+          for (let i = 0; i < binaryString.length; i++) {
+            bytes[i] = binaryString.charCodeAt(i);
+          }
+          
+          // Déterminer le type MIME depuis les headers ou par défaut
+          const contentType = response.headers['content-type'] ||
+                             'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+          
+          return new Blob([bytes], { type: contentType });
+        } catch (base64Error) {
+          console.error('❌ Erreur décodage Base64:', base64Error);
+          // Fallback: traiter comme blob direct
+          const fallbackResponse = await this.client.post(url, data, {
+            responseType: 'blob'
+          });
+          return fallbackResponse.data;
+        }
+      }
+      
+      // Si ce n'est pas une string, traiter comme blob normal
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  /**
    * Annuler toutes les requêtes en cours
    */
   cancelAllRequests(): void {

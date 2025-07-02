@@ -51,6 +51,7 @@
     "@aws-sdk/lib-dynamodb": "^3.363.0",
     "aws-cdk-lib": "2.87.0",
     "axios": "^1.4.0",
-    "constructs": "^10.0.0"
+    "constructs": "^10.0.0",
+    "pptxgenjs": "^3.12.0"
   }
 }
