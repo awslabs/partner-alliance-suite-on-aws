@@ -56,6 +56,11 @@
       label: "Matrix",
       icon: "table",
     },
+    {
+      href: "/dashboard/cvp",
+      label: "CVP",
+      icon: "star",
+    },
   ];
 
   // Check if current path is within portfolio section

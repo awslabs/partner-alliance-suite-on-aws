@@ -534,3 +534,47 @@ export interface DomainFilterOptions {
     type?: APNDesignationType[];
   };
 }
+
+// ============================================================================
+// CVP (CUSTOMER VALUE PROPOSITION) DOMAIN
+// ============================================================================
+
+/**
+ * CVP Status - Statut d'une proposition de valeur client
+ */
+export type CVPStatus = 'draft' | 'active' | 'inactive' | 'archived';
+
+/**
+ * Customer Value Proposition - Proposition de valeur pour le client
+ */
+export interface CVP extends BaseEntity {
+  title: string;                    // Titre de la CVP (obligatoire)
+  packagedOfferingId?: string;      // Rattachement à une offre packagée (optionnel)
+  status: CVPStatus;                // Statut de la CVP
+}
+
+/**
+ * Constantes pour les statuts de CVP
+ */
+export const CVP_STATUSES = [
+  { value: 'draft', label: 'Brouillon', color: 'gray', description: 'En cours de création' },
+  { value: 'active', label: 'Actif', color: 'green', description: 'CVP active et utilisable' },
+  { value: 'inactive', label: 'Inactif', color: 'orange', description: 'CVP temporairement désactivée' },
+  { value: 'archived', label: 'Archivé', color: 'red', description: 'CVP archivée' }
+] as const;
+
+/**
+ * Create CVP Request - Données pour créer une nouvelle CVP
+ */
+export interface CreateCVPRequest {
+  title: string;
+  packagedOfferingId?: string;
+  status: CVPStatus;
+}
+
+/**
+ * Update CVP Request - Données pour mettre à jour une CVP
+ */
+export interface UpdateCVPRequest extends Partial<CreateCVPRequest> {
+  id: string;
+}

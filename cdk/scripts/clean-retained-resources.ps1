@@ -92,10 +92,12 @@ try {
         $tables = ($tablesJson | ConvertFrom-Json).TableNames
         
         # Filtrer les tables de notre application
-        $appTables = $tables | Where-Object { 
-            $_ -eq "CustomerReferences" -or 
-            $_ -eq "PackagedOfferings" -or 
-            $_ -eq "APNDesignations" 
+        $appTables = $tables | Where-Object {
+            $_ -eq "CustomerReferences" -or
+            $_ -eq "PackagedOfferings" -or
+            $_ -eq "APNDesignations" -or
+            $_ -eq "SolutionMatrix" -or
+            $_ -eq "CVP"
         }
         
         if ($appTables.Count -gt 0) {

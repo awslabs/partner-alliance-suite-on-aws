@@ -16,6 +16,7 @@ interface ApiStackProps extends cdk.StackProps {
     packagedOfferings: dynamodb.Table;
     apnDesignations: dynamodb.Table;
     solutionMatrix: dynamodb.Table;
+    cvp: dynamodb.Table;
   };
 }
 
@@ -25,6 +26,7 @@ export class ApiStack extends cdk.Stack {
   public readonly packagedOfferingsFunction: lambda.Function;
   public readonly apnDesignationsFunction: lambda.Function;
   public readonly solutionMatrixFunction: lambda.Function;
+  public readonly cvpFunction: lambda.Function;
 
   constructor(scope: Construct, id: string, props: ApiStackProps) {
     super(scope, id, props);
@@ -101,10 +103,12 @@ export class ApiStack extends cdk.Stack {
         props.tables.packagedOfferings.tableArn,
         props.tables.apnDesignations.tableArn,
         props.tables.solutionMatrix.tableArn,
+        props.tables.cvp.tableArn,
         `${props.tables.customerReferences.tableArn}/index/*`,
         `${props.tables.packagedOfferings.tableArn}/index/*`,
         `${props.tables.apnDesignations.tableArn}/index/*`,
         `${props.tables.solutionMatrix.tableArn}/index/*`,
+        `${props.tables.cvp.tableArn}/index/*`,
       ],
     });
 
@@ -170,11 +174,27 @@ export class ApiStack extends cdk.Stack {
       description: 'Solution Matrix domain handler with PPTX export',
     });
 
+    // Lambda Function pour CVP
+    this.cvpFunction = new lambda.Function(this, 'CVPFunction', {
+      runtime: lambda.Runtime.NODEJS_18_X,
+      handler: 'domains/cvp/handlers/cvp-handler.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      functionName: 'cvp',
+      environment: {
+        CVP_TABLE_NAME: props.tables.cvp.tableName,
+        NODE_ENV: 'production',
+      },
+      timeout: cdk.Duration.seconds(30),
+      memorySize: 256,
+      description: 'CVP domain handler',
+    });
+
     // Attribution des permissions DynamoDB aux fonctions Lambda
     this.customerReferencesFunction.addToRolePolicy(dynamoDbPolicy);
     this.packagedOfferingsFunction.addToRolePolicy(dynamoDbPolicy);
     this.apnDesignationsFunction.addToRolePolicy(dynamoDbPolicy);
     this.solutionMatrixFunction.addToRolePolicy(dynamoDbPolicy);
+    this.cvpFunction.addToRolePolicy(dynamoDbPolicy);
 
     // Ajout des permissions API Gateway au rôle authentifié de l'Identity Pool
     // Utilisation d'un ARN générique pour éviter la dépendance circulaire
@@ -548,6 +568,50 @@ export class ApiStack extends cdk.Stack {
       },
     });
 
+    // Routes CVP
+    const cvpResource = this.api.root.addResource('cvp');
+    const cvpItemResource = cvpResource.addResource('{id}');
+    const cvpStatsResource = cvpResource.addResource('stats');
+
+    // Intégrations Lambda pour CVP
+    const cvpIntegration = new apigateway.LambdaIntegration(this.cvpFunction, {
+      proxy: true,
+    });
+
+    // Méthodes CVP
+    cvpResource.addMethod('GET', cvpIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    cvpResource.addMethod('POST', cvpIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    cvpItemResource.addMethod('GET', cvpIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    cvpItemResource.addMethod('PUT', cvpIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    cvpItemResource.addMethod('DELETE', cvpIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Stats endpoint for CVP
+    cvpStatsResource.addMethod('GET', cvpIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
     // Outputs
     new cdk.CfnOutput(this, 'ApiUrl', {
       value: this.api.url,
@@ -583,6 +647,12 @@ export class ApiStack extends cdk.Stack {
       value: this.solutionMatrixFunction.functionName,
       description: 'Solution Matrix Lambda Function Name',
       exportName: 'SolutionMatrixFunctionName',
+    });
+
+    new cdk.CfnOutput(this, 'CVPFunctionName', {
+      value: this.cvpFunction.functionName,
+      description: 'CVP Lambda Function Name',
+      exportName: 'CVPFunctionName',
     });
   }
 }

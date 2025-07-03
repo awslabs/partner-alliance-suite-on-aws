@@ -40,6 +40,11 @@ const TABLES_CONFIG = {
     name: 'SolutionMatrix',
     partitionKey: 'id',
     sortKey: null
+  },
+  CVP: {
+    name: 'CVP',
+    partitionKey: 'id',
+    sortKey: null
   }
 };
 

@@ -37,6 +37,7 @@ const apiStack = new ApiStack(app, 'ApiStack', {
     packagedOfferings: databaseStack.packagedOfferingsTable,
     apnDesignations: databaseStack.apnDesignationsTable,
     solutionMatrix: databaseStack.solutionMatrixTable,
+    cvp: databaseStack.cvpTable,
   },
 });
 

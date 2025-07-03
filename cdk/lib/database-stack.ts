@@ -7,6 +7,7 @@ export class DatabaseStack extends cdk.Stack {
   public readonly packagedOfferingsTable: dynamodb.Table;
   public readonly apnDesignationsTable: dynamodb.Table;
   public readonly solutionMatrixTable: dynamodb.Table;
+  public readonly cvpTable: dynamodb.Table;
 
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
@@ -119,6 +120,45 @@ export class DatabaseStack extends cdk.Stack {
       },
     });
 
+    // Table CVP (Customer Value Proposition)
+    this.cvpTable = new dynamodb.Table(this, 'CVPTable', {
+      tableName: 'CVP',
+      partitionKey: {
+        name: 'id',
+        type: dynamodb.AttributeType.STRING,
+      },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamodb.TableEncryption.AWS_MANAGED,
+      pointInTimeRecovery: true,
+      removalPolicy: cdk.RemovalPolicy.RETAIN, // Préserver les données
+    });
+
+    // Index secondaire global pour rechercher par statut
+    this.cvpTable.addGlobalSecondaryIndex({
+      indexName: 'StatusIndex',
+      partitionKey: {
+        name: 'status',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'createdAt',
+        type: dynamodb.AttributeType.STRING,
+      },
+    });
+
+    // Index secondaire global pour rechercher par créateur
+    this.cvpTable.addGlobalSecondaryIndex({
+      indexName: 'CreatedByIndex',
+      partitionKey: {
+        name: 'createdBy',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'createdAt',
+        type: dynamodb.AttributeType.STRING,
+      },
+    });
+
     // Outputs
     new cdk.CfnOutput(this, 'CustomerReferencesTableName', {
       value: this.customerReferencesTable.tableName,
@@ -142,6 +182,12 @@ export class DatabaseStack extends cdk.Stack {
       value: this.solutionMatrixTable.tableName,
       description: 'Solution Matrix DynamoDB Table Name',
       exportName: 'SolutionMatrixTableName',
+    });
+
+    new cdk.CfnOutput(this, 'CVPTableName', {
+      value: this.cvpTable.tableName,
+      description: 'CVP DynamoDB Table Name',
+      exportName: 'CVPTableName',
     });
   }
 }
