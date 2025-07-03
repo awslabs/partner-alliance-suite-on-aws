@@ -56,11 +56,6 @@
       label: "Matrix",
       icon: "table",
     },
-    {
-      href: "/dashboard/offer",
-      label: "Offre",
-      icon: "arrow-left",
-    },
   ];
 
   // Check if current path is within portfolio section
@@ -144,7 +139,7 @@
                 </ul>
               </div>
 
-              <!-- Design Dropdown -->
+              <!-- Plan Dropdown -->
               <div class="dropdown dropdown-hover">
                 <div
                   tabindex="0"
