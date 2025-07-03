@@ -31,7 +31,7 @@
     <div class="breadcrumbs text-sm">
       <ul>
         <li><a href="/dashboard">Dashboard</a></li>
-        <li><span class="text-gray-500">Design</span></li>
+        <li><span class="text-gray-500">Plan</span></li>
         <li>Offre</li>
       </ul>
     </div>

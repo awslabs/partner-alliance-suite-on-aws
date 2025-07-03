@@ -18,8 +18,8 @@
     },
   ];
 
-  // Design items (grouped under dropdown)
-  const designItems = [
+  // Plan items (grouped under dropdown)
+  const planItems = [
     {
       href: "/dashboard/roadmap",
       label: "Roadmap",
@@ -38,8 +38,8 @@
   // Check if current path is within portfolio section
   $: isPortfolioActive = portfolioItems.some(item => currentPath.startsWith(item.href));
   
-  // Check if current path is within design section
-  $: isDesignActive = designItems.some(item => currentPath.startsWith(item.href));
+  // Check if current path is within plan section
+  $: isPlanActive = planItems.some(item => currentPath.startsWith(item.href));
 </script>
 
 <svelte:head>
@@ -111,16 +111,16 @@
                   tabindex="0"
                   role="button"
                   class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer flex items-center gap-1"
-                  class:bg-gray-900={isDesignActive}
-                  class:text-white={isDesignActive}
+                  class:bg-gray-900={isPlanActive}
+                  class:text-white={isPlanActive}
                 >
-                  Design
+                  Plan
                   <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                   </svg>
                 </div>
                 <ul role="menu" tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200">
-                  {#each designItems as item}
+                  {#each planItems as item}
                     <li>
                       <button
                         on:click={() => currentPath = item.href}
@@ -155,7 +155,7 @@
       <div class="bg-white shadow rounded-lg p-6">
         <h1 class="text-2xl font-bold text-gray-900 mb-4">Test des Menus Déroulants</h1>
         <p class="text-gray-600 mb-6">
-          Cette page démontre les nouveaux menus déroulants "Portfolio" et "Design" qui regroupent les différentes sections :
+          Cette page démontre les nouveaux menus déroulants "Portfolio" et "Plan" qui regroupent les différentes sections :
         </p>
         
         <!-- Portfolio Section -->
@@ -187,9 +187,9 @@
 
         <!-- Design Section -->
         <div class="mb-8">
-          <h2 class="text-xl font-semibold text-gray-900 mb-4">Menu Design</h2>
+          <h2 class="text-xl font-semibold text-gray-900 mb-4">Menu Plan</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {#each designItems as item}
+            {#each planItems as item}
               <div class="border rounded-lg p-4 hover:shadow-md transition-shadow">
                 <h3 class="font-semibold text-gray-900 mb-2">{item.label}</h3>
                 <p class="text-sm text-gray-600">
@@ -220,7 +220,7 @@
               Le menu "Portfolio" est {isPortfolioActive ? 'actif' : 'inactif'} selon la page courante.
             </p>
             <p class="text-blue-700">
-              Le menu "Design" est {isDesignActive ? 'actif' : 'inactif'} selon la page courante.
+              Le menu "Plan" est {isPlanActive ? 'actif' : 'inactif'} selon la page courante.
             </p>
           </div>
         </div>

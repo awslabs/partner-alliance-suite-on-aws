@@ -49,8 +49,8 @@
     },
   ];
 
-  // Design items (grouped under dropdown)
-  const designItems = [
+  // Plan items (grouped under dropdown)
+  const planItems = [
     {
       href: "/dashboard/matrix",
       label: "Matrix",
@@ -66,8 +66,8 @@
   // Check if current path is within portfolio section
   $: isPortfolioActive = portfolioItems.some(item => currentPath.startsWith(item.href));
   
-  // Check if current path is within design section
-  $: isDesignActive = designItems.some(item => currentPath.startsWith(item.href));
+  // Check if current path is within plan section
+  $: isPlanActive = planItems.some(item => currentPath.startsWith(item.href));
 
   $: currentPath = $page.url.pathname;
 </script>
@@ -150,16 +150,16 @@
                   tabindex="0"
                   role="button"
                   class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer flex items-center gap-1"
-                  class:bg-gray-900={isDesignActive}
-                  class:text-white={isDesignActive}
+                  class:bg-gray-900={isPlanActive}
+                  class:text-white={isPlanActive}
                 >
-                  Design
+                  Plan
                   <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                   </svg>
                 </div>
                 <ul role="menu" tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200">
-                  {#each designItems as item}
+                  {#each planItems as item}
                     <li>
                       <a
                         href={item.href}
