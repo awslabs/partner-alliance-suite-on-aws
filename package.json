@@ -1,10 +1,1 @@
-{
-  "scripts": {
-    "clean-tables-content": "cd cdk && npm run clean-tables-content",
-    "clean-tables-content:force": "cd cdk && npm run clean-tables-content:force"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4.1.10",
-    "@types/node": "^24.0.1"
-  }
-}
+{}
