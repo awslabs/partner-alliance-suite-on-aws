@@ -4,12 +4,12 @@
   import { currentMatrix } from '$lib/stores/solution-matrix';
   import { ExportService } from '$lib/services/export.service';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import type { 
-    ExportType, 
-    ExportOptions, 
-    ExportState, 
+  import type {
+    ExportType,
+    ExportOptions,
+    ExportState,
     ExportManagerProps,
-    ExportEvents 
+    ExportEvents
   } from '$lib/types/export.types';
 
   // Props
@@ -35,7 +35,7 @@
     {
       id: 'pptx-matrix',
       label: 'Matrice seule (PPTX)',
-      icon: 'file-powerpoint',
+      icon: 'file-pptx',
       format: 'pptx',
       enabled: true,
       includeMatrix: true,
@@ -45,7 +45,7 @@
     {
       id: 'pptx-roadmap',
       label: 'Roadmap seule (PPTX)',
-      icon: 'file-powerpoint',
+      icon: 'file-pptx',
       format: 'pptx',
       enabled: true,
       includeMatrix: false,
@@ -55,22 +55,12 @@
     {
       id: 'pptx-complete',
       label: 'Matrice + Roadmap (PPTX)',
-      icon: 'file-powerpoint',
+      icon: 'file-pptx',
       format: 'pptx',
       enabled: true,
       includeMatrix: true,
       includeRoadmap: true,
       description: 'Exporte la matrice et la roadmap'
-    },
-    {
-      id: 'pdf-complete',
-      label: 'Matrice + Roadmap (PDF)',
-      icon: 'file-pdf',
-      format: 'pdf',
-      enabled: false,
-      includeMatrix: true,
-      includeRoadmap: true,
-      description: 'Disponible prochainement'
     }
   ];
 
@@ -86,8 +76,6 @@
     enabled: exp.enabled && (!exp.includeRoadmap || hasRoadmap)
   }));
 
-  // Estimation de la taille du fichier
-  $: estimatedSize = ExportService.estimateFileSize($currentMatrix || undefined, selectedOptions.includeRoadmap);
 
   /**
    * Gère le clic sur un type d'export
@@ -199,23 +187,6 @@
   }
 
   /**
-   * Obtient l'icône selon le statut
-   */
-  function getStatusIcon(status: string): string {
-    switch (status) {
-      case 'preparing':
-      case 'generating':
-        return 'arrow-path';
-      case 'success':
-        return 'check-circle';
-      case 'error':
-        return 'exclamation-triangle';
-      default:
-        return 'arrow-down-tray';
-    }
-  }
-
-  /**
    * Obtient la classe CSS selon le statut
    */
   function getStatusClass(status: string): string {
@@ -263,37 +234,28 @@
       {#if exportState.status === 'preparing' || exportState.status === 'generating'}
         <span class="loading loading-spinner loading-sm"></span>
       {:else}
-        <Icon name={getStatusIcon(exportState.status)} size="sm" />
+        <Icon name="arrow-down-tray" size="sm" />
       {/if}
       
       <span>{getButtonText(exportState.status)}</span>
       
       {#if exportState.status === 'idle'}
-        <Icon name="chevron-down" size="sm" />
+        <span class="text-xs">▼</span>
       {/if}
     </button>
 
     {#if showDropdown && exportState.status === 'idle'}
-      <ul class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-80">
-        <li class="menu-title">
-          <span>Options d'export</span>
-        </li>
-        
+      <ul class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-64">
         {#each enabledExports as exportType}
           <li>
             <button
-              class="flex items-start gap-3 p-3 hover:bg-base-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+              class="flex items-center justify-start gap-3 p-3 hover:bg-base-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent w-full"
               on:click={() => handleExport(exportType)}
               disabled={!exportType.enabled}
             >
-              <div class="flex-shrink-0 mt-1">
-                <Icon name={exportType.icon} size="sm" />
-              </div>
+              <Icon name={exportType.icon} size="sm" className="text-primary flex-shrink-0" />
               <div class="flex-1 text-left">
                 <div class="font-medium">{exportType.label}</div>
-                {#if exportType.description}
-                  <div class="text-xs opacity-70 mt-1">{exportType.description}</div>
-                {/if}
               </div>
               {#if !exportType.enabled}
                 <div class="badge badge-ghost badge-sm">Bientôt</div>
@@ -301,18 +263,6 @@
             </button>
           </li>
         {/each}
-
-        <div class="divider my-2"></div>
-        
-        <li class="menu-title">
-          <span>Informations</span>
-        </li>
-        <li>
-          <div class="flex justify-between items-center p-2 text-sm">
-            <span>Taille estimée :</span>
-            <span class="font-mono">{estimatedSize} MB</span>
-          </div>
-        </li>
       </ul>
     {/if}
   </div>
@@ -331,7 +281,6 @@
   <!-- Message d'erreur -->
   {#if exportState.status === 'error' && exportState.error}
     <div class="alert alert-error mt-2">
-      <Icon name="exclamation-triangle" size="sm" />
       <span class="text-sm">{exportState.error}</span>
     </div>
   {/if}
