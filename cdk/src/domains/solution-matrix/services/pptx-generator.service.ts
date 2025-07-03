@@ -79,6 +79,12 @@ export class PptxGeneratorService {
         await this.addMatrixSlides(matrixData);
       }
 
+      // Générer le slide de roadmap si demandé
+      if (options.includeRoadmap && roadmapData) {
+        console.log('Adding roadmap slide...');
+        await this.addRoadmapSlide(roadmapData);
+      }
+
       // Générer le buffer
       console.log('Generating PPTX buffer...');
       const pptxBuffer = await this.pptx.write({ outputType: 'nodebuffer' });
@@ -240,27 +246,22 @@ export class PptxGeneratorService {
   private async addRoadmapSlide(roadmapData: RoadmapExportData): Promise<void> {
     const slide = this.pptx.addSlide();
 
-    // Titre du slide
-    slide.addText('Roadmap', {
-      x: 0.5,
-      y: 0.3,
-      w: 9,
-      h: 0.8,
-      fontSize: 24,
+    // Titre compact avec toutes les informations sur une ligne
+    const period = `${roadmapData.startQuarter} - ${roadmapData.endQuarter}`;
+    const workstreamCount = roadmapData.workstreams.length;
+    const totalActivities = roadmapData.workstreams.reduce((sum, ws) => sum + ws.activities.length, 0);
+    const totalMilestones = roadmapData.workstreams.reduce((sum, ws) => sum + ws.milestones.length, 0);
+    
+    const compactTitle = `Roadmap | ${period} | ${workstreamCount} chantiers | ${totalActivities} activités | ${totalMilestones} jalons`;
+    
+    slide.addText(compactTitle, {
+      x: 0.3,
+      y: 0.1,
+      w: 9.4,
+      h: 0.4,
+      fontSize: 12,
       bold: true,
       color: '363636',
-      align: 'center'
-    });
-
-    // Période de la roadmap
-    const period = `${roadmapData.startQuarter} - ${roadmapData.endQuarter}`;
-    slide.addText(period, {
-      x: 0.5,
-      y: 1.0,
-      w: 9,
-      h: 0.4,
-      fontSize: 14,
-      color: '666666',
       align: 'center'
     });
 
@@ -269,98 +270,202 @@ export class PptxGeneratorService {
   }
 
   /**
-   * Ajoute la timeline de la roadmap
+   * Ajoute la timeline de la roadmap - Version simplifiée et lisible
    */
   private async addRoadmapTimeline(slide: any, roadmapData: RoadmapExportData): Promise<void> {
-    const startY = 2.0;
-    const timelineHeight = 4.5;
-    const workstreamHeight = timelineHeight / Math.max(roadmapData.workstreams.length, 1);
+    const startY = 0.8;
+    const timelineHeight = 6.0;
+    const workstreamHeight = Math.min(timelineHeight / roadmapData.workstreams.length, 1.0);
+    
+    // Configuration de la timeline
+    const timelineStartX = 2.0;
+    const timelineWidth = 7.5;
+    const quarterWidth = timelineWidth / roadmapData.quarters.length;
 
-    // En-tête avec les trimestres
-    const quarterWidth = 8 / roadmapData.quarters.length;
+    // En-tête des trimestres - simplifié
     roadmapData.quarters.forEach((quarter, index) => {
       slide.addText(quarter, {
-        x: 1.5 + (index * quarterWidth),
+        x: timelineStartX + (index * quarterWidth),
         y: startY - 0.4,
         w: quarterWidth,
         h: 0.3,
         fontSize: 9,
         align: 'center',
-        color: '666666'
+        color: '333333',
+        bold: true
       });
     });
 
-    // Chantiers et activités
+    // Ligne d'en-tête
+    slide.addShape('line', {
+      x: timelineStartX,
+      y: startY - 0.1,
+      w: timelineWidth,
+      h: 0,
+      line: { color: '333333', width: 2 }
+    });
+
+    // Chantiers - un par ligne, simplifié
     roadmapData.workstreams.forEach((workstream, wsIndex) => {
       const y = startY + (wsIndex * workstreamHeight);
 
-      // Nom du chantier
-      slide.addText(workstream.name, {
-        x: 0.5,
-        y: y + (workstreamHeight / 2) - 0.15,
-        w: 1,
-        h: 0.3,
-        fontSize: 10,
-        bold: true,
-        align: 'right',
-        color: '363636'
+      // Nom du chantier - simple rectangle avec texte
+      slide.addShape('rect', {
+        x: 0.3,
+        y: y + 0.1,
+        w: 1.6,
+        h: 0.4,
+        fill: { color: workstream.color?.replace('#', '') || '4A90E2' },
+        line: { color: '333333', width: 1 }
       });
 
-      // Activités du chantier
-      workstream.activities.forEach((activity, actIndex) => {
-        const activityColor = this.getActivityColor(activity.status, workstream.color);
-        const startPos = this.getQuarterPosition(activity.startQuarter, roadmapData.quarters);
-        const endPos = this.getQuarterPosition(activity.endQuarter, roadmapData.quarters);
+      slide.addText(this.truncateText(workstream.name, 12), {
+        x: 0.3,
+        y: y + 0.1,
+        w: 1.6,
+        h: 0.4,
+        fontSize: 10,
+        bold: true,
+        align: 'center',
+        valign: 'middle',
+        color: 'FFFFFF'
+      });
+
+      // Activités - une seule ligne par chantier
+      if (workstream.activities.length > 0) {
+        // Prendre seulement les 3 premières activités pour éviter l'encombrement
+        const displayActivities = workstream.activities.slice(0, 3);
         
-        if (startPos >= 0 && endPos >= 0) {
-          const x = 1.5 + (startPos * quarterWidth);
-          const width = Math.max((endPos - startPos + 1) * quarterWidth, quarterWidth * 0.5);
-          const activityY = y + (actIndex * 0.2) + 0.1;
+        displayActivities.forEach((activity, actIndex) => {
+          const startPos = this.getQuarterPosition(activity.startQuarter, roadmapData.quarters);
+          const endPos = this.getQuarterPosition(activity.endQuarter, roadmapData.quarters);
+          
+          if (startPos >= 0 && endPos >= 0) {
+            const x = timelineStartX + (startPos * quarterWidth);
+            const width = Math.max((endPos - startPos + 1) * quarterWidth - 0.1, quarterWidth * 0.5);
+            const activityY = y + 0.15 + (actIndex * 0.12);
 
-          // Barre d'activité (utiliser une forme rectangulaire simple)
-          slide.addShape('rect', {
-            x,
-            y: activityY,
-            w: width,
-            h: 0.15,
-            fill: { color: activityColor },
-            line: { color: activityColor, width: 1 }
-          });
-
-          // Nom de l'activité (si assez de place)
-          if (width > 1) {
-            slide.addText(activity.name, {
+            // Barre d'activité simple
+            slide.addShape('rect', {
               x,
               y: activityY,
               w: width,
-              h: 0.15,
-              fontSize: 8,
-              color: 'FFFFFF',
-              align: 'center',
-              valign: 'middle'
+              h: 0.1,
+              fill: { color: this.getActivityColor(activity.status, workstream.color) },
+              line: { color: '333333', width: 0.5 }
             });
-          }
-        }
-      });
 
-      // Jalons du chantier
+            // Texte de l'activité seulement si assez de place
+            if (width > 1.0) {
+              slide.addText(this.truncateText(activity.name, Math.floor(width * 10)), {
+                x,
+                y: activityY,
+                w: width,
+                h: 0.1,
+                fontSize: 7,
+                color: 'FFFFFF',
+                align: 'center',
+                valign: 'middle',
+                bold: true
+              });
+            }
+          }
+        });
+
+        // Indicateur s'il y a plus d'activités
+        if (workstream.activities.length > 3) {
+          slide.addText(`+${workstream.activities.length - 3} autres`, {
+            x: timelineStartX + timelineWidth - 1,
+            y: y + 0.5,
+            w: 1,
+            h: 0.15,
+            fontSize: 6,
+            color: '666666',
+            align: 'right'
+          });
+        }
+      }
+
+      // Jalons - simples losanges
       workstream.milestones.forEach((milestone) => {
         const milestonePos = this.getQuarterPosition(milestone.quarter, roadmapData.quarters);
         if (milestonePos >= 0) {
-          const x = 1.5 + (milestonePos * quarterWidth) + (quarterWidth / 2);
-          const milestoneY = y + workstreamHeight - 0.3;
+          const x = timelineStartX + (milestonePos * quarterWidth) + (quarterWidth / 2);
+          const milestoneY = y + workstreamHeight - 0.2;
 
-          // Icône de jalon (étoile)
-          slide.addText('★', {
-            x: x - 0.1,
-            y: milestoneY,
-            w: 0.2,
-            h: 0.2,
-            fontSize: 12,
-            color: this.getMilestoneColor(milestone.status),
-            align: 'center'
+          // Losange simple pour le jalon
+          slide.addShape('diamond', {
+            x: x - 0.06,
+            y: milestoneY - 0.06,
+            w: 0.12,
+            h: 0.12,
+            fill: { color: this.getMilestoneColor(milestone.status) },
+            line: { color: '333333', width: 1 }
           });
         }
+      });
+
+      // Ligne de séparation
+      if (wsIndex < roadmapData.workstreams.length - 1) {
+        slide.addShape('line', {
+          x: 0.3,
+          y: y + workstreamHeight - 0.05,
+          w: timelineStartX + timelineWidth - 0.3,
+          h: 0,
+          line: { color: 'DDDDDD', width: 1 }
+        });
+      }
+    });
+
+    // Légende simplifiée
+    this.addRoadmapLegend(slide, startY + timelineHeight + 0.2);
+  }
+
+  /**
+   * Ajoute une légende pour les statuts de la roadmap - Version simplifiée
+   */
+  private addRoadmapLegend(slide: any, y: number): void {
+    const legendItems = [
+      { label: 'Planifié', color: '6C757D' },
+      { label: 'En cours', color: '007BFF' },
+      { label: 'Terminé', color: '28A745' },
+      { label: 'Bloqué', color: 'DC3545' }
+    ];
+
+    // Titre de la légende
+    slide.addText('Statuts :', {
+      x: 0.5,
+      y: y,
+      w: 1.2,
+      h: 0.25,
+      fontSize: 9,
+      bold: true,
+      color: '333333'
+    });
+
+    // Items de légende sur une seule ligne
+    legendItems.forEach((item, index) => {
+      const x = 1.8 + (index * 2.0);
+      
+      // Carré coloré plus grand
+      slide.addShape('rect', {
+        x: x,
+        y: y + 0.05,
+        w: 0.2,
+        h: 0.15,
+        fill: { color: item.color },
+        line: { color: '333333', width: 1 }
+      });
+
+      // Label plus lisible
+      slide.addText(item.label, {
+        x: x + 0.25,
+        y: y,
+        w: 1.5,
+        h: 0.25,
+        fontSize: 8,
+        color: '333333',
+        valign: 'middle'
       });
     });
   }
