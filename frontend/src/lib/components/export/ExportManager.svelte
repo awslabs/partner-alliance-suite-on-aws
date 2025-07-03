@@ -226,7 +226,7 @@
 
 <div class="relative {className}">
   <div class="dropdown dropdown-end export-dropdown">
-    <button class="btn {getStatusClass(exportState.status)} gap-2 {exportState.status === 'generating' ? 'pointer-events-none' : ''}"
+    <button class="btn {getStatusClass(exportState.status)} gap-2 shadow-none {exportState.status === 'generating' ? 'pointer-events-none' : ''}"
             class:loading={exportState.status === 'preparing' || exportState.status === 'generating'}
             on:click={() => showDropdown = !showDropdown}
             disabled={exportState.status === 'generating'}>
@@ -245,7 +245,7 @@
     </button>
 
     {#if showDropdown && exportState.status === 'idle'}
-      <ul class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-64">
+      <ul class="dropdown-content z-[1] menu p-2 bg-base-100 rounded-box w-64 border border-base-300">
         {#each enabledExports as exportType}
           <li>
             <button

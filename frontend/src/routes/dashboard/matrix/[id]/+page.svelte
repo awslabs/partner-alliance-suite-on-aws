@@ -307,13 +307,6 @@
                   {$currentMatrix.roadmap.startQuarter} - {$currentMatrix.roadmap.endQuarter}
                 </div>
                 <div class="flex gap-2">
-                  <a
-                    href="/dashboard/matrix/{matrixId}/roadmap/edit"
-                    class="btn btn-secondary btn-sm"
-                  >
-                    <Icon name="pencil" />
-                    Modifier la roadmap
-                  </a>
                   <button class="btn btn-error btn-outline btn-sm" on:click={handleDeleteRoadmap} disabled={isDeletingRoadmap}>
                     {#if isDeletingRoadmap}
                       <span class="loading loading-spinner loading-sm"></span>
@@ -322,6 +315,13 @@
                     {/if}
                     Supprimer la roadmap
                   </button>
+                  <a
+                    href="/dashboard/matrix/{matrixId}/roadmap/edit"
+                    class="btn btn-secondary btn-sm shadow-none"
+                  >
+                    <Icon name="pencil" />
+                    Modifier la roadmap
+                  </a>
                 </div>
               </div>
             </div>
