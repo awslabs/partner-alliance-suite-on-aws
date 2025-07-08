@@ -188,14 +188,12 @@
         role="button"
         tabindex="0"
       >
-        <!-- Ligne de connexion droite simple -->
-        <line
-          x1={connection.from.x}
-          y1={connection.from.y}
-          x2={connection.to.x}
-          y2={connection.to.y}
+        <!-- Courbe de connexion Bézier élégante -->
+        <path
+          d="M {connection.from.x} {connection.from.y} C {connection.from.x + 50} {connection.from.y}, {connection.to.x - 50} {connection.to.y}, {connection.to.x} {connection.to.y}"
           stroke="#ef4444"
           stroke-width="2"
+          fill="none"
           stroke-linecap="round"
           class="drop-shadow-sm cursor-pointer"
         />
