@@ -99,8 +99,8 @@
       on:view={handleView}
       on:delete={handleDelete}
       on:refresh={handleRefresh}
-      on:page-change={handlePageChange}
-      on:limit-change={handleLimitChange}
+      on:pageChange={handlePageChange}
+      on:limitChange={handleLimitChange}
     />
   </div>
 </main>

@@ -17,6 +17,8 @@ interface ApiStackProps extends cdk.StackProps {
     apnDesignations: dynamodb.Table;
     solutionMatrix: dynamodb.Table;
     cvp: dynamodb.Table;
+    workingBackwardsAnalysis: dynamodb.Table;
+    workingBackwardsPostIt: dynamodb.Table;
   };
 }
 
@@ -27,6 +29,8 @@ export class ApiStack extends cdk.Stack {
   public readonly apnDesignationsFunction: lambda.Function;
   public readonly solutionMatrixFunction: lambda.Function;
   public readonly cvpFunction: lambda.Function;
+  public readonly workingBackwardsAnalysisFunction: lambda.Function;
+  public readonly workingBackwardsPostItFunction: lambda.Function;
 
   constructor(scope: Construct, id: string, props: ApiStackProps) {
     super(scope, id, props);
@@ -104,11 +108,15 @@ export class ApiStack extends cdk.Stack {
         props.tables.apnDesignations.tableArn,
         props.tables.solutionMatrix.tableArn,
         props.tables.cvp.tableArn,
+        props.tables.workingBackwardsAnalysis.tableArn,
+        props.tables.workingBackwardsPostIt.tableArn,
         `${props.tables.customerReferences.tableArn}/index/*`,
         `${props.tables.packagedOfferings.tableArn}/index/*`,
         `${props.tables.apnDesignations.tableArn}/index/*`,
         `${props.tables.solutionMatrix.tableArn}/index/*`,
         `${props.tables.cvp.tableArn}/index/*`,
+        `${props.tables.workingBackwardsAnalysis.tableArn}/index/*`,
+        `${props.tables.workingBackwardsPostIt.tableArn}/index/*`,
       ],
     });
 
@@ -189,12 +197,46 @@ export class ApiStack extends cdk.Stack {
       description: 'CVP domain handler',
     });
 
+    // Lambda Function pour Working Backwards Analysis
+    this.workingBackwardsAnalysisFunction = new lambda.Function(this, 'WorkingBackwardsAnalysisFunction', {
+      runtime: lambda.Runtime.NODEJS_18_X,
+      handler: 'domains/cvp/handlers/working-backwards-handler.workingBackwardsAnalysisHandler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      functionName: 'working-backwards-analysis',
+      environment: {
+        WORKING_BACKWARDS_ANALYSIS_TABLE_NAME: props.tables.workingBackwardsAnalysis.tableName,
+        WORKING_BACKWARDS_POSTIT_TABLE_NAME: props.tables.workingBackwardsPostIt.tableName,
+        NODE_ENV: 'production',
+      },
+      timeout: cdk.Duration.seconds(30),
+      memorySize: 256,
+      description: 'Working Backwards Analysis handler',
+    });
+
+    // Lambda Function pour Working Backwards Post-it
+    this.workingBackwardsPostItFunction = new lambda.Function(this, 'WorkingBackwardsPostItFunction', {
+      runtime: lambda.Runtime.NODEJS_18_X,
+      handler: 'domains/cvp/handlers/working-backwards-handler.workingBackwardsPostItHandler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      functionName: 'working-backwards-postit',
+      environment: {
+        WORKING_BACKWARDS_ANALYSIS_TABLE_NAME: props.tables.workingBackwardsAnalysis.tableName,
+        WORKING_BACKWARDS_POSTIT_TABLE_NAME: props.tables.workingBackwardsPostIt.tableName,
+        NODE_ENV: 'production',
+      },
+      timeout: cdk.Duration.seconds(30),
+      memorySize: 256,
+      description: 'Working Backwards Post-it handler',
+    });
+
     // Attribution des permissions DynamoDB aux fonctions Lambda
     this.customerReferencesFunction.addToRolePolicy(dynamoDbPolicy);
     this.packagedOfferingsFunction.addToRolePolicy(dynamoDbPolicy);
     this.apnDesignationsFunction.addToRolePolicy(dynamoDbPolicy);
     this.solutionMatrixFunction.addToRolePolicy(dynamoDbPolicy);
     this.cvpFunction.addToRolePolicy(dynamoDbPolicy);
+    this.workingBackwardsAnalysisFunction.addToRolePolicy(dynamoDbPolicy);
+    this.workingBackwardsPostItFunction.addToRolePolicy(dynamoDbPolicy);
 
     // Ajout des permissions API Gateway au rôle authentifié de l'Identity Pool
     // Utilisation d'un ARN générique pour éviter la dépendance circulaire
@@ -612,6 +654,108 @@ export class ApiStack extends cdk.Stack {
       ...corsMethodOptions,
     });
 
+    // Routes Working Backwards Analysis
+    const workingBackwardsAnalysisResource = this.api.root.addResource('working-backwards-analysis');
+    const workingBackwardsAnalysisItemResource = workingBackwardsAnalysisResource.addResource('{id}');
+
+    // Intégrations Lambda pour Working Backwards Analysis
+    const workingBackwardsAnalysisIntegration = new apigateway.LambdaIntegration(this.workingBackwardsAnalysisFunction, {
+      proxy: true,
+    });
+
+    // Méthodes Working Backwards Analysis
+    workingBackwardsAnalysisResource.addMethod('GET', workingBackwardsAnalysisIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    workingBackwardsAnalysisResource.addMethod('POST', workingBackwardsAnalysisIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    workingBackwardsAnalysisItemResource.addMethod('GET', workingBackwardsAnalysisIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    workingBackwardsAnalysisItemResource.addMethod('PUT', workingBackwardsAnalysisIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    workingBackwardsAnalysisItemResource.addMethod('DELETE', workingBackwardsAnalysisIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Routes Working Backwards Post-it
+    const workingBackwardsPostItResource = this.api.root.addResource('working-backwards-postit');
+    const workingBackwardsPostItItemResource = workingBackwardsPostItResource.addResource('{id}');
+    const workingBackwardsPostItActionResource = workingBackwardsPostItItemResource.addResource('{action}');
+
+    // Intégrations Lambda pour Working Backwards Post-it
+    const workingBackwardsPostItIntegration = new apigateway.LambdaIntegration(this.workingBackwardsPostItFunction, {
+      proxy: true,
+    });
+
+    // Méthodes Working Backwards Post-it
+    workingBackwardsPostItResource.addMethod('GET', workingBackwardsPostItIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    workingBackwardsPostItResource.addMethod('POST', workingBackwardsPostItIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    workingBackwardsPostItItemResource.addMethod('GET', workingBackwardsPostItIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    workingBackwardsPostItItemResource.addMethod('PUT', workingBackwardsPostItIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    workingBackwardsPostItItemResource.addMethod('DELETE', workingBackwardsPostItIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Actions spéciales pour les post-its (vote/unvote)
+    const workingBackwardsPostItActionIntegration = new apigateway.LambdaIntegration(
+      new lambda.Function(this, 'WorkingBackwardsPostItActionFunction', {
+        runtime: lambda.Runtime.NODEJS_18_X,
+        handler: 'domains/cvp/handlers/working-backwards-handler.workingBackwardsPostItActionHandler',
+        code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+        functionName: 'working-backwards-postit-action',
+        environment: {
+          WORKING_BACKWARDS_ANALYSIS_TABLE_NAME: props.tables.workingBackwardsAnalysis.tableName,
+          WORKING_BACKWARDS_POSTIT_TABLE_NAME: props.tables.workingBackwardsPostIt.tableName,
+          NODE_ENV: 'production',
+        },
+        timeout: cdk.Duration.seconds(30),
+        memorySize: 256,
+        description: 'Working Backwards Post-it Action handler',
+      }),
+      { proxy: true }
+    );
+
+    // Ajouter les permissions DynamoDB à la fonction d'action
+    const workingBackwardsPostItActionFunction = this.node.findChild('WorkingBackwardsPostItActionFunction') as lambda.Function;
+    workingBackwardsPostItActionFunction.addToRolePolicy(dynamoDbPolicy);
+
+    workingBackwardsPostItActionResource.addMethod('POST', workingBackwardsPostItActionIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
     // Outputs
     new cdk.CfnOutput(this, 'ApiUrl', {
       value: this.api.url,
@@ -653,6 +797,18 @@ export class ApiStack extends cdk.Stack {
       value: this.cvpFunction.functionName,
       description: 'CVP Lambda Function Name',
       exportName: 'CVPFunctionName',
+    });
+
+    new cdk.CfnOutput(this, 'WorkingBackwardsAnalysisFunctionName', {
+      value: this.workingBackwardsAnalysisFunction.functionName,
+      description: 'Working Backwards Analysis Lambda Function Name',
+      exportName: 'WorkingBackwardsAnalysisFunctionName',
+    });
+
+    new cdk.CfnOutput(this, 'WorkingBackwardsPostItFunctionName', {
+      value: this.workingBackwardsPostItFunction.functionName,
+      description: 'Working Backwards Post-it Lambda Function Name',
+      exportName: 'WorkingBackwardsPostItFunctionName',
     });
   }
 }

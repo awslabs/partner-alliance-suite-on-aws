@@ -3,6 +3,7 @@
   import { page } from "$app/stores";
   import { goto } from "$app/navigation";
   import CVPCard from "$lib/components/domains/cvp/CVPCard.svelte";
+  import WorkingBackwardsPreview from "$lib/components/domains/working-backwards/WorkingBackwardsPreview.svelte";
   import {
     selectedCVP,
     cvpOperations,
@@ -16,6 +17,7 @@
   $: cvpId = $page.params.id;
   let packagedOffering: PackagedOffering | null = null;
   let loadingOffering = false;
+  let loadedOfferingId: string | null = null;
 
   onMount(() => {
     if (cvpId) {
@@ -23,26 +25,46 @@
     }
   });
 
-  // Charger l'offre packagée quand la CVP change
-  $: if ($selectedCVP?.packagedOfferingId && !loadingOffering) {
+  // Réinitialiser l'offre packagée quand la CVP change
+  $: if (cvpId) {
+    // Réinitialiser les données de l'offre packagée pour la nouvelle CVP
+    packagedOffering = null;
+    loadedOfferingId = null;
+    loadingOffering = false;
+  }
+
+  // Charger l'offre packagée quand la CVP change (éviter les appels multiples)
+  $: if ($selectedCVP?.packagedOfferingId &&
+         !loadingOffering &&
+         $selectedCVP.packagedOfferingId !== loadedOfferingId) {
     loadPackagedOffering($selectedCVP.packagedOfferingId);
   }
 
   async function loadPackagedOffering(offeringId: string) {
-    if (loadingOffering) return;
+    if (loadingOffering || loadedOfferingId === offeringId) {
+      console.log('⏳ Chargement déjà en cours ou déjà chargé pour offering:', offeringId);
+      return;
+    }
     
     try {
       loadingOffering = true;
+      console.log('🔄 Chargement de l\'offre packagée:', offeringId);
+      
       const response = await packagedOfferingsService.getPackagedOffering(offeringId);
       
       if (response.success && response.data) {
         packagedOffering = response.data;
+        loadedOfferingId = offeringId;
+        console.log('✅ Offre packagée chargée:', response.data.name);
       } else {
         packagedOffering = null;
+        loadedOfferingId = offeringId; // Marquer comme tenté même en cas d'échec
+        console.log('ℹ️ Aucune offre packagée trouvée pour ID:', offeringId);
       }
     } catch (error) {
-      console.error('Erreur lors du chargement de l\'offre packagée:', error);
+      console.error('❌ Erreur lors du chargement de l\'offre packagée:', error);
       packagedOffering = null;
+      loadedOfferingId = offeringId; // Marquer comme tenté même en cas d'erreur
     } finally {
       loadingOffering = false;
     }
@@ -143,7 +165,8 @@
       </div>
     </div>
   {:else if $selectedCVP}
-    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-8">
+      <!-- Détails de la CVP -->
       <CVPCard
         cvp={$selectedCVP}
         packagedOffering={packagedOffering}
@@ -151,6 +174,20 @@
         on:edit={handleEdit}
         on:delete={handleDelete}
       />
+
+      <!-- Section Working Backwards -->
+      <div>
+        <div class="mb-4">
+          <h2 class="text-xl font-semibold text-gray-900 mb-2">
+            Analyse Working Backwards
+          </h2>
+          <p class="text-gray-600 text-sm">
+            Structurez votre réflexion avec la méthodologie Working Backwards pour définir clairement votre proposition de valeur.
+          </p>
+        </div>
+        
+        <WorkingBackwardsPreview cvpId={$selectedCVP.id} />
+      </div>
     </div>
   {:else}
     <div class="not-found-container">

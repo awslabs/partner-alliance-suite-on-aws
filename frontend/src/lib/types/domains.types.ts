@@ -578,3 +578,138 @@ export interface CreateCVPRequest {
 export interface UpdateCVPRequest extends Partial<CreateCVPRequest> {
   id: string;
 }
+
+// ============================================================================
+// WORKING BACKWARDS ANALYSIS DOMAIN
+// ============================================================================
+
+/**
+ * Working Backwards Question - Les 5 questions de la méthodologie Working Backwards
+ */
+export type WorkingBackwardsQuestion =
+  | 'customer'      // 1. Qui est le client?
+  | 'problem'       // 2. Quel est le problème / l'opportunité ?
+  | 'big_idea'      // 3. Quelle est la grande idée ?
+  | 'validation'    // 4. Comment est-ce que l'on sait ce que veut le client ?
+  | 'experience';   // 5. A quoi ressemble l'expérience client ?
+
+/**
+ * Working Backwards Post-it - Un post-it dans l'analyse
+ */
+export interface WorkingBackwardsPostIt extends BaseEntity {
+  content: string;                    // Contenu libre du post-it
+  question: WorkingBackwardsQuestion; // Question associée
+  votes: number;                      // Nombre de votes (pour la couleur)
+  position: {                         // Position dans la colonne
+    x: number;
+    y: number;
+  };
+  connections: string[];              // IDs des post-its liés (seulement vers les questions suivantes)
+  
+  // Fonctionnalité d'empilement
+  stackParentId?: string;             // ID du post-it parent si empilé
+  stackChildren: string[];            // IDs des post-its enfants empilés
+  stackOrder: number;                 // Ordre dans la pile (0 = dessus)
+  
+  // Fonctionnalité de connexions directionnelles
+  connectionsRight: string[];         // IDs des post-its connectés à droite (colonne suivante)
+  connectionsLeft: string[];          // IDs des post-its connectés à gauche (colonne précédente)
+}
+
+/**
+ * Working Backwards Analysis - Analyse complète Working Backwards
+ */
+export interface WorkingBackwardsAnalysis extends BaseEntity {
+  cvpId: string;                                    // ID de la CVP associée
+  title: string;                                    // Titre de l'analyse
+  description?: string;                             // Description optionnelle
+  postIts: WorkingBackwardsPostIt[];               // Liste des post-its
+  currentStep: WorkingBackwardsQuestion;           // Étape actuelle (pour l'affichage séquentiel)
+  isCompleted: boolean;                            // Analyse terminée ou non
+}
+
+/**
+ * Constantes pour les questions Working Backwards
+ */
+export const WORKING_BACKWARDS_QUESTIONS = [
+  {
+    value: 'customer',
+    label: 'Qui est le client?',
+    order: 1,
+    description: 'Définir clairement qui est le client cible'
+  },
+  {
+    value: 'problem',
+    label: 'Quel est le problème / l\'opportunité ?',
+    order: 2,
+    description: 'Identifier le problème ou l\'opportunité à adresser'
+  },
+  {
+    value: 'big_idea',
+    label: 'Quelle est la grande idée ?',
+    order: 3,
+    description: 'Définir la solution ou l\'idée principale'
+  },
+  {
+    value: 'validation',
+    label: 'Comment est-ce que l\'on sait ce que veut le client ?',
+    order: 4,
+    description: 'Méthodes de validation et de feedback client'
+  },
+  {
+    value: 'experience',
+    label: 'A quoi ressemble l\'expérience client ?',
+    order: 5,
+    description: 'Description de l\'expérience utilisateur finale'
+  }
+] as const;
+
+/**
+ * Create Working Backwards Analysis Request
+ */
+export interface CreateWorkingBackwardsAnalysisRequest {
+  cvpId: string;
+  title: string;
+  description?: string;
+}
+
+/**
+ * Update Working Backwards Analysis Request
+ */
+export interface UpdateWorkingBackwardsAnalysisRequest extends Partial<CreateWorkingBackwardsAnalysisRequest> {
+  id: string;
+  postIts?: WorkingBackwardsPostIt[];
+  currentStep?: WorkingBackwardsQuestion;
+  isCompleted?: boolean;
+}
+
+/**
+ * Create Working Backwards Post-it Request
+ */
+export interface CreateWorkingBackwardsPostItRequest {
+  analysisId: string;
+  content: string;
+  question: WorkingBackwardsQuestion;
+  position: {
+    x: number;
+    y: number;
+  };
+}
+
+/**
+ * Update Working Backwards Post-it Request
+ */
+export interface UpdateWorkingBackwardsPostItRequest extends Partial<CreateWorkingBackwardsPostItRequest> {
+  id: string;
+  votes?: number;
+  connections?: string[];
+  
+  // Fonctionnalité d'empilement
+  stackParentId?: string;
+  stackChildren?: string[];
+  stackOrder?: number;
+  
+  // Fonctionnalité de connexions directionnelles
+  connectionsRight?: string[];
+  connectionsLeft?: string[];
+}

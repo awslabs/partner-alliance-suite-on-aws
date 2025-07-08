@@ -38,6 +38,8 @@ const apiStack = new ApiStack(app, 'ApiStack', {
     apnDesignations: databaseStack.apnDesignationsTable,
     solutionMatrix: databaseStack.solutionMatrixTable,
     cvp: databaseStack.cvpTable,
+    workingBackwardsAnalysis: databaseStack.workingBackwardsAnalysisTable,
+    workingBackwardsPostIt: databaseStack.workingBackwardsPostItTable,
   },
 });
 

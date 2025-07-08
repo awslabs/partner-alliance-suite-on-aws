@@ -35,8 +35,8 @@
     view: { cvp: CVP };
     delete: { cvp: CVP };
     refresh: void;
-    'page-change': { page: number };
-    'limit-change': { limit: number };
+    pageChange: { page: number };
+    limitChange: { limit: number };
   }>();
 
   // Charger les données liées quand les CVP changent
@@ -381,8 +381,8 @@
           hasNext={pagination.hasNext}
           hasPrevious={pagination.hasPrevious}
           {loading}
-          on:pageChange={(e) => dispatch('page-change', e.detail)}
-          on:limitChange={(e) => dispatch('limit-change', e.detail)}
+          on:pageChange={(e) => dispatch('pageChange', e.detail)}
+          on:limitChange={(e) => dispatch('limitChange', e.detail)}
         />
       </div>
     {/if}

@@ -8,6 +8,8 @@ export class DatabaseStack extends cdk.Stack {
   public readonly apnDesignationsTable: dynamodb.Table;
   public readonly solutionMatrixTable: dynamodb.Table;
   public readonly cvpTable: dynamodb.Table;
+  public readonly workingBackwardsAnalysisTable: dynamodb.Table;
+  public readonly workingBackwardsPostItTable: dynamodb.Table;
 
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
@@ -159,6 +161,71 @@ export class DatabaseStack extends cdk.Stack {
       },
     });
 
+    // Table Working Backwards Analysis
+    this.workingBackwardsAnalysisTable = new dynamodb.Table(this, 'WorkingBackwardsAnalysisTable', {
+      tableName: 'WorkingBackwardsAnalysis',
+      partitionKey: {
+        name: 'id',
+        type: dynamodb.AttributeType.STRING,
+      },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamodb.TableEncryption.AWS_MANAGED,
+      pointInTimeRecovery: true,
+      removalPolicy: cdk.RemovalPolicy.DESTROY, // Permettre la suppression pour recréation
+    });
+
+    // Index secondaire global pour rechercher par CVP ID
+    this.workingBackwardsAnalysisTable.addGlobalSecondaryIndex({
+      indexName: 'CVPIndex',
+      partitionKey: {
+        name: 'cvpId',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'createdAt',
+        type: dynamodb.AttributeType.STRING,
+      },
+    });
+
+    // Table Working Backwards Post-it
+    this.workingBackwardsPostItTable = new dynamodb.Table(this, 'WorkingBackwardsPostItTable', {
+      tableName: 'WorkingBackwardsPostIt',
+      partitionKey: {
+        name: 'id',
+        type: dynamodb.AttributeType.STRING,
+      },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamodb.TableEncryption.AWS_MANAGED,
+      pointInTimeRecovery: true,
+      removalPolicy: cdk.RemovalPolicy.DESTROY, // Permettre la suppression pour recréation
+    });
+
+    // Index secondaire global pour rechercher par Analysis ID
+    this.workingBackwardsPostItTable.addGlobalSecondaryIndex({
+      indexName: 'AnalysisIndex',
+      partitionKey: {
+        name: 'analysisId',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'createdAt',
+        type: dynamodb.AttributeType.STRING,
+      },
+    });
+
+    // Index secondaire global pour rechercher par question
+    this.workingBackwardsPostItTable.addGlobalSecondaryIndex({
+      indexName: 'QuestionIndex',
+      partitionKey: {
+        name: 'question',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'votes',
+        type: dynamodb.AttributeType.NUMBER,
+      },
+    });
+
     // Outputs
     new cdk.CfnOutput(this, 'CustomerReferencesTableName', {
       value: this.customerReferencesTable.tableName,
@@ -188,6 +255,18 @@ export class DatabaseStack extends cdk.Stack {
       value: this.cvpTable.tableName,
       description: 'CVP DynamoDB Table Name',
       exportName: 'CVPTableName',
+    });
+
+    new cdk.CfnOutput(this, 'WorkingBackwardsAnalysisTableName', {
+      value: this.workingBackwardsAnalysisTable.tableName,
+      description: 'Working Backwards Analysis DynamoDB Table Name',
+      exportName: 'WorkingBackwardsAnalysisTableName',
+    });
+
+    new cdk.CfnOutput(this, 'WorkingBackwardsPostItTableName', {
+      value: this.workingBackwardsPostItTable.tableName,
+      description: 'Working Backwards Post-it DynamoDB Table Name',
+      exportName: 'WorkingBackwardsPostItTableName',
     });
   }
 }

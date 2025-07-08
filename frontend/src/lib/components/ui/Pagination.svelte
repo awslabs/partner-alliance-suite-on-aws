@@ -71,7 +71,7 @@
 
 </script>
 
-<div class="flex flex-col sm:flex-row justify-between items-center gap-4 py-4">
+<div class="flex flex-col sm:flex-row justify-between items-center gap-4 py-2">
   <!-- Page info -->
   {#if showPageInfo && total > 0}
     <div class="text-sm text-base-content/70 order-2 sm:order-1">
