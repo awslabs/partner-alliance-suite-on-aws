@@ -1,4 +1,4 @@
-uimport { writable, get } from 'svelte/store';
+import { writable, get } from 'svelte/store';
 import type { 
   WorkingBackwardsAnalysis, 
   WorkingBackwardsPostIt,
