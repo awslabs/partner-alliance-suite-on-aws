@@ -134,7 +134,7 @@
 </script>
 
 <div
-  class="post-it relative group cursor-pointer transition-all duration-200 hover:scale-105 hover:shadow-lg {backgroundColor} border-2 rounded-lg p-3 min-h-[120px] max-w-[200px] {selected ? 'ring-2 ring-primary' : ''}"
+  class="relative group cursor-pointer transition-all duration-200 hover:scale-105 shadow-md hover:shadow-lg odd:rotate-[-1deg] even:rotate-[1deg] hover:rotate-0 {backgroundColor} border-2 rounded-lg p-3 min-h-[120px] max-w-[200px] {selected ? 'ring-2 ring-primary' : ''}"
   class:opacity-75={draggable}
   class:border-green-500={isDropTarget}
   class:border-4={isDropTarget}
@@ -280,31 +280,3 @@
 
 
 </div>
-
-<style>
-  .post-it {
-    /* Effet de post-it avec ombre */
-    box-shadow: 
-      0 1px 3px rgba(0, 0, 0, 0.12),
-      0 1px 2px rgba(0, 0, 0, 0.24);
-  }
-
-  .post-it:hover {
-    box-shadow: 
-      0 3px 6px rgba(0, 0, 0, 0.16),
-      0 3px 6px rgba(0, 0, 0, 0.23);
-  }
-
-  /* Animation de rotation légère pour l'effet post-it */
-  .post-it:nth-child(odd) {
-    transform: rotate(-1deg);
-  }
-
-  .post-it:nth-child(even) {
-    transform: rotate(1deg);
-  }
-
-  .post-it:hover {
-    transform: rotate(0deg) scale(1.05);
-  }
-</style>

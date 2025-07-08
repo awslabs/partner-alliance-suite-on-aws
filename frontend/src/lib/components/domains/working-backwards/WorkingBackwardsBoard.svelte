@@ -858,7 +858,7 @@
   });
 </script>
 
-<div class="working-backwards-board w-full h-full bg-gray-50 p-6">
+<div class="w-full h-full bg-gray-50 p-6 min-h-[600px]">
   <!-- Header avec navigation -->
   <div class="mb-8">
     <div class="flex justify-between items-center mb-4">
@@ -1096,10 +1096,3 @@
   />
 {/if}
 
-
-<style>
-  .working-backwards-board {
-    min-height: 600px;
-  }
-
-</style>

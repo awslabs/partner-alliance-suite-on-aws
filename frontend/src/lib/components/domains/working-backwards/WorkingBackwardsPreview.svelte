@@ -59,7 +59,7 @@
   }
 </script>
 
-<div class="working-backwards-preview">
+<div class="bg-white rounded-lg p-6 border border-gray-200">
   {#if loading}
     <!-- État de chargement -->
     <div class="flex items-center justify-center py-8">
@@ -216,12 +216,3 @@
     </div>
   {/if}
 </div>
-
-<style>
-  .working-backwards-preview {
-    background: white;
-    border-radius: 0.5rem;
-    padding: 1.5rem;
-    border: 1px solid #e5e7eb;
-  }
-</style>
