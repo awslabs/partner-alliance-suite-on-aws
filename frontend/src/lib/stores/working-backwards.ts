@@ -63,12 +63,10 @@ export const workingBackwardsActions = {
     const currentState = get(workingBackwardsStore);
 
     if (currentState.loadedCvpId === cvpId && !currentState.loading) {
-      console.log('ℹ️ Analyse Working Backwards déjà chargée pour CVP:', cvpId);
       return;
     }
 
     if (currentState.loading) {
-      console.log('⏳ Chargement déjà en cours pour CVP:', cvpId);
       return;
     }
 
@@ -80,13 +78,10 @@ export const workingBackwardsActions = {
     }));
 
     try {
-      console.log('🔄 Chargement de l\'analyse Working Backwards pour CVP:', cvpId);
-      
       const response = await workingBackwardsService.getAnalysisByCvpId(cvpId);
       
       // Vérifier si la réponse est valide
       if (response && response.success && response.data) {
-        console.log('✅ Analyse Working Backwards chargée:', response.data);
         
         // Charger aussi les post-its
         await workingBackwardsActions.loadPostItsByAnalysisId(response.data.id);
@@ -99,7 +94,6 @@ export const workingBackwardsActions = {
           loadedCvpId: cvpId
         }));
       } else {
-        console.log('ℹ️ Aucune analyse Working Backwards trouvée pour cette CVP (réponse:', response, ')');
         workingBackwardsStore.update(state => ({
           ...state,
           currentAnalysis: null,
@@ -109,8 +103,6 @@ export const workingBackwardsActions = {
         }));
       }
     } catch (error) {
-      console.error('❌ Erreur lors du chargement de l\'analyse Working Backwards:', error);
-      
       // Si l'API n'existe pas encore (404, CORS, erreur réseau), ne pas considérer comme une erreur
       const isApiNotAvailable = error instanceof Error && (
         error.message.includes('404') ||
@@ -122,7 +114,6 @@ export const workingBackwardsActions = {
       );
       
       if (isApiNotAvailable) {
-        console.log('ℹ️ API Working Backwards pas encore disponible, traitement comme "pas d\'analyse"');
         workingBackwardsStore.update(state => ({
           ...state,
           currentAnalysis: null,
@@ -149,8 +140,6 @@ export const workingBackwardsActions = {
     workingBackwardsStore.update(state => ({ ...state, loading: true, error: null }));
 
     try {
-      console.log('🔄 Création d\'une nouvelle analyse Working Backwards:', request);
-      
       const response = await workingBackwardsService.createAnalysis(request);
       
       // Vérifier si c'est une réponse avec structure ApiResponse ou directement l'objet
@@ -164,8 +153,6 @@ export const workingBackwardsActions = {
       }
       
       if (analysisData) {
-        console.log('✅ Analyse Working Backwards créée:', analysisData);
-        
         workingBackwardsStore.update(state => ({
           ...state,
           currentAnalysis: analysisData,
@@ -287,8 +274,6 @@ export const workingBackwardsActions = {
    */
   async loadPostItsByAnalysisId(analysisId: string): Promise<void> {
     try {
-      console.log('🔄 Chargement des post-its pour l\'analyse:', analysisId);
-      
       const response = await workingBackwardsService.getPostItsByAnalysisId(analysisId);
       
       if (response.success && response.data) {
