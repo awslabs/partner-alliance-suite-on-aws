@@ -138,7 +138,7 @@
 
       <div class="flex items-center gap-3">
         <button class="btn btn-outline" on:click={goBackToCVP}>
-          <Icon name="arrow-left" size="sm" />
+          <Icon name="back" size="sm" />
           Retour à la CVP
         </button>
       </div>

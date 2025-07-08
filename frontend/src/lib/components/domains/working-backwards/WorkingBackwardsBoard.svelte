@@ -854,27 +854,6 @@
     }
   }
 
-  // Marquer l'analyse comme terminée
-  async function completeAnalysis() {
-    if (readonly) return;
-    
-    try {
-      await workingBackwardsActions.updateAnalysis({
-        id: analysis.id,
-        isCompleted: true
-      });
-      
-      dispatch('save', { analysis });
-    } catch (error) {
-      console.error('Erreur lors de la finalisation de l\'analyse:', error);
-    }
-  }
-
-  // Sauvegarde
-  function handleSave() {
-    dispatch('save', { analysis });
-  }
-
   // Export
   function handleExport() {
     dispatch('export', { analysis });
@@ -900,44 +879,21 @@
         {#if !readonly}
           <!-- Navigation des étapes -->
           <div class="flex items-center gap-2">
-            <button
-              class="btn btn-sm btn-outline"
-              disabled={WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === currentStep) === 0}
-              on:click={goToPreviousStep}
-            >
-              <Icon name="chevron-left" size="sm" />
-              Précédent
-            </button>
-            
-            <button
-              class="btn btn-sm btn-outline"
-              disabled={WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === currentStep) === WORKING_BACKWARDS_QUESTIONS.length - 1}
-              on:click={goToNextStep}
-            >
-              Suivant
-              <Icon name="chevron-right" size="sm" />
-            </button>
+            <!-- Afficher le bouton "Question suivante" seulement si toutes les colonnes ne sont pas encore affichées -->
+            {#if WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === currentStep) < WORKING_BACKWARDS_QUESTIONS.length - 1}
+              <button
+                class="btn btn-sm btn-outline"
+                on:click={goToNextStep}
+              >
+                Question suivante
+                <Icon name="chevron-right" size="sm" />
+              </button>
+            {/if}
           </div>
 
-          <!-- Actions -->
-          {#if currentStep === 'experience' && !analysis.isCompleted}
-            <button class="btn btn-success" on:click={completeAnalysis}>
-              <Icon name="check" size="sm" />
-              Finaliser l'analyse
-            </button>
-          {/if}
         {/if}
 
 
-        <button class="btn btn-outline" on:click={handleSave}>
-          <Icon name="save" size="sm" />
-          Sauvegarder
-        </button>
-
-        <button class="btn btn-primary" on:click={handleExport}>
-          <Icon name="download" size="sm" />
-          Exporter PPTX
-        </button>
       </div>
     </div>
 
