@@ -10,7 +10,6 @@
   import { WORKING_BACKWARDS_QUESTIONS } from '$lib/types/domains.types';
   import { workingBackwardsActions, workingBackwardsStore } from '$lib/stores/working-backwards';
   import PostItComponent from './WorkingBackwardsPostIt.svelte';
-  import StackModal from './StackModal.svelte';
   import StackMenu from './StackMenu.svelte';
   import ConnectionLines from './ConnectionLines.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
@@ -35,11 +34,6 @@
   let newPostItQuestion: WorkingBackwardsQuestion = 'customer';
   let newPostItContent = '';
   let localIsNewAnalysis = isNewAnalysis;
-  
-  // État pour le modal de gestion des stacks
-  let showStackModal = false;
-  let stackModalParent: WorkingBackwardsPostIt | null = null;
-  let stackModalChildren: WorkingBackwardsPostIt[] = [];
   
   // État pour le menu contextuel simple
   let showStackMenu = false;
@@ -472,28 +466,10 @@
     });
   }
 
-  function closeStackModal() {
-    showStackModal = false;
-    stackModalParent = null;
-    stackModalChildren = [];
-  }
-
   function closeStackMenu() {
     showStackMenu = false;
     stackMenuParent = null;
     stackMenuChildren = [];
-  }
-
-  // Ouvrir le modal détaillé depuis le menu
-  function expandStackView(event: CustomEvent<{ parentId: string }>) {
-    const { parentId } = event.detail;
-    const parent = postIts.find(p => p.id === parentId);
-    if (parent) {
-      stackModalParent = parent;
-      stackModalChildren = getStackedPostIts(parentId);
-      showStackModal = true;
-      closeStackMenu();
-    }
   }
 
   // Réorganiser les post-its dans une stack (depuis le menu contextuel)
@@ -536,29 +512,7 @@
     }
   }
 
-  // Réorganiser les post-its dans une stack (depuis le modal)
-  async function reorderStack(event: CustomEvent<{ parentId: string; newOrder: WorkingBackwardsPostIt[] }>) {
-    const { parentId, newOrder } = event.detail;
-    
-    isReordering = true;
-    try {
-      // Mettre à jour chaque post-it avec son nouvel ordre
-      for (const postIt of newOrder) {
-        await updatePostIt({
-          detail: { postIt }
-        } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
-      }
-      
-      // Recharger les données pour refléter les changements
-      stackModalChildren = getStackedPostIts(parentId);
-    } catch (error) {
-      console.error('Erreur lors de la réorganisation:', error);
-    } finally {
-      isReordering = false;
-    }
-  }
-
-  // Dépiler un post-it spécifique (utilisé par le menu ET le modal)
+  // Dépiler un post-it spécifique (utilisé par le menu)
   async function unstackPostIt(event: CustomEvent<{ postItId: string }>) {
     console.log('🔥 WorkingBackwardsBoard: unstackPostIt reçu !', event.detail);
     const { postItId } = event.detail;
@@ -592,8 +546,8 @@
         // Le post-it à dépiler a un parent, le chercher
         parentPostIt = postIts.find(p => p.id === postItToUnstack.stackParentId) || null;
       } else {
-        // Fallback: chercher dans les variables locales (stackModalParent ou stackMenuParent)
-        parentPostIt = stackModalParent || stackMenuParent;
+        // Fallback: chercher dans les variables locales (stackMenuParent)
+        parentPostIt = stackMenuParent;
       }
       
       console.log('🔍 Parent trouvé:', {
@@ -616,7 +570,6 @@
           console.log('🧹 Plus d\'enfants dans la pile, transformation en post-it simple');
           
           // Fermer les interfaces de gestion
-          closeStackModal();
           closeStackMenu();
           
           // Transformer le parent en post-it simple
@@ -661,10 +614,6 @@
           } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
           
           // Mettre à jour l'état local
-          if (stackModalParent) {
-            stackModalParent = updatedParent;
-            stackModalChildren = getStackedPostIts(stackModalParent.id);
-          }
           if (stackMenuParent) {
             stackMenuParent = updatedParent;
             stackMenuChildren = getStackedPostIts(stackMenuParent.id);
@@ -730,7 +679,6 @@
         } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
 
         // Fermer les interfaces car il n'y a plus de stack
-        closeStackModal();
         closeStackMenu();
         console.log('✅ Parent transformé en post-it simple après dépilage complet');
       }
@@ -970,6 +918,8 @@
     {#each visibleQuestions as question}
       <div
         class="flex-shrink-0 w-80 bg-white rounded-lg shadow-sm border p-4"
+        role="region"
+        aria-label="Zone de dépôt pour {question.label}"
         on:drop={(e) => handleDrop(e, question.value)}
         on:dragover={handleDragOver}
       >
@@ -1093,23 +1043,23 @@
       </h3>
       
       <div class="mb-4">
-        <label class="label">
+        <div class="label">
           <span class="label-text">Question :</span>
-        </label>
+        </div>
         <p class="text-sm text-gray-600 bg-gray-50 p-3 rounded">
           {WORKING_BACKWARDS_QUESTIONS.find(q => q.value === newPostItQuestion)?.label}
         </p>
       </div>
 
       <div class="mb-6">
-        <label class="label">
+        <label class="label" for="new-postit-content">
           <span class="label-text">Votre idée :</span>
         </label>
         <textarea
+          id="new-postit-content"
           bind:value={newPostItContent}
           class="textarea textarea-bordered w-full h-24"
           placeholder="Décrivez votre idée..."
-          autofocus
         ></textarea>
       </div>
 
@@ -1142,34 +1092,14 @@
     on:close={closeStackMenu}
     on:unstack={unstackPostIt}
     on:unstackAll={unstackAll}
-    on:expand={expandStackView}
     on:reorder={reorderStackFromMenu}
   />
 {/if}
 
-<!-- Modal de gestion des stacks -->
-{#if showStackModal && stackModalParent}
-  <StackModal
-    isOpen={showStackModal}
-    stackParent={stackModalParent}
-    stackChildren={stackModalChildren}
-    {isUnstacking}
-    {isReordering}
-    on:close={closeStackModal}
-    on:reorder={reorderStack}
-    on:unstack={unstackPostIt}
-    on:unstackAll={unstackAll}
-  />
-{/if}
 
 <style>
   .working-backwards-board {
     min-height: 600px;
   }
 
-  /* Effet de survol pour les zones de drop */
-  .working-backwards-board [data-drop-zone]:hover {
-    background-color: rgba(59, 130, 246, 0.1);
-    border-color: rgb(59, 130, 246);
-  }
 </style>

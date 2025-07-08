@@ -292,14 +292,6 @@ export const workingBackwardsActions = {
       const response = await workingBackwardsService.getPostItsByAnalysisId(analysisId);
       
       if (response.success && response.data) {
-        console.log('✅ [Store] Post-its chargés:', response.data);
-        console.log('🔍 [Store] Post-its avec connectionsRight:', response.data.filter((p: any) => p.connectionsRight && p.connectionsRight.length > 0));
-        console.log('🔍 [Store] Détail des connexions par post-it:');
-        response.data.forEach((postIt: any) => {
-          if (postIt.connectionsRight && postIt.connectionsRight.length > 0) {
-            console.log(`  - Post-it ${postIt.id}: connectionsRight =`, postIt.connectionsRight);
-          }
-        });
         
         workingBackwardsStore.update(state => ({
           ...state,

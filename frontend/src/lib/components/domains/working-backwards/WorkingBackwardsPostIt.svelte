@@ -189,6 +189,7 @@
       class="absolute top-1/2 -right-2 transform -translate-y-1/2 w-4 h-4 bg-orange-500 hover:bg-orange-600 border-2 border-white rounded-sm shadow-md transition-all duration-200 hover:scale-110 z-10 opacity-0 group-hover:opacity-100"
       on:click={handleStartConnection}
       title="Créer une liaison"
+      aria-label="Créer une liaison"
     >
       <div class="w-full h-full flex items-center justify-center">
         <div class="w-1 h-1 bg-white rounded-full"></div>
@@ -216,7 +217,6 @@
         class="w-full h-full resize-none bg-transparent border-none outline-none text-sm placeholder-gray-400"
         placeholder="Tapez votre idée..."
         rows="4"
-        autofocus
       ></textarea>
     {:else}
       <!-- Mode lecture -->

@@ -17,7 +17,6 @@
     close: void;
     unstack: { postItId: string };
     unstackAll: { parentId: string };
-    expand: { parentId: string };
     reorder: { parentId: string; newOrder: WorkingBackwardsPostIt[] };
   }>();
 
@@ -52,12 +51,6 @@
     console.log('🔥 StackMenu: unstackAll appelé pour parent:', stackParent.id);
     dispatch('unstackAll', { parentId: stackParent.id });
     console.log('🔥 StackMenu: événement unstackAll émis');
-    closeMenu();
-  }
-
-  // Étendre la vue (ouvrir le modal complet)
-  function expandView() {
-    dispatch('expand', { parentId: stackParent.id });
     closeMenu();
   }
 
@@ -206,6 +199,7 @@
           class:opacity-50={draggedItem?.id === postIt.id || isReordering}
           class:pointer-events-none={isReordering || isUnstacking}
           draggable={!isReordering && !isUnstacking}
+          role="listitem"
           on:dragstart={(e) => !isReordering && !isUnstacking && handleDragStart(e, postIt)}
           on:dragend={handleDragEnd}
           on:dragover={(e) => !isReordering && !isUnstacking && handleDragOver(e, index)}
@@ -301,6 +295,7 @@
   .line-clamp-1 {
     display: -webkit-box;
     -webkit-line-clamp: 1;
+    line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }

@@ -196,6 +196,7 @@
 <style>
   /* Styles pour les alertes soft */
   .alert-soft {
-    @apply bg-opacity-10 border-opacity-20;
+    background-color: rgba(0, 0, 0, 0.1);
+    border-color: rgba(0, 0, 0, 0.2);
   }
 </style>

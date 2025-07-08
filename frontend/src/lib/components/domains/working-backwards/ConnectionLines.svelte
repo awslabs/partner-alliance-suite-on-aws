@@ -51,16 +51,8 @@
     try {
       const newConnections: typeof connections = [];
       
-      console.log('🔍 [ConnectionLines] Calcul des connexions');
-      console.log('🔍 [ConnectionLines] Nombre de post-its reçus:', postIts.length);
-      console.log('🔍 [ConnectionLines] Post-its avec connectionsRight:', postIts.filter(p => p.connectionsRight && p.connectionsRight.length > 0));
-      
       postIts.forEach(postIt => {
-        console.log('🔍 [ConnectionLines] Vérification post-it:', postIt.id, 'connectionsRight:', postIt.connectionsRight);
-        
         if (postIt.connectionsRight && postIt.connectionsRight.length > 0) {
-          console.log('✅ [ConnectionLines] Post-it avec connexions:', postIt.id, postIt.connectionsRight);
-          
           const sourceElement = containerElement.querySelector(`[data-postit-id="${postIt.id}"]`) as HTMLElement;
           if (!sourceElement) {
             console.warn('❌ [ConnectionLines] Élément source non trouvé:', postIt.id);
@@ -103,13 +95,11 @@
               midpoint: { x: midX, y: midY }
             };
             
-            console.log('✅ [ConnectionLines] Connexion créée:', connection);
             newConnections.push(connection);
           });
         }
       });
 
-      console.log('🔗 [ConnectionLines] Total connexions calculées:', newConnections.length);
       connections = newConnections;
     } catch (error) {
       console.error('Erreur lors du calcul des connexions:', error);
@@ -167,13 +157,11 @@
 
   // Réactif aux changements de postIts et containerElement
   $: if (postIts && containerElement) {
-    console.log('🔍 [ConnectionLines] Réactivité déclenchée - postIts:', postIts.length, 'containerElement:', !!containerElement);
     calculateConnections();
   }
   
   // Réactif spécifique pour containerElement
   $: if (containerElement) {
-    console.log('🔍 [ConnectionLines] Container element maintenant disponible !');
     calculateConnections();
   }
 
@@ -210,6 +198,8 @@
         on:mouseenter={() => handleConnectionHover(connection.id)}
         on:mouseleave={handleConnectionLeave}
         class="pointer-events-auto"
+        role="button"
+        tabindex="0"
       >
         <!-- Ligne de connexion rouge courbée -->
         <path
@@ -240,7 +230,11 @@
               stroke="#ef4444"
               stroke-width="2"
               class="drop-shadow-md cursor-pointer"
+              role="button"
+              tabindex="0"
+              aria-label="Supprimer la connexion"
               on:click={() => removeConnection(connection.sourceId, connection.targetId)}
+              on:keydown={(e) => e.key === 'Enter' && removeConnection(connection.sourceId, connection.targetId)}
             />
             <!-- Icône X -->
             <path
