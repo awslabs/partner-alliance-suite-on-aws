@@ -10,6 +10,9 @@
   export let selected = false;
   export let draggable = false;
   export let isDropTarget = false;
+  export let showConnectors = false;
+  export let isConnecting = false;
+  export let isConnectionTarget = false;
 
   // Events
   const dispatch = createEventDispatcher<{
@@ -24,6 +27,8 @@
     dragenterpostit: { postIt: WorkingBackwardsPostIt };
     dragleavepostit: { postIt: WorkingBackwardsPostIt };
     managestack: { postIt: WorkingBackwardsPostIt; event?: MouseEvent };
+    startconnection: { postIt: WorkingBackwardsPostIt };
+    connect: { postIt: WorkingBackwardsPostIt };
   }>();
 
   // État local
@@ -115,6 +120,17 @@
     event.stopPropagation();
     dispatch('droponpostit', { postIt, event });
   }
+
+  // Gestion des connexions
+  function handleStartConnection(event: MouseEvent) {
+    event.stopPropagation();
+    dispatch('startconnection', { postIt });
+  }
+
+  function handleConnect(event?: MouseEvent) {
+    if (event) event.stopPropagation();
+    dispatch('connect', { postIt });
+  }
 </script>
 
 <div
@@ -123,8 +139,13 @@
   class:border-green-500={isDropTarget}
   class:border-4={isDropTarget}
   class:bg-green-50={isDropTarget}
+  class:border-blue-500={isConnectionTarget}
+  class:bg-blue-50={isConnectionTarget}
+  class:ring-2={isConnecting}
+  class:ring-orange-400={isConnecting}
+  data-postit-id={postIt.id}
   draggable={draggable}
-  on:click={handleClick}
+  on:click={isConnectionTarget ? handleConnect : handleClick}
   on:dragstart={handleDragStart}
   on:dragend={handleDragEnd}
   on:dragenter={handleDragEnter}
@@ -133,7 +154,7 @@
   on:drop={handleDropOnThis}
   role="button"
   tabindex="0"
-  on:keydown={(e) => e.key === 'Enter' && handleClick()}
+  on:keydown={(e) => e.key === 'Enter' && (isConnectionTarget ? handleConnect() : handleClick())}
 >
   <!-- Badge de votes -->
   {#if postIt.votes > 0}
@@ -158,6 +179,28 @@
     <div class="absolute inset-0 border-2 border-dashed border-green-500 rounded-lg bg-green-100 bg-opacity-50 flex items-center justify-center">
       <div class="bg-green-500 text-white px-2 py-1 rounded text-xs font-bold">
         Empiler ici
+      </div>
+    </div>
+  {/if}
+
+  <!-- Connecteur droit (visible uniquement au survol du post-it) -->
+  {#if showConnectors && !readonly}
+    <button
+      class="absolute top-1/2 -right-2 transform -translate-y-1/2 w-4 h-4 bg-orange-500 hover:bg-orange-600 border-2 border-white rounded-sm shadow-md transition-all duration-200 hover:scale-110 z-10 opacity-0 group-hover:opacity-100"
+      on:click={handleStartConnection}
+      title="Créer une liaison"
+    >
+      <div class="w-full h-full flex items-center justify-center">
+        <div class="w-1 h-1 bg-white rounded-full"></div>
+      </div>
+    </button>
+  {/if}
+
+  <!-- Indicateur de connexion target -->
+  {#if isConnectionTarget}
+    <div class="absolute inset-0 border-2 border-dashed border-blue-500 rounded-lg bg-blue-100 bg-opacity-50 flex items-center justify-center">
+      <div class="bg-blue-500 text-white px-2 py-1 rounded text-xs font-bold">
+        Cliquer pour lier
       </div>
     </div>
   {/if}
@@ -235,13 +278,6 @@
     {/if}
   </div>
 
-  <!-- Indicateur de connexions -->
-  {#if (postIt.connectionsRight && postIt.connectionsRight.length > 0) || (postIt.connectionsLeft && postIt.connectionsLeft.length > 0)}
-    <div class="absolute bottom-1 left-1 bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full flex items-center gap-1">
-      <Icon name="link" size="sm" />
-      {(postIt.connectionsRight?.length || 0) + (postIt.connectionsLeft?.length || 0)}
-    </div>
-  {/if}
 
 </div>
 

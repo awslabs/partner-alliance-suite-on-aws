@@ -12,6 +12,7 @@
   import PostItComponent from './WorkingBackwardsPostIt.svelte';
   import StackModal from './StackModal.svelte';
   import StackMenu from './StackMenu.svelte';
+  import ConnectionLines from './ConnectionLines.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
 
   // Props
@@ -50,6 +51,13 @@
   let isStacking = false;
   let isUnstacking = false;
   let isReordering = false;
+  
+  // États de connexion
+  let isConnecting = false;
+  let connectingPostIt: WorkingBackwardsPostIt | null = null;
+  let connectionTargets: WorkingBackwardsPostIt[] = [];
+  let isCalculatingConnections = false;
+  let boardElement: HTMLElement;
 
   // Réactivité
   $: store = $workingBackwardsStore;
@@ -63,9 +71,54 @@
       return WORKING_BACKWARDS_QUESTIONS.slice(0, 1);
     }
     
-    // Sinon, afficher toutes les colonnes jusqu'à l'étape actuelle
+    // Afficher toutes les colonnes jusqu'à l'étape actuelle
     const stepIndex = WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === step);
-    return WORKING_BACKWARDS_QUESTIONS.slice(0, stepIndex + 1);
+    let visibleQuestions = WORKING_BACKWARDS_QUESTIONS.slice(0, stepIndex + 1);
+    
+    // S'assurer que toutes les colonnes avec des connexions sont visibles
+    // Parcourir tous les post-its pour trouver les connexions
+    const allConnectedQuestions = new Set<string>();
+    
+    postIts.forEach(postIt => {
+      // Ajouter la question du post-it actuel
+      allConnectedQuestions.add(postIt.question);
+      
+      // Si le post-it a des connexions vers la droite, ajouter les questions des post-its connectés
+      if (postIt.connectionsRight && postIt.connectionsRight.length > 0) {
+        postIt.connectionsRight.forEach(targetId => {
+          const targetPostIt = postIts.find(p => p.id === targetId);
+          if (targetPostIt) {
+            allConnectedQuestions.add(targetPostIt.question);
+          }
+        });
+      }
+      
+      // Si le post-it a des connexions vers la gauche, ajouter les questions des post-its connectés
+      if (postIt.connectionsLeft && postIt.connectionsLeft.length > 0) {
+        postIt.connectionsLeft.forEach(sourceId => {
+          const sourcePostIt = postIts.find(p => p.id === sourceId);
+          if (sourcePostIt) {
+            allConnectedQuestions.add(sourcePostIt.question);
+          }
+        });
+      }
+    });
+    
+    // Ajouter toutes les questions connectées à la liste des questions visibles
+    WORKING_BACKWARDS_QUESTIONS.forEach(question => {
+      if (allConnectedQuestions.has(question.value) && !visibleQuestions.some(vq => vq.value === question.value)) {
+        visibleQuestions.push(question);
+      }
+    });
+    
+    // Trier les questions visibles selon leur ordre original
+    visibleQuestions.sort((a, b) => {
+      const indexA = WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === a.value);
+      const indexB = WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === b.value);
+      return indexA - indexB;
+    });
+    
+    return visibleQuestions;
   }
 
   // Obtenir les post-its d'une question (seulement les post-its de niveau racine)
@@ -79,6 +132,20 @@
   function getStackedPostIts(parentId: string): WorkingBackwardsPostIt[] {
     return postIts.filter(postIt => postIt.stackParentId === parentId)
       .sort((a, b) => (a.stackOrder || 0) - (b.stackOrder || 0));
+  }
+
+  // Obtenir la question suivante
+  function getNextQuestion(currentQuestion: WorkingBackwardsQuestion): WorkingBackwardsQuestion | null {
+    const currentIndex = WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === currentQuestion);
+    if (currentIndex >= 0 && currentIndex < WORKING_BACKWARDS_QUESTIONS.length - 1) {
+      return WORKING_BACKWARDS_QUESTIONS[currentIndex + 1].value as WorkingBackwardsQuestion;
+    }
+    return null;
+  }
+
+  // Vérifier si un post-it peut avoir des connecteurs (pas la dernière colonne)
+  function canHaveConnectors(question: WorkingBackwardsQuestion): boolean {
+    return getNextQuestion(question) !== null;
   }
 
   // Navigation entre les étapes
@@ -679,6 +746,129 @@
     }
   }
 
+  // Gestion des connexions
+  function handleStartConnection(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+    const { postIt } = event.detail;
+    console.log('🔗 Début de connexion depuis:', postIt.content);
+    
+    isConnecting = true;
+    connectingPostIt = postIt;
+    
+    // Trouver les post-its de la colonne suivante comme cibles potentielles
+    const nextQuestion = getNextQuestion(postIt.question);
+    if (nextQuestion) {
+      connectionTargets = getPostItsByQuestion(nextQuestion);
+      console.log('🎯 Cibles de connexion:', connectionTargets.map(p => p.content));
+    }
+  }
+
+  async function handleConnect(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+    const { postIt: targetPostIt } = event.detail;
+    
+    if (!connectingPostIt) return;
+    
+    console.log('🔗 Connexion:', connectingPostIt.content, '→', targetPostIt.content);
+    console.log('🔗 Source ID:', connectingPostIt.id, 'Target ID:', targetPostIt.id);
+    
+    // Vérifier si la connexion existe déjà pour éviter les doublons
+    const existingRightConnections = connectingPostIt.connectionsRight || [];
+    const existingLeftConnections = targetPostIt.connectionsLeft || [];
+    
+    if (existingRightConnections.includes(targetPostIt.id)) {
+      console.log('⚠️ Connexion déjà existante, annulation');
+      isConnecting = false;
+      connectingPostIt = null;
+      connectionTargets = [];
+      return;
+    }
+    
+    // Activer le loader
+    isCalculatingConnections = true;
+    
+    try {
+      // Ajouter la connexion au post-it source
+      const updatedSourcePostIt: WorkingBackwardsPostIt = {
+        ...connectingPostIt,
+        connectionsRight: [...existingRightConnections, targetPostIt.id]
+      };
+      
+      // Ajouter la connexion inverse au post-it cible
+      const updatedTargetPostIt: WorkingBackwardsPostIt = {
+        ...targetPostIt,
+        connectionsLeft: [...existingLeftConnections, connectingPostIt.id]
+      };
+      
+      console.log('🔗 Source mis à jour:', updatedSourcePostIt.connectionsRight);
+      console.log('🔗 Target mis à jour:', updatedTargetPostIt.connectionsLeft);
+      
+      // Sauvegarder les deux post-its
+      await updatePostIt({ detail: { postIt: updatedSourcePostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
+      await updatePostIt({ detail: { postIt: updatedTargetPostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
+      
+      console.log('🔗 Connexion terminée avec succès');
+    } catch (error) {
+      console.error('❌ Erreur lors de la création de connexion:', error);
+    } finally {
+      // Reset de l'état de connexion
+      isConnecting = false;
+      connectingPostIt = null;
+      connectionTargets = [];
+      isCalculatingConnections = false;
+    }
+  }
+
+  function cancelConnection() {
+    isConnecting = false;
+    connectingPostIt = null;
+    connectionTargets = [];
+  }
+
+  // Supprimer une connexion
+  async function handleRemoveConnection(event: CustomEvent<{ sourceId: string; targetId: string }>) {
+    const { sourceId, targetId } = event.detail;
+    
+    console.log('🗑️ Suppression de connexion:', sourceId, '→', targetId);
+    
+    // Activer le loader
+    isCalculatingConnections = true;
+    
+    try {
+      // Trouver les post-its source et cible
+      const sourcePostIt = postIts.find(p => p.id === sourceId);
+      const targetPostIt = postIts.find(p => p.id === targetId);
+      
+      if (!sourcePostIt || !targetPostIt) {
+        console.error('❌ Post-its non trouvés pour la suppression de connexion');
+        return;
+      }
+      
+      // Retirer la connexion du post-it source
+      const updatedSourcePostIt: WorkingBackwardsPostIt = {
+        ...sourcePostIt,
+        connectionsRight: (sourcePostIt.connectionsRight || []).filter(id => id !== targetId)
+      };
+      
+      // Retirer la connexion inverse du post-it cible
+      const updatedTargetPostIt: WorkingBackwardsPostIt = {
+        ...targetPostIt,
+        connectionsLeft: (targetPostIt.connectionsLeft || []).filter(id => id !== sourceId)
+      };
+      
+      console.log('🔗 Source après suppression:', updatedSourcePostIt.connectionsRight);
+      console.log('🔗 Target après suppression:', updatedTargetPostIt.connectionsLeft);
+      
+      // Sauvegarder les deux post-its
+      await updatePostIt({ detail: { postIt: updatedSourcePostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
+      await updatePostIt({ detail: { postIt: updatedTargetPostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
+      
+      console.log('✅ Connexion supprimée avec succès');
+    } catch (error) {
+      console.error('❌ Erreur lors de la suppression de connexion:', error);
+    } finally {
+      isCalculatingConnections = false;
+    }
+  }
+
   function handleDragOver(event: DragEvent) {
     event.preventDefault();
     if (event.dataTransfer) {
@@ -776,7 +966,7 @@
   </div>
 
   <!-- Board avec colonnes -->
-  <div class="flex gap-6 overflow-x-auto pb-4">
+  <div class="flex gap-6 overflow-x-auto pb-4 relative" bind:this={boardElement}>
     {#each visibleQuestions as question}
       <div
         class="flex-shrink-0 w-80 bg-white rounded-lg shadow-sm border p-4"
@@ -811,6 +1001,9 @@
               selected={selectedPostIt?.id === postIt.id}
               isDropTarget={dropTargetPostIt?.id === postIt.id}
               draggable={!readonly && !isStacking}
+              showConnectors={!readonly && canHaveConnectors(question.value) && !isConnecting}
+              {isConnecting}
+              isConnectionTarget={connectionTargets.some(target => target.id === postIt.id)}
               on:edit={updatePostIt}
               on:delete={deletePostIt}
               on:vote={voteForPostIt}
@@ -822,6 +1015,8 @@
               on:dragleavepostit={handleDragLeavePostIt}
               on:droponpostit={handleDropOnPostItEvent}
               on:managestack={handleManageStack}
+              on:startconnection={handleStartConnection}
+              on:connect={handleConnect}
             />
           {/each}
 
@@ -851,7 +1046,42 @@
         </div>
       </div>
     {/each}
+    
+    <!-- Lignes de connexion -->
+    <ConnectionLines
+      postIts={postIts}
+      containerElement={boardElement}
+      on:removeConnection={handleRemoveConnection}
+    />
   </div>
+
+  <!-- Loader pour les connexions -->
+  {#if isCalculatingConnections}
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div class="bg-white rounded-lg p-6 shadow-xl flex flex-col items-center gap-4">
+        <div class="flex items-center gap-3">
+          <span class="loading loading-spinner loading-md text-primary"></span>
+          <span class="text-lg font-medium text-gray-900">Calcul des connexions...</span>
+        </div>
+        <p class="text-sm text-gray-600 text-center">
+          Mise à jour des liens entre les idées en cours
+        </p>
+      </div>
+    </div>
+  {/if}
+
+  <!-- Bouton d'annulation de connexion -->
+  {#if isConnecting}
+    <div class="fixed top-4 right-4 z-50">
+      <button
+        class="btn btn-error btn-sm"
+        on:click={cancelConnection}
+      >
+        <Icon name="x-mark" size="sm" />
+        Annuler la connexion
+      </button>
+    </div>
+  {/if}
 </div>
 
 <!-- Modal d'ajout de post-it -->

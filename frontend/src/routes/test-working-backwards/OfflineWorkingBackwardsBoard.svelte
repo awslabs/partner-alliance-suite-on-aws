@@ -7,6 +7,7 @@
   } from '$lib/types/domains.types';
   import { WORKING_BACKWARDS_QUESTIONS } from '$lib/types/domains.types';
   import PostItComponent from '$lib/components/domains/working-backwards/WorkingBackwardsPostIt.svelte';
+  import ConnectionLines from '$lib/components/domains/working-backwards/ConnectionLines.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
 
   // Props
@@ -28,6 +29,11 @@
   let newPostItQuestion: WorkingBackwardsQuestion = 'customer';
   let newPostItContent = '';
   let nextId = 4;
+  let boardElement: HTMLElement;
+  
+  // État pour les connexions
+  let isConnecting = false;
+  let connectingPostIt: WorkingBackwardsPostIt | null = null;
 
   // Données locales mockées pour tester le stacking
   let postIts: WorkingBackwardsPostIt[] = [
@@ -41,7 +47,7 @@
       stackParentId: undefined,
       stackChildren: [],
       stackOrder: 0,
-      connectionsRight: [],
+      connectionsRight: ['post-it-3'],
       connectionsLeft: [],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
@@ -72,7 +78,7 @@
       stackChildren: [],
       stackOrder: 0,
       connectionsRight: [],
-      connectionsLeft: [],
+      connectionsLeft: ['post-it-1'],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     }
@@ -82,9 +88,10 @@
   $: visibleQuestions = getVisibleQuestions(currentStep);
 
   // Obtenir les questions visibles selon l'étape actuelle
+  // Pour le test, on affiche toutes les colonnes en même temps
   function getVisibleQuestions(step: WorkingBackwardsQuestion): typeof WORKING_BACKWARDS_QUESTIONS[number][] {
-    const stepIndex = WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === step);
-    return WORKING_BACKWARDS_QUESTIONS.slice(0, stepIndex + 1);
+    // Afficher toutes les colonnes pour pouvoir tester les connexions
+    return WORKING_BACKWARDS_QUESTIONS.slice(0, 2); // customer + problem
   }
 
   // Obtenir les post-its d'une question (seulement les post-its de niveau racine)
@@ -321,6 +328,66 @@
     console.log('📤 Export des données:', postIts);
     dispatch('export', { analysis });
   }
+
+  // Gestion des connexions
+  function handleStartConnection(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+    const { postIt } = event.detail;
+    console.log('🔗 Début de connexion depuis:', postIt.content);
+    isConnecting = true;
+    connectingPostIt = postIt;
+  }
+
+  function handleConnect(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+    const { postIt } = event.detail;
+    if (connectingPostIt && connectingPostIt.id !== postIt.id) {
+      console.log('🔗 Connexion:', connectingPostIt.content, '->', postIt.content);
+      
+      // Ajouter la connexion
+      const updatedSourcePostIt = {
+        ...connectingPostIt,
+        connectionsRight: [...(connectingPostIt.connectionsRight || []), postIt.id]
+      };
+      
+      const updatedTargetPostIt = {
+        ...postIt,
+        connectionsLeft: [...(postIt.connectionsLeft || []), connectingPostIt.id]
+      };
+      
+      // Mettre à jour les post-its
+      updatePostIt({ detail: { postIt: updatedSourcePostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
+      updatePostIt({ detail: { postIt: updatedTargetPostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
+    }
+    
+    // Réinitialiser l'état de connexion
+    isConnecting = false;
+    connectingPostIt = null;
+  }
+
+  // Supprimer une connexion
+  function handleRemoveConnection(event: CustomEvent<{ sourceId: string; targetId: string }>) {
+    const { sourceId, targetId } = event.detail;
+    console.log('❌ Suppression connexion:', sourceId, '->', targetId);
+    
+    // Trouver et mettre à jour le post-it source
+    const sourcePostIt = postIts.find(p => p.id === sourceId);
+    if (sourcePostIt) {
+      const updatedSourcePostIt = {
+        ...sourcePostIt,
+        connectionsRight: (sourcePostIt.connectionsRight || []).filter(id => id !== targetId)
+      };
+      updatePostIt({ detail: { postIt: updatedSourcePostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
+    }
+    
+    // Trouver et mettre à jour le post-it cible
+    const targetPostIt = postIts.find(p => p.id === targetId);
+    if (targetPostIt) {
+      const updatedTargetPostIt = {
+        ...targetPostIt,
+        connectionsLeft: (targetPostIt.connectionsLeft || []).filter(id => id !== sourceId)
+      };
+      updatePostIt({ detail: { postIt: updatedTargetPostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
+    }
+  }
 </script>
 
 <div class="working-backwards-board w-full h-full bg-gray-50 p-6">
@@ -370,7 +437,7 @@
   </div>
 
   <!-- Board avec colonnes -->
-  <div class="flex gap-6 overflow-x-auto pb-4">
+  <div class="flex gap-6 overflow-x-auto pb-4 relative" bind:this={boardElement}>
     {#each visibleQuestions as question}
       <div
         class="flex-shrink-0 w-80 bg-white rounded-lg shadow-sm border p-4"
@@ -405,6 +472,9 @@
               selected={selectedPostIt?.id === postIt.id}
               isDropTarget={dropTargetPostIt?.id === postIt.id}
               draggable={!readonly}
+              showConnectors={!readonly}
+              isConnecting={isConnecting && connectingPostIt?.id === postIt.id}
+              isConnectionTarget={isConnecting && connectingPostIt?.id !== postIt.id}
               on:edit={updatePostIt}
               on:delete={deletePostIt}
               on:vote={voteForPostIt}
@@ -415,6 +485,8 @@
               on:dragenterpostit={handleDragEnterPostIt}
               on:dragleavepostit={handleDragLeavePostIt}
               on:droponpostit={handleDropOnPostItEvent}
+              on:startconnection={handleStartConnection}
+              on:connect={handleConnect}
             />
           {/each}
 
@@ -435,6 +507,13 @@
         </div>
       </div>
     {/each}
+    
+    <!-- Lignes de connexion -->
+    <ConnectionLines
+      postIts={postIts}
+      containerElement={boardElement}
+      on:removeConnection={handleRemoveConnection}
+    />
   </div>
 
   <!-- Instructions -->
