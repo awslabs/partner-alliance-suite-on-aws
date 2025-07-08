@@ -52,6 +52,7 @@
   let connectionTargets: WorkingBackwardsPostIt[] = [];
   let isCalculatingConnections = false;
   let boardElement: HTMLElement;
+  let connectionLinesComponent: any;
 
   // Réactivité
   $: store = $workingBackwardsStore;
@@ -724,6 +725,27 @@
     
     if (existingRightConnections.includes(targetPostIt.id)) {
       console.log('⚠️ Connexion déjà existante, annulation');
+      
+      // Afficher un feedback utilisateur
+      const notification = document.createElement('div');
+      notification.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-warning text-warning-content px-4 py-2 rounded-lg shadow-lg';
+      notification.innerHTML = `
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+          </svg>
+          <span>Cette connexion existe déjà</span>
+        </div>
+      `;
+      document.body.appendChild(notification);
+      
+      // Supprimer la notification après 3 secondes
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.parentNode.removeChild(notification);
+        }
+      }, 3000);
+      
       isConnecting = false;
       connectingPostIt = null;
       connectionTargets = [];
@@ -810,6 +832,14 @@
       await updatePostIt({ detail: { postIt: updatedTargetPostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
       
       console.log('✅ Connexion supprimée avec succès');
+      
+      // Forcer le recalcul des connexions après suppression
+      setTimeout(() => {
+        if (connectionLinesComponent && connectionLinesComponent.forceRefresh) {
+          console.log('🔄 Force refresh des connexions après suppression');
+          connectionLinesComponent.forceRefresh();
+        }
+      }, 100);
     } catch (error) {
       console.error('❌ Erreur lors de la suppression de connexion:', error);
     } finally {
@@ -999,23 +1029,19 @@
     
     <!-- Lignes de connexion -->
     <ConnectionLines
+      bind:this={connectionLinesComponent}
       postIts={postIts}
       containerElement={boardElement}
       on:removeConnection={handleRemoveConnection}
     />
   </div>
 
-  <!-- Loader pour les connexions -->
+  <!-- Loader pour les connexions - Version simplifiée -->
   {#if isCalculatingConnections}
-    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div class="bg-white rounded-lg p-6 shadow-xl flex flex-col items-center gap-4">
-        <div class="flex items-center gap-3">
-          <span class="loading loading-spinner loading-md text-primary"></span>
-          <span class="text-lg font-medium text-gray-900">Calcul des connexions...</span>
-        </div>
-        <p class="text-sm text-gray-600 text-center">
-          Mise à jour des liens entre les idées en cours
-        </p>
+    <div class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50">
+      <div class="flex items-center gap-2 bg-white rounded-full px-4 py-2 shadow-lg border">
+        <span class="loading loading-spinner loading-sm text-primary"></span>
+        <span class="text-sm text-gray-700">Connexion...</span>
       </div>
     </div>
   {/if}

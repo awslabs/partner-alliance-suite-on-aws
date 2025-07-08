@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
   import { onMount, createEventDispatcher } from 'svelte';
-  import Icon from '$lib/components/ui/Icon.svelte';
 
   // Props
   export let postIts: WorkingBackwardsPostIt[] = [];
@@ -22,123 +21,73 @@
     midpoint: { x: number; y: number };
   }> = [];
   let hoveredConnection: string | null = null;
-  let lastPostItsHash = '';
+  let svgWidth = 0;
+  let svgHeight = 0;
 
-  // Créer un hash des post-its pour détecter les changements
-  function createPostItsHash(postIts: WorkingBackwardsPostIt[]): string {
-    return JSON.stringify(postIts.map(p => ({
-      id: p.id,
-      connectionsRight: p.connectionsRight
-    })));
-  }
-
-  // Calculer les positions des connexions
-  async function calculateConnections() {
+  // Calculer les positions des connexions de manière simplifiée
+  function calculateConnections() {
     if (!containerElement) {
       return;
     }
 
-    // Vérifier si les post-its ont changé
-    const currentHash = createPostItsHash(postIts);
-    if (currentHash === lastPostItsHash && connections.length > 0) {
-      return; // Pas de changement, pas besoin de recalculer
-    }
-    lastPostItsHash = currentHash;
+    // Calculer la taille réelle du contenu scrollable
+    svgWidth = Math.max(containerElement.scrollWidth, containerElement.clientWidth);
+    svgHeight = Math.max(containerElement.scrollHeight, containerElement.clientHeight);
+    
+    const newConnections: typeof connections = [];
+    
+    postIts.forEach(postIt => {
+      if (postIt.connectionsRight && postIt.connectionsRight.length > 0) {
+        const sourceElement = containerElement.querySelector(`[data-postit-id="${postIt.id}"]`) as HTMLElement;
+        if (!sourceElement) {
+          return;
+        }
 
-    // Permettre au DOM de se mettre à jour avant de calculer les positions
-    await new Promise(resolve => setTimeout(resolve, 10));
-
-    try {
-      const newConnections: typeof connections = [];
-      
-      postIts.forEach(postIt => {
-        if (postIt.connectionsRight && postIt.connectionsRight.length > 0) {
-          const sourceElement = containerElement.querySelector(`[data-postit-id="${postIt.id}"]`) as HTMLElement;
-          if (!sourceElement) {
-            console.warn('❌ [ConnectionLines] Élément source non trouvé:', postIt.id);
+        // Éliminer les doublons dans les connexions
+        const uniqueTargets = [...new Set(postIt.connectionsRight)];
+        
+        uniqueTargets.forEach(targetId => {
+          const targetElement = containerElement.querySelector(`[data-postit-id="${targetId}"]`) as HTMLElement;
+          if (!targetElement) {
             return;
           }
 
-          // Éliminer les doublons dans les connexions
-          const uniqueTargets = [...new Set(postIt.connectionsRight)];
+          // TOUJOURS recalculer les positions à partir des éléments HTML réels
+          const sourceRect = sourceElement.getBoundingClientRect();
+          const targetRect = targetElement.getBoundingClientRect();
+          const containerRect = containerElement.getBoundingClientRect();
           
-          uniqueTargets.forEach(targetId => {
-            const targetElement = containerElement.querySelector(`[data-postit-id="${targetId}"]`) as HTMLElement;
-            if (!targetElement) {
-              console.warn('❌ [ConnectionLines] Élément cible non trouvé:', targetId);
-              return;
-            }
+          // Prendre en compte le scroll horizontal et vertical du conteneur
+          const scrollLeft = containerElement.scrollLeft;
+          const scrollTop = containerElement.scrollTop;
+          
+          // Point de départ : centre du bord droit du post-it source
+          const fromX = sourceRect.right - containerRect.left + scrollLeft;
+          const fromY = sourceRect.top + sourceRect.height / 2 - containerRect.top + scrollTop;
+          
+          // Point d'arrivée : centre du bord gauche du post-it cible
+          const toX = targetRect.left - containerRect.left + scrollLeft;
+          const toY = targetRect.top + targetRect.height / 2 - containerRect.top + scrollTop;
+          
+          // Point milieu pour le bouton de suppression
+          const midX = (fromX + toX) / 2;
+          const midY = (fromY + toY) / 2;
 
-            // Utiliser getBoundingClientRect pour obtenir les positions absolues
-            const sourceRect = sourceElement.getBoundingClientRect();
-            const targetRect = targetElement.getBoundingClientRect();
-            const containerRect = containerElement.getBoundingClientRect();
-            
-            // Position du point de départ (bord droit du post-it source)
-            const fromX = sourceRect.right - containerRect.left;
-            const fromY = sourceRect.top + sourceRect.height / 2 - containerRect.top;
-            
-            // Position du point d'arrivée (bord gauche du post-it cible)
-            const toX = targetRect.left - containerRect.left;
-            const toY = targetRect.top + targetRect.height / 2 - containerRect.top;
+          const connection = {
+            from: { x: fromX, y: fromY },
+            to: { x: toX, y: toY },
+            id: `${postIt.id}-${targetId}`,
+            sourceId: postIt.id,
+            targetId: targetId,
+            midpoint: { x: midX, y: midY }
+          };
+          
+          newConnections.push(connection);
+        });
+      }
+    });
 
-            // Calculer le point milieu pour le bouton de suppression
-            const midX = (fromX + toX) / 2;
-            const midY = (fromY + toY) / 2;
-
-            const connection = {
-              from: { x: fromX, y: fromY },
-              to: { x: toX, y: toY },
-              id: `${postIt.id}-${targetId}`,
-              sourceId: postIt.id,
-              targetId: targetId,
-              midpoint: { x: midX, y: midY }
-            };
-            
-            newConnections.push(connection);
-          });
-        }
-      });
-
-      connections = newConnections;
-    } catch (error) {
-      console.error('Erreur lors du calcul des connexions:', error);
-    }
-  }
-
-  // Générer le path SVG avec courbe fluide
-  function generatePath(from: { x: number; y: number }, to: { x: number; y: number }): string {
-    const deltaX = to.x - from.x;
-    const deltaY = to.y - from.y;
-    
-    // Points de contrôle pour une courbe Bézier fluide
-    const controlPoint1X = from.x + deltaX * 0.5;
-    const controlPoint1Y = from.y;
-    const controlPoint2X = from.x + deltaX * 0.5;
-    const controlPoint2Y = to.y;
-    
-    // Courbe Bézier cubique pour un rendu fluide
-    return `M ${from.x} ${from.y} C ${controlPoint1X} ${controlPoint1Y}, ${controlPoint2X} ${controlPoint2Y}, ${to.x} ${to.y}`;
-  }
-
-  // Recalculer lors du redimensionnement (avec debounce)
-  let resizeTimeout: number;
-  function handleResize() {
-    clearTimeout(resizeTimeout);
-    resizeTimeout = setTimeout(() => {
-      lastPostItsHash = ''; // Force le recalcul
-      calculateConnections();
-    }, 100);
-  }
-
-  // Recalculer lors du scroll (avec debounce)
-  let scrollTimeout: number;
-  function handleScroll() {
-    clearTimeout(scrollTimeout);
-    scrollTimeout = setTimeout(() => {
-      lastPostItsHash = ''; // Force le recalcul
-      calculateConnections();
-    }, 50);
+    connections = newConnections;
   }
 
   // Supprimer une connexion
@@ -155,18 +104,53 @@
     hoveredConnection = null;
   }
 
-  // Réactif aux changements de postIts et containerElement
-  $: if (postIts && containerElement) {
-    calculateConnections();
+  // Créer un hash des connexions pour détecter les changements
+  function createConnectionsHash(postIts: WorkingBackwardsPostIt[]): string {
+    return JSON.stringify(postIts.map(p => ({
+      id: p.id,
+      connectionsRight: p.connectionsRight || []
+    })).sort((a, b) => a.id.localeCompare(b.id)));
   }
-  
-  // Réactif spécifique pour containerElement
-  $: if (containerElement) {
-    calculateConnections();
+
+  let lastConnectionsHash = '';
+
+  // Recalculer quand les données changent
+  $: if (postIts && containerElement) {
+    const currentHash = createConnectionsHash(postIts);
+    if (currentHash !== lastConnectionsHash) {
+      lastConnectionsHash = currentHash;
+      // Force un recalcul complet avec un délai pour laisser le DOM se mettre à jour
+      setTimeout(() => {
+        connections = []; // Reset les connexions existantes
+        svgWidth = 0; // Reset les dimensions du SVG
+        svgHeight = 0;
+        calculateConnections();
+      }, 50);
+    }
+  }
+
+  // Fonction pour forcer un refresh complet
+  function forceRefresh() {
+    connections = [];
+    lastConnectionsHash = '';
+    // Reset aussi les dimensions du SVG
+    svgWidth = 0;
+    svgHeight = 0;
+    setTimeout(calculateConnections, 100);
   }
 
   onMount(() => {
     calculateConnections();
+    
+    // Recalculer lors du redimensionnement
+    const handleResize = () => {
+      forceRefresh();
+    };
+    
+    // Recalculer lors du scroll horizontal
+    const handleScroll = () => {
+      forceRefresh();
+    };
     
     window.addEventListener('resize', handleResize);
     
@@ -180,20 +164,23 @@
       if (containerElement) {
         containerElement.removeEventListener('scroll', handleScroll);
       }
-      clearTimeout(resizeTimeout);
-      clearTimeout(scrollTimeout);
     };
   });
+
+  // Exposer la fonction de refresh pour debug
+  if (typeof window !== 'undefined') {
+    (window as any).refreshConnections = forceRefresh;
+  }
 </script>
 
 {#if containerElement}
   <svg
     bind:this={svgElement}
-    class="absolute inset-0 pointer-events-none z-0"
-    style="width: 100%; height: 100%;"
+    class="absolute top-0 left-0 pointer-events-none z-0"
+    style="width: {svgWidth}px; height: {svgHeight}px;"
   >
     {#each connections as connection (connection.id)}
-      <!-- Groupe pour chaque connexion avec gestion du survol -->
+      <!-- Groupe pour chaque connexion -->
       <g
         on:mouseenter={() => handleConnectionHover(connection.id)}
         on:mouseleave={handleConnectionLeave}
@@ -201,19 +188,21 @@
         role="button"
         tabindex="0"
       >
-        <!-- Ligne de connexion rouge courbée -->
-        <path
-          d={generatePath(connection.from, connection.to)}
+        <!-- Ligne de connexion droite simple -->
+        <line
+          x1={connection.from.x}
+          y1={connection.from.y}
+          x2={connection.to.x}
+          y2={connection.to.y}
           stroke="#ef4444"
-          stroke-width="3"
-          fill="none"
+          stroke-width="2"
           stroke-linecap="round"
           class="drop-shadow-sm cursor-pointer"
         />
         
-        <!-- Flèche rouge à la fin -->
+        <!-- Flèche à la fin -->
         <polygon
-          points="{connection.to.x - 10},{connection.to.y - 5} {connection.to.x},{connection.to.y} {connection.to.x - 10},{connection.to.y + 5}"
+          points="{connection.to.x - 8},{connection.to.y - 4} {connection.to.x},{connection.to.y} {connection.to.x - 8},{connection.to.y + 4}"
           fill="#ef4444"
           class="drop-shadow-sm"
         />
@@ -225,7 +214,7 @@
             <circle
               cx="0"
               cy="0"
-              r="12"
+              r="10"
               fill="white"
               stroke="#ef4444"
               stroke-width="2"
@@ -238,9 +227,9 @@
             />
             <!-- Icône X -->
             <path
-              d="M-4,-4 L4,4 M4,-4 L-4,4"
+              d="M-3,-3 L3,3 M3,-3 L-3,3"
               stroke="#ef4444"
-              stroke-width="2"
+              stroke-width="1.5"
               stroke-linecap="round"
               class="cursor-pointer pointer-events-none"
             />
