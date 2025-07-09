@@ -163,15 +163,26 @@
     </div>
   {/if}
 
-  <!-- Indicateur de pile (cliquable) -->
+  <!-- Indicateur de pile -->
   {#if postIt.stackChildren && postIt.stackChildren.length > 0}
-    <button
-      class="absolute -top-2 -left-2 bg-blue-500 hover:bg-blue-600 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold shadow-md transition-colors duration-200 z-10"
-      on:click|stopPropagation={(e) => dispatch('managestack', { postIt, event: e })}
-      title="Gérer la pile ({postIt.stackChildren.length + 1} post-its)"
-    >
-      {postIt.stackChildren.length + 1}
-    </button>
+    {#if readonly}
+      <!-- Mode lecture seule : indicateur non cliquable -->
+      <div
+        class="absolute -top-2 -left-2 bg-blue-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold shadow-md z-10"
+        title="Pile de {postIt.stackChildren.length + 1} post-its"
+      >
+        {postIt.stackChildren.length + 1}
+      </div>
+    {:else}
+      <!-- Mode édition : indicateur cliquable -->
+      <button
+        class="absolute -top-2 -left-2 bg-blue-500 hover:bg-blue-600 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold shadow-md transition-colors duration-200 z-10"
+        on:click|stopPropagation={(e) => dispatch('managestack', { postIt, event: e })}
+        title="Gérer la pile ({postIt.stackChildren.length + 1} post-its)"
+      >
+        {postIt.stackChildren.length + 1}
+      </button>
+    {/if}
   {/if}
 
   <!-- Indicateur de drop target pour empilement -->

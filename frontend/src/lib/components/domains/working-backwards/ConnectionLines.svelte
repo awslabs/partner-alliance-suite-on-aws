@@ -5,6 +5,7 @@
   // Props
   export let postIts: WorkingBackwardsPostIt[] = [];
   export let containerElement: HTMLElement | null = null;
+  export let readonly = false;
 
   // Events
   const dispatch = createEventDispatcher<{
@@ -205,8 +206,8 @@
           class="drop-shadow-sm"
         />
         
-        <!-- Bouton de suppression au milieu (visible au survol) -->
-        {#if hoveredConnection === connection.id}
+        <!-- Bouton de suppression au milieu (visible au survol, seulement en mode édition) -->
+        {#if hoveredConnection === connection.id && !readonly}
           <g transform="translate({connection.midpoint.x}, {connection.midpoint.y})">
             <!-- Cercle de fond -->
             <circle

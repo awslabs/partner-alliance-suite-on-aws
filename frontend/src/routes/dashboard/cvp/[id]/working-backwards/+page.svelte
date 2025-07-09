@@ -5,7 +5,7 @@
   import type { CVP, WorkingBackwardsAnalysis } from '$lib/types/domains.types';
   import { cvpActions } from '$lib/stores/cvp';
   import { workingBackwardsActions, workingBackwardsStore } from '$lib/stores/working-backwards';
-  import WorkingBackwardsBoard from '$lib/components/domains/working-backwards/WorkingBackwardsBoard.svelte';
+  import WorkingBackwards from '$lib/components/domains/working-backwards/WorkingBackwards.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
 
   // Paramètres de la route
@@ -176,10 +176,13 @@
   {:else if analysis}
     <!-- Board Working Backwards -->
     <div class="h-full">
-      <WorkingBackwardsBoard
+      <WorkingBackwards
+        {cvpId}
         {analysis}
         {isNewAnalysis}
         readonly={false}
+        showTitle={false}
+        showActions={false}
         on:export={handleExport}
         on:save={handleSave}
       />

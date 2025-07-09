@@ -3,7 +3,7 @@
   import { page } from "$app/stores";
   import { goto } from "$app/navigation";
   import CVPCard from "$lib/components/domains/cvp/CVPCard.svelte";
-  import WorkingBackwardsPreview from "$lib/components/domains/working-backwards/WorkingBackwardsPreview.svelte";
+  import WorkingBackwards from "$lib/components/domains/working-backwards/WorkingBackwards.svelte";
   import {
     selectedCVP,
     cvpOperations,
@@ -176,7 +176,7 @@
       />
 
       <!-- Section Working Backwards -->
-      <WorkingBackwardsPreview cvpId={$selectedCVP.id} />
+      <WorkingBackwards cvpId={$selectedCVP.id} readonly={true} />
     </div>
   {:else}
     <div class="not-found-container">
