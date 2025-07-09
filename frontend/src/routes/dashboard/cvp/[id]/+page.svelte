@@ -176,18 +176,7 @@
       />
 
       <!-- Section Working Backwards -->
-      <div>
-        <div class="mb-4">
-          <h2 class="text-xl font-semibold text-gray-900 mb-2">
-            Analyse Working Backwards
-          </h2>
-          <p class="text-gray-600 text-sm">
-            Structurez votre réflexion avec la méthodologie Working Backwards pour définir clairement votre proposition de valeur.
-          </p>
-        </div>
-        
-        <WorkingBackwardsPreview cvpId={$selectedCVP.id} />
-      </div>
+      <WorkingBackwardsPreview cvpId={$selectedCVP.id} />
     </div>
   {:else}
     <div class="not-found-container">
