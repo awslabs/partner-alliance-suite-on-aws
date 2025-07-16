@@ -10,6 +10,7 @@
   import { WORKING_BACKWARDS_QUESTIONS } from '$lib/types/domains.types';
   import { workingBackwardsActions, workingBackwardsStore } from '$lib/stores/working-backwards';
   import { workingBackwardsService } from '$lib/services/working-backwards.service';
+  import { WorkingBackwardsExportService } from '$lib/services/working-backwards-export.service';
   import PostItComponent from './WorkingBackwardsPostIt.svelte';
   import StackMenu from './StackMenu.svelte';
   import ConnectionLines from './ConnectionLines.svelte';
@@ -59,6 +60,9 @@
   let isCalculatingConnections = false;
   let boardElement: HTMLElement;
   let connectionLinesComponent: any;
+  
+  // États d'export
+  let isExporting = false;
 
   // Réactivité
   $: store = $workingBackwardsStore;
@@ -765,6 +769,25 @@
       dispatch('export', { analysis: currentAnalysis });
     }
   }
+
+  // Export PPTX
+  async function handleExportPptx() {
+    if (!currentAnalysis) return;
+    
+    try {
+      isExporting = true;
+      await WorkingBackwardsExportService.exportToPptx(cvpId, {
+        customTitle: currentAnalysis.title,
+        includeConnections: true,
+        includeVotes: true
+      });
+    } catch (error: any) {
+      console.error('Erreur lors de l\'export PPTX:', error);
+      alert('Erreur lors de l\'export PPTX: ' + error.message);
+    } finally {
+      isExporting = false;
+    }
+  }
 </script>
 
 <!-- BOARD LAYOUT - Design basé sur WorkingBackwardsBoard -->
@@ -802,6 +825,20 @@
           
           {#if showActions}
             <div class="flex items-center gap-2 ml-4">
+              <button
+                class="btn btn-sm btn-primary"
+                on:click={handleExportPptx}
+                disabled={isExporting}
+                title="Exporter en PowerPoint"
+              >
+                {#if isExporting}
+                  <span class="loading loading-spinner loading-xs"></span>
+                  Export...
+                {:else}
+                  <Icon name="arrow-down-tray" size="sm" />
+                  Exporter PPTX
+                {/if}
+              </button>
               <a
                 href="/dashboard/cvp/{cvpId}/working-backwards"
                 class="btn btn-sm btn-outline"

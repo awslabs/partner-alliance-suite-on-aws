@@ -31,6 +31,7 @@ export class ApiStack extends cdk.Stack {
   public readonly cvpFunction: lambda.Function;
   public readonly workingBackwardsAnalysisFunction: lambda.Function;
   public readonly workingBackwardsPostItFunction: lambda.Function;
+  public readonly workingBackwardsExportFunction: lambda.Function;
 
   constructor(scope: Construct, id: string, props: ApiStackProps) {
     super(scope, id, props);
@@ -229,6 +230,22 @@ export class ApiStack extends cdk.Stack {
       description: 'Working Backwards Post-it handler',
     });
 
+    // Lambda Function pour Working Backwards Export (avec plus de ressources pour l'export PPTX)
+    this.workingBackwardsExportFunction = new lambda.Function(this, 'WorkingBackwardsExportFunction', {
+      runtime: lambda.Runtime.NODEJS_18_X,
+      handler: 'domains/cvp/handlers/working-backwards-export-handler.workingBackwardsExportHandler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      functionName: 'working-backwards-export',
+      environment: {
+        WORKING_BACKWARDS_ANALYSIS_TABLE_NAME: props.tables.workingBackwardsAnalysis.tableName,
+        WORKING_BACKWARDS_POSTIT_TABLE_NAME: props.tables.workingBackwardsPostIt.tableName,
+        NODE_ENV: 'production',
+      },
+      timeout: cdk.Duration.seconds(60), // Augmenté pour l'export PPTX
+      memorySize: 512, // Augmenté pour l'export PPTX
+      description: 'Working Backwards Export handler with PPTX generation',
+    });
+
     // Attribution des permissions DynamoDB aux fonctions Lambda
     this.customerReferencesFunction.addToRolePolicy(dynamoDbPolicy);
     this.packagedOfferingsFunction.addToRolePolicy(dynamoDbPolicy);
@@ -237,6 +254,7 @@ export class ApiStack extends cdk.Stack {
     this.cvpFunction.addToRolePolicy(dynamoDbPolicy);
     this.workingBackwardsAnalysisFunction.addToRolePolicy(dynamoDbPolicy);
     this.workingBackwardsPostItFunction.addToRolePolicy(dynamoDbPolicy);
+    this.workingBackwardsExportFunction.addToRolePolicy(dynamoDbPolicy);
 
     // Ajout des permissions API Gateway au rôle authentifié de l'Identity Pool
     // Utilisation d'un ARN générique pour éviter la dépendance circulaire
@@ -654,6 +672,35 @@ export class ApiStack extends cdk.Stack {
       ...corsMethodOptions,
     });
 
+    // Routes Export pour CVP Working Backwards
+    const cvpWorkingBackwardsExportResource = cvpItemResource.addResource('working-backwards-export');
+    const cvpWorkingBackwardsExportPptxResource = cvpWorkingBackwardsExportResource.addResource('pptx');
+
+    // Intégrations Lambda pour Working Backwards Export
+    const workingBackwardsExportIntegration = new apigateway.LambdaIntegration(this.workingBackwardsExportFunction, {
+      proxy: true,
+    });
+
+    // Méthodes Export PPTX Working Backwards - Configuration spéciale pour les fichiers binaires
+    cvpWorkingBackwardsExportPptxResource.addMethod('POST', workingBackwardsExportIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      methodResponses: [{
+        statusCode: '200',
+        responseParameters: {
+          'method.response.header.Access-Control-Allow-Origin': true,
+          'method.response.header.Access-Control-Allow-Headers': true,
+          'method.response.header.Access-Control-Allow-Methods': true,
+          'method.response.header.Content-Type': true,
+          'method.response.header.Content-Disposition': true,
+          'method.response.header.Content-Length': true,
+        },
+      }],
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
+    });
+
     // Routes Working Backwards Analysis
     const workingBackwardsAnalysisResource = this.api.root.addResource('working-backwards-analysis');
     const workingBackwardsAnalysisItemResource = workingBackwardsAnalysisResource.addResource('{id}');
@@ -809,6 +856,12 @@ export class ApiStack extends cdk.Stack {
       value: this.workingBackwardsPostItFunction.functionName,
       description: 'Working Backwards Post-it Lambda Function Name',
       exportName: 'WorkingBackwardsPostItFunctionName',
+    });
+
+    new cdk.CfnOutput(this, 'WorkingBackwardsExportFunctionName', {
+      value: this.workingBackwardsExportFunction.functionName,
+      description: 'Working Backwards Export Lambda Function Name',
+      exportName: 'WorkingBackwardsExportFunctionName',
     });
   }
 }

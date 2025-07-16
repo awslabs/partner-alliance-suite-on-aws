@@ -723,3 +723,120 @@ export const ROADMAP_VALIDATION = {
   dateFormat: /^\d{4}-\d{2}-\d{2}$/,
   hexColor: /^#[0-9A-Fa-f]{6}$/
 } as const;
+
+// ============================================================================
+// WORKING BACKWARDS DOMAIN
+// ============================================================================
+
+/**
+ * Working Backwards Question - Questions de la méthodologie Working Backwards
+ */
+export type WorkingBackwardsQuestion = 'customer' | 'problem' | 'big_idea' | 'validation' | 'experience';
+
+/**
+ * Working Backwards Analysis - Analyse Working Backwards complète
+ */
+export interface WorkingBackwardsAnalysis extends BaseEntity {
+  cvpId: string;                           // ID de la CVP associée
+  title: string;                           // Titre de l'analyse
+  description?: string;                    // Description optionnelle
+  currentStep: WorkingBackwardsQuestion;   // Étape actuelle
+  status: 'draft' | 'completed' | 'archived';
+}
+
+/**
+ * Working Backwards Post-It - Post-it individuel
+ */
+export interface WorkingBackwardsPostIt extends BaseEntity {
+  analysisId: string;                      // ID de l'analyse
+  content: string;                         // Contenu du post-it
+  question: WorkingBackwardsQuestion;      // Question associée
+  votes: number;                           // Nombre de votes
+  position: { x: number; y: number };      // Position sur le board
+  
+  // Gestion des connexions
+  connections?: string[];                  // IDs des post-its connectés (legacy)
+  connectionsRight?: string[];             // IDs des post-its connectés à droite
+  connectionsLeft?: string[];              // IDs des post-its connectés à gauche
+  
+  // Gestion des stacks
+  stackParentId?: string | null;           // ID du post-it parent (si empilé)
+  stackChildren?: string[];                // IDs des post-its enfants (si parent)
+  stackOrder?: number;                     // Ordre dans la pile
+}
+
+/**
+ * Create Working Backwards Analysis Request
+ */
+export interface CreateWorkingBackwardsAnalysisRequest {
+  cvpId: string;
+  title: string;
+  description?: string;
+  currentStep?: WorkingBackwardsQuestion;
+}
+
+/**
+ * Update Working Backwards Analysis Request
+ */
+export interface UpdateWorkingBackwardsAnalysisRequest extends Partial<CreateWorkingBackwardsAnalysisRequest> {
+  id: string;
+  status?: 'draft' | 'completed' | 'archived';
+}
+
+/**
+ * Create Working Backwards Post-It Request
+ */
+export interface CreateWorkingBackwardsPostItRequest {
+  analysisId: string;
+  content: string;
+  question: WorkingBackwardsQuestion;
+  position: { x: number; y: number };
+}
+
+/**
+ * Update Working Backwards Post-It Request
+ */
+export interface UpdateWorkingBackwardsPostItRequest {
+  id: string;
+  content?: string;
+  question?: WorkingBackwardsQuestion;
+  votes?: number;
+  position?: { x: number; y: number };
+  connections?: string[];
+  connectionsRight?: string[];
+  connectionsLeft?: string[];
+  stackParentId?: string | null;
+  stackChildren?: string[];
+  stackOrder?: number;
+}
+
+/**
+ * Questions Working Backwards avec métadonnées
+ */
+export const WORKING_BACKWARDS_QUESTIONS = [
+  {
+    value: 'customer' as const,
+    label: 'Qui est le client?',
+    description: 'Définir clairement qui est le client cible'
+  },
+  {
+    value: 'problem' as const,
+    label: 'Quel est le problème / l\'opportunité ?',
+    description: 'Identifier le problème ou l\'opportunité à adresser'
+  },
+  {
+    value: 'big_idea' as const,
+    label: 'Quelle est la grande idée ?',
+    description: 'Définir la solution ou l\'idée principale'
+  },
+  {
+    value: 'validation' as const,
+    label: 'Comment est-ce que l\'on sait ce que veut le client ?',
+    description: 'Méthodes de validation et de feedback client'
+  },
+  {
+    value: 'experience' as const,
+    label: 'A quoi ressemble l\'expérience client ?',
+    description: 'Description de l\'expérience utilisateur finale'
+  }
+] as const;
