@@ -140,7 +140,7 @@ export class WorkingBackwardsPptxService {
 
     // Dimensions pour 5 colonnes sur slide standard (10x7.5 pouces)
     const startY = 1.0;
-    const availableHeight = 5.5;
+    const availableHeight = 4.5; // Hauteur réduite pour tenir dans le slide (7.5 - 1.0 - 2.0 marge)
     const availableWidth = 9.0;
     const columnCount = 5;
     const columnWidth = availableWidth / columnCount;
@@ -310,7 +310,7 @@ export class WorkingBackwardsPptxService {
 
             if (!processedConnections.has(connectionKey)) {
               processedConnections.add(connectionKey);
-              
+
               const sourceShapeName = postItShapes.get(postIt.id);
               const targetShapeName = postItShapes.get(targetId);
 
