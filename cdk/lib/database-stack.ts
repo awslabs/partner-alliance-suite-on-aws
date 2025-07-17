@@ -10,6 +10,7 @@ export class DatabaseStack extends cdk.Stack {
   public readonly cvpTable: dynamodb.Table;
   public readonly workingBackwardsAnalysisTable: dynamodb.Table;
   public readonly workingBackwardsPostItTable: dynamodb.Table;
+  public readonly narrativesTable: dynamodb.Table;
 
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
@@ -226,6 +227,62 @@ export class DatabaseStack extends cdk.Stack {
       },
     });
 
+    // Table Narratives
+    this.narrativesTable = new dynamodb.Table(this, 'NarrativesTable', {
+      tableName: 'Narratives',
+      partitionKey: {
+        name: 'id',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'version',
+        type: dynamodb.AttributeType.NUMBER,
+      },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamodb.TableEncryption.AWS_MANAGED,
+      pointInTimeRecovery: true,
+      removalPolicy: cdk.RemovalPolicy.RETAIN, // Préserver les données
+    });
+
+    // Index secondaire global pour rechercher par matrice de solutions
+    this.narrativesTable.addGlobalSecondaryIndex({
+      indexName: 'SolutionMatrixIndex',
+      partitionKey: {
+        name: 'solutionMatrixId',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'version',
+        type: dynamodb.AttributeType.NUMBER,
+      },
+    });
+
+    // Index secondaire global pour rechercher par CVP
+    this.narrativesTable.addGlobalSecondaryIndex({
+      indexName: 'CVPIndex',
+      partitionKey: {
+        name: 'cvpId',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'version',
+        type: dynamodb.AttributeType.NUMBER,
+      },
+    });
+
+    // Index secondaire global pour rechercher par créateur
+    this.narrativesTable.addGlobalSecondaryIndex({
+      indexName: 'CreatedByIndex',
+      partitionKey: {
+        name: 'createdBy',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'createdAt',
+        type: dynamodb.AttributeType.STRING,
+      },
+    });
+
     // Outputs
     new cdk.CfnOutput(this, 'CustomerReferencesTableName', {
       value: this.customerReferencesTable.tableName,
@@ -267,6 +324,12 @@ export class DatabaseStack extends cdk.Stack {
       value: this.workingBackwardsPostItTable.tableName,
       description: 'Working Backwards Post-it DynamoDB Table Name',
       exportName: 'WorkingBackwardsPostItTableName',
+    });
+
+    new cdk.CfnOutput(this, 'NarrativesTableName', {
+      value: this.narrativesTable.tableName,
+      description: 'Narratives DynamoDB Table Name',
+      exportName: 'NarrativesTableName',
     });
   }
 }
