@@ -39,6 +39,21 @@ import {
   DEFAULT_WORKSTREAM_COLORS
 } from '../src/shared/types/index';
 
+// Import des types CVP et Working Backwards
+import {
+  CVP,
+  CVPStatus,
+  WorkingBackwardsAnalysis,
+  WorkingBackwardsPostIt as BaseWorkingBackwardsPostIt,
+  WorkingBackwardsQuestion,
+  WORKING_BACKWARDS_QUESTIONS
+} from '../src/domains/cvp/types/index';
+
+// Type étendu pour le script avec analysisId
+interface WorkingBackwardsPostIt extends BaseWorkingBackwardsPostIt {
+  analysisId: string;
+}
+
 // Configuration AWS avec profil dev
 const client = new DynamoDBClient({
   region: process.env.AWS_REGION || 'us-east-1',
@@ -61,7 +76,10 @@ const TABLES = {
   CUSTOMER_REFERENCES: 'CustomerReferences',
   PACKAGED_OFFERINGS: 'PackagedOfferings',
   APN_DESIGNATIONS: 'APNDesignations',
-  SOLUTION_MATRIX: 'SolutionMatrix'
+  SOLUTION_MATRIX: 'SolutionMatrix',
+  CVP: 'CVP',
+  WORKING_BACKWARDS_ANALYSIS: 'WorkingBackwardsAnalysis',
+  WORKING_BACKWARDS_POSTITS: 'WorkingBackwardsPostIt'
 };
 
 // Données de base pour la génération
@@ -72,7 +90,7 @@ const INDUSTRIES = [
 ];
 
 const REGIONS = [
-  'North America', 'Europe', 'Asia Pacific', 'Latin America', 
+  'North America', 'Europe', 'Asia Pacific', 'Latin America',
   'Middle East', 'Africa', 'Global'
 ];
 
@@ -83,7 +101,7 @@ const AWS_SERVICES = [
 ];
 
 const COMPANY_NAMES = [
-  'TechCorp Solutions', 'Global Finance Ltd', 'HealthTech Innovations', 
+  'TechCorp Solutions', 'Global Finance Ltd', 'HealthTech Innovations',
   'RetailMax Systems', 'Manufacturing Pro', 'EduTech Platform',
   'GovCloud Services', 'MediaStream Corp', 'TransLogistics Inc',
   'EnergyFlow Systems', 'PropTech Solutions', 'CharityConnect',
@@ -147,7 +165,7 @@ function generateId(): string {
   try {
     return randomUUID();
   } catch {
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
       const r = Math.random() * 16 | 0;
       const v = c == 'x' ? r : (r & 0x3 | 0x8);
       return v.toString(16);
@@ -195,7 +213,7 @@ function generatePhone(): string {
 function generateCustomerReferences(count: number): CustomerReference[] {
   const references: CustomerReference[] = [];
   const now = new Date();
-  
+
   for (let i = 0; i < count; i++) {
     const clientName = randomChoice(COMPANY_NAMES);
     const projectType = randomChoice(PROJECT_TYPES);
@@ -203,9 +221,9 @@ function generateCustomerReferences(count: number): CustomerReference[] {
     const region = randomChoice(REGIONS);
     const services = randomChoices(AWS_SERVICES, randomInt(3, 8));
     const createdDate = new Date(now.getTime() - randomInt(0, 365 * 24 * 60 * 60 * 1000));
-    
+
     const contactName = `${randomChoice(['John', 'Jane', 'Michael', 'Sarah', 'David', 'Lisa', 'Robert', 'Emily'])} ${randomChoice(['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis'])}`;
-    
+
     const contactPerson: ContactPerson = {
       name: contactName,
       title: randomChoice(['CTO', 'IT Director', 'VP Engineering', 'Lead Architect', 'DevOps Manager']),
@@ -343,7 +361,7 @@ function generatePackagedOfferings(count: number, customerReferences: CustomerRe
   for (let i = 0; i < count; i++) {
     const template = offeringTemplates[i % offeringTemplates.length];
     const createdDate = new Date(now.getTime() - randomInt(0, 180 * 24 * 60 * 60 * 1000));
-    
+
     // Sélectionner des références clients aléatoires (2-6 références par offering)
     const selectedReferences = randomChoices(customerReferences, randomInt(2, 6));
     const primaryReference = randomChoice(selectedReferences);
@@ -352,7 +370,7 @@ function generatePackagedOfferings(count: number, customerReferences: CustomerRe
       id: generateId(),
       createdAt: createdDate.toISOString(),
       updatedAt: createdDate.toISOString(),
-      name: i > 9 ? `${template.name} v${Math.floor(i/10) + 2}` : template.name,
+      name: i > 9 ? `${template.name} v${Math.floor(i / 10) + 2}` : template.name,
       description: template.description,
       category: template.category,
       subcategory: randomChoice(['Standard', 'Premium', 'Enterprise']),
@@ -431,19 +449,19 @@ function generateAPNDesignations(count: number, customerReferences: CustomerRefe
   for (let i = 0; i < count; i++) {
     const template = designationTemplates[i % designationTemplates.length];
     const createdDate = new Date(now.getTime() - randomInt(0, 365 * 24 * 60 * 60 * 1000));
-    
+
     // Sélectionner des références clients (max 4)
     const selectedReferences = randomChoices(customerReferences, randomInt(2, 4));
-    
+
     // Sélectionner une offre packagée associée (optionnel)
     const associatedOffering = Math.random() > 0.3 ? randomChoice(packagedOfferings) : undefined;
 
     const statuses: APNDesignationStatus[] = ['à démarrer', 'en cours', 'soumise', 'passée', 'archivée'];
     const status = randomChoice(statuses);
-    
+
     let dateObtention: string | undefined;
     let dateRenouvellement: string | undefined;
-    
+
     if (status === 'passée') {
       dateObtention = new Date(createdDate.getTime() + randomInt(30, 180) * 24 * 60 * 60 * 1000).toISOString();
       dateRenouvellement = new Date(new Date(dateObtention).getTime() + 365 * 24 * 60 * 60 * 1000).toISOString();
@@ -453,7 +471,7 @@ function generateAPNDesignations(count: number, customerReferences: CustomerRefe
       id: generateId(),
       createdAt: createdDate.toISOString(),
       updatedAt: createdDate.toISOString(),
-      nom: `${template.designation} ${i > 8 ? `(${Math.floor(i/9) + 1})` : ''}`,
+      nom: `${template.designation} ${i > 8 ? `(${Math.floor(i / 9) + 1})` : ''}`,
       type: template.type,
       designation: template.designation,
       statut: status,
@@ -472,7 +490,7 @@ function generateAPNDesignations(count: number, customerReferences: CustomerRefe
 // Génération des roadmaps
 function generateRoadmapConfig(startQuarter: string, endQuarter: string): RoadmapConfig {
   const now = new Date();
-  
+
   // Générer les chantiers avec des couleurs par défaut
   const workstreams: RoadmapWorkstream[] = DEFAULT_WORKSTREAMS.map((template, index) => {
     const workstream: RoadmapWorkstream = {
@@ -543,7 +561,7 @@ function generateActivitiesForWorkstream(workstreamName: string, startQuarter: s
   };
 
   const templates = activityTemplates[workstreamName] || ['Activité générique'];
-  
+
   // Générer 3-5 activités par chantier
   const activityCount = randomInt(3, 5);
   const selectedTemplates = randomChoices(templates, activityCount);
@@ -571,7 +589,7 @@ function generateMilestonesForWorkstream(workstreamName: string, startQuarter: s
   const now = new Date();
 
   // Définir les jalons par chantier
-  const milestoneTemplates: Record<string, Array<{name: string, metric?: string}>> = {
+  const milestoneTemplates: Record<string, Array<{ name: string, metric?: string }>> = {
     'BUILD': [
       { name: 'MVP Analytics Livré', metric: '100% fonctionnalités core' },
       { name: 'Architecture Serverless Validée', metric: 'Performance < 200ms' },
@@ -595,7 +613,7 @@ function generateMilestonesForWorkstream(workstreamName: string, startQuarter: s
   };
 
   const templates = milestoneTemplates[workstreamName] || [{ name: 'Jalon générique' }];
-  
+
   // Générer 2-3 jalons par chantier
   const milestoneCount = randomInt(2, 3);
   const selectedTemplates = randomChoices(templates, milestoneCount);
@@ -620,10 +638,10 @@ function generateMilestonesForWorkstream(workstreamName: string, startQuarter: s
 function generateRandomDateInQuarterRange(startQuarter: string, endQuarter: string, position: number): Date {
   const startDate = quarterToDate(startQuarter);
   const endDate = quarterToDate(endQuarter, true); // Fin du trimestre
-  
+
   const timeDiff = endDate.getTime() - startDate.getTime();
   const randomTime = startDate.getTime() + (timeDiff * position);
-  
+
   return new Date(randomTime);
 }
 
@@ -631,9 +649,9 @@ function quarterToDate(quarter: string, endOfQuarter: boolean = false): Date {
   const [q, year] = quarter.split(' ');
   const quarterNum = parseInt(q.replace('Q', ''));
   const yearNum = parseInt(year);
-  
+
   const month = (quarterNum - 1) * 3; // Q1=0, Q2=3, Q3=6, Q4=9
-  
+
   if (endOfQuarter) {
     // Dernier jour du trimestre
     return new Date(yearNum, month + 3, 0); // 0 = dernier jour du mois précédent
@@ -651,9 +669,9 @@ function generateSolutionMatrices(customerReferences: CustomerReference[], packa
   // Horizontaux = gammes de services (lignes) | Verticaux = secteurs clients (colonnes)
   const matrix1Horizontals = ['Data & Analytics', 'Cloud Migration', 'DevOps & Automation', 'Security & Compliance', 'AI/ML & Serverless'];
   const matrix1Verticals = ['Finance', 'Healthcare', 'Retail', 'Manufacturing', 'Government'];
-  
+
   const matrix1Cells: MatrixCell[][] = [];
-  
+
   // Parcourir les lignes (horizontaux = technologies)
   for (let h = 0; h < matrix1Horizontals.length; h++) {
     const row: MatrixCell[] = [];
@@ -663,7 +681,7 @@ function generateSolutionMatrices(customerReferences: CustomerReference[], packa
       const relevantReferences = customerReferences
         .filter(ref => ref.industry.toLowerCase().includes(matrix1Verticals[v].toLowerCase()))
         .slice(0, randomInt(1, 3));
-      
+
       // Sélectionner des offres par technologie (lignes)
       const relevantOfferings = packagedOfferings
         .filter(off =>
@@ -734,9 +752,9 @@ function generateSolutionMatrices(customerReferences: CustomerReference[], packa
   // Horizontaux = services AWS (lignes) | Verticaux = types d'entreprises (colonnes)
   const matrix2Horizontals = ['Compute & Storage', 'Database & Analytics', 'Networking & CDN', 'Security & Identity', 'Serverless & Containers'];
   const matrix2Verticals = ['Startup', 'SMB', 'Enterprise', 'Public Sector', 'Global Corp'];
-  
+
   const matrix2Cells: MatrixCell[][] = [];
-  
+
   // Parcourir les lignes (horizontaux = services AWS)
   for (let h = 0; h < matrix2Horizontals.length; h++) {
     const row: MatrixCell[] = [];
@@ -764,7 +782,7 @@ function generateSolutionMatrices(customerReferences: CustomerReference[], packa
           return Math.random() > 0.5;
         })
         .slice(0, randomInt(1, 2));
-      
+
       // Sélectionner des offres par catégorie de service AWS (lignes)
       const relevantOfferings = packagedOfferings
         .filter(off => {
@@ -851,10 +869,258 @@ function generateSolutionMatrices(customerReferences: CustomerReference[], packa
   return matrices;
 }
 
+// ============================================================================
+// GÉNÉRATION CVP ET WORKING BACKWARDS
+// ============================================================================
+
+function generateCVPs(packagedOfferings: PackagedOffering[]): CVP[] {
+  const now = generateTimestamp();
+
+  const cvpTemplates = [
+    {
+      title: 'Plateforme Analytics Cloud pour le Retail',
+      description: 'Solution complète d\'analytics en temps réel pour optimiser l\'expérience client retail',
+      category: 'Data & Analytics'
+    },
+    {
+      title: 'Migration Cloud Sécurisée pour la Finance',
+      description: 'Migration complète vers AWS avec conformité réglementaire pour institutions financières',
+      category: 'Cloud Migration'
+    }
+  ];
+
+  return cvpTemplates.map((template, index) => {
+    // Trouver une offre packagée correspondante pour assurer la cohérence
+    const relatedOffering = packagedOfferings.find(offering =>
+      offering.category.toLowerCase().includes(template.category.toLowerCase().split(' ')[0])
+    );
+
+    const cvp: CVP = {
+      id: generateId(),
+      createdAt: now,
+      updatedAt: now,
+      title: template.title,
+      packagedOfferingId: relatedOffering?.id,
+      status: 'active' as CVPStatus
+    };
+
+    console.log(`📋 CVP générée: ${cvp.title}${relatedOffering ? ` (liée à: ${relatedOffering.name})` : ''}`);
+    return cvp;
+  });
+}
+
+function generateWorkingBackwardsAnalyses(cvps: CVP[]): WorkingBackwardsAnalysis[] {
+  const now = generateTimestamp();
+
+  const analysisTemplates = [
+    {
+      title: 'Analyse Working Backwards - Plateforme Analytics Retail',
+      description: 'Analyse complète pour définir la proposition de valeur de notre plateforme analytics retail'
+    },
+    {
+      title: 'Analyse Working Backwards - Migration Cloud Finance',
+      description: 'Définition de la proposition de valeur pour notre offre de migration cloud sécurisée'
+    }
+  ];
+
+  return cvps.map((cvp, index) => {
+    const template = analysisTemplates[index];
+
+    const analysis: WorkingBackwardsAnalysis = {
+      id: generateId(),
+      createdAt: now,
+      updatedAt: now,
+      cvpId: cvp.id,
+      title: template.title,
+      description: template.description,
+      postIts: [], // Sera rempli par generateWorkingBackwardsPostIts
+      currentStep: 'experience', // Analyse complète
+      isCompleted: true
+    };
+
+    console.log(`🔄 Analyse Working Backwards générée: ${analysis.title}`);
+    return analysis;
+  });
+}
+
+function generateWorkingBackwardsPostIts(analyses: WorkingBackwardsAnalysis[]): WorkingBackwardsPostIt[] {
+  const now = generateTimestamp();
+  const allPostIts: WorkingBackwardsPostIt[] = [];
+
+  const analysisTemplates = [
+    {
+      // Template pour Plateforme Analytics Retail
+      postItContents: {
+        customer: [
+          'Directeurs Marketing des enseignes retail',
+          'Responsables e-commerce des marques',
+          'Analystes business des retailers',
+          'CDO (Chief Data Officer) retail'
+        ],
+        problem: [
+          'Données clients dispersées dans plusieurs systèmes',
+          'Manque de vision temps réel du comportement client',
+          'Difficultés à personnaliser l\'expérience',
+          'ROI marketing difficile à mesurer'
+        ],
+        big_idea: [
+          'Plateforme unifiée d\'analytics client temps réel',
+          'IA prédictive pour recommandations personnalisées',
+          'Dashboard exécutif avec KPIs métier',
+          'API pour intégration avec systèmes existants'
+        ],
+        validation: [
+          'Interviews avec 15 directeurs marketing retail',
+          'POC avec 3 clients pilotes',
+          'Analyse concurrentielle approfondie',
+          'Étude ROI sur cas d\'usage réels'
+        ],
+        experience: [
+          'Dashboard intuitif accessible en 2 clics',
+          'Alertes proactives sur comportements clients',
+          'Rapports automatisés personnalisables',
+          'Formation équipe en 1 journée'
+        ]
+      }
+    },
+    {
+      // Template pour Migration Cloud Finance
+      postItContents: {
+        customer: [
+          'DSI des banques et assurances',
+          'RSSI des institutions financières',
+          'Directeurs IT des fintechs',
+          'Responsables conformité réglementaire'
+        ],
+        problem: [
+          'Infrastructure legacy coûteuse à maintenir',
+          'Exigences réglementaires complexes (GDPR, PCI-DSS)',
+          'Besoin d\'agilité pour innovation produit',
+          'Risques de sécurité avec systèmes obsolètes'
+        ],
+        big_idea: [
+          'Migration cloud avec conformité réglementaire intégrée',
+          'Architecture sécurisée by design',
+          'Automatisation des processus de conformité',
+          'Réduction des coûts IT de 40%'
+        ],
+        validation: [
+          'Audit sécurité avec 5 banques partenaires',
+          'Certification conformité réglementaire',
+          'Benchmark coûts vs infrastructure actuelle',
+          'Validation architecture par experts AWS'
+        ],
+        experience: [
+          'Migration transparente sans interruption service',
+          'Monitoring sécurité 24/7 automatisé',
+          'Rapports conformité générés automatiquement',
+          'Support dédié pendant toute la migration'
+        ]
+      }
+    }
+  ];
+
+  analyses.forEach((analysis, analysisIndex) => {
+    const template = analysisTemplates[analysisIndex];
+    const analysisPostIts: WorkingBackwardsPostIt[] = [];
+
+    // Générer les post-its pour chaque question Working Backwards
+    WORKING_BACKWARDS_QUESTIONS.forEach((questionConfig, questionIndex) => {
+      const question = questionConfig.value;
+      const contents = template.postItContents[question] || [];
+
+      contents.forEach((content, contentIndex) => {
+        const postIt: WorkingBackwardsPostIt = {
+          id: generateId(),
+          createdAt: now,
+          updatedAt: now,
+          analysisId: analysis.id, // AJOUT: ID de l'analyse associée
+          content,
+          question,
+          votes: randomInt(0, 5),
+          position: {
+            x: questionIndex * 200 + 50, // Espacement horizontal par question
+            y: contentIndex * 100 + 50   // Espacement vertical par post-it
+          },
+          connections: [],
+          stackParentId: undefined,
+          stackChildren: [],
+          stackOrder: 0,
+          connectionsRight: [],
+          connectionsLeft: []
+        };
+
+        analysisPostIts.push(postIt);
+        allPostIts.push(postIt);
+      });
+    });
+
+    // Ajouter des connexions réalistes entre les post-its
+    addRealisticConnections(analysisPostIts);
+
+    // Mettre à jour l'analyse avec les post-its
+    analysis.postIts = analysisPostIts;
+
+    console.log(`📝 ${analysisPostIts.length} post-its générés pour: ${analysis.title}`);
+  });
+
+  return allPostIts;
+}
+
+function addRealisticConnections(postIts: WorkingBackwardsPostIt[]): void {
+  // Grouper les post-its par question
+  const postItsByQuestion: Record<WorkingBackwardsQuestion, WorkingBackwardsPostIt[]> = {
+    customer: [],
+    problem: [],
+    big_idea: [],
+    validation: [],
+    experience: []
+  };
+
+  postIts.forEach(postIt => {
+    postItsByQuestion[postIt.question].push(postIt);
+  });
+
+  // Créer des connexions logiques : customer -> problem -> big_idea -> validation -> experience
+  const questionOrder: WorkingBackwardsQuestion[] = ['customer', 'problem', 'big_idea', 'validation', 'experience'];
+
+  for (let i = 0; i < questionOrder.length - 1; i++) {
+    const currentQuestion = questionOrder[i];
+    const nextQuestion = questionOrder[i + 1];
+
+    const currentPostIts = postItsByQuestion[currentQuestion];
+    const nextPostIts = postItsByQuestion[nextQuestion];
+
+    // Connecter quelques post-its entre questions adjacentes
+    currentPostIts.forEach((sourcePostIt, index) => {
+      if (index < nextPostIts.length && Math.random() > 0.3) { // 70% de chance de connexion
+        const targetPostIt = nextPostIts[index] || nextPostIts[0];
+        sourcePostIt.connectionsRight = sourcePostIt.connectionsRight || [];
+        targetPostIt.connectionsLeft = targetPostIt.connectionsLeft || [];
+        sourcePostIt.connectionsRight.push(targetPostIt.id);
+        targetPostIt.connectionsLeft.push(sourcePostIt.id);
+      }
+    });
+  }
+
+  // Ajouter quelques connexions supplémentaires pour plus de réalisme
+  postItsByQuestion.customer.forEach(customerPostIt => {
+    if (Math.random() > 0.5) { // 50% de chance
+      const randomProblemPostIt = randomChoice(postItsByQuestion.problem);
+      customerPostIt.connectionsRight = customerPostIt.connectionsRight || [];
+      randomProblemPostIt.connectionsLeft = randomProblemPostIt.connectionsLeft || [];
+      if (!customerPostIt.connectionsRight.includes(randomProblemPostIt.id)) {
+        customerPostIt.connectionsRight.push(randomProblemPostIt.id);
+        randomProblemPostIt.connectionsLeft.push(customerPostIt.id);
+      }
+    }
+  });
+}
+
 // Fonction pour insérer les données par batch
 async function batchInsert(tableName: string, items: Record<string, any>[], batchSize: number = 25): Promise<void> {
   console.log(`📝 Insertion de ${items.length} éléments dans ${tableName}...`);
-  
+
   for (let i = 0; i < items.length; i += batchSize) {
     const batch = items.slice(i, i + batchSize);
     const putRequests = batch.map(item => ({
@@ -867,15 +1133,15 @@ async function batchInsert(tableName: string, items: Record<string, any>[], batc
           [tableName]: putRequests
         }
       }));
-      
-      console.log(`   ✅ Batch ${Math.floor(i/batchSize) + 1}/${Math.ceil(items.length/batchSize)} inséré`);
-      
+
+      console.log(`   ✅ Batch ${Math.floor(i / batchSize) + 1}/${Math.ceil(items.length / batchSize)} inséré`);
+
       // Petite pause pour éviter le throttling
       if (i + batchSize < items.length) {
         await new Promise(resolve => setTimeout(resolve, 100));
       }
     } catch (error) {
-      console.error(`   ❌ Erreur lors de l'insertion du batch ${Math.floor(i/batchSize) + 1}:`, error);
+      console.error(`   ❌ Erreur lors de l'insertion du batch ${Math.floor(i / batchSize) + 1}:`, error);
       throw error;
     }
   }
@@ -892,25 +1158,25 @@ function validateAndFixData(
   apnDesignations: APNDesignation[]
 } {
   console.log('🔍 Validation et correction des données...');
-  
+
   // Créer des maps pour une recherche rapide
   const customerRefMap = new Map(customerReferences.map(ref => [ref.id, ref]));
   const packagedOfferingMap = new Map(packagedOfferings.map(off => [off.id, off]));
-  
+
   let fixedPackagedOfferings = 0;
   let fixedApnDesignations = 0;
-  
+
   // Corriger les offres packagées
   const correctedPackagedOfferings = packagedOfferings.map(offering => {
     let needsFix = false;
-    
+
     // Vérifier primaryCustomerReferenceId
     if (offering.primaryCustomerReferenceId && !customerRefMap.has(offering.primaryCustomerReferenceId)) {
       console.log(`   ⚠️  Correction offre ${offering.name}: primaryCustomerReferenceId invalide`);
       offering.primaryCustomerReferenceId = customerReferences[0].id;
       needsFix = true;
     }
-    
+
     // Vérifier customerReferenceIds
     const validCustomerReferenceIds = offering.customerReferenceIds.filter(id => customerRefMap.has(id));
     if (validCustomerReferenceIds.length !== offering.customerReferenceIds.length) {
@@ -918,7 +1184,7 @@ function validateAndFixData(
       offering.customerReferenceIds = validCustomerReferenceIds;
       needsFix = true;
     }
-    
+
     // S'assurer qu'il y a au moins une référence client
     if (offering.customerReferenceIds.length === 0) {
       const randomRefs = customerReferences.slice(0, 3);
@@ -927,15 +1193,15 @@ function validateAndFixData(
       console.log(`   ⚠️  Correction offre ${offering.name}: ajout de références clients par défaut`);
       needsFix = true;
     }
-    
+
     if (needsFix) fixedPackagedOfferings++;
     return offering;
   });
-  
+
   // Corriger les désignations APN
   const correctedApnDesignations = apnDesignations.map(designation => {
     let needsFix = false;
-    
+
     // Vérifier customerReferenceIds
     const validCustomerReferenceIds = designation.customerReferenceIds.filter(id => customerRefMap.has(id));
     if (validCustomerReferenceIds.length !== designation.customerReferenceIds.length) {
@@ -943,7 +1209,7 @@ function validateAndFixData(
       designation.customerReferenceIds = validCustomerReferenceIds;
       needsFix = true;
     }
-    
+
     // S'assurer qu'il y a au moins une référence client
     if (designation.customerReferenceIds.length === 0) {
       const randomRefs = customerReferences.slice(0, 2);
@@ -951,22 +1217,22 @@ function validateAndFixData(
       console.log(`   ⚠️  Correction désignation ${designation.nom}: ajout de références clients par défaut`);
       needsFix = true;
     }
-    
+
     // Vérifier packagedOfferingId
     if (designation.packagedOfferingId && !packagedOfferingMap.has(designation.packagedOfferingId)) {
       console.log(`   ⚠️  Correction désignation ${designation.nom}: packagedOfferingId invalide supprimé`);
       designation.packagedOfferingId = undefined;
       needsFix = true;
     }
-    
+
     if (needsFix) fixedApnDesignations++;
     return designation;
   });
-  
+
   console.log(`   ✅ Corrections appliquées:`);
   console.log(`      • ${fixedPackagedOfferings} offres packagées corrigées`);
   console.log(`      • ${fixedApnDesignations} désignations APN corrigées`);
-  
+
   return {
     customerReferences,
     packagedOfferings: correctedPackagedOfferings,
@@ -981,13 +1247,13 @@ function validateDataIntegrity(
   apnDesignations: APNDesignation[]
 ): boolean {
   console.log('🔍 Validation finale de l\'intégrité des données...');
-  
+
   const customerRefIds = new Set(customerReferences.map(ref => ref.id));
   const packagedOfferingIds = new Set(packagedOfferings.map(off => off.id));
-  
+
   let isValid = true;
   let totalErrors = 0;
-  
+
   // Vérifier les offres packagées
   for (const offering of packagedOfferings) {
     // Vérifier primaryCustomerReferenceId
@@ -996,7 +1262,7 @@ function validateDataIntegrity(
       isValid = false;
       totalErrors++;
     }
-    
+
     // Vérifier customerReferenceIds
     for (const refId of offering.customerReferenceIds) {
       if (!customerRefIds.has(refId)) {
@@ -1006,7 +1272,7 @@ function validateDataIntegrity(
       }
     }
   }
-  
+
   // Vérifier les désignations APN
   for (const designation of apnDesignations) {
     // Vérifier customerReferenceIds
@@ -1017,7 +1283,7 @@ function validateDataIntegrity(
         totalErrors++;
       }
     }
-    
+
     // Vérifier packagedOfferingId
     if (designation.packagedOfferingId && !packagedOfferingIds.has(designation.packagedOfferingId)) {
       console.log(`   ❌ Désignation ${designation.nom}: packagedOfferingId invalide: ${designation.packagedOfferingId}`);
@@ -1025,13 +1291,13 @@ function validateDataIntegrity(
       totalErrors++;
     }
   }
-  
+
   if (isValid) {
     console.log('   ✅ Toutes les données sont cohérentes !');
   } else {
     console.log(`   ❌ ${totalErrors} erreurs de cohérence détectées !`);
   }
-  
+
   return isValid;
 }
 
@@ -1052,7 +1318,18 @@ async function main(): Promise<void> {
     console.log(`   ✅ ${apnDesignations.length} APN designations générées`);
 
     let solutionMatrices = generateSolutionMatrices(customerReferences, packagedOfferings);
-    console.log(`   ✅ ${solutionMatrices.length} matrices de solution générées\n`);
+    console.log(`   ✅ ${solutionMatrices.length} matrices de solution générées`);
+
+    // Génération des CVP et Working Backwards
+    console.log('\n🎯 Génération des CVP et analyses Working Backwards...');
+    const cvps = generateCVPs(packagedOfferings);
+    console.log(`   ✅ ${cvps.length} CVP générées`);
+
+    const workingBackwardsAnalyses = generateWorkingBackwardsAnalyses(cvps);
+    console.log(`   ✅ ${workingBackwardsAnalyses.length} analyses Working Backwards générées`);
+
+    const workingBackwardsPostIts = generateWorkingBackwardsPostIts(workingBackwardsAnalyses);
+    console.log(`   ✅ ${workingBackwardsPostIts.length} post-its Working Backwards générés\n`);
 
     // Validation et correction des données
     const correctedData = validateAndFixData(customerReferences, packagedOfferings, apnDesignations);
@@ -1063,7 +1340,7 @@ async function main(): Promise<void> {
     // Validation finale
     console.log('');
     const isValid = validateDataIntegrity(customerReferences, packagedOfferings, apnDesignations);
-    
+
     if (!isValid) {
       console.error('❌ Les données ne sont pas cohérentes après correction. Arrêt du script.');
       process.exit(1);
@@ -1071,11 +1348,14 @@ async function main(): Promise<void> {
 
     // Insertion dans DynamoDB
     console.log('\n💾 Insertion dans DynamoDB...');
-    
+
     await batchInsert(TABLES.CUSTOMER_REFERENCES, customerReferences);
     await batchInsert(TABLES.PACKAGED_OFFERINGS, packagedOfferings);
     await batchInsert(TABLES.APN_DESIGNATIONS, apnDesignations);
     await batchInsert(TABLES.SOLUTION_MATRIX, solutionMatrices);
+    await batchInsert(TABLES.CVP, cvps);
+    await batchInsert(TABLES.WORKING_BACKWARDS_ANALYSIS, workingBackwardsAnalyses);
+    await batchInsert(TABLES.WORKING_BACKWARDS_POSTITS, workingBackwardsPostIts);
 
     console.log('\n🎉 Génération terminée avec succès !');
     console.log('\n📈 Résumé:');
@@ -1083,11 +1363,28 @@ async function main(): Promise<void> {
     console.log(`   • ${packagedOfferings.length} package offerings`);
     console.log(`   • ${apnDesignations.length} APN designations`);
     console.log(`   • ${solutionMatrices.length} matrices de solution`);
+    console.log(`   • ${cvps.length} CVP (Customer Value Propositions)`);
+    console.log(`   • ${workingBackwardsAnalyses.length} analyses Working Backwards`);
+    console.log(`   • ${workingBackwardsPostIts.length} post-its Working Backwards`);
     console.log('\n🔗 Relations créées:');
     console.log(`   • Package offerings → Customer references: ${packagedOfferings.reduce((sum, po) => sum + po.customerReferenceIds.length, 0)} liens`);
     console.log(`   • APN designations → Customer references: ${apnDesignations.reduce((sum, apn) => sum + apn.customerReferenceIds.length, 0)} liens`);
     console.log(`   • APN designations → Package offerings: ${apnDesignations.filter(apn => apn.packagedOfferingId).length} liens`);
-    
+    console.log(`   • CVP → Package offerings: ${cvps.filter(cvp => cvp.packagedOfferingId).length} liens`);
+    console.log(`   • Working Backwards analyses → CVP: ${workingBackwardsAnalyses.length} liens`);
+
+    // Statistiques des Working Backwards
+    const totalConnections = workingBackwardsPostIts.reduce((sum, postIt) =>
+      sum + (postIt.connectionsRight?.length || 0) + (postIt.connectionsLeft?.length || 0), 0);
+    const postItsByQuestion = workingBackwardsPostIts.reduce((acc, postIt) => {
+      acc[postIt.question] = (acc[postIt.question] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    console.log('\n📝 Working Backwards détails:');
+    console.log(`   • Post-its par question: Customer(${postItsByQuestion.customer || 0}), Problem(${postItsByQuestion.problem || 0}), Big Idea(${postItsByQuestion.big_idea || 0}), Validation(${postItsByQuestion.validation || 0}), Experience(${postItsByQuestion.experience || 0})`);
+    console.log(`   • Connexions entre post-its: ${totalConnections / 2} connexions bidirectionnelles`);
+
     // Statistiques des matrices
     const totalMatrixCells = solutionMatrices.reduce((sum, matrix) =>
       sum + (matrix.verticals.length * matrix.horizontals.length), 0);
@@ -1097,12 +1394,12 @@ async function main(): Promise<void> {
       sum + matrix.cells.flat().filter(cell => cell.content.linkedReferences.length > 0).length, 0);
     const cellsWithLinkedOfferings = solutionMatrices.reduce((sum, matrix) =>
       sum + matrix.cells.flat().filter(cell => cell.content.linkedOfferings.length > 0).length, 0);
-    
+
     console.log(`   • Matrices → Cellules totales: ${totalMatrixCells}`);
     console.log(`   • Matrices → Cellules avec texte personnalisé: ${cellsWithCustomText}`);
     console.log(`   • Matrices → Cellules avec références clients: ${cellsWithLinkedReferences}`);
     console.log(`   • Matrices → Cellules avec offres packagées: ${cellsWithLinkedOfferings}`);
-    
+
     // Statistiques des roadmaps
     const matricesWithRoadmaps = solutionMatrices.filter(matrix => matrix.roadmap).length;
     const totalWorkstreams = solutionMatrices.reduce((sum, matrix) =>
@@ -1111,12 +1408,12 @@ async function main(): Promise<void> {
       sum + (matrix.roadmap?.workstreams.reduce((wsSum, ws) => wsSum + ws.activities.length, 0) || 0), 0);
     const totalMilestones = solutionMatrices.reduce((sum, matrix) =>
       sum + (matrix.roadmap?.workstreams.reduce((wsSum, ws) => wsSum + ws.milestones.length, 0) || 0), 0);
-    
+
     console.log(`   • Matrices → Roadmaps générées: ${matricesWithRoadmaps}`);
     console.log(`   • Roadmaps → Chantiers totaux: ${totalWorkstreams}`);
     console.log(`   • Roadmaps → Activités totales: ${totalActivities}`);
     console.log(`   • Roadmaps → Jalons totaux: ${totalMilestones}`);
-    
+
     console.log('\n✅ Toutes les données sont garanties cohérentes !');
 
   } catch (error) {
