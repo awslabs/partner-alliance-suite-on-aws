@@ -16,7 +16,10 @@
   - Configurer le client Bedrock dans le backend
   - _Requirements: 2.1_
 
-- [ ] 3. Créer le fichier de configuration des règles de narration
+
+- [x] 3. Créer le fichier de configuration des règles de narration
+
+
 
 
 

@@ -1,0 +1,24 @@
+{
+  "rules": [
+    "Générer le document en anglais professionnel, humble et basé sur des données",
+    "Utiliser un ton professionnel et concis",
+    "Structurer le narrative avec une introduction (executive summary), un développement et une conclusion",
+    "Mettre en évidence les points forts de la solution",
+    "Inclure des références aux données pertinentes (offres packagées, références clients, etc.)",
+    "Inclure des références aux éléments clés de la roadmap",
+    "La conclusion doit renvoyer à l'executive summary sous forme d'une demande en référençant les jalons de la roadmap"
+  ],
+  "maxLength": 3500,
+  "format": "markdown",
+  "structure": {
+    "sections": [
+      {"name": "Introduction (Executive Summary)", "required": true},
+      {"name": "Contexte", "required": true},
+      {"name": "Solution Proposée", "required": true},
+      {"name": "Bénéfices", "required": true},
+      {"name": "Données de Support", "required": true},
+      {"name": "Roadmap", "required": true},
+      {"name": "Conclusion", "required": true}
+    ]
+  }
+}
