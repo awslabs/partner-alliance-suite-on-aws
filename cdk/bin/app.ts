@@ -40,6 +40,7 @@ const apiStack = new ApiStack(app, 'ApiStack', {
     cvp: databaseStack.cvpTable,
     workingBackwardsAnalysis: databaseStack.workingBackwardsAnalysisTable,
     workingBackwardsPostIt: databaseStack.workingBackwardsPostItTable,
+    narratives: databaseStack.narrativesTable,
   },
 });
 

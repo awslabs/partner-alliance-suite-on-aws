@@ -19,6 +19,7 @@ interface ApiStackProps extends cdk.StackProps {
     cvp: dynamodb.Table;
     workingBackwardsAnalysis: dynamodb.Table;
     workingBackwardsPostIt: dynamodb.Table;
+    narratives: dynamodb.Table;
   };
 }
 
@@ -32,6 +33,7 @@ export class ApiStack extends cdk.Stack {
   public readonly workingBackwardsAnalysisFunction: lambda.Function;
   public readonly workingBackwardsPostItFunction: lambda.Function;
   public readonly workingBackwardsExportFunction: lambda.Function;
+  public readonly narrativesFunction: lambda.Function;
 
   constructor(scope: Construct, id: string, props: ApiStackProps) {
     super(scope, id, props);
@@ -111,6 +113,7 @@ export class ApiStack extends cdk.Stack {
         props.tables.cvp.tableArn,
         props.tables.workingBackwardsAnalysis.tableArn,
         props.tables.workingBackwardsPostIt.tableArn,
+        props.tables.narratives.tableArn,
         `${props.tables.customerReferences.tableArn}/index/*`,
         `${props.tables.packagedOfferings.tableArn}/index/*`,
         `${props.tables.apnDesignations.tableArn}/index/*`,
@@ -118,6 +121,19 @@ export class ApiStack extends cdk.Stack {
         `${props.tables.cvp.tableArn}/index/*`,
         `${props.tables.workingBackwardsAnalysis.tableArn}/index/*`,
         `${props.tables.workingBackwardsPostIt.tableArn}/index/*`,
+        `${props.tables.narratives.tableArn}/index/*`,
+      ],
+    });
+
+    // Politique IAM pour Amazon Bedrock
+    const bedrockPolicy = new iam.PolicyStatement({
+      effect: iam.Effect.ALLOW,
+      actions: [
+        'bedrock:InvokeModel',
+        'bedrock:InvokeModelWithResponseStream',
+      ],
+      resources: [
+        `arn:aws:bedrock:${this.region}::foundation-model/*`,
       ],
     });
 
@@ -246,6 +262,23 @@ export class ApiStack extends cdk.Stack {
       description: 'Working Backwards Export handler with PPTX generation',
     });
 
+    // Lambda Function pour Narratives (avec plus de ressources pour Bedrock et génération de contenu)
+    this.narrativesFunction = new lambda.Function(this, 'NarrativesFunction', {
+      runtime: lambda.Runtime.NODEJS_18_X,
+      handler: 'domains/narratives/handler.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      functionName: 'narratives',
+      environment: {
+        NARRATIVES_TABLE_NAME: props.tables.narratives.tableName,
+        SOLUTION_MATRIX_TABLE_NAME: props.tables.solutionMatrix.tableName,
+        CVP_TABLE_NAME: props.tables.cvp.tableName,
+        NODE_ENV: 'production',
+      },
+      timeout: cdk.Duration.seconds(120), // Augmenté pour les appels Bedrock
+      memorySize: 1024, // Augmenté pour le traitement de contenu
+      description: 'Narratives domain handler with Amazon Bedrock integration',
+    });
+
     // Attribution des permissions DynamoDB aux fonctions Lambda
     this.customerReferencesFunction.addToRolePolicy(dynamoDbPolicy);
     this.packagedOfferingsFunction.addToRolePolicy(dynamoDbPolicy);
@@ -255,6 +288,10 @@ export class ApiStack extends cdk.Stack {
     this.workingBackwardsAnalysisFunction.addToRolePolicy(dynamoDbPolicy);
     this.workingBackwardsPostItFunction.addToRolePolicy(dynamoDbPolicy);
     this.workingBackwardsExportFunction.addToRolePolicy(dynamoDbPolicy);
+    this.narrativesFunction.addToRolePolicy(dynamoDbPolicy);
+
+    // Attribution des permissions Bedrock à la fonction Narratives
+    this.narrativesFunction.addToRolePolicy(bedrockPolicy);
 
     // Ajout des permissions API Gateway au rôle authentifié de l'Identity Pool
     // Utilisation d'un ARN générique pour éviter la dépendance circulaire
@@ -279,7 +316,7 @@ export class ApiStack extends cdk.Stack {
     });
 
     // Routes directes par domaine (sans préfixe /api)
-    
+
     // Routes Customer References
     const customerReferencesResource = this.api.root.addResource('customer-references');
     const customerReferenceResource = customerReferencesResource.addResource('{id}');
@@ -312,7 +349,7 @@ export class ApiStack extends cdk.Stack {
       },
       ...corsMethodOptions,
     });
-    
+
     customerReferencesResource.addMethod('POST', customerReferencesIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
@@ -321,9 +358,9 @@ export class ApiStack extends cdk.Stack {
       },
       ...corsMethodOptions,
     });
-    
+
     // La méthode OPTIONS est automatiquement créée par la configuration CORS
-    
+
     customerReferenceResource.addMethod('GET', customerReferencesIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
@@ -332,7 +369,7 @@ export class ApiStack extends cdk.Stack {
       },
       ...corsMethodOptions,
     });
-    
+
     customerReferenceResource.addMethod('PUT', customerReferencesIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
@@ -341,7 +378,7 @@ export class ApiStack extends cdk.Stack {
       },
       ...corsMethodOptions,
     });
-    
+
     customerReferenceResource.addMethod('DELETE', customerReferencesIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
@@ -798,6 +835,62 @@ export class ApiStack extends cdk.Stack {
     workingBackwardsPostItActionFunction.addToRolePolicy(dynamoDbPolicy);
 
     workingBackwardsPostItActionResource.addMethod('POST', workingBackwardsPostItActionIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Routes Narratives
+    const narrativesResource = this.api.root.addResource('narratives');
+    const narrativesSolutionMatrixResource = narrativesResource.addResource('solution-matrix').addResource('{solutionMatrixId}');
+    const narrativesCvpResource = narrativesResource.addResource('cvp').addResource('{cvpId}');
+    const narrativesItemResource = narrativesResource.addResource('{id}');
+    const narrativesVersionResource = narrativesItemResource.addResource('{version}');
+    const narrativesGenerateResource = narrativesResource.addResource('generate');
+
+    // Intégrations Lambda pour Narratives
+    const narrativesIntegration = new apigateway.LambdaIntegration(this.narrativesFunction, {
+      proxy: true,
+    });
+
+    // Méthodes Narratives
+    // GET /narratives/solution-matrix/{solutionMatrixId} - Récupère toutes les versions pour une matrice
+    narrativesSolutionMatrixResource.addMethod('GET', narrativesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // GET /narratives/cvp/{cvpId} - Récupère toutes les versions pour un CVP
+    narrativesCvpResource.addMethod('GET', narrativesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // GET /narratives/{id}/{version} - Récupère une version spécifique
+    narrativesVersionResource.addMethod('GET', narrativesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // POST /narratives/generate - Génère un nouveau narrative
+    narrativesGenerateResource.addMethod('POST', narrativesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // PUT /narratives/{id} - Met à jour un narrative existant
+    narrativesItemResource.addMethod('PUT', narrativesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // DELETE /narratives/{id} - Supprime toutes les versions d'un narrative
+    narrativesItemResource.addMethod('DELETE', narrativesIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
       ...corsMethodOptions,

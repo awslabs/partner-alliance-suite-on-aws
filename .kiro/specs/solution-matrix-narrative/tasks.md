@@ -8,12 +8,18 @@
   - Créer des index secondaires pour rechercher par solutionMatrixId et cvpId
   - _Requirements: 1.1, 1.2, 1.3_
 
-- [ ] 2. Configurer l'intégration avec Amazon Bedrock
+- [x] 2. Configurer l'intégration avec Amazon Bedrock
+
+
+
   - Mettre en place les permissions IAM nécessaires
   - Configurer le client Bedrock dans le backend
   - _Requirements: 2.1_
 
 - [ ] 3. Créer le fichier de configuration des règles de narration
+
+
+
   - Définir la structure JSON des règles de narration
   - Implémenter le chargement du fichier de configuration
   - _Requirements: 2.6_
