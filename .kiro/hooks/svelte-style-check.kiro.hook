@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Svelte Style Checker",
+  "description": "Monitors all Svelte files to ensure they only use Tailwind CSS classes and Daisy UI components, preventing custom CSS usage",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "frontend/src/**/*.svelte"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Examine all Svelte files in the frontend/src directory. Verify that no custom CSS styles are being used. All styling must use Tailwind CSS classes and Daisy UI components only. If you find any custom CSS (style tags, inline styles, or custom CSS classes), flag them and suggest Tailwind CSS or Daisy UI alternatives. Provide specific recommendations for replacing any custom styles with appropriate Tailwind/Daisy UI equivalents."
+  }
+}
