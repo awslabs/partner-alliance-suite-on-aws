@@ -28,56 +28,99 @@
   - _Requirements: 2.6_
 
 - [ ] 4. Implémenter le service de génération de narratives
-  - [ ] 4.1 Créer la fonction de récupération des données de la source et de la roadmap
+  - [x] 4.1 Créer la fonction de récupération des données de la source et de la roadmap
+
+
     - Récupérer les informations de la matrice de solutions ou du CVP (nom, description)
     - Récupérer les données du tableau de la source
     - Récupérer la roadmap associée
     - _Requirements: 2.2, 2.3, 2.4_
   
-  - [ ] 4.2 Implémenter la validation des données requises
+  - [x] 4.2 Implémenter la validation des données requises
+
+
     - Vérifier que la source (matrice de solutions ou CVP) et la roadmap sont complètes
     - Retourner une erreur appropriée si les données sont incomplètes
     - _Requirements: 2.8_
   
-  - [ ] 4.3 Développer la fonction de construction du prompt
+  - [x] 4.3 Développer la fonction de construction du prompt
+
+
+
     - Formater les données de la source (matrice de solutions ou CVP) et de la roadmap
     - Intégrer les règles de narration dans le prompt
     - _Requirements: 2.2, 2.3, 2.4, 2.7_
   
-  - [ ] 4.4 Implémenter l'appel à Amazon Bedrock
+  - [x] 4.4 Implémenter l'appel à Amazon Bedrock
+
+
     - Envoyer le prompt à Bedrock
     - Gérer les erreurs et les limites de requêtes
     - _Requirements: 2.1_
   
-  - [ ] 4.5 Traiter la réponse de Bedrock
+  - [x] 4.5 Traiter la réponse de Bedrock
+
+
+
+
+
     - Formater la réponse en Markdown
     - Vérifier la taille du contenu généré
     - _Requirements: 2.5, 1.4_
 
 - [ ] 5. Implémenter les endpoints API pour les narratives
-  - [ ] 5.1 Créer l'endpoint GET /api/narratives/solution-matrix/{solutionMatrixId}
+  - [x] 5.1 Créer l'endpoint GET /api/narratives/solution-matrix/{solutionMatrixId}
+
+
     - Récupérer toutes les versions de narrative pour une matrice de solutions
     - _Requirements: 1.2, 1.3_
   
-  - [ ] 5.2 Créer l'endpoint GET /api/narratives/cvp/{cvpId}
+  - [x] 5.2 Créer l'endpoint GET /api/narratives/cvp/{cvpId}
+
+
+
+
+
+
+
+
     - Récupérer toutes les versions de narrative pour un CVP
     - _Requirements: 1.2, 1.3_
   
-  - [ ] 5.3 Créer l'endpoint GET /api/narratives/{id}/{version}
+  - [x] 5.3 Créer l'endpoint GET /api/narratives/{id}/{version}
+
+
+
+
+
     - Récupérer une version spécifique d'un narrative
     - _Requirements: 1.2_
   
-  - [ ] 5.4 Créer l'endpoint POST /api/narratives/generate
+  - [x] 5.4 Créer l'endpoint POST /api/narratives/generate
+
+
+
+
+
     - Déclencher la génération d'un nouveau narrative (pour matrice de solutions ou CVP)
     - Stocker le narrative généré dans DynamoDB
     - _Requirements: 1.1, 1.2, 1.3, 2.1_
   
-  - [ ] 5.5 Créer l'endpoint PUT /api/narratives/{id}
+  - [x] 5.5 Créer l'endpoint PUT /api/narratives/{id}
+
+
+
+
     - Mettre à jour un narrative existant
     - Créer une nouvelle version dans DynamoDB
     - _Requirements: 1.5_
   
-  - [ ] 5.6 Créer l'endpoint DELETE /api/narratives/{id}
+  - [x] 5.6 Créer l'endpoint DELETE /api/narratives/{id}
+
+
+
+
+
     - Supprimer toutes les versions d'un narrative
     - _Requirements: 3.9_
 
