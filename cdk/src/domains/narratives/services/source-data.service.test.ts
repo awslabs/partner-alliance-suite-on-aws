@@ -1,24 +1,22 @@
 import { SourceDataService } from './source-data.service';
 import { SourceType, SourceData, RoadmapData } from '../types/narrative.types';
-import { DynamoDB } from 'aws-sdk';
 
-// Mock de AWS SDK
-jest.mock('aws-sdk', () => {
-  const mockDocumentClient = {
-    get: jest.fn().mockReturnThis(),
-    promise: jest.fn()
-  };
+// Mock de AWS SDK v3
+jest.mock('@aws-sdk/lib-dynamodb', () => {
+  const mockSend = jest.fn();
+  const mockDynamoDBDocumentClient = jest.fn(() => ({
+    send: mockSend
+  }));
   
   return {
-    DynamoDB: {
-      DocumentClient: jest.fn(() => mockDocumentClient)
-    }
+    DynamoDBDocumentClient: mockDynamoDBDocumentClient,
+    GetCommand: jest.fn()
   };
 });
 
 describe('SourceDataService', () => {
   let service: SourceDataService;
-  let mockDynamoDb: any;
+  let mockSend: jest.Mock;
 
   beforeEach(() => {
     // Réinitialiser les mocks
@@ -27,8 +25,10 @@ describe('SourceDataService', () => {
     // Créer une nouvelle instance du service
     service = new SourceDataService();
     
-    // Récupérer l'instance mockée de DynamoDB
-    mockDynamoDb = new DynamoDB.DocumentClient();
+    // Récupérer la fonction send mockée
+    const { DynamoDBDocumentClient } = require('@aws-sdk/lib-dynamodb');
+    const mockClient = new DynamoDBDocumentClient();
+    mockSend = mockClient.send;
   });
 
   describe('getSourceData', () => {
@@ -76,16 +76,18 @@ describe('SourceDataService', () => {
         }
       };
 
-      mockDynamoDb.promise.mockResolvedValueOnce(mockMatrixData);
+      mockSend.mockResolvedValueOnce(mockMatrixData);
 
       // Appeler la méthode
       const result = await service.getSourceData(SourceType.SOLUTION_MATRIX, 'matrix-123');
 
       // Vérifier que DynamoDB a été appelé correctement
-      expect(mockDynamoDb.get).toHaveBeenCalledWith({
-        TableName: expect.any(String),
-        Key: { id: 'matrix-123' }
-      });
+      expect(mockSend).toHaveBeenCalledWith(expect.objectContaining({
+        input: expect.objectContaining({
+          TableName: expect.any(String),
+          Key: { id: 'matrix-123' }
+        })
+      }));
 
       // Vérifier le résultat
       expect(result).toEqual({
@@ -175,16 +177,18 @@ describe('SourceDataService', () => {
         }
       };
 
-      mockDynamoDb.promise.mockResolvedValueOnce(mockCvpData);
+      mockSend.mockResolvedValueOnce(mockCvpData);
 
       // Appeler la méthode
       const result = await service.getSourceData(SourceType.CVP, 'cvp-123');
 
       // Vérifier que DynamoDB a été appelé correctement
-      expect(mockDynamoDb.get).toHaveBeenCalledWith({
-        TableName: expect.any(String),
-        Key: { id: 'cvp-123' }
-      });
+      expect(mockSend).toHaveBeenCalledWith(expect.objectContaining({
+        input: expect.objectContaining({
+          TableName: expect.any(String),
+          Key: { id: 'cvp-123' }
+        })
+      }));
 
       // Vérifier le résultat
       expect(result).toEqual({
@@ -232,7 +236,7 @@ describe('SourceDataService', () => {
 
     it('should throw an error when source is not found', async () => {
       // Configurer le mock pour retourner un résultat vide
-      mockDynamoDb.promise.mockResolvedValueOnce({ Item: null });
+      mockSend.mockResolvedValueOnce({ Item: null });
 
       // Vérifier que la méthode lance une erreur
       await expect(service.getSourceData(SourceType.SOLUTION_MATRIX, 'non-existent'))
@@ -242,7 +246,7 @@ describe('SourceDataService', () => {
 
     it('should handle DynamoDB errors', async () => {
       // Configurer le mock pour lancer une erreur
-      mockDynamoDb.promise.mockRejectedValueOnce(new Error('DynamoDB error'));
+      mockSend.mockRejectedValueOnce(new Error('DynamoDB error'));
 
       // Vérifier que la méthode lance une erreur
       await expect(service.getSourceData(SourceType.SOLUTION_MATRIX, 'matrix-123'))
