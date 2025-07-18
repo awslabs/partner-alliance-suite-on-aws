@@ -53,7 +53,7 @@
       <!-- Bouton de connexion principal -->
       <button
         type="button"
-        class="btn btn-primary shadow-sm mt-4"
+        class="btn btn-primary mt-4"
         on:click={handleSignIn}
         disabled={$isLoading}
       >
