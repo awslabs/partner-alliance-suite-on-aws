@@ -129,23 +129,41 @@
 
 ## Frontend
 
-- [ ] 6. Créer les types et interfaces pour les narratives
+- [x] 6. Créer les types et interfaces pour les narratives
+
+
+
+
+
   - Définir les interfaces TypeScript pour les narratives
   - Définir les types pour les requêtes et réponses API
   - _Requirements: 1.1, 1.2, 1.3_
 
-- [ ] 7. Implémenter le service frontend pour les narratives
-  - [ ] 7.1 Créer la classe NarrativeService
+- [x] 7. Implémenter le service frontend pour les narratives
+
+
+
+
+  - [x] 7.1 Créer la classe NarrativeService
+
+
     - Implémenter les méthodes pour appeler les endpoints API
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.7, 3.8, 3.9_
   
-  - [ ] 7.2 Implémenter le service d'export DOCX
+  - [x] 7.2 Implémenter le service d'export DOCX
+
+
     - Intégrer la bibliothèque docx.js
     - Convertir le contenu Markdown en DOCX
     - _Requirements: 3.10, 3.11_
 
-- [ ] 8. Développer les composants UI pour les narratives
-  - [ ] 8.1 Créer le composant de bloc narrative centralisé
+- [-] 8. Développer les composants UI pour les narratives
+
+
+  - [x] 8.1 Créer le composant de bloc narrative centralisé
+
+
+
     - Développer un composant unique et réutilisable avec les propriétés sourceType, sourceId, sourceName
     - Implémenter la logique de détection du type de source (solution-matrix ou cvp)
     - Configurer les callbacks pour les événements (génération, modification, suppression)
@@ -153,22 +171,47 @@
     - Ajouter le bouton "Générer" avec logique adaptée au type de source
     - _Requirements: 3.1, 3.2, 4.1_
   
-  - [ ] 8.2 Développer l'affichage du narrative en mode one-pager
+  - [x] 8.2 Développer l'affichage du narrative en mode one-pager
+
+
+
+
+
     - Implémenter le rendu Markdown
     - Appliquer les styles cohérents
     - _Requirements: 3.3, 4.2_
   
-  - [ ] 8.3 Implémenter le sélecteur de versions
+  - [x] 8.3 Implémenter le sélecteur de versions
+
+
+
+
+
     - Créer la boîte de sélection pour naviguer entre les versions
     - _Requirements: 3.4_
   
-  - [ ] 8.4 Ajouter les boutons d'action
+  - [x] 8.4 Ajouter les boutons d'action
+
+
+
+
+
     - Implémenter le bouton "Modifier"
     - Implémenter le bouton "Supprimer"
     - Implémenter le bouton "Télécharger DOCX"
     - _Requirements: 3.5, 3.8, 3.10_
 
-- [ ] 9. Créer la page d'édition de narrative
+- [x] 9. Créer la page d'édition de narrative
+
+
+
+
+
+
+
+
+
+
   - Développer l'interface d'édition avec éditeur Markdown
   - Implémenter l'aperçu en temps réel
   - Ajouter les boutons de sauvegarde et d'annulation

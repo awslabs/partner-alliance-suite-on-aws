@@ -429,3 +429,99 @@ export function compareQuarters(quarter1: string, quarter2: string): number {
   
   return q1Num - q2Num;
 }
+
+// ============================================================================
+// SOLUTION MATRIX NARRATIVE - DÉFINITION CANONIQUE
+// ============================================================================
+
+/**
+ * Narrative - Récit généré pour une matrice de solutions ou un CVP
+ * Représente une version spécifique d'un narrative avec son contenu et métadonnées
+ */
+export interface Narrative {
+  id: string;                // Identifiant unique du narrative
+  version: number;           // Numéro de version du narrative
+  solutionMatrixId?: string; // ID de la matrice de solutions associée (optionnel)
+  cvpId?: string;            // ID du CVP associé (optionnel)
+  content: string;           // Contenu du narrative au format Markdown
+  createdAt: string;         // Date de création (format ISO)
+  updatedAt: string;         // Date de dernière modification (format ISO)
+  createdBy: string;         // Identifiant de l'utilisateur créateur
+  isGenerated: boolean;      // Indique si le narrative a été généré par IA (true) ou modifié manuellement (false)
+}
+
+/**
+ * NarrativeSource - Type de source pour un narrative
+ */
+export type NarrativeSource = 'solution-matrix' | 'cvp';
+
+/**
+ * NarrativeMetadata - Métadonnées d'un narrative sans son contenu
+ * Utilisé pour les listes et sélecteurs de versions
+ */
+export interface NarrativeMetadata {
+  id: string;
+  version: number;
+  createdAt: string;
+  createdBy: string;
+  isGenerated: boolean;
+}
+
+/**
+ * Generate Narrative Request - Données pour générer un nouveau narrative
+ */
+export interface GenerateNarrativeRequest {
+  solutionMatrixId?: string; // ID de la matrice de solutions (mutuellement exclusif avec cvpId)
+  cvpId?: string;            // ID du CVP (mutuellement exclusif avec solutionMatrixId)
+  userId: string;            // ID de l'utilisateur demandant la génération
+}
+
+/**
+ * Update Narrative Request - Données pour mettre à jour un narrative existant
+ */
+export interface UpdateNarrativeRequest {
+  id: string;                // ID du narrative à mettre à jour
+  content: string;           // Nouveau contenu au format Markdown
+  userId: string;            // ID de l'utilisateur effectuant la mise à jour
+}
+
+/**
+ * Narrative Response - Réponse API pour un narrative complet
+ */
+export interface NarrativeResponse {
+  narrative: Narrative;
+  sourceType: NarrativeSource;
+  sourceName: string;        // Nom de la source (nom de la matrice de solutions ou du CVP)
+  versions: NarrativeMetadata[]; // Liste des versions disponibles
+}
+
+/**
+ * Narrative List Response - Réponse API pour une liste de narratives
+ */
+export interface NarrativeListResponse {
+  narratives: NarrativeMetadata[];
+  sourceType: NarrativeSource;
+  sourceName: string;
+}
+
+/**
+ * Narrative Rules Configuration - Configuration des règles de narration
+ */
+export interface NarrativeRulesConfig {
+  rules: string[];           // Liste des règles de narration
+  maxLength: number;         // Longueur maximale du narrative en caractères
+  format: string;            // Format du narrative (markdown)
+  structure: {
+    sections: {
+      name: string;          // Nom de la section
+      required: boolean;     // Indique si la section est obligatoire
+    }[];
+  };
+}
+
+// Validation pour les narratives
+export const NarrativeValidation = {
+  content: { 
+    maxLength: 3500          // Équivalent approximatif d'une page Word avec marges étroites, police Calibri 11
+  }
+} as const;
