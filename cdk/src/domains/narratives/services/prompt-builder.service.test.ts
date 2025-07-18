@@ -1,6 +1,6 @@
-import { PromptBuilderService } from './prompt-builder.service';
+import { PromptBuilderService, promptBuilderService } from './prompt-builder.service';
 import { narrativeConfigService } from '../config/narrative-config';
-import { SourceType, SourceData, RoadmapData } from '../types/narrative.types';
+import { SourceType, SourceData } from '../types/narrative.types';
 
 // Mock du service de configuration
 jest.mock('../config/narrative-config', () => {

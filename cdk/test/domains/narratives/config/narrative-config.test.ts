@@ -21,7 +21,11 @@ describe('NarrativeConfigService', () => {
     (narrativeConfigService as any).config = null;
     
     // Configurer les mocks
-    (path.join as jest.Mock).mockReturnValue('/mock/path/narrative-rules.json');
+    const mockPath = '/mock/path/narrative-rules.json';
+    (path.join as jest.Mock).mockReturnValue(mockPath);
+    
+    // Définir la propriété configPath du service
+    (narrativeConfigService as any).configPath = mockPath;
     
     const mockConfig = {
       rules: [
@@ -88,47 +92,70 @@ describe('NarrativeConfigService', () => {
 
   describe('validation', () => {
     it('should validate rules array', () => {
-      (fs.readFileSync as jest.Mock).mockReturnValue(JSON.stringify({
+      // Modifier directement la méthode validateConfig pour tester la validation
+      const validateSpy = jest.spyOn(narrativeConfigService as any, 'validateConfig');
+      
+      const invalidConfig = {
         maxLength: 3500,
         format: 'markdown',
         structure: { sections: [] }
-      }));
+      };
       
-      expect(() => narrativeConfigService.loadConfig()).toThrow('La configuration doit contenir un tableau de règles non vide');
+      expect(() => (narrativeConfigService as any).validateConfig(invalidConfig))
+        .toThrow('La configuration doit contenir un tableau de règles non vide');
+      
+      validateSpy.mockRestore();
     });
 
     it('should validate maxLength', () => {
-      (fs.readFileSync as jest.Mock).mockReturnValue(JSON.stringify({
+      const validateSpy = jest.spyOn(narrativeConfigService as any, 'validateConfig');
+      
+      const invalidConfig = {
         rules: ['Rule 1'],
         format: 'markdown',
         structure: { sections: [] }
-      }));
+      };
       
-      expect(() => narrativeConfigService.loadConfig()).toThrow('La configuration doit contenir une longueur maximale valide');
+      expect(() => (narrativeConfigService as any).validateConfig(invalidConfig))
+        .toThrow('La configuration doit contenir une longueur maximale valide');
+      
+      validateSpy.mockRestore();
     });
 
     it('should validate format', () => {
-      (fs.readFileSync as jest.Mock).mockReturnValue(JSON.stringify({
+      const validateSpy = jest.spyOn(narrativeConfigService as any, 'validateConfig');
+      
+      const invalidConfig = {
         rules: ['Rule 1'],
         maxLength: 3500,
         structure: { sections: [] }
-      }));
+      };
       
-      expect(() => narrativeConfigService.loadConfig()).toThrow('La configuration doit contenir un format valide');
+      expect(() => (narrativeConfigService as any).validateConfig(invalidConfig))
+        .toThrow('La configuration doit contenir un format valide');
+      
+      validateSpy.mockRestore();
     });
 
     it('should validate structure', () => {
-      (fs.readFileSync as jest.Mock).mockReturnValue(JSON.stringify({
+      const validateSpy = jest.spyOn(narrativeConfigService as any, 'validateConfig');
+      
+      const invalidConfig = {
         rules: ['Rule 1'],
         maxLength: 3500,
         format: 'markdown'
-      }));
+      };
       
-      expect(() => narrativeConfigService.loadConfig()).toThrow('La configuration doit contenir une structure avec des sections');
+      expect(() => (narrativeConfigService as any).validateConfig(invalidConfig))
+        .toThrow('La configuration doit contenir une structure avec des sections');
+      
+      validateSpy.mockRestore();
     });
 
     it('should validate section names', () => {
-      (fs.readFileSync as jest.Mock).mockReturnValue(JSON.stringify({
+      const validateSpy = jest.spyOn(narrativeConfigService as any, 'validateConfig');
+      
+      const invalidConfig = {
         rules: ['Rule 1'],
         maxLength: 3500,
         format: 'markdown',
@@ -137,13 +164,18 @@ describe('NarrativeConfigService', () => {
             { required: true }
           ]
         }
-      }));
+      };
       
-      expect(() => narrativeConfigService.loadConfig()).toThrow('La section 0 doit avoir un nom valide');
+      expect(() => (narrativeConfigService as any).validateConfig(invalidConfig))
+        .toThrow('La section 0 doit avoir un nom valide');
+      
+      validateSpy.mockRestore();
     });
 
     it('should validate section required flag', () => {
-      (fs.readFileSync as jest.Mock).mockReturnValue(JSON.stringify({
+      const validateSpy = jest.spyOn(narrativeConfigService as any, 'validateConfig');
+      
+      const invalidConfig = {
         rules: ['Rule 1'],
         maxLength: 3500,
         format: 'markdown',
@@ -152,9 +184,12 @@ describe('NarrativeConfigService', () => {
             { name: 'Section 1' }
           ]
         }
-      }));
+      };
       
-      expect(() => narrativeConfigService.loadConfig()).toThrow('La section 0 doit avoir un indicateur');
+      expect(() => (narrativeConfigService as any).validateConfig(invalidConfig))
+        .toThrow('La section 0 doit avoir un indicateur');
+      
+      validateSpy.mockRestore();
     });
   });
 

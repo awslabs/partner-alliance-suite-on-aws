@@ -1,4 +1,4 @@
-import { ValidationService, ValidationErrorCode } from '../../../../src/domains/narratives/services/validation.service';
+import { ValidationService, ValidationErrorCode, validationService } from '../../../../src/domains/narratives/services/validation.service';
 import { sourceDataService } from '../../../../src/domains/narratives/services/source-data.service';
 import { SourceType, SourceData } from '../../../../src/domains/narratives/types/narrative.types';
 

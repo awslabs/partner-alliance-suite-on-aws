@@ -3,37 +3,58 @@ import { bedrockService } from '../../../../src/domains/narratives/services/bedr
 import { promptBuilderService } from '../../../../src/domains/narratives/services/prompt-builder.service';
 import { sourceDataService } from '../../../../src/domains/narratives/services/source-data.service';
 import { validationService } from '../../../../src/domains/narratives/services/validation.service';
-import { SourceType, SourceData } from '../../../../src/domains/narratives/types/narrative.types';
+import { narrativeConfigService } from '../../../../src/domains/narratives/config/narrative-config';
+import { SourceType } from '../../../../src/domains/narratives/types/narrative.types';
 
 // Mock des services
 jest.mock('../../../../src/domains/narratives/services/bedrock.service', () => ({
   bedrockService: {
-    generateText: jest.fn(),
-    isConfigured: jest.fn()
+    generateText: jest.fn().mockResolvedValue('Generated narrative content'),
+    isConfigured: jest.fn().mockReturnValue(true)
   }
 }));
 
 jest.mock('../../../../src/domains/narratives/services/prompt-builder.service', () => ({
   promptBuilderService: {
-    buildNarrativePrompt: jest.fn()
+    buildNarrativePrompt: jest.fn().mockReturnValue('Test prompt')
   }
 }));
 
 jest.mock('../../../../src/domains/narratives/services/source-data.service', () => ({
   sourceDataService: {
-    getSourceData: jest.fn()
+    getSourceData: jest.fn().mockResolvedValue({
+      id: 'source-123',
+      name: 'Test Source',
+      description: 'Test Description',
+      data: {}
+    })
   }
 }));
 
 jest.mock('../../../../src/domains/narratives/services/validation.service', () => ({
   validationService: {
-    validateSourceData: jest.fn()
+    validateSourceData: jest.fn().mockResolvedValue({ isValid: true })
+  },
+  ValidationErrorCode: {
+    SOURCE_NOT_FOUND: 'SOURCE_NOT_FOUND',
+    SOURCE_INCOMPLETE: 'SOURCE_INCOMPLETE',
+    ROADMAP_INCOMPLETE: 'ROADMAP_INCOMPLETE',
+    INVALID_SOURCE_TYPE: 'INVALID_SOURCE_TYPE',
+    UNKNOWN_ERROR: 'UNKNOWN_ERROR'
+  }
+}));
+
+jest.mock('../../../../src/domains/narratives/config/narrative-config', () => ({
+  narrativeConfigService: {
+    getMaxLength: jest.fn().mockReturnValue(5000),
+    getFormat: jest.fn().mockReturnValue('markdown'),
+    getRequiredSections: jest.fn().mockReturnValue([])
   }
 }));
 
 // Mock de uuid
 jest.mock('uuid', () => ({
-  v4: jest.fn(() => 'mock-uuid')
+  v4: jest.fn().mockReturnValue('mock-uuid')
 }));
 
 describe('NarrativeGenerationService', () => {
@@ -77,7 +98,7 @@ describe('NarrativeGenerationService', () => {
       
       // Vérifier le résultat
       expect(result).toEqual({
-        id: 'mock-uuid',
+        id: expect.any(String),
         version: 1,
         solutionMatrixId: 'matrix-123',
         content: 'Generated narrative content',
@@ -98,7 +119,7 @@ describe('NarrativeGenerationService', () => {
       
       // Vérifier le résultat
       expect(result).toEqual({
-        id: 'mock-uuid',
+        id: expect.any(String),
         version: 1,
         cvpId: 'cvp-123',
         content: 'Generated narrative content',
@@ -113,7 +134,7 @@ describe('NarrativeGenerationService', () => {
       // Configurer le mock pour simuler un échec de validation
       mockValidationService.validateSourceData.mockResolvedValue({
         isValid: false,
-        errorCode: 'SOURCE_INCOMPLETE',
+        errorCode: 'SOURCE_INCOMPLETE' as any,
         errorMessage: 'Les données de la source sont incomplètes'
       });
       

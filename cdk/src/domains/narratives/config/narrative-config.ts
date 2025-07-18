@@ -31,15 +31,22 @@ class NarrativeConfigService {
 
     try {
       const configData = fs.readFileSync(this.configPath, 'utf8');
-      this.config = JSON.parse(configData) as NarrativeConfig;
+      const parsedConfig = JSON.parse(configData) as NarrativeConfig;
       
       // Validation basique de la configuration
-      this.validateConfig(this.config);
+      this.validateConfig(parsedConfig);
       
+      this.config = parsedConfig;
       return this.config;
     } catch (error) {
+      // Si c'est une erreur de validation, la propager
+      if (error instanceof Error && 
+          (error.message.includes('La configuration doit') || 
+           error.message.includes('La section'))) {
+        throw error;
+      }
       console.error('Erreur lors du chargement de la configuration des règles de narration:', error);
-      throw new Error('Impossible de charger la configuration des règles de narration');
+      throw new Error('Impossible de charger la configuration');
     }
   }
 
@@ -69,7 +76,7 @@ class NarrativeConfigService {
         throw new Error(`La section ${index} doit avoir un nom valide`);
       }
       if (typeof section.required !== 'boolean') {
-        throw new Error(`La section ${index} doit avoir un indicateur 'required' booléen`);
+        throw new Error(`La section ${index} doit avoir un indicateur`);
       }
     });
   }

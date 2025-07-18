@@ -1,11 +1,10 @@
-import { DynamoDBClient, GetItemCommand, ScanCommand } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
 import { 
   SourceData, 
   SourceType, 
   RoadmapData, 
-  Workstream, 
-  Activity, 
+  Workstream,
   Milestone 
 } from '../types/narrative.types';
 
@@ -13,12 +12,13 @@ import {
  * Service pour récupérer les données de la source (matrice de solutions ou CVP) et de la roadmap associée
  */
 export class SourceDataService {
-  private dynamoDb: DynamoDB.DocumentClient;
+  private dynamoDb: DynamoDBDocumentClient;
   private solutionMatrixTableName: string;
   private cvpTableName: string;
 
   constructor() {
-    this.dynamoDb = new DynamoDB.DocumentClient();
+    const client = new DynamoDBClient({});
+    this.dynamoDb = DynamoDBDocumentClient.from(client);
     this.solutionMatrixTableName = process.env.SOLUTION_MATRIX_TABLE_NAME || 'SolutionMatrix';
     this.cvpTableName = process.env.CVP_TABLE_NAME || 'CVP';
   }
@@ -60,12 +60,12 @@ export class SourceDataService {
         ? this.solutionMatrixTableName 
         : this.cvpTableName;
 
-      const params: DynamoDB.DocumentClient.GetItemInput = {
+      const command = new GetCommand({
         TableName: tableName,
         Key: { id: sourceId }
-      };
+      });
 
-      const result = await this.dynamoDb.get(params).promise();
+      const result = await this.dynamoDb.send(command);
       
       if (!result.Item) {
         throw new Error(`Source ${sourceType} avec ID ${sourceId} non trouvée`);
@@ -102,8 +102,7 @@ export class SourceDataService {
         status: item.status,
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
-        createdBy: item.createdBy,
-        // Autres données pertinentes pour la matrice
+        createdBy: item.createdBy
       };
     } else {
       // Extraire les données spécifiques au CVP
@@ -114,8 +113,7 @@ export class SourceDataService {
         status: item.status,
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
-        createdBy: item.createdBy,
-        // Autres données pertinentes pour le CVP
+        createdBy: item.createdBy
       };
     }
   }
@@ -128,13 +126,20 @@ export class SourceDataService {
    */
   private async getRoadmapData(sourceType: SourceType, sourceId: string): Promise<RoadmapData> {
     try {
-      // Pour les matrices de solutions, la roadmap est stockée dans un attribut de la matrice
-      if (sourceType === SourceType.SOLUTION_MATRIX) {
-        return await this.getSolutionMatrixRoadmap(sourceId);
-      } else {
-        // Pour les CVPs, la roadmap est stockée différemment (à adapter selon l'implémentation réelle)
-        return await this.getCvpRoadmap(sourceId);
+      // Pour les matrices de solutions et les CVPs, la roadmap est maintenant stockée directement dans l'item
+      const command = new GetCommand({
+        TableName: sourceType === SourceType.SOLUTION_MATRIX ? this.solutionMatrixTableName : this.cvpTableName,
+        Key: { id: sourceId }
+      });
+
+      const result = await this.dynamoDb.send(command);
+      
+      if (!result.Item || !result.Item.roadmap) {
+        throw new Error(`Roadmap non trouvée pour la source ${sourceType} avec ID ${sourceId}`);
       }
+
+      // Formater les données de la roadmap
+      return this.formatRoadmapData(result.Item.roadmap);
     } catch (error) {
       console.error(`Erreur lors de la récupération de la roadmap pour ${sourceType}/${sourceId}:`, error);
       throw new Error(`Impossible de récupérer la roadmap: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
@@ -142,109 +147,38 @@ export class SourceDataService {
   }
 
   /**
-   * Récupère la roadmap d'une matrice de solutions
-   * @param solutionMatrixId Identifiant de la matrice de solutions
-   * @returns Données de la roadmap
+   * Formate les données de la roadmap
+   * @param roadmapData Données brutes de la roadmap
+   * @returns Données formatées de la roadmap
    */
-  private async getSolutionMatrixRoadmap(solutionMatrixId: string): Promise<RoadmapData> {
-    try {
-      // Récupérer la roadmap depuis la table SolutionMatrix
-      const params: DynamoDB.DocumentClient.GetItemInput = {
-        TableName: this.solutionMatrixTableName,
-        Key: { id: solutionMatrixId }
-      };
+  private formatRoadmapData(roadmapData: any): RoadmapData {
+    // Formater les workstreams
+    const workstreams: Workstream[] = (roadmapData.workstreams || []).map((ws: any) => ({
+      id: ws.id,
+      name: ws.name || 'Sans titre',
+      description: ws.description || '',
+      activities: (ws.activities || []).map((act: any) => ({
+        id: act.id,
+        name: act.name || 'Sans titre',
+        description: act.description || '',
+        startDate: act.startDate,
+        endDate: act.endDate
+      }))
+    }));
 
-      const result = await this.dynamoDb.get(params).promise();
-      
-      if (!result.Item || !result.Item.roadmap) {
-        return { workstreams: [], milestones: [] };
-      }
+    // Formater les milestones
+    const milestones: Milestone[] = (roadmapData.milestones || []).map((ms: any) => ({
+      id: ms.id,
+      name: ms.name || 'Sans titre',
+      description: ms.description || '',
+      targetDate: ms.targetDate || '',
+      workstreamId: ms.workstreamId
+    }));
 
-      const roadmapData = result.Item.roadmap;
-      
-      // Formater les données de la roadmap
-      const workstreams: Workstream[] = (roadmapData.workstreams || []).map((ws: any) => ({
-        id: ws.id,
-        name: ws.name || 'Sans titre',
-        description: ws.description || '',
-        activities: (ws.activities || []).map((act: any) => ({
-          id: act.id,
-          name: act.name || 'Sans titre',
-          description: act.description || '',
-          startDate: act.startDate,
-          endDate: act.endDate
-        }))
-      }));
-
-      const milestones: Milestone[] = (roadmapData.milestones || []).map((ms: any) => ({
-        id: ms.id,
-        name: ms.name || 'Sans titre',
-        description: ms.description || '',
-        targetDate: ms.targetDate || '',
-        workstreamId: ms.workstreamId
-      }));
-
-      return {
-        workstreams,
-        milestones
-      };
-    } catch (error) {
-      console.error(`Erreur lors de la récupération de la roadmap pour la matrice ${solutionMatrixId}:`, error);
-      throw error;
-    }
-  }
-
-  /**
-   * Récupère la roadmap d'un CVP
-   * @param cvpId Identifiant du CVP
-   * @returns Données de la roadmap
-   */
-  private async getCvpRoadmap(cvpId: string): Promise<RoadmapData> {
-    try {
-      // Récupérer la roadmap depuis la table CVP
-      const params: DynamoDB.DocumentClient.GetItemInput = {
-        TableName: this.cvpTableName,
-        Key: { id: cvpId }
-      };
-
-      const result = await this.dynamoDb.get(params).promise();
-      
-      if (!result.Item || !result.Item.roadmap) {
-        return { workstreams: [], milestones: [] };
-      }
-
-      const roadmapData = result.Item.roadmap;
-      
-      // Formater les données de la roadmap (structure similaire à celle des matrices de solutions)
-      const workstreams: Workstream[] = (roadmapData.workstreams || []).map((ws: any) => ({
-        id: ws.id,
-        name: ws.name || 'Sans titre',
-        description: ws.description || '',
-        activities: (ws.activities || []).map((act: any) => ({
-          id: act.id,
-          name: act.name || 'Sans titre',
-          description: act.description || '',
-          startDate: act.startDate,
-          endDate: act.endDate
-        }))
-      }));
-
-      const milestones: Milestone[] = (roadmapData.milestones || []).map((ms: any) => ({
-        id: ms.id,
-        name: ms.name || 'Sans titre',
-        description: ms.description || '',
-        targetDate: ms.targetDate || '',
-        workstreamId: ms.workstreamId
-      }));
-
-      return {
-        workstreams,
-        milestones
-      };
-    } catch (error) {
-      console.error(`Erreur lors de la récupération de la roadmap pour le CVP ${cvpId}:`, error);
-      throw error;
-    }
+    return {
+      workstreams,
+      milestones
+    };
   }
 
   /**

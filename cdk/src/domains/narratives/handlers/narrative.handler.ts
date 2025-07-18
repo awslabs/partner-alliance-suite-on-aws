@@ -26,6 +26,26 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       return await narrativeController.getNarrativesByCvp(event);
     }
     
+    if (event.path.match(/^\/api\/narratives\/[\w-]+\/\d+$/) && event.httpMethod === 'GET') {
+      // GET /api/narratives/{id}/{version}
+      return await narrativeController.getNarrativeByIdAndVersion(event);
+    }
+    
+    if (event.path === '/api/narratives/generate' && event.httpMethod === 'POST') {
+      // POST /api/narratives/generate
+      return await narrativeController.generateNarrative(event);
+    }
+    
+    if (event.path.match(/^\/api\/narratives\/[\w-]+$/) && event.httpMethod === 'PUT') {
+      // PUT /api/narratives/{id}
+      return await narrativeController.updateNarrative(event);
+    }
+    
+    if (event.path.match(/^\/api\/narratives\/[\w-]+$/) && event.httpMethod === 'DELETE') {
+      // DELETE /api/narratives/{id}
+      return await narrativeController.deleteNarrative(event);
+    }
+    
     // Route non trouvée
     return {
       statusCode: 404,

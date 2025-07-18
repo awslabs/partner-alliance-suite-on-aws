@@ -1,5 +1,19 @@
 // Configuration globale pour les tests Jest
 
+// Sauvegarde de la console Jest pour pouvoir la restaurer si nécessaire
+const jestConsole = console;
+
+// Remplacer la console Jest par la console Node.js standard pour éviter les logs verbeux
+// Solution proposée par h3xstream pour résoudre le problème de verbosité des logs Jest sur Windows
+beforeEach(() => {
+  global.console = require('console');
+});
+
+// Restaurer la console Jest après chaque test
+afterEach(() => {
+  global.console = jestConsole;
+});
+
 // Configuration AWS pour les tests
 beforeAll(() => {
   // Configuration du timeout par défaut pour les opérations AWS

@@ -3,11 +3,25 @@ import { narrativeStorageService } from '../../../../src/domains/narratives/serv
 import { APIGatewayProxyEvent } from 'aws-lambda';
 import { Narrative } from '../../../../src/domains/narratives/types/narrative.types';
 
-// Mock du service de stockage
+// Mock des services
 jest.mock('../../../../src/domains/narratives/services/narrative-storage.service', () => ({
   narrativeStorageService: {
     getNarrative: jest.fn(),
     deleteNarrative: jest.fn()
+  }
+}));
+
+// Mock des services supplémentaires pour éviter les erreurs d'importation
+jest.mock('../../../../src/domains/narratives/services/bedrock.service', () => ({
+  bedrockService: {
+    generateText: jest.fn(),
+    isConfigured: jest.fn()
+  }
+}));
+
+jest.mock('../../../../src/domains/narratives/services/narrative-generation.service', () => ({
+  narrativeGenerationService: {
+    generateNarrative: jest.fn()
   }
 }));
 

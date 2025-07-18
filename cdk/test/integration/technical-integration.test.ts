@@ -92,7 +92,8 @@ describe('Tests d\'intégration technique - Infrastructure AWS', () => {
         'OPTIONS'
       );
       
-      expect(response.status).toBe(200);
+      // 204 est un code de statut valide pour les requêtes OPTIONS (No Content)
+      expect([200, 204]).toContain(response.status);
       expect(response.headers['access-control-allow-origin']).toBeDefined();
       
       console.log(`✓ CORS fonctionne:`);
