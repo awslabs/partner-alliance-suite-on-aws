@@ -5,6 +5,8 @@
     "lib": [
       "es2020"
     ],
+    "outDir": "./dist", // ← AJOUTER CETTE LIGNE
+    "rootDir": "./", // ← AJOUTER CETTE LIGNE (optionnel mais recommandé)
     "declaration": true,
     "strict": true,
     "noImplicitAny": true,
@@ -29,6 +31,9 @@
   },
   "exclude": [
     "node_modules",
-    "cdk.out"
+    "cdk.out",
+    "src/**/*", // ← Exclure les lambdas
+    "dist",
+    "test/**/*"
   ]
 }

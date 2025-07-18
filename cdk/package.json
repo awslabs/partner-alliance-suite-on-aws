@@ -5,9 +5,11 @@
     "aws-cdk-ddd-api": "bin/app.js"
   },
   "scripts": {
-    "build": "tsc",
-    "watch": "tsc -w",
+    "build": "npm run build:cdk && npm run build:lambda",
+    "build:cdk": "tsc",
+    "build:lambda": "tsc -p tsconfig.lambda.json",
     "test": "jest --verbose false --silent true",
+    "watch": "tsc -w",
     "cdk": "cdk",
     "deploy": "npm run build && cdk deploy --all --profile dev --require-approval never",
     "destroy": "cdk destroy --all  --profile dev",

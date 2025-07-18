@@ -2,6 +2,7 @@ module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   roots: ['<rootDir>/test'],
+  modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
   testMatch: ['**/*.test.ts'],
   transform: {
     '^.+\\.tsx?$': 'ts-jest'
@@ -42,7 +43,11 @@ module.exports = {
       testTimeout: 10000,
       transform: {
         '^.+\\.tsx?$': 'ts-jest'
-      }
+      },
+      // ← AJOUTER dans chaque projet aussi
+      modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
+      watchPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
+      testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/']
     },
     {
       preset: 'ts-jest',
@@ -52,7 +57,11 @@ module.exports = {
       testTimeout: 60000,
       transform: {
         '^.+\\.tsx?$': 'ts-jest'
-      }
+      },
+      // ← AJOUTER dans chaque projet aussi
+      modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
+      watchPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
+      testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/']
     }
   ]
 };
