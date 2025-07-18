@@ -27,7 +27,8 @@
   - Implémenter le chargement du fichier de configuration
   - _Requirements: 2.6_
 
-- [ ] 4. Implémenter le service de génération de narratives
+- [x] 4. Implémenter le service de génération de narratives
+
   - [x] 4.1 Créer la fonction de récupération des données de la source et de la roadmap
 
 
@@ -68,7 +69,9 @@
     - Vérifier la taille du contenu généré
     - _Requirements: 2.5, 1.4_
 
-- [ ] 5. Implémenter les endpoints API pour les narratives
+- [x] 5. Implémenter les endpoints API pour les narratives
+
+
   - [x] 5.1 Créer l'endpoint GET /api/narratives/solution-matrix/{solutionMatrixId}
 
 
