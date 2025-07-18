@@ -1,0 +1,58 @@
+module.exports = {
+  preset: 'ts-jest',
+  testEnvironment: 'node',
+  roots: ['<rootDir>/test'],
+  testMatch: ['**/*.test.ts'],
+  transform: {
+    '^.+\\.tsx?$': 'ts-jest'
+  },
+  collectCoverageFrom: [
+    'lib/**/*.ts',
+    'src/**/*.ts',
+    '!**/*.d.ts',
+  ],
+  coverageDirectory: 'coverage',
+  coverageReporters: [
+    'text',
+    'lcov',
+    'html'
+  ],
+  setupFilesAfterEnv: ['<rootDir>/test/setup.ts'],
+  // Configuration TypeScript
+  moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
+  // Configuration pour n'afficher que les tests qui échouent avec un résumé à la fin
+  verbose: false,
+  // Jest 30 permet de configurer directement le niveau de détail des rapports
+  reporters: [
+    ["default", {
+      "showSuccess": false,
+      "showFailed": true,
+      "showPending": false,
+      "showSkipped": false,
+      "showSummary": true
+    }]
+  ],
+  // Groupes de tests
+  projects: [
+    {
+      preset: 'ts-jest',
+      displayName: 'unit',
+      testEnvironment: 'node',
+      testMatch: ['<rootDir>/test/domains/**/*.test.ts'],
+      testTimeout: 10000,
+      transform: {
+        '^.+\\.tsx?$': 'ts-jest'
+      }
+    },
+    {
+      preset: 'ts-jest',
+      displayName: 'integration',
+      testEnvironment: 'node',
+      testMatch: ['<rootDir>/test/integration/**/*.test.ts'],
+      testTimeout: 60000,
+      transform: {
+        '^.+\\.tsx?$': 'ts-jest'
+      }
+    }
+  ]
+};

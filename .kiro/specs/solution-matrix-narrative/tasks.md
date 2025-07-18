@@ -220,22 +220,36 @@
 
 ## Tests
 
-- [ ] 10. Implémenter les tests unitaires
-  - [ ] 10.1 Tester les services backend
+- [x] 10. Implémenter les tests unitaires
+
+
+
+
+
+  - [x] 10.1 Tester les services backend
+
+
     - Tests du service de génération
     - Tests du service de stockage
     - _Requirements: 1.1, 1.2, 1.3, 1.5, 2.1_
   
-  - [ ] 10.2 Tester les composants frontend
+  - [x] 10.2 Tester les composants frontend
+
+
     - Tests de rendu des composants
     - Tests des interactions utilisateur
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
   
-  - [ ] 10.3 Tester les utilitaires
+  - [x] 10.3 Tester les utilitaires
+
+
     - Tests de conversion Markdown/DOCX
     - _Requirements: 3.10, 3.11_
 
-- [ ] 11. Implémenter les tests d'intégration
+- [x] 11. Implémenter les tests d'intégration
+
+
+
   - Tester les flux complets (génération, stockage, récupération)
   - Tester l'intégration avec Amazon Bedrock
   - Tester la persistance avec DynamoDB

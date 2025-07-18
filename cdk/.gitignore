@@ -1,5 +1,6 @@
 # Compiled output
 *.js
+!jest.config.js
 *.js.map
 *.d.ts
 dist/
@@ -119,6 +120,7 @@ Thumbs.db
 cdk.out
 *.d.ts
 *.js
+!jest.config.js
 *.js.map
 
 # Test output
