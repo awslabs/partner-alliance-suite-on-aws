@@ -4,6 +4,7 @@ import { authActions } from '$lib/stores/auth';
 import { testAuthService } from './test-auth.service';
 import { awsCredentialsService } from './aws-credentials.service';
 import { awsConfig, validateConfig, isDevelopment } from '$lib/utils/aws-config';
+import { DEBUG_CONFIG } from '$lib/utils/config';
 
 export class ApiService {
   private client: AxiosInstance;
@@ -67,7 +68,9 @@ export class ApiService {
                   config.headers.Authorization = `Bearer ${idToken}`;
                   authMethod = 'oidc-jwt-with-aws-credentials';
                   success = true;
-                  console.log('🔑 Credentials AWS obtenus, utilisation JWT en attendant signature V4');
+                  if (DEBUG_CONFIG.isEnabled('apiService')) {
+                    console.log('🔑 Credentials AWS obtenus, utilisation JWT en attendant signature V4');
+                  }
                 } else {
                   // Fallback vers JWT simple
                   config.headers.Authorization = `Bearer ${idToken}`;
@@ -96,7 +99,9 @@ export class ApiService {
           }
 
           if (success) {
-            console.log(`🔑 Authentification réussie via: ${authMethod}`);
+            if (DEBUG_CONFIG.isEnabled('apiService')) {
+              console.log(`🔑 Authentification réussie via: ${authMethod}`);
+            }
           } else {
             console.warn('⚠️ Aucune méthode d\'authentification disponible');
             console.log('💡 Solutions disponibles:');

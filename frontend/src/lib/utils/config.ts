@@ -52,6 +52,34 @@ export const APP_CONFIG = {
   debug: true
 };
 
+// Configuration du debug - permet de contrôler la verbosité des logs
+export const DEBUG_CONFIG = {
+  // Debug général (erreurs importantes, succès majeurs)
+  enabled: true,
+  
+  // Debug détaillé des services (peut être très verbeux)
+  services: {
+    // Debug des credentials AWS (cache, obtention, etc.)
+    awsCredentials: false,
+    
+    // Debug de l'API service (authentification à chaque requête)
+    apiService: false,
+    
+    // Debug de l'authentification OIDC
+    auth: true,
+    
+    // Debug des autres services métier
+    business: true
+  },
+  
+  // Fonction utilitaire pour vérifier si un type de debug est activé
+  isEnabled: (type?: keyof typeof DEBUG_CONFIG.services): boolean => {
+    if (!DEBUG_CONFIG.enabled) return false;
+    if (!type) return true;
+    return DEBUG_CONFIG.services[type] ?? false;
+  }
+};
+
 // Configuration des endpoints API
 export const API_ENDPOINTS = {
   customerReferences: '/customer-references',
@@ -98,6 +126,7 @@ export default {
   AWS_CONFIG,
   IDENTITY_POOL_CONFIG,
   APP_CONFIG,
+  DEBUG_CONFIG,
   API_ENDPOINTS,
   AUTH_CONFIG,
   UI_CONFIG,

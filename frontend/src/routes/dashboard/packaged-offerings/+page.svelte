@@ -27,7 +27,6 @@
 
     // Rafraîchir automatiquement quand on revient sur la page
     handleFocus = async () => {
-      console.log('🔄 Page refocalisée, rafraîchissement des données...');
       await packagedOfferingsActions.refresh();
     };
     
@@ -45,33 +44,21 @@
   });
 
   const handleRefresh = async () => {
-    console.log('🔄 Actualisation des offres packagées...');
     await packagedOfferingsActions.refresh();
   };
 
   const handleDelete = async (event: CustomEvent<{ id: string }>) => {
     const { id } = event.detail;
-    
-    console.log(`🗑️ Suppression de l'offre packagée ${id}...`);
-    
-    const success = await packagedOfferingsActions.deletePackagedOffering(id);
-    
-    if (success) {
-      console.log(`✅ Offre packagée ${id} supprimée avec succès`);
-    } else {
-      console.error(`❌ Échec de la suppression de l'offre packagée ${id}`);
-    }
+    await packagedOfferingsActions.deletePackagedOffering(id);
   };
 
   const handlePageChange = async (event: CustomEvent<{ page: number }>) => {
     const { page } = event.detail;
-    console.log('📄 Changement de page:', page);
     await packagedOfferingsActions.changePage(page);
   };
 
   const handleLimitChange = async (event: CustomEvent<{ limit: number }>) => {
     const { limit } = event.detail;
-    console.log('📊 Changement de limite:', limit);
     await packagedOfferingsActions.changeLimit(limit);
   };
 </script>

@@ -415,8 +415,6 @@ export const workingBackwardsActions = {
    */
   async voteForPostIt(id: string): Promise<void> {
     try {
-      console.log('🔄 Vote pour le post-it:', id);
-      
       const response = await workingBackwardsService.voteForPostIt(id);
       
       // Vérifier si c'est une réponse avec structure ApiResponse ou directement l'objet
@@ -430,7 +428,6 @@ export const workingBackwardsActions = {
       }
       
       if (postItData) {
-        console.log('✅ Vote ajouté:', postItData);
         
         workingBackwardsStore.update(state => ({
           ...state,
@@ -456,8 +453,6 @@ export const workingBackwardsActions = {
    */
   async unvoteForPostIt(id: string): Promise<void> {
     try {
-      console.log('🔄 Retrait du vote pour le post-it:', id);
-      
       const response = await workingBackwardsService.unvoteForPostIt(id);
       
       // Vérifier si c'est une réponse avec structure ApiResponse ou directement l'objet
@@ -471,7 +466,6 @@ export const workingBackwardsActions = {
       }
       
       if (postItData) {
-        console.log('✅ Vote retiré:', postItData);
         
         workingBackwardsStore.update(state => ({
           ...state,

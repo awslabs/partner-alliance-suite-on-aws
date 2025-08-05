@@ -4,6 +4,7 @@
 
 import { CognitoIdentityClient, GetIdCommand, GetCredentialsForIdentityCommand } from '@aws-sdk/client-cognito-identity';
 import { awsConfig, IDENTITY_POOL_CONFIG, validateConfig, isDevelopment } from '$lib/utils/aws-config';
+import { DEBUG_CONFIG } from '$lib/utils/config';
 
 export interface AWSCredentials {
   accessKeyId: string;
@@ -44,14 +45,18 @@ export class AWSCredentialsService {
     try {
       // Vérifier si on a des credentials valides en cache
       if (this.cachedCredentials && this.credentialsExpiry && new Date() < this.credentialsExpiry) {
-        console.log('🔑 Utilisation des credentials AWS en cache');
+        if (DEBUG_CONFIG.isEnabled('awsCredentials')) {
+          console.log('🔑 Utilisation des credentials AWS en cache');
+        }
         return {
           success: true,
           credentials: this.cachedCredentials
         };
       }
 
-      console.log('🔄 Échange ID token → AWS credentials...');
+      if (DEBUG_CONFIG.isEnabled('awsCredentials')) {
+        console.log('🔄 Échange ID token → AWS credentials...');
+      }
 
       // Étape 1: Obtenir l'Identity ID
       const getIdCommand = new GetIdCommand({
@@ -67,7 +72,9 @@ export class AWSCredentialsService {
         throw new Error('Impossible d\'obtenir l\'Identity ID');
       }
 
-      console.log('✅ Identity ID obtenu:', identityResponse.IdentityId.substring(0, 20) + '...');
+      if (DEBUG_CONFIG.isEnabled('awsCredentials')) {
+        console.log('✅ Identity ID obtenu:', identityResponse.IdentityId.substring(0, 20) + '...');
+      }
 
       // Étape 2: Obtenir les credentials temporaires
       const getCredentialsCommand = new GetCredentialsForIdentityCommand({
@@ -94,7 +101,9 @@ export class AWSCredentialsService {
       this.cachedCredentials = credentials;
       this.credentialsExpiry = new Date(credentials.expiration.getTime() - 5 * 60 * 1000); // 5 minutes avant expiration
 
-      console.log('✅ Credentials AWS obtenus, expiration:', credentials.expiration);
+      if (DEBUG_CONFIG.isEnabled('awsCredentials')) {
+        console.log('✅ Credentials AWS obtenus, expiration:', credentials.expiration);
+      }
 
       return {
         success: true,
@@ -136,7 +145,9 @@ export class AWSCredentialsService {
   clearCredentials(): void {
     this.cachedCredentials = null;
     this.credentialsExpiry = null;
-    console.log('🧹 Cache des credentials AWS nettoyé');
+    if (DEBUG_CONFIG.isEnabled('awsCredentials')) {
+      console.log('🧹 Cache des credentials AWS nettoyé');
+    }
   }
 
   /**

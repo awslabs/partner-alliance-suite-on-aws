@@ -23,16 +23,7 @@ export class CustomerReferencesService {
     sortOrder?: 'asc' | 'desc';
   }): Promise<any> {
     try {
-      console.log('🔍 Paramètres envoyés à l\'API:', params);
-      
       const response = await apiService.getPaginated<CustomerReference>(this.endpoint, params);
-      
-      console.log('🔍 Réponse API références clients:', {
-        success: response?.success,
-        dataLength: response?.data?.length,
-        pagination: response?.pagination,
-        total: response?.pagination?.total
-      });
       
       // L'API retourne { success: true, data: [...], pagination: {...} }
       // Le store gère maintenant cette structure directement
@@ -48,8 +39,6 @@ export class CustomerReferencesService {
    */
   async getCustomerReferencesByIds(ids: string[]): Promise<any> {
     try {
-      console.log(`🔍 Récupération de ${ids.length} références clients par IDs`);
-      
       // Si pas d'IDs, retourner un tableau vide
       if (ids.length === 0) {
         return { success: true, data: [], pagination: { total: 0 } };
@@ -61,13 +50,10 @@ export class CustomerReferencesService {
         chunks.push(ids.slice(i, i + 100));
       }
       
-      console.log(`📦 Division en ${chunks.length} chunks pour respecter la limite API`);
-      
       // Récupérer chaque chunk via l'endpoint batch
       const allReferences = [];
       for (let i = 0; i < chunks.length; i++) {
         const chunk = chunks[i];
-        console.log(`🔄 Chargement du chunk ${i + 1}/${chunks.length} (${chunk.length} IDs)`);
         
         try {
           // Utiliser le nouvel endpoint batch avec apiService
@@ -77,15 +63,12 @@ export class CustomerReferencesService {
           
           if (batchResponse.success && batchResponse.data) {
             allReferences.push(...batchResponse.data);
-            console.log(`✅ Chunk ${i + 1}: ${batchResponse.data.length}/${chunk.length} références trouvées`);
           }
         } catch (error) {
           console.error(`❌ Erreur chunk ${i + 1}:`, error);
           // Continue avec les autres chunks même si un échoue
         }
       }
-      
-      console.log(`🎯 Total: ${allReferences.length}/${ids.length} références clients récupérées`);
       
       return {
         success: true,
@@ -167,8 +150,6 @@ export class CustomerReferencesService {
       };
 
       const response = await apiService.getPaginated<CustomerReference>(this.endpoint, params);
-      
-      console.log('🔍 Réponse API recherche références clients:', response);
       
       // L'API retourne { success: true, data: [...], pagination: {...} }
       // Le store gère maintenant cette structure directement

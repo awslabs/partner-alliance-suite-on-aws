@@ -114,9 +114,9 @@
 
     // Retourner à la page de la matrice avec ancre vers les narratives
     if (sourceType === 'solution-matrix') {
-      goto(`/dashboard/matrix/${sourceId}#narratives-section`);
+      goto(`/dashboard/matrix/${sourceId}`);
     } else {
-      goto(`/dashboard/cvp/${sourceId}#narratives-section`);
+      goto(`/dashboard/cvp/${sourceId}`);
     }
   }
 

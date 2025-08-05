@@ -171,13 +171,10 @@ export class NarrativeExportService {
         ],
       });
       
-      // Générer le fichier DOCX
-      const buffer = await Packer.toBuffer(doc);
+      // Générer le fichier DOCX directement en Blob pour le navigateur
+      const blob = await Packer.toBlob(doc);
       
-      // Créer un Blob à partir du buffer
-      return new Blob([buffer], { 
-        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' 
-      });
+      return blob;
     } catch (error) {
       console.error('Erreur lors de l\'export DOCX:', error);
       throw new Error('Erreur lors de la génération du document DOCX');

@@ -36,8 +36,6 @@ export class PackagedOfferingsService {
    */
   async getPackagedOfferingsByIds(ids: string[]): Promise<PaginatedResponse<PackagedOffering>> {
     try {
-      console.log(`🔍 Récupération de ${ids.length} offres packagées par IDs`);
-      
       // Si pas d'IDs, retourner un tableau vide
       if (ids.length === 0) {
         return {
@@ -60,13 +58,10 @@ export class PackagedOfferingsService {
         chunks.push(ids.slice(i, i + 100));
       }
       
-      console.log(`📦 Division en ${chunks.length} chunks pour respecter la limite API`);
-      
       // Récupérer chaque chunk via l'endpoint batch
       const allOfferings = [];
       for (let i = 0; i < chunks.length; i++) {
         const chunk = chunks[i];
-        console.log(`🔄 Chargement du chunk ${i + 1}/${chunks.length} (${chunk.length} IDs)`);
         
         try {
           // Utiliser le nouvel endpoint batch avec apiService
@@ -76,15 +71,12 @@ export class PackagedOfferingsService {
           
           if (batchResponse.success && batchResponse.data) {
             allOfferings.push(...batchResponse.data);
-            console.log(`✅ Chunk ${i + 1}: ${batchResponse.data.length}/${chunk.length} offres trouvées`);
           }
         } catch (error) {
           console.error(`❌ Erreur chunk ${i + 1}:`, error);
           // Continue avec les autres chunks même si un échoue
         }
       }
-      
-      console.log(`🎯 Total: ${allOfferings.length}/${ids.length} offres packagées récupérées`);
       
       return {
         success: true,

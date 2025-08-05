@@ -292,7 +292,7 @@
   });
 </script>
 
-<div id="narratives-section" class="narrative-block bg-white rounded-lg shadow-md p-6 my-4">
+<div class="narrative-block bg-white rounded-lg shadow-md p-6 my-4">
   <div class="flex justify-between items-center mb-4">
     <h2 class="text-xl font-semibold text-gray-800">Narratives</h2>
     
@@ -446,12 +446,12 @@
           </button>
         </div>
         
-        <div class="tooltip tooltip-bottom" data-tip="Télécharger au format DOCX">
-          <button 
-            class="btn btn-outline btn-sm shadow-none" 
+        <div class="tooltip tooltip-bottom" data-tip="Télécharger au format Word">
+          <button
+            class="btn btn-outline btn-sm shadow-none"
             on:click={downloadDocx}
-            title="Télécharger DOCX"
-            aria-label="Télécharger le narrative au format DOCX"
+            title="Télécharger Word"
+            aria-label="Télécharger le narrative au format Word"
             data-test-id="download-docx-button"
             disabled={downloadingDocx}
           >
@@ -462,7 +462,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             {/if}
-            <span class="hidden sm:inline">{downloadingDocx ? 'Téléchargement...' : 'DOCX'}</span>
+            <span class="hidden sm:inline">{downloadingDocx ? 'Téléchargement...' : 'Télécharger (Word)'}</span>
           </button>
         </div>
       </div>

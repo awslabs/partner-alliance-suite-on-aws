@@ -17,10 +17,6 @@
 
       // Initialiser l'authentification
       authActions.initialize();
-
-      console.log(
-        "Application SvelteKit initialisée en mode CSR avec authentification AWS",
-      );
     }
   });
 </script>

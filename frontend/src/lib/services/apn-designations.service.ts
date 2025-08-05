@@ -52,8 +52,6 @@ export class ApnDesignationsService {
       // Validation des données requises
       this.validateCreateRequest(data);
       
-      console.log('🚀 Données envoyées au backend:', data);
-      
       return await apiService.post<APNDesignation>(this.endpoint, data);
     } catch (error) {
       console.error('Erreur création désignation APN:', error);
