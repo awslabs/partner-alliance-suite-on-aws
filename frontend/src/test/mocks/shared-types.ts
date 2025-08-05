@@ -25,13 +25,15 @@ export const mockNarrativeMetadata: NarrativeMetadata = {
 };
 
 export const mockNarrativeListResponse: NarrativeListResponse = {
-  success: true,
-  narratives: [mockNarrativeMetadata]
+  narratives: [mockNarrativeMetadata],
+  sourceType: 'solution-matrix',
+  sourceName: 'Test Solution Matrix'
 };
 
 export const mockNarrativeResponse: NarrativeResponse = {
-  success: true,
   narrative: mockNarrative,
+  sourceType: 'solution-matrix',
+  sourceName: 'Test Solution Matrix',
   versions: [mockNarrativeMetadata]
 };
 
@@ -40,18 +42,21 @@ export const mockNarrativeWithMultipleVersions: NarrativeMetadata[] = [
     id: 'narrative-123',
     version: 3,
     createdAt: '2024-01-03T00:00:00.000Z',
+    createdBy: 'test-user',
     isGenerated: false
   },
   {
     id: 'narrative-123',
     version: 2,
     createdAt: '2024-01-02T00:00:00.000Z',
+    createdBy: 'test-user',
     isGenerated: true
   },
   {
     id: 'narrative-123',
     version: 1,
     createdAt: '2024-01-01T00:00:00.000Z',
+    createdBy: 'test-user',
     isGenerated: true
   }
 ];

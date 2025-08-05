@@ -44,25 +44,29 @@ describe('NarrativeService', () => {
   };
 
   const mockNarrativeListResponse: NarrativeListResponse = {
-    success: true,
     narratives: [
       {
         id: 'narrative-123',
         version: 1,
         createdAt: '2024-01-01T00:00:00.000Z',
+        createdBy: 'user-789',
         isGenerated: true
       }
-    ]
+    ],
+    sourceType: 'solution-matrix',
+    sourceName: 'Test Solution Matrix'
   };
 
   const mockNarrativeResponse: NarrativeResponse = {
-    success: true,
     narrative: mockNarrative,
+    sourceType: 'solution-matrix',
+    sourceName: 'Test Solution Matrix',
     versions: [
       {
         id: 'narrative-123',
         version: 1,
         createdAt: '2024-01-01T00:00:00.000Z',
+        createdBy: 'user-789',
         isGenerated: true
       }
     ]

@@ -314,10 +314,10 @@
 
   // Fonction pour régénérer le contenu avec l'IA
   async function regenerateWithAI() {
-    if (!narrative || !selectedModel) return;
+    if (!narrative) return;
 
     // Demander confirmation avant de régénérer
-    const confirmMessage = `Êtes-vous sûr de vouloir régénérer le contenu avec ${selectedModel.name} ?\n\nCela remplacera le contenu actuel. Les modifications non sauvegardées seront perdues.`;
+    const confirmMessage = `Êtes-vous sûr de vouloir régénérer le contenu ?\n\nCela remplacera le contenu actuel. Les modifications non sauvegardées seront perdues.`;
     if (!confirm(confirmMessage)) {
       return;
     }
@@ -326,13 +326,12 @@
     error = null;
 
     try {
-      console.log('Régénération avec le modèle:', selectedModel.name);
+      console.log('Régénération du narrative');
       
       const request = {
         solutionMatrixId: narrative.solutionMatrixId,
         cvpId: narrative.cvpId,
-        userId: 'current-user', // À remplacer par l'ID de l'utilisateur actuel
-        modelId: selectedModel.id
+        userId: 'current-user' // À remplacer par l'ID de l'utilisateur actuel
       };
 
       const response = await narrativeService.generateNarrative(request);
@@ -357,7 +356,7 @@
       }
     } catch (err) {
       console.error('Erreur lors de la régénération:', err);
-      error = `Impossible de régénérer le narrative avec ${selectedModel.name}. Veuillez réessayer.`;
+      error = `Impossible de régénérer le narrative. Veuillez réessayer.`;
     } finally {
       saving = false;
     }
@@ -370,9 +369,7 @@
       // Configuration de marked pour un rendu correct
       marked.setOptions({
         breaks: true,
-        gfm: true,
-        headerIds: false,
-        mangle: false
+        gfm: true
       });
       
       const html = marked.parse(markdown) as string;

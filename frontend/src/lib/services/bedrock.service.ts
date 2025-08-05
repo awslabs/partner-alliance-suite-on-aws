@@ -38,8 +38,8 @@ export class BedrockService {
         `${BedrockService.BASE_URL}/models`
       );
       
-      if (response.data && response.data.models) {
-        return response.data.models;
+      if (response.data && response.data.data && response.data.data.models) {
+        return response.data.data.models;
       }
       
       // Fallback si la réponse n'est pas dans le format attendu
