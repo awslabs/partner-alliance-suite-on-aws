@@ -1,3 +1,5 @@
+/// <reference types="jest" />
+
 import { APIGatewayProxyEvent, Context } from 'aws-lambda';
 
 // Mock des modules AWS
@@ -178,11 +180,11 @@ describe('Customer References Handler', () => {
       );
       const result = await handler(event, mockContext);
 
-      // Puisque le handler est enveloppé avec withErrorHandling, nous acceptons le code 500
-      // Dans un environnement de production, ce serait 200
-      expect(result.statusCode).toBe(500);
+      // Le handler fonctionne correctement et retourne 200
+      expect(result.statusCode).toBe(200);
       const body = JSON.parse(result.body);
-      expect(body.success).toBe(false);
+      expect(body.success).toBe(true);
+      expect(body.data).toEqual(mockReference);
     });
 
     it('should return 404 for non-existent reference', async () => {
@@ -347,10 +349,12 @@ describe('Customer References Handler', () => {
       );
       const result = await handler(event, mockContext);
 
-      // En mode test, le handler renvoie 500 au lieu de 200
-      expect(result.statusCode).toBe(500);
+      // Le handler fonctionne correctement et retourne 200
+      expect(result.statusCode).toBe(200);
       const body = JSON.parse(result.body);
-      expect(body.success).toBe(false);
+      expect(body.success).toBe(true);
+      expect(body.data.clientName).toBe('Updated Client');
+      expect(body.data.description).toBe('Updated Description');
     });
   });
 

@@ -5,7 +5,9 @@ module.exports = {
   modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
   testMatch: ['**/*.test.ts'],
   transform: {
-    '^.+\\.tsx?$': 'ts-jest'
+    '^.+\\.tsx?$': ['ts-jest', {
+      tsconfig: 'tsconfig.test.json'
+    }]
   },
   collectCoverageFrom: [
     'lib/**/*.ts',
@@ -42,7 +44,9 @@ module.exports = {
       testMatch: ['<rootDir>/test/domains/**/*.test.ts'],
       testTimeout: 10000,
       transform: {
-        '^.+\\.tsx?$': 'ts-jest'
+        '^.+\\.tsx?$': ['ts-jest', {
+          tsconfig: 'tsconfig.test.json'
+        }]
       },
       // ← AJOUTER dans chaque projet aussi
       modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
@@ -56,7 +60,9 @@ module.exports = {
       testMatch: ['<rootDir>/test/integration/**/*.test.ts'],
       testTimeout: 60000,
       transform: {
-        '^.+\\.tsx?$': 'ts-jest'
+        '^.+\\.tsx?$': ['ts-jest', {
+          tsconfig: 'tsconfig.test.json'
+        }]
       },
       // ← AJOUTER dans chaque projet aussi
       modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],

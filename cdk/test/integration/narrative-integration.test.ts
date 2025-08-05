@@ -8,6 +8,15 @@ import type { Narrative } from '../../src/domains/narratives/types/narrative.typ
 jest.mock('@aws-sdk/client-dynamodb');
 jest.mock('@aws-sdk/lib-dynamodb');
 
+// Mock source data service
+jest.mock('../../src/domains/narratives/services/source-data.service', () => ({
+  sourceDataService: {
+    getSourceData: jest.fn(),
+    isSourceDataComplete: jest.fn(),
+    isRoadmapComplete: jest.fn()
+  }
+}));
+
 describe('Narrative Integration Tests', () => {
   let mockDynamoDb: jest.Mocked<DynamoDBDocumentClient>;
   let narrativeStorageService: NarrativeStorageService;
@@ -166,6 +175,27 @@ describe('Narrative Integration Tests', () => {
 
   describe('Validation Integration', () => {
     it('should validate source data correctly', async () => {
+      // Mock source data service pour retourner des données valides
+      const { sourceDataService } = require('../../src/domains/narratives/services/source-data.service');
+      
+      const mockSourceData = {
+        id: 'matrix-123',
+        name: 'Test Matrix',
+        roadmap: {
+          workstreams: [
+            {
+              id: 'ws-1',
+              name: 'Test Workstream',
+              activities: [{ id: 'act-1', name: 'Test Activity' }]
+            }
+          ]
+        }
+      };
+
+      sourceDataService.getSourceData.mockResolvedValue(mockSourceData);
+      sourceDataService.isSourceDataComplete.mockReturnValue(true);
+      sourceDataService.isRoadmapComplete.mockReturnValue(true);
+
       // Test valid source types
       const validResult = await validationService.validateSourceData('solution-matrix', 'matrix-123');
       expect(validResult.isValid).toBe(true);
