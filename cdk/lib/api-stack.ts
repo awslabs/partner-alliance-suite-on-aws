@@ -141,7 +141,7 @@ export class ApiStack extends cdk.Stack {
     this.customerReferencesFunction = new lambda.Function(this, 'CustomerReferencesFunction', {
       runtime: lambda.Runtime.NODEJS_18_X,
       handler: 'domains/customer-references/handler.handler',
-      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
       functionName: 'customer-references',
       environment: {
         CUSTOMER_REFERENCES_TABLE_NAME: props.tables.customerReferences.tableName,
@@ -156,7 +156,7 @@ export class ApiStack extends cdk.Stack {
     this.packagedOfferingsFunction = new lambda.Function(this, 'PackagedOfferingsFunction', {
       runtime: lambda.Runtime.NODEJS_18_X,
       handler: 'domains/packaged-offerings/handler.handler',
-      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
       functionName: 'packaged-offerings',
       environment: {
         PACKAGED_OFFERINGS_TABLE_NAME: props.tables.packagedOfferings.tableName,
@@ -171,7 +171,7 @@ export class ApiStack extends cdk.Stack {
     this.apnDesignationsFunction = new lambda.Function(this, 'APNDesignationsFunction', {
       runtime: lambda.Runtime.NODEJS_18_X,
       handler: 'domains/apn-designations/handler.handler',
-      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
       functionName: 'apn-designations',
       environment: {
         APN_DESIGNATIONS_TABLE_NAME: props.tables.apnDesignations.tableName,
@@ -186,7 +186,7 @@ export class ApiStack extends cdk.Stack {
     this.solutionMatrixFunction = new lambda.Function(this, 'SolutionMatrixFunction', {
       runtime: lambda.Runtime.NODEJS_18_X,
       handler: 'domains/solution-matrix/handler.handler',
-      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
       functionName: 'solution-matrix',
       environment: {
         SOLUTION_MATRIX_TABLE_NAME: props.tables.solutionMatrix.tableName,
@@ -196,14 +196,14 @@ export class ApiStack extends cdk.Stack {
       },
       timeout: cdk.Duration.seconds(60), // Augmenté pour l'export PPTX
       memorySize: 512, // Augmenté pour l'export PPTX
-      description: 'Solution Matrix domain handler with PPTX export',
+      description: 'Solution Matrix domain handler with PPTX export - v2',
     });
 
     // Lambda Function pour CVP
     this.cvpFunction = new lambda.Function(this, 'CVPFunction', {
       runtime: lambda.Runtime.NODEJS_18_X,
       handler: 'domains/cvp/handlers/cvp-handler.handler',
-      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
       functionName: 'cvp',
       environment: {
         CVP_TABLE_NAME: props.tables.cvp.tableName,
@@ -218,7 +218,7 @@ export class ApiStack extends cdk.Stack {
     this.workingBackwardsAnalysisFunction = new lambda.Function(this, 'WorkingBackwardsAnalysisFunction', {
       runtime: lambda.Runtime.NODEJS_18_X,
       handler: 'domains/cvp/handlers/working-backwards-handler.workingBackwardsAnalysisHandler',
-      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
       functionName: 'working-backwards-analysis',
       environment: {
         WORKING_BACKWARDS_ANALYSIS_TABLE_NAME: props.tables.workingBackwardsAnalysis.tableName,
@@ -234,7 +234,7 @@ export class ApiStack extends cdk.Stack {
     this.workingBackwardsPostItFunction = new lambda.Function(this, 'WorkingBackwardsPostItFunction', {
       runtime: lambda.Runtime.NODEJS_18_X,
       handler: 'domains/cvp/handlers/working-backwards-handler.workingBackwardsPostItHandler',
-      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
       functionName: 'working-backwards-postit',
       environment: {
         WORKING_BACKWARDS_ANALYSIS_TABLE_NAME: props.tables.workingBackwardsAnalysis.tableName,
@@ -250,7 +250,7 @@ export class ApiStack extends cdk.Stack {
     this.workingBackwardsExportFunction = new lambda.Function(this, 'WorkingBackwardsExportFunction', {
       runtime: lambda.Runtime.NODEJS_18_X,
       handler: 'domains/cvp/handlers/working-backwards-export-handler.workingBackwardsExportHandler',
-      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
       functionName: 'working-backwards-export',
       environment: {
         WORKING_BACKWARDS_ANALYSIS_TABLE_NAME: props.tables.workingBackwardsAnalysis.tableName,
@@ -265,8 +265,8 @@ export class ApiStack extends cdk.Stack {
     // Lambda Function pour Narratives (avec plus de ressources pour Bedrock et génération de contenu)
     this.narrativesFunction = new lambda.Function(this, 'NarrativesFunction', {
       runtime: lambda.Runtime.NODEJS_18_X,
-      handler: 'domains/narratives/handler.handler',
-      code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+      handler: 'domains/narratives/hybrid-handler.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
       functionName: 'narratives',
       environment: {
         NARRATIVES_TABLE_NAME: props.tables.narratives.tableName,
@@ -816,7 +816,7 @@ export class ApiStack extends cdk.Stack {
       new lambda.Function(this, 'WorkingBackwardsPostItActionFunction', {
         runtime: lambda.Runtime.NODEJS_18_X,
         handler: 'domains/cvp/handlers/working-backwards-handler.workingBackwardsPostItActionHandler',
-        code: lambda.Code.fromAsset(path.join(__dirname, '../src')),
+        code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
         functionName: 'working-backwards-postit-action',
         environment: {
           WORKING_BACKWARDS_ANALYSIS_TABLE_NAME: props.tables.workingBackwardsAnalysis.tableName,
@@ -841,12 +841,175 @@ export class ApiStack extends cdk.Stack {
     });
 
     // Routes Narratives
-    const narrativesResource = this.api.root.addResource('narratives');
-    const narrativesSolutionMatrixResource = narrativesResource.addResource('solution-matrix').addResource('{solutionMatrixId}');
-    const narrativesCvpResource = narrativesResource.addResource('cvp').addResource('{cvpId}');
-    const narrativesItemResource = narrativesResource.addResource('{id}');
-    const narrativesVersionResource = narrativesItemResource.addResource('{version}');
-    const narrativesGenerateResource = narrativesResource.addResource('generate');
+    const narrativesResource = this.api.root.addResource('narratives', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent',
+          'Access-Control-Request-Method',
+          'Access-Control-Request-Headers'
+        ],
+      }
+    });
+    const narrativesSolutionMatrixResource = narrativesResource.addResource('solution-matrix', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent',
+          'Access-Control-Request-Method',
+          'Access-Control-Request-Headers'
+        ],
+      }
+    }).addResource('{solutionMatrixId}', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent',
+          'Access-Control-Request-Method',
+          'Access-Control-Request-Headers'
+        ],
+      }
+    });
+    const narrativesCvpResource = narrativesResource.addResource('cvp', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent',
+          'Access-Control-Request-Method',
+          'Access-Control-Request-Headers'
+        ],
+      }
+    }).addResource('{cvpId}', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent',
+          'Access-Control-Request-Method',
+          'Access-Control-Request-Headers'
+        ],
+      }
+    });
+    const narrativesItemResource = narrativesResource.addResource('{id}', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent',
+          'Access-Control-Request-Method',
+          'Access-Control-Request-Headers'
+        ],
+      }
+    });
+    const narrativesVersionResource = narrativesItemResource.addResource('{version}', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent',
+          'Access-Control-Request-Method',
+          'Access-Control-Request-Headers'
+        ],
+      }
+    });
+    const narrativesGenerateResource = narrativesResource.addResource('generate', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent',
+          'Access-Control-Request-Method',
+          'Access-Control-Request-Headers'
+        ],
+      }
+    });
+    const narrativesTestResource = narrativesResource.addResource('test', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent',
+          'Access-Control-Request-Method',
+          'Access-Control-Request-Headers'
+        ],
+      }
+    });
 
     // Intégrations Lambda pour Narratives
     const narrativesIntegration = new apigateway.LambdaIntegration(this.narrativesFunction, {
@@ -877,6 +1040,37 @@ export class ApiStack extends cdk.Stack {
 
     // POST /narratives/generate - Génère un nouveau narrative
     narrativesGenerateResource.addMethod('POST', narrativesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // GET /narratives/test - Route de test publique (sans authentification)
+    narrativesTestResource.addMethod('GET', narrativesIntegration, {
+      authorizationType: apigateway.AuthorizationType.NONE,
+      ...corsMethodOptions,
+    });
+
+    // Route pour les modèles Bedrock
+    const narrativesModelsResource = narrativesResource.addResource('models', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'X-Amz-User-Agent',
+          'X-Amzn-Trace-Id',
+        ],
+        allowCredentials: true,
+      }
+    });
+
+    // GET /narratives/models - Récupère la liste des modèles Bedrock disponibles
+    narrativesModelsResource.addMethod('GET', narrativesIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
       ...corsMethodOptions,

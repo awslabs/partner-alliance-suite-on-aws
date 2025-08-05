@@ -157,10 +157,19 @@
     - Convertir le contenu Markdown en DOCX
     - _Requirements: 3.10, 3.11_
 
-- [-] 8. Développer les composants UI pour les narratives
+- [x] 8. Développer les composants UI pour les narratives
+
+
+
+
 
 
   - [x] 8.1 Créer le composant de bloc narrative centralisé
+
+
+
+
+
 
 
 

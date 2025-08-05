@@ -1,0 +1,26 @@
+{
+  "resource": "/narratives/{id}/latest",
+  "path": "/narratives/narrative-b72338b0-37e8-4d26-87fb-8eb35e6c3e80/latest",
+  "httpMethod": "GET",
+  "headers": {
+    "Accept": "application/json",
+    "Host": "vh65iv8f69.execute-api.us-east-1.amazonaws.com"
+  },
+  "pathParameters": {
+    "id": "narrative-b72338b0-37e8-4d26-87fb-8eb35e6c3e80",
+    "version": "latest"
+  },
+  "queryStringParameters": null,
+  "stageVariables": null,
+  "requestContext": {
+    "resourceId": "abc123",
+    "resourcePath": "/narratives/{id}/latest",
+    "httpMethod": "GET",
+    "path": "/prod/narratives/narrative-b72338b0-37e8-4d26-87fb-8eb35e6c3e80/latest",
+    "accountId": "123456789012",
+    "protocol": "HTTP/1.1",
+    "stage": "prod"
+  },
+  "body": null,
+  "isBase64Encoded": false
+}

@@ -1,0 +1,46 @@
+{
+  "resource": "/narratives/generate",
+  "path": "/narratives/generate",
+  "httpMethod": "POST",
+  "headers": {
+    "Accept": "application/json",
+    "Content-Type": "application/json",
+    "Host": "vh65iv8f69.execute-api.us-east-1.amazonaws.com",
+    "User-Agent": "curl/7.68.0"
+  },
+  "queryStringParameters": null,
+  "pathParameters": null,
+  "stageVariables": null,
+  "requestContext": {
+    "resourceId": "abc123",
+    "resourcePath": "/narratives/generate",
+    "httpMethod": "POST",
+    "extendedRequestId": "test-id",
+    "requestTime": "22/Jul/2025:12:34:56 +0000",
+    "path": "/prod/narratives/generate",
+    "accountId": "123456789012",
+    "protocol": "HTTP/1.1",
+    "stage": "prod",
+    "domainPrefix": "vh65iv8f69",
+    "requestTimeEpoch": 1753194896000,
+    "requestId": "test-request-id",
+    "identity": {
+      "cognitoIdentityPoolId": null,
+      "accountId": null,
+      "cognitoIdentityId": null,
+      "caller": null,
+      "sourceIp": "127.0.0.1",
+      "principalOrgId": null,
+      "accessKey": null,
+      "cognitoAuthenticationType": null,
+      "cognitoAuthenticationProvider": null,
+      "userArn": null,
+      "userAgent": "curl/7.68.0",
+      "user": null
+    },
+    "domainName": "vh65iv8f69.execute-api.us-east-1.amazonaws.com",
+    "apiId": "vh65iv8f69"
+  },
+  "body": "{\"solutionMatrixId\":\"b72338b0-37e8-4d26-87fb-8eb35e6c3e80\",\"userId\":\"test-user\"}",
+  "isBase64Encoded": false
+}

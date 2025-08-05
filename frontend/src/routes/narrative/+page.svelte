@@ -18,7 +18,7 @@
     Cette section permet de gérer les narratives associés aux matrices de solutions et aux CVPs.
   </p>
   
-  <button class="btn btn-primary" on:click={redirectToHome}>
+  <button class="btn btn-primary shadow-none" on:click={redirectToHome}>
     Retour à l'accueil
   </button>
 </div>

@@ -1,0 +1,111 @@
+import { apiService } from './api.service';
+
+/**
+ * Interface pour un modèle Bedrock
+ */
+export interface BedrockModel {
+  id: string;
+  name: string;
+  provider: string;
+  description: string;
+  maxTokens: number;
+  supportsStreaming: boolean;
+}
+
+/**
+ * Interface pour la réponse de l'API des modèles
+ */
+export interface ModelsResponse {
+  success: boolean;
+  data: {
+    models: BedrockModel[];
+  };
+  timestamp: string;
+}
+
+/**
+ * Service pour gérer les modèles Bedrock
+ */
+export class BedrockService {
+  private static readonly BASE_URL = '/narratives';
+
+  /**
+   * Récupère la liste des modèles disponibles
+   */
+  async getAvailableModels(): Promise<BedrockModel[]> {
+    try {
+      const response = await apiService.get<ModelsResponse>(
+        `${BedrockService.BASE_URL}/models`
+      );
+      
+      if (response.data && response.data.models) {
+        return response.data.models;
+      }
+      
+      // Fallback si la réponse n'est pas dans le format attendu
+      return this.getFallbackModels();
+    } catch (error) {
+      console.error('Erreur lors de la récupération des modèles Bedrock:', error);
+      
+      // Retourner une liste de modèles par défaut en cas d'erreur
+      return this.getFallbackModels();
+    }
+  }
+
+  /**
+   * Retourne une liste de modèles par défaut en cas d'erreur
+   */
+  private getFallbackModels(): BedrockModel[] {
+    return [
+      {
+        id: 'anthropic.claude-3-haiku-20240307-v1:0',
+        name: 'Claude 3 Haiku',
+        provider: 'Anthropic',
+        description: 'Modèle rapide et efficace pour les tâches courantes',
+        maxTokens: 4096,
+        supportsStreaming: true
+      },
+      {
+        id: 'anthropic.claude-3-sonnet-20240229-v1:0',
+        name: 'Claude 3 Sonnet',
+        provider: 'Anthropic',
+        description: 'Équilibre entre performance et vitesse',
+        maxTokens: 4096,
+        supportsStreaming: true
+      },
+      {
+        id: 'anthropic.claude-3-opus-20240229-v1:0',
+        name: 'Claude 3 Opus',
+        provider: 'Anthropic',
+        description: 'Modèle le plus puissant pour les tâches complexes',
+        maxTokens: 4096,
+        supportsStreaming: true
+      }
+    ];
+  }
+
+  /**
+   * Retourne les informations d'un modèle spécifique
+   */
+  async getModelInfo(modelId: string): Promise<BedrockModel | undefined> {
+    const models = await this.getAvailableModels();
+    return models.find(model => model.id === modelId);
+  }
+
+  /**
+   * Retourne le modèle par défaut
+   */
+  getDefaultModel(): BedrockModel {
+    return {
+      id: 'anthropic.claude-3-haiku-20240307-v1:0',
+      name: 'Claude 3 Haiku',
+      provider: 'Anthropic',
+      description: 'Modèle rapide et efficace pour les tâches courantes',
+      maxTokens: 4096,
+      supportsStreaming: true
+    };
+  }
+}
+
+// Instance singleton du service
+export const bedrockService = new BedrockService();

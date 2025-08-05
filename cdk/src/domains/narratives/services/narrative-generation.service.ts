@@ -4,7 +4,7 @@ import { sourceDataService } from './source-data.service';
 import { validationService } from './validation.service';
 import { narrativeConfigService } from '../config/narrative-config';
 import { SourceType, Narrative } from '../types/narrative.types';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 
 /**
  * Service pour la génération de narratives
@@ -172,7 +172,7 @@ export class NarrativeGenerationService {
       
       // Créer l'objet narrative
       const narrative: Narrative = {
-        id: uuidv4(),
+        id: randomUUID(),
         version: 1,
         content: formattedContent,
         createdAt: new Date().toISOString(),

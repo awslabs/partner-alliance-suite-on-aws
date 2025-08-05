@@ -14,17 +14,26 @@ import { NarrativeExportService } from './narrative-export.service';
  * Service pour la gestion des narratives
  */
 export class NarrativeService {
-  private static readonly BASE_URL = '/api/narratives';
+  private static readonly BASE_URL = '/narratives';
 
   /**
    * Récupère toutes les versions de narrative pour une matrice de solutions
    */
   async getNarrativesForSolutionMatrix(solutionMatrixId: string): Promise<NarrativeListResponse> {
     try {
-      const response = await apiService.get<NarrativeListResponse>(
+      const response = await apiService.get<any>(
         `${NarrativeService.BASE_URL}/solution-matrix/${solutionMatrixId}`
       );
-      return response.data;
+      // L'API retourne { success: true, data: { narratives, sourceType, sourceName } }
+      if (response.data && response.data.narratives !== undefined) {
+        return response.data;
+      }
+      // Fallback si la structure est différente
+      return {
+        narratives: [],
+        sourceType: 'solution-matrix',
+        sourceName: `Solution Matrix ${solutionMatrixId}`
+      };
     } catch (error) {
       console.error('Erreur lors de la récupération des narratives pour la matrice de solutions:', error);
       throw error;
@@ -36,10 +45,19 @@ export class NarrativeService {
    */
   async getNarrativesForCVP(cvpId: string): Promise<NarrativeListResponse> {
     try {
-      const response = await apiService.get<NarrativeListResponse>(
+      const response = await apiService.get<any>(
         `${NarrativeService.BASE_URL}/cvp/${cvpId}`
       );
-      return response.data;
+      // L'API retourne { success: true, data: { narratives, sourceType, sourceName } }
+      if (response.data && response.data.narratives !== undefined) {
+        return response.data;
+      }
+      // Fallback si la structure est différente
+      return {
+        narratives: [],
+        sourceType: 'cvp',
+        sourceName: `CVP ${cvpId}`
+      };
     } catch (error) {
       console.error('Erreur lors de la récupération des narratives pour le CVP:', error);
       throw error;
@@ -51,10 +69,14 @@ export class NarrativeService {
    */
   async getNarrativeVersion(id: string, version: number): Promise<NarrativeResponse> {
     try {
-      const response = await apiService.get<NarrativeResponse>(
+      const response = await apiService.get<any>(
         `${NarrativeService.BASE_URL}/${id}/${version}`
       );
-      return response.data;
+      // L'API retourne { success: true, data: { narrative, sourceType, versions } }
+      if (response.data && response.data.narrative !== undefined) {
+        return response.data;
+      }
+      throw new Error('Structure de réponse invalide');
     } catch (error) {
       console.error('Erreur lors de la récupération de la version du narrative:', error);
       throw error;
@@ -62,15 +84,39 @@ export class NarrativeService {
   }
 
   /**
+   * Récupère la dernière version d'un narrative
+   */
+  async getLatestNarrativeVersion(id: string): Promise<NarrativeResponse> {
+    try {
+      const response = await apiService.get<any>(
+        `${NarrativeService.BASE_URL}/${id}/latest`
+      );
+      // L'API retourne { success: true, data: { narrative, sourceType, versions } }
+      if (response.data && response.data.narrative !== undefined) {
+        return response.data;
+      }
+      throw new Error('Structure de réponse invalide');
+    } catch (error) {
+      console.error('Erreur lors de la récupération de la dernière version du narrative:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Génère un nouveau narrative pour une matrice de solutions ou un CVP
    */
-  async generateNarrative(request: GenerateNarrativeRequest): Promise<NarrativeResponse> {
+  async generateNarrative(request: GenerateNarrativeRequest & { modelId?: string }): Promise<NarrativeResponse> {
     try {
-      const response = await apiService.post<NarrativeResponse>(
+      const response = await apiService.post<any>(
         `${NarrativeService.BASE_URL}/generate`,
         request
       );
-      return response.data;
+      // L'API retourne { success: true, data: { narrative, sourceType, versions } }
+      if (response.data && response.data.narrative !== undefined) {
+        return response.data;
+      }
+      console.error('❌ Structure de réponse invalide pour génération:', response);
+      throw new Error('Structure de réponse invalide');
     } catch (error) {
       console.error('Erreur lors de la génération du narrative:', error);
       throw error;
@@ -82,11 +128,15 @@ export class NarrativeService {
    */
   async updateNarrative(request: UpdateNarrativeRequest): Promise<NarrativeResponse> {
     try {
-      const response = await apiService.put<NarrativeResponse>(
+      const response = await apiService.put<any>(
         `${NarrativeService.BASE_URL}/${request.id}`,
         request
       );
-      return response.data;
+      // L'API retourne { success: true, data: { narrative, sourceType, versions } }
+      if (response.data && response.data.narrative !== undefined) {
+        return response.data;
+      }
+      throw new Error('Structure de réponse invalide');
     } catch (error) {
       console.error('Erreur lors de la mise à jour du narrative:', error);
       throw error;

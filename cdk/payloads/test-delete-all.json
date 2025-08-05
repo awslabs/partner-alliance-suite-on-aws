@@ -1,0 +1,11 @@
+{
+  "resource": "/narratives/{id}",
+  "path": "/narratives/4a290cc2-1c52-4067-b25a-43dbc4ebc61e",
+  "httpMethod": "DELETE",
+  "pathParameters": {
+    "id": "4a290cc2-1c52-4067-b25a-43dbc4ebc61e"
+  },
+  "requestContext": {
+    "httpMethod": "DELETE"
+  }
+}

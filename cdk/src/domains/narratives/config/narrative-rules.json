@@ -1,24 +1,48 @@
 {
   "rules": [
     "Générer le document en anglais professionnel, humble et basé sur des données",
-    "Utiliser un ton professionnel et concis",
+    "Utiliser un ton professionnel et concis pour tout le document",
+    "Rédiger des phrases simples et éviter la voix passive et les bullets points pour tout le document",
     "Structurer le narrative avec une introduction (executive summary), un développement et une conclusion",
-    "Mettre en évidence les points forts de la solution",
+    "Poser le contexte en exploitant les données fournies et définir clairement le défi business dont on veut parler",
+    "Définir la liste des solutions qui sont fondamentalement différentes",
+    "Mettre en évidence les points forts et les inconvénients de chaque solution",
     "Inclure des références aux données pertinentes (offres packagées, références clients, etc.)",
-    "Inclure des références aux éléments clés de la roadmap",
+    "Expliquer en quoi la roadmap découle de cette solution",
     "La conclusion doit renvoyer à l'executive summary sous forme d'une demande en référençant les jalons de la roadmap"
   ],
   "maxLength": 3500,
   "format": "markdown",
   "structure": {
     "sections": [
-      {"name": "Introduction (Executive Summary)", "required": true},
-      {"name": "Contexte", "required": true},
-      {"name": "Solution Proposée", "required": true},
-      {"name": "Bénéfices", "required": true},
-      {"name": "Données de Support", "required": true},
-      {"name": "Roadmap", "required": true},
-      {"name": "Conclusion", "required": true}
+      {
+        "name": "Introduction (Executive Summary)",
+        "required": true
+      },
+      {
+        "name": "Contexte business et définition du problème",
+        "required": true
+      },
+      {
+        "name": "Solutions Proposées",
+        "required": true
+      },
+      {
+        "name": "Bénéfices et inconvénients",
+        "required": true
+      },
+      {
+        "name": "Recommendations",
+        "required": true
+      },
+      {
+        "name": "Roadmap",
+        "required": true
+      },
+      {
+        "name": "Conclusion",
+        "required": true
+      }
     ]
   }
 }

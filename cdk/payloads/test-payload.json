@@ -1,0 +1,7 @@
+{
+  "path": "/narratives/test",
+  "httpMethod": "GET",
+  "headers": {
+    "Accept": "application/json"
+  }
+}

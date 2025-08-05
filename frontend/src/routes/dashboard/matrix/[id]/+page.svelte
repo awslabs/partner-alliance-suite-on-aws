@@ -8,6 +8,7 @@
   import ExportManager from '$lib/components/export/ExportManager.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
+  import NarrativeBlock from '$lib/components/narrative/NarrativeBlock.svelte';
 
   $: matrixId = $page.params.id;
 
@@ -356,6 +357,24 @@
           </div>
         </div>
       {/if}
+
+      <!-- Narrative -->
+      <div class="mt-6">
+        <NarrativeBlock
+          sourceType="solution-matrix"
+          sourceId={matrixId}
+          sourceName={$currentMatrix.name}
+          onNarrativeGenerated={(narrative) => {
+            console.log('Narrative généré:', narrative);
+          }}
+          onNarrativeUpdated={(narrative) => {
+            console.log('Narrative mis à jour:', narrative);
+          }}
+          onNarrativeDeleted={() => {
+            console.log('Narrative supprimé');
+          }}
+        />
+      </div>
     </div>
   {:else}
     <div class="flex items-center justify-center min-h-96">

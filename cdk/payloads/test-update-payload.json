@@ -1,0 +1,26 @@
+{
+  "resource": "/narratives/{id}",
+  "path": "/narratives/narrative-b72338b0-37e8-4d26-87fb-8eb35e6c3e80",
+  "httpMethod": "PUT",
+  "headers": {
+    "Accept": "application/json",
+    "Content-Type": "application/json",
+    "Host": "vh65iv8f69.execute-api.us-east-1.amazonaws.com"
+  },
+  "pathParameters": {
+    "id": "narrative-b72338b0-37e8-4d26-87fb-8eb35e6c3e80"
+  },
+  "queryStringParameters": null,
+  "stageVariables": null,
+  "requestContext": {
+    "resourceId": "abc123",
+    "resourcePath": "/narratives/{id}",
+    "httpMethod": "PUT",
+    "path": "/prod/narratives/narrative-b72338b0-37e8-4d26-87fb-8eb35e6c3e80",
+    "accountId": "123456789012",
+    "protocol": "HTTP/1.1",
+    "stage": "prod"
+  },
+  "body": "{\"content\":\"# Narrative Modifié\\n\\nCeci est un narrative modifié pour tester la gestion des versions.\\n\\n## Modifications\\n- Contenu mis à jour\\n- Version incrémentée\\n- Test de persistance\",\"userId\":\"test-user\"}",
+  "isBase64Encoded": false
+}

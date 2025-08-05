@@ -9,6 +9,7 @@
     NarrativeResponse
   } from '../../../shared-types';
   import { narrativeService } from '../../services/narrative.service';
+  import { bedrockService, type BedrockModel } from '../../services/bedrock.service';
 
   // Props du composant
   export let sourceType: NarrativeSource; // 'solution-matrix' ou 'cvp'
@@ -17,7 +18,7 @@
   
   // Callbacks optionnels
   export let onNarrativeGenerated: ((narrative: Narrative) => void) | undefined = undefined;
-  export let onNarrativeUpdated: ((narrative: Narrative) => void) | undefined = undefined;
+  export const onNarrativeUpdated: ((narrative: Narrative) => void) | undefined = undefined;
   export let onNarrativeDeleted: (() => void) | undefined = undefined;
 
   // État local
@@ -28,6 +29,30 @@
   let currentNarrative: Narrative | null = null;
   let versions: NarrativeMetadata[] = [];
   let selectedVersionIndex = 0;
+  
+  // Variables pour la gestion des modèles Bedrock
+  let availableModels: BedrockModel[] = [];
+  let selectedModel: BedrockModel | null = null;
+  let loadingModels = false;
+
+  // Fonction pour charger les modèles disponibles
+  async function loadAvailableModels() {
+    loadingModels = true;
+    try {
+      availableModels = await bedrockService.getAvailableModels();
+      // Sélectionner le modèle par défaut si aucun n'est sélectionné
+      if (!selectedModel && availableModels.length > 0) {
+        selectedModel = availableModels[0]; // Claude 3 Haiku par défaut
+      }
+    } catch (error) {
+      console.error('Erreur lors du chargement des modèles:', error);
+      // Utiliser le modèle par défaut en cas d'erreur
+      selectedModel = bedrockService.getDefaultModel();
+      availableModels = [selectedModel];
+    } finally {
+      loadingModels = false;
+    }
+  }
 
   // Fonction pour charger les narratives
   async function loadNarratives() {
@@ -39,7 +64,10 @@
       versions = response.narratives;
       
       if (versions.length > 0) {
-        // Charger la version la plus récente (index 0)
+        // Trier les versions par numéro décroissant pour s'assurer que la plus récente est en premier
+        versions.sort((a, b) => b.version - a.version);
+        
+        // Charger la version la plus récente (index 0 après tri)
         await loadNarrativeVersion(versions[0].id, versions[0].version);
         selectedVersionIndex = 0;
       } else {
@@ -75,26 +103,48 @@
 
   // Fonction pour générer un nouveau narrative
   async function generateNarrative() {
+    if (!selectedModel) {
+      error = 'Veuillez sélectionner un modèle IA avant de générer.';
+      return;
+    }
+
     generating = true;
     error = null;
     
     try {
+      // Préparer le contexte avec le contenu existant si disponible
+      let contextualPrompt = '';
+      if (currentNarrative && currentNarrative.content.trim()) {
+        contextualPrompt = `\n\nContenu existant à améliorer ou étendre :\n${currentNarrative.content}`;
+      }
+
       const request = {
         userId: 'current-user', // À remplacer par l'ID de l'utilisateur actuel
+        modelId: selectedModel.id,
+        contextualPrompt, // Nouveau paramètre pour le contexte
         ...(sourceType === 'solution-matrix' ? { solutionMatrixId: sourceId } : { cvpId: sourceId })
       };
       
       narrativeResponse = await narrativeService.generateNarrative(request);
-      currentNarrative = narrativeResponse.narrative;
-      versions = narrativeResponse.versions;
-      selectedVersionIndex = 0;
       
-      if (onNarrativeGenerated && currentNarrative) {
-        onNarrativeGenerated(currentNarrative);
+      if (narrativeResponse.narrative) {
+        currentNarrative = narrativeResponse.narrative;
+        versions = narrativeResponse.versions || [];
+        
+        console.log('🔍 FRONTEND DEBUG - Versions avant tri:', versions.length, versions.map(v => v.version));
+        
+        // Trier les versions par numéro décroissant
+        versions.sort((a, b) => b.version - a.version);
+        selectedVersionIndex = 0; // La nouvelle version est maintenant en première position
+        
+        
+        if (onNarrativeGenerated && currentNarrative) {
+          onNarrativeGenerated(currentNarrative);
+        }
       }
     } catch (err) {
       console.error('Erreur lors de la génération du narrative:', err);
-      error = 'Impossible de générer le narrative. Veuillez vérifier que toutes les données requises sont complètes.';
+      error = `Impossible de générer le narrative avec ${selectedModel.name}. Veuillez vérifier que toutes les données requises sont complètes.`;
     } finally {
       generating = false;
     }
@@ -222,9 +272,15 @@
     }
   }
   
+  // Fonction pour recharger les narratives (utile après modification)
+  export function reloadNarratives() {
+    loadNarratives();
+  }
+  
   // Charger les narratives au montage du composant
   onMount(() => {
     loadNarratives();
+    loadAvailableModels();
     
     // Ajouter l'écouteur d'événements clavier
     window.addEventListener('keydown', handleKeydown);
@@ -236,20 +292,46 @@
   });
 </script>
 
-<div class="narrative-block bg-white rounded-lg shadow-md p-6 my-4">
+<div id="narratives-section" class="narrative-block bg-white rounded-lg shadow-md p-6 my-4">
   <div class="flex justify-between items-center mb-4">
-    <h2 class="text-xl font-semibold text-gray-800">Narrative {sourceName}</h2>
+    <h2 class="text-xl font-semibold text-gray-800">Narratives</h2>
     
-    <div class="flex space-x-2">
+    <div class="flex items-center space-x-3">
+      <!-- Sélection du modèle IA -->
+      <div class="flex items-center gap-2">
+        <label for="model-select" class="text-sm text-gray-600">Modèle IA:</label>
+        <select 
+          id="model-select"
+          bind:value={selectedModel}
+          class="select select-bordered select-sm max-w-xs"
+          disabled={loadingModels || generating}
+          title="Sélectionner le modèle IA pour la génération"
+        >
+          {#if loadingModels}
+            <option>Chargement des modèles...</option>
+          {:else}
+            {#each availableModels as model}
+              <option value={model}>
+                {model.name} ({model.provider})
+              </option>
+            {/each}
+          {/if}
+        </select>
+      </div>
+      
       <button 
-        class="btn btn-primary" 
+        class="btn btn-primary shadow-none" 
         on:click={generateNarrative} 
-        disabled={generating}
+        disabled={generating || !selectedModel}
       >
         {#if generating}
           <span class="loading loading-spinner loading-sm"></span>
+        {:else}
+          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
         {/if}
-        Générer
+        {versions.length > 0 ? 'Régénérer' : 'Générer'}
       </button>
     </div>
   </div>
@@ -273,7 +355,7 @@
         <span class="mr-2 text-sm text-gray-600">Version:</span>
         <div class="version-navigation flex items-center">
           <button 
-            class="btn btn-sm btn-circle btn-ghost" 
+            class="btn btn-sm btn-circle btn-ghost shadow-none" 
             on:click={goToPreviousVersion} 
             disabled={selectedVersionIndex >= versions.length - 1}
             title="Version précédente"
@@ -286,7 +368,7 @@
           
           <div class="relative mx-1">
             <select 
-              class="select select-bordered select-sm pr-10 appearance-none bg-white" 
+              class="select select-bordered select-sm bg-white" 
               value={selectedVersionIndex} 
               on:change={handleVersionChange}
               aria-label="Sélectionner une version"
@@ -298,18 +380,13 @@
                 </option>
               {/each}
             </select>
-            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-              <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-              </svg>
-            </div>
             <div class="version-count absolute -top-2 -right-2 bg-primary text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
               {versions.length}
             </div>
           </div>
           
           <button 
-            class="btn btn-sm btn-circle btn-ghost" 
+            class="btn btn-sm btn-circle btn-ghost shadow-none" 
             on:click={goToNextVersion} 
             disabled={selectedVersionIndex <= 0}
             title="Version suivante"
@@ -336,7 +413,7 @@
       <div class="flex space-x-2">
         <div class="tooltip tooltip-bottom" data-tip="Modifier le narrative">
           <button 
-            class="btn btn-outline btn-sm" 
+            class="btn btn-outline btn-sm shadow-none" 
             on:click={navigateToEdit}
             title="Modifier"
             aria-label="Modifier le narrative"
@@ -351,7 +428,7 @@
         
         <div class="tooltip tooltip-bottom" data-tip="Supprimer le narrative et toutes ses versions">
           <button 
-            class="btn btn-outline btn-sm btn-error" 
+            class="btn btn-outline btn-sm btn-error shadow-none" 
             on:click={deleteNarrative}
             title="Supprimer"
             aria-label="Supprimer le narrative"
@@ -371,7 +448,7 @@
         
         <div class="tooltip tooltip-bottom" data-tip="Télécharger au format DOCX">
           <button 
-            class="btn btn-outline btn-sm" 
+            class="btn btn-outline btn-sm shadow-none" 
             on:click={downloadDocx}
             title="Télécharger DOCX"
             aria-label="Télécharger le narrative au format DOCX"
@@ -435,20 +512,7 @@
   
   .version-selector select {
     min-width: 200px;
-    padding-right: 2rem;
     cursor: pointer;
-    border-color: #e5e7eb;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  }
-  
-  .version-selector select:hover {
-    border-color: #3b82f6;
-  }
-  
-  .version-selector select:focus {
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.5);
-    outline: none;
   }
   
   .version-count {

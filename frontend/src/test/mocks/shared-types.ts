@@ -20,6 +20,7 @@ export const mockNarrativeMetadata: NarrativeMetadata = {
   id: 'narrative-123',
   version: 1,
   createdAt: '2024-01-01T00:00:00.000Z',
+  createdBy: 'test-user',
   isGenerated: true
 };
 

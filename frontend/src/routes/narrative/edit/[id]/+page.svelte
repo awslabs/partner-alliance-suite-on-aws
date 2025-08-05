@@ -6,6 +6,7 @@
   import DOMPurify from 'dompurify';
   import type { Narrative, NarrativeResponse } from '../../../../shared-types';
   import { narrativeService } from '$lib/services/narrative.service';
+
   import { NarrativeValidation } from '../../../../shared-types';
 
   // État local
@@ -25,6 +26,7 @@
   let lastSavedAt: Date | null = null;
   let editorElement: HTMLTextAreaElement;
   let previewElement: HTMLDivElement;
+
 
   // Récupérer l'ID du narrative depuis l'URL
   const narrativeId = $page.params.id;
@@ -110,11 +112,11 @@
       clearTimeout(autoSaveTimeout);
     }
 
-    // Retourner à la page précédente ou à la page d'accueil si pas d'historique
-    if (window.history.length > 1) {
-      window.history.back();
+    // Retourner à la page de la matrice avec ancre vers les narratives
+    if (sourceType === 'solution-matrix') {
+      goto(`/dashboard/matrix/${sourceId}#narratives-section`);
     } else {
-      goto('/dashboard');
+      goto(`/dashboard/cvp/${sourceId}#narratives-section`);
     }
   }
 
@@ -145,6 +147,22 @@
         autoSave();
       }
     }, 3000);
+  }
+
+  // Fonction pour estimer la taille du document basée sur le contenu
+  function estimateContentSize() {
+    if (!content) return '0 KB';
+    
+    // Estimation basée sur la taille en caractères
+    const sizeInBytes = new Blob([content]).size;
+    
+    if (sizeInBytes < 1024) {
+      return `${sizeInBytes} B`;
+    } else if (sizeInBytes < 1024 * 1024) {
+      return `${(sizeInBytes / 1024).toFixed(1)} KB`;
+    } else {
+      return `${(sizeInBytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
   }
 
   // Fonction pour obtenir le statut de validation du contenu
@@ -294,12 +312,82 @@
     previewMode = !previewMode;
   }
 
+  // Fonction pour régénérer le contenu avec l'IA
+  async function regenerateWithAI() {
+    if (!narrative || !selectedModel) return;
+
+    // Demander confirmation avant de régénérer
+    const confirmMessage = `Êtes-vous sûr de vouloir régénérer le contenu avec ${selectedModel.name} ?\n\nCela remplacera le contenu actuel. Les modifications non sauvegardées seront perdues.`;
+    if (!confirm(confirmMessage)) {
+      return;
+    }
+
+    saving = true;
+    error = null;
+
+    try {
+      console.log('Régénération avec le modèle:', selectedModel.name);
+      
+      const request = {
+        solutionMatrixId: narrative.solutionMatrixId,
+        cvpId: narrative.cvpId,
+        userId: 'current-user', // À remplacer par l'ID de l'utilisateur actuel
+        modelId: selectedModel.id
+      };
+
+      const response = await narrativeService.generateNarrative(request);
+      
+      // Mettre à jour le contenu avec le nouveau narrative généré
+      if (response.narrative) {
+        content = response.narrative.content;
+        originalContent = response.narrative.content;
+        narrative = response.narrative;
+        narrativeResponse = response;
+        hasUnsavedChanges = false;
+        lastSavedAt = new Date();
+
+        // Afficher un message de succès
+        const successMessage = document.getElementById('success-message');
+        if (successMessage) {
+          successMessage.classList.remove('hidden');
+          setTimeout(() => {
+            successMessage.classList.add('hidden');
+          }, 3000);
+        }
+      }
+    } catch (err) {
+      console.error('Erreur lors de la régénération:', err);
+      error = `Impossible de régénérer le narrative avec ${selectedModel.name}. Veuillez réessayer.`;
+    } finally {
+      saving = false;
+    }
+  }
+
   // Fonction pour rendre le Markdown en HTML sécurisé
   function renderMarkdown(markdown: string): string {
     if (!markdown) return '';
-    const html = marked.parse(markdown) as string;
-    return DOMPurify.sanitize(html);
+    try {
+      // Configuration de marked pour un rendu correct
+      marked.setOptions({
+        breaks: true,
+        gfm: true,
+        headerIds: false,
+        mangle: false
+      });
+      
+      const html = marked.parse(markdown) as string;
+      
+      return DOMPurify.sanitize(html, {
+        ALLOWED_TAGS: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'br', 'strong', 'em', 'u', 'ul', 'ol', 'li', 'blockquote', 'code', 'pre', 'a', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'hr', 'img'],
+        ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class']
+      });
+    } catch (error) {
+      console.error('Erreur lors du rendu Markdown:', error);
+      return `<p class="text-red-500">Erreur de rendu Markdown: ${error instanceof Error ? error.message : 'Erreur inconnue'}</p>`;
+    }
   }
+
+
 
   // Réactivité pour détecter les changements de contenu
   $: if (content !== undefined && originalContent !== undefined) {
@@ -411,7 +499,7 @@
         <h1 class="text-2xl font-semibold text-gray-800">Édition du Narrative</h1>
         {#if narrative}
           <p class="text-gray-600 mt-1">
-            {sourceName} - Version {narrative.version}
+            {sourceType === 'solution-matrix' ? 'Matrice de Solutions' : 'CVP'} - Version {narrative.version}
           </p>
           {#if lastSavedAt}
             <p class="text-sm text-gray-500 mt-1">
@@ -422,23 +510,7 @@
       </div>
       
       <div class="flex flex-wrap gap-2">
-        <button 
-          class="btn btn-outline btn-sm" 
-          on:click={togglePreview}
-          title={previewMode ? "Mode édition" : "Mode aperçu"}
-          aria-label={previewMode ? "Passer en mode édition" : "Passer en mode aperçu"}
-        >
-          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            {#if previewMode}
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            {:else}
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-            {/if}
-          </svg>
-          {previewMode ? 'Éditer' : 'Aperçu'}
-        </button>
-        
+
         {#if hasUnsavedChanges}
           <button 
             class="btn btn-outline btn-warning btn-sm" 
@@ -516,7 +588,7 @@
             <div class="flex items-center gap-2">
               <span class="text-gray-600">Taille estimée:</span>
               <span class="font-medium text-gray-900">
-                {estimateDocumentSize()}
+                {estimateContentSize()}
               </span>
             </div>
           </div>
@@ -627,8 +699,8 @@
             </div>
           </div>
         {:else}
-          <!-- Mode édition -->
-          <div class="editor-container flex flex-col">
+          <!-- Mode édition avec aperçu live -->
+          <div class="editor-container flex flex-col h-full">
             <!-- Toolbar Markdown -->
             <div class="toolbar bg-gray-50 border-b border-gray-200 p-3">
               <div class="flex flex-wrap gap-1">
@@ -827,8 +899,7 @@ Exemple de structure:
               
               <!-- Aperçu -->
               <div class="preview-wrapper flex-1 p-4 border-t lg:border-t-0 lg:border-l border-gray-200">
-                <div class="preview-header flex justify-between items-center mb-3">
-                  <h3 class="text-lg font-medium text-gray-700">Aperçu en temps réel</h3>
+                <div class="preview-header flex justify-end items-center mb-3">
                   <div class="text-sm text-gray-500">
                     Mise à jour automatique
                   </div>
@@ -902,6 +973,135 @@ Exemple de structure:
     color: #1f2937;
     border-radius: 0.375rem;
     transition: all 0.2s ease;
+  }
+
+  /* Styles pour les éléments Markdown dans l'aperçu */
+  .preview-content :global(h1) {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #e5e7eb;
+    padding-bottom: 0.5rem;
+  }
+
+  .preview-content :global(h2) {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .preview-content :global(h3) {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .preview-content :global(h4) {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .preview-content :global(h5) {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .preview-content :global(h6) {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .preview-content :global(p) {
+    margin-bottom: 1rem;
+    line-height: 1.6;
+  }
+
+  .preview-content :global(strong) {
+    font-weight: 700;
+  }
+
+  .preview-content :global(em) {
+    font-style: italic;
+  }
+
+  .preview-content :global(ul), 
+  .preview-content :global(ol) {
+    margin-bottom: 1rem;
+    padding-left: 1.5rem;
+  }
+
+  .preview-content :global(ul) {
+    list-style-type: disc;
+  }
+
+  .preview-content :global(ol) {
+    list-style-type: decimal;
+  }
+
+  .preview-content :global(li) {
+    margin-bottom: 0.25rem;
+  }
+
+  .preview-content :global(blockquote) {
+    border-left: 4px solid #3b82f6;
+    padding: 0.5rem 0 0.5rem 1rem;
+    font-style: italic;
+    margin: 1rem 0;
+    color: #4b5563;
+    background-color: #f3f4f6;
+    border-radius: 0 0.25rem 0.25rem 0;
+  }
+
+  .preview-content :global(code) {
+    background-color: #f3f4f6;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+    font-family: 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+  }
+
+  .preview-content :global(pre) {
+    background-color: #f3f4f6;
+    padding: 1rem;
+    border-radius: 0.25rem;
+    overflow-x: auto;
+    margin: 1rem 0;
+  }
+
+  .preview-content :global(pre code) {
+    background-color: transparent;
+    padding: 0;
+  }
+
+  .preview-content :global(a) {
+    color: #2563eb;
+    text-decoration: underline;
+    transition: color 0.2s ease;
+  }
+
+  .preview-content :global(a:hover) {
+    color: #1d4ed8;
+  }
+
+  .preview-content :global(hr) {
+    border: 0;
+    border-top: 1px solid #e5e7eb;
+    margin: 1.5rem 0;
   }
 
   .preview-content:empty::before {

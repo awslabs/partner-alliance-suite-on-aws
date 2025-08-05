@@ -1,5 +1,6 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { narrativeController } from '../controllers/narrative.controller';
+import { corsResponse } from '../../../shared/utils/response.utils';
 
 /**
  * Handler pour les requêtes API des narratives
@@ -15,35 +16,63 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       queryStringParameters: event.queryStringParameters
     });
     
+    // Gestion CORS preflight
+    if (event.httpMethod === 'OPTIONS') {
+      return corsResponse();
+    }
+    
+    // Normaliser le chemin pour gérer à la fois /api/narratives et /narratives
+    const normalizedPath = event.path.replace(/^\/api/, '');
+    
     // Gérer les requêtes selon le chemin et la méthode
-    if (event.path.match(/^\/api\/narratives\/solution-matrix\/[\w-]+$/) && event.httpMethod === 'GET') {
-      // GET /api/narratives/solution-matrix/{solutionMatrixId}
+    if (normalizedPath.match(/^\/narratives\/solution-matrix\/[\w-]+$/) && event.httpMethod === 'GET') {
+      // GET /narratives/solution-matrix/{solutionMatrixId}
       return await narrativeController.getNarrativesBySolutionMatrix(event);
     }
     
-    if (event.path.match(/^\/api\/narratives\/cvp\/[\w-]+$/) && event.httpMethod === 'GET') {
-      // GET /api/narratives/cvp/{cvpId}
+    if (normalizedPath.match(/^\/narratives\/cvp\/[\w-]+$/) && event.httpMethod === 'GET') {
+      // GET /narratives/cvp/{cvpId}
       return await narrativeController.getNarrativesByCvp(event);
     }
     
-    if (event.path.match(/^\/api\/narratives\/[\w-]+\/\d+$/) && event.httpMethod === 'GET') {
-      // GET /api/narratives/{id}/{version}
+    if (normalizedPath.match(/^\/narratives\/[\w-]+\/\d+$/) && event.httpMethod === 'GET') {
+      // GET /narratives/{id}/{version}
       return await narrativeController.getNarrativeByIdAndVersion(event);
     }
     
-    if (event.path === '/api/narratives/generate' && event.httpMethod === 'POST') {
-      // POST /api/narratives/generate
+    if (normalizedPath === '/narratives/generate' && event.httpMethod === 'POST') {
+      // POST /narratives/generate
       return await narrativeController.generateNarrative(event);
     }
     
-    if (event.path.match(/^\/api\/narratives\/[\w-]+$/) && event.httpMethod === 'PUT') {
-      // PUT /api/narratives/{id}
+    if (normalizedPath.match(/^\/narratives\/[\w-]+$/) && event.httpMethod === 'PUT') {
+      // PUT /narratives/{id}
       return await narrativeController.updateNarrative(event);
     }
     
-    if (event.path.match(/^\/api\/narratives\/[\w-]+$/) && event.httpMethod === 'DELETE') {
-      // DELETE /api/narratives/{id}
+    if (normalizedPath.match(/^\/narratives\/[\w-]+$/) && event.httpMethod === 'DELETE') {
+      // DELETE /narratives/{id}
       return await narrativeController.deleteNarrative(event);
+    }
+    
+    // Route de test pour vérifier le fonctionnement de base
+    if (normalizedPath === '/narratives/test' && event.httpMethod === 'GET') {
+      return {
+        statusCode: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        },
+        body: JSON.stringify({
+          success: true,
+          message: 'Narrative API is working',
+          path: event.path,
+          normalizedPath,
+          method: event.httpMethod
+        })
+      };
     }
     
     // Route non trouvée
