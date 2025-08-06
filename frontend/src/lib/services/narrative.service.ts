@@ -28,12 +28,8 @@ export class NarrativeService {
       if (response.data && response.data.narratives !== undefined) {
         return response.data;
       }
-      // Fallback si la structure est différente
-      return {
-        narratives: [],
-        sourceType: 'solution-matrix',
-        sourceName: `Solution Matrix ${solutionMatrixId}`
-      };
+      // Si la structure est différente, lancer une erreur explicite
+      throw new Error('Structure de réponse invalide: narratives manquants');
     } catch (error) {
       console.error('Erreur lors de la récupération des narratives pour la matrice de solutions:', error);
       throw error;
@@ -52,12 +48,8 @@ export class NarrativeService {
       if (response.data && response.data.narratives !== undefined) {
         return response.data;
       }
-      // Fallback si la structure est différente
-      return {
-        narratives: [],
-        sourceType: 'cvp',
-        sourceName: `CVP ${cvpId}`
-      };
+      // Si la structure est différente, lancer une erreur explicite
+      throw new Error('Structure de réponse invalide: narratives manquants');
     } catch (error) {
       console.error('Erreur lors de la récupération des narratives pour le CVP:', error);
       throw error;

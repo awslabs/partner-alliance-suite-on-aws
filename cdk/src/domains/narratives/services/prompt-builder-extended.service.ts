@@ -85,7 +85,7 @@ FORMAT DE SORTIE ATTENDU:
 
 **par ${userName}**
 
-[Contenu du narrative structuré EXACTEMENT selon les 7 sections définies (executive_summary, business_context, solutions_analysis, benefits_risks, strategic_recommendations, implementation_roadmap, leadership_call_to_action), sans titres visibles, uniquement des paragraphes fluides avec des phrases simples et courtes]
+[Contenu du narrative structuré EXACTEMENT selon les 7 sections sans titres visibles définies (executive_summary, business_context, solutions_analysis, benefits_risks, strategic_recommendations, implementation_roadmap, leadership_call_to_action), uniquement des paragraphes fluides avec des phrases simples et courtes]
 
 IMPORTANT - FORMATAGE DU DOCUMENT:
 1. Police: Calibri 10pt pour tout le document

@@ -201,19 +201,8 @@ export class BedrockService {
         top_p: this.topP
       };
     } else {
-      // Fallback vers Claude 3 format
-      return {
-        anthropic_version: "bedrock-2023-05-31",
-        max_tokens: this.maxTokens,
-        temperature: this.temperature,
-        top_p: this.topP,
-        messages: [
-          {
-            role: "user",
-            content: prompt
-          }
-        ]
-      };
+      // Au lieu d'un fallback, lancer une erreur explicite
+      throw new Error(`Modèle non supporté: ${modelId}. Veuillez utiliser un modèle Claude 3, Titan ou Llama.`);
     }
   }
 
