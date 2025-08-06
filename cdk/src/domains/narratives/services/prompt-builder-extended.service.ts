@@ -98,7 +98,8 @@ IMPORTANT - FORMATAGE DU DOCUMENT:
    - Toute introduction comme "Voici un narrative professionnel..."
 5. Le document doit commencer directement par le contenu de la première section (executive_summary) après l'en-tête
 6. Ne pas inclure de barre horizontale bleue ou autre séparateur
-7. UNIQUEMENT DES PARAGRAPHES - Pas de titres, pas de listes, pas de puces`;
+7. UNIQUEMENT DES PARAGRAPHES - Pas de titres, pas de listes, pas de puces
+8. NE PAS INCLURE DE PHRASE D'INTRODUCTION - Commencer directement avec le contenu sans phrase comme "Voici un narrative professionnel concis..."`;
 
       console.log('🔍 DEBUG - Prompt construit avec succès, longueur:', prompt.length);
       
@@ -178,7 +179,8 @@ IMPORTANT - FORMATAGE STRICT:
 2. N'utilisez JAMAIS de listes numérotées comme "1. Point" ou "2. Point"
 3. N'utilisez JAMAIS de puces ou de tirets pour créer des listes
 4. Présentez toutes les informations sous forme de paragraphes fluides
-5. Chaque section doit être composée uniquement de paragraphes, sans aucun formatage spécial`;
+5. Chaque section doit être composée uniquement de paragraphes, sans aucun formatage spécial
+6. NE JAMAIS commencer par une phrase d'introduction comme "Voici un narrative professionnel..." - commencer directement avec le contenu de la première section`;
   }
 
   /**

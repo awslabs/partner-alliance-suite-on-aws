@@ -123,6 +123,10 @@ export class NarrativeGenerationService {
     console.log('🔍 DEBUG - Suppression des informations redondantes dans l\'en-tête...');
     cleanContent = this.removeRedundantHeaderInfo(cleanContent);
     
+    // Supprimer les phrases d'introduction
+    console.log('🔍 DEBUG - Suppression des phrases d\'introduction...');
+    cleanContent = this.removeIntroductoryPhrases(cleanContent);
+    
     // Identifier les paragraphes
     console.log('🔍 DEBUG - Traitement des paragraphes...');
     const paragraphs = cleanContent.split(/\n\n+/);
@@ -213,6 +217,33 @@ export class NarrativeGenerationService {
     
     // Supprimer les lignes vides consécutives
     cleanContent = cleanContent.replace(/\n{3,}/g, '\n\n');
+    
+    return cleanContent;
+  }
+  
+  /**
+   * Supprime les phrases d'introduction du contenu généré
+   * @param content Contenu à nettoyer
+   * @returns Contenu sans phrases d'introduction
+   */
+  private removeIntroductoryPhrases(content: string): string {
+    // Patterns de phrases d'introduction à supprimer
+    const introPatterns = [
+      /^Voici un narrative professionnel.*?\n\n/i,
+      /^Ce document présente un narrative.*?\n\n/i,
+      /^Narrative professionnel.*?\n\n/i,
+      /^Vous trouverez ci-dessous.*?\n\n/i,
+      /^Conformément à votre demande.*?\n\n/i,
+      /^En réponse à votre demande.*?\n\n/i,
+      /^Ce narrative a été conçu.*?\n\n/i
+    ];
+    
+    let cleanContent = content;
+    
+    // Appliquer chaque pattern
+    for (const pattern of introPatterns) {
+      cleanContent = cleanContent.replace(pattern, '');
+    }
     
     return cleanContent;
   }
