@@ -12,6 +12,7 @@
     "watch": "tsc -w",
     "cdk": "cdk",
     "deploy": "npm run build && cdk deploy --all --profile dev --require-approval never",
+    "deploy:hot": "npm run build && cdk deploy --all --profile dev --require-approval never --hotswap true",
     "destroy": "cdk destroy --all  --profile dev",
     "clean-tables-content": "cross-env AWS_PROFILE=dev npx ts-node scripts/clean-tables-content.ts",
     "clean-tables-content:force": "cross-env AWS_PROFILE=dev npx ts-node scripts/clean-tables-content.ts --force",
