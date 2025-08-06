@@ -190,13 +190,17 @@ export class NarrativeService {
   }
 
   /**
-   * Récupère le dernier prompt utilisé pour la génération de narrative
+   * Récupère le prompt utilisé pour la génération d'un narrative spécifique
+   * @param narrativeId ID du narrative (optionnel, si non fourni, retourne le dernier prompt utilisé)
    */
-  async getLastPrompt(): Promise<string> {
+  async getLastPrompt(narrativeId?: string): Promise<string> {
     try {
-      const response = await apiService.get<any>(
-        `${NarrativeService.BASE_URL}/prompt`
-      );
+      const url = narrativeId
+        ? `${NarrativeService.BASE_URL}/prompt?narrativeId=${narrativeId}`
+        : `${NarrativeService.BASE_URL}/prompt`;
+        
+      const response = await apiService.get<any>(url);
+      
       // L'API retourne { success: true, data: { prompt } }
       if (response.data && response.data.prompt !== undefined) {
         return response.data.prompt;

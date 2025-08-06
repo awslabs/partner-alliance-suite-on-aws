@@ -1076,6 +1076,33 @@ export class ApiStack extends cdk.Stack {
       ...corsMethodOptions,
     });
 
+    // Route pour récupérer le prompt utilisé pour la génération
+    const narrativesPromptResource = narrativesResource.addResource('prompt', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent'
+        ],
+        allowCredentials: false
+      }
+    });
+
+    // GET /narratives/prompt - Récupère le prompt utilisé pour générer un narrative
+    narrativesPromptResource.addMethod('GET', narrativesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
     // PUT /narratives/{id} - Met à jour un narrative existant
     narrativesItemResource.addMethod('PUT', narrativesIntegration, {
       authorizer: cognitoAuthorizer,

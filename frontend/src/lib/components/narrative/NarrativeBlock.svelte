@@ -11,6 +11,11 @@
   import { narrativeService } from '../../services/narrative.service';
   import { bedrockService, type BedrockModel } from '../../services/bedrock.service';
 
+  // Variables pour le prompt
+  let promptContent = '';
+  let showPrompt = false;
+  let loadingPrompt = false;
+
   // Props du composant
   export let sourceType: NarrativeSource; // 'solution-matrix' ou 'cvp'
   export let sourceId: string;            // ID de la matrice de solutions ou du CVP
@@ -290,6 +295,25 @@
       window.removeEventListener('keydown', handleKeydown);
     };
   });
+  // Fonction pour récupérer et afficher le prompt
+  async function fetchAndShowPrompt() {
+    if (loadingPrompt || !currentNarrative) return;
+    
+    loadingPrompt = true;
+    showPrompt = !showPrompt;
+    
+    if (showPrompt && !promptContent) {
+      try {
+        // Passer l'ID du narrative pour récupérer le prompt spécifique
+        promptContent = await narrativeService.getLastPrompt(currentNarrative.id);
+      } catch (err) {
+        console.error('Erreur lors de la récupération du prompt:', err);
+        promptContent = "Erreur lors de la récupération du prompt. Veuillez réessayer.";
+      }
+    }
+    
+    loadingPrompt = false;
+  }
 </script>
 
 <div class="narrative-block bg-white rounded-lg shadow-md p-6 my-4">
@@ -465,6 +489,26 @@
             <span class="hidden sm:inline">{downloadingDocx ? 'Téléchargement...' : 'Télécharger (Word)'}</span>
           </button>
         </div>
+
+        <div class="tooltip tooltip-bottom" data-tip="Afficher/masquer le prompt utilisé pour la génération">
+          <button
+            class="btn btn-outline btn-sm btn-info shadow-none"
+            on:click={fetchAndShowPrompt}
+            disabled={loadingPrompt || !currentNarrative}
+            title={showPrompt ? "Masquer le prompt" : "Afficher le prompt utilisé pour la génération"}
+            aria-label={showPrompt ? "Masquer le prompt" : "Afficher le prompt"}
+            data-test-id="view-prompt-button"
+          >
+            {#if loadingPrompt}
+              <span class="loading loading-spinner loading-xs"></span>
+            {:else}
+              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            {/if}
+            <span class="hidden sm:inline">Prompt</span>
+          </button>
+        </div>
       </div>
     </div>
     
@@ -489,6 +533,39 @@
           à {new Date(currentNarrative.createdAt).toLocaleTimeString()}
         </div>
       </div>
+      
+      <!-- Section pour afficher le prompt -->
+      {#if showPrompt}
+        <div class="mt-8 border-t pt-6">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold text-gray-800">
+              Prompt utilisé pour la génération
+            </h3>
+          </div>
+          
+          {#if loadingPrompt}
+            <div class="flex justify-center items-center py-12">
+              <span class="loading loading-spinner loading-lg"></span>
+            </div>
+          {:else if promptContent.includes("Erreur")}
+            <div class="alert alert-warning">
+              <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <span>Impossible de récupérer le prompt. Veuillez réessayer plus tard.</span>
+            </div>
+          {:else}
+            <div class="bg-gray-50 p-4 rounded-md border border-gray-200">
+              <pre class="whitespace-pre-wrap font-mono text-sm overflow-x-auto">{promptContent}</pre>
+            </div>
+            
+            <div class="mt-4 text-sm text-gray-600">
+              <p>Ce prompt est utilisé par le modèle Bedrock pour générer le narrative. Il contient les instructions de formatage et les règles de génération.</p>
+              <p class="mt-2">Les modifications apportées au prompt sont reflétées dans les narratives générés.</p>
+            </div>
+          {/if}
+        </div>
+      {/if}
     </div>
   {:else}
     <div class="py-8 text-center text-gray-500">

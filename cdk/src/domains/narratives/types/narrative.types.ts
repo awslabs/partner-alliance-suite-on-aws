@@ -8,6 +8,7 @@ export interface Narrative {
   solutionMatrixId?: string;
   cvpId?: string;
   content: string;
+  prompt?: string;  // Prompt utilisé pour générer le narrative
   createdAt: string;
   updatedAt: string;
   createdBy: string;

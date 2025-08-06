@@ -83,7 +83,7 @@ describe('NarrativeService', () => {
       const result = await narrativeService.getNarrativesForSolutionMatrix('matrix-456');
 
       expect(result).toEqual(mockNarrativeListResponse);
-      expect(mockApiService.get).toHaveBeenCalledWith('/api/narratives/solution-matrix/matrix-456');
+      expect(mockApiService.get).toHaveBeenCalledWith('/narratives/solution-matrix/matrix-456');
     });
 
     it('should handle API errors', async () => {
@@ -93,7 +93,7 @@ describe('NarrativeService', () => {
       await expect(narrativeService.getNarrativesForSolutionMatrix('matrix-456'))
         .rejects.toThrow('API Error');
 
-      expect(mockApiService.get).toHaveBeenCalledWith('/api/narratives/solution-matrix/matrix-456');
+      expect(mockApiService.get).toHaveBeenCalledWith('/narratives/solution-matrix/matrix-456');
     });
   });
 
@@ -104,7 +104,7 @@ describe('NarrativeService', () => {
       const result = await narrativeService.getNarrativesForCVP('cvp-789');
 
       expect(result).toEqual(mockNarrativeListResponse);
-      expect(mockApiService.get).toHaveBeenCalledWith('/api/narratives/cvp/cvp-789');
+      expect(mockApiService.get).toHaveBeenCalledWith('/narratives/cvp/cvp-789');
     });
 
     it('should handle API errors', async () => {
@@ -123,7 +123,7 @@ describe('NarrativeService', () => {
       const result = await narrativeService.getNarrativeVersion('narrative-123', 1);
 
       expect(result).toEqual(mockNarrativeResponse);
-      expect(mockApiService.get).toHaveBeenCalledWith('/api/narratives/narrative-123/1');
+      expect(mockApiService.get).toHaveBeenCalledWith('/narratives/narrative-123/1');
     });
 
     it('should handle API errors', async () => {
@@ -146,7 +146,7 @@ describe('NarrativeService', () => {
       const result = await narrativeService.generateNarrative(request);
 
       expect(result).toEqual(mockNarrativeResponse);
-      expect(mockApiService.post).toHaveBeenCalledWith('/api/narratives/generate', request);
+      expect(mockApiService.post).toHaveBeenCalledWith('/narratives/generate', request);
     });
 
     it('should generate narrative for CVP successfully', async () => {
@@ -159,7 +159,7 @@ describe('NarrativeService', () => {
       const result = await narrativeService.generateNarrative(request);
 
       expect(result).toEqual(mockNarrativeResponse);
-      expect(mockApiService.post).toHaveBeenCalledWith('/api/narratives/generate', request);
+      expect(mockApiService.post).toHaveBeenCalledWith('/narratives/generate', request);
     });
 
     it('should handle generation errors', async () => {
@@ -187,7 +187,7 @@ describe('NarrativeService', () => {
       const result = await narrativeService.updateNarrative(request);
 
       expect(result).toEqual(mockNarrativeResponse);
-      expect(mockApiService.put).toHaveBeenCalledWith('/api/narratives/narrative-123', request);
+      expect(mockApiService.put).toHaveBeenCalledWith('/narratives/narrative-123', request);
     });
 
     it('should handle update errors', async () => {
@@ -210,7 +210,7 @@ describe('NarrativeService', () => {
 
       await narrativeService.deleteNarrative('narrative-123');
 
-      expect(mockApiService.delete).toHaveBeenCalledWith('/api/narratives/narrative-123');
+      expect(mockApiService.delete).toHaveBeenCalledWith('/narratives/narrative-123');
     });
 
     it('should handle delete errors', async () => {

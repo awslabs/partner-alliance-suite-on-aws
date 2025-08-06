@@ -374,9 +374,10 @@
     loadingPrompt = true;
     showPrompt = !showPrompt;
     
-    if (showPrompt && !promptContent) {
+    if (showPrompt && !promptContent && narrative) {
       try {
-        promptContent = await narrativeService.getLastPrompt();
+        // Passer l'ID du narrative pour récupérer le prompt spécifique
+        promptContent = await narrativeService.getLastPrompt(narrative.id);
       } catch (err) {
         console.error('Erreur lors de la récupération du prompt:', err);
         promptContent = "Erreur lors de la récupération du prompt. Veuillez réessayer.";

@@ -10,6 +10,16 @@ import { randomUUID } from 'crypto';
  * Service pour la génération de narratives
  */
 export class NarrativeGenerationService {
+  // Stockage du dernier prompt pour le débogage et l'affichage dans le frontend
+  private static lastPrompt: string = '';
+  
+  /**
+   * Récupère le dernier prompt utilisé pour la génération
+   * @returns Le dernier prompt utilisé
+   */
+  public getLastPrompt(): string {
+    return NarrativeGenerationService.lastPrompt;
+  }
   /**
    * Traite la réponse brute de Bedrock pour la formater correctement en Markdown
    * et vérifier sa taille
@@ -229,6 +239,7 @@ export class NarrativeGenerationService {
   private removeIntroductoryPhrases(content: string): string {
     // Patterns de phrases d'introduction à supprimer
     const introPatterns = [
+      /^Voici un narrative professionnel.*?:/i,
       /^Voici un narrative professionnel.*?\n\n/i,
       /^Ce document présente un narrative.*?\n\n/i,
       /^Narrative professionnel.*?\n\n/i,
@@ -604,6 +615,9 @@ export class NarrativeGenerationService {
       console.log('🔍 DEBUG - Prompt construit, longueur:', prompt.length);
       console.log('🔍 DEBUG - Extrait du prompt:', prompt.substring(0, 200) + '...');
       
+      // Stocker le prompt dans la variable statique pour le récupérer plus tard
+      NarrativeGenerationService.lastPrompt = prompt;
+      
       // Vérifier que le service Bedrock est configuré
       console.log('🔍 DEBUG - Vérification de la configuration de Bedrock...');
       if (!bedrockService.isConfigured()) {
@@ -643,6 +657,7 @@ export class NarrativeGenerationService {
         id: randomUUID(),
         version: 1,
         content: formattedContent,
+        prompt: prompt, // Stocker le prompt dans l'objet narrative
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         createdBy: userId,

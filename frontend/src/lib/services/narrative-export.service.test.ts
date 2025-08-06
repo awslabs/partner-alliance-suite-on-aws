@@ -18,6 +18,7 @@ vi.mock('dompurify', () => ({
 vi.mock('docx', () => ({
   Document: vi.fn(),
   Packer: {
+    toBlob: vi.fn(),
     toBuffer: vi.fn()
   },
   Paragraph: vi.fn(),
@@ -81,9 +82,9 @@ describe('NarrativeExportService', () => {
       // Mock Document constructor
       (Document as any).mockImplementation(() => ({}));
       
-      // Mock Packer.toBuffer
-      const mockBuffer = new ArrayBuffer(100);
-      (Packer.toBuffer as any).mockResolvedValue(mockBuffer);
+      // Mock Packer.toBlob
+      const mockBlob = new Blob(['test'], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+      (Packer.toBlob as any).mockResolvedValue(mockBlob);
 
       const result = await NarrativeExportService.exportToDocx(mockNarrative, 'Test Source');
 
@@ -92,7 +93,7 @@ describe('NarrativeExportService', () => {
       expect(marked.parse).toHaveBeenCalledWith(mockNarrative.content);
       expect(DOMPurify.sanitize).toHaveBeenCalled();
       expect(Document).toHaveBeenCalled();
-      expect(Packer.toBuffer).toHaveBeenCalled();
+      expect(Packer.toBlob).toHaveBeenCalled();
     });
 
     it('should handle export errors', async () => {

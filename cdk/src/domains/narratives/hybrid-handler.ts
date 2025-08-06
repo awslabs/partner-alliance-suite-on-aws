@@ -1,6 +1,7 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { bedrockService } from './services/bedrock.service';
 import { narrativeStorageService } from './services/narrative-storage.service';
+import { narrativeGenerationService } from './services/narrative-generation.service';
 import { randomUUID } from 'crypto';
 
 // Helper function to get all versions for response
@@ -465,6 +466,7 @@ Important : Ne pas inclure d'identifiants techniques ou d'UUIDs dans le contenu`
           id: narrativeId,
           version: nextVersion,
           content: generatedContent,
+          prompt: prompt, // Ajouter le prompt au narrative
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
           createdBy: userId,
@@ -678,10 +680,44 @@ Important : Ne pas inclure d'identifiants techniques ou d'UUIDs dans le contenu`
       }
     }
     
-    // GET /narratives/prompt - Récupère le dernier prompt envoyé à Bedrock
+    // GET /narratives/prompt - Récupère le prompt utilisé pour générer un narrative
     if (normalizedPath === '/narratives/prompt' && event.httpMethod === 'GET') {
       try {
-        const lastPrompt = bedrockService.getLastPrompt();
+        // Récupérer l'ID du narrative depuis les query parameters
+        const narrativeId = event.queryStringParameters?.narrativeId;
+        
+        if (!narrativeId) {
+          // Fallback: utiliser le service de génération de narrative pour récupérer le dernier prompt
+          const lastPrompt = narrativeGenerationService.getLastPrompt() || bedrockService.getLastPrompt();
+          
+          return {
+            statusCode: 200,
+            headers: corsHeaders,
+            body: JSON.stringify({
+              success: true,
+              data: {
+                prompt: lastPrompt || "Aucun prompt disponible"
+              },
+              timestamp: new Date().toISOString()
+            })
+          };
+        }
+        
+        // Récupérer le narrative pour obtenir le prompt
+        const narrative = await narrativeStorageService.getNarrative(narrativeId);
+        
+        if (!narrative || !narrative.prompt) {
+          return {
+            statusCode: 404,
+            headers: corsHeaders,
+            body: JSON.stringify({
+              success: false,
+              error: 'Prompt non trouvé',
+              message: `Aucun prompt trouvé pour le narrative ${narrativeId}`,
+              timestamp: new Date().toISOString()
+            })
+          };
+        }
         
         return {
           statusCode: 200,
@@ -689,7 +725,7 @@ Important : Ne pas inclure d'identifiants techniques ou d'UUIDs dans le contenu`
           body: JSON.stringify({
             success: true,
             data: {
-              prompt: lastPrompt || "Aucun prompt disponible"
+              prompt: narrative.prompt
             },
             timestamp: new Date().toISOString()
           })

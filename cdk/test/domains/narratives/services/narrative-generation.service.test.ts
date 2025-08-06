@@ -112,7 +112,8 @@ describe('NarrativeGenerationService', () => {
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
         createdBy: 'user-123',
-        isGenerated: true
+        isGenerated: true,
+        prompt: 'Test prompt'
       });
     });
 
@@ -133,7 +134,8 @@ describe('NarrativeGenerationService', () => {
         createdAt: expect.any(String),
         updatedAt: expect.any(String),
         createdBy: 'user-123',
-        isGenerated: true
+        isGenerated: true,
+        prompt: 'Test prompt'
       });
     });
 
