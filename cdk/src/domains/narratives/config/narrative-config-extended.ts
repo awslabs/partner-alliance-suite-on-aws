@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import * as narrativeRulesConfig from './narrative-rules-extended.json';
 
 export interface NarrativePersona {
   role: string;
@@ -18,10 +19,12 @@ export interface DocumentHeader {
 
 export interface DocumentTypography {
   font: string;
-  title_level1: string;
-  title_level2: string;
-  no_section_headers: boolean;
+  no_titles: boolean;
+  no_headers: boolean;
+  no_section_markers: boolean;
+  no_bold_text: boolean;
   narrative_flow: boolean;
+  dissertation_style: boolean;
 }
 
 export interface DocumentFormat {
@@ -104,12 +107,12 @@ class NarrativeConfigExtendedService {
     }
 
     try {
-      const configData = fs.readFileSync(this.configPath, 'utf8');
-      const parsedConfig = JSON.parse(configData) as NarrativeConfigExtended;
-      
+      // Utiliser l'import direct du JSON au lieu de fs.readFileSync
+      const parsedConfig = narrativeRulesConfig as NarrativeConfigExtended;
+
       // Validation de la configuration étendue
       this.validateExtendedConfig(parsedConfig);
-      
+
       this.config = parsedConfig;
       return this.config;
     } catch (error) {
@@ -164,7 +167,7 @@ class NarrativeConfigExtendedService {
   public buildPersonaIntroduction(sourceType: 'solution_matrix' | 'cvp'): string {
     const config = this.loadConfig();
     const sourceTypeName = config.source_types[sourceType];
-    
+
     return `${config.persona.context}
 ${config.persona.objective}
 Audience cible: ${config.persona.audience}
@@ -177,12 +180,12 @@ Source de données: ${sourceTypeName}`;
   public buildDocumentHeader(roadmapStartYear: string, roadmapEndYear: string, userName: string): string {
     const config = this.loadConfig();
     const header = config.document_format.header;
-    
+
     const line1 = header.line1
       .replace('{roadmap_start_year}', roadmapStartYear)
       .replace('{roadmap_end_year}', roadmapEndYear);
     const line2 = header.line2.replace('{user_name}', userName);
-    
+
     return `**${line1}**
 
 **${line2}**
@@ -204,7 +207,7 @@ Source de données: ${sourceTypeName}`;
   public buildConstraints(): string {
     const config = this.loadConfig();
     const constraints = config.constraints;
-    
+
     let constraintsText = `CONTRAINTES:
 Format de sortie: ${constraints.format}
 Longueur maximale: ${constraints.maxLength} caractères
@@ -234,7 +237,7 @@ Ton: ${constraints.tone}`;
     const sectionsText = sections.map(section =>
       `Section ${section.order} (${section.internal_name}): ${section.content_focus} (${section.paragraph_count} paragraphes)`
     ).join('\n');
-    
+
     return `STRUCTURE NARRATIVE:
 ${sectionsText}`;
   }
@@ -285,14 +288,14 @@ ${sectionsText}`;
   public buildStrictFormattingInstructions(): string {
     const strict = this.getStrictFormattingRules();
     const instructions = [];
-    
+
     if (strict.no_bullet_points) instructions.push("Aucun bullet point autorisé");
     if (strict.no_numbered_lists) instructions.push("Aucune liste numérotée autorisée");
     if (strict.no_section_titles) instructions.push("Aucun titre de section visible");
     if (strict.no_headers) instructions.push("Aucun en-tête de section");
     if (strict.paragraphs_only) instructions.push("Uniquement des paragraphes");
     if (strict.simple_sentences) instructions.push("Phrases simples et courtes");
-    
+
     return `FORMATAGE STRICT:
 ${instructions.join('\n')}`;
   }
@@ -315,7 +318,7 @@ ${instructions.join('\n')}`;
     const bulletPointRule = config.rules.find(rule =>
       rule.toLowerCase().includes('bullet points') || rule.toLowerCase().includes('puces')
     );
-    
+
     if (bulletPointRule && !config.formatting.strict_requirements.no_bullet_points) {
       issues.push('Incohérence: règle interdit les bullet points mais strict_requirements.no_bullet_points est false');
     }
@@ -329,7 +332,7 @@ ${instructions.join('\n')}`;
 
     // Vérifier que les sections sont bien ordonnées
     const orders = config.structure.narrative_sections.map(s => s.order);
-    const expectedOrders = Array.from({length: orders.length}, (_, i) => i + 1);
+    const expectedOrders = Array.from({ length: orders.length }, (_, i) => i + 1);
     if (!orders.every((order, index) => expectedOrders.includes(order))) {
       issues.push('Les sections ne sont pas correctement ordonnées (1 à 7)');
     }

@@ -10,6 +10,7 @@
   } from '../../../shared-types';
   import { narrativeService } from '../../services/narrative.service';
   import { bedrockService, type BedrockModel } from '../../services/bedrock.service';
+  import { currentUser } from '../../stores/auth';
 
   // Variables pour le prompt
   let promptContent = '';
@@ -20,6 +21,7 @@
   export let sourceType: NarrativeSource; // 'solution-matrix' ou 'cvp'
   export let sourceId: string;            // ID de la matrice de solutions ou du CVP
   export let sourceName: string;          // Nom de la source pour l'affichage
+  export let roadmapData: any = null;     // Données de la roadmap pour calculer les dates
   
   // Callbacks optionnels
   export let onNarrativeGenerated: ((narrative: Narrative) => void) | undefined = undefined;
@@ -281,7 +283,260 @@
   export function reloadNarratives() {
     loadNarratives();
   }
+
+  // Fonctions pour calculer les dates de la roadmap
+  function extractRoadmapStartDate(roadmap: any): string {
+    if (!roadmap?.workstreams?.length) {
+      return new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    }
+    
+    const startDates = roadmap.workstreams
+      .flatMap((ws: any) => ws.activities || [])
+      .map((act: any) => act.startDate)
+      .filter((date: string) => !!date)
+      .sort();
+    
+    if (startDates.length > 0) {
+      return new Date(startDates[0]).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    }
+    return new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  }
+
+  function extractRoadmapEndDate(roadmap: any): string {
+    if (!roadmap?.milestones?.length) {
+      const endDate = new Date();
+      endDate.setFullYear(endDate.getFullYear() + 2);
+      return endDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    }
+    
+    const endDates = roadmap.milestones
+      .map((ms: any) => ms.targetDate)
+      .filter((date: string) => !!date)
+      .sort()
+      .reverse();
+    
+    if (endDates.length > 0) {
+      return new Date(endDates[0]).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    }
+    
+    const endDate = new Date();
+    endDate.setFullYear(endDate.getFullYear() + 2);
+    return endDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  }
+
+  // Calculer les dates pour l'affichage
+  $: businessPlanStartDate = roadmapData ? extractRoadmapStartDate(roadmapData) : new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  $: businessPlanEndDate = roadmapData ? extractRoadmapEndDate(roadmapData) : new Date(Date.now() + 2 * 365 * 24 * 60 * 60 * 1000).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+
+  // Variables pour la numérotation des lignes (vraies lignes Word)
+  let hoveredLine = null;
+  let narrativeLines = [];
+  let pageContainer = null;
+
+  // Configuration de la page A4 (en pixels à 96 DPI)
+  const A4_WIDTH_MM = 210;
+  const A4_HEIGHT_MM = 297;
+  const MM_TO_PX = 3.7795275591; // Conversion mm vers px à 96 DPI
+  const PAGE_WIDTH_PX = A4_WIDTH_MM * MM_TO_PX; // ~794px
+  const PAGE_HEIGHT_PX = A4_HEIGHT_MM * MM_TO_PX; // ~1123px
   
+  // Marges étroites (en mm puis converties en px)
+  const MARGIN_TOP_MM = 12.7;
+  const MARGIN_BOTTOM_MM = 12.7;
+  const MARGIN_LEFT_MM = 12.7;
+  const MARGIN_RIGHT_MM = 12.7;
+  const GUTTER_WIDTH_PX = 60; // Largeur de la gouttière pour les numéros
+  
+  const MARGIN_TOP_PX = MARGIN_TOP_MM * MM_TO_PX;
+  const MARGIN_BOTTOM_PX = MARGIN_BOTTOM_MM * MM_TO_PX;
+  const MARGIN_LEFT_PX = MARGIN_LEFT_MM * MM_TO_PX;
+  const MARGIN_RIGHT_PX = MARGIN_RIGHT_MM * MM_TO_PX;
+  
+  // Largeur disponible pour le texte
+  const TEXT_WIDTH_PX = PAGE_WIDTH_PX - MARGIN_LEFT_PX - MARGIN_RIGHT_PX - GUTTER_WIDTH_PX;
+
+  // Fonction pour calculer les vraies lignes comme dans Word (avec titre et auteur)
+  function calculateWordLines(content) {
+    if (!content || !pageContainer) return [];
+    
+    // Créer un élément de mesure invisible avec les mêmes styles
+    const measureElement = document.createElement('div');
+    measureElement.style.position = 'absolute';
+    measureElement.style.visibility = 'hidden';
+    measureElement.style.whiteSpace = 'nowrap';
+    measureElement.style.fontFamily = 'Calibri, "Segoe UI", sans-serif';
+    measureElement.style.fontSize = '10pt';
+    measureElement.style.lineHeight = '1.2';
+    measureElement.style.width = 'auto';
+    document.body.appendChild(measureElement);
+    
+    const lines = [];
+    let lineNumber = 1;
+    
+    // 1. Ajouter le titre (centré, en gras)
+    const title = `Business plan ${businessPlanStartDate} - ${businessPlanEndDate}`;
+    lines.push({
+      id: lineNumber++,
+      content: title,
+      isTitle: true,
+      style: 'text-align: center; font-weight: bold;'
+    });
+    
+    // 2. Ajouter l'auteur (centré)
+    const author = `par ${$currentUser?.name || $currentUser?.email || 'Alliance Lead'}`;
+    lines.push({
+      id: lineNumber++,
+      content: author,
+      isAuthor: true,
+      style: 'text-align: center;'
+    });
+    
+    // 3. Ligne vide après l'auteur
+    lines.push({
+      id: lineNumber++,
+      content: '',
+      isEmpty: true
+    });
+    
+    // 4. Convertir le markdown en HTML puis extraire les paragraphes
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = renderMarkdown(content);
+    
+    // 5. Extraire les paragraphes en préservant la structure
+    const paragraphs = [];
+    const paragraphElements = tempDiv.querySelectorAll('p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote');
+    
+    if (paragraphElements.length > 0) {
+      // Si on a des éléments structurés, les traiter séparément
+      paragraphElements.forEach(element => {
+        const text = element.textContent || element.innerText || '';
+        if (text.trim()) {
+          paragraphs.push(text.trim());
+        }
+      });
+    } else {
+      // Sinon, diviser par double saut de ligne (paragraphes simples)
+      const textContent = tempDiv.textContent || tempDiv.innerText || '';
+      const rawParagraphs = textContent.split(/\n\s*\n/).filter(p => p.trim().length > 0);
+      paragraphs.push(...rawParagraphs.map(p => p.trim()));
+    }
+    
+    // 6. Traiter chaque paragraphe séparément
+    for (let paragraphIndex = 0; paragraphIndex < paragraphs.length; paragraphIndex++) {
+      const paragraph = paragraphs[paragraphIndex];
+      const words = paragraph.split(/\s+/).filter(word => word.trim().length > 0);
+      let currentLine = '';
+      
+      // Traiter les mots du paragraphe
+      for (let i = 0; i < words.length; i++) {
+        const word = words[i];
+        const testLine = currentLine ? `${currentLine} ${word}` : word;
+        
+        // Mesurer la largeur du texte
+        measureElement.textContent = testLine;
+        const lineWidth = measureElement.offsetWidth;
+        
+        if (lineWidth <= TEXT_WIDTH_PX || currentLine === '') {
+          // Le mot tient sur la ligne
+          currentLine = testLine;
+        } else {
+          // Le mot ne tient pas, on termine la ligne actuelle
+          if (currentLine) {
+            lines.push({
+              id: lineNumber++,
+              content: currentLine.trim(),
+              isContent: true,
+              isParagraphStart: i === 0 && currentLine === word
+            });
+          }
+          currentLine = word;
+        }
+      }
+      
+      // Ajouter la dernière ligne du paragraphe
+      if (currentLine) {
+        lines.push({
+          id: lineNumber++,
+          content: currentLine.trim(),
+          isContent: true,
+          isParagraphEnd: true
+        });
+      }
+      
+      // Ajouter une ligne vide après chaque paragraphe (sauf le dernier)
+      if (paragraphIndex < paragraphs.length - 1) {
+        lines.push({
+          id: lineNumber++,
+          content: '',
+          isEmpty: true,
+          isParagraphBreak: true
+        });
+      }
+    }
+    
+    // Nettoyer l'élément de mesure
+    document.body.removeChild(measureElement);
+    
+    return lines;
+  }
+
+  // Réactif : recalculer les lignes quand le contenu change
+  $: if (currentNarrative?.content && pageContainer) {
+    // Utiliser un timeout pour s'assurer que le DOM est rendu
+    setTimeout(() => {
+      narrativeLines = calculateWordLines(currentNarrative.content);
+    }, 100);
+  }
+
+  // Fonction pour copier le lien vers une ligne spécifique
+  function copyLineLink(lineNumber) {
+    const currentUrl = window.location.href.split('#')[0];
+    const lineUrl = `${currentUrl}#line-${lineNumber}`;
+    
+    navigator.clipboard.writeText(lineUrl).then(() => {
+      // Afficher une notification temporaire
+      showNotification(`Lien vers la ligne ${lineNumber} copié !`);
+    }).catch(err => {
+      console.error('Erreur lors de la copie du lien:', err);
+    });
+  }
+
+  // Variables pour les notifications
+  let notificationMessage = '';
+  let showNotificationFlag = false;
+  
+  function showNotification(message) {
+    notificationMessage = message;
+    showNotificationFlag = true;
+    setTimeout(() => {
+      showNotificationFlag = false;
+    }, 2000);
+  }
+
+  // Fonction pour naviguer vers une ligne spécifique (si l'URL contient #line-X)
+  function scrollToLineFromUrl() {
+    const hash = window.location.hash;
+    if (hash.startsWith('#line-')) {
+      const lineNumber = parseInt(hash.replace('#line-', ''));
+      const lineElement = document.getElementById(`line-${lineNumber}`);
+      if (lineElement) {
+        lineElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // Surligner temporairement la ligne
+        lineElement.classList.add('highlighted-line');
+        setTimeout(() => {
+          lineElement.classList.remove('highlighted-line');
+        }, 3000);
+      }
+    }
+  }
+  
+  // Fonction pour recalculer les lignes (utile lors du redimensionnement)
+  function recalculateLines() {
+    if (currentNarrative?.content && pageContainer) {
+      narrativeLines = calculateWordLines(currentNarrative.content);
+    }
+  }
+
   // Charger les narratives au montage du composant
   onMount(() => {
     loadNarratives();
@@ -290,9 +545,22 @@
     // Ajouter l'écouteur d'événements clavier
     window.addEventListener('keydown', handleKeydown);
     
-    // Nettoyer l'écouteur lors du démontage
+    // Recalculer les lignes lors du redimensionnement
+    window.addEventListener('resize', recalculateLines);
+    
+    // Vérifier s'il y a un lien vers une ligne spécifique dans l'URL
+    setTimeout(() => {
+      scrollToLineFromUrl();
+    }, 1000); // Attendre que le contenu soit chargé
+    
+    // Écouter les changements d'URL (navigation)
+    window.addEventListener('hashchange', scrollToLineFromUrl);
+    
+    // Nettoyer les écouteurs lors du démontage
     return () => {
       window.removeEventListener('keydown', handleKeydown);
+      window.removeEventListener('resize', recalculateLines);
+      window.removeEventListener('hashchange', scrollToLineFromUrl);
     };
   });
   // Fonction pour récupérer et afficher le prompt
@@ -514,16 +782,43 @@
     
     <!-- One-pager display with enhanced styling -->
     <div class="narrative-one-pager">
-      <div class="narrative-header">
-        <h1 class="narrative-title">{sourceName}</h1>
-        <div class="narrative-meta">
-          <span class="narrative-version">Version {currentNarrative.version}</span>
-          <span class="narrative-date">{new Date(currentNarrative.createdAt).toLocaleDateString()}</span>
+      <!-- Page A4 avec marges et numérotation des lignes -->
+      <div 
+        class="a4-page-container" 
+        bind:this={pageContainer}
+      >
+        <div class="a4-page">
+          <div class="page-content">
+            {#each narrativeLines as line (line.id)}
+              <div 
+                class="word-line" 
+                class:is-title={line.isTitle}
+                class:is-author={line.isAuthor}
+                class:is-empty={line.isEmpty}
+                class:is-content={line.isContent}
+                id="line-{line.id}"
+                on:mouseenter={() => hoveredLine = line.id}
+                on:mouseleave={() => hoveredLine = null}
+              >
+                <div class="line-gutter">
+                  <button 
+                    class="line-number-btn"
+                    on:click={() => copyLineLink(line.id)}
+                    title="Copier le lien vers la ligne {line.id}"
+                  >
+                    {line.id}
+                  </button>
+                </div>
+                <div 
+                  class="line-text"
+                  style={line.style || ''}
+                >
+                  {line.content}
+                </div>
+              </div>
+            {/each}
+          </div>
         </div>
-      </div>
-      
-      <div class="narrative-content prose max-w-none">
-        {@html renderMarkdown(currentNarrative.content)}
       </div>
       
       <div class="narrative-footer">
@@ -574,6 +869,12 @@
     </div>
   {/if}
   
+  <!-- Notification pour les liens copiés -->
+  {#if showNotificationFlag}
+    <div class="notification">
+      {notificationMessage}
+    </div>
+  {/if}
 
 </div>
 
@@ -629,32 +930,14 @@
     padding: 1.5rem;
     margin-top: 1rem;
     font-family: 'Calibri', 'Segoe UI', sans-serif;
-    font-size: 1rem;
+    font-size: 10pt;
     line-height: 1.5;
     color: #1f2937;
     max-width: 100%;
     overflow-x: hidden;
   }
   
-  .narrative-header {
-    border-bottom: 2px solid #2563eb;
-    padding-bottom: 1rem;
-    margin-bottom: 1.5rem;
-  }
-  
-  .narrative-title {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: #1f2937;
-    margin-bottom: 0.5rem;
-  }
-  
-  .narrative-meta {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.875rem;
-    color: #6b7280;
-  }
+
   
   .narrative-footer {
     margin-top: 2rem;
@@ -693,8 +976,8 @@
   }
   
   .narrative-content :global(p) {
-    margin-bottom: 1rem;
-    line-height: 1.6;
+    margin-bottom: 0.25rem;
+    line-height: 1.2;
   }
   
   .narrative-content :global(ul), 
@@ -807,11 +1090,166 @@
     animation: pulse 0.3s ease-in-out;
   }
   
+  /* Page A4 avec vraies dimensions */
+  .a4-page-container {
+    display: flex;
+    justify-content: center;
+    background-color: #f5f5f5;
+    padding: 20px;
+    min-height: 400px;
+  }
+
+  .a4-page {
+    width: 794px; /* A4 width at 96 DPI */
+    min-height: 1123px; /* A4 height at 96 DPI */
+    background-color: white;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    position: relative;
+    margin: 0 auto;
+  }
+
+  .page-content {
+    padding-top: 48px; /* 12.7mm margin top */
+    padding-bottom: 48px; /* 12.7mm margin bottom */
+    padding-left: 108px; /* 12.7mm margin left + 60px gutter */
+    padding-right: 48px; /* 12.7mm margin right */
+    font-family: 'Calibri', 'Segoe UI', sans-serif;
+    font-size: 10pt;
+    line-height: 1.2;
+    color: #1f2937;
+    position: relative;
+  }
+
+  .word-line {
+    display: flex;
+    position: relative;
+    min-height: 14.4px; /* 10pt * 1.2 line-height */
+    margin-bottom: 0;
+  }
+
+  .word-line:hover {
+    background-color: rgba(59, 130, 246, 0.05);
+  }
+
+  .word-line.highlighted-line {
+    background-color: #fef3c7;
+    animation: highlight-fade 3s ease-out;
+  }
+
+  @keyframes highlight-fade {
+    0% { background-color: #fbbf24; }
+    100% { background-color: transparent; }
+  }
+
+  .line-gutter {
+    position: absolute;
+    left: -60px; /* Gouttière dans la marge gauche */
+    width: 50px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+    border-right: 1px solid #e5e7eb;
+    background-color: rgba(249, 250, 251, 0.8);
+  }
+
+  .line-number-btn {
+    font-size: 8pt;
+    color: #6b7280;
+    font-family: 'Consolas', 'Monaco', monospace;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 1px 4px;
+    border-radius: 2px;
+    user-select: none;
+    transition: all 0.2s ease;
+  }
+
+  .line-number-btn:hover {
+    background-color: #3b82f6;
+    color: white;
+    transform: scale(1.1);
+  }
+
+  .line-text {
+    flex: 1;
+    word-wrap: break-word;
+    white-space: normal;
+    line-height: 1.2;
+  }
+
+  /* Styles spécifiques pour les différents types de lignes */
+  .word-line.is-title .line-text {
+    font-weight: bold;
+    text-align: center;
+    font-size: 10pt;
+  }
+
+  .word-line.is-author .line-text {
+    text-align: center;
+    font-size: 10pt;
+  }
+
+  .word-line.is-empty .line-text {
+    height: 14.4px; /* Hauteur d'une ligne vide */
+  }
+
+  .word-line.is-content .line-text {
+    text-align: justify;
+  }
+
+  /* Notification styles */
+  .notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background-color: #10b981;
+    color: white;
+    padding: 0.75rem 1rem;
+    border-radius: 0.375rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    font-size: 0.875rem;
+    animation: slide-in 0.3s ease-out;
+  }
+
+  @keyframes slide-in {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
   /* Print-friendly styles */
   @media print {
     .narrative-one-pager {
       box-shadow: none;
       padding: 0;
+    }
+    
+    .a4-page-container {
+      background-color: white;
+      padding: 0;
+    }
+    
+    .a4-page {
+      box-shadow: none;
+      width: 100%;
+      min-height: auto;
+    }
+    
+    .line-gutter {
+      display: none;
+    }
+    
+    .page-content {
+      padding-left: 48px; /* Retirer la gouttière en impression */
     }
     
     .narrative-content {

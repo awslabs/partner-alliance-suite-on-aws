@@ -74,6 +74,9 @@ export class SourceDataService {
       // Extraire les données pertinentes selon le type de source
       const item = result.Item;
       
+      // Debug: Log des données récupérées
+      console.log('🔍 DEBUG - Données brutes récupérées de DynamoDB:', JSON.stringify(item, null, 2));
+      
       return {
         id: item.id,
         name: item.name || 'Sans titre',
@@ -95,15 +98,61 @@ export class SourceDataService {
   private extractSourceSpecificData(sourceType: SourceType, item: any): any {
     if (sourceType === SourceType.SOLUTION_MATRIX) {
       // Extraire les données spécifiques à la matrice de solutions
-      return {
-        verticalHeaders: item.verticalHeaders || [],
-        horizontalHeaders: item.horizontalHeaders || [],
-        cells: item.cells || {},
+      let verticalHeaders = item.verticalHeaders || [];
+      let horizontalHeaders = item.horizontalHeaders || [];
+      let cells = item.cells || {};
+      
+      // Si les headers sont vides mais qu'on a des cellules, essayer de les extraire depuis les cellules
+      if (Array.isArray(item.cells) && item.cells.length > 0) {
+        // Structure: cells = [[row0], [row1], ...] où chaque row contient des cellules
+        // Convertir en format attendu: cells = { "0-0": content, "0-1": content, ... }
+        const convertedCells: any = {};
+        
+        // Extraire les dimensions depuis les cellules
+        const numRows = item.cells.length;
+        const numCols = item.cells[0]?.length || 0;
+        
+        // Générer des headers par défaut si ils sont manquants
+        if (verticalHeaders.length === 0 && numRows > 0) {
+          // Essayer d'extraire les noms depuis les cellules ou générer des noms par défaut
+          verticalHeaders = Array.from({ length: numRows }, (_, i) => `Service ${i + 1}`);
+        }
+        
+        if (horizontalHeaders.length === 0 && numCols > 0) {
+          // Essayer d'extraire les noms depuis les cellules ou générer des noms par défaut
+          horizontalHeaders = Array.from({ length: numCols }, (_, i) => `Secteur ${i + 1}`);
+        }
+        
+        // Convertir les cellules au format attendu
+        for (let rowIndex = 0; rowIndex < item.cells.length; rowIndex++) {
+          const row = item.cells[rowIndex];
+          if (Array.isArray(row)) {
+            for (let colIndex = 0; colIndex < row.length; colIndex++) {
+              const cell = row[colIndex];
+              if (cell && cell.content) {
+                convertedCells[`${rowIndex}-${colIndex}`] = cell.content.customText || cell.content || '';
+              }
+            }
+          }
+        }
+        
+        cells = convertedCells;
+      }
+      
+      const extractedData = {
+        verticalHeaders,
+        horizontalHeaders,
+        cells,
         status: item.status,
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
         createdBy: item.createdBy
       };
+      
+      // Debug: Log des données extraites
+      console.log('🔍 DEBUG - Données extraites pour solution matrix:', JSON.stringify(extractedData, null, 2));
+      
+      return extractedData;
     } else {
       // Extraire les données spécifiques au CVP
       return {
@@ -187,8 +236,11 @@ export class SourceDataService {
    * @returns true si les données sont complètes, false sinon
    */
   public isSourceDataComplete(sourceData: SourceData): boolean {
+    console.log('🔍 DEBUG - Validation des données source:', JSON.stringify(sourceData, null, 2));
+    
     // Vérifier les données de base
     if (!sourceData.id || !sourceData.name) {
+      console.log('❌ DEBUG - Données de base manquantes: id ou name');
       return false;
     }
 
@@ -197,8 +249,17 @@ export class SourceDataService {
       if ('verticalHeaders' in sourceData.data) {
         // Vérification pour matrice de solutions
         const matrixData = sourceData.data;
+        console.log('🔍 DEBUG - Validation matrice:', {
+          hasVerticalHeaders: !!matrixData.verticalHeaders,
+          verticalHeadersLength: matrixData.verticalHeaders?.length || 0,
+          hasHorizontalHeaders: !!matrixData.horizontalHeaders,
+          horizontalHeadersLength: matrixData.horizontalHeaders?.length || 0,
+          cellsCount: Object.keys(matrixData.cells || {}).length
+        });
+        
         if (!matrixData.verticalHeaders || !matrixData.horizontalHeaders || 
             matrixData.verticalHeaders.length === 0 || matrixData.horizontalHeaders.length === 0) {
+          console.log('❌ DEBUG - Headers manquants ou vides');
           return false;
         }
         
@@ -206,6 +267,7 @@ export class SourceDataService {
         const cells = matrixData.cells || {};
         const cellKeys = Object.keys(cells);
         if (cellKeys.length === 0) {
+          console.log('❌ DEBUG - Aucune cellule remplie');
           return false;
         }
       } else if ('problem' in sourceData.data) {
@@ -228,17 +290,21 @@ export class SourceDataService {
    * @returns true si la roadmap est complète, false sinon
    */
   public isRoadmapComplete(roadmapData?: RoadmapData): boolean {
+    console.log('🔍 DEBUG - Validation roadmap:', {
+      hasRoadmap: !!roadmapData,
+      workstreamsCount: roadmapData?.workstreams?.length || 0,
+      milestonesCount: roadmapData?.milestones?.length || 0,
+      hasActivities: roadmapData?.workstreams?.some(ws => ws.activities && ws.activities.length > 0) || false
+    });
+    
     if (!roadmapData) {
+      console.log('❌ DEBUG - Pas de roadmap');
       return false;
     }
 
     // Vérifier qu'il y a au moins un workstream
     if (!roadmapData.workstreams || roadmapData.workstreams.length === 0) {
-      return false;
-    }
-
-    // Vérifier qu'il y a au moins un milestone
-    if (!roadmapData.milestones || roadmapData.milestones.length === 0) {
+      console.log('❌ DEBUG - Pas de workstreams');
       return false;
     }
 
@@ -248,9 +314,12 @@ export class SourceDataService {
     );
 
     if (!hasActivities) {
+      console.log('❌ DEBUG - Pas d\'activités dans les workstreams');
       return false;
     }
 
+    // Les milestones sont optionnels - si on a des workstreams avec des activités, c'est suffisant
+    console.log('✅ DEBUG - Roadmap valide');
     return true;
   }
 }

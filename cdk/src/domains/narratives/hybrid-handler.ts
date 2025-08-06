@@ -2,6 +2,10 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { bedrockService } from './services/bedrock.service';
 import { narrativeStorageService } from './services/narrative-storage.service';
 import { narrativeGenerationService } from './services/narrative-generation.service';
+import { promptBuilderExtendedService } from './services/prompt-builder-extended.service';
+import { sourceDataService } from './services/source-data.service';
+import { validationService } from './services/validation.service';
+import { SourceType } from './types/narrative.types';
 import { randomUUID } from 'crypto';
 
 // Helper function to get all versions for response
@@ -402,30 +406,34 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       }
       
       try {
-        // Construire le prompt avec le contexte existant si disponible
-        let prompt = `Génère un narrative professionnel concis pour une solution ${sourceType === 'solution-matrix' ? 'de matrice de solutions' : 'CVP'}.
+        // Convertir le type de source en enum
+        const sourceTypeEnum = sourceType === 'solution-matrix' ? SourceType.SOLUTION_MATRIX : SourceType.CVP;
+        
+        // Valider les données de la source
+        console.log('🔍 DEBUG - Validation des données de la source...');
+        const validationResult = await validationService.validateSourceData(sourceType, sourceId);
+        console.log('🔍 DEBUG - Résultat de la validation:', validationResult);
 
-STRUCTURE STRICTE À RESPECTER:
-Le narrative DOIT contenir EXACTEMENT ces 7 sections dans cet ordre précis:
-1. Résumé exécutif (1-2 paragraphes)
-2. Contexte business (1-2 paragraphes)
-3. Analyse des solutions (1-2 paragraphes)
-4. Bénéfices et risques (1-2 paragraphes)
-5. Recommandations stratégiques (1-2 paragraphes)
-6. Roadmap d'implémentation (1-2 paragraphes)
-7. Call to action pour le leadership (1 paragraphe)
-
-RÈGLES DE FORMATAGE STRICTES:
-- AUCUN TITRE EN GRAS - Ne pas utiliser de format comme "**Titre**" ou "**Point important**"
-- AUCUNE LISTE NUMÉROTÉE - Ne pas utiliser de format comme "1. Point" ou "2. Point"
-- AUCUNE LISTE À PUCES - Ne pas utiliser de tirets ou d'astérisques pour créer des listes
-- UNIQUEMENT DES PARAGRAPHES - Présenter toutes les informations sous forme de paragraphes fluides
-- PHRASES SIMPLES ET COURTES - Éviter les phrases complexes avec des conjonctions
-
-Format : Markdown simple (sans formatage complexe)
-Longueur : Maximum 1 page
-Ton : Professionnel et concis
-Important : Ne pas inclure d'identifiants techniques ou d'UUIDs dans le contenu`;
+        if (!validationResult.isValid) {
+          console.error('❌ ERREUR - Validation échouée:', validationResult.errorMessage);
+          throw new Error(`Validation échouée: ${validationResult.errorMessage}`);
+        }
+        
+        // Récupérer les données source pour construire le prompt
+        console.log('🔍 DEBUG - Récupération des données de la source...');
+        const sourceData = await sourceDataService.getSourceData(sourceTypeEnum, sourceId);
+        console.log('🔍 DEBUG - Données de la source récupérées:', {
+          id: sourceData.id,
+          name: sourceData.name,
+          hasRoadmap: !!sourceData.roadmap
+        });
+        
+        // Construire le prompt avec le service centralisé
+        let prompt = promptBuilderExtendedService.buildNarrativePrompt(
+          sourceData, 
+          sourceTypeEnum, 
+          userId
+        );
 
         // Ajouter le contexte existant si disponible
         if (contextualPrompt && contextualPrompt.trim()) {

@@ -27,10 +27,13 @@ export class PromptBuilderExtendedService {
         console.log('🔍 DEBUG - Configuration validée avec succès');
       }
 
-      // Extraire les années de la roadmap
-      console.log('🔍 DEBUG - Extraction des années de la roadmap...');
+      // Extraire les dates de la roadmap
+      console.log('🔍 DEBUG - Extraction des dates de la roadmap...');
+      const roadmapStartDate = this.extractRoadmapStartDate(sourceData.roadmap);
+      const roadmapEndDate = this.extractRoadmapEndDate(sourceData.roadmap);
       const roadmapStartYear = this.extractRoadmapStartYear(sourceData.roadmap);
       const roadmapEndYear = this.extractRoadmapEndYear(sourceData.roadmap);
+      console.log('🔍 DEBUG - Dates de la roadmap:', roadmapStartDate, '-', roadmapEndDate);
       console.log('🔍 DEBUG - Années de la roadmap:', roadmapStartYear, '-', roadmapEndYear);
 
       // Construire les différentes parties du prompt EN UTILISANT UNIQUEMENT LA CONFIGURATION
@@ -81,25 +84,27 @@ ${roadmapContext}
 ${generationInstructions}
 
 FORMAT DE SORTIE ATTENDU:
-**AWS Partnership ${roadmapStartYear} - ${roadmapEndYear}**
+[Contenu du business plan structuré EXACTEMENT selon les 7 sections sans titres visibles définies (executive_summary, business_context, solutions_analysis, benefits_risks, strategic_recommendations, implementation_roadmap, leadership_call_to_action), uniquement des paragraphes fluides avec des phrases simples et courtes]
 
-**par ${userName}**
+IMPORTANT: Le titre et l'auteur sont gérés automatiquement par l'interface. Commencer directement par le contenu de la première section.
 
-[Contenu du narrative structuré EXACTEMENT selon les 7 sections sans titres visibles définies (executive_summary, business_context, solutions_analysis, benefits_risks, strategic_recommendations, implementation_roadmap, leadership_call_to_action), uniquement des paragraphes fluides avec des phrases simples et courtes]
-
-IMPORTANT - FORMATAGE DU DOCUMENT:
+IMPORTANT - FORMATAGE STRICT DU BUSINESS PLAN:
 1. Police: Calibri 10pt pour tout le document
-2. AUCUN TITRE EN GRAS - Ne pas utiliser de format comme "**Titre**" ou "**Point important**"
-3. AUCUNE LISTE NUMÉROTÉE - Ne pas utiliser de format comme "1. Point" ou "2. Point"
-4. NE PAS répéter les informations suivantes dans le contenu:
+2. INTERDICTION ABSOLUE DE TITRES - Ne jamais utiliser # ## ### ou **Titre** ou tout autre formatage de titre
+3. INTERDICTION ABSOLUE DE TEXTE EN GRAS - Ne jamais utiliser **texte** ou __texte__
+4. INTERDICTION ABSOLUE DE LISTES - Ne jamais utiliser 1. 2. 3. ou - ou * ou •
+5. STYLE DISSERTATION UNIQUEMENT - Flux narratif continu en paragraphes
+6. NE PAS répéter les informations suivantes dans le contenu:
+   - Le titre du business plan (déjà affiché automatiquement)
+   - Les dates du business plan (déjà dans le titre)
+   - Le nom de l'auteur (déjà affiché automatiquement)
    - Le nom de la matrice de solutions
-   - La date ou la version
-   - Les titres "Résumé exécutif" ou autres titres de section
-   - Toute introduction comme "Voici un narrative professionnel..."
-5. Le document doit commencer directement par le contenu de la première section (executive_summary) après l'en-tête
-6. Ne pas inclure de barre horizontale bleue ou autre séparateur
-7. UNIQUEMENT DES PARAGRAPHES - Pas de titres, pas de listes, pas de puces
-8. NE PAS INCLURE DE PHRASE D'INTRODUCTION - Commencer directement avec le contenu sans phrase comme "Voici un narrative professionnel concis..."`;
+   - Les titres "Résumé exécutif" ou autres marqueurs de section
+   - Toute introduction comme "Voici un business plan..." ou "Ce document présente..."
+7. Le document doit commencer directement par le contenu de la première section (executive_summary)
+8. AUCUN FORMATAGE MARKDOWN - Texte brut en paragraphes uniquement
+9. PHRASES COURTES - Maximum 15-20 mots par phrase
+10. PERSPECTIVE ALLIANCE LEAD - Rédiger comme un Alliance Lead présentant un business plan aux exécutifs`;
 
       console.log('🔍 DEBUG - Prompt construit avec succès, longueur:', prompt.length);
       
@@ -120,10 +125,10 @@ IMPORTANT - FORMATAGE DU DOCUMENT:
   }
 
   /**
-   * Extrait l'année de début de la roadmap
+   * Extrait la date de début de la roadmap (format complet)
    */
-  private extractRoadmapStartYear(roadmap?: RoadmapData): string {
-    if (!roadmap?.workstreams?.length) return new Date().getFullYear().toString();
+  private extractRoadmapStartDate(roadmap?: RoadmapData): string {
+    if (!roadmap?.workstreams?.length) return new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
     
     const startDates = roadmap.workstreams
       .flatMap(ws => ws.activities || [])
@@ -131,14 +136,21 @@ IMPORTANT - FORMATAGE DU DOCUMENT:
       .filter((date): date is string => !!date)
       .sort();
     
-    return startDates.length > 0 ? new Date(startDates[0]).getFullYear().toString() : new Date().getFullYear().toString();
+    if (startDates.length > 0) {
+      return new Date(startDates[0]).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    }
+    return new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
   }
 
   /**
-   * Extrait l'année de fin de la roadmap
+   * Extrait la date de fin de la roadmap (format complet)
    */
-  private extractRoadmapEndYear(roadmap?: RoadmapData): string {
-    if (!roadmap?.milestones?.length) return (new Date().getFullYear() + 2).toString();
+  private extractRoadmapEndDate(roadmap?: RoadmapData): string {
+    if (!roadmap?.milestones?.length) {
+      const endDate = new Date();
+      endDate.setFullYear(endDate.getFullYear() + 2);
+      return endDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    }
     
     const endDates = roadmap.milestones
       .map(ms => ms.targetDate)
@@ -146,7 +158,29 @@ IMPORTANT - FORMATAGE DU DOCUMENT:
       .sort()
       .reverse();
     
-    return endDates.length > 0 ? new Date(endDates[0]).getFullYear().toString() : (new Date().getFullYear() + 2).toString();
+    if (endDates.length > 0) {
+      return new Date(endDates[0]).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    }
+    
+    const endDate = new Date();
+    endDate.setFullYear(endDate.getFullYear() + 2);
+    return endDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  }
+
+  /**
+   * Extrait l'année de début de la roadmap (pour compatibilité)
+   */
+  private extractRoadmapStartYear(roadmap?: RoadmapData): string {
+    const startDate = this.extractRoadmapStartDate(roadmap);
+    return startDate.split(' ').pop() || new Date().getFullYear().toString();
+  }
+
+  /**
+   * Extrait l'année de fin de la roadmap (pour compatibilité)
+   */
+  private extractRoadmapEndYear(roadmap?: RoadmapData): string {
+    const endDate = this.extractRoadmapEndDate(roadmap);
+    return endDate.split(' ').pop() || (new Date().getFullYear() + 2).toString();
   }
 
   /**
@@ -168,19 +202,49 @@ ${instructions.maintain_persona}
 Longueur cible: ${instructions.target_length}
 
 IMPORTANT - STRUCTURE STRICTE À RESPECTER:
-Votre contenu DOIT suivre EXACTEMENT ces 7 sections dans cet ordre précis, sans aucune autre section:
+Le narrative DOIT contenir EXACTEMENT ces 7 sections dans cet ordre précis sans que les titres des sections apparaissent dans le contenu:
 ${sectionsDescription}
 
 IMPORTANT - STYLE DE PHRASES:
 Utilisez uniquement des phrases simples et courtes. Évitez absolument les phrases complexes avec des conjonctions comme "et", "car", "mais", etc. Chaque phrase doit exprimer une seule idée claire. Préférez plusieurs phrases courtes à une phrase longue. Limitez chaque phrase à 15-20 mots maximum.
 
-IMPORTANT - FORMATAGE STRICT:
-1. N'utilisez JAMAIS de titres en gras comme "**Titre**" ou "**Point important**"
-2. N'utilisez JAMAIS de listes numérotées comme "1. Point" ou "2. Point"
-3. N'utilisez JAMAIS de puces ou de tirets pour créer des listes
-4. Présentez toutes les informations sous forme de paragraphes fluides
-5. Chaque section doit être composée uniquement de paragraphes, sans aucun formatage spécial
-6. NE JAMAIS commencer par une phrase d'introduction comme "Voici un narrative professionnel..." - commencer directement avec le contenu de la première section`;
+IMPORTANT - FORMATAGE STRICT - INTERDICTIONS ABSOLUES:
+1. JAMAIS de titres ou sous-titres (# ## ### **Titre** __Titre__)
+2. JAMAIS de texte en gras (**texte**) ou en italique (*texte*)
+3. JAMAIS de listes numérotées (1. 2. 3.) ou à puces (- * •)
+4. JAMAIS de formatage markdown ou HTML
+5. JAMAIS de séparateurs visuels (--- === ___)
+6. JAMAIS de phrases d'introduction ("Voici...", "Ce document...", "Résumé exécutif", "Voici le business plan...", "Ce business plan...", "Le présent document...")
+7. JAMAIS de marqueurs de section ("Section 1:", "Partie A:", etc.)
+8. UNIQUEMENT des paragraphes en texte brut
+9. COMMENCER IMMÉDIATEMENT par le contenu substantiel de la première section
+9. STYLE DISSERTATION - Flux narratif continu sans interruption
+10. COMMENCER DIRECTEMENT par le contenu de la première section sans préambule
+
+INTERDICTION CRITIQUE - NE JAMAIS ÉCRIRE CES MOTS AU DÉBUT DES PARAGRAPHES:
+- "Résumé exécutif"
+- "Contexte business" 
+- "Analyse des solutions"
+- "Bénéfices et risques"
+- "Recommandations stratégiques"
+- "Roadmap d'implémentation"
+- "Call to action pour le leadership"
+- "Executive summary"
+- "Business context"
+- "Solutions analysis"
+- "Benefits risks"
+- "Strategic recommendations"
+- "Implementation roadmap"
+- "Leadership call to action"
+- Ou toute variation de ces termes
+
+RÈGLE ABSOLUE: Chaque paragraphe doit commencer DIRECTEMENT par le contenu, JAMAIS par le nom de la section.
+
+RAPPEL CRITIQUE - VOUS RÉDIGEZ UN BUSINESS PLAN:
+- Perspective: Alliance Lead présentant aux exécutifs
+- Format: Business plan professionnel
+- Style: Dissertation fluide en paragraphes
+- Objectif: Démontrer la valeur du partenariat AWS`;
   }
 
   /**
@@ -220,13 +284,20 @@ ${rulesText}`;
         // Formater sans bullet points selon la configuration
         sourceSpecificContext = `
 
-Contexte de la matrice: ${description}
+CONTEXTE DE LA MATRICE DE SOLUTIONS:
+Nom: ${name}
+Description: ${description}
+ID: ${id}
 
-DONNÉES DE LA MATRICE:
-La matrice analyse ${verticalHeaders.join(', ')} selon les critères suivants: ${horizontalHeaders.join(', ')}.
+STRUCTURE DE LA MATRICE:
+Axes verticaux (Solutions/Produits): ${verticalHeaders.join(', ')}
+Axes horizontaux (Critères d'évaluation): ${horizontalHeaders.join(', ')}
 
-CONTENU DÉTAILLÉ:
-${this.formatMatrixCellsWithoutBullets(verticalHeaders, horizontalHeaders, cells)}
+DONNÉES DÉTAILLÉES DE LA MATRICE:
+${this.formatMatrixCellsWithDetailedContext(verticalHeaders, horizontalHeaders, cells)}
+
+AXES DE FOCUS STRATÉGIQUES:
+${this.extractStrategicFocusAreas(verticalHeaders, horizontalHeaders, cells)}
 
 Instructions de formatage: ${matrixFormatInstructions}`;
       }
@@ -313,11 +384,21 @@ Type: ${sourceType === SourceType.SOLUTION_MATRIX ? 'Matrice de solutions' : 'CV
         milestonesText += `\n\nLe jalon "${ms.name}"${dateInfo} représente une étape cruciale.${description}`;
       }
       
-      return `DONNÉES DE LA ROADMAP:
+      return `DONNÉES DÉTAILLÉES DE LA ROADMAP:
 
-WORKSTREAMS:${workstreamsText}
+PÉRIODE DU BUSINESS PLAN:
+Début: ${this.extractRoadmapStartDate(roadmap)}
+Fin: ${this.extractRoadmapEndDate(roadmap)}
 
-JALONS STRATÉGIQUES:${milestonesText}
+WORKSTREAMS STRATÉGIQUES:${workstreamsText}
+
+JALONS CRITIQUES:${milestonesText}
+
+ANALYSE TEMPORELLE:
+${this.buildTimelineAnalysis(roadmap)}
+
+OPPORTUNITÉS STRATÉGIQUES:
+${this.extractStrategicOpportunities(roadmap)}
 
 Instructions de formatage: ${roadmapFormatInstructions}`;
     }
@@ -327,13 +408,126 @@ Instructions de formatage: ${roadmapFormatInstructions}`;
   }
 
   /**
+   * Formate les cellules d'une matrice avec plus de contexte détaillé
+   */
+  private formatMatrixCellsWithDetailedContext(verticalHeaders: string[], horizontalHeaders: string[], cells: Record<string, any>): string {
+    let result = '';
+    
+    for (let i = 0; i < verticalHeaders.length; i++) {
+      const solution = verticalHeaders[i];
+      const solutionAnalysis: string[] = [];
+      
+      for (let j = 0; j < horizontalHeaders.length; j++) {
+        const criterion = horizontalHeaders[j];
+        const cellKey = `${i}-${j}`;
+        const cellContent = cells[cellKey] || '';
+        
+        if (cellContent) {
+          solutionAnalysis.push(`${criterion}: ${this.truncateText(cellContent, 150)}`);
+        }
+      }
+      
+      if (solutionAnalysis.length > 0) {
+        result += `\n\nSOLUTION "${solution}":`;
+        result += `\nAnalyse détaillée: ${solutionAnalysis.join(' | ')}`;
+        result += `\nPotentiel stratégique: ${this.assessStrategicPotential(solutionAnalysis)}`;
+      }
+    }
+    
+    return result;
+  }
+
+  /**
+   * Extrait les axes de focus stratégiques de la matrice
+   */
+  private extractStrategicFocusAreas(verticalHeaders: string[], horizontalHeaders: string[], cells: Record<string, any>): string {
+    const focusAreas: string[] = [];
+    
+    // Analyser les solutions avec le plus de contenu
+    for (let i = 0; i < verticalHeaders.length; i++) {
+      let contentScore = 0;
+      for (let j = 0; j < horizontalHeaders.length; j++) {
+        const cellKey = `${i}-${j}`;
+        const cellContent = cells[cellKey] || '';
+        contentScore += cellContent.length;
+      }
+      
+      if (contentScore > 100) { // Seuil arbitraire pour identifier les solutions importantes
+        focusAreas.push(`${verticalHeaders[i]} (score de maturité: ${Math.min(Math.floor(contentScore / 100), 5)}/5)`);
+      }
+    }
+    
+    return focusAreas.length > 0 
+      ? focusAreas.join(', ')
+      : 'Analyse en cours pour identifier les axes prioritaires';
+  }
+
+  /**
+   * Évalue le potentiel stratégique d'une solution
+   */
+  private assessStrategicPotential(analysis: string[]): string {
+    const totalContent = analysis.join(' ').length;
+    if (totalContent > 300) return 'Élevé - Solution mature avec analyse complète';
+    if (totalContent > 150) return 'Moyen - Solution en développement';
+    return 'Initial - Solution en phase d\'exploration';
+  }
+
+  /**
+   * Construit une analyse temporelle de la roadmap
+   */
+  private buildTimelineAnalysis(roadmap: RoadmapData): string {
+    const totalWorkstreams = roadmap.workstreams?.length || 0;
+    const totalMilestones = roadmap.milestones?.length || 0;
+    const totalActivities = roadmap.workstreams?.reduce((sum, ws) => sum + (ws.activities?.length || 0), 0) || 0;
+    
+    return `Le business plan s'articule autour de ${totalWorkstreams} workstreams stratégiques, ${totalActivities} activités opérationnelles et ${totalMilestones} jalons critiques. Cette approche structurée garantit une exécution progressive et mesurable du partenariat AWS.`;
+  }
+
+  /**
+   * Extrait les opportunités stratégiques de la roadmap
+   */
+  private extractStrategicOpportunities(roadmap: RoadmapData): string {
+    const opportunities: string[] = [];
+    
+    // Analyser les workstreams pour identifier les opportunités
+    roadmap.workstreams?.forEach(ws => {
+      if (ws.description && ws.description.length > 50) {
+        opportunities.push(`${ws.name}: ${ws.description.substring(0, 100)}...`);
+      }
+    });
+    
+    // Analyser les jalons pour identifier les opportunités de valeur
+    roadmap.milestones?.forEach(ms => {
+      if (ms.description && ms.description.includes('valeur') || ms.description.includes('bénéfice')) {
+        opportunities.push(`Jalon ${ms.name}: Opportunité de création de valeur identifiée`);
+      }
+    });
+    
+    return opportunities.length > 0 
+      ? opportunities.slice(0, 3).join('. ') + '.'
+      : 'Les opportunités stratégiques seront définies en collaboration avec les équipes AWS et partenaires.';
+  }
+
+  /**
    * Tronque un texte à une longueur maximale
    */
-  private truncateText(text: string, maxLength: number): string {
-    if (text.length <= maxLength) {
-      return text;
+  private truncateText(text: any, maxLength: number): string {
+    // Convertir en chaîne si ce n'est pas déjà le cas
+    let textStr: string;
+    
+    if (typeof text === 'string') {
+      textStr = text;
+    } else if (text && typeof text === 'object') {
+      // Si c'est un objet, essayer d'extraire le texte
+      textStr = text.customText || text.content || text.text || JSON.stringify(text);
+    } else {
+      textStr = String(text || '');
     }
-    return text.substring(0, maxLength) + '...';
+    
+    if (textStr.length <= maxLength) {
+      return textStr;
+    }
+    return textStr.substring(0, maxLength) + '...';
   }
 
   /**

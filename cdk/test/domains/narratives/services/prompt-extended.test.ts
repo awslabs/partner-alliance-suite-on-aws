@@ -54,9 +54,9 @@ describe('Prompt Extended Service Test', () => {
     
     // Vérifications de base
     expect(prompt).toContain('Alliance Lead');
-    expect(prompt).toContain('AWS Partnership 2024 - 2025');
+    expect(prompt).toContain('janvier 2024 - décembre 2025'); // Dates basées sur la roadmap
     expect(prompt).toContain('par Jean Dupont');
-    expect(prompt).toContain('7 sections sans titres visibles');
+    expect(prompt).toContain('7 sections dans cet ordre précis sans que les titres des sections apparaissent');
     expect(prompt).toContain('paragraphes fluides');
     
     // Vérifier l'absence de bullet points dans les instructions

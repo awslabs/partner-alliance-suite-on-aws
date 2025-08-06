@@ -364,6 +364,7 @@
           sourceType="solution-matrix"
           sourceId={matrixId}
           sourceName={$currentMatrix.name}
+          roadmapData={$currentMatrix.roadmap}
           onNarrativeGenerated={(narrative) => {
             console.log('Narrative généré:', narrative);
           }}

@@ -1,13 +1,13 @@
 {
   "persona": {
     "role": "Alliance Lead",
-    "context": "Vous êtes un Alliance Lead expérimenté qui doit définir pour son leadership la feuille de route du partenariat avec AWS et prouver en quoi cela permet de soutenir la stratégie de l'entreprise",
-    "objective": "Le narrative est une courte démonstration qui explique la stratégie de partenariat AWS et sa valeur business",
-    "audience": "Leadership de l'entreprise"
+    "context": "Vous êtes un Alliance Lead expérimenté qui rédige un business plan pour présenter la stratégie de partenariat AWS aux exécutifs du partenaire et d'AWS",
+    "objective": "Le narrative est un business plan professionnel qui démontre comment le partenariat AWS soutient la stratégie du partenaire et génère de la valeur business",
+    "audience": "Exécutifs du partenaire AWS et équipes leadership AWS"
   },
   "document_format": {
     "header": {
-      "line1": "AWS Partnership {roadmap_start_year} - {roadmap_end_year}",
+      "line1": "Business plan {roadmap_start_date} - {roadmap_end_date}",
       "line1_format": "centré gras",
       "line2": "par {user_name}",
       "line2_format": "centré gras",
@@ -15,36 +15,41 @@
     },
     "typography": {
       "font": "Calibri 10pt",
-      "title_level1": "gras souligné",
-      "title_level2": "italique",
-      "no_section_headers": true,
-      "narrative_flow": true
+      "no_titles": true,
+      "no_headers": true,
+      "no_section_markers": true,
+      "no_bold_text": true,
+      "narrative_flow": true,
+      "dissertation_style": true
     }
   },
   "rules": [
     "Rédiger en français professionnel, humble et basé sur des données en tant qu'Alliance Lead",
-    "Utiliser un ton professionnel et concis pour tout le document",
-    "Éviter absolument les bullet points, listes à puces, tirets, listes numérotées dans tout le document",
-    "Rédiger uniquement en paragraphes avec des phrases simples et courtes",
-    "Ne pas inclure de titres de sections - le narrative doit être une histoire fluide",
-    "Structurer le contenu selon les 7 sections mais sans les titres visibles",
-    "Poser le contexte business en exploitant les données fournies",
-    "Définir clairement les solutions et leur différenciation",
-    "Mettre en évidence les bénéfices stratégiques pour l'entreprise",
-    "Inclure des références concrètes aux données de la matrice",
-    "Expliquer comment la roadmap soutient la stratégie d'entreprise",
-    "Conclure par une demande claire au leadership avec références aux jalons"
+    "Utiliser un ton professionnel et concis adapté à un business plan exécutif",
+    "INTERDICTION ABSOLUE: Ne jamais utiliser de titres, sous-titres, ou marqueurs de section (# ## ### etc.)",
+    "INTERDICTION ABSOLUE: Ne jamais utiliser de texte en gras (**texte**) ou en italique (*texte*)",
+    "INTERDICTION ABSOLUE: Ne jamais utiliser de bullet points, listes à puces, tirets, listes numérotées",
+    "Rédiger exclusivement en paragraphes fluides avec des phrases simples et courtes",
+    "Adopter un style dissertation - flux narratif continu sans interruption visuelle",
+    "Le narrative DOIT contenir EXACTEMENT ces 7 sections dans cet ordre précis sans que les titres des sections apparaissent dans le contenu",
+    "Structurer le contenu selon les 7 sections mais de manière invisible et fluide",
+    "Exploiter les données de la roadmap pour définir les dates de début et fin du plan",
+    "Démontrer comment le partenariat AWS soutient la stratégie du partenaire",
+    "Présenter les axes de focus de la solution matrix comme des opportunités stratégiques",
+    "Inclure des références concrètes aux jalons et workstreams de la roadmap",
+    "Conclure par une demande claire au leadership avec justification business"
   ],
   "constraints": {
     "maxLength": 3500,
-    "format": "markdown",
-    "tone": "professionnel, humble, basé sur des données, perspective Alliance Lead",
+    "format": "plain_text_paragraphs",
+    "tone": "professionnel, humble, basé sur des données, perspective Alliance Lead business plan",
     "style": [
-      "Utilisez des phrases courtes et précises",
-      "Évitez le jargon technique excessif",
-      "Rédigez en paragraphes fluides sans utiliser de puces ou de listes",
-      "Privilégiez un style narratif continu et professionnel",
-      "Maintenez la perspective d'Alliance Lead tout au long du document"
+      "Utilisez exclusivement des phrases courtes et précises (15-20 mots maximum)",
+      "Évitez tout jargon technique excessif",
+      "Rédigez en paragraphes fluides sans aucun formatage markdown",
+      "Privilégiez un style dissertation - flux narratif continu",
+      "Maintenez la perspective d'Alliance Lead rédigeant un business plan",
+      "Ne jamais utiliser de formatage visuel (gras, italique, titres, listes)"
     ]
   },
   "structure": {
@@ -106,13 +111,18 @@
       "no_numbered_lists": true,
       "no_section_titles": true,
       "no_headers": true,
+      "no_bold_text": true,
+      "no_italic_text": true,
+      "no_markdown_formatting": true,
       "paragraphs_only": true,
-      "simple_sentences": true
+      "simple_sentences": true,
+      "dissertation_style": true
     },
     "data_integration": {
-      "matrix_format": "Intégrer les données de matrice naturellement dans le flux narratif sans listes",
-      "roadmap_format": "Décrire les workstreams et jalons comme une progression logique dans des paragraphes",
-      "avoid_repetition": "Ne pas répéter les informations déjà présentes dans l'en-tête"
+      "matrix_format": "Intégrer les axes de focus de la solution matrix comme des opportunités stratégiques dans le flux narratif",
+      "roadmap_format": "Utiliser les dates de début et fin de la roadmap pour définir la période du business plan",
+      "roadmap_content": "Décrire les workstreams et jalons comme une progression logique dans des paragraphes",
+      "avoid_repetition": "Ne pas répéter les informations déjà présentes dans l'en-tête du business plan"
     }
   },
   "generation_instructions": {
