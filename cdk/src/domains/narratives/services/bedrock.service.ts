@@ -21,6 +21,8 @@ export class BedrockService {
   private maxTokens: number;
   private temperature: number;
   private topP: number;
+  // Stockage du dernier prompt pour le débogage et l'affichage dans le frontend
+  private lastPrompt: string = '';
 
   // Liste des modèles disponibles dans Bedrock
   private availableModels: BedrockModel[] = [
@@ -85,6 +87,14 @@ export class BedrockService {
   public getAvailableModels(): BedrockModel[] {
     return this.availableModels;
   }
+  
+  /**
+   * Récupère le dernier prompt envoyé à Bedrock pour affichage dans le frontend
+   * @returns Le dernier prompt envoyé
+   */
+  public getLastPrompt(): string {
+    return this.lastPrompt;
+  }
 
   /**
    * Retourne les informations d'un modèle spécifique
@@ -103,15 +113,26 @@ export class BedrockService {
     const selectedModelId = modelId || this.defaultModelId;
     const modelInfo = this.getModelInfo(selectedModelId);
     
+    console.log('🔍 DEBUG - Génération de texte avec Bedrock:', {
+      modelId: selectedModelId,
+      modelName: modelInfo?.name || 'Unknown',
+      promptLength: prompt.length,
+      environment: process.env.NODE_ENV
+    });
+    
+    // Stocker le prompt pour le débogage et l'affichage dans le frontend
+    this.lastPrompt = prompt;
+    
+    // Afficher le prompt complet pour le débogage
+    console.log('🔍 DEBUG - PROMPT COMPLET ENVOYÉ À BEDROCK:');
+    console.log('=== DÉBUT DU PROMPT ===');
+    console.log(prompt);
+    console.log('=== FIN DU PROMPT ===');
+    
     try {
-      console.log('Génération de texte avec Bedrock:', { 
-        modelId: selectedModelId, 
-        modelName: modelInfo?.name || 'Unknown',
-        promptLength: prompt.length 
-      });
-      
       // Préparer le payload selon le type de modèle
       const payload = this.preparePayload(selectedModelId, prompt, modelInfo);
+      console.log('🔍 DEBUG - Payload préparé:', JSON.stringify(payload).substring(0, 500) + '...');
 
       // Créer la commande d'invocation
       const command = new InvokeModelCommand({
@@ -122,27 +143,23 @@ export class BedrockService {
       });
 
       // Invoquer le modèle
+      console.log('🔍 DEBUG - Envoi de la commande à Bedrock...');
       const response = await this.client.send(command);
+      console.log('🔍 DEBUG - Réponse reçue de Bedrock');
       
       // Décoder et extraire la réponse selon le type de modèle
       const generatedText = this.extractResponse(selectedModelId, response.body);
       
-      console.log('Texte généré avec succès:', { 
+      console.log('🔍 DEBUG - Texte généré avec succès:', {
         modelId: selectedModelId,
-        length: generatedText.length 
+        length: generatedText.length,
+        excerpt: generatedText.substring(0, 200) + '...'
       });
       
       return generatedText;
       
     } catch (error) {
-      console.error('Erreur lors de l\'appel à Amazon Bedrock:', error);
-      
-      // En cas d'erreur, retourner un texte de fallback pour les tests
-      if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') {
-        console.warn('🔄 Mode développement: utilisation d\'un texte de fallback Bedrock');
-        return this.generateFallbackText(prompt, selectedModelId);
-      }
-      
+      console.error('❌ ERREUR - Échec de l\'appel à Amazon Bedrock:', error);
       throw new Error(`Erreur lors de la génération du texte avec ${modelInfo?.name || selectedModelId}: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
     }
   }
@@ -227,77 +244,6 @@ export class BedrockService {
     throw new Error('Format de réponse non reconnu pour le modèle: ' + modelId);
   }
 
-  /**
-   * Génère un texte de fallback pour les tests et le développement
-   * @param prompt Le prompt original
-   * @param modelId Le modèle qui était censé être utilisé
-   * @returns Un texte de test basé sur le prompt
-   */
-  private generateFallbackText(prompt: string, modelId?: string): string {
-    const timestamp = new Date().toLocaleString();
-    const modelInfo = this.getModelInfo(modelId || this.defaultModelId);
-    
-    return `# Narrative Généré (Mode Test)
-
-Ce narrative a été généré en mode test le ${timestamp}.
-**Modèle sélectionné**: ${modelInfo?.name || 'Modèle par défaut'} (${modelId || this.defaultModelId})
-
-Ce narrative a été généré en mode test le ${timestamp}.
-
-## Résumé Exécutif
-
-Ce document présente une vue d'ensemble de la solution proposée basée sur l'analyse des données fournies.
-
-## Architecture Recommandée
-
-L'architecture proposée comprend les composants suivants :
-
-### Infrastructure Cloud
-- **Compute** : Services de calcul élastiques pour gérer les charges variables
-- **Storage** : Solutions de stockage sécurisées et scalables
-- **Networking** : Architecture réseau optimisée pour les performances
-
-### Services Applicatifs
-- **API Gateway** : Point d'entrée centralisé pour tous les services
-- **Microservices** : Architecture modulaire pour une meilleure maintenabilité
-- **Base de données** : Solutions de persistance adaptées aux besoins
-
-## Bénéfices Attendus
-
-### Techniques
-- **Scalabilité** : Capacité à gérer l'augmentation de charge
-- **Résilience** : Haute disponibilité et récupération rapide
-- **Performance** : Temps de réponse optimisés
-
-### Business
-- **Réduction des coûts** : Optimisation des ressources et automatisation
-- **Time-to-market** : Déploiement plus rapide des nouvelles fonctionnalités
-- **Flexibilité** : Adaptation rapide aux changements du marché
-
-## Roadmap d'Implémentation
-
-### Phase 1 : Fondations (0-3 mois)
-- Mise en place de l'infrastructure de base
-- Configuration des environnements
-- Implémentation des services core
-
-### Phase 2 : Développement (3-6 mois)
-- Développement des fonctionnalités métier
-- Intégration des services externes
-- Tests et validation
-
-### Phase 3 : Déploiement (6-9 mois)
-- Déploiement en production
-- Formation des équipes
-- Monitoring et optimisation
-
-## Conclusion
-
-Cette solution offre une base solide pour répondre aux besoins actuels et futurs, avec une architecture moderne et évolutive.
-
----
-*Généré automatiquement en mode test - ${timestamp}*`;
-  }
 
   /**
    * Vérifie si le service Bedrock est correctement configuré

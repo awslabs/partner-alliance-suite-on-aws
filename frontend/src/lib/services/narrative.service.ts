@@ -196,6 +196,25 @@ export class NarrativeService {
   estimateFileSize(narrative: Narrative): number {
     return NarrativeExportService.estimateFileSize(narrative.content);
   }
+
+  /**
+   * Récupère le dernier prompt utilisé pour la génération de narrative
+   */
+  async getLastPrompt(): Promise<string> {
+    try {
+      const response = await apiService.get<any>(
+        `${NarrativeService.BASE_URL}/prompt`
+      );
+      // L'API retourne { success: true, data: { prompt } }
+      if (response.data && response.data.prompt !== undefined) {
+        return response.data.prompt;
+      }
+      return "Le prompt n'est pas disponible.";
+    } catch (error) {
+      console.error('Erreur lors de la récupération du prompt:', error);
+      throw error;
+    }
+  }
 }
 
 // Instance singleton du service

@@ -1,9 +1,9 @@
 import { NarrativeGenerationService } from '../../../../src/domains/narratives/services/narrative-generation.service';
 import { bedrockService } from '../../../../src/domains/narratives/services/bedrock.service';
-import { promptBuilderService } from '../../../../src/domains/narratives/services/prompt-builder.service';
+import { promptBuilderExtendedService } from '../../../../src/domains/narratives/services/prompt-builder-extended.service';
 import { sourceDataService } from '../../../../src/domains/narratives/services/source-data.service';
 import { validationService } from '../../../../src/domains/narratives/services/validation.service';
-import { narrativeConfigService } from '../../../../src/domains/narratives/config/narrative-config';
+import { narrativeConfigExtendedService } from '../../../../src/domains/narratives/config/narrative-config-extended';
 import { SourceType } from '../../../../src/domains/narratives/types/narrative.types';
 
 // Mock des services
@@ -14,8 +14,8 @@ jest.mock('../../../../src/domains/narratives/services/bedrock.service', () => (
   }
 }));
 
-jest.mock('../../../../src/domains/narratives/services/prompt-builder.service', () => ({
-  promptBuilderService: {
+jest.mock('../../../../src/domains/narratives/services/prompt-builder-extended.service', () => ({
+  promptBuilderExtendedService: {
     buildNarrativePrompt: jest.fn().mockReturnValue('Test prompt')
   }
 }));
@@ -44,11 +44,18 @@ jest.mock('../../../../src/domains/narratives/services/validation.service', () =
   }
 }));
 
-jest.mock('../../../../src/domains/narratives/config/narrative-config', () => ({
-  narrativeConfigService: {
-    getMaxLength: jest.fn().mockReturnValue(5000),
-    getFormat: jest.fn().mockReturnValue('markdown'),
-    getRequiredSections: jest.fn().mockReturnValue([])
+jest.mock('../../../../src/domains/narratives/config/narrative-config-extended', () => ({
+  narrativeConfigExtendedService: {
+    getFullConfig: jest.fn().mockReturnValue({
+      constraints: {
+        maxLength: 5000,
+        format: 'markdown'
+      },
+      structure: {
+        narrative_sections: []
+      }
+    }),
+    getAllSectionsExtended: jest.fn().mockReturnValue([])
   }
 }));
 
@@ -60,7 +67,7 @@ jest.mock('uuid', () => ({
 describe('NarrativeGenerationService', () => {
   let service: NarrativeGenerationService;
   const mockBedrockService = bedrockService as jest.Mocked<typeof bedrockService>;
-  const mockPromptBuilderService = promptBuilderService as jest.Mocked<typeof promptBuilderService>;
+  const mockPromptBuilderService = promptBuilderExtendedService as jest.Mocked<typeof promptBuilderExtendedService>;
   const mockSourceDataService = sourceDataService as jest.Mocked<typeof sourceDataService>;
   const mockValidationService = validationService as jest.Mocked<typeof validationService>;
 

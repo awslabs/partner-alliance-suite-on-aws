@@ -450,15 +450,26 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       
       try {
         // Construire le prompt avec le contexte existant si disponible
-        let prompt = `Génère un narrative professionnel concis pour une solution ${sourceType === 'solution-matrix' ? 'de matrice de solutions' : 'CVP'}. 
+        let prompt = `Génère un narrative professionnel concis pour une solution ${sourceType === 'solution-matrix' ? 'de matrice de solutions' : 'CVP'}.
 
-Le narrative doit inclure :
-- Un résumé exécutif (2-3 paragraphes)
-- Une architecture recommandée (3-4 points)
-- Les bénéfices attendus (3-5 points)
-- Une roadmap d'implémentation (3-4 phases)
+STRUCTURE STRICTE À RESPECTER:
+Le narrative DOIT contenir EXACTEMENT ces 7 sections dans cet ordre précis:
+1. Résumé exécutif (1-2 paragraphes)
+2. Contexte business (1-2 paragraphes)
+3. Analyse des solutions (1-2 paragraphes)
+4. Bénéfices et risques (1-2 paragraphes)
+5. Recommandations stratégiques (1-2 paragraphes)
+6. Roadmap d'implémentation (1-2 paragraphes)
+7. Call to action pour le leadership (1 paragraphe)
 
-Format : Markdown
+RÈGLES DE FORMATAGE STRICTES:
+- AUCUN TITRE EN GRAS - Ne pas utiliser de format comme "**Titre**" ou "**Point important**"
+- AUCUNE LISTE NUMÉROTÉE - Ne pas utiliser de format comme "1. Point" ou "2. Point"
+- AUCUNE LISTE À PUCES - Ne pas utiliser de tirets ou d'astérisques pour créer des listes
+- UNIQUEMENT DES PARAGRAPHES - Présenter toutes les informations sous forme de paragraphes fluides
+- PHRASES SIMPLES ET COURTES - Éviter les phrases complexes avec des conjonctions
+
+Format : Markdown simple (sans formatage complexe)
 Longueur : Maximum 1 page
 Ton : Professionnel et concis
 Important : Ne pas inclure d'identifiants techniques ou d'UUIDs dans le contenu`;
@@ -542,84 +553,16 @@ Important : Ne pas inclure d'identifiants techniques ou d'UUIDs dans le contenu`
         };
         
       } catch (error) {
-        console.warn('⚠️ Erreur avec Bedrock, utilisation du fallback:', error);
+        console.error('❌ ERREUR - Échec de la génération avec Bedrock:', error);
         
-        // Fallback vers un contenu généré statique mais réaliste
-        console.log('📝 Utilisation du contenu de fallback');
-        const narrative = {
-          id: randomUUID(),
-          version: 1,
-          content: `# Solution Narrative - ${sourceType.toUpperCase()} (Fallback)
-
-## Résumé Exécutif
-
-Cette solution propose une approche moderne et scalable pour répondre aux défis actuels de l'entreprise. En s'appuyant sur les meilleures pratiques du cloud et une architecture orientée services, nous visons à améliorer significativement les performances, la sécurité et la maintenabilité du système.
-
-L'implémentation de cette solution permettra une réduction des coûts opérationnels de 30% tout en améliorant la disponibilité du service à 99.9%.
-
-## Architecture Recommandée
-
-### Infrastructure Cloud
-- **Compute** : Services de calcul élastiques avec auto-scaling
-- **Storage** : Solutions de stockage distribuées et sécurisées  
-- **Networking** : Architecture réseau optimisée avec CDN global
-
-### Services Applicatifs
-- **API Gateway** : Point d'entrée centralisé avec authentification
-- **Microservices** : Architecture modulaire pour une meilleure évolutivité
-- **Base de données** : Solutions NoSQL et relationnelles selon les besoins
-
-## Bénéfices Attendus
-
-### Techniques
-- **Performance** : Temps de réponse améliorés de 60%
-- **Scalabilité** : Capacité à gérer 10x plus de charge
-- **Résilience** : Haute disponibilité avec récupération automatique
-
-### Business
-- **ROI** : Retour sur investissement en 18 mois
-- **Time-to-market** : Réduction de 40% du temps de développement
-- **Satisfaction client** : Amélioration de l'expérience utilisateur
-
-## Roadmap d'Implémentation
-
-### Phase 1 : Fondations (0-3 mois)
-- Mise en place de l'infrastructure cloud
-- Configuration des environnements de développement
-- Formation des équipes techniques
-
-### Phase 2 : Développement (3-6 mois)  
-- Implémentation des services core
-- Intégration des systèmes existants
-- Tests de performance et sécurité
-
-### Phase 3 : Déploiement (6-9 mois)
-- Migration progressive en production
-- Formation des utilisateurs finaux
-- Monitoring et optimisation continue
-
-Cette approche garantit une transition en douceur tout en minimisant les risques opérationnels.`,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          createdBy: userId,
-          isGenerated: true,
-          solutionMatrixId: requestBody.solutionMatrixId,
-          cvpId: requestBody.cvpId
-        };
-        
-        const allVersions = await getAllVersionsForResponse(sourceType, sourceId, narrative);
-        
+        // Propager l'erreur au lieu d'utiliser un fallback
         return {
-          statusCode: 201,
+          statusCode: 500,
           headers: corsHeaders,
           body: JSON.stringify({
-            success: true,
-            data: {
-              narrative: narrative,
-              sourceType: sourceType,
-              sourceName: `Generated for ${sourceId}`,
-              versions: allVersions
-            },
+            success: false,
+            error: 'Erreur lors de la génération du narrative',
+            message: error instanceof Error ? error.message : 'Erreur inconnue lors de l\'appel à Bedrock',
             timestamp: new Date().toISOString()
           })
         };
@@ -749,6 +692,38 @@ Cette approche garantit une transition en douceur tout en minimisant les risques
       }
     }
     
+    // GET /narratives/prompt - Récupère le dernier prompt envoyé à Bedrock
+    if (normalizedPath === '/narratives/prompt' && event.httpMethod === 'GET') {
+      try {
+        const lastPrompt = bedrockService.getLastPrompt();
+        
+        return {
+          statusCode: 200,
+          headers: corsHeaders,
+          body: JSON.stringify({
+            success: true,
+            data: {
+              prompt: lastPrompt || "Aucun prompt disponible"
+            },
+            timestamp: new Date().toISOString()
+          })
+        };
+      } catch (error) {
+        console.error('❌ ERREUR - Échec de la récupération du prompt:', error);
+        
+        return {
+          statusCode: 500,
+          headers: corsHeaders,
+          body: JSON.stringify({
+            success: false,
+            error: 'Erreur lors de la récupération du prompt',
+            message: error instanceof Error ? error.message : 'Erreur inconnue',
+            timestamp: new Date().toISOString()
+          })
+        };
+      }
+    }
+    
     // GET /narratives/models - Récupère la liste des modèles disponibles
     if (normalizedPath === '/narratives/models' && event.httpMethod === 'GET') {
       try {
@@ -766,26 +741,16 @@ Cette approche garantit une transition en douceur tout en minimisant les risques
           })
         };
       } catch (error) {
-        console.error('Erreur lors de la récupération des modèles:', error);
+        console.error('❌ ERREUR - Échec de la récupération des modèles:', error);
         
-        // Fallback avec une liste de modèles de base
+        // Propager l'erreur au lieu d'utiliser un fallback
         return {
-          statusCode: 200,
+          statusCode: 500,
           headers: corsHeaders,
           body: JSON.stringify({
-            success: true,
-            data: {
-              models: [
-                {
-                  id: 'anthropic.claude-3-haiku-20240307-v1:0',
-                  name: 'Claude 3 Haiku',
-                  provider: 'Anthropic',
-                  description: 'Modèle rapide et efficace pour les tâches courantes',
-                  maxTokens: 4096,
-                  supportsStreaming: true
-                }
-              ]
-            },
+            success: false,
+            error: 'Erreur lors de la récupération des modèles disponibles',
+            message: error instanceof Error ? error.message : 'Erreur inconnue lors de la récupération des modèles',
             timestamp: new Date().toISOString()
           })
         };
