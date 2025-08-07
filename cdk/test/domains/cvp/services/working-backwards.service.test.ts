@@ -1,0 +1,675 @@
+// Mock crypto
+const mockUuid = 'test-uuid-123';
+jest.mock('crypto', () => ({
+  randomUUID: jest.fn(() => mockUuid)
+}));
+
+// Mock AWS SDK
+const mockSend = jest.fn();
+jest.mock('@aws-sdk/client-dynamodb', () => ({
+  DynamoDBClient: jest.fn().mockImplementation(() => ({}))
+}));
+
+jest.mock('@aws-sdk/lib-dynamodb', () => ({
+  DynamoDBDocumentClient: {
+    from: jest.fn(() => ({
+      send: mockSend
+    }))
+  },
+  GetCommand: jest.fn().mockImplementation((params) => ({ input: params })),
+  PutCommand: jest.fn().mockImplementation((params) => ({ input: params })),
+  UpdateCommand: jest.fn().mockImplementation((params) => ({ input: params })),
+  DeleteCommand: jest.fn().mockImplementation((params) => ({ input: params })),
+  ScanCommand: jest.fn().mockImplementation((params) => ({ input: params })),
+  QueryCommand: jest.fn().mockImplementation((params) => ({ input: params }))
+}));
+
+import { WorkingBackwardsService } from '../../../../src/domains/cvp/services/working-backwards.service';
+import { 
+  CreateWorkingBackwardsAnalysisRequest,
+  UpdateWorkingBackwardsAnalysisRequest,
+  CreateWorkingBackwardsPostItRequest,
+  UpdateWorkingBackwardsPostItRequest,
+  WorkingBackwardsAnalysis,
+  WorkingBackwardsPostIt,
+  WorkingBackwardsQuestion
+} from '../../../../src/domains/cvp/types';
+
+describe('WorkingBackwardsService', () => {
+  let workingBackwardsService: WorkingBackwardsService;
+
+  const mockAnalysis: WorkingBackwardsAnalysis = {
+    id: 'test-uuid-123',
+    cvpId: 'cvp-123',
+    title: 'Test Analysis',
+    description: 'Test description',
+    postIts: [],
+    currentStep: 'customer',
+    isCompleted: false,
+    createdAt: '2024-01-01T00:00:00.000Z',
+    updatedAt: '2024-01-01T00:00:00.000Z',
+    createdBy: 'user-123',
+    updatedBy: 'user-123'
+  };
+
+  const mockPostIt: WorkingBackwardsPostIt = {
+    id: 'postit-uuid-123',
+    content: 'Test post-it content',
+    question: 'customer',
+    votes: 0,
+    position: { x: 100, y: 200 },
+    connections: [],
+    stackParentId: undefined,
+    stackChildren: [],
+    stackOrder: 0,
+    connectionsRight: [],
+    connectionsLeft: [],
+    createdAt: '2024-01-01T00:00:00.000Z',
+    updatedAt: '2024-01-01T00:00:00.000Z',
+    createdBy: 'user-123',
+    updatedBy: 'user-123'
+  };
+
+  beforeEach(() => {
+    // Reset mocks
+    jest.clearAllMocks();
+    mockSend.mockReset();
+    
+    // Mock environment
+    process.env.WORKING_BACKWARDS_ANALYSIS_TABLE_NAME = 'test-analysis-table';
+    process.env.WORKING_BACKWARDS_POSTIT_TABLE_NAME = 'test-postit-table';
+    
+    workingBackwardsService = new WorkingBackwardsService();
+    
+    // Mock console methods
+    jest.spyOn(console, 'log').mockImplementation();
+    jest.spyOn(console, 'error').mockImplementation();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  describe('createAnalysis', () => {
+    const validCreateRequest: CreateWorkingBackwardsAnalysisRequest = {
+      cvpId: 'cvp-123',
+      title: 'Test Analysis',
+      description: 'Test description'
+    };
+
+    it('should create an analysis successfully', async () => {
+      mockSend.mockResolvedValueOnce({});
+
+      const result = await workingBackwardsService.createAnalysis(validCreateRequest, 'user-123');
+
+      expect(result).toEqual(expect.objectContaining({
+        id: 'test-uuid-123',
+        cvpId: 'cvp-123',
+        title: 'Test Analysis',
+        description: 'Test description',
+        postIts: [],
+        currentStep: 'customer',
+        isCompleted: false,
+        createdBy: 'user-123',
+        updatedBy: 'user-123'
+      }));
+
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            TableName: 'test-analysis-table',
+            Item: expect.objectContaining({
+              id: 'test-uuid-123',
+              cvpId: 'cvp-123',
+              title: 'Test Analysis'
+            })
+          })
+        })
+      );
+    });
+
+    it('should create analysis without userId', async () => {
+      mockSend.mockResolvedValueOnce({});
+
+      const result = await workingBackwardsService.createAnalysis(validCreateRequest);
+
+      expect(result.createdBy).toBeUndefined();
+      expect(result.updatedBy).toBeUndefined();
+    });
+
+    it('should create analysis without description', async () => {
+      mockSend.mockResolvedValueOnce({});
+
+      const requestWithoutDescription = {
+        cvpId: 'cvp-123',
+        title: 'Test Analysis'
+      };
+
+      const result = await workingBackwardsService.createAnalysis(requestWithoutDescription);
+
+      expect(result.description).toBeUndefined();
+    });
+
+    it('should handle DynamoDB errors', async () => {
+      mockSend.mockRejectedValueOnce(new Error('DynamoDB error'));
+
+      await expect(workingBackwardsService.createAnalysis(validCreateRequest))
+        .rejects.toThrow('DynamoDB error');
+    });
+  });
+
+  describe('getAnalysisById', () => {
+    it('should get analysis successfully', async () => {
+      mockSend.mockResolvedValueOnce({
+        Item: mockAnalysis
+      });
+
+      const result = await workingBackwardsService.getAnalysisById('test-id');
+
+      expect(result).toEqual(mockAnalysis);
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            TableName: 'test-analysis-table',
+            Key: { id: 'test-id' }
+          })
+        })
+      );
+    });
+
+    it('should return null when analysis not found', async () => {
+      mockSend.mockResolvedValueOnce({});
+
+      const result = await workingBackwardsService.getAnalysisById('non-existent-id');
+
+      expect(result).toBeNull();
+    });
+
+    it('should handle DynamoDB errors', async () => {
+      mockSend.mockRejectedValueOnce(new Error('DynamoDB error'));
+
+      await expect(workingBackwardsService.getAnalysisById('test-id'))
+        .rejects.toThrow('DynamoDB error');
+    });
+  });
+
+  describe('getAnalysisByCvpId', () => {
+    it('should get analysis by CVP ID successfully', async () => {
+      mockSend.mockResolvedValueOnce({
+        Items: [mockAnalysis]
+      });
+
+      const result = await workingBackwardsService.getAnalysisByCvpId('cvp-123');
+
+      expect(result).toEqual(mockAnalysis);
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            TableName: 'test-analysis-table',
+            FilterExpression: 'cvpId = :cvpId',
+            ExpressionAttributeValues: {
+              ':cvpId': 'cvp-123'
+            }
+          })
+        })
+      );
+    });
+
+    it('should return null when no analysis found for CVP', async () => {
+      mockSend.mockResolvedValueOnce({
+        Items: []
+      });
+
+      const result = await workingBackwardsService.getAnalysisByCvpId('non-existent-cvp');
+
+      expect(result).toBeNull();
+    });
+
+    it('should return first analysis when multiple found', async () => {
+      const secondAnalysis = { ...mockAnalysis, id: 'analysis-2' };
+      mockSend.mockResolvedValueOnce({
+        Items: [mockAnalysis, secondAnalysis]
+      });
+
+      const result = await workingBackwardsService.getAnalysisByCvpId('cvp-123');
+
+      expect(result).toEqual(mockAnalysis);
+    });
+
+    it('should handle DynamoDB errors', async () => {
+      mockSend.mockRejectedValueOnce(new Error('DynamoDB error'));
+
+      await expect(workingBackwardsService.getAnalysisByCvpId('cvp-123'))
+        .rejects.toThrow('DynamoDB error');
+    });
+  });
+
+  describe('updateAnalysis', () => {
+    const validUpdateRequest: UpdateWorkingBackwardsAnalysisRequest = {
+      id: 'test-id',
+      title: 'Updated Analysis',
+      currentStep: 'problem',
+      isCompleted: true
+    };
+
+    beforeEach(() => {
+      // Mock successful update
+      mockSend.mockResolvedValueOnce({ Attributes: { ...mockAnalysis, ...validUpdateRequest } });
+    });
+
+    it('should update analysis successfully', async () => {
+      const result = await workingBackwardsService.updateAnalysis(validUpdateRequest, 'user-456');
+
+      expect(result).toEqual(expect.objectContaining({
+        id: 'test-id',
+        title: 'Updated Analysis',
+        currentStep: 'problem',
+        isCompleted: true
+      }));
+
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            TableName: 'test-analysis-table',
+            Key: { id: 'test-id' },
+            ReturnValues: 'ALL_NEW'
+          })
+        })
+      );
+    });
+
+    it('should update analysis without userId', async () => {
+      await workingBackwardsService.updateAnalysis(validUpdateRequest);
+
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            UpdateExpression: expect.not.stringContaining('updatedBy')
+          })
+        })
+      );
+    });
+
+    it('should handle partial updates', async () => {
+      const partialUpdate = { id: 'test-id', title: 'Only Title Updated' };
+
+      await workingBackwardsService.updateAnalysis(partialUpdate);
+
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            UpdateExpression: expect.stringContaining('#title = :title')
+          })
+        })
+      );
+    });
+
+    it('should handle DynamoDB errors', async () => {
+      mockSend.mockReset().mockRejectedValueOnce(new Error('DynamoDB error'));
+
+      await expect(workingBackwardsService.updateAnalysis(validUpdateRequest))
+        .rejects.toThrow('DynamoDB error');
+    });
+  });
+
+  describe('deleteAnalysis', () => {
+    it('should delete analysis and associated post-its successfully', async () => {
+      // Mock getPostItsByAnalysisId to return some post-its
+      mockSend
+        .mockResolvedValueOnce({ Items: [mockPostIt] }) // getPostItsByAnalysisId
+        .mockResolvedValueOnce({}) // deletePostIt
+        .mockResolvedValueOnce({}); // deleteAnalysis
+
+      await workingBackwardsService.deleteAnalysis('test-id');
+
+      expect(mockSend).toHaveBeenCalledTimes(3);
+      
+      // Should delete post-its first
+      expect(mockSend).toHaveBeenNthCalledWith(2, 
+        expect.objectContaining({
+          input: expect.objectContaining({
+            TableName: 'test-postit-table'
+          })
+        })
+      );
+      
+      // Then delete analysis
+      expect(mockSend).toHaveBeenNthCalledWith(3,
+        expect.objectContaining({
+          input: expect.objectContaining({
+            TableName: 'test-analysis-table',
+            Key: { id: 'test-id' }
+          })
+        })
+      );
+    });
+
+    it('should delete analysis when no post-its exist', async () => {
+      mockSend
+        .mockResolvedValueOnce({ Items: [] }) // getPostItsByAnalysisId returns empty
+        .mockResolvedValueOnce({}); // deleteAnalysis
+
+      await workingBackwardsService.deleteAnalysis('test-id');
+
+      expect(mockSend).toHaveBeenCalledTimes(2);
+    });
+
+    it('should handle DynamoDB errors', async () => {
+      mockSend.mockRejectedValueOnce(new Error('DynamoDB error'));
+
+      await expect(workingBackwardsService.deleteAnalysis('test-id'))
+        .rejects.toThrow('DynamoDB error');
+    });
+  });
+
+  describe('createPostIt', () => {
+    const validCreatePostItRequest: CreateWorkingBackwardsPostItRequest = {
+      analysisId: 'analysis-123',
+      content: 'Test post-it content',
+      question: 'customer',
+      position: { x: 100, y: 200 }
+    };
+
+    it('should create post-it successfully', async () => {
+      mockSend.mockResolvedValueOnce({});
+
+      const result = await workingBackwardsService.createPostIt(validCreatePostItRequest, 'user-123');
+
+      expect(result).toEqual(expect.objectContaining({
+        id: 'test-uuid-123',
+        content: 'Test post-it content',
+        question: 'customer',
+        position: { x: 100, y: 200 },
+        votes: 0,
+        connections: [],
+        stackChildren: [],
+        stackOrder: 0,
+        connectionsRight: [],
+        connectionsLeft: [],
+        createdBy: 'user-123',
+        updatedBy: 'user-123'
+      }));
+
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            TableName: 'test-postit-table',
+            Item: expect.objectContaining({
+              id: 'test-uuid-123',
+              content: 'Test post-it content',
+              question: 'customer'
+            })
+          })
+        })
+      );
+    });
+
+    it('should create post-it without userId', async () => {
+      mockSend.mockResolvedValueOnce({});
+
+      const result = await workingBackwardsService.createPostIt(validCreatePostItRequest);
+
+      expect(result.createdBy).toBeUndefined();
+      expect(result.updatedBy).toBeUndefined();
+    });
+
+    it('should create post-it with optional fields', async () => {
+      mockSend.mockResolvedValueOnce({});
+
+      const requestWithOptionals = {
+        ...validCreatePostItRequest,
+        stackParentId: 'parent-123',
+        stackChildren: ['child-1', 'child-2'],
+        stackOrder: 2,
+        connectionsRight: ['right-1'],
+        connectionsLeft: ['left-1']
+      };
+
+      const result = await workingBackwardsService.createPostIt(requestWithOptionals);
+
+      expect(result).toEqual(expect.objectContaining({
+        stackParentId: 'parent-123',
+        stackChildren: ['child-1', 'child-2'],
+        stackOrder: 2,
+        connectionsRight: ['right-1'],
+        connectionsLeft: ['left-1']
+      }));
+    });
+
+    it('should handle DynamoDB errors', async () => {
+      mockSend.mockRejectedValueOnce(new Error('DynamoDB error'));
+
+      await expect(workingBackwardsService.createPostIt(validCreatePostItRequest))
+        .rejects.toThrow('DynamoDB error');
+    });
+  });
+
+  describe('getPostItById', () => {
+    it('should get post-it successfully', async () => {
+      mockSend.mockResolvedValueOnce({
+        Item: mockPostIt
+      });
+
+      const result = await workingBackwardsService.getPostItById('postit-id');
+
+      expect(result).toEqual(mockPostIt);
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            TableName: 'test-postit-table',
+            Key: { id: 'postit-id' }
+          })
+        })
+      );
+    });
+
+    it('should return null when post-it not found', async () => {
+      mockSend.mockResolvedValueOnce({});
+
+      const result = await workingBackwardsService.getPostItById('non-existent-id');
+
+      expect(result).toBeNull();
+    });
+
+    it('should handle DynamoDB errors', async () => {
+      mockSend.mockRejectedValueOnce(new Error('DynamoDB error'));
+
+      await expect(workingBackwardsService.getPostItById('postit-id'))
+        .rejects.toThrow('DynamoDB error');
+    });
+  });
+
+  describe('getPostItsByAnalysisId', () => {
+    it('should get post-its by analysis ID successfully', async () => {
+      const postIts = [mockPostIt, { ...mockPostIt, id: 'postit-2' }];
+      mockSend.mockResolvedValueOnce({
+        Items: postIts
+      });
+
+      const result = await workingBackwardsService.getPostItsByAnalysisId('analysis-123');
+
+      expect(result).toEqual(postIts);
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            TableName: 'test-postit-table',
+            FilterExpression: 'analysisId = :analysisId',
+            ExpressionAttributeValues: {
+              ':analysisId': 'analysis-123'
+            }
+          })
+        })
+      );
+    });
+
+    it('should return empty array when no post-its found', async () => {
+      mockSend.mockResolvedValueOnce({
+        Items: []
+      });
+
+      const result = await workingBackwardsService.getPostItsByAnalysisId('analysis-123');
+
+      expect(result).toEqual([]);
+    });
+
+    it('should handle DynamoDB errors', async () => {
+      mockSend.mockRejectedValueOnce(new Error('DynamoDB error'));
+
+      await expect(workingBackwardsService.getPostItsByAnalysisId('analysis-123'))
+        .rejects.toThrow('DynamoDB error');
+    });
+  });
+
+  describe('updatePostIt', () => {
+    const validUpdatePostItRequest: UpdateWorkingBackwardsPostItRequest = {
+      id: 'postit-id',
+      content: 'Updated content',
+      position: { x: 150, y: 250 },
+      votes: 5
+    };
+
+    beforeEach(() => {
+      mockSend.mockResolvedValueOnce({ Attributes: { ...mockPostIt, ...validUpdatePostItRequest } });
+    });
+
+    it('should update post-it successfully', async () => {
+      const result = await workingBackwardsService.updatePostIt(validUpdatePostItRequest, 'user-456');
+
+      expect(result).toEqual(expect.objectContaining({
+        id: 'postit-id',
+        content: 'Updated content',
+        position: { x: 150, y: 250 },
+        votes: 5
+      }));
+
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            TableName: 'test-postit-table',
+            Key: { id: 'postit-id' },
+            ReturnValues: 'ALL_NEW'
+          })
+        })
+      );
+    });
+
+    it('should update post-it without userId', async () => {
+      await workingBackwardsService.updatePostIt(validUpdatePostItRequest);
+
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            UpdateExpression: expect.not.stringContaining('updatedBy')
+          })
+        })
+      );
+    });
+
+    it('should handle partial updates', async () => {
+      const partialUpdate = { id: 'postit-id', content: 'Only content updated' };
+
+      await workingBackwardsService.updatePostIt(partialUpdate);
+
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            UpdateExpression: expect.stringContaining('content = :content')
+          })
+        })
+      );
+    });
+
+    it('should handle DynamoDB errors', async () => {
+      mockSend.mockReset().mockRejectedValueOnce(new Error('DynamoDB error'));
+
+      await expect(workingBackwardsService.updatePostIt(validUpdatePostItRequest))
+        .rejects.toThrow('DynamoDB error');
+    });
+  });
+
+  describe('deletePostIt', () => {
+    it('should delete post-it successfully', async () => {
+      mockSend.mockResolvedValueOnce({});
+
+      await workingBackwardsService.deletePostIt('postit-id');
+
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            TableName: 'test-postit-table',
+            Key: { id: 'postit-id' }
+          })
+        })
+      );
+    });
+
+    it('should handle DynamoDB errors', async () => {
+      mockSend.mockRejectedValueOnce(new Error('DynamoDB error'));
+
+      await expect(workingBackwardsService.deletePostIt('postit-id'))
+        .rejects.toThrow('DynamoDB error');
+    });
+  });
+
+  describe('voteForPostIt', () => {
+    it('should increment post-it votes successfully', async () => {
+      const updatedPostIt = { ...mockPostIt, votes: 1 };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedPostIt });
+
+      const result = await workingBackwardsService.voteForPostIt('postit-id');
+
+      expect(result).toEqual(updatedPostIt);
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            TableName: 'test-postit-table',
+            Key: { id: 'postit-id' },
+            UpdateExpression: expect.stringContaining('ADD votes :increment'),
+            ExpressionAttributeValues: expect.objectContaining({
+              ':increment': 1
+            }),
+            ReturnValues: 'ALL_NEW'
+          })
+        })
+      );
+    });
+
+    it('should handle DynamoDB errors', async () => {
+      mockSend.mockRejectedValueOnce(new Error('DynamoDB error'));
+
+      await expect(workingBackwardsService.voteForPostIt('postit-id'))
+        .rejects.toThrow('DynamoDB error');
+    });
+  });
+
+  describe('unvoteForPostIt', () => {
+    it('should decrement post-it votes successfully', async () => {
+      const updatedPostIt = { ...mockPostIt, votes: -1 };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedPostIt });
+
+      const result = await workingBackwardsService.unvoteForPostIt('postit-id');
+
+      expect(result).toEqual(updatedPostIt);
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            TableName: 'test-postit-table',
+            Key: { id: 'postit-id' },
+            UpdateExpression: expect.stringContaining('ADD votes :decrement'),
+            ExpressionAttributeValues: expect.objectContaining({
+              ':decrement': -1
+            }),
+            ReturnValues: 'ALL_NEW'
+          })
+        })
+      );
+    });
+
+    it('should handle DynamoDB errors', async () => {
+      mockSend.mockRejectedValueOnce(new Error('DynamoDB error'));
+
+      await expect(workingBackwardsService.unvoteForPostIt('postit-id'))
+        .rejects.toThrow('DynamoDB error');
+    });
+  });
+});

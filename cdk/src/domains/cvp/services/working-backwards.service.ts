@@ -1,6 +1,6 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, PutCommand, GetCommand, UpdateCommand, DeleteCommand, ScanCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import { 
   WorkingBackwardsAnalysis, 
   WorkingBackwardsPostIt,
@@ -33,7 +33,7 @@ export class WorkingBackwardsService {
   async createAnalysis(request: CreateWorkingBackwardsAnalysisRequest, userId?: string): Promise<WorkingBackwardsAnalysis> {
     const now = new Date().toISOString();
     const analysis: WorkingBackwardsAnalysis = {
-      id: uuidv4(),
+      id: randomUUID(),
       cvpId: request.cvpId,
       title: request.title,
       description: request.description,
@@ -174,7 +174,7 @@ export class WorkingBackwardsService {
     
     const now = new Date().toISOString();
     const postIt: WorkingBackwardsPostIt = {
-      id: uuidv4(),
+      id: randomUUID(),
       content: request.content,
       question: request.question,
       votes: 0,
