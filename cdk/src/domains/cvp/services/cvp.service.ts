@@ -1,6 +1,6 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, PutCommand, UpdateCommand, DeleteCommand, ScanCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import { CVP, CreateCVPRequest, UpdateCVPRequest, CVPListResponse, CVPStatsResponse, CVP_VALIDATION } from '../types';
 
 export class CVPService {
@@ -22,7 +22,7 @@ export class CVPService {
 
     const now = new Date().toISOString();
     const cvp: CVP = {
-      id: uuidv4(),
+      id: randomUUID(),
       title: data.title.trim(),
       packagedOfferingId: data.packagedOfferingId,
       status: data.status,

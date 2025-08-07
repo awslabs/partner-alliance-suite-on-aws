@@ -1,0 +1,720 @@
+/// <reference types="jest" />
+
+import { APIGatewayProxyEvent, Context } from 'aws-lambda';
+
+// Mock des modules AWS
+jest.mock('@aws-sdk/client-dynamodb');
+jest.mock('@aws-sdk/lib-dynamodb');
+
+// Mock du repository
+const mockRepository = {
+    get: jest.fn(),
+    put: jest.fn(),
+    delete: jest.fn(),
+    scan: jest.fn(),
+    queryByIndex: jest.fn()
+};
+
+jest.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
+    createRepository: jest.fn(() => mockRepository),
+}));
+
+// Import du handler après les mocks
+import { handler } from '../../../src/domains/apn-designations/handler';
+import { APNDesignation } from '../../../src/shared/types';
+
+// Helper pour créer un événement API Gateway de test
+function createAPIGatewayEvent(
+    httpMethod: string,
+    path: string,
+    body?: string,
+    pathParameters?: { [key: string]: string },
+    queryStringParameters?: { [key: string]: string }
+): APIGatewayProxyEvent {
+    return {
+        httpMethod,
+        path,
+        body: body || null,
+        pathParameters: pathParameters || null,
+        queryStringParameters: queryStringParameters || null,
+        multiValueQueryStringParameters: null,
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer test-token',
+        },
+        multiValueHeaders: {},
+        isBase64Encoded: false,
+        stageVariables: null,
+        resource: path,
+        requestContext: {
+            requestId: 'test-request-id',
+            httpMethod,
+            path,
+            resourcePath: path,
+            stage: 'test',
+            accountId: '123456789012',
+            apiId: 'test-api-id',
+            protocol: 'HTTP/1.1',
+            requestTime: '01/Jan/2024:00:00:00 +0000',
+            requestTimeEpoch: 1704067200,
+            resourceId: 'test-resource-id',
+            identity: {
+                sourceIp: '127.0.0.1',
+                userAgent: 'test-agent',
+            } as any,
+            authorizer: {
+                claims: {
+                    sub: 'test-user-id',
+                    email: 'test@example.com',
+                    'cognito:username': 'testuser',
+                },
+            } as any,
+        },
+    } as APIGatewayProxyEvent;
+}
+
+// Context de test
+const mockContext: Context = {
+    callbackWaitsForEmptyEventLoop: false,
+    functionName: 'test-function',
+    functionVersion: '1',
+    invokedFunctionArn: 'arn:aws:lambda:us-east-1:123456789012:function:test-function',
+    memoryLimitInMB: '256',
+    awsRequestId: 'test-request-id',
+    logGroupName: '/aws/lambda/test-function',
+    logStreamName: '2024/01/01/[$LATEST]test-stream',
+    getRemainingTimeInMillis: () => 30000,
+    done: jest.fn(),
+    fail: jest.fn(),
+    succeed: jest.fn(),
+};
+
+describe('APN Designations Handler', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        process.env.APN_DESIGNATIONS_TABLE_NAME = 'test-apn-designations-table';
+        process.env.NODE_ENV = 'test';
+    });
+
+    describe('Direct Lambda Test', () => {
+        it('should handle direct lambda test events', async () => {
+            const testEvent = { test: true } as any;
+
+            const result = await handler(testEvent, mockContext);
+
+            expect(result.statusCode).toBe(200);
+            const body = JSON.parse(result.body);
+            expect(body.data.message).toBe('APN Designations Lambda function is working correctly');
+            expect(body.data.functionName).toBe('apn-designations');
+        });
+    });
+
+    describe('CORS Preflight', () => {
+        it('should handle OPTIONS requests', async () => {
+            const event = createAPIGatewayEvent('OPTIONS', '/api/apn-designations');
+
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(200);
+            expect(result.headers).toHaveProperty('Access-Control-Allow-Origin');
+            expect(result.headers).toHaveProperty('Access-Control-Allow-Methods');
+            expect(result.headers).toHaveProperty('Access-Control-Allow-Headers');
+        });
+    });
+
+    describe('GET /api/apn-designations', () => {
+        it('should list all APN designations', async () => {
+            const mockDesignations: APNDesignation[] = [
+                {
+                    id: '1',
+                    nom: 'Test Designation 1',
+                    type: 'Competency',
+                    designation: 'Migration Competency',
+                    statut: 'en cours',
+                    customerReferenceIds: [],
+                    createdAt: '2024-01-01T00:00:00Z',
+                    updatedAt: '2024-01-01T00:00:00Z',
+                    createdBy: 'user1',
+                    updatedBy: 'user1'
+                },
+                {
+                    id: '2',
+                    nom: 'Test Designation 2',
+                    type: 'Service Ready',
+                    designation: 'AWS Lambda Service Ready',
+                    statut: 'passée',
+                    customerReferenceIds: ['ref1'],
+                    createdAt: '2024-01-02T00:00:00Z',
+                    updatedAt: '2024-01-02T00:00:00Z',
+                    createdBy: 'user2',
+                    updatedBy: 'user2'
+                }
+            ];
+
+            mockRepository.scan.mockResolvedValue({ items: mockDesignations });
+
+            const event = createAPIGatewayEvent('GET', '/api/apn-designations');
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(200);
+            const body = JSON.parse(result.body);
+            expect(body.data).toHaveLength(2);
+            expect(body.pagination.total).toBe(2);
+            expect(mockRepository.scan).toHaveBeenCalled();
+        });
+
+        it('should filter by status using index', async () => {
+            const mockDesignations: APNDesignation[] = [
+                {
+                    id: '1',
+                    nom: 'Test Designation 1',
+                    type: 'Competency',
+                    designation: 'Migration Competency',
+                    statut: 'en cours',
+                    customerReferenceIds: [],
+                    createdAt: '2024-01-01T00:00:00Z',
+                    updatedAt: '2024-01-01T00:00:00Z',
+                    createdBy: 'user1',
+                    updatedBy: 'user1'
+                }
+            ];
+
+            mockRepository.queryByIndex.mockResolvedValue(mockDesignations);
+
+            const event = createAPIGatewayEvent('GET', '/api/apn-designations', undefined, undefined, { statut: 'en cours' });
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(200);
+            const body = JSON.parse(result.body);
+            expect(body.data).toHaveLength(1);
+            expect(mockRepository.queryByIndex).toHaveBeenCalledWith(
+                'StatusIndex',
+                '#status = :status',
+                { ':status': 'en cours' },
+                undefined,
+                { '#status': 'status' }
+            );
+        });
+
+        it('should fallback to scan when index query fails', async () => {
+            const mockDesignations: APNDesignation[] = [
+                {
+                    id: '1',
+                    nom: 'Test Designation 1',
+                    type: 'Competency',
+                    designation: 'Migration Competency',
+                    statut: 'en cours',
+                    customerReferenceIds: [],
+                    createdAt: '2024-01-01T00:00:00Z',
+                    updatedAt: '2024-01-01T00:00:00Z',
+                    createdBy: 'user1',
+                    updatedBy: 'user1'
+                },
+                {
+                    id: '2',
+                    nom: 'Test Designation 2',
+                    type: 'Service Ready',
+                    designation: 'AWS Lambda Service Ready',
+                    statut: 'passée',
+                    customerReferenceIds: [],
+                    createdAt: '2024-01-02T00:00:00Z',
+                    updatedAt: '2024-01-02T00:00:00Z',
+                    createdBy: 'user2',
+                    updatedBy: 'user2'
+                }
+            ];
+
+            mockRepository.queryByIndex.mockRejectedValue(new Error('Index not found'));
+            mockRepository.scan.mockResolvedValue({ items: mockDesignations });
+
+            const event = createAPIGatewayEvent('GET', '/api/apn-designations', undefined, undefined, { statut: 'en cours' });
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(200);
+            const body = JSON.parse(result.body);
+            expect(body.data).toHaveLength(1);
+            expect(body.data[0].statut).toBe('en cours');
+            expect(mockRepository.queryByIndex).toHaveBeenCalled();
+            expect(mockRepository.scan).toHaveBeenCalled();
+        });
+
+        it('should filter by type', async () => {
+            const mockDesignations: APNDesignation[] = [
+                {
+                    id: '1',
+                    nom: 'Test Designation 1',
+                    type: 'Competency',
+                    designation: 'Migration Competency',
+                    statut: 'en cours',
+                    customerReferenceIds: [],
+                    createdAt: '2024-01-01T00:00:00Z',
+                    updatedAt: '2024-01-01T00:00:00Z',
+                    createdBy: 'user1',
+                    updatedBy: 'user1'
+                },
+                {
+                    id: '2',
+                    nom: 'Test Designation 2',
+                    type: 'Service Ready',
+                    designation: 'AWS Lambda Service Ready',
+                    statut: 'passée',
+                    customerReferenceIds: [],
+                    createdAt: '2024-01-02T00:00:00Z',
+                    updatedAt: '2024-01-02T00:00:00Z',
+                    createdBy: 'user2',
+                    updatedBy: 'user2'
+                }
+            ];
+
+            mockRepository.scan.mockResolvedValue({ items: mockDesignations });
+
+            const event = createAPIGatewayEvent('GET', '/api/apn-designations', undefined, undefined, { type: 'Competency' });
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(200);
+            const body = JSON.parse(result.body);
+            expect(body.data).toHaveLength(1);
+            expect(body.data[0].type).toBe('Competency');
+        });
+
+        it('should search by name and designation', async () => {
+            const mockDesignations: APNDesignation[] = [
+                {
+                    id: '1',
+                    nom: 'Migration Expert',
+                    type: 'Competency',
+                    designation: 'Migration Competency',
+                    statut: 'en cours',
+                    customerReferenceIds: [],
+                    createdAt: '2024-01-01T00:00:00Z',
+                    updatedAt: '2024-01-01T00:00:00Z',
+                    createdBy: 'user1',
+                    updatedBy: 'user1'
+                },
+                {
+                    id: '2',
+                    nom: 'Lambda Expert',
+                    type: 'Service Ready',
+                    designation: 'AWS Lambda Service Ready',
+                    statut: 'passée',
+                    customerReferenceIds: [],
+                    createdAt: '2024-01-02T00:00:00Z',
+                    updatedAt: '2024-01-02T00:00:00Z',
+                    createdBy: 'user2',
+                    updatedBy: 'user2'
+                }
+            ];
+
+            mockRepository.scan.mockResolvedValue({ items: mockDesignations });
+
+            const event = createAPIGatewayEvent('GET', '/api/apn-designations', undefined, undefined, { search: 'migration' });
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(200);
+            const body = JSON.parse(result.body);
+            expect(body.data).toHaveLength(1);
+            expect(body.data[0].nom).toBe('Migration Expert');
+        });
+
+        it('should handle pagination', async () => {
+            const mockDesignations: APNDesignation[] = [
+                {
+                    id: '1',
+                    nom: 'Test Designation 1',
+                    type: 'Competency',
+                    designation: 'Migration Competency',
+                    statut: 'en cours',
+                    customerReferenceIds: [],
+                    createdAt: '2024-01-01T00:00:00Z',
+                    updatedAt: '2024-01-01T00:00:00Z',
+                    createdBy: 'user1',
+                    updatedBy: 'user1'
+                },
+                {
+                    id: '2',
+                    nom: 'Test Designation 2',
+                    type: 'Service Ready',
+                    designation: 'AWS Lambda Service Ready',
+                    statut: 'passée',
+                    customerReferenceIds: [],
+                    createdAt: '2024-01-02T00:00:00Z',
+                    updatedAt: '2024-01-02T00:00:00Z',
+                    createdBy: 'user2',
+                    updatedBy: 'user2'
+                }
+            ];
+
+            mockRepository.scan.mockResolvedValue({ items: mockDesignations });
+
+            const event = createAPIGatewayEvent('GET', '/api/apn-designations', undefined, undefined, { page: '2', limit: '1' });
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(200);
+            const body = JSON.parse(result.body);
+            expect(body.data).toHaveLength(1);
+            expect(body.pagination.page).toBe(2);
+            expect(body.pagination.limit).toBe(1);
+            expect(body.pagination.total).toBe(2);
+            expect(body.pagination.totalPages).toBe(2);
+        });
+    });
+
+    describe('GET /api/apn-designations/{id}', () => {
+        it('should get a specific APN designation', async () => {
+            const mockDesignation: APNDesignation = {
+                id: '1',
+                nom: 'Test Designation',
+                type: 'Competency',
+                designation: 'Migration Competency',
+                statut: 'en cours',
+                customerReferenceIds: ['ref1'],
+                createdAt: '2024-01-01T00:00:00Z',
+                updatedAt: '2024-01-01T00:00:00Z',
+                createdBy: 'user1',
+                updatedBy: 'user1'
+            };
+
+            mockRepository.get.mockResolvedValue(mockDesignation);
+
+            const event = createAPIGatewayEvent('GET', '/api/apn-designations/1', undefined, { id: '1' });
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(200);
+            const body = JSON.parse(result.body);
+            expect(body.data.id).toBe('1');
+            expect(body.data.nom).toBe('Test Designation');
+            expect(mockRepository.get).toHaveBeenCalledWith('1');
+        });
+
+        it('should return error when designation not found', async () => {
+            mockRepository.get.mockResolvedValue(null);
+
+            const event = createAPIGatewayEvent('GET', '/api/apn-designations/non-existent', undefined, { id: 'non-existent' });
+            const result = await handler(event, mockContext);
+
+            expect([400, 500]).toContain(result.statusCode);
+            const body = JSON.parse(result.body);
+            expect(body.error).toBeDefined();
+        });
+
+        it('should migrate legacy data without customerReferenceIds', async () => {
+            const legacyDesignation = {
+                id: '1',
+                nom: 'Legacy Designation',
+                type: 'Competency',
+                designation: 'Migration Competency',
+                statut: 'en cours',
+                createdAt: '2024-01-01T00:00:00Z',
+                updatedAt: '2024-01-01T00:00:00Z',
+                createdBy: 'user1',
+                updatedBy: 'user1'
+                // Missing customerReferenceIds and packagedOfferingId
+            };
+
+            mockRepository.get.mockResolvedValue(legacyDesignation);
+
+            const event = createAPIGatewayEvent('GET', '/api/apn-designations/1', undefined, { id: '1' });
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(200);
+            const body = JSON.parse(result.body);
+            expect(body.data.customerReferenceIds).toEqual([]);
+            expect(body.data.packagedOfferingId).toBeUndefined();
+        });
+    });
+
+    describe('POST /api/apn-designations', () => {
+        beforeEach(() => {
+            mockRepository.scan.mockResolvedValue({ items: [] }); // No existing items by default
+        });
+
+        it('should create a new APN designation', async () => {
+            const createRequest = {
+                nom: 'New Designation',
+                type: 'Competency',
+                designation: 'Migration Competency',
+                statut: 'en cours',
+                dateObtention: '2024-01-01T00:00:00Z',
+                customerReferenceIds: ['ref1', 'ref2']
+            };
+
+            const event = createAPIGatewayEvent('POST', '/api/apn-designations', JSON.stringify(createRequest));
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(201);
+            const body = JSON.parse(result.body);
+            expect(body.data.nom).toBe('New Designation');
+            expect(body.data.customerReferenceIds).toEqual(['ref1', 'ref2']);
+            expect(mockRepository.put).toHaveBeenCalled();
+        });
+
+        it('should validate required fields', async () => {
+            const invalidRequest = {
+                nom: 'Test',
+                // Missing required fields
+            };
+
+            const event = createAPIGatewayEvent('POST', '/api/apn-designations', JSON.stringify(invalidRequest));
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(400);
+            const body = JSON.parse(result.body);
+            expect(body.error.message).toContain('Missing required fields');
+        });
+
+        it('should validate field types', async () => {
+            const invalidRequest = {
+                nom: 123, // Should be string
+                type: 'Competency',
+                designation: 'Migration Competency',
+                statut: 'en cours'
+            };
+
+            const event = createAPIGatewayEvent('POST', '/api/apn-designations', JSON.stringify(invalidRequest));
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(400);
+            const body = JSON.parse(result.body);
+            expect(body.error.message).toContain('type');
+        });
+
+        it('should validate string lengths', async () => {
+            const invalidRequest = {
+                nom: 'A', // Too short
+                type: 'Competency',
+                designation: 'Migration Competency',
+                statut: 'en cours'
+            };
+
+            const event = createAPIGatewayEvent('POST', '/api/apn-designations', JSON.stringify(invalidRequest));
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(400);
+            const body = JSON.parse(result.body);
+            expect(body.error.message).toContain('must be between');
+        });
+
+        it('should validate enum fields', async () => {
+            const invalidRequest = {
+                nom: 'Test Designation',
+                type: 'invalid-type',
+                designation: 'Migration Competency',
+                statut: 'en cours'
+            };
+
+            const event = createAPIGatewayEvent('POST', '/api/apn-designations', JSON.stringify(invalidRequest));
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(400);
+            const body = JSON.parse(result.body);
+            expect(body.error.message).toContain('Invalid value');
+        });
+
+        it('should validate customer reference IDs', async () => {
+            const invalidRequest = {
+                nom: 'Test Designation',
+                type: 'Competency',
+                designation: 'Migration Competency',
+                statut: 'en cours',
+                customerReferenceIds: ['ref1', 'ref2', 'ref3', 'ref4', 'ref5'] // Too many
+            };
+
+            const event = createAPIGatewayEvent('POST', '/api/apn-designations', JSON.stringify(invalidRequest));
+            const result = await handler(event, mockContext);
+
+            expect([400, 500]).toContain(result.statusCode);
+            const body = JSON.parse(result.body);
+            expect(body.error).toBeDefined();
+        });
+
+        it('should validate date formats', async () => {
+            const invalidRequest = {
+                nom: 'Test Designation',
+                type: 'Competency',
+                designation: 'Migration Competency',
+                statut: 'en cours',
+                dateObtention: 'invalid-date'
+            };
+
+            const event = createAPIGatewayEvent('POST', '/api/apn-designations', JSON.stringify(invalidRequest));
+            const result = await handler(event, mockContext);
+
+            expect([400, 500]).toContain(result.statusCode);
+            const body = JSON.parse(result.body);
+            expect(body.error).toBeDefined();
+        });
+
+        it('should validate date logic', async () => {
+            const invalidRequest = {
+                nom: 'Test Designation',
+                type: 'Competency',
+                designation: 'Migration Competency',
+                statut: 'en cours',
+                dateObtention: '2024-01-02T00:00:00Z',
+                dateRenouvellement: '2024-01-01T00:00:00Z' // Before obtention date
+            };
+
+            const event = createAPIGatewayEvent('POST', '/api/apn-designations', JSON.stringify(invalidRequest));
+            const result = await handler(event, mockContext);
+
+            expect([400, 500]).toContain(result.statusCode);
+            const body = JSON.parse(result.body);
+            expect(body.error).toBeDefined();
+        });
+
+        it('should validate status and date requirements', async () => {
+            const invalidRequest = {
+                nom: 'Test Designation',
+                type: 'Competency',
+                designation: 'Migration Competency',
+                statut: 'passée'
+                // Missing dateObtention for 'passée' status
+            };
+
+            const event = createAPIGatewayEvent('POST', '/api/apn-designations', JSON.stringify(invalidRequest));
+            const result = await handler(event, mockContext);
+
+            expect([400, 500]).toContain(result.statusCode);
+            const body = JSON.parse(result.body);
+            expect(body.error).toBeDefined();
+        });
+
+        it('should prevent duplicate names', async () => {
+            const existingDesignation: APNDesignation = {
+                id: '1',
+                nom: 'Existing Designation',
+                type: 'Competency',
+                designation: 'Migration Competency',
+                statut: 'en cours',
+                customerReferenceIds: [],
+                createdAt: '2024-01-01T00:00:00Z',
+                updatedAt: '2024-01-01T00:00:00Z',
+                createdBy: 'user1',
+                updatedBy: 'user1'
+            };
+
+            mockRepository.scan.mockResolvedValue({ items: [existingDesignation] });
+
+            const duplicateRequest = {
+                nom: 'Existing Designation',
+                type: 'Service Ready',
+                designation: 'AWS Lambda Service Ready',
+                statut: 'en cours'
+            };
+
+            const event = createAPIGatewayEvent('POST', '/api/apn-designations', JSON.stringify(duplicateRequest));
+            const result = await handler(event, mockContext);
+
+            expect([400, 500]).toContain(result.statusCode);
+            const body = JSON.parse(result.body);
+            expect(body.error).toBeDefined();
+        });
+
+        it('should set default values for optional fields', async () => {
+            const minimalRequest = {
+                nom: 'Minimal Designation',
+                type: 'Competency',
+                designation: 'Migration Competency',
+                statut: 'en cours'
+            };
+
+            const event = createAPIGatewayEvent('POST', '/api/apn-designations', JSON.stringify(minimalRequest));
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(201);
+            const body = JSON.parse(result.body);
+            expect(body.data.customerReferenceIds).toEqual([]);
+            expect(body.data.packagedOfferingId).toBeUndefined();
+            expect(body.data.id).toBeDefined();
+            expect(body.data.createdAt).toBeDefined();
+            expect(body.data.updatedAt).toBeDefined();
+            expect(body.data.createdBy).toBe('test-user-id');
+            expect(body.data.updatedBy).toBe('test-user-id');
+        });
+    });
+
+    describe('GET /api/apn-designations/stats', () => {
+        it('should return statistics', async () => {
+            const mockDesignations: APNDesignation[] = [
+                {
+                    id: '1',
+                    nom: 'Test 1',
+                    type: 'Competency',
+                    designation: 'Migration Competency',
+                    statut: 'en cours',
+                    customerReferenceIds: [],
+                    createdAt: '2024-01-01T00:00:00Z',
+                    updatedAt: '2024-01-01T00:00:00Z',
+                    createdBy: 'user1',
+                    updatedBy: 'user1'
+                },
+                {
+                    id: '2',
+                    nom: 'Test 2',
+                    type: 'Service Ready',
+                    designation: 'AWS Lambda Service Ready',
+                    statut: 'passée',
+                    customerReferenceIds: [],
+                    dateRenouvellement: '2024-02-01T00:00:00Z', // Soon to renew
+                    createdAt: '2024-01-01T00:00:00Z',
+                    updatedAt: '2024-01-01T00:00:00Z',
+                    createdBy: 'user2',
+                    updatedBy: 'user2'
+                }
+            ];
+
+            mockRepository.scan.mockResolvedValue({ items: mockDesignations });
+
+            const event = createAPIGatewayEvent('GET', '/api/apn-designations/stats');
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(200);
+            const body = JSON.parse(result.body);
+            expect(body.data.total).toBe(2);
+            expect(body.data.byStatut['en cours']).toBe(1);
+            expect(body.data.byStatut['passée']).toBe(1);
+            expect(body.data.byType['Competency']).toBe(1);
+            expect(body.data.byType['Service Ready']).toBe(1);
+            expect(body.data.passees).toBe(1);
+            expect(body.data.enCours).toBe(1);
+        });
+    });
+
+    describe('GET /api/apn-designations/metadata', () => {
+        it('should return metadata', async () => {
+            const event = createAPIGatewayEvent('GET', '/api/apn-designations/metadata');
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(200);
+            const body = JSON.parse(result.body);
+            expect(body.data.types).toBeDefined();
+            expect(body.data.statuses).toBeDefined();
+            expect(body.data.availableDesignations).toBeDefined();
+        });
+    });
+
+    describe('Method Not Allowed', () => {
+        it('should return 405 for unsupported methods', async () => {
+            const event = createAPIGatewayEvent('PATCH', '/api/apn-designations');
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(405);
+            const body = JSON.parse(result.body);
+            expect(body.error.message).toContain('Method');
+        });
+
+        it('should return 405 for PUT without ID', async () => {
+            const event = createAPIGatewayEvent('PUT', '/api/apn-designations');
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(405);
+        });
+
+        it('should return 405 for DELETE without ID', async () => {
+            const event = createAPIGatewayEvent('DELETE', '/api/apn-designations');
+            const result = await handler(event, mockContext);
+
+            expect(result.statusCode).toBe(405);
+        });
+    });
+});

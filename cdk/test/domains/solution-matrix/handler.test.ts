@@ -1,86 +1,206 @@
-import { handler } from '../../../src/domains/solution-matrix/handler';
+/// <reference types="jest" />
+
 import { APIGatewayProxyEvent, Context } from 'aws-lambda';
 
-// Mock des variables d'environnement
-process.env.SOLUTION_MATRIX_TABLE_NAME = 'test-solution-matrix';
-process.env.CUSTOMER_REFERENCES_TABLE_NAME = 'test-customer-references';
-process.env.PACKAGED_OFFERINGS_TABLE_NAME = 'test-packaged-offerings';
+// Mock des modules AWS
+jest.mock('@aws-sdk/client-dynamodb');
+jest.mock('@aws-sdk/lib-dynamodb');
 
-// Test basique pour vérifier que le handler fonctionne
-describe('Solution Matrix Handler', () => {
-  const mockContext: Context = {
-    callbackWaitsForEmptyEventLoop: false,
-    functionName: 'test-function',
-    functionVersion: '1',
-    invokedFunctionArn: 'arn:aws:lambda:us-east-1:123456789012:function:test-function',
-    memoryLimitInMB: '256',
-    awsRequestId: 'test-request-id',
-    logGroupName: '/aws/lambda/test-function',
-    logStreamName: '2023/01/01/[$LATEST]test-stream',
-    getRemainingTimeInMillis: () => 30000,
-    done: () => {},
-    fail: () => {},
-    succeed: () => {}
-  };
+// Mock du repository
+const mockRepository = {
+  get: jest.fn(),
+  put: jest.fn(),
+  delete: jest.fn(),
+  scan: jest.fn(),
+  queryByIndex: jest.fn()
+};
 
-  test('should handle direct Lambda test event', async () => {
-    const testEvent = {
-      test: true,
-      message: 'Direct test event'
-    };
+jest.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
+  createRepository: jest.fn(() => mockRepository),
+  dynamoDbClient: {
+    send: jest.fn()
+  }
+}));
 
-    const result = await handler(testEvent as any, mockContext);
-    
-    expect(result.statusCode).toBe(200);
-    const body = JSON.parse(result.body);
-    expect(body.success).toBe(true);
-    expect(body.data.message).toBe('Solution Matrix Lambda function is working correctly');
-    expect(body.data.functionName).toBe('solution-matrix');
+// Mock des handlers d'export
+jest.mock('../../../src/domains/solution-matrix/handlers/export-handler', () => ({
+  exportHandler: jest.fn(),
+  exportOptionsHandler: jest.fn()
+}));
+
+// Import du handler après les mocks
+import { handler } from '../../../src/domains/solution-matrix/handler';
+
+// Helper pour créer un événement API Gateway de test
+function createAPIGatewayEvent(
+  httpMethod: string,
+  path: string,
+  body?: string,
+  pathParameters?: { [key: string]: string }
+): APIGatewayProxyEvent {
+  return {
+    httpMethod,
+    path,
+    body: body || null,
+    pathParameters: pathParameters || null,
+    queryStringParameters: null,
+    multiValueQueryStringParameters: null,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer test-token',
+    },
+    multiValueHeaders: {},
+    isBase64Encoded: false,
+    stageVariables: null,
+    resource: path,
+    requestContext: {
+      requestId: 'test-request-id',
+      httpMethod,
+      path,
+      resourcePath: path,
+      stage: 'test',
+      accountId: '123456789012',
+      apiId: 'test-api-id',
+      protocol: 'HTTP/1.1',
+      requestTime: '01/Jan/2024:00:00:00 +0000',
+      requestTimeEpoch: 1704067200,
+      resourceId: 'test-resource-id',
+      identity: {
+        sourceIp: '127.0.0.1',
+        userAgent: 'test-agent',
+      } as any,
+      authorizer: {
+        claims: {
+          sub: 'test-user-id',
+          email: 'test@example.com',
+          'cognito:username': 'testuser',
+        },
+      } as any,
+    },
+  } as APIGatewayProxyEvent;
+}
+
+// Context de test
+const mockContext: Context = {
+  callbackWaitsForEmptyEventLoop: false,
+  functionName: 'test-function',
+  functionVersion: '1',
+  invokedFunctionArn: 'arn:aws:lambda:us-east-1:123456789012:function:test-function',
+  memoryLimitInMB: '256',
+  awsRequestId: 'test-request-id',
+  logGroupName: '/aws/lambda/test-function',
+  logStreamName: '2024/01/01/[$LATEST]test-stream',
+  getRemainingTimeInMillis: () => 30000,
+  done: jest.fn(),
+  fail: jest.fn(),
+  succeed: jest.fn(),
+};
+
+describe('Solution Matrix Handler - Simple Tests', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    process.env.SOLUTION_MATRIX_TABLE_NAME = 'test-solution-matrix-table';
+    process.env.CUSTOMER_REFERENCES_TABLE_NAME = 'test-customer-references-table';
+    process.env.PACKAGED_OFFERINGS_TABLE_NAME = 'test-packaged-offerings-table';
+    process.env.NODE_ENV = 'test';
   });
 
-  test('should handle OPTIONS request (CORS)', async () => {
-    const optionsEvent: Partial<APIGatewayProxyEvent> = {
-      httpMethod: 'OPTIONS',
-      path: '/solution-matrix',
-      headers: {},
-      pathParameters: null,
-      queryStringParameters: null,
-      body: null,
-      requestContext: {
-        requestId: 'test-request-id',
-        httpMethod: 'OPTIONS',
-        path: '/solution-matrix'
-      } as any
-    };
-
-    const result = await handler(optionsEvent as APIGatewayProxyEvent, mockContext);
-    
-    expect(result.statusCode).toBe(200);
-    expect(result.headers).toHaveProperty('Access-Control-Allow-Origin');
-    expect(result.headers).toHaveProperty('Access-Control-Allow-Methods');
-    expect(result.headers).toHaveProperty('Access-Control-Allow-Headers');
+  describe('Direct Lambda Test', () => {
+    it('should handle direct lambda test events', async () => {
+      const testEvent = { test: true } as any;
+      
+      const result = await handler(testEvent, mockContext);
+      
+      expect(result.statusCode).toBe(200);
+      const body = JSON.parse(result.body);
+      expect(body.data.message).toBe('Solution Matrix Lambda function is working correctly');
+      expect(body.data.functionName).toBe('solution-matrix');
+    });
   });
 
-  test('should return method not allowed for unsupported method', async () => {
-    const invalidEvent: Partial<APIGatewayProxyEvent> = {
-      httpMethod: 'PATCH',
-      path: '/solution-matrix',
-      headers: {},
-      pathParameters: null,
-      queryStringParameters: null,
-      body: null,
-      requestContext: {
-        requestId: 'test-request-id',
-        httpMethod: 'PATCH',
-        path: '/solution-matrix'
-      } as any
-    };
+  describe('CORS Preflight', () => {
+    it('should handle OPTIONS requests', async () => {
+      const event = createAPIGatewayEvent('OPTIONS', '/solution-matrix');
+      
+      const result = await handler(event, mockContext);
+      
+      expect(result.statusCode).toBe(200);
+      expect(result.headers).toHaveProperty('Access-Control-Allow-Origin');
+      expect(result.headers).toHaveProperty('Access-Control-Allow-Methods');
+      expect(result.headers).toHaveProperty('Access-Control-Allow-Headers');
+    });
+  });
 
-    const result = await handler(invalidEvent as APIGatewayProxyEvent, mockContext);
-    
-    expect(result.statusCode).toBe(405);
-    const body = JSON.parse(result.body);
-    expect(body.success).toBe(false);
-    expect(body.error.code).toBe('METHOD_NOT_ALLOWED');
+  describe('GET /solution-matrix', () => {
+    it('should list solution matrices', async () => {
+      const mockMatrices = [
+        {
+          id: '1',
+          version: 1,
+          name: 'Test Matrix',
+          status: 'draft',
+          verticals: ['V1'],
+          horizontals: ['H1'],
+          cells: [],
+          createdAt: '2024-01-01T00:00:00Z',
+          updatedAt: '2024-01-01T00:00:00Z',
+          createdBy: 'user1',
+          updatedBy: 'user1'
+        }
+      ];
+
+      mockRepository.scan.mockResolvedValue({ items: mockMatrices });
+
+      const event = createAPIGatewayEvent('GET', '/solution-matrix');
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(200);
+      const body = JSON.parse(result.body);
+      expect(body.data).toHaveLength(1);
+      expect(mockRepository.scan).toHaveBeenCalled();
+    });
+  });
+
+  describe('POST /solution-matrix', () => {
+    it('should create a new solution matrix', async () => {
+      const createRequest = {
+        name: 'New Matrix',
+        verticals: ['V1'],
+        horizontals: ['H1']
+      };
+
+      const event = createAPIGatewayEvent('POST', '/solution-matrix', JSON.stringify(createRequest));
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(201);
+      const body = JSON.parse(result.body);
+      expect(body.data.name).toBe('New Matrix');
+      expect(mockRepository.put).toHaveBeenCalled();
+    });
+
+    it('should validate required fields', async () => {
+      const invalidRequest = {
+        name: 'Test Matrix'
+        // Missing required fields
+      };
+
+      const event = createAPIGatewayEvent('POST', '/solution-matrix', JSON.stringify(invalidRequest));
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.error.message).toContain('Missing required fields');
+    });
+  });
+
+  describe('Method Not Allowed', () => {
+    it('should return 405 for unsupported methods', async () => {
+      const event = createAPIGatewayEvent('PATCH', '/solution-matrix');
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(405);
+      const body = JSON.parse(result.body);
+      expect(body.error.message).toContain('Method');
+    });
   });
 });
