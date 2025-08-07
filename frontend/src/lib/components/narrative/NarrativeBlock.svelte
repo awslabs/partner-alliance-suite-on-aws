@@ -119,16 +119,9 @@
     error = null;
     
     try {
-      // Préparer le contexte avec le contenu existant si disponible
-      let contextualPrompt = '';
-      if (currentNarrative && currentNarrative.content.trim()) {
-        contextualPrompt = `\n\nContenu existant à améliorer ou étendre :\n${currentNarrative.content}`;
-      }
-
       const request = {
         userId: 'current-user', // À remplacer par l'ID de l'utilisateur actuel
         modelId: selectedModel.id,
-        contextualPrompt, // Nouveau paramètre pour le contexte
         ...(sourceType === 'solution-matrix' ? { solutionMatrixId: sourceId } : { cvpId: sourceId })
       };
       

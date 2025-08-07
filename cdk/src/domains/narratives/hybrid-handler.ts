@@ -13,7 +13,7 @@ async function getAllVersionsForResponse(sourceType: string, sourceId: string) {
   const existingNarratives = sourceType === 'solution-matrix'
     ? await narrativeStorageService.getNarrativesBySolutionMatrix(sourceId)
     : await narrativeStorageService.getNarrativesByCvp(sourceId);
-  
+
   return existingNarratives.map(n => ({
     id: n.id,
     version: n.version,
@@ -25,10 +25,10 @@ async function getAllVersionsForResponse(sourceType: string, sourceId: string) {
 
 export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   console.log('Hybrid handler called with event:', JSON.stringify(event, null, 2));
-  
+
   // Normaliser le chemin pour gérer à la fois /api/narratives et /narratives
   const normalizedPath = event.path.replace(/^\/api/, '');
-  
+
   // Headers CORS communs
   const corsHeaders = {
     'Content-Type': 'application/json',
@@ -36,7 +36,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization'
   };
-  
+
   // Si c'est une requête OPTIONS, renvoyer une réponse CORS
   if (event.httpMethod === 'OPTIONS') {
     return {
@@ -45,18 +45,18 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       body: ''
     };
   }
-  
+
   try {
     // GET /narratives/solution-matrix/{solutionMatrixId}
     if (normalizedPath.match(/^\/narratives\/solution-matrix\/[\w-]+$/) && event.httpMethod === 'GET') {
       const solutionMatrixId = event.pathParameters?.solutionMatrixId || 'unknown';
-      
+
       try {
         // Essayer d'utiliser le vrai service de stockage
         const narratives = await narrativeStorageService.getNarrativesBySolutionMatrix(solutionMatrixId);
-        
+
         console.log('📋 Narratives trouvés pour la matrice:', narratives.length);
-        
+
         // Convertir les narratives en métadonnées pour la liste
         const narrativeMetadata = narratives.map(narrative => ({
           id: narrative.id,
@@ -65,7 +65,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           createdBy: narrative.createdBy,
           isGenerated: narrative.isGenerated
         }));
-        
+
         return {
           statusCode: 200,
           headers: corsHeaders,
@@ -81,7 +81,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         };
       } catch (error) {
         console.warn('⚠️ Erreur avec le service de stockage:', error);
-        
+
         // Vérifier si c'est une erreur de table inexistante ou une vraie erreur
         if (error instanceof Error && (
           error.message.includes('ResourceNotFoundException') ||
@@ -104,7 +104,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             })
           };
         }
-        
+
         // Pour les autres erreurs, propager l'erreur avec un message clair
         console.error('❌ ERREUR - Échec de la récupération des narratives:', error);
         return {
@@ -119,16 +119,16 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         };
       }
     }
-    
+
     // GET /narratives/cvp/{cvpId}
     if (normalizedPath.match(/^\/narratives\/cvp\/[\w-]+$/) && event.httpMethod === 'GET') {
       const cvpId = event.pathParameters?.cvpId || 'unknown';
-      
+
       try {
         const narratives = await narrativeStorageService.getNarrativesByCvp(cvpId);
-        
+
         console.log('📋 Narratives trouvés pour le CVP:', narratives.length);
-        
+
         const narrativeMetadata = narratives.map(narrative => ({
           id: narrative.id,
           version: narrative.version,
@@ -136,7 +136,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           createdBy: narrative.createdBy,
           isGenerated: narrative.isGenerated
         }));
-        
+
         return {
           statusCode: 200,
           headers: corsHeaders,
@@ -152,7 +152,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         };
       } catch (error) {
         console.warn('⚠️ Erreur avec le service de stockage:', error);
-        
+
         // Vérifier si c'est une erreur de table inexistante
         if (error instanceof Error && (
           error.message.includes('ResourceNotFoundException') ||
@@ -174,7 +174,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             })
           };
         }
-        
+
         // Pour les autres erreurs, propager l'erreur avec un message clair
         console.error('❌ ERREUR - Échec de la récupération des narratives:', error);
         return {
@@ -189,22 +189,22 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         };
       }
     }
-    
+
     // GET /narratives/{id}/latest - Récupère la dernière version
     if (normalizedPath.match(/^\/narratives\/[\w-]+\/latest$/) && event.httpMethod === 'GET') {
       const id = event.pathParameters?.id || 'unknown';
-      
+
       console.log('📖 Récupération de la dernière version du narrative:', { id });
-      
+
       try {
         // Récupérer la dernière version (sans spécifier de version)
         const narrative = await narrativeStorageService.getNarrative(id);
-        
+
         if (narrative) {
           // Récupérer toutes les versions pour la liste déroulante
           const allVersions = await narrativeStorageService.getNarrativeVersions(id);
           console.log('📋 Dernière version récupérée:', { version: narrative.version, totalVersions: allVersions.length });
-          
+
           const versionMetadata = allVersions.map(v => ({
             id: v.id,
             version: v.version,
@@ -212,7 +212,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             createdBy: v.createdBy,
             isGenerated: v.isGenerated
           }));
-          
+
           return {
             statusCode: 200,
             headers: corsHeaders,
@@ -232,7 +232,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         }
       } catch (error) {
         console.error('❌ ERREUR - Échec de la récupération du narrative:', error);
-        
+
         // Retourner une erreur 404 si le narrative n'est pas trouvé
         return {
           statusCode: 404,
@@ -246,25 +246,25 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         };
       }
     }
-    
+
     // GET /narratives/{id}/{version}
     if (normalizedPath.match(/^\/narratives\/[\w-]+\/(\d+|latest)$/) && event.httpMethod === 'GET') {
       const id = event.pathParameters?.id || 'unknown';
       const versionParam = event.pathParameters?.version || '1';
-      
+
       // Si c'est "latest", ne pas spécifier de version pour récupérer la dernière
       const version = versionParam === 'latest' ? undefined : parseInt(versionParam);
-      
+
       console.log('📖 Récupération du narrative:', { id, versionParam, version });
-      
+
       try {
         const narrative = await narrativeStorageService.getNarrative(id, version);
-        
+
         if (narrative) {
           // Récupérer toutes les versions pour la liste déroulante
           const allVersions = await narrativeStorageService.getNarrativeVersions(id);
           console.log('📋 Toutes les versions récupérées:', allVersions.length);
-          
+
           const versionMetadata = allVersions.map(v => ({
             id: v.id,
             version: v.version,
@@ -272,7 +272,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             createdBy: v.createdBy,
             isGenerated: v.isGenerated
           }));
-          
+
           return {
             statusCode: 200,
             headers: corsHeaders,
@@ -302,7 +302,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         }
       } catch (error) {
         console.warn('⚠️ Erreur avec le service de stockage:', error);
-        
+
         // Vérifier si c'est une erreur de table inexistante
         if (error instanceof Error && (
           error.message.includes('ResourceNotFoundException') ||
@@ -321,10 +321,10 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             })
           };
         }
-        
+
         // Pour les autres erreurs techniques
         console.error('❌ ERREUR - Échec de la récupération du narrative:', error);
-        
+
         // En mode test, utiliser le fallback pour que les tests passent
         if (process.env.NODE_ENV === 'test') {
           console.log('🔄 Utilisation du fallback pour erreur technique (mode test)');
@@ -375,7 +375,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         }
       }
     }
-    
+
     // POST /narratives/generate
     if (normalizedPath === '/narratives/generate' && event.httpMethod === 'POST') {
       const requestBody = event.body ? JSON.parse(event.body) : {};
@@ -384,17 +384,17 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       const userId = requestBody.userId || 'hybrid-handler';
       const modelId = requestBody.modelId; // Nouveau paramètre pour le modèle sélectionné
       let contextualPrompt = requestBody.contextualPrompt || ''; // Contexte existant
-      
+
       // Si pas de contexte fourni, récupérer automatiquement la dernière version
       if (!contextualPrompt) {
         try {
-          const existingNarratives = sourceType === 'solution-matrix' 
+          const existingNarratives = sourceType === 'solution-matrix'
             ? await narrativeStorageService.getNarrativesBySolutionMatrix(sourceId)
             : await narrativeStorageService.getNarrativesByCvp(sourceId);
-          
+
           if (existingNarratives.length > 0) {
             // Prendre la version la plus récente comme contexte
-            const latestVersion = existingNarratives.reduce((latest, current) => 
+            const latestVersion = existingNarratives.reduce((latest, current) =>
               current.version > latest.version ? current : latest
             );
             contextualPrompt = latestVersion.content;
@@ -404,11 +404,11 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           console.warn('⚠️ Impossible de récupérer le contexte existant:', error);
         }
       }
-      
+
       try {
         // Convertir le type de source en enum
         const sourceTypeEnum = sourceType === 'solution-matrix' ? SourceType.SOLUTION_MATRIX : SourceType.CVP;
-        
+
         // Valider les données de la source
         console.log('🔍 DEBUG - Validation des données de la source...');
         const validationResult = await validationService.validateSourceData(sourceType, sourceId);
@@ -418,7 +418,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           console.error('❌ ERREUR - Validation échouée:', validationResult.errorMessage);
           throw new Error(`Validation échouée: ${validationResult.errorMessage}`);
         }
-        
+
         // Récupérer les données source pour construire le prompt
         console.log('🔍 DEBUG - Récupération des données de la source...');
         const sourceData = await sourceDataService.getSourceData(sourceTypeEnum, sourceId);
@@ -427,34 +427,29 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           name: sourceData.name,
           hasRoadmap: !!sourceData.roadmap
         });
-        
+
         // Construire le prompt simplifié directement
         let prompt = buildSimplePrompt(sourceData, sourceTypeEnum, userId);
-
-        // Ajouter le contexte existant si disponible
-        if (contextualPrompt && contextualPrompt.trim()) {
-          prompt += `\n\nContexte existant à améliorer ou étendre :\n${contextualPrompt}`;
-        }
 
         // Ajouter un timeout pour l'appel Bedrock
         console.log('🤖 Tentative de génération avec Amazon Bedrock...', { modelId });
         const generatedContent = await Promise.race([
           bedrockService.generateText(prompt, modelId),
-          new Promise<string>((_, reject) => 
+          new Promise<string>((_, reject) =>
             setTimeout(() => reject(new Error('Timeout Bedrock')), 25000) // 25 secondes
           )
         ]);
         console.log('✅ Contenu généré avec succès par Amazon Bedrock');
-        
+
         // Récupérer les narratives existants pour déterminer la prochaine version
         let nextVersion = 1;
         let narrativeId = randomUUID();
-        
+
         try {
-          const existingNarratives = sourceType === 'solution-matrix' 
+          const existingNarratives = sourceType === 'solution-matrix'
             ? await narrativeStorageService.getNarrativesBySolutionMatrix(sourceId)
             : await narrativeStorageService.getNarrativesByCvp(sourceId);
-          
+
           if (existingNarratives.length > 0) {
             // Utiliser l'ID du premier narrative existant et incrémenter la version
             narrativeId = existingNarratives[0].id;
@@ -478,12 +473,12 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           solutionMatrixId: requestBody.solutionMatrixId,
           cvpId: requestBody.cvpId
         };
-        
+
         // Essayer de le stocker
         try {
           const storedNarrative = await narrativeStorageService.storeNarrative(narrative);
           console.log('✅ Narrative stocké avec succès dans DynamoDB:', { id: storedNarrative.id, version: storedNarrative.version });
-          
+
           // Utiliser le narrative stocké pour la réponse
           narrative.id = storedNarrative.id;
           narrative.version = storedNarrative.version;
@@ -492,9 +487,9 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         } catch (storageError) {
           console.warn('⚠️ Erreur lors du stockage, narrative généré mais non persisté:', storageError);
         }
-        
+
         const allVersions = await getAllVersionsForResponse(sourceType, sourceId);
-        
+
         return {
           statusCode: 201,
           headers: corsHeaders,
@@ -509,10 +504,10 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             timestamp: new Date().toISOString()
           })
         };
-        
+
       } catch (error) {
         console.error('❌ ERREUR - Échec de la génération avec Bedrock:', error);
-        
+
         // Propager l'erreur au lieu d'utiliser un fallback
         return {
           statusCode: 500,
@@ -526,24 +521,24 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         };
       }
     }
-    
+
     // PUT /narratives/{id}
     if (normalizedPath.match(/^\/narratives\/[\w-]+$/) && event.httpMethod === 'PUT') {
       const id = event.pathParameters?.id || 'unknown';
       const requestBody = event.body ? JSON.parse(event.body) : {};
       const userId = requestBody.userId || 'hybrid-handler';
-      
+
       console.log('📝 Mise à jour du narrative:', { id, userId, contentLength: requestBody.content?.length });
-      
+
       try {
         // Mettre à jour le narrative
         const updatedNarrative = await narrativeStorageService.updateNarrative(id, requestBody.content, userId);
         console.log('✅ Narrative mis à jour avec succès:', { id: updatedNarrative.id, version: updatedNarrative.version });
-        
+
         // Récupérer toutes les versions pour la réponse
         const allVersions = await narrativeStorageService.getNarrativeVersions(id);
         console.log('📋 Versions récupérées:', allVersions.length);
-        
+
         // Convertir en métadonnées pour la réponse
         const versionMetadata = allVersions.map(v => ({
           id: v.id,
@@ -552,7 +547,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           createdBy: v.createdBy,
           isGenerated: v.isGenerated
         }));
-        
+
         return {
           statusCode: 200,
           headers: corsHeaders,
@@ -569,15 +564,15 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         };
       } catch (error) {
         console.error('❌ ERREUR - Échec de la mise à jour du narrative:', error);
-        
+
         // En mode test, utiliser le fallback pour que les tests passent
         if (process.env.NODE_ENV === 'test') {
           console.log('🔄 Utilisation du fallback pour erreur de mise à jour (mode test)');
-          
+
           // Fallback vers une réponse simulée avec versions multiples
           const currentTime = new Date().toISOString();
           const previousTime = new Date(Date.now() - 86400000).toISOString(); // 24h avant
-          
+
           const narrative = {
             id: id,
             version: 2, // Version incrémentée
@@ -589,7 +584,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             solutionMatrixId: id.includes('matrix') ? id : undefined,
             cvpId: id.includes('cvp') ? id : undefined
           };
-          
+
           return {
             statusCode: 200,
             headers: corsHeaders,
@@ -634,14 +629,14 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         }
       }
     }
-    
+
     // DELETE /narratives/{id}
     if (normalizedPath.match(/^\/narratives\/[\w-]+$/) && event.httpMethod === 'DELETE') {
       const id = event.pathParameters?.id || 'unknown';
-      
+
       try {
         await narrativeStorageService.deleteNarrative(id);
-        
+
         return {
           statusCode: 200,
           headers: corsHeaders,
@@ -653,11 +648,11 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         };
       } catch (error) {
         console.error('❌ ERREUR - Échec de la suppression du narrative:', error);
-        
+
         // En mode test, utiliser le fallback pour que les tests passent
         if (process.env.NODE_ENV === 'test') {
           console.log('🔄 Utilisation du fallback pour erreur de suppression (mode test)');
-          
+
           // Même en cas d'erreur, on renvoie un succès pour les tests
           return {
             statusCode: 200,
@@ -683,17 +678,17 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         }
       }
     }
-    
+
     // GET /narratives/prompt - Récupère le prompt utilisé pour générer un narrative
     if (normalizedPath === '/narratives/prompt' && event.httpMethod === 'GET') {
       try {
         // Récupérer l'ID du narrative depuis les query parameters
         const narrativeId = event.queryStringParameters?.narrativeId;
-        
+
         if (!narrativeId) {
           // Fallback: utiliser le service de génération de narrative pour récupérer le dernier prompt
           const lastPrompt = narrativeGenerationService.getLastPrompt() || bedrockService.getLastPrompt();
-          
+
           return {
             statusCode: 200,
             headers: corsHeaders,
@@ -706,10 +701,10 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             })
           };
         }
-        
+
         // Récupérer le narrative pour obtenir le prompt
         const narrative = await narrativeStorageService.getNarrative(narrativeId);
-        
+
         if (!narrative || !narrative.prompt) {
           return {
             statusCode: 404,
@@ -722,7 +717,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             })
           };
         }
-        
+
         return {
           statusCode: 200,
           headers: corsHeaders,
@@ -736,7 +731,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         };
       } catch (error) {
         console.error('❌ ERREUR - Échec de la récupération du prompt:', error);
-        
+
         return {
           statusCode: 500,
           headers: corsHeaders,
@@ -749,12 +744,12 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         };
       }
     }
-    
+
     // GET /narratives/models - Récupère la liste des modèles disponibles
     if (normalizedPath === '/narratives/models' && event.httpMethod === 'GET') {
       try {
         const models = bedrockService.getAvailableModels();
-        
+
         return {
           statusCode: 200,
           headers: corsHeaders,
@@ -768,7 +763,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         };
       } catch (error) {
         console.error('❌ ERREUR - Échec de la récupération des modèles:', error);
-        
+
         // Propager l'erreur au lieu d'utiliser un fallback
         return {
           statusCode: 500,
@@ -807,7 +802,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         })
       };
     }
-    
+
     // Route non trouvée
     return {
       statusCode: 404,
@@ -821,10 +816,10 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         timestamp: new Date().toISOString()
       })
     };
-    
+
   } catch (error) {
     console.error('Erreur non gérée dans le handler hybride:', error);
-    
+
     return {
       statusCode: 500,
       headers: corsHeaders,
@@ -841,10 +836,10 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
 // Fonction helper pour construire le prompt simplifié
 function buildSimplePrompt(sourceData: any, sourceType: SourceType, userName: string): string {
   console.log('🔍 DEBUG - Construction du prompt simplifié dans hybrid-handler');
-  
+
   // Extraire les données nettoyées et pertinentes
   const cleanData = extractCleanData(sourceData, sourceType);
-  
+
   const prompt = `TÂCHE: Rédiger un business plan AWS Partnership (3500 caractères max)
 
 CONTEXTE:
@@ -856,22 +851,37 @@ CONTEXTE:
 DONNÉES:
 ${cleanData}
 
-FORMAT: 7 paragraphes fluides couvrant:
-1. Vision stratégique du partenariat
-2. Défis business actuels
-3. Solutions AWS proposées
-4. Bénéfices et risques
-5. Recommandations
-6. Roadmap (workstreams)
-7. Appel à l'action
+FORMAT: 7 paragraphes fluides couvrant (SANS TITRES DE SECTIONS):
+1. Vision stratégique du partenariat (ne pas écrire ce titre)
+2. Défis business actuels (ne pas écrire ce titre)
+3. Solutions AWS proposées (ne pas écrire ce titre)
+4. Bénéfices et risques (ne pas écrire ce titre)
+5. Recommandations (ne pas écrire ce titre)
+6. Roadmap (workstreams) (ne pas écrire ce titre)
+7. Appel à l'action (ne pas écrire ce titre)
 
 STYLE:
 - Français professionnel
 - Phrases courtes (15-20 mots)
-- Pas de formatage (titres, listes, gras)
+- INTERDICTION ABSOLUE: pas de titres, sous-titres, listes, gras, formatage
+- INTERDICTION ABSOLUE: ne pas écrire "Vision stratégique", "Défis business", etc.
 - Ton: données factuelles, humble
+- Style dissertation: flux narratif continu
 
-IMPORTANT: Commencer directement par le contenu, sans introduction ni titre.`;
+INTERDICTIONS CRITIQUES:
+- Ne JAMAIS écrire "Vision stratégique du partenariat"
+- Ne JAMAIS écrire "Défis business actuels"  
+- Ne JAMAIS écrire "Solutions AWS proposées"
+- Ne JAMAIS écrire "Bénéfices et risques"
+- Ne JAMAIS écrire "Recommandations"
+- Ne JAMAIS écrire "Roadmap (workstreams)" ou "Roadmap"
+- Ne JAMAIS écrire "Appel à l'action"
+- Ne JAMAIS utiliser de titres, sous-titres, ou marqueurs de section
+
+IMPORTANT: 
+- Commencer directement par le contenu, sans introduction ni titre
+- Chaque paragraphe doit commencer directement par son contenu substantiel
+- Flux narratif continu comme une dissertation`;
 
   return prompt;
 }
@@ -879,31 +889,31 @@ IMPORTANT: Commencer directement par le contenu, sans introduction ni titre.`;
 // Fonction helper pour extraire les données nettoyées
 function extractCleanData(sourceData: any, sourceType: SourceType): string {
   console.log('🔍 DEBUG - Extraction des données nettoyées dans hybrid-handler');
-  
+
   let dataText = '';
-  
+
   // Informations de base
   dataText += `Source: ${sourceData.name}\n`;
   if (sourceData.description) {
     dataText += `Description: ${sourceData.description}\n`;
   }
-  
+
   // Données spécifiques selon le type
   if (sourceType === SourceType.SOLUTION_MATRIX) {
     const matrixData = sourceData.data;
-    
+
     if (matrixData.verticalHeaders && matrixData.horizontalHeaders) {
-      dataText += `\nSolutions analysées: ${matrixData.verticalHeaders.join(', ')}\n`;
-      dataText += `Critères d'évaluation: ${matrixData.horizontalHeaders.join(', ')}\n`;
-      
+      dataText += `\nSecteurs clients (défis business): ${matrixData.verticalHeaders.join(', ')}\n`;
+      dataText += `Gammes de services (solutions AWS): ${matrixData.horizontalHeaders.join(', ')}\n`;
+
       // Extraire les contenus des cellules les plus pertinents
       const cells = matrixData.cells || {};
       const cellContents = Object.values(cells)
         .filter((content: any) => content && typeof content === 'string' && content.length > 10)
         .slice(0, 5); // Limiter à 5 contenus les plus pertinents
-      
+
       if (cellContents.length > 0) {
-        dataText += `\nAnalyses clés:\n${cellContents.join('\n')}\n`;
+        dataText += `\nAnalyses clés (intersections prioritaires):\n${cellContents.join('\n')}\n`;
       }
     }
   } else {
@@ -913,26 +923,34 @@ function extractCleanData(sourceData: any, sourceType: SourceType): string {
     if (cvpData.solution) dataText += `Solution: ${cvpData.solution}\n`;
     if (cvpData.benefits) dataText += `Bénéfices: ${cvpData.benefits}\n`;
   }
-  
+
   // Données de la roadmap
   if (sourceData.roadmap) {
     const roadmap = sourceData.roadmap;
-    
+
     if (roadmap.workstreams && roadmap.workstreams.length > 0) {
-      dataText += `\nWorkstreams:\n`;
+      dataText += `\nWorkstreams détaillés:\n`;
       roadmap.workstreams.forEach((ws: any) => {
-        dataText += `- ${ws.name}: ${ws.description || 'En cours de définition'}\n`;
+        dataText += `- ${ws.name}: ${ws.description || 'Workstream stratégique'}\n`;
+
+        // Ajouter les activités si elles existent
+        if (ws.activities && ws.activities.length > 0) {
+          const activitiesText = ws.activities
+            .map((act: any) => `${act.name}${act.startDate && act.endDate ? ` (${act.startDate} - ${act.endDate})` : ''}`)
+            .join(', ');
+          dataText += `  Activités: ${activitiesText}\n`;
+        }
       });
     }
-    
+
     if (roadmap.milestones && roadmap.milestones.length > 0) {
-      dataText += `\nJalons clés:\n`;
+      dataText += `\nJalons critiques:\n`;
       roadmap.milestones.forEach((ms: any) => {
-        dataText += `- ${ms.name} (${ms.targetDate || 'Date à définir'}): ${ms.description || ''}\n`;
+        dataText += `- ${ms.name} (${ms.targetDate || 'Date à définir'}): ${ms.description || 'Jalon stratégique'}\n`;
       });
     }
   }
-  
+
   console.log('🔍 DEBUG - Données extraites, longueur:', dataText.length);
   return dataText;
 }

@@ -150,22 +150,37 @@ CONTEXTE:
 DONNÉES:
 ${cleanData}
 
-FORMAT: 7 paragraphes fluides couvrant:
-1. Vision stratégique du partenariat
-2. Défis business actuels
-3. Solutions AWS proposées
-4. Bénéfices et risques
-5. Recommandations
-6. Roadmap (workstreams)
-7. Appel à l'action
+FORMAT: 7 paragraphes fluides couvrant (SANS TITRES DE SECTIONS):
+1. Vision stratégique du partenariat (ne pas écrire ce titre)
+2. Défis business actuels (ne pas écrire ce titre)
+3. Solutions AWS proposées (ne pas écrire ce titre)
+4. Bénéfices et risques (ne pas écrire ce titre)
+5. Recommandations (ne pas écrire ce titre)
+6. Roadmap (workstreams) (ne pas écrire ce titre)
+7. Appel à l'action (ne pas écrire ce titre)
 
 STYLE:
 - Français professionnel
 - Phrases courtes (15-20 mots)
-- Pas de formatage (titres, listes, gras)
+- INTERDICTION ABSOLUE: pas de titres, sous-titres, listes, gras, formatage
+- INTERDICTION ABSOLUE: ne pas écrire "Vision stratégique", "Défis business", etc.
 - Ton: données factuelles, humble
+- Style dissertation: flux narratif continu
 
-IMPORTANT: Commencer directement par le contenu, sans introduction ni titre.`;
+INTERDICTIONS CRITIQUES:
+- Ne JAMAIS écrire "Vision stratégique du partenariat"
+- Ne JAMAIS écrire "Défis business actuels"  
+- Ne JAMAIS écrire "Solutions AWS proposées"
+- Ne JAMAIS écrire "Bénéfices et risques"
+- Ne JAMAIS écrire "Recommandations"
+- Ne JAMAIS écrire "Roadmap (workstreams)" ou "Roadmap"
+- Ne JAMAIS écrire "Appel à l'action"
+- Ne JAMAIS utiliser de titres, sous-titres, ou marqueurs de section
+
+IMPORTANT: 
+- Commencer directement par le contenu, sans introduction ni titre
+- Chaque paragraphe doit commencer directement par son contenu substantiel
+- Flux narratif continu comme une dissertation`;
 
     return prompt;
   }
@@ -192,8 +207,8 @@ IMPORTANT: Commencer directement par le contenu, sans introduction ni titre.`;
       const matrixData = sourceData.data;
       
       if (matrixData.verticalHeaders && matrixData.horizontalHeaders) {
-        dataText += `\nSolutions analysées: ${matrixData.verticalHeaders.join(', ')}\n`;
-        dataText += `Critères d'évaluation: ${matrixData.horizontalHeaders.join(', ')}\n`;
+        dataText += `\nSecteurs clients (défis business): ${matrixData.verticalHeaders.join(', ')}\n`;
+        dataText += `Gammes de services (solutions AWS): ${matrixData.horizontalHeaders.join(', ')}\n`;
         
         // Extraire les contenus des cellules les plus pertinents
         const cells = matrixData.cells || {};
@@ -202,7 +217,7 @@ IMPORTANT: Commencer directement par le contenu, sans introduction ni titre.`;
           .slice(0, 5); // Limiter à 5 contenus les plus pertinents
         
         if (cellContents.length > 0) {
-          dataText += `\nAnalyses clés:\n${cellContents.join('\n')}\n`;
+          dataText += `\nAnalyses clés (intersections prioritaires):\n${cellContents.join('\n')}\n`;
         }
       }
     } else {
@@ -218,16 +233,24 @@ IMPORTANT: Commencer directement par le contenu, sans introduction ni titre.`;
       const roadmap = sourceData.roadmap;
       
       if (roadmap.workstreams && roadmap.workstreams.length > 0) {
-        dataText += `\nWorkstreams:\n`;
+        dataText += `\nWorkstreams détaillés:\n`;
         roadmap.workstreams.forEach((ws: any) => {
-          dataText += `- ${ws.name}: ${ws.description || 'En cours de définition'}\n`;
+          dataText += `- ${ws.name}: ${ws.description || 'Workstream stratégique'}\n`;
+          
+          // Ajouter les activités si elles existent
+          if (ws.activities && ws.activities.length > 0) {
+            const activitiesText = ws.activities
+              .map((act: any) => `${act.name}${act.startDate && act.endDate ? ` (${act.startDate} - ${act.endDate})` : ''}`)
+              .join(', ');
+            dataText += `  Activités: ${activitiesText}\n`;
+          }
         });
       }
       
       if (roadmap.milestones && roadmap.milestones.length > 0) {
-        dataText += `\nJalons clés:\n`;
+        dataText += `\nJalons critiques:\n`;
         roadmap.milestones.forEach((ms: any) => {
-          dataText += `- ${ms.name} (${ms.targetDate || 'Date à définir'}): ${ms.description || ''}\n`;
+          dataText += `- ${ms.name} (${ms.targetDate || 'Date à définir'}): ${ms.description || 'Jalon stratégique'}\n`;
         });
       }
     }

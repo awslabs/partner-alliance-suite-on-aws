@@ -169,6 +169,8 @@ describe('NarrativeGenerationService - Version simplifiée', () => {
       expect(promptUsed).toContain('CONTEXTE:');
       expect(promptUsed).toContain('- Rôle: Alliance Lead AWS');
       expect(promptUsed).toContain('DONNÉES:');
+      expect(promptUsed).toContain('Secteurs clients (défis business): Service 1, Service 2');
+      expect(promptUsed).toContain('Gammes de services (solutions AWS): Critère 1, Critère 2');
       expect(promptUsed).toContain('FORMAT: 7 paragraphes fluides');
       expect(promptUsed).toContain('STYLE:');
       expect(promptUsed).toContain('- Français professionnel');
