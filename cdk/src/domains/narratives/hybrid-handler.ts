@@ -2,7 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { bedrockService } from './services/bedrock.service';
 import { narrativeStorageService } from './services/narrative-storage.service';
 import { narrativeGenerationService } from './services/narrative-generation.service';
-import { promptBuilderExtendedService } from './services/prompt-builder-extended.service';
+
 import { sourceDataService } from './services/source-data.service';
 import { validationService } from './services/validation.service';
 import { SourceType } from './types/narrative.types';
@@ -428,12 +428,8 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           hasRoadmap: !!sourceData.roadmap
         });
         
-        // Construire le prompt avec le service centralisé
-        let prompt = promptBuilderExtendedService.buildNarrativePrompt(
-          sourceData, 
-          sourceTypeEnum, 
-          userId
-        );
+        // Construire le prompt simplifié directement
+        let prompt = buildSimplePrompt(sourceData, sourceTypeEnum, userId);
 
         // Ajouter le contexte existant si disponible
         if (contextualPrompt && contextualPrompt.trim()) {
@@ -841,3 +837,102 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
     };
   }
 };
+
+// Fonction helper pour construire le prompt simplifié
+function buildSimplePrompt(sourceData: any, sourceType: SourceType, userName: string): string {
+  console.log('🔍 DEBUG - Construction du prompt simplifié dans hybrid-handler');
+  
+  // Extraire les données nettoyées et pertinentes
+  const cleanData = extractCleanData(sourceData, sourceType);
+  
+  const prompt = `TÂCHE: Rédiger un business plan AWS Partnership (3500 caractères max)
+
+CONTEXTE:
+- Rôle: Alliance Lead AWS
+- Audience: Exécutifs partenaire + Leadership AWS
+- Période: Décembre 2023 - Août 2027
+- Focus: Cloud Migration (maturité 3/5)
+
+DONNÉES:
+${cleanData}
+
+FORMAT: 7 paragraphes fluides couvrant:
+1. Vision stratégique du partenariat
+2. Défis business actuels
+3. Solutions AWS proposées
+4. Bénéfices et risques
+5. Recommandations
+6. Roadmap (workstreams)
+7. Appel à l'action
+
+STYLE:
+- Français professionnel
+- Phrases courtes (15-20 mots)
+- Pas de formatage (titres, listes, gras)
+- Ton: données factuelles, humble
+
+IMPORTANT: Commencer directement par le contenu, sans introduction ni titre.`;
+
+  return prompt;
+}
+
+// Fonction helper pour extraire les données nettoyées
+function extractCleanData(sourceData: any, sourceType: SourceType): string {
+  console.log('🔍 DEBUG - Extraction des données nettoyées dans hybrid-handler');
+  
+  let dataText = '';
+  
+  // Informations de base
+  dataText += `Source: ${sourceData.name}\n`;
+  if (sourceData.description) {
+    dataText += `Description: ${sourceData.description}\n`;
+  }
+  
+  // Données spécifiques selon le type
+  if (sourceType === SourceType.SOLUTION_MATRIX) {
+    const matrixData = sourceData.data;
+    
+    if (matrixData.verticalHeaders && matrixData.horizontalHeaders) {
+      dataText += `\nSolutions analysées: ${matrixData.verticalHeaders.join(', ')}\n`;
+      dataText += `Critères d'évaluation: ${matrixData.horizontalHeaders.join(', ')}\n`;
+      
+      // Extraire les contenus des cellules les plus pertinents
+      const cells = matrixData.cells || {};
+      const cellContents = Object.values(cells)
+        .filter((content: any) => content && typeof content === 'string' && content.length > 10)
+        .slice(0, 5); // Limiter à 5 contenus les plus pertinents
+      
+      if (cellContents.length > 0) {
+        dataText += `\nAnalyses clés:\n${cellContents.join('\n')}\n`;
+      }
+    }
+  } else {
+    // CVP
+    const cvpData = sourceData.data;
+    if (cvpData.problem) dataText += `\nProblème: ${cvpData.problem}\n`;
+    if (cvpData.solution) dataText += `Solution: ${cvpData.solution}\n`;
+    if (cvpData.benefits) dataText += `Bénéfices: ${cvpData.benefits}\n`;
+  }
+  
+  // Données de la roadmap
+  if (sourceData.roadmap) {
+    const roadmap = sourceData.roadmap;
+    
+    if (roadmap.workstreams && roadmap.workstreams.length > 0) {
+      dataText += `\nWorkstreams:\n`;
+      roadmap.workstreams.forEach((ws: any) => {
+        dataText += `- ${ws.name}: ${ws.description || 'En cours de définition'}\n`;
+      });
+    }
+    
+    if (roadmap.milestones && roadmap.milestones.length > 0) {
+      dataText += `\nJalons clés:\n`;
+      roadmap.milestones.forEach((ms: any) => {
+        dataText += `- ${ms.name} (${ms.targetDate || 'Date à définir'}): ${ms.description || ''}\n`;
+      });
+    }
+  }
+  
+  console.log('🔍 DEBUG - Données extraites, longueur:', dataText.length);
+  return dataText;
+}

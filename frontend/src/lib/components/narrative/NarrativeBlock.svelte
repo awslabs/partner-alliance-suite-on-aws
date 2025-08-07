@@ -1198,6 +1198,13 @@
 
   .word-line.is-content .line-text {
     text-align: justify;
+    text-justify: inter-word;
+  }
+  
+  /* Assurer la justification pour tout le contenu */
+  .line-text {
+    text-align: justify;
+    text-justify: inter-word;
   }
 
   /* Notification styles */
