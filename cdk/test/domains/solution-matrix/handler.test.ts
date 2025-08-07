@@ -1,4 +1,4 @@
-import { handler } from '../src/domains/solution-matrix/handler';
+import { handler } from '../../../src/domains/solution-matrix/handler';
 import { APIGatewayProxyEvent, Context } from 'aws-lambda';
 
 // Mock des variables d'environnement

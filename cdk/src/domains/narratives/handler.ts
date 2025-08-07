@@ -340,7 +340,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
                   content: `# Narrative Test (Hybrid Handler)\n\nCeci est un narrative de test généré par le handler hybride.\n\n## Détails\n- ID: ${id}\n- Version: ${version}\n- Généré le: ${new Date().toLocaleString()}\n\n## Contenu\nCe narrative est généré automatiquement pour les tests. Il contient du contenu Markdown basique pour valider le fonctionnement de l'interface utilisateur.\n\n### Fonctionnalités testées\n- Rendu Markdown\n- Gestion des versions\n- Interface utilisateur\n\n### Prochaines étapes\n- Intégration avec Amazon Bedrock\n- Stockage dans DynamoDB\n- Génération de contenu personnalisé`,
                   createdAt: new Date().toISOString(),
                   updatedAt: new Date().toISOString(),
-                  createdBy: 'hybrid-handler',
+                  createdBy: 'handler',
                   isGenerated: true,
                   solutionMatrixId: id.includes('matrix') ? id : undefined,
                   cvpId: id.includes('cvp') ? id : undefined
@@ -352,7 +352,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
                     id: id,
                     version: version,
                     createdAt: new Date().toISOString(),
-                    createdBy: 'hybrid-handler',
+                    createdBy: 'handler',
                     isGenerated: true
                   }
                 ]
@@ -381,7 +381,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       const requestBody = event.body ? JSON.parse(event.body) : {};
       const sourceId = requestBody.solutionMatrixId || requestBody.cvpId || 'unknown';
       const sourceType = requestBody.solutionMatrixId ? 'solution-matrix' : 'cvp';
-      const userId = requestBody.userId || 'hybrid-handler';
+      const userId = requestBody.userId || 'handler';
       const modelId = requestBody.modelId; // Nouveau paramètre pour le modèle sélectionné
       let contextualPrompt = requestBody.contextualPrompt || ''; // Contexte existant
 
@@ -526,7 +526,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
     if (normalizedPath.match(/^\/narratives\/[\w-]+$/) && event.httpMethod === 'PUT') {
       const id = event.pathParameters?.id || 'unknown';
       const requestBody = event.body ? JSON.parse(event.body) : {};
-      const userId = requestBody.userId || 'hybrid-handler';
+      const userId = requestBody.userId || 'handler';
 
       console.log('📝 Mise à jour du narrative:', { id, userId, contentLength: requestBody.content?.length });
 
@@ -606,7 +606,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
                     id: id,
                     version: 1,
                     createdAt: previousTime,
-                    createdBy: 'hybrid-handler',
+                    createdBy: 'handler',
                     isGenerated: true
                   }
                 ]
@@ -791,7 +791,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
                 id: 'test-narrative-id',
                 version: 1,
                 createdAt: new Date().toISOString(),
-                createdBy: 'hybrid-handler',
+                createdBy: 'handler',
                 isGenerated: true
               }
             ],
@@ -835,7 +835,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
 // Fonction helper pour construire le prompt simplifié
 function buildSimplePrompt(sourceData: any, sourceType: SourceType, userName: string): string {
-  console.log('🔍 DEBUG - Construction du prompt simplifié dans hybrid-handler');
+  console.log('🔍 DEBUG - Construction du prompt simplifié dans handler');
 
   // Extraire les données nettoyées et pertinentes
   const cleanData = extractCleanData(sourceData, sourceType);
@@ -888,7 +888,7 @@ IMPORTANT:
 
 // Fonction helper pour extraire les données nettoyées
 function extractCleanData(sourceData: any, sourceType: SourceType): string {
-  console.log('🔍 DEBUG - Extraction des données nettoyées dans hybrid-handler');
+  console.log('🔍 DEBUG - Extraction des données nettoyées dans handler');
 
   let dataText = '';
 

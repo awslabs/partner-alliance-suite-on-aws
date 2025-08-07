@@ -125,15 +125,20 @@ export class DynamoDBRepository<T extends Record<string, any>> {
     indexName: string,
     keyConditionExpression: string,
     expressionAttributeValues: any,
-    limit?: number
+    limit?: number,
+    expressionAttributeNames?: any
   ): Promise<T[]> {
-    const result = await this.query(
-      keyConditionExpression,
-      expressionAttributeValues,
-      indexName,
-      limit
-    );
-    return result.items;
+    const command = new QueryCommand({
+      TableName: this.tableName,
+      KeyConditionExpression: keyConditionExpression,
+      ExpressionAttributeValues: expressionAttributeValues,
+      ExpressionAttributeNames: expressionAttributeNames,
+      IndexName: indexName,
+      Limit: limit,
+    });
+
+    const result = await dynamoDbClient.send(command);
+    return result.Items as T[] || [];
   }
 }
 

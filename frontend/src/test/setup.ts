@@ -43,10 +43,10 @@ if (!document.body) {
 const originalAppendChild = document.body.appendChild;
 const originalRemoveChild = document.body.removeChild;
 
-document.body.appendChild = vi.fn((node) => {
+document.body.appendChild = vi.fn(<T extends Node>(node: T): T => {
   try {
     if (node && typeof node === 'object' && node.nodeType) {
-      return originalAppendChild.call(document.body, node);
+      return originalAppendChild.call(document.body, node) as T;
     }
     // For non-DOM nodes, just return the node without appending
     return node;
@@ -56,15 +56,15 @@ document.body.appendChild = vi.fn((node) => {
   }
 });
 
-document.body.removeChild = vi.fn((node) => {
+document.body.removeChild = vi.fn(<T extends Node>(child: T): T => {
   try {
-    if (node && typeof node === 'object' && node.nodeType && node.parentNode === document.body) {
-      return originalRemoveChild.call(document.body, node);
+    if (child && typeof child === 'object' && child.nodeType && child.parentNode === document.body) {
+      return originalRemoveChild.call(document.body, child) as T;
     }
-    return node;
+    return child;
   } catch (error) {
     // If removeChild fails, just return the node
-    return node;
+    return child;
   }
 });
 

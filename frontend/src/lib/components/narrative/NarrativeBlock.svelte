@@ -322,9 +322,9 @@
   $: businessPlanEndDate = roadmapData ? extractRoadmapEndDate(roadmapData) : new Date(Date.now() + 2 * 365 * 24 * 60 * 60 * 1000).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 
   // Variables pour la numérotation des lignes (vraies lignes Word)
-  let hoveredLine = null;
-  let narrativeLines = [];
-  let pageContainer = null;
+  let hoveredLine: number | null = null;
+  let narrativeLines: any[] = [];
+  let pageContainer: HTMLElement | null = null;
 
   // Configuration de la page A4 (en pixels à 96 DPI)
   const A4_WIDTH_MM = 210;
@@ -349,7 +349,7 @@
   const TEXT_WIDTH_PX = PAGE_WIDTH_PX - MARGIN_LEFT_PX - MARGIN_RIGHT_PX - GUTTER_WIDTH_PX;
 
   // Fonction pour calculer les vraies lignes comme dans Word (avec titre et auteur)
-  function calculateWordLines(content) {
+  function calculateWordLines(content: string) {
     if (!content || !pageContainer) return [];
     
     // Créer un élément de mesure invisible avec les mêmes styles
@@ -376,7 +376,7 @@
     });
     
     // 2. Ajouter l'auteur (centré)
-    const author = `par ${$currentUser?.name || $currentUser?.email || 'Alliance Lead'}`;
+    const author = `par ${($currentUser as any)?.name || $currentUser?.email || 'Alliance Lead'}`;
     lines.push({
       id: lineNumber++,
       content: author,
@@ -402,7 +402,7 @@
     if (paragraphElements.length > 0) {
       // Si on a des éléments structurés, les traiter séparément
       paragraphElements.forEach(element => {
-        const text = element.textContent || element.innerText || '';
+        const text = element.textContent || (element as any).innerText || '';
         if (text.trim()) {
           paragraphs.push(text.trim());
         }
@@ -477,12 +477,12 @@
   $: if (currentNarrative?.content && pageContainer) {
     // Utiliser un timeout pour s'assurer que le DOM est rendu
     setTimeout(() => {
-      narrativeLines = calculateWordLines(currentNarrative.content);
+      narrativeLines = calculateWordLines(currentNarrative!.content);
     }, 100);
   }
 
   // Fonction pour copier le lien vers une ligne spécifique
-  function copyLineLink(lineNumber) {
+  function copyLineLink(lineNumber: number) {
     const currentUrl = window.location.href.split('#')[0];
     const lineUrl = `${currentUrl}#line-${lineNumber}`;
     
@@ -498,7 +498,7 @@
   let notificationMessage = '';
   let showNotificationFlag = false;
   
-  function showNotification(message) {
+  function showNotification(message: string) {
     notificationMessage = message;
     showNotificationFlag = true;
     setTimeout(() => {
@@ -526,7 +526,7 @@
   // Fonction pour recalculer les lignes (utile lors du redimensionnement)
   function recalculateLines() {
     if (currentNarrative?.content && pageContainer) {
-      narrativeLines = calculateWordLines(currentNarrative.content);
+      narrativeLines = calculateWordLines(currentNarrative!.content);
     }
   }
 
@@ -790,6 +790,8 @@
                 class:is-empty={line.isEmpty}
                 class:is-content={line.isContent}
                 id="line-{line.id}"
+                role="button"
+                tabindex="0"
                 on:mouseenter={() => hoveredLine = line.id}
                 on:mouseleave={() => hoveredLine = null}
               >
@@ -941,122 +943,7 @@
     text-align: right;
   }
   
-  /* Markdown content styling */
-  .narrative-content :global(h1) {
-    font-size: 1.5rem;
-    margin-top: 1.5rem;
-    margin-bottom: 0.75rem;
-    font-weight: 600;
-    color: #1f2937;
-    border-bottom: 1px solid #e5e7eb;
-    padding-bottom: 0.25rem;
-  }
-  
-  .narrative-content :global(h2) {
-    font-size: 1.25rem;
-    margin-top: 1.25rem;
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-    color: #1f2937;
-  }
-  
-  .narrative-content :global(h3) {
-    font-size: 1.125rem;
-    margin-top: 1rem;
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-    color: #1f2937;
-  }
-  
-  .narrative-content :global(p) {
-    margin-bottom: 0.25rem;
-    line-height: 1.2;
-  }
-  
-  .narrative-content :global(ul), 
-  .narrative-content :global(ol) {
-    margin-bottom: 1rem;
-    padding-left: 1.5rem;
-  }
-  
-  .narrative-content :global(ul) {
-    list-style-type: disc;
-  }
-  
-  .narrative-content :global(ol) {
-    list-style-type: decimal;
-  }
-  
-  .narrative-content :global(li) {
-    margin-bottom: 0.25rem;
-  }
-  
-  .narrative-content :global(blockquote) {
-    border-left: 4px solid #3b82f6;
-    padding: 0.5rem 0 0.5rem 1rem;
-    font-style: italic;
-    margin: 1rem 0;
-    color: #4b5563;
-    background-color: #f3f4f6;
-    border-radius: 0 0.25rem 0.25rem 0;
-  }
-  
-  .narrative-content :global(code) {
-    background-color: #f3f4f6;
-    padding: 0.2rem 0.4rem;
-    border-radius: 0.25rem;
-    font-size: 0.875rem;
-    font-family: 'Consolas', 'Monaco', monospace;
-  }
-  
-  .narrative-content :global(pre) {
-    background-color: #f3f4f6;
-    padding: 1rem;
-    border-radius: 0.25rem;
-    overflow-x: auto;
-    margin: 1rem 0;
-  }
-  
-  .narrative-content :global(a) {
-    color: #2563eb;
-    text-decoration: underline;
-    transition: color 0.2s ease;
-  }
-  
-  .narrative-content :global(a:hover) {
-    color: #1d4ed8;
-  }
-  
-  .narrative-content :global(table) {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 1rem 0;
-  }
-  
-  .narrative-content :global(th),
-  .narrative-content :global(td) {
-    border: 1px solid #e5e7eb;
-    padding: 0.5rem;
-    text-align: left;
-  }
-  
-  .narrative-content :global(th) {
-    background-color: #f9fafb;
-    font-weight: 600;
-  }
-  
-  .narrative-content :global(hr) {
-    border: 0;
-    border-top: 1px solid #e5e7eb;
-    margin: 1.5rem 0;
-  }
-  
-  .narrative-content :global(img) {
-    max-width: 100%;
-    height: auto;
-    border-radius: 0.25rem;
-    margin: 1rem 0;
-  }
+  /* Note: Markdown content styling removed since we now generate plain text narratives */
   
   /* Action buttons styling */
   .btn-outline {
@@ -1124,10 +1011,7 @@
     background-color: rgba(59, 130, 246, 0.05);
   }
 
-  .word-line.highlighted-line {
-    background-color: #fef3c7;
-    animation: highlight-fade 3s ease-out;
-  }
+  /* Note: highlighted-line class removed since it's not used in current implementation */
 
   @keyframes highlight-fade {
     0% { background-color: #fbbf24; }
@@ -1252,22 +1136,7 @@
       padding-left: 48px; /* Retirer la gouttière en impression */
     }
     
-    .narrative-content {
-      font-size: 11pt;
-      line-height: 1.4;
-    }
-    
-    .narrative-content :global(h1) {
-      font-size: 16pt;
-    }
-    
-    .narrative-content :global(h2) {
-      font-size: 14pt;
-    }
-    
-    .narrative-content :global(h3) {
-      font-size: 12pt;
-    }
+    /* Note: narrative-content and heading styles removed since we generate plain text */
     
     /* Hide action buttons when printing */
     button[data-test-id="edit-narrative-button"],

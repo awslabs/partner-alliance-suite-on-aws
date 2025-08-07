@@ -9,6 +9,7 @@
     "build:cdk": "tsc",
     "build:lambda": "tsc -p tsconfig.lambda.json",
     "test": "jest --verbose false --silent true",
+    "test:coverage": "jest --coverage --verbose false --silent true",
     "watch": "tsc -w",
     "cdk": "cdk",
     "deploy": "npm run build && cdk deploy --all --profile dev --require-approval never",

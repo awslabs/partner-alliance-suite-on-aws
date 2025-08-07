@@ -53,30 +53,63 @@ export const APP_CONFIG = {
 };
 
 // Configuration du debug - permet de contrôler la verbosité des logs
-export const DEBUG_CONFIG = {
+export const DEBUG_CONFIG: {
+  enabled: boolean;
+  services: {
+    awsCredentials: boolean;
+    apiService: boolean;
+    auth: boolean;
+    narratives: boolean;
+    solutionMatrix: boolean;
+    cvp: boolean;
+    customerReferences: boolean;
+    packagedOfferings: boolean;
+    apnDesignations: boolean;
+    business: boolean;
+  };
+  isEnabled: (type?: string) => boolean;
+} = {
   // Debug général (erreurs importantes, succès majeurs)
   enabled: true,
-  
+
   // Debug détaillé des services (peut être très verbeux)
   services: {
     // Debug des credentials AWS (cache, obtention, etc.)
     awsCredentials: false,
-    
+
     // Debug de l'API service (authentification à chaque requête)
     apiService: false,
-    
+
     // Debug de l'authentification OIDC
     auth: true,
-    
+
+    // Debug des narratives
+    narratives: true,
+
+    // Debug de la solution matrix
+    solutionMatrix: true,
+
+    // Debug des CVP
+    cvp: true,
+
+    // Debug des customer references
+    customerReferences: true,
+
+    // Debug des packaged offerings
+    packagedOfferings: true,
+
+    // Debug des APN designations
+    apnDesignations: true,
+
     // Debug des autres services métier
     business: true
   },
-  
+
   // Fonction utilitaire pour vérifier si un type de debug est activé
-  isEnabled: (type?: keyof typeof DEBUG_CONFIG.services): boolean => {
+  isEnabled: (type?: string): boolean => {
     if (!DEBUG_CONFIG.enabled) return false;
     if (!type) return true;
-    return DEBUG_CONFIG.services[type] ?? false;
+    return (DEBUG_CONFIG.services as any)[type] ?? false;
   }
 };
 
@@ -109,7 +142,7 @@ export const validateConfig = (): boolean => {
     AWS_CONFIG.apiUrl
   ];
 
-  const hasPlaceholders = requiredFields.some(field => 
+  const hasPlaceholders = requiredFields.some(field =>
     field.includes('XXXXXXXXX') || field.includes('XXXXXXXXXX')
   );
 

@@ -135,12 +135,14 @@ async function listAPNDesignations(event: APIGatewayProxyEvent, context: Context
   let items: APNDesignation[];
   
   if (statut) {
-    // Utiliser l'index StatutIndex si disponible
+    // Utiliser l'index StatusIndex si disponible
     try {
       items = await repository.queryByIndex(
-        'StatutIndex',
-        'statut = :statut',
-        { ':statut': statut }
+        'StatusIndex',
+        '#status = :status',
+        { ':status': statut },
+        undefined,
+        { '#status': 'status' }
       );
     } catch (error) {
       // Fallback vers scan si l'index n'existe pas

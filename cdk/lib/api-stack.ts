@@ -265,7 +265,7 @@ export class ApiStack extends cdk.Stack {
     // Lambda Function pour Narratives (avec plus de ressources pour Bedrock et génération de contenu)
     this.narrativesFunction = new lambda.Function(this, 'NarrativesFunction', {
       runtime: lambda.Runtime.NODEJS_18_X,
-      handler: 'domains/narratives/hybrid-handler.handler',
+      handler: 'domains/narratives/handler.handler',
       code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
       functionName: 'narratives',
       environment: {
