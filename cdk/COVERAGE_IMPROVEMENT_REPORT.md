@@ -154,14 +154,21 @@ Cette mission d'amélioration de la couverture de tests a été un **succès ret
 
 **🎉 Résultat : Une base de code plus fiable, maintenable et prête pour la production !**
 
+### 5. **Narratives Handler** - 📈 **AMÉLIORATION PROGRESSIVE**
+- **Avant** : **20.98%** de couverture (handler principal sous-testé)
+- **Après** : **26.69%** statements, **24.31%** branches, **22.22%** functions
+- **🎉 Amélioration** : **+5.71 points** de couverture
+- **Tests ajoutés** : **12 nouveaux tests** pour les routes principales
+- **Impact** : Handler principal maintenant mieux testé avec routes critiques couvertes
+
 ### **🎯 Bilan Final :**
-- **+202.38 points** de couverture cumulés sur les services critiques
-- **+109 nouveaux tests** robustes ajoutés
-- **4 services critiques** transformés avec couverture excellente
-- **Couverture globale** : **66.04%** statements, **61.95%** branches, **69.91%** functions
+- **+208.09 points** de couverture cumulés sur les services critiques
+- **+121 nouveaux tests** robustes ajoutés
+- **5 services critiques** transformés avec couverture améliorée
+- **Couverture globale finale** : **66.45%** statements, **62.43%** branches, **70.2%** functions
 
 ---
 
 *Rapport généré le : $(date)*
-*Tests exécutés avec succès : 640/640*
-*Couverture globale : 66.04%*
+*Tests exécutés avec succès : 652/652*
+*Couverture globale finale : 66.45%*
