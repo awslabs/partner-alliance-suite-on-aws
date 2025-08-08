@@ -89,7 +89,7 @@ export const workingBackwardsExportHandler = async (
       error: error.message,
       stack: error.stack,
       cvpId,
-      requestBody: event.body ? JSON.parse(event.body) : null
+      requestBody: event.body || null
     });
 
     // Erreur générique avec plus de détails

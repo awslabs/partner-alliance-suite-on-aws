@@ -21,6 +21,10 @@ module.exports = {
     'html'
   ],
   setupFilesAfterEnv: ['<rootDir>/test/setup.ts'],
+  // Configuration pour gérer les handles ouverts
+  forceExit: false,
+  detectOpenHandles: true,
+  maxWorkers: 1,
   // Configuration TypeScript
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
   // Configuration pour n'afficher que les tests qui échouent avec un résumé à la fin

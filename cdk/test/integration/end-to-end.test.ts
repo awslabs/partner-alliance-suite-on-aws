@@ -322,10 +322,22 @@ describe('Tests End-to-End - Cognito + API Gateway + Lambda + DynamoDB', () => {
     
     if (testUser && stackOutputs.userPoolId) {
       try {
-        await testHelper.deleteTestUser(stackOutputs.userPoolId, testUser.username);
+        await Promise.race([
+          testHelper.deleteTestUser(stackOutputs.userPoolId, testUser.username),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 5000))
+        ]);
         console.log('✓ Utilisateur de test supprimé');
       } catch (error) {
         console.warn('⚠️  Erreur lors de la suppression de l\'utilisateur:', error);
+      }
+    }
+    
+    // Forcer la fermeture des connexions AWS
+    if (testHelper) {
+      try {
+        await testHelper.cleanup();
+      } catch (error) {
+        console.warn('⚠️  Erreur lors du nettoyage:', error);
       }
     }
 

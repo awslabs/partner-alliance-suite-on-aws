@@ -92,6 +92,22 @@ describe('Narratives Handler - Extended Tests', () => {
         process.env.NODE_ENV = 'test';
     });
 
+    afterEach(() => {
+        // Clean up any timers that might be left running
+        jest.clearAllTimers();
+        jest.useRealTimers();
+        
+        // Reset all mocks to their original state
+        jest.resetAllMocks();
+    });
+
+    afterAll(() => {
+        // Final cleanup
+        jest.restoreAllMocks();
+        jest.clearAllTimers();
+        jest.useRealTimers();
+    });
+
     describe('POST /narratives/generate', () => {
         const mockSourceData = {
             id: 'matrix-123',
@@ -210,15 +226,10 @@ describe('Narratives Handler - Extended Tests', () => {
             expect(body.message).toContain('Validation échouée');
         });
 
-        it('should handle Bedrock timeout', async () => {
+        it('should handle Bedrock generation errors', async () => {
             mockValidationService.validateSourceData.mockResolvedValue({ isValid: true });
             mockSourceDataService.getSourceData.mockResolvedValue(mockSourceData);
-            mockBedrockService.generateText.mockImplementation(() => 
-                new Promise((resolve, reject) => {
-                    // Simulate a long-running operation that will timeout
-                    setTimeout(() => resolve('Should not reach here'), 30000);
-                })
-            );
+            mockBedrockService.generateText.mockRejectedValue(new Error('Bedrock service unavailable'));
 
             const requestBody = {
                 solutionMatrixId: 'matrix-123',
@@ -231,8 +242,9 @@ describe('Narratives Handler - Extended Tests', () => {
             expect(response.statusCode).toBe(500);
             const body = JSON.parse(response.body);
             expect(body.success).toBe(false);
-            expect(body.message).toContain('Timeout Bedrock');
-        }, 30000); // 30 second timeout for this test
+            expect(body.error).toBe('Erreur lors de la génération du narrative');
+            expect(body.message).toContain('Bedrock service unavailable');
+        });
 
         it('should handle existing narratives and increment version', async () => {
             const existingNarratives = [

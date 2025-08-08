@@ -271,7 +271,7 @@ describe('Narrative Integration Tests', () => {
       // Mock DynamoDB operations with delay
       mockDynamoDb.send.mockImplementation((command) => {
         if (command instanceof PutCommand) {
-          return new Promise(resolve => setTimeout(() => resolve({}), 50));
+          return Promise.resolve({});
         }
         return Promise.resolve({});
       });

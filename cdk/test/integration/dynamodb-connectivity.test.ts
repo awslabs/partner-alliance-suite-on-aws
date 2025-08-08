@@ -58,7 +58,7 @@ describe('DynamoDB Connectivity Tests', () => {
       console.log('⚠️  Credentials AWS non disponibles - tests DynamoDB seront skippés');
       credentialsAvailable = false;
     }
-  });
+  }, 30000); // 30 seconds timeout
 
   describe('APN Designations Domain', () => {
     const repository = createRepository<APNDesignation>(APN_DESIGNATIONS_TABLE);
@@ -139,9 +139,12 @@ describe('DynamoDB Connectivity Tests', () => {
     });
 
     afterAll(async () => {
-      // Nettoyage : supprimer l'item de test
+      // Nettoyage : supprimer l'item de test avec timeout
       try {
-        await repository.delete(testId);
+        await Promise.race([
+          repository.delete(testId),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Cleanup timeout')), 3000))
+        ]);
       } catch (error) {
         console.warn('Failed to cleanup test APN designation:', error);
       }
@@ -233,9 +236,12 @@ describe('DynamoDB Connectivity Tests', () => {
     });
 
     afterAll(async () => {
-      // Nettoyage : supprimer l'item de test
+      // Nettoyage : supprimer l'item de test avec timeout
       try {
-        await repository.delete(testId, testCreatedAt);
+        await Promise.race([
+          repository.delete(testId, testCreatedAt),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Cleanup timeout')), 3000))
+        ]);
       } catch (error) {
         console.warn('Failed to cleanup test customer reference:', error);
       }
@@ -334,9 +340,12 @@ describe('DynamoDB Connectivity Tests', () => {
     });
 
     afterAll(async () => {
-      // Nettoyage : supprimer l'item de test
+      // Nettoyage : supprimer l'item de test avec timeout
       try {
-        await repository.delete(testId);
+        await Promise.race([
+          repository.delete(testId),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Cleanup timeout')), 3000))
+        ]);
       } catch (error) {
         console.warn('Failed to cleanup test packaged offering:', error);
       }

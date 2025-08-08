@@ -314,4 +314,27 @@ export class AWSTestHelper {
       tags: ["test", "e2e", "apn"]
     };
   }
+
+  /**
+   * Nettoie les ressources et ferme les connexions
+   */
+  async cleanup(): Promise<void> {
+    try {
+      // Fermer les connexions AWS clients
+      if (this.cloudFormationClient) {
+        this.cloudFormationClient.destroy();
+      }
+      if (this.cognitoClient) {
+        this.cognitoClient.destroy();
+      }
+      if (this.stsClient) {
+        this.stsClient.destroy();
+      }
+      if (this.dynamoDBClient) {
+        this.dynamoDBClient.destroy();
+      }
+    } catch (error) {
+      console.warn('Erreur lors du nettoyage des clients AWS:', error);
+    }
+  }
 }
