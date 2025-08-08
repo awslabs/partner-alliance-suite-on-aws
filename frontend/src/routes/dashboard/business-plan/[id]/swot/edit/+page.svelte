@@ -1,0 +1,284 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { page } from '$app/stores';
+  import { goto } from '$app/navigation';
+  import { browser } from '$app/environment';
+  import SwotGrid from '$lib/components/domains/swot/SwotGrid.svelte';
+  import Icon from '$lib/components/ui/Icon.svelte';
+  import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
+  import { NavigationService } from '$lib/services/navigation.service';
+  import { SwotService } from '$lib/services/swot.service';
+  import { useBusinessPlanNavigation, useBreadcrumb } from '$lib/hooks/useNavigation';
+  import { 
+    businessPlanStore, 
+    currentBusinessPlan, 
+    isLoading, 
+    businessPlanError 
+  } from '$lib/stores/business-plan';
+  import type { SwotItem, SwotCategory } from '$lib/types/domains.types';
+
+  // Get the business plan ID from the URL
+  $: businessPlanId = $page.params.id;
+  
+  // Navigation hooks
+  const { contextParams, handleSaveAndReturn, handleCancelAndReturn } = useBusinessPlanNavigation();
+  $: returnTab = ($contextParams.returnTab as 'swot' | 'matrix' | 'roadmap') || 'swot';
+  $: returnUrl = $contextParams.returnUrl || `/dashboard/business-plan/${businessPlanId}?tab=${returnTab}`;
+
+  // Breadcrumb hook
+  $: ({ breadcrumbItems } = useBreadcrumb($currentBusinessPlan?.title || '', 'swot'));
+
+  // SWOT data
+  let swotItems: SwotItem[] = [];
+  let isLoadingSwot = false;
+  let swotError: string | null = null;
+
+  onMount(() => {
+    if (businessPlanId) {
+      businessPlanStore.loadBusinessPlan(businessPlanId);
+      loadSwotItems();
+    }
+  });
+
+  const loadSwotItems = async () => {
+    if (!businessPlanId) return;
+    
+    isLoadingSwot = true;
+    swotError = null;
+    
+    try {
+      const items = await SwotService.getByBusinessPlanId(businessPlanId);
+      swotItems = items;
+    } catch (error) {
+      console.error('Erreur lors du chargement du SWOT:', error);
+      swotError = 'Impossible de charger les éléments SWOT';
+    } finally {
+      isLoadingSwot = false;
+    }
+  };
+
+  const handleSwotItemCreate = async (event: CustomEvent<{
+    category: SwotCategory;
+    position: { x: number; y: number };
+  }>) => {
+    const { category, position } = event.detail;
+    
+    try {
+      await SwotService.create({
+        businessPlanId: businessPlanId!,
+        category,
+        title: 'Nouvel élément',
+        description: '',
+        actionPlan: '',
+        position
+      });
+      
+      // Recharger les données après création
+      await loadSwotItems();
+    } catch (error) {
+      console.error('Erreur lors de la création de l\'élément SWOT:', error);
+      swotError = 'Impossible de créer l\'élément SWOT';
+    }
+  };
+
+  const handleSwotItemUpdate = async (event: CustomEvent<{ item: SwotItem }>) => {
+    const { item } = event.detail;
+    
+    try {
+      await SwotService.update(item.id, {
+        title: item.title,
+        description: item.description,
+        actionPlan: item.actionPlan,
+        position: item.position
+      });
+      
+      // Recharger les données après mise à jour
+      await loadSwotItems();
+    } catch (error) {
+      console.error('Erreur lors de la mise à jour de l\'élément SWOT:', error);
+      swotError = 'Impossible de mettre à jour l\'élément SWOT';
+    }
+  };
+
+  const handleSwotItemDelete = async (event: CustomEvent<{ itemId: string }>) => {
+    const { itemId } = event.detail;
+    
+    try {
+      await SwotService.delete(itemId);
+      
+      // Recharger les données après suppression
+      await loadSwotItems();
+    } catch (error) {
+      console.error('Erreur lors de la suppression de l\'élément SWOT:', error);
+      swotError = 'Impossible de supprimer l\'élément SWOT';
+    }
+  };
+
+  const handleSave = async () => {
+    // Sauvegarder et rediriger vers la page du Business Plan avec le bon onglet
+    await handleSaveAndReturn();
+  };
+
+  const handleCancel = async () => {
+    // Annuler et rediriger vers la page du Business Plan
+    await handleCancelAndReturn(returnUrl);
+  };
+
+  const handleExportPowerPoint = async () => {
+    if (!businessPlanId) return;
+    
+    try {
+      const blob = await SwotService.exportToPowerPoint({ businessPlanId });
+      
+      // Créer un lien de téléchargement
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `SWOT-${$currentBusinessPlan?.title || 'Business-Plan'}.pptx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Erreur lors de l\'export PowerPoint:', error);
+      swotError = 'Impossible d\'exporter en PowerPoint';
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('fr-FR');
+  };
+</script>
+
+<svelte:head>
+  <title>
+    Édition SWOT - {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - Churros Machine
+  </title>
+</svelte:head>
+
+{#if $isLoading}
+  <div class="flex flex-col items-center justify-center min-h-96">
+    <span class="loading loading-spinner loading-lg"></span>
+    <p class="mt-4 text-base-content/70">Chargement du Business Plan...</p>
+  </div>
+{:else if $businessPlanError}
+  <div class="alert alert-error max-w-2xl mx-auto mt-8">
+    <Icon name="exclamation-triangle" size="lg" />
+    <div>
+      <h3 class="font-bold">Erreur de chargement</h3>
+      <div class="text-xs">{$businessPlanError}</div>
+    </div>
+    <a href="/dashboard/business-plan" class="btn btn-sm btn-outline">
+      Retour à la liste
+    </a>
+  </div>
+{:else if $currentBusinessPlan}
+  <!-- Header -->
+  <header class="bg-white shadow-sm">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <!-- Breadcrumb -->
+      <div class="mb-4">
+        <Breadcrumb items={$breadcrumbItems} />
+      </div>
+      
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold tracking-tight text-gray-900">
+            Édition SWOT - {$currentBusinessPlan.title}
+          </h1>
+          <div class="flex items-center gap-4 mt-2">
+            <div class="flex items-center text-base-content/70">
+              <Icon name="calendar" size="sm" className="mr-1" />
+              <span class="text-sm">Date: {formatDate($currentBusinessPlan.date)}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="flex gap-2">
+          <button
+            class="btn btn-outline"
+            on:click={handleCancel}
+          >
+            <Icon name="x-mark" size="sm" />
+            Annuler
+          </button>
+          <button
+            class="btn btn-primary"
+            on:click={handleSave}
+          >
+            <Icon name="check" size="sm" />
+            Sauvegarder
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    {#if isLoadingSwot}
+      <div class="flex flex-col items-center justify-center min-h-96">
+        <span class="loading loading-spinner loading-lg"></span>
+        <p class="mt-4 text-base-content/70">Chargement de l'analyse SWOT...</p>
+      </div>
+    {:else if swotError}
+      <div class="alert alert-error max-w-2xl mx-auto">
+        <Icon name="exclamation-triangle" size="lg" />
+        <div>
+          <h3 class="font-bold">Erreur de chargement SWOT</h3>
+          <div class="text-xs">{swotError}</div>
+        </div>
+        <button class="btn btn-sm btn-outline" on:click={loadSwotItems}>
+          Réessayer
+        </button>
+      </div>
+    {:else}
+      <!-- SWOT Editor -->
+      <div class="card bg-base-100 shadow">
+        <div class="card-body">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="text-xl font-semibold flex items-center">
+                <Icon name="chart-bar" size="md" className="mr-2" />
+                Analyse SWOT
+              </h2>
+              <p class="text-base-content/70 text-sm mt-1">
+                Cliquez dans un quadrant pour ajouter un élément. Cliquez sur un post-it pour l'éditer.
+              </p>
+            </div>
+            
+            <!-- Export PowerPoint Button -->
+            <button 
+              class="btn btn-outline btn-sm"
+              on:click={handleExportPowerPoint}
+              disabled={swotItems.length === 0}
+            >
+              <Icon name="document-arrow-down" size="sm" />
+              Exporter PowerPoint
+            </button>
+          </div>
+
+          <!-- SWOT Grid -->
+          <SwotGrid
+            {businessPlanId}
+            {swotItems}
+            isEditable={true}
+            on:itemCreate={handleSwotItemCreate}
+            on:itemUpdate={handleSwotItemUpdate}
+            on:itemDelete={handleSwotItemDelete}
+          />
+        </div>
+      </div>
+    {/if}
+  </main>
+{:else}
+  <div class="alert alert-warning max-w-2xl mx-auto mt-8">
+    <Icon name="exclamation-triangle" size="lg" />
+    <div>
+      <h3 class="font-bold">Business Plan non trouvé</h3>
+      <div class="text-xs">Le Business Plan demandé n'existe pas ou a été supprimé.</div>
+    </div>
+    <a href="/dashboard/business-plan" class="btn btn-sm btn-outline">
+      Retour à la liste
+    </a>
+  </div>
+{/if}

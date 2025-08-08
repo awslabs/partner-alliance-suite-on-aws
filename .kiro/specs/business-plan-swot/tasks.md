@@ -1,6 +1,11 @@
 # Plan d'Implémentation - Business Plan et SWOT
 
-- [ ] 1. Mise en place de l'infrastructure backend
+- [x] 1. Mise en place de l'infrastructure backend
+
+
+
+
+
   - Créer les tables DynamoDB pour Business Plans et SWOT avec les schémas définis
   - Implémenter les services CRUD pour Business Plans avec validation des données
   - Implémenter les services CRUD pour éléments SWOT avec gestion des catégories
@@ -8,8 +13,15 @@
   - Écrire les tests unitaires pour les services backend avec couverture 80%+
   - _Exigences : 1.4, 6.1, 6.2, 6.3_
 
-- [ ] 2. Développement des composants frontend de base
-  - [ ] 2.1 Créer le composant liste des Business Plans
+- [x] 2. Développement des composants frontend de base
+
+
+
+
+
+  - [x] 2.1 Créer le composant liste des Business Plans
+
+
     - Implémenter l'affichage en grille/liste des Business Plans
     - Ajouter les fonctionnalités de création, modification et suppression
     - Intégrer dans le menu "Plan" de l'application
@@ -17,7 +29,9 @@
     - Écrire les tests unitaires du composant
     - _Exigences : 1.1, 1.2, 1.3, 1.6, 1.7_
 
-  - [ ] 2.2 Développer la page de détails Business Plan avec onglets
+  - [x] 2.2 Développer la page de détails Business Plan avec onglets
+
+
     - Créer la structure de page avec navigation par onglets (SWOT, Matrice, Roadmap)
     - Implémenter la gestion d'état des onglets avec persistance dans l'URL
     - Ajouter la section narrative en dessous des onglets
@@ -25,8 +39,15 @@
     - Écrire les tests unitaires pour la navigation par onglets
     - _Exigences : 3.1, 3.2, 3.3, 3.4, 3.5, 3.8, 3.9_
 
-- [ ] 3. Implémentation du système SWOT
-  - [ ] 3.1 Créer la grille SWOT interactive
+- [x] 3. Implémentation du système SWOT
+
+
+
+
+
+  - [x] 3.1 Créer la grille SWOT interactive
+
+
     - Développer le composant grille 2x2 avec quatre quadrants bien délimités
     - Implémenter la détection de clics dans les quadrants pour ajout d'éléments
     - Ajouter les codes couleur et icônes pour distinguer les catégories
@@ -34,7 +55,8 @@
     - Écrire les tests unitaires pour les interactions de grille
     - _Exigences : 2.2, 2.3, 2.8, 9.1, 9.4_
 
-  - [ ] 3.2 Développer les post-its SWOT
+  - [x] 3.2 Développer les post-its SWOT
+
     - Créer le composant post-it avec design cohérent avec la matrice des solutions
     - Implémenter l'affichage du titre et aperçu de description au survol
     - Ajouter les interactions (clic pour édition, suppression avec confirmation)
@@ -42,7 +64,8 @@
     - Écrire les tests unitaires pour les post-its
     - _Exigences : 2.4, 9.2, 9.8, 2.11_
 
-  - [ ] 3.3 Créer l'éditeur d'éléments SWOT
+  - [x] 3.3 Créer l'éditeur d'éléments SWOT
+
     - Développer le formulaire d'édition avec titre, description et plan d'action
     - Implémenter les champs dynamiques selon la catégorie (amplifier vs mitiger)
     - Ajouter la validation des données et gestion d'erreurs
@@ -50,7 +73,13 @@
     - Écrire les tests unitaires pour l'éditeur
     - _Exigences : 2.5, 2.6, 2.7, 9.3_
 
-- [ ] 4. Gestion de la navigation contextuelle
+- [x] 4. Gestion de la navigation contextuelle
+
+
+
+
+
+
   - Implémenter le service de navigation avec gestion du contexte Business Plan
   - Créer les routes dédiées avec paramètres de retour (ex: /business-plan/{id}/swot/edit)
   - Développer la logique de redirection intelligente après sauvegarde

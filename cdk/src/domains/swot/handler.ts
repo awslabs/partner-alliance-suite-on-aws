@@ -1,0 +1,302 @@
+import { APIGatewayProxyEvent, APIGatewayProxyResult, Context } from 'aws-lambda';
+import {
+  SwotItem,
+  SwotCategory,
+  CreateSwotItemRequest,
+  UpdateSwotItemRequest,
+  SwotExportRequest,
+  BusinessPlan,
+  SWOT_CATEGORIES
+} from '../../shared/types';
+import { createRepository } from '../../shared/infrastructure/dynamodb-client';
+import {
+  successResponse,
+  paginatedResponse,
+  noContentResponse,
+  methodNotAllowedResponse,
+  corsResponse
+} from '../../shared/utils/response.utils';
+import {
+  withErrorHandling,
+  parseJsonBody,
+  getPathParameter,
+  getPaginationParams,
+  getUserFromEvent,
+  generateId,
+  generateTimestamp,
+  logInfo,
+  getHttpMethod
+} from '../../shared/utils/error.utils';
+import {
+  validateRequiredFields,
+  validateFieldTypes,
+  validateStringLength,
+  validateEnumField
+} from '../../shared/utils/validation.utils';
+
+// Repository DynamoDB pour SWOT
+const repository = createRepository<SwotItem>(process.env.SWOT_TABLE_NAME!);
+const businessPlansRepository = createRepository<BusinessPlan>(process.env.BUSINESS_PLANS_TABLE_NAME!);
+
+// Validation spécifique au domaine SWOT
+function validateSwotItem(data: CreateSwotItemRequest): void {
+  // Champs requis
+  validateRequiredFields(data, ['businessPlanId', 'category', 'title', 'description', 'actionPlan', 'position']);
+
+  // Types de champs
+  validateFieldTypes(data, {
+    businessPlanId: 'string',
+    category: 'string',
+    title: 'string',
+    description: 'string',
+    actionPlan: 'string',
+    position: 'object'
+  });
+
+  // Validation du titre
+  validateStringLength(data.title, 1, 100, 'title');
+  
+  // Validation de la description
+  validateStringLength(data.description, 1, 1000, 'description');
+  
+  // Validation du plan d'action
+  validateStringLength(data.actionPlan, 1, 1000, 'actionPlan');
+  
+  // Validation de la catégorie
+  const validCategories = SWOT_CATEGORIES.map(cat => cat.value);
+  validateEnumField(data.category, validCategories, 'category');
+  
+  // Validation de la position
+  if (!data.position || typeof data.position.x !== 'number' || typeof data.position.y !== 'number') {
+    throw new Error('Position must be an object with numeric x and y properties');
+  }
+}
+
+// GET /swot/business-plan/{businessPlanId} - Récupérer tous les éléments SWOT d'un Business Plan
+async function getSwotItemsByBusinessPlan(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const businessPlanId = getPathParameter(event, 'businessPlanId');
+  logInfo('Getting SWOT items for business plan', { businessPlanId }, context.awsRequestId);
+  
+  // Vérifier que le Business Plan existe
+  const businessPlan = await businessPlansRepository.get(businessPlanId);
+  if (!businessPlan) {
+    throw new Error(`Business plan with id ${businessPlanId} not found`);
+  }
+  
+  // Récupérer les éléments SWOT via l'index BusinessPlanIndex
+  const result = await repository.queryByIndex(
+    'BusinessPlanIndex',
+    'businessPlanId = :businessPlanId',
+    { ':businessPlanId': businessPlanId }
+  );
+  
+  // Organiser par catégorie
+  const swotByCategory = {
+    strengths: result.filter(item => item.category === 'strengths'),
+    weaknesses: result.filter(item => item.category === 'weaknesses'),
+    opportunities: result.filter(item => item.category === 'opportunities'),
+    threats: result.filter(item => item.category === 'threats')
+  };
+  
+  logInfo('SWOT items retrieved successfully', { 
+    businessPlanId, 
+    total: result.length,
+    strengths: swotByCategory.strengths.length,
+    weaknesses: swotByCategory.weaknesses.length,
+    opportunities: swotByCategory.opportunities.length,
+    threats: swotByCategory.threats.length
+  }, context.awsRequestId);
+  
+  return successResponse({
+    businessPlanId,
+    items: result,
+    itemsByCategory: swotByCategory
+  }, 200, context.awsRequestId);
+}
+
+// POST /swot/{businessPlanId}/items - Créer un nouvel élément SWOT
+async function createSwotItem(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const businessPlanId = getPathParameter(event, 'businessPlanId');
+  const user = getUserFromEvent(event);
+  const data = parseJsonBody<CreateSwotItemRequest>(event.body, event.isBase64Encoded);
+  
+  // S'assurer que le businessPlanId correspond
+  data.businessPlanId = businessPlanId;
+  
+  logInfo('Creating SWOT item', { businessPlanId, category: data.category, title: data.title }, context.awsRequestId);
+  
+  // Vérifier que le Business Plan existe
+  const businessPlan = await businessPlansRepository.get(businessPlanId);
+  if (!businessPlan) {
+    throw new Error(`Business plan with id ${businessPlanId} not found`);
+  }
+  
+  // Validation
+  validateSwotItem(data);
+  
+  // Création de l'entité
+  const now = generateTimestamp();
+  const swotItem: SwotItem = {
+    id: generateId(),
+    businessPlanId: data.businessPlanId,
+    category: data.category,
+    title: data.title,
+    description: data.description,
+    actionPlan: data.actionPlan,
+    position: data.position,
+    createdAt: now,
+    updatedAt: now,
+    createdBy: user.userId,
+    updatedBy: user.userId,
+  };
+  
+  // Sauvegarde
+  await repository.put(swotItem);
+  
+  logInfo('SWOT item created successfully', { id: swotItem.id, businessPlanId }, context.awsRequestId);
+  return successResponse(swotItem, 201, context.awsRequestId);
+}
+
+// PUT /swot/items/{id} - Mettre à jour un élément SWOT
+async function updateSwotItem(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const id = getPathParameter(event, 'id');
+  const user = getUserFromEvent(event);
+  const data = parseJsonBody<UpdateSwotItemRequest>(event.body, event.isBase64Encoded);
+  
+  logInfo('Updating SWOT item', { id }, context.awsRequestId);
+  
+  // Vérifier que l'élément SWOT existe
+  const existing = await repository.get(id);
+  if (!existing) {
+    throw new Error(`SWOT item with id ${id} not found`);
+  }
+  
+  // Validation des données de mise à jour
+  if (data.title) validateStringLength(data.title, 1, 100, 'title');
+  if (data.description) validateStringLength(data.description, 1, 1000, 'description');
+  if (data.actionPlan) validateStringLength(data.actionPlan, 1, 1000, 'actionPlan');
+  if (data.category) {
+    const validCategories = SWOT_CATEGORIES.map(cat => cat.value);
+    validateEnumField(data.category, validCategories, 'category');
+  }
+  if (data.position && (typeof data.position.x !== 'number' || typeof data.position.y !== 'number')) {
+    throw new Error('Position must be an object with numeric x and y properties');
+  }
+  
+  // Mise à jour
+  const updatedSwotItem: SwotItem = {
+    ...existing,
+    ...data,
+    id, // S'assurer que l'ID ne change pas
+    businessPlanId: existing.businessPlanId, // Ne pas permettre de changer le Business Plan
+    updatedAt: generateTimestamp(),
+    updatedBy: user.userId,
+  };
+  
+  await repository.put(updatedSwotItem);
+  
+  logInfo('SWOT item updated successfully', { id }, context.awsRequestId);
+  return successResponse(updatedSwotItem, 200, context.awsRequestId);
+}
+
+// DELETE /swot/items/{id} - Supprimer un élément SWOT
+async function deleteSwotItem(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const id = getPathParameter(event, 'id');
+  logInfo('Deleting SWOT item', { id }, context.awsRequestId);
+  
+  // Vérifier que l'élément SWOT existe
+  const existing = await repository.get(id);
+  if (!existing) {
+    throw new Error(`SWOT item with id ${id} not found`);
+  }
+  
+  await repository.delete(id);
+  
+  logInfo('SWOT item deleted successfully', { id }, context.awsRequestId);
+  return noContentResponse();
+}
+
+// GET /swot/business-plan/{businessPlanId}/export/powerpoint - Générer et télécharger un export PowerPoint
+async function exportSwotToPowerPoint(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const businessPlanId = getPathParameter(event, 'businessPlanId');
+  logInfo('Exporting SWOT to PowerPoint', { businessPlanId }, context.awsRequestId);
+  
+  // Vérifier que le Business Plan existe
+  const businessPlan = await businessPlansRepository.get(businessPlanId);
+  if (!businessPlan) {
+    throw new Error(`Business plan with id ${businessPlanId} not found`);
+  }
+  
+  // Récupérer les éléments SWOT
+  const swotItems = await repository.queryByIndex(
+    'BusinessPlanIndex',
+    'businessPlanId = :businessPlanId',
+    { ':businessPlanId': businessPlanId }
+  );
+  
+  // TODO: Implémenter la génération PowerPoint avec PptxGenJS
+  // Pour l'instant, retourner une réponse de placeholder
+  logInfo('PowerPoint export not yet implemented', { businessPlanId, itemsCount: swotItems.length }, context.awsRequestId);
+  
+  return successResponse({
+    message: 'PowerPoint export feature will be implemented in a future version',
+    businessPlan,
+    swotItemsCount: swotItems.length
+  }, 200, context.awsRequestId);
+}
+
+// Handler principal
+export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> => {
+  const method = getHttpMethod(event);
+  const path = event.path;
+  
+  logInfo('SWOT handler invoked', { method, path }, context.awsRequestId);
+  
+  // Gestion CORS
+  if (method === 'OPTIONS') {
+    return corsResponse();
+  }
+  
+  // Routes
+  if (path.match(/^\/swot\/business-plan\/[^\/]+$/)) {
+    switch (method) {
+      case 'GET':
+        return await getSwotItemsByBusinessPlan(event, context);
+      default:
+        return methodNotAllowedResponse(method!, context.awsRequestId);
+    }
+  }
+  
+  if (path.match(/^\/swot\/[^\/]+\/items$/)) {
+    switch (method) {
+      case 'POST':
+        return await createSwotItem(event, context);
+      default:
+        return methodNotAllowedResponse(method!, context.awsRequestId);
+    }
+  }
+  
+  if (path.match(/^\/swot\/items\/[^\/]+$/)) {
+    switch (method) {
+      case 'PUT':
+        return await updateSwotItem(event, context);
+      case 'DELETE':
+        return await deleteSwotItem(event, context);
+      default:
+        return methodNotAllowedResponse(method!, context.awsRequestId);
+    }
+  }
+  
+  if (path.match(/^\/swot\/business-plan\/[^\/]+\/export\/powerpoint$/)) {
+    switch (method) {
+      case 'GET':
+        return await exportSwotToPowerPoint(event, context);
+      default:
+        return methodNotAllowedResponse(method!, context.awsRequestId);
+    }
+  }
+  
+  logInfo('No matching route found', { method, path }, context.awsRequestId);
+  
+  return methodNotAllowedResponse(method!, context.awsRequestId);
+});

@@ -1,0 +1,387 @@
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+
+// Mock SvelteKit modules first
+vi.mock('$app/environment', () => ({
+  browser: true
+}));
+
+vi.mock('$app/navigation', () => ({
+  goto: vi.fn()
+}));
+
+// Now import the service
+import { NavigationService } from './navigation.service';
+import type { NavigationContext } from './navigation.service';
+import { goto } from '$app/navigation';
+
+// Mock browser environment
+Object.defineProperty(global, 'localStorage', {
+  value: {
+    getItem: vi.fn(),
+    setItem: vi.fn(),
+    removeItem: vi.fn(),
+    clear: vi.fn(),
+  },
+  writable: true,
+});
+
+describe('NavigationService', () => {
+  const mockBusinessPlanId = 'bp-123';
+  const mockContext: NavigationContext = {
+    businessPlanId: mockBusinessPlanId,
+    activeTab: 'swot',
+    returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}?tab=swot`,
+    timestamp: Date.now()
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // Reset localStorage mock
+    (localStorage.getItem as any).mockReturnValue(null);
+    (localStorage.setItem as any).mockClear();
+    (localStorage.removeItem as any).mockClear();
+    // Reset goto mock
+    vi.mocked(goto).mockClear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe('setBusinessPlanContext', () => {
+    it('should store context in localStorage', () => {
+      NavigationService.setBusinessPlanContext(mockContext);
+
+      expect(localStorage.setItem).toHaveBeenCalledWith(
+        'businessPlan_navigationContext',
+        expect.stringContaining(mockContext.businessPlanId)
+      );
+    });
+
+    it('should handle localStorage errors gracefully', () => {
+      (localStorage.setItem as any).mockImplementation(() => {
+        throw new Error('Storage error');
+      });
+
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      expect(() => {
+        NavigationService.setBusinessPlanContext(mockContext);
+      }).not.toThrow();
+
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Impossible de sauvegarder le contexte de navigation:',
+        expect.any(Error)
+      );
+
+      consoleSpy.mockRestore();
+    });
+  });
+
+  describe('getBusinessPlanContext', () => {
+    it('should return stored context when valid', () => {
+      (localStorage.getItem as any).mockReturnValue(JSON.stringify(mockContext));
+
+      const result = NavigationService.getBusinessPlanContext();
+
+      expect(result).toEqual(mockContext);
+      expect(localStorage.getItem).toHaveBeenCalledWith('businessPlan_navigationContext');
+    });
+
+    it('should return null when no context stored', () => {
+      (localStorage.getItem as any).mockReturnValue(null);
+
+      const result = NavigationService.getBusinessPlanContext();
+
+      expect(result).toBeNull();
+    });
+
+    it('should return null and clear context when expired', () => {
+      const expiredContext = {
+        ...mockContext,
+        timestamp: Date.now() - (31 * 60 * 1000) // 31 minutes ago
+      };
+      (localStorage.getItem as any).mockReturnValue(JSON.stringify(expiredContext));
+
+      const result = NavigationService.getBusinessPlanContext();
+
+      expect(result).toBeNull();
+      expect(localStorage.removeItem).toHaveBeenCalledWith('businessPlan_navigationContext');
+    });
+
+    it('should handle JSON parse errors gracefully', () => {
+      (localStorage.getItem as any).mockReturnValue('invalid json');
+
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      const result = NavigationService.getBusinessPlanContext();
+
+      expect(result).toBeNull();
+      expect(localStorage.removeItem).toHaveBeenCalledWith('businessPlan_navigationContext');
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Impossible de récupérer le contexte de navigation:',
+        expect.any(Error)
+      );
+
+      consoleSpy.mockRestore();
+    });
+  });
+
+  describe('clearBusinessPlanContext', () => {
+    it('should remove context from localStorage', () => {
+      NavigationService.clearBusinessPlanContext();
+
+      expect(localStorage.removeItem).toHaveBeenCalledWith('businessPlan_navigationContext');
+    });
+
+    it('should handle localStorage errors gracefully', () => {
+      (localStorage.removeItem as any).mockImplementation(() => {
+        throw new Error('Storage error');
+      });
+
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      expect(() => {
+        NavigationService.clearBusinessPlanContext();
+      }).not.toThrow();
+
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Impossible d\'effacer le contexte de navigation:',
+        expect.any(Error)
+      );
+
+      consoleSpy.mockRestore();
+    });
+  });
+
+  describe('buildReturnUrl', () => {
+    it('should build correct return URL', () => {
+      const result = NavigationService.buildReturnUrl(mockBusinessPlanId, 'swot');
+
+      expect(result).toBe(`/dashboard/business-plan/${mockBusinessPlanId}?tab=swot`);
+    });
+
+    it('should handle different tabs', () => {
+      expect(NavigationService.buildReturnUrl(mockBusinessPlanId, 'matrix'))
+        .toBe(`/dashboard/business-plan/${mockBusinessPlanId}?tab=matrix`);
+      
+      expect(NavigationService.buildReturnUrl(mockBusinessPlanId, 'roadmap'))
+        .toBe(`/dashboard/business-plan/${mockBusinessPlanId}?tab=roadmap`);
+    });
+  });
+
+  describe('buildEditUrl', () => {
+    it('should build correct SWOT edit URL', () => {
+      const result = NavigationService.buildEditUrl(mockBusinessPlanId, 'swot', 'swot');
+      const expectedReturnUrl = encodeURIComponent(`/dashboard/business-plan/${mockBusinessPlanId}?tab=swot`);
+
+      expect(result).toBe(
+        `/dashboard/business-plan/${mockBusinessPlanId}/swot/edit?businessPlanId=${mockBusinessPlanId}&return=swot&returnUrl=${expectedReturnUrl}`
+      );
+    });
+
+    it('should build correct matrix edit URL', () => {
+      const result = NavigationService.buildEditUrl(mockBusinessPlanId, 'matrix', 'matrix');
+      const expectedReturnUrl = encodeURIComponent(`/dashboard/business-plan/${mockBusinessPlanId}?tab=matrix`);
+
+      expect(result).toBe(
+        `/dashboard/matrix/create?businessPlanId=${mockBusinessPlanId}&return=matrix&returnUrl=${expectedReturnUrl}`
+      );
+    });
+
+    it('should build correct roadmap edit URL', () => {
+      const result = NavigationService.buildEditUrl(mockBusinessPlanId, 'roadmap', 'roadmap');
+      const expectedReturnUrl = encodeURIComponent(`/dashboard/business-plan/${mockBusinessPlanId}?tab=roadmap`);
+
+      expect(result).toBe(
+        `/dashboard/roadmap/create?businessPlanId=${mockBusinessPlanId}&return=roadmap&returnUrl=${expectedReturnUrl}`
+      );
+    });
+  });
+
+  describe('handleReturnNavigation', () => {
+    it('should navigate to return URL and clear context', async () => {
+      (localStorage.getItem as any).mockReturnValue(JSON.stringify(mockContext));
+
+      await NavigationService.handleReturnNavigation();
+
+      expect(goto).toHaveBeenCalledWith(mockContext.returnUrl, { replaceState: true });
+      expect(localStorage.removeItem).toHaveBeenCalledWith('businessPlan_navigationContext');
+    });
+
+    it('should do nothing when no context exists', async () => {
+      (localStorage.getItem as any).mockReturnValue(null);
+
+      await NavigationService.handleReturnNavigation();
+
+      expect(goto).not.toHaveBeenCalled();
+      expect(localStorage.removeItem).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('navigateToBusinessPlan', () => {
+    it('should navigate to business plan with default tab', async () => {
+      await NavigationService.navigateToBusinessPlan(mockBusinessPlanId);
+
+      expect(goto).toHaveBeenCalledWith(`/dashboard/business-plan/${mockBusinessPlanId}?tab=swot`);
+    });
+
+    it('should navigate to business plan with specified tab', async () => {
+      await NavigationService.navigateToBusinessPlan(mockBusinessPlanId, 'matrix');
+
+      expect(goto).toHaveBeenCalledWith(`/dashboard/business-plan/${mockBusinessPlanId}?tab=matrix`);
+    });
+  });
+
+  describe('navigateToEdit', () => {
+    it('should set context and navigate to edit page', async () => {
+      await NavigationService.navigateToEdit(mockBusinessPlanId, 'swot', 'swot');
+
+      expect(localStorage.setItem).toHaveBeenCalledWith(
+        'businessPlan_navigationContext',
+        expect.stringContaining(mockBusinessPlanId)
+      );
+      expect(goto).toHaveBeenCalledWith(
+        expect.stringContaining(`/dashboard/business-plan/${mockBusinessPlanId}/swot/edit`)
+      );
+    });
+  });
+
+  describe('updateActiveTab', () => {
+    it('should navigate with replaceState', async () => {
+      await NavigationService.updateActiveTab(mockBusinessPlanId, 'matrix');
+
+      expect(goto).toHaveBeenCalledWith(
+        `/dashboard/business-plan/${mockBusinessPlanId}?tab=matrix`,
+        { replaceState: true }
+      );
+    });
+  });
+
+  describe('extractContextFromUrl', () => {
+    it('should extract context parameters from URL', () => {
+      // Mock URL object
+      const mockUrl = {
+        searchParams: {
+          get: vi.fn((key: string) => {
+            const params: Record<string, string> = {
+              businessPlanId: 'bp-123',
+              return: 'swot',
+              returnUrl: '/dashboard/business-plan/bp-123?tab=swot'
+            };
+            return params[key] || null;
+          })
+        }
+      } as any;
+
+      const result = NavigationService.extractContextFromUrl(mockUrl);
+
+      expect(result).toEqual({
+        businessPlanId: 'bp-123',
+        returnTab: 'swot',
+        returnUrl: '/dashboard/business-plan/bp-123?tab=swot'
+      });
+    });
+
+    it('should return undefined for missing parameters', () => {
+      // Mock URL object with no params
+      const mockUrl = {
+        searchParams: {
+          get: vi.fn(() => null)
+        }
+      } as any;
+
+      const result = NavigationService.extractContextFromUrl(mockUrl);
+
+      expect(result).toEqual({
+        businessPlanId: undefined,
+        returnTab: undefined,
+        returnUrl: undefined
+      });
+    });
+  });
+
+  describe('generateBreadcrumb', () => {
+    it('should generate basic breadcrumb without active tab', () => {
+      const result = NavigationService.generateBreadcrumb('Mon Business Plan');
+
+      expect(result).toEqual([
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Business Plans', href: '/dashboard/business-plan' },
+        { label: 'Mon Business Plan' }
+      ]);
+    });
+
+    it('should generate breadcrumb with active tab', () => {
+      const result = NavigationService.generateBreadcrumb('Mon Business Plan', 'swot');
+
+      expect(result).toEqual([
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Business Plans', href: '/dashboard/business-plan' },
+        { label: 'Mon Business Plan' },
+        { label: 'SWOT' }
+      ]);
+    });
+
+    it('should handle different tab types', () => {
+      expect(NavigationService.generateBreadcrumb('Test', 'matrix')).toEqual([
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Business Plans', href: '/dashboard/business-plan' },
+        { label: 'Test' },
+        { label: 'Matrice' }
+      ]);
+
+      expect(NavigationService.generateBreadcrumb('Test', 'roadmap')).toEqual([
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Business Plans', href: '/dashboard/business-plan' },
+        { label: 'Test' },
+        { label: 'Roadmap' }
+      ]);
+    });
+  });
+
+  describe('isBusinessPlanEditPage', () => {
+    it('should identify SWOT edit pages', () => {
+      expect(NavigationService.isBusinessPlanEditPage('/dashboard/business-plan/123/swot/edit')).toBe(true);
+    });
+
+    it('should identify matrix edit pages', () => {
+      expect(NavigationService.isBusinessPlanEditPage('/dashboard/matrix/create')).toBe(true);
+      expect(NavigationService.isBusinessPlanEditPage('/dashboard/matrix/edit')).toBe(true);
+      expect(NavigationService.isBusinessPlanEditPage('/dashboard/matrix/123')).toBe(true);
+    });
+
+    it('should identify roadmap edit pages', () => {
+      expect(NavigationService.isBusinessPlanEditPage('/dashboard/roadmap/create')).toBe(true);
+      expect(NavigationService.isBusinessPlanEditPage('/dashboard/roadmap/edit')).toBe(true);
+      expect(NavigationService.isBusinessPlanEditPage('/dashboard/roadmap/123')).toBe(true);
+    });
+
+    it('should not identify non-edit pages', () => {
+      expect(NavigationService.isBusinessPlanEditPage('/dashboard/business-plan')).toBe(false);
+      expect(NavigationService.isBusinessPlanEditPage('/dashboard/business-plan/123')).toBe(false);
+      expect(NavigationService.isBusinessPlanEditPage('/dashboard')).toBe(false);
+    });
+  });
+
+  describe('getEditTypeFromUrl', () => {
+    it('should identify SWOT edit type', () => {
+      expect(NavigationService.getEditTypeFromUrl('/dashboard/business-plan/123/swot/edit')).toBe('swot');
+    });
+
+    it('should identify matrix edit type', () => {
+      expect(NavigationService.getEditTypeFromUrl('/dashboard/matrix/create')).toBe('matrix');
+      expect(NavigationService.getEditTypeFromUrl('/dashboard/matrix/edit')).toBe('matrix');
+    });
+
+    it('should identify roadmap edit type', () => {
+      expect(NavigationService.getEditTypeFromUrl('/dashboard/roadmap/create')).toBe('roadmap');
+      expect(NavigationService.getEditTypeFromUrl('/dashboard/roadmap/edit')).toBe('roadmap');
+    });
+
+    it('should return null for non-edit URLs', () => {
+      expect(NavigationService.getEditTypeFromUrl('/dashboard/business-plan')).toBeNull();
+      expect(NavigationService.getEditTypeFromUrl('/dashboard')).toBeNull();
+    });
+  });
+});

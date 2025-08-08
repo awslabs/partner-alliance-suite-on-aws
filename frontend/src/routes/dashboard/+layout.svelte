@@ -52,6 +52,11 @@
   // Plan items (grouped under dropdown)
   const planItems = [
     {
+      href: "/dashboard/business-plan",
+      label: "Business Plans",
+      icon: "document-text",
+    },
+    {
       href: "/dashboard/matrix",
       label: "Matrix",
       icon: "table",

@@ -41,6 +41,8 @@ const apiStack = new ApiStack(app, 'ApiStack', {
     workingBackwardsAnalysis: databaseStack.workingBackwardsAnalysisTable,
     workingBackwardsPostIt: databaseStack.workingBackwardsPostItTable,
     narratives: databaseStack.narrativesTable,
+    businessPlans: databaseStack.businessPlansTable,
+    swot: databaseStack.swotTable,
   },
 });
 

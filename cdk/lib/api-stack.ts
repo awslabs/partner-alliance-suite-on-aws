@@ -20,6 +20,8 @@ interface ApiStackProps extends cdk.StackProps {
     workingBackwardsAnalysis: dynamodb.Table;
     workingBackwardsPostIt: dynamodb.Table;
     narratives: dynamodb.Table;
+    businessPlans: dynamodb.Table;
+    swot: dynamodb.Table;
   };
 }
 
@@ -34,6 +36,8 @@ export class ApiStack extends cdk.Stack {
   public readonly workingBackwardsPostItFunction: lambda.Function;
   public readonly workingBackwardsExportFunction: lambda.Function;
   public readonly narrativesFunction: lambda.Function;
+  public readonly businessPlansFunction: lambda.Function;
+  public readonly swotFunction: lambda.Function;
 
   constructor(scope: Construct, id: string, props: ApiStackProps) {
     super(scope, id, props);
@@ -114,6 +118,8 @@ export class ApiStack extends cdk.Stack {
         props.tables.workingBackwardsAnalysis.tableArn,
         props.tables.workingBackwardsPostIt.tableArn,
         props.tables.narratives.tableArn,
+        props.tables.businessPlans.tableArn,
+        props.tables.swot.tableArn,
         `${props.tables.customerReferences.tableArn}/index/*`,
         `${props.tables.packagedOfferings.tableArn}/index/*`,
         `${props.tables.apnDesignations.tableArn}/index/*`,
@@ -122,6 +128,8 @@ export class ApiStack extends cdk.Stack {
         `${props.tables.workingBackwardsAnalysis.tableArn}/index/*`,
         `${props.tables.workingBackwardsPostIt.tableArn}/index/*`,
         `${props.tables.narratives.tableArn}/index/*`,
+        `${props.tables.businessPlans.tableArn}/index/*`,
+        `${props.tables.swot.tableArn}/index/*`,
       ],
     });
 
@@ -279,6 +287,37 @@ export class ApiStack extends cdk.Stack {
       description: 'Narratives domain handler with Amazon Bedrock integration',
     });
 
+    // Lambda Function pour Business Plans
+    this.businessPlansFunction = new lambda.Function(this, 'BusinessPlansFunction', {
+      runtime: lambda.Runtime.NODEJS_18_X,
+      handler: 'domains/business-plan/handler.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
+      functionName: 'business-plans',
+      environment: {
+        BUSINESS_PLANS_TABLE_NAME: props.tables.businessPlans.tableName,
+        NODE_ENV: 'production',
+      },
+      timeout: cdk.Duration.seconds(30),
+      memorySize: 256,
+      description: 'Business Plans domain handler',
+    });
+
+    // Lambda Function pour SWOT
+    this.swotFunction = new lambda.Function(this, 'SwotFunction', {
+      runtime: lambda.Runtime.NODEJS_18_X,
+      handler: 'domains/swot/handler.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
+      functionName: 'swot',
+      environment: {
+        SWOT_TABLE_NAME: props.tables.swot.tableName,
+        BUSINESS_PLANS_TABLE_NAME: props.tables.businessPlans.tableName,
+        NODE_ENV: 'production',
+      },
+      timeout: cdk.Duration.seconds(30),
+      memorySize: 256,
+      description: 'SWOT domain handler',
+    });
+
     // Attribution des permissions DynamoDB aux fonctions Lambda
     this.customerReferencesFunction.addToRolePolicy(dynamoDbPolicy);
     this.packagedOfferingsFunction.addToRolePolicy(dynamoDbPolicy);
@@ -289,6 +328,8 @@ export class ApiStack extends cdk.Stack {
     this.workingBackwardsPostItFunction.addToRolePolicy(dynamoDbPolicy);
     this.workingBackwardsExportFunction.addToRolePolicy(dynamoDbPolicy);
     this.narrativesFunction.addToRolePolicy(dynamoDbPolicy);
+    this.businessPlansFunction.addToRolePolicy(dynamoDbPolicy);
+    this.swotFunction.addToRolePolicy(dynamoDbPolicy);
 
     // Attribution des permissions Bedrock à la fonction Narratives
     this.narrativesFunction.addToRolePolicy(bedrockPolicy);
@@ -1115,6 +1156,105 @@ export class ApiStack extends cdk.Stack {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
       ...corsMethodOptions,
+    });
+
+    // Routes Business Plans
+    const businessPlansResource = this.api.root.addResource('business-plans');
+    const businessPlanResource = businessPlansResource.addResource('{id}');
+
+    // Intégrations Lambda pour Business Plans
+    const businessPlansIntegration = new apigateway.LambdaIntegration(this.businessPlansFunction, {
+      proxy: true,
+    });
+
+    // Méthodes Business Plans
+    businessPlansResource.addMethod('GET', businessPlansIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    businessPlansResource.addMethod('POST', businessPlansIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    businessPlanResource.addMethod('GET', businessPlansIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    businessPlanResource.addMethod('PUT', businessPlansIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    businessPlanResource.addMethod('DELETE', businessPlansIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Routes SWOT
+    const swotResource = this.api.root.addResource('swot');
+    const swotBusinessPlanResource = swotResource.addResource('business-plan').addResource('{businessPlanId}');
+    const swotBusinessPlanItemsResource = swotResource.addResource('{businessPlanId}').addResource('items');
+    const swotItemsResource = swotResource.addResource('items');
+    const swotItemResource = swotItemsResource.addResource('{id}');
+    const swotExportResource = swotBusinessPlanResource.addResource('export');
+    const swotExportPptxResource = swotExportResource.addResource('powerpoint');
+
+    // Intégrations Lambda pour SWOT
+    const swotIntegration = new apigateway.LambdaIntegration(this.swotFunction, {
+      proxy: true,
+    });
+
+    // Méthodes SWOT
+    // GET /swot/business-plan/{businessPlanId} - Récupérer tous les éléments SWOT d'un Business Plan
+    swotBusinessPlanResource.addMethod('GET', swotIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // POST /swot/{businessPlanId}/items - Créer un nouvel élément SWOT
+    swotBusinessPlanItemsResource.addMethod('POST', swotIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // PUT /swot/items/{id} - Mettre à jour un élément SWOT
+    swotItemResource.addMethod('PUT', swotIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // DELETE /swot/items/{id} - Supprimer un élément SWOT
+    swotItemResource.addMethod('DELETE', swotIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // GET /swot/business-plan/{businessPlanId}/export/powerpoint - Export PowerPoint
+    swotExportPptxResource.addMethod('GET', swotIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      methodResponses: [{
+        statusCode: '200',
+        responseParameters: {
+          'method.response.header.Access-Control-Allow-Origin': true,
+          'method.response.header.Access-Control-Allow-Headers': true,
+          'method.response.header.Access-Control-Allow-Methods': true,
+          'method.response.header.Content-Type': true,
+          'method.response.header.Content-Disposition': true,
+          'method.response.header.Content-Length': true,
+        },
+      }],
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
     });
 
     // Outputs

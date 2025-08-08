@@ -11,6 +11,8 @@ export class DatabaseStack extends cdk.Stack {
   public readonly workingBackwardsAnalysisTable: dynamodb.Table;
   public readonly workingBackwardsPostItTable: dynamodb.Table;
   public readonly narrativesTable: dynamodb.Table;
+  public readonly businessPlansTable: dynamodb.Table;
+  public readonly swotTable: dynamodb.Table;
 
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
@@ -330,6 +332,84 @@ export class DatabaseStack extends cdk.Stack {
       value: this.narrativesTable.tableName,
       description: 'Narratives DynamoDB Table Name',
       exportName: 'NarrativesTableName',
+    });
+
+    // Table Business Plans
+    this.businessPlansTable = new dynamodb.Table(this, 'BusinessPlansTable', {
+      tableName: 'BusinessPlans',
+      partitionKey: {
+        name: 'id',
+        type: dynamodb.AttributeType.STRING,
+      },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamodb.TableEncryption.AWS_MANAGED,
+      pointInTimeRecovery: true,
+      removalPolicy: cdk.RemovalPolicy.RETAIN, // Préserver les données
+    });
+
+    // Index secondaire global pour rechercher par créateur
+    this.businessPlansTable.addGlobalSecondaryIndex({
+      indexName: 'CreatedByIndex',
+      partitionKey: {
+        name: 'createdBy',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'createdAt',
+        type: dynamodb.AttributeType.STRING,
+      },
+    });
+
+    // Table SWOT
+    this.swotTable = new dynamodb.Table(this, 'SwotTable', {
+      tableName: 'Swot',
+      partitionKey: {
+        name: 'id',
+        type: dynamodb.AttributeType.STRING,
+      },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamodb.TableEncryption.AWS_MANAGED,
+      pointInTimeRecovery: true,
+      removalPolicy: cdk.RemovalPolicy.RETAIN, // Préserver les données
+    });
+
+    // Index secondaire global pour rechercher par Business Plan
+    this.swotTable.addGlobalSecondaryIndex({
+      indexName: 'BusinessPlanIndex',
+      partitionKey: {
+        name: 'businessPlanId',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'createdAt',
+        type: dynamodb.AttributeType.STRING,
+      },
+    });
+
+    // Index secondaire global pour rechercher par catégorie
+    this.swotTable.addGlobalSecondaryIndex({
+      indexName: 'CategoryIndex',
+      partitionKey: {
+        name: 'category',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'createdAt',
+        type: dynamodb.AttributeType.STRING,
+      },
+    });
+
+    // Outputs pour les nouvelles tables
+    new cdk.CfnOutput(this, 'BusinessPlansTableName', {
+      value: this.businessPlansTable.tableName,
+      description: 'Business Plans DynamoDB Table Name',
+      exportName: 'BusinessPlansTableName',
+    });
+
+    new cdk.CfnOutput(this, 'SwotTableName', {
+      value: this.swotTable.tableName,
+      description: 'SWOT DynamoDB Table Name',
+      exportName: 'SwotTableName',
     });
   }
 }

@@ -77,3 +77,52 @@ global.console = {
   warn: vi.fn(),
   error: vi.fn(),
 };
+
+// Mock SvelteKit modules
+vi.mock('$app/environment', () => ({
+  browser: true,
+  dev: false,
+  building: false,
+  version: '1.0.0'
+}));
+
+vi.mock('$app/navigation', () => ({
+  goto: vi.fn(),
+  invalidate: vi.fn(),
+  invalidateAll: vi.fn(),
+  preloadData: vi.fn(),
+  preloadCode: vi.fn(),
+  beforeNavigate: vi.fn(),
+  afterNavigate: vi.fn(),
+  pushState: vi.fn(),
+  replaceState: vi.fn()
+}));
+
+vi.mock('$app/stores', () => ({
+  page: {
+    subscribe: vi.fn((callback) => {
+      callback({
+        url: new URL('http://localhost/'),
+        params: {},
+        route: { id: '/' },
+        status: 200,
+        error: null,
+        data: {},
+        form: null
+      });
+      return () => {};
+    })
+  },
+  navigating: {
+    subscribe: vi.fn((callback) => {
+      callback(null);
+      return () => {};
+    })
+  },
+  updated: {
+    subscribe: vi.fn((callback) => {
+      callback(false);
+      return () => {};
+    })
+  }
+}));

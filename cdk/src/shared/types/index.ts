@@ -725,6 +725,96 @@ export const ROADMAP_VALIDATION = {
 } as const;
 
 // ============================================================================
+// BUSINESS PLAN DOMAIN
+// ============================================================================
+
+/**
+ * Business Plan - Conteneur principal pour organiser l'analyse stratégique
+ */
+export interface BusinessPlan extends BaseEntity {
+  title: string;                         // Titre du Business Plan
+  date: string;                          // Date associée au Business Plan (format ISO)
+}
+
+/**
+ * Create Business Plan Request - Données pour créer un nouveau Business Plan
+ */
+export interface CreateBusinessPlanRequest {
+  title: string;
+  date: string;
+}
+
+/**
+ * Update Business Plan Request - Données pour mettre à jour un Business Plan
+ */
+export interface UpdateBusinessPlanRequest extends Partial<CreateBusinessPlanRequest> {
+  id: string;
+}
+
+// ============================================================================
+// SWOT DOMAIN
+// ============================================================================
+
+/**
+ * SWOT Category - Catégories d'analyse SWOT
+ */
+export type SwotCategory = 'strengths' | 'weaknesses' | 'opportunities' | 'threats';
+
+/**
+ * SWOT Item - Élément individuel d'analyse SWOT
+ */
+export interface SwotItem extends BaseEntity {
+  businessPlanId: string;                // ID du Business Plan parent
+  category: SwotCategory;                // Catégorie SWOT
+  title: string;                         // Titre de l'élément
+  description: string;                   // Description détaillée
+  actionPlan: string;                    // Plan d'action (amplifier/accélérer ou adresser/mitiger)
+  position: {                            // Position du post-it dans la grille
+    x: number;
+    y: number;
+  };
+}
+
+/**
+ * Create SWOT Item Request - Données pour créer un nouvel élément SWOT
+ */
+export interface CreateSwotItemRequest {
+  businessPlanId: string;
+  category: SwotCategory;
+  title: string;
+  description: string;
+  actionPlan: string;
+  position: {
+    x: number;
+    y: number;
+  };
+}
+
+/**
+ * Update SWOT Item Request - Données pour mettre à jour un élément SWOT
+ */
+export interface UpdateSwotItemRequest extends Partial<CreateSwotItemRequest> {
+  id: string;
+}
+
+/**
+ * SWOT Export Request - Données pour l'export PowerPoint
+ */
+export interface SwotExportRequest {
+  businessPlanId: string;
+}
+
+/**
+ * Constantes pour les catégories SWOT
+ */
+export const SWOT_CATEGORIES: { value: SwotCategory; label: string; color: string }[] = [
+  { value: 'strengths', label: 'Forces', color: '#10B981' },
+  { value: 'weaknesses', label: 'Faiblesses', color: '#EF4444' },
+  { value: 'opportunities', label: 'Opportunités', color: '#3B82F6' },
+  { value: 'threats', label: 'Risques', color: '#F59E0B' }
+];
+
+// ============================================================================
 // WORKING BACKWARDS DOMAIN
 // ============================================================================
 

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import path from 'path';
 
 export default defineConfig({
   plugins: [
@@ -7,10 +8,16 @@ export default defineConfig({
       hot: !process.env.VITEST,
       compilerOptions: {
         // Disable CSS processing in tests to avoid client-side issues
-        css: false
+        css: 'external'
       }
     })
   ],
+  resolve: {
+    alias: {
+      '$lib': path.resolve('./src/lib'),
+      '$app': path.resolve('./src/app')
+    }
+  },
   test: {
     environment: 'jsdom',
     globals: true,
