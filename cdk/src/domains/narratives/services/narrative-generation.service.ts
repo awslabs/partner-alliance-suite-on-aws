@@ -20,14 +20,14 @@ export class NarrativeGenerationService {
   }
 
   /**
-   * Génère un narrative à partir d'une source (matrice de solutions ou CVP) - Version simplifiée
-   * @param sourceType Type de source ('solution-matrix' ou 'cvp')
+   * Génère un narrative à partir d'une source (matrice de solutions, CVP ou business plan)
+   * @param sourceType Type de source ('solution-matrix', 'cvp' ou 'business-plan')
    * @param sourceId Identifiant de la source
    * @param userId Identifiant de l'utilisateur qui demande la génération
    * @returns Le narrative généré
    */
   public async generateNarrative(sourceType: string, sourceId: string, userId: string): Promise<Narrative> {
-    console.log('🔍 DEBUG - Génération simplifiée du narrative:', { sourceType, sourceId, userId });
+    console.log('🔍 DEBUG - Génération du narrative avec support SWOT:', { sourceType, sourceId, userId });
 
     try {
       // Valider les données de la source
@@ -37,7 +37,20 @@ export class NarrativeGenerationService {
       }
 
       // Convertir le type de source en enum
-      const sourceTypeEnum = sourceType === 'solution-matrix' ? SourceType.SOLUTION_MATRIX : SourceType.CVP;
+      let sourceTypeEnum: SourceType;
+      switch (sourceType) {
+        case 'solution-matrix':
+          sourceTypeEnum = SourceType.SOLUTION_MATRIX;
+          break;
+        case 'cvp':
+          sourceTypeEnum = SourceType.CVP;
+          break;
+        case 'business-plan':
+          sourceTypeEnum = SourceType.BUSINESS_PLAN;
+          break;
+        default:
+          throw new Error(`Type de source non supporté: ${sourceType}`);
+      }
 
       // Récupérer les données de la source
       const sourceData = await sourceDataService.getSourceData(sourceTypeEnum, sourceId);
@@ -47,9 +60,9 @@ export class NarrativeGenerationService {
         hasRoadmap: !!sourceData.roadmap
       });
 
-      // Construire le prompt simplifié
-      const prompt = this.buildSimplePrompt(sourceData, sourceTypeEnum, userId);
-      console.log('🔍 DEBUG - Prompt simplifié construit, longueur:', prompt.length);
+      // Construire le prompt avec intégration SWOT
+      const prompt = this.buildPromptWithSwotIntegration(sourceData, sourceTypeEnum, userId);
+      console.log('🔍 DEBUG - Prompt avec intégration SWOT construit, longueur:', prompt.length);
 
       // Stocker le prompt pour le débogage
       NarrativeGenerationService.lastPrompt = prompt;
@@ -82,8 +95,10 @@ export class NarrativeGenerationService {
       // Ajouter l'ID de la source selon le type
       if (sourceTypeEnum === SourceType.SOLUTION_MATRIX) {
         narrative.solutionMatrixId = sourceId;
-      } else {
+      } else if (sourceTypeEnum === SourceType.CVP) {
         narrative.cvpId = sourceId;
+      } else if (sourceTypeEnum === SourceType.BUSINESS_PLAN) {
+        narrative.businessPlanId = sourceId;
       }
 
       console.log('🔍 DEBUG - Narrative généré avec succès:', {
@@ -127,17 +142,20 @@ export class NarrativeGenerationService {
   }
 
   /**
-   * Construit le prompt simplifié pour la génération de narrative
+   * Construit le prompt avec intégration SWOT pour la génération de narrative
    * @param sourceData Données de la source
    * @param sourceType Type de source
    * @param userName Nom de l'utilisateur
-   * @returns Prompt formaté
+   * @returns Prompt formaté avec intégration SWOT
    */
-  private buildSimplePrompt(sourceData: any, sourceType: SourceType, userName: string): string {
-    console.log('🔍 DEBUG - Construction du prompt simplifié');
+  private buildPromptWithSwotIntegration(sourceData: any, sourceType: SourceType, userName: string): string {
+    console.log('🔍 DEBUG - Construction du prompt avec intégration SWOT');
     
     // Extraire les données nettoyées et pertinentes
     const cleanData = this.extractCleanData(sourceData, sourceType);
+    
+    // Extraire et formater les données SWOT si disponibles
+    const swotData = this.extractSwotData(sourceData);
     
     const prompt = `TÂCHE: Rédiger un business plan AWS Partnership (3500 caractères max)
 
@@ -150,12 +168,25 @@ CONTEXTE:
 DONNÉES:
 ${cleanData}
 
-FORMAT: 7 paragraphes fluides couvrant (SANS TITRES DE SECTIONS):
+${swotData ? `ANALYSE SWOT INTÉGRÉE:
+${swotData}
+
+INSTRUCTIONS SPÉCIALES SWOT:
+- Intégrer l'analyse SWOT dans la structure du narrative
+- Utiliser les plans d'action SWOT pour enrichir les recommandations
+- Distinguer clairement les facteurs internes (forces/faiblesses) des facteurs externes (opportunités/risques)
+- Structurer les recommandations autour des plans d'amplification et de mitigation
+- Forces: Mettre en avant avec leurs plans d'amplification
+- Faiblesses: Adresser avec les plans de mitigation
+- Opportunités: Exploiter avec les plans d'accélération
+- Risques: Gérer avec les plans d'adressage
+
+` : ''}FORMAT: 7 paragraphes fluides couvrant (SANS TITRES DE SECTIONS):
 1. Vision stratégique du partenariat (ne pas écrire ce titre)
-2. Défis business actuels (ne pas écrire ce titre)
-3. Solutions AWS proposées (ne pas écrire ce titre)
-4. Bénéfices et risques (ne pas écrire ce titre)
-5. Recommandations (ne pas écrire ce titre)
+2. Défis business actuels${swotData ? ' (intégrer faiblesses et risques SWOT)' : ''} (ne pas écrire ce titre)
+3. Solutions AWS proposées${swotData ? ' (exploiter forces et opportunités SWOT)' : ''} (ne pas écrire ce titre)
+4. Bénéfices et risques${swotData ? ' (utiliser analyse SWOT complète)' : ''} (ne pas écrire ce titre)
+5. Recommandations${swotData ? ' (intégrer plans d\'action SWOT)' : ''} (ne pas écrire ce titre)
 6. Roadmap (workstreams) (ne pas écrire ce titre)
 7. Appel à l'action (ne pas écrire ce titre)
 
@@ -176,11 +207,13 @@ INTERDICTIONS CRITIQUES:
 - Ne JAMAIS écrire "Roadmap (workstreams)" ou "Roadmap"
 - Ne JAMAIS écrire "Appel à l'action"
 - Ne JAMAIS utiliser de titres, sous-titres, ou marqueurs de section
+- Ne JAMAIS écrire "SWOT", "Forces", "Faiblesses", "Opportunités", "Risques" comme titres
 
 IMPORTANT: 
 - Commencer directement par le contenu, sans introduction ni titre
 - Chaque paragraphe doit commencer directement par son contenu substantiel
-- Flux narratif continu comme une dissertation`;
+- Flux narratif continu comme une dissertation
+${swotData ? '- Intégrer naturellement les insights SWOT sans mentionner explicitement "analyse SWOT"' : ''}`;
 
     return prompt;
   }
@@ -203,7 +236,11 @@ IMPORTANT:
     }
     
     // Données spécifiques selon le type
-    if (sourceType === SourceType.SOLUTION_MATRIX) {
+    if (sourceType === SourceType.BUSINESS_PLAN) {
+      const businessPlanData = sourceData.data;
+      dataText += `\nBusiness Plan: ${businessPlanData.title}\n`;
+      dataText += `Date: ${businessPlanData.date}\n`;
+    } else if (sourceType === SourceType.SOLUTION_MATRIX) {
       const matrixData = sourceData.data;
       
       if (matrixData.verticalHeaders && matrixData.horizontalHeaders) {
@@ -257,6 +294,146 @@ IMPORTANT:
     
     console.log('🔍 DEBUG - Données extraites, longueur:', dataText.length);
     return dataText;
+  }
+
+  /**
+   * Extrait et formate les données SWOT pour le prompt
+   * @param sourceData Données de la source
+   * @returns Données SWOT formatées ou null si pas de SWOT
+   */
+  private extractSwotData(sourceData: any): string | null {
+    console.log('🔍 DEBUG - Extraction des données SWOT');
+    
+    if (!sourceData.swotAnalysis) {
+      console.log('⚠️ DEBUG - Pas d\'analyse SWOT disponible');
+      return null;
+    }
+
+    const swot = sourceData.swotAnalysis;
+    let swotText = '';
+
+    // Facteurs internes
+    if (swot.strengths && swot.strengths.length > 0) {
+      swotText += 'FORCES (facteurs internes positifs):\n';
+      swot.strengths.forEach((item: any) => {
+        swotText += `- ${item.title}: ${item.description}\n`;
+        if (item.actionPlan) {
+          swotText += `  Plan d'amplification: ${item.actionPlan}\n`;
+        }
+      });
+      swotText += '\n';
+    }
+
+    if (swot.weaknesses && swot.weaknesses.length > 0) {
+      swotText += 'FAIBLESSES (facteurs internes négatifs):\n';
+      swot.weaknesses.forEach((item: any) => {
+        swotText += `- ${item.title}: ${item.description}\n`;
+        if (item.actionPlan) {
+          swotText += `  Plan de mitigation: ${item.actionPlan}\n`;
+        }
+      });
+      swotText += '\n';
+    }
+
+    // Facteurs externes
+    if (swot.opportunities && swot.opportunities.length > 0) {
+      swotText += 'OPPORTUNITÉS (facteurs externes positifs):\n';
+      swot.opportunities.forEach((item: any) => {
+        swotText += `- ${item.title}: ${item.description}\n`;
+        if (item.actionPlan) {
+          swotText += `  Plan d'accélération: ${item.actionPlan}\n`;
+        }
+      });
+      swotText += '\n';
+    }
+
+    if (swot.threats && swot.threats.length > 0) {
+      swotText += 'RISQUES (facteurs externes négatifs):\n';
+      swot.threats.forEach((item: any) => {
+        swotText += `- ${item.title}: ${item.description}\n`;
+        if (item.actionPlan) {
+          swotText += `  Plan d'adressage: ${item.actionPlan}\n`;
+        }
+      });
+      swotText += '\n';
+    }
+
+    if (swotText === '') {
+      console.log('⚠️ DEBUG - Analyse SWOT vide');
+      return null;
+    }
+
+    console.log('🔍 DEBUG - Données SWOT extraites, longueur:', swotText.length);
+    return swotText;
+  }
+
+  /**
+   * Détecte les éléments SWOT manquants et génère des notifications
+   * @param swotAnalysis Analyse SWOT
+   * @returns Liste des éléments manquants
+   */
+  private detectMissingSwotElements(swotAnalysis: any): string[] {
+    const missing: string[] = [];
+
+    if (!swotAnalysis) {
+      return ['Analyse SWOT complète manquante'];
+    }
+
+    if (!swotAnalysis.strengths || swotAnalysis.strengths.length === 0) {
+      missing.push('Forces (Strengths)');
+    }
+
+    if (!swotAnalysis.weaknesses || swotAnalysis.weaknesses.length === 0) {
+      missing.push('Faiblesses (Weaknesses)');
+    }
+
+    if (!swotAnalysis.opportunities || swotAnalysis.opportunities.length === 0) {
+      missing.push('Opportunités (Opportunities)');
+    }
+
+    if (!swotAnalysis.threats || swotAnalysis.threats.length === 0) {
+      missing.push('Risques (Threats)');
+    }
+
+    // Vérifier les plans d'action manquants
+    const allItems = [
+      ...(swotAnalysis.strengths || []),
+      ...(swotAnalysis.weaknesses || []),
+      ...(swotAnalysis.opportunities || []),
+      ...(swotAnalysis.threats || [])
+    ];
+
+    const itemsWithoutActionPlan = allItems.filter((item: any) => !item.actionPlan || item.actionPlan.trim() === '');
+    if (itemsWithoutActionPlan.length > 0) {
+      missing.push(`${itemsWithoutActionPlan.length} éléments sans plan d'action`);
+    }
+
+    return missing;
+  }
+
+  /**
+   * Génère un narrative avec détection des éléments manquants
+   * @param sourceType Type de source
+   * @param sourceId ID de la source
+   * @param userId ID de l'utilisateur
+   * @returns Narrative avec informations sur les éléments manquants
+   */
+  public async generateNarrativeWithMissingElementsDetection(sourceType: string, sourceId: string, userId: string): Promise<{ narrative: Narrative; missingElements: string[] }> {
+    console.log('🔍 DEBUG - Génération avec détection des éléments manquants');
+
+    const narrative = await this.generateNarrative(sourceType, sourceId, userId);
+    
+    // Récupérer les données source pour détecter les éléments manquants
+    const sourceTypeEnum = sourceType === 'business-plan' ? SourceType.BUSINESS_PLAN : 
+                          sourceType === 'solution-matrix' ? SourceType.SOLUTION_MATRIX : SourceType.CVP;
+    
+    const sourceData = await sourceDataService.getSourceData(sourceTypeEnum, sourceId);
+    const missingElements = this.detectMissingSwotElements(sourceData.swotAnalysis);
+
+    return {
+      narrative,
+      missingElements
+    };
   }
 }
 

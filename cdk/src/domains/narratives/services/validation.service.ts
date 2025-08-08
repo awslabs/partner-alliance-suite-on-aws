@@ -27,7 +27,7 @@ export interface ValidationResult {
 export class ValidationService {
   /**
    * Valide que les données de la source et de la roadmap sont complètes
-   * @param sourceType Type de source (solution-matrix ou cvp)
+   * @param sourceType Type de source (solution-matrix, cvp ou business-plan)
    * @param sourceId Identifiant de la source
    * @returns Résultat de la validation
    */
@@ -38,12 +38,25 @@ export class ValidationService {
         return {
           isValid: false,
           errorCode: ValidationErrorCode.INVALID_SOURCE_TYPE,
-          errorMessage: `Type de source invalide: ${sourceType}. Les types valides sont: solution-matrix, cvp`
+          errorMessage: `Type de source invalide: ${sourceType}. Les types valides sont: solution-matrix, cvp, business-plan`
         };
       }
 
       // Convertir le type de source en enum
-      const sourceTypeEnum = sourceType === 'solution-matrix' ? SourceType.SOLUTION_MATRIX : SourceType.CVP;
+      let sourceTypeEnum: SourceType;
+      switch (sourceType) {
+        case 'solution-matrix':
+          sourceTypeEnum = SourceType.SOLUTION_MATRIX;
+          break;
+        case 'cvp':
+          sourceTypeEnum = SourceType.CVP;
+          break;
+        case 'business-plan':
+          sourceTypeEnum = SourceType.BUSINESS_PLAN;
+          break;
+        default:
+          throw new Error(`Type de source non supporté: ${sourceType}`);
+      }
 
       try {
         // Récupérer les données de la source
@@ -58,8 +71,18 @@ export class ValidationService {
           };
         }
 
-        // Vérifier que la roadmap est complète
-        if (!sourceDataService.isRoadmapComplete(sourceData.roadmap)) {
+        // Pour les business plans, vérifier l'analyse SWOT (optionnelle mais recommandée)
+        if (sourceTypeEnum === SourceType.BUSINESS_PLAN) {
+          const isSwotComplete = sourceDataService.isSwotAnalysisComplete(sourceData.swotAnalysis);
+          if (!isSwotComplete) {
+            console.log('⚠️ DEBUG - Analyse SWOT incomplète pour le Business Plan, mais génération autorisée');
+            // Ne pas faire échouer la validation, mais logger l'avertissement
+          }
+        }
+
+        // Vérifier que la roadmap est complète (optionnelle pour les business plans)
+        const isRoadmapRequired = sourceTypeEnum !== SourceType.BUSINESS_PLAN;
+        if (isRoadmapRequired && !sourceDataService.isRoadmapComplete(sourceData.roadmap)) {
           return {
             isValid: false,
             errorCode: ValidationErrorCode.ROADMAP_INCOMPLETE,
@@ -105,7 +128,7 @@ export class ValidationService {
    * @returns true si le type est valide, false sinon
    */
   private isValidSourceType(sourceType: string): boolean {
-    return sourceType === 'solution-matrix' || sourceType === 'cvp';
+    return sourceType === 'solution-matrix' || sourceType === 'cvp' || sourceType === 'business-plan';
   }
 
   /**

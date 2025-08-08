@@ -88,7 +88,12 @@
   - Écrire les tests unitaires pour la navigation contextuelle
   - _Exigences : 3.10, 3.11, 3.12, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
 
-- [ ] 5. Intégration avec le système de narrative existant
+- [x] 5. Intégration avec le système de narrative existant
+
+
+
+
+
   - Étendre le service narrative pour accepter les données SWOT comme contexte
   - Mettre à jour la configuration des prompts pour intégrer l'analyse SWOT
   - Implémenter la logique de structuration du narrative avec éléments internes/externes

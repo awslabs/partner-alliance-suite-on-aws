@@ -5,7 +5,11 @@ import {
   SourceType, 
   RoadmapData, 
   Workstream,
-  Milestone 
+  Milestone,
+  SwotAnalysis,
+  SwotItem,
+  SwotCategory,
+  BusinessPlanData
 } from '../types/narrative.types';
 
 /**
@@ -15,17 +19,21 @@ export class SourceDataService {
   private dynamoDb: DynamoDBDocumentClient;
   private solutionMatrixTableName: string;
   private cvpTableName: string;
+  private businessPlanTableName: string;
+  private swotTableName: string;
 
   constructor() {
     const client = new DynamoDBClient({});
     this.dynamoDb = DynamoDBDocumentClient.from(client);
     this.solutionMatrixTableName = process.env.SOLUTION_MATRIX_TABLE_NAME || 'SolutionMatrix';
     this.cvpTableName = process.env.CVP_TABLE_NAME || 'CVP';
+    this.businessPlanTableName = process.env.BUSINESS_PLAN_TABLE_NAME || 'BusinessPlans';
+    this.swotTableName = process.env.SWOT_TABLE_NAME || 'SWOT';
   }
 
   /**
-   * Récupère les données complètes d'une source (matrice de solutions ou CVP) et sa roadmap
-   * @param sourceType Type de source (solution-matrix ou cvp)
+   * Récupère les données complètes d'une source (matrice de solutions, CVP ou business plan) et sa roadmap
+   * @param sourceType Type de source (solution-matrix, cvp ou business-plan)
    * @param sourceId Identifiant de la source
    * @returns Données complètes de la source et sa roadmap
    */
@@ -37,10 +45,17 @@ export class SourceDataService {
       // Récupérer la roadmap associée
       const roadmap = await this.getRoadmapData(sourceType, sourceId);
       
+      // Pour les business plans, récupérer aussi l'analyse SWOT
+      let swotAnalysis: SwotAnalysis | undefined;
+      if (sourceType === SourceType.BUSINESS_PLAN) {
+        swotAnalysis = await this.getSwotAnalysis(sourceId);
+      }
+      
       // Combiner les données
       return {
         ...sourceData,
-        roadmap
+        roadmap,
+        swotAnalysis
       };
     } catch (error) {
       console.error(`Erreur lors de la récupération des données de la source ${sourceType}/${sourceId}:`, error);
@@ -56,9 +71,20 @@ export class SourceDataService {
    */
   private async getBasicSourceData(sourceType: SourceType, sourceId: string): Promise<SourceData> {
     try {
-      const tableName = sourceType === SourceType.SOLUTION_MATRIX 
-        ? this.solutionMatrixTableName 
-        : this.cvpTableName;
+      let tableName: string;
+      switch (sourceType) {
+        case SourceType.SOLUTION_MATRIX:
+          tableName = this.solutionMatrixTableName;
+          break;
+        case SourceType.CVP:
+          tableName = this.cvpTableName;
+          break;
+        case SourceType.BUSINESS_PLAN:
+          tableName = this.businessPlanTableName;
+          break;
+        default:
+          throw new Error(`Type de source non supporté: ${sourceType}`);
+      }
 
       const command = new GetCommand({
         TableName: tableName,
@@ -96,7 +122,16 @@ export class SourceDataService {
    * @returns Données spécifiques formatées
    */
   private extractSourceSpecificData(sourceType: SourceType, item: any): any {
-    if (sourceType === SourceType.SOLUTION_MATRIX) {
+    if (sourceType === SourceType.BUSINESS_PLAN) {
+      // Extraire les données spécifiques au Business Plan
+      return {
+        title: item.title || 'Sans titre',
+        date: item.date || '',
+        createdAt: item.createdAt,
+        updatedAt: item.updatedAt,
+        createdBy: item.createdBy
+      };
+    } else if (sourceType === SourceType.SOLUTION_MATRIX) {
       // Extraire les données spécifiques à la matrice de solutions
       let verticalHeaders = item.verticalHeaders || [];
       let horizontalHeaders = item.horizontalHeaders || [];
@@ -175,9 +210,24 @@ export class SourceDataService {
    */
   private async getRoadmapData(sourceType: SourceType, sourceId: string): Promise<RoadmapData> {
     try {
-      // Pour les matrices de solutions et les CVPs, la roadmap est maintenant stockée directement dans l'item
+      // Déterminer la table selon le type de source
+      let tableName: string;
+      switch (sourceType) {
+        case SourceType.SOLUTION_MATRIX:
+          tableName = this.solutionMatrixTableName;
+          break;
+        case SourceType.CVP:
+          tableName = this.cvpTableName;
+          break;
+        case SourceType.BUSINESS_PLAN:
+          // Pour les business plans, chercher une roadmap associée via businessPlanId
+          return await this.getBusinessPlanRoadmap(sourceId);
+        default:
+          throw new Error(`Type de source non supporté pour roadmap: ${sourceType}`);
+      }
+
       const command = new GetCommand({
-        TableName: sourceType === SourceType.SOLUTION_MATRIX ? this.solutionMatrixTableName : this.cvpTableName,
+        TableName: tableName,
         Key: { id: sourceId }
       });
 
@@ -321,6 +371,153 @@ export class SourceDataService {
     // Les milestones sont optionnels - si on a des workstreams avec des activités, c'est suffisant
     console.log('✅ DEBUG - Roadmap valide');
     return true;
+  }
+
+  /**
+   * Récupère l'analyse SWOT complète pour un Business Plan
+   * @param businessPlanId ID du Business Plan
+   * @returns Analyse SWOT organisée par catégorie
+   */
+  private async getSwotAnalysis(businessPlanId: string): Promise<SwotAnalysis> {
+    try {
+      console.log('🔍 DEBUG - Récupération SWOT pour Business Plan:', businessPlanId);
+
+      // Récupérer tous les éléments SWOT pour ce Business Plan
+      const command = new GetCommand({
+        TableName: this.swotTableName,
+        Key: { businessPlanId }
+      });
+
+      const result = await this.dynamoDb.send(command);
+      
+      if (!result.Item || !result.Item.items) {
+        console.log('⚠️ DEBUG - Aucun élément SWOT trouvé pour le Business Plan:', businessPlanId);
+        return {
+          strengths: [],
+          weaknesses: [],
+          opportunities: [],
+          threats: []
+        };
+      }
+
+      // Organiser les éléments par catégorie
+      const items: SwotItem[] = result.Item.items || [];
+      const analysis: SwotAnalysis = {
+        strengths: items.filter(item => item.category === 'strengths'),
+        weaknesses: items.filter(item => item.category === 'weaknesses'),
+        opportunities: items.filter(item => item.category === 'opportunities'),
+        threats: items.filter(item => item.category === 'threats')
+      };
+
+      console.log('🔍 DEBUG - Analyse SWOT récupérée:', {
+        strengths: analysis.strengths.length,
+        weaknesses: analysis.weaknesses.length,
+        opportunities: analysis.opportunities.length,
+        threats: analysis.threats.length
+      });
+
+      return analysis;
+    } catch (error) {
+      console.error(`Erreur lors de la récupération de l'analyse SWOT pour ${businessPlanId}:`, error);
+      // Retourner une analyse vide plutôt que de faire échouer la génération
+      return {
+        strengths: [],
+        weaknesses: [],
+        opportunities: [],
+        threats: []
+      };
+    }
+  }
+
+  /**
+   * Récupère la roadmap associée à un Business Plan
+   * @param businessPlanId ID du Business Plan
+   * @returns Données de la roadmap
+   */
+  private async getBusinessPlanRoadmap(businessPlanId: string): Promise<RoadmapData> {
+    try {
+      console.log('🔍 DEBUG - Récupération roadmap pour Business Plan:', businessPlanId);
+
+      // Chercher une roadmap avec businessPlanId dans les tables existantes
+      // D'abord essayer dans la table des matrices de solutions
+      const matrixCommand = new GetCommand({
+        TableName: this.solutionMatrixTableName,
+        Key: { businessPlanId }
+      });
+
+      let result = await this.dynamoDb.send(matrixCommand);
+      
+      if (result.Item && result.Item.roadmap) {
+        console.log('✅ DEBUG - Roadmap trouvée dans la matrice de solutions');
+        return this.formatRoadmapData(result.Item.roadmap);
+      }
+
+      // Ensuite essayer dans la table des CVPs
+      const cvpCommand = new GetCommand({
+        TableName: this.cvpTableName,
+        Key: { businessPlanId }
+      });
+
+      result = await this.dynamoDb.send(cvpCommand);
+      
+      if (result.Item && result.Item.roadmap) {
+        console.log('✅ DEBUG - Roadmap trouvée dans les CVPs');
+        return this.formatRoadmapData(result.Item.roadmap);
+      }
+
+      console.log('⚠️ DEBUG - Aucune roadmap trouvée pour le Business Plan:', businessPlanId);
+      return {
+        workstreams: [],
+        milestones: []
+      };
+    } catch (error) {
+      console.error(`Erreur lors de la récupération de la roadmap pour Business Plan ${businessPlanId}:`, error);
+      return {
+        workstreams: [],
+        milestones: []
+      };
+    }
+  }
+
+  /**
+   * Vérifie si l'analyse SWOT est complète
+   * @param swotAnalysis Analyse SWOT
+   * @returns true si l'analyse est complète, false sinon
+   */
+  public isSwotAnalysisComplete(swotAnalysis?: SwotAnalysis): boolean {
+    console.log('🔍 DEBUG - Validation analyse SWOT:', {
+      hasSwot: !!swotAnalysis,
+      strengths: swotAnalysis?.strengths?.length || 0,
+      weaknesses: swotAnalysis?.weaknesses?.length || 0,
+      opportunities: swotAnalysis?.opportunities?.length || 0,
+      threats: swotAnalysis?.threats?.length || 0
+    });
+
+    if (!swotAnalysis) {
+      console.log('❌ DEBUG - Pas d\'analyse SWOT');
+      return false;
+    }
+
+    // Vérifier qu'il y a au moins un élément dans chaque catégorie
+    const hasStrengths = swotAnalysis.strengths && swotAnalysis.strengths.length > 0;
+    const hasWeaknesses = swotAnalysis.weaknesses && swotAnalysis.weaknesses.length > 0;
+    const hasOpportunities = swotAnalysis.opportunities && swotAnalysis.opportunities.length > 0;
+    const hasThreats = swotAnalysis.threats && swotAnalysis.threats.length > 0;
+
+    const isComplete = hasStrengths && hasWeaknesses && hasOpportunities && hasThreats;
+    
+    if (!isComplete) {
+      console.log('⚠️ DEBUG - Analyse SWOT incomplète:', {
+        hasStrengths,
+        hasWeaknesses,
+        hasOpportunities,
+        hasThreats
+      });
+    } else {
+      console.log('✅ DEBUG - Analyse SWOT complète');
+    }
+
+    return isComplete;
   }
 }
 

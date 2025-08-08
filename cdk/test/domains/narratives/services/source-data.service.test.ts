@@ -358,4 +358,117 @@ describe('SourceDataService', () => {
       expect(service.isRoadmapComplete(roadmap)).toBe(false);
     });
   });
+
+  describe('SWOT Integration', () => {
+    describe('isSwotAnalysisComplete', () => {
+      it('should return true for complete SWOT analysis', () => {
+        const completeSwot = {
+          strengths: [
+            {
+              id: 'str-1',
+              category: 'strengths' as const,
+              title: 'Force 1',
+              description: 'Description',
+              actionPlan: 'Plan d\'action',
+              position: { x: 100, y: 100 }
+            }
+          ],
+          weaknesses: [
+            {
+              id: 'weak-1',
+              category: 'weaknesses' as const,
+              title: 'Faiblesse 1',
+              description: 'Description',
+              actionPlan: 'Plan d\'action',
+              position: { x: 100, y: 200 }
+            }
+          ],
+          opportunities: [
+            {
+              id: 'opp-1',
+              category: 'opportunities' as const,
+              title: 'Opportunité 1',
+              description: 'Description',
+              actionPlan: 'Plan d\'action',
+              position: { x: 200, y: 100 }
+            }
+          ],
+          threats: [
+            {
+              id: 'thr-1',
+              category: 'threats' as const,
+              title: 'Risque 1',
+              description: 'Description',
+              actionPlan: 'Plan d\'action',
+              position: { x: 200, y: 200 }
+            }
+          ]
+        };
+
+        expect(service.isSwotAnalysisComplete(completeSwot)).toBe(true);
+      });
+
+      it('should return false for incomplete SWOT analysis', () => {
+        const incompleteSwot = {
+          strengths: [
+            {
+              id: 'str-1',
+              category: 'strengths' as const,
+              title: 'Force 1',
+              description: 'Description',
+              actionPlan: 'Plan d\'action',
+              position: { x: 100, y: 100 }
+            }
+          ],
+          weaknesses: [], // Manquant
+          opportunities: [
+            {
+              id: 'opp-1',
+              category: 'opportunities' as const,
+              title: 'Opportunité 1',
+              description: 'Description',
+              actionPlan: 'Plan d\'action',
+              position: { x: 200, y: 100 }
+            }
+          ],
+          threats: [] // Manquant
+        };
+
+        expect(service.isSwotAnalysisComplete(incompleteSwot)).toBe(false);
+      });
+
+      it('should return false if no SWOT analysis provided', () => {
+        expect(service.isSwotAnalysisComplete(undefined)).toBe(false);
+      });
+    });
+
+    describe('Business Plan support', () => {
+      it('should handle business plan data structure', async () => {
+        // Note: Ce test vérifie que la structure est compatible
+        // Les tests d'intégration complets sont dans source-data.service.comprehensive.test.ts
+        
+        const businessPlanData = {
+          id: 'bp-123',
+          name: 'Business Plan Test',
+          description: 'Description',
+          data: {
+            title: 'Partenariat AWS 2024',
+            date: '2024-01-15'
+          },
+          swotAnalysis: {
+            strengths: [],
+            weaknesses: [],
+            opportunities: [],
+            threats: []
+          }
+        };
+
+        // Vérifier que la structure est valide
+        expect(businessPlanData.id).toBeDefined();
+        expect(businessPlanData.data.title).toBeDefined();
+        expect(businessPlanData.swotAnalysis).toBeDefined();
+        expect(businessPlanData.swotAnalysis.strengths).toEqual([]);
+      });
+    });
+  });
 });

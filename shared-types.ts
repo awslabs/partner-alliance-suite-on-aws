@@ -525,3 +525,124 @@ export const NarrativeValidation = {
     maxLength: 3500          // Équivalent approximatif d'une page Word avec marges étroites, police Calibri 11
   }
 } as const;
+
+// ============================================================================
+// BUSINESS PLAN ET SWOT - DÉFINITION CANONIQUE
+// ============================================================================
+
+/**
+ * Business Plan - Conteneur principal pour organiser l'analyse stratégique
+ * Sert de point central pour regrouper SWOT, matrice des solutions, roadmap et narrative
+ */
+export interface BusinessPlan extends BaseEntity {
+  title: string;               // Titre du Business Plan
+  date: string;                // Date associée au Business Plan (format ISO)
+}
+
+/**
+ * SWOT Category - Catégories d'analyse SWOT
+ */
+export type SwotCategory = 'strengths' | 'weaknesses' | 'opportunities' | 'threats';
+
+/**
+ * SWOT Item - Élément individuel d'analyse SWOT
+ * Représente un post-it dans la grille SWOT avec son contenu et plan d'action
+ */
+export interface SwotItem extends BaseEntity {
+  businessPlanId: string;      // ID du Business Plan parent
+  category: SwotCategory;      // Catégorie SWOT
+  title: string;               // Titre de l'élément
+  description: string;         // Description détaillée
+  actionPlan: string;          // Plan d'action (amplifier/accélérer ou adresser/mitiger)
+  position: {                  // Position du post-it dans la grille
+    x: number;
+    y: number;
+  };
+}
+
+/**
+ * Create Business Plan Request - Données pour créer un nouveau Business Plan
+ */
+export interface CreateBusinessPlanRequest {
+  title: string;
+  date: string;
+  userId: string;
+}
+
+/**
+ * Update Business Plan Request - Données pour mettre à jour un Business Plan
+ */
+export interface UpdateBusinessPlanRequest {
+  id: string;
+  title?: string;
+  date?: string;
+  userId: string;
+}
+
+/**
+ * Create SWOT Item Request - Données pour créer un nouvel élément SWOT
+ */
+export interface CreateSwotItemRequest {
+  businessPlanId: string;
+  category: SwotCategory;
+  title: string;
+  description: string;
+  actionPlan: string;
+  position: { x: number; y: number };
+  userId: string;
+}
+
+/**
+ * Update SWOT Item Request - Données pour mettre à jour un élément SWOT
+ */
+export interface UpdateSwotItemRequest {
+  id: string;
+  title?: string;
+  description?: string;
+  actionPlan?: string;
+  position?: { x: number; y: number };
+  userId: string;
+}
+
+/**
+ * SWOT Analysis - Analyse SWOT complète pour un Business Plan
+ * Regroupe tous les éléments SWOT organisés par catégorie
+ */
+export interface SwotAnalysis {
+  businessPlanId: string;
+  strengths: SwotItem[];
+  weaknesses: SwotItem[];
+  opportunities: SwotItem[];
+  threats: SwotItem[];
+}
+
+/**
+ * Business Plan Context - Contexte complet d'un Business Plan
+ * Inclut le Business Plan et tous ses éléments associés
+ */
+export interface BusinessPlanContext {
+  businessPlan: BusinessPlan;
+  swotAnalysis?: SwotAnalysis;
+  solutionMatrix?: any;        // Référence à la matrice de solutions existante
+  roadmap?: any;               // Référence à la roadmap existante
+  narratives?: any[];          // Références aux narratives existants
+}
+
+// ============================================================================
+// VALIDATION RULES - BUSINESS PLAN ET SWOT
+// ============================================================================
+
+export const BusinessPlanValidation = {
+  title: { min: 2, max: 200 },
+  date: { pattern: /^\d{4}-\d{2}-\d{2}$/ }  // Format ISO date (YYYY-MM-DD)
+} as const;
+
+export const SwotItemValidation = {
+  title: { min: 2, max: 100 },
+  description: { min: 10, max: 1000 },
+  actionPlan: { min: 10, max: 1000 },
+  position: {
+    x: { min: 0, max: 1000 },
+    y: { min: 0, max: 1000 }
+  }
+} as const;

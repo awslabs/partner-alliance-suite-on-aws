@@ -206,4 +206,256 @@ describe('NarrativeGenerationService - Version simplifiée', () => {
       expect(typeof lastPrompt).toBe('string');
     });
   });
+
+  describe('SWOT Integration', () => {
+    const mockBusinessPlanData = {
+      id: 'bp-123',
+      name: 'Business Plan Test',
+      description: 'Description du business plan',
+      data: {
+        title: 'Partenariat AWS 2024',
+        date: '2024-01-15',
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'user-123'
+      },
+      roadmap: {
+        workstreams: [
+          {
+            id: 'ws-1',
+            name: 'Migration Cloud',
+            description: 'Migration vers AWS',
+            activities: [
+              {
+                id: 'act-1',
+                name: 'Évaluation',
+                description: 'Évaluation de l\'infrastructure',
+                startDate: '2024-02-01',
+                endDate: '2024-02-15'
+              }
+            ]
+          }
+        ],
+        milestones: [
+          {
+            id: 'ms-1',
+            name: 'Go-Live',
+            description: 'Mise en production',
+            targetDate: '2024-06-01',
+            workstreamId: 'ws-1'
+          }
+        ]
+      },
+      swotAnalysis: {
+        strengths: [
+          {
+            id: 'str-1',
+            category: 'strengths' as const,
+            title: 'Expertise technique',
+            description: 'Équipe expérimentée en cloud',
+            actionPlan: 'Développer des centres d\'excellence',
+            position: { x: 100, y: 100 }
+          }
+        ],
+        weaknesses: [
+          {
+            id: 'weak-1',
+            category: 'weaknesses' as const,
+            title: 'Budget limité',
+            description: 'Contraintes budgétaires',
+            actionPlan: 'Optimiser les coûts et chercher des financements',
+            position: { x: 100, y: 200 }
+          }
+        ],
+        opportunities: [
+          {
+            id: 'opp-1',
+            category: 'opportunities' as const,
+            title: 'Marché en croissance',
+            description: 'Demande croissante pour le cloud',
+            actionPlan: 'Accélérer la commercialisation',
+            position: { x: 200, y: 100 }
+          }
+        ],
+        threats: [
+          {
+            id: 'thr-1',
+            category: 'threats' as const,
+            title: 'Concurrence',
+            description: 'Concurrents agressifs',
+            actionPlan: 'Différenciation par la valeur ajoutée',
+            position: { x: 200, y: 200 }
+          }
+        ]
+      }
+    };
+
+    describe('generateNarrative avec Business Plan et SWOT', () => {
+      it('devrait générer un narrative avec intégration SWOT complète', async () => {
+        // Arrange
+        mockSourceDataService.getSourceData.mockResolvedValue(mockBusinessPlanData);
+
+        // Act
+        const result = await service.generateNarrative('business-plan', 'bp-123', 'user-123');
+
+        // Assert
+        expect(result).toBeDefined();
+        expect(result.businessPlanId).toBe('bp-123');
+        expect(result.content).toBe('Generated narrative content');
+        expect(result.isGenerated).toBe(true);
+        
+        // Vérifier que le prompt contient les données SWOT
+        const lastPrompt = service.getLastPrompt();
+        expect(lastPrompt).toContain('ANALYSE SWOT INTÉGRÉE');
+        expect(lastPrompt).toContain('FORCES (facteurs internes positifs)');
+        expect(lastPrompt).toContain('Expertise technique');
+        expect(lastPrompt).toContain('Plan d\'amplification: Développer des centres d\'excellence');
+        expect(lastPrompt).toContain('FAIBLESSES (facteurs internes négatifs)');
+        expect(lastPrompt).toContain('Budget limité');
+        expect(lastPrompt).toContain('Plan de mitigation: Optimiser les coûts');
+        expect(lastPrompt).toContain('OPPORTUNITÉS (facteurs externes positifs)');
+        expect(lastPrompt).toContain('Marché en croissance');
+        expect(lastPrompt).toContain('Plan d\'accélération: Accélérer la commercialisation');
+        expect(lastPrompt).toContain('RISQUES (facteurs externes négatifs)');
+        expect(lastPrompt).toContain('Concurrence');
+        expect(lastPrompt).toContain('Plan d\'adressage: Différenciation par la valeur ajoutée');
+      });
+
+      it('devrait générer un narrative sans SWOT si analyse manquante', async () => {
+        // Arrange
+        const businessPlanWithoutSwot = {
+          ...mockBusinessPlanData,
+          swotAnalysis: undefined
+        };
+        mockSourceDataService.getSourceData.mockResolvedValue(businessPlanWithoutSwot);
+
+        // Act
+        const result = await service.generateNarrative('business-plan', 'bp-123', 'user-123');
+
+        // Assert
+        expect(result).toBeDefined();
+        expect(result.businessPlanId).toBe('bp-123');
+        
+        // Vérifier que le prompt ne contient pas de données SWOT
+        const lastPrompt = service.getLastPrompt();
+        expect(lastPrompt).not.toContain('ANALYSE SWOT INTÉGRÉE');
+        expect(lastPrompt).not.toContain('INSTRUCTIONS SPÉCIALES SWOT');
+      });
+
+      it('devrait générer un narrative avec SWOT partielle', async () => {
+        // Arrange
+        const businessPlanWithPartialSwot = {
+          ...mockBusinessPlanData,
+          swotAnalysis: {
+            strengths: mockBusinessPlanData.swotAnalysis.strengths,
+            weaknesses: [],
+            opportunities: mockBusinessPlanData.swotAnalysis.opportunities,
+            threats: []
+          }
+        };
+        mockSourceDataService.getSourceData.mockResolvedValue(businessPlanWithPartialSwot);
+
+        // Act
+        const result = await service.generateNarrative('business-plan', 'bp-123', 'user-123');
+
+        // Assert
+        expect(result).toBeDefined();
+        
+        // Vérifier que le prompt contient les données SWOT disponibles
+        const lastPrompt = service.getLastPrompt();
+        expect(lastPrompt).toContain('ANALYSE SWOT INTÉGRÉE');
+        expect(lastPrompt).toContain('FORCES (facteurs internes positifs)');
+        expect(lastPrompt).toContain('OPPORTUNITÉS (facteurs externes positifs)');
+        expect(lastPrompt).not.toContain('FAIBLESSES (facteurs internes négatifs)');
+        expect(lastPrompt).not.toContain('RISQUES (facteurs externes négatifs)');
+      });
+    });
+
+    describe('generateNarrativeWithMissingElementsDetection', () => {
+      it('devrait détecter les éléments SWOT manquants', async () => {
+        // Arrange
+        const businessPlanWithIncompleteSwot = {
+          id: 'bp-123',
+          name: 'Business Plan Test',
+          description: 'Description',
+          data: { title: 'Test', date: '2024-01-01' },
+          swotAnalysis: {
+            strengths: [
+              {
+                id: 'str-1',
+                category: 'strengths' as const,
+                title: 'Force 1',
+                description: 'Description',
+                actionPlan: '', // Plan d'action manquant
+                position: { x: 100, y: 100 }
+              }
+            ],
+            weaknesses: [], // Catégorie manquante
+            opportunities: [
+              {
+                id: 'opp-1',
+                category: 'opportunities' as const,
+                title: 'Opportunité 1',
+                description: 'Description',
+                actionPlan: 'Plan complet',
+                position: { x: 200, y: 100 }
+              }
+            ],
+            threats: [] // Catégorie manquante
+          }
+        };
+
+        mockSourceDataService.getSourceData.mockResolvedValue(businessPlanWithIncompleteSwot);
+
+        // Act
+        const result = await service.generateNarrativeWithMissingElementsDetection('business-plan', 'bp-123', 'user-123');
+
+        // Assert
+        expect(result.narrative).toBeDefined();
+        expect(result.missingElements).toContain('Faiblesses (Weaknesses)');
+        expect(result.missingElements).toContain('Risques (Threats)');
+        expect(result.missingElements).toContain('1 éléments sans plan d\'action');
+      });
+
+      it('devrait retourner une liste vide si SWOT complet', async () => {
+        // Arrange
+        mockSourceDataService.getSourceData.mockResolvedValue(mockBusinessPlanData);
+
+        // Act
+        const result = await service.generateNarrativeWithMissingElementsDetection('business-plan', 'bp-123', 'user-123');
+
+        // Assert
+        expect(result.narrative).toBeDefined();
+        expect(result.missingElements).toHaveLength(0);
+      });
+    });
+
+    describe('Gestion des erreurs avec business plans', () => {
+      it('devrait gérer les erreurs de validation pour business-plan', async () => {
+        // Arrange
+        mockValidationService.validateSourceData.mockResolvedValue({
+          isValid: false,
+          errorMessage: 'Business Plan non trouvé'
+        });
+
+        // Act & Assert
+        await expect(
+          service.generateNarrative('business-plan', 'bp-invalid', 'user-123')
+        ).rejects.toThrow('Validation échouée: Business Plan non trouvé');
+      });
+
+      it('devrait gérer les types de source invalides', async () => {
+        // Arrange
+        mockValidationService.validateSourceData.mockResolvedValue({
+          isValid: false,
+          errorMessage: 'Type de source invalide: invalid-type'
+        });
+
+        // Act & Assert
+        await expect(
+          service.generateNarrative('invalid-type', 'id-123', 'user-123')
+        ).rejects.toThrow('Validation échouée: Type de source invalide: invalid-type');
+      });
+    });
+  });
 });

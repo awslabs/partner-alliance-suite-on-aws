@@ -763,10 +763,9 @@ describe('SourceDataService - Comprehensive Tests', () => {
       mockSend.mockResolvedValue({ Item: mockSolutionMatrixData });
 
       // This would be caught at TypeScript level, but testing runtime behavior
-      const result = await service.getSourceData('unknown-type' as any, 'test-123');
-      
-      // Should still work with fallback behavior
-      expect(result).toBeDefined();
+      await expect(service.getSourceData('unknown-type' as any, 'test-123'))
+        .rejects
+        .toThrow('Impossible de récupérer les données de la source: Type de source non supporté: unknown-type');
     });
   });
 });
