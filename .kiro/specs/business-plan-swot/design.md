@@ -104,7 +104,9 @@ sequenceDiagram
 ```
 # Business Plans (accessible via menu "Plan")
 GET /api/business-plans - Liste tous les Business Plans
+GET /api/business-plans?includeCompletion=true - Liste avec statuts de completion
 GET /api/business-plans/{id} - Récupère un Business Plan avec ses éléments associés
+GET /api/business-plans/{id}/completion - Récupère le statut de completion d'un Business Plan
 POST /api/business-plans - Crée un nouveau Business Plan
 PUT /api/business-plans/{id} - Met à jour un Business Plan
 DELETE /api/business-plans/{id} - Supprime un Business Plan et ses éléments
@@ -127,6 +129,86 @@ Le service Business Plan gère :
 - Association avec les matrices, roadmaps et narratives existants
 - Gestion des relations et de l'intégrité référentielle
 - Suppression en cascade des éléments associés
+- **Calcul du statut de completion** pour chaque Business Plan
+
+#### 1.4.1 Service de Calcul de Completion
+
+```typescript
+interface CompletionCalculatorService {
+  calculateCompletionStatus(businessPlanId: string): Promise<CompletionStatus>;
+  calculateBulkCompletionStatus(businessPlanIds: string[]): Promise<Map<string, CompletionStatus>>;
+}
+
+class CompletionCalculator {
+  async calculateSwotStatus(businessPlanId: string): Promise<SwotCompletionStatus> {
+    const swotItems = await this.swotService.getByBusinessPlanId(businessPlanId);
+    
+    const categoryCounts = {
+      strengths: swotItems.filter(item => item.category === 'strengths').length,
+      weaknesses: swotItems.filter(item => item.category === 'weaknesses').length,
+      opportunities: swotItems.filter(item => item.category === 'opportunities').length,
+      threats: swotItems.filter(item => item.category === 'threats').length
+    };
+    
+    const filledCategories = Object.values(categoryCounts).filter(count => count > 0).length;
+    const totalItems = Object.values(categoryCounts).reduce((sum, count) => sum + count, 0);
+    
+    let status: 'empty' | 'partial' | 'complete';
+    if (totalItems === 0) {
+      status = 'empty';
+    } else if (filledCategories === 4) {
+      status = 'complete';
+    } else {
+      status = 'partial';
+    }
+    
+    return {
+      status,
+      count: totalItems,
+      details: categoryCounts
+    };
+  }
+  
+  async calculateMatrixStatus(businessPlanId: string): Promise<ComponentStatus> {
+    const matrix = await this.matrixService.getByBusinessPlanId(businessPlanId);
+    return {
+      status: matrix ? 'present' : 'absent',
+      id: matrix?.id
+    };
+  }
+  
+  async calculateRoadmapStatus(businessPlanId: string): Promise<ComponentStatus> {
+    const matrix = await this.matrixService.getByBusinessPlanId(businessPlanId);
+    const hasRoadmap = matrix?.roadmap != null;
+    return {
+      status: hasRoadmap ? 'present' : 'absent',
+      id: matrix?.id
+    };
+  }
+  
+  async calculateNarrativeStatus(businessPlanId: string): Promise<NarrativeStatus> {
+    const narratives = await this.narrativeService.getByBusinessPlanId(businessPlanId);
+    return {
+      status: narratives.length > 0 ? 'present' : 'absent',
+      count: narratives.length
+    };
+  }
+  
+  calculateOverallScore(status: CompletionStatus): OverallStatus {
+    let score = 0;
+    
+    if (status.swot.status === 'complete') score++;
+    if (status.matrix.status === 'present') score++;
+    if (status.roadmap.status === 'present') score++;
+    if (status.narrative.status === 'present') score++;
+    
+    return {
+      score,
+      percentage: Math.round((score / 4) * 100)
+    };
+  }
+}
+```
 
 #### 1.5 Service SWOT
 
@@ -153,15 +235,120 @@ interface BusinessPlanListProps {
   businessPlans: BusinessPlan[];
   onCreateNew: () => void;
   onSelectPlan: (id: string) => void;
+  onSortByCompletion?: (direction: 'asc' | 'desc') => void;
+}
+
+interface BusinessPlanWithCompletion extends BusinessPlan {
+  completionStatus: CompletionStatus;
+}
+
+interface CompletionStatus {
+  swot: {
+    status: 'empty' | 'partial' | 'complete';
+    count: number;
+    details: {
+      strengths: number;
+      weaknesses: number;
+      opportunities: number;
+      threats: number;
+    };
+  };
+  matrix: {
+    status: 'present' | 'absent';
+    id?: string;
+  };
+  roadmap: {
+    status: 'present' | 'absent';
+    id?: string;
+  };
+  narrative: {
+    status: 'present' | 'absent';
+    count: number;
+  };
+  overall: {
+    score: number; // 0-4 (nombre de composants complétés)
+    percentage: number; // 0-100%
+  };
 }
 ```
 
 Fonctionnalités :
 - Affichage en grille ou liste des Business Plans
+- **Colonne "État de Completion"** avec indicateur visuel multi-composants
 - Bouton de création rapide
 - Recherche et filtrage
+- **Tri par état de completion** (score global)
 - Actions contextuelles (modifier, supprimer)
 - Intégration dans le menu "Plan" de l'application
+
+#### 2.1.1 Composant Indicateur de Completion
+
+```typescript
+interface CompletionIndicatorProps {
+  status: CompletionStatus;
+  businessPlanId: string;
+  onComponentClick: (component: 'swot' | 'matrix' | 'roadmap' | 'narrative') => void;
+  showTooltip?: boolean;
+}
+```
+
+Design de l'indicateur :
+
+```mermaid
+graph LR
+    CompletionIndicator[Indicateur de Completion] --> SwotBadge[Badge SWOT]
+    CompletionIndicator --> MatrixBadge[Badge Matrice]
+    CompletionIndicator --> RoadmapBadge[Badge Roadmap]
+    CompletionIndicator --> NarrativeBadge[Badge Narrative]
+    CompletionIndicator --> OverallScore[Score Global]
+    
+    SwotBadge --> SwotTooltip[Tooltip: Forces: 2, Faiblesses: 1, etc.]
+    MatrixBadge --> MatrixTooltip[Tooltip: Matrice présente/absente]
+    RoadmapBadge --> RoadmapTooltip[Tooltip: Roadmap présente/absente]
+    NarrativeBadge --> NarrativeTooltip[Tooltip: X narratives générés]
+```
+
+**Codes couleur et icônes :**
+
+| Composant | État | Couleur | Icône | Description |
+|-----------|------|---------|-------|-------------|
+| SWOT | Vide | Rouge (#EF4444) | ⚪ | Aucun élément SWOT |
+| SWOT | Partiel | Orange (#F59E0B) | 🟡 | 1-3 catégories remplies |
+| SWOT | Complet | Vert (#10B981) | 🟢 | 4 catégories remplies |
+| Matrice | Absente | Gris (#6B7280) | 📊 | Pas de matrice associée |
+| Matrice | Présente | Vert (#10B981) | 📊 | Matrice associée |
+| Roadmap | Absente | Gris (#6B7280) | 🗓️ | Pas de roadmap associée |
+| Roadmap | Présente | Vert (#10B981) | 🗓️ | Roadmap associée |
+| Narrative | Absent | Gris (#6B7280) | 📝 | Aucun narrative |
+| Narrative | Présent | Vert (#10B981) | 📝 | Narrative(s) généré(s) |
+
+**Layout de l'indicateur :**
+
+```
+┌─────────────────────────────────────┐
+│ [🟢] [📊] [🗓️] [📝]    3/4 (75%)   │
+│  SWOT Matrix Roadmap Narrative      │
+└─────────────────────────────────────┘
+```
+
+**Tooltip détaillé :**
+
+```
+┌─────────────────────────────────────┐
+│ État de Completion                  │
+├─────────────────────────────────────┤
+│ 🟢 SWOT: Complet (8 éléments)      │
+│    • Forces: 2                     │
+│    • Faiblesses: 2                 │
+│    • Opportunités: 2               │
+│    • Menaces: 2                    │
+│ 📊 Matrice: Présente               │
+│ 🗓️ Roadmap: Présente               │
+│ 📝 Narrative: 1 généré             │
+├─────────────────────────────────────┤
+│ Score global: 4/4 (100%)           │
+└─────────────────────────────────────┘
+```
 
 #### 2.2 Composant Détails Business Plan
 

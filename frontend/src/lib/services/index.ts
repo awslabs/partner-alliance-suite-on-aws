@@ -3,6 +3,7 @@ export * from './api.service';
 export * from './auth.service';
 export * from './aws-credentials.service';
 export * from './business-plan.service';
+export * from './completion.service';
 export * from './customer-references.service';
 export * from './cvp.service';
 export * from './export.service';

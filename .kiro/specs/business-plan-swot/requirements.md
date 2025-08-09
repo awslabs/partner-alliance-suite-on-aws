@@ -139,3 +139,22 @@ La fonctionnalité "Business Plan et SWOT" vise à introduire un nouveau concept
 6. QUAND l'utilisateur effectue des actions ALORS le système DOIT fournir un feedback visuel approprié (loading, success, error)
 7. QUAND l'interface est affichée ALORS elle DOIT être responsive et fonctionnelle sur différentes tailles d'écran
 8. QUAND l'utilisateur survole un post-it SWOT ALORS le système DOIT afficher un aperçu du contenu (titre et début de la description)
+
+### Exigence 10 : Indicateur de Completion des Business Plans
+
+**Récit Utilisateur :** En tant qu'utilisateur, je veux voir en un coup d'œil l'état de completion de mes Business Plans dans la liste, afin de prioriser mon travail et identifier rapidement les analyses incomplètes.
+
+#### Critères d'Acceptation
+
+1. QUAND l'utilisateur accède à la liste des Business Plans ALORS le système DOIT afficher une colonne "État de Completion" avec un indicateur visuel
+2. QUAND un Business Plan a des éléments SWOT ALORS l'indicateur DOIT montrer le statut SWOT (vide, partiel, complet)
+3. QUAND un Business Plan a une matrice de solution associée ALORS l'indicateur DOIT montrer le statut Matrice (présente/absente)
+4. QUAND un Business Plan a une roadmap associée ALORS l'indicateur DOIT montrer le statut Roadmap (présente/absente)
+5. QUAND un Business Plan a un narrative généré ALORS l'indicateur DOIT montrer le statut Narrative (présent/absent)
+6. QUAND l'utilisateur survole l'indicateur de completion ALORS le système DOIT afficher un tooltip détaillé avec le nombre d'éléments par catégorie
+7. QUAND l'indicateur est affiché ALORS il DOIT utiliser des codes couleur intuitifs (vert=complet, orange=partiel, rouge=vide, gris=non applicable)
+8. QUAND l'indicateur est affiché ALORS il DOIT utiliser des icônes ou badges pour chaque composant (SWOT, Matrice, Roadmap, Narrative)
+9. QUAND l'utilisateur clique sur un élément de l'indicateur ALORS le système DOIT rediriger vers l'onglet correspondant du Business Plan
+10. QUAND la liste est triée ALORS l'utilisateur DOIT pouvoir trier par état de completion pour identifier rapidement les Business Plans à compléter
+11. QUAND l'indicateur calcule le statut SWOT ALORS il DOIT considérer qu'un SWOT est "complet" s'il contient au moins un élément dans chaque catégorie (Forces, Faiblesses, Opportunités, Menaces)
+12. QUAND l'indicateur calcule le statut global ALORS il DOIT fournir un score de completion global (ex: 3/4 composants complétés)

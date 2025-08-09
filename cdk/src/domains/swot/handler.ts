@@ -1,17 +1,14 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult, Context } from 'aws-lambda';
 import {
   SwotItem,
-  SwotCategory,
   CreateSwotItemRequest,
   UpdateSwotItemRequest,
-  SwotExportRequest,
   BusinessPlan,
   SWOT_CATEGORIES
 } from '../../shared/types';
 import { createRepository } from '../../shared/infrastructure/dynamodb-client';
 import {
   successResponse,
-  paginatedResponse,
   noContentResponse,
   methodNotAllowedResponse,
   corsResponse
@@ -20,7 +17,6 @@ import {
   withErrorHandling,
   parseJsonBody,
   getPathParameter,
-  getPaginationParams,
   getUserFromEvent,
   generateId,
   generateTimestamp,
@@ -33,6 +29,10 @@ import {
   validateStringLength,
   validateEnumField
 } from '../../shared/utils/validation.utils';
+import {
+  generateSwotPowerPoint,
+  generatePowerPointFileName
+} from '../../shared/utils/powerpoint-export.utils';
 
 // Repository DynamoDB pour SWOT
 const repository = createRepository<SwotItem>(process.env.SWOT_TABLE_NAME!);
@@ -234,15 +234,51 @@ async function exportSwotToPowerPoint(event: APIGatewayProxyEvent, context: Cont
     { ':businessPlanId': businessPlanId }
   );
   
-  // TODO: Implémenter la génération PowerPoint avec PptxGenJS
-  // Pour l'instant, retourner une réponse de placeholder
-  logInfo('PowerPoint export not yet implemented', { businessPlanId, itemsCount: swotItems.length }, context.awsRequestId);
+  logInfo('Generating PowerPoint presentation', { 
+    businessPlanId, 
+    businessPlanTitle: businessPlan.title,
+    itemsCount: swotItems.length 
+  }, context.awsRequestId);
   
-  return successResponse({
-    message: 'PowerPoint export feature will be implemented in a future version',
-    businessPlan,
-    swotItemsCount: swotItems.length
-  }, 200, context.awsRequestId);
+  try {
+    // Générer la présentation PowerPoint
+    const pptxBuffer = await generateSwotPowerPoint({
+      businessPlan,
+      swotItems
+    });
+    
+    // Générer le nom de fichier
+    const fileName = generatePowerPointFileName(businessPlan);
+    
+    logInfo('PowerPoint presentation generated successfully', { 
+      businessPlanId, 
+      fileName,
+      bufferSize: pptxBuffer.length 
+    }, context.awsRequestId);
+    
+    // Retourner le fichier en tant que réponse binaire
+    return {
+      statusCode: 200,
+      headers: {
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'Content-Disposition': `attachment; filename="${fileName}"`,
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
+        'Access-Control-Allow-Methods': 'GET,OPTIONS',
+        'X-Request-ID': context.awsRequestId
+      },
+      body: pptxBuffer.toString('base64'),
+      isBase64Encoded: true
+    };
+    
+  } catch (error) {
+    logInfo('Error generating PowerPoint presentation', { 
+      businessPlanId, 
+      error: error instanceof Error ? error.message : 'Unknown error' 
+    }, context.awsRequestId);
+    
+    throw new Error(`Failed to generate PowerPoint presentation: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
 }
 
 // Handler principal

@@ -2,12 +2,17 @@
   import { createEventDispatcher } from "svelte";
   import { goto } from "$app/navigation";
   import type { BusinessPlanWithRelations } from "$lib/types/business-plan";
+  import type { BusinessPlanWithCompletion, CompletionStatus } from "../../../shared-types";
   import Icon from "$lib/components/ui/Icon.svelte";
   import Pagination from "$lib/components/ui/Pagination.svelte";
   import SearchAndFilter from "$lib/components/ui/SearchAndFilter.svelte";
+  import CompletionIndicator from "./CompletionIndicator.svelte";
+  import { completionService } from "$lib/services/completion.service";
 
   // Props
   export let businessPlans: BusinessPlanWithRelations[] = [];
+  export let businessPlansWithCompletion: BusinessPlanWithCompletion[] = [];
+  export let showCompletion: boolean = true;
   export let loading = false;
   export let error: string | null = null;
   export let pagination = {
@@ -27,17 +32,28 @@
     limitChange: { limit: number };
     search: { query: string };
     create: void;
+    sortByCompletion: { enabled: boolean };
+    toggleCompletion: { enabled: boolean };
   }>();
 
   let selectedItems: Set<string> = new Set();
   let showDeleteConfirm = false;
   let itemToDelete: BusinessPlanWithRelations | null = null;
   let searchQuery = '';
+  let sortByCompletion = false;
+
+  // Données combinées pour l'affichage
+  $: displayBusinessPlans = showCompletion ? businessPlansWithCompletion : businessPlans;
+  
+  // Tri par completion si activé
+  $: sortedBusinessPlans = sortByCompletion && showCompletion 
+    ? completionService.sortByCompletionLevel(businessPlansWithCompletion)
+    : displayBusinessPlans;
 
   const handleSelectAll = (event: Event) => {
     const target = event.target as HTMLInputElement;
     if (target.checked) {
-      selectedItems = new Set(businessPlans.map((bp) => bp.id));
+      selectedItems = new Set(sortedBusinessPlans.map((bp) => bp.id));
     } else {
       selectedItems = new Set();
     }
@@ -52,7 +68,7 @@
     selectedItems = selectedItems;
   };
 
-  const handleDelete = (item: BusinessPlanWithRelations) => {
+  const handleDelete = (item: BusinessPlanWithRelations | BusinessPlanWithCompletion) => {
     itemToDelete = item;
     showDeleteConfirm = true;
   };
@@ -79,6 +95,36 @@
     dispatch("create");
   };
 
+  const handleSortByCompletion = () => {
+    sortByCompletion = !sortByCompletion;
+    dispatch("sortByCompletion", { enabled: sortByCompletion });
+  };
+
+  const handleToggleCompletion = () => {
+    showCompletion = !showCompletion;
+    dispatch("toggleCompletion", { enabled: showCompletion });
+  };
+
+  const handleCompletionClick = (event: CustomEvent<{ component: string; businessPlanId: string }>) => {
+    const { component, businessPlanId } = event.detail;
+    
+    // Navigation vers l'onglet approprié du Business Plan
+    switch (component) {
+      case 'swot':
+        goto(`/dashboard/business-plan/${businessPlanId}?tab=swot`);
+        break;
+      case 'matrix':
+        goto(`/dashboard/business-plan/${businessPlanId}?tab=matrix`);
+        break;
+      case 'roadmap':
+        goto(`/dashboard/business-plan/${businessPlanId}?tab=roadmap`);
+        break;
+      case 'narrative':
+        goto(`/dashboard/business-plan/${businessPlanId}?tab=narrative`);
+        break;
+    }
+  };
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("fr-FR");
   };
@@ -91,6 +137,10 @@
     if (businessPlan.hasNarrative) badges.push({ label: 'Narrative', class: 'badge-info' });
     return badges;
   };
+
+  const hasCompletionStatus = (bp: any): bp is BusinessPlanWithCompletion => {
+    return bp.completionStatus !== undefined;
+  };
 </script>
 
 <div class="card bg-base-100 shadow">
@@ -100,9 +150,9 @@
       <div>
         <p class="text-sm text-base-content/70">
           {pagination.total || 0} Business Plan{(pagination.total || 0) !== 1 ? "s" : ""} au total
-          {#if businessPlans?.length > 0}
+          {#if sortedBusinessPlans?.length > 0}
             <span class="text-xs opacity-60">
-              ({businessPlans.length} affiché{businessPlans.length !== 1 ? "s" : ""})
+              ({sortedBusinessPlans.length} affiché{sortedBusinessPlans.length !== 1 ? "s" : ""})
             </span>
           {/if}
         </p>
@@ -121,6 +171,35 @@
           Nouveau Business Plan
         </button>
       </div>
+    </div>
+
+    <!-- Contrôles de tri et affichage -->
+    <div class="flex gap-4 items-center mb-4">
+      <div class="form-control">
+        <label class="label cursor-pointer">
+          <span class="label-text mr-2">Afficher la completion</span>
+          <input 
+            type="checkbox" 
+            class="toggle toggle-primary" 
+            bind:checked={showCompletion}
+            on:change={handleToggleCompletion}
+          />
+        </label>
+      </div>
+      
+      {#if showCompletion}
+        <div class="form-control">
+          <label class="label cursor-pointer">
+            <span class="label-text mr-2">Trier par completion</span>
+            <input 
+              type="checkbox" 
+              class="toggle toggle-secondary" 
+              bind:checked={sortByCompletion}
+              on:change={handleSortByCompletion}
+            />
+          </label>
+        </div>
+      {/if}
     </div>
 
     <!-- Recherche et filtres -->
@@ -148,7 +227,7 @@
           Réessayer
         </button>
       </div>
-    {:else if !businessPlans || businessPlans.length === 0}
+    {:else if !sortedBusinessPlans || sortedBusinessPlans.length === 0}
       <div class="hero min-h-96">
         <div class="hero-content text-center">
           <div class="max-w-md">
@@ -176,20 +255,31 @@
                     type="checkbox"
                     class="checkbox"
                     on:change={handleSelectAll}
-                    checked={selectedItems.size === (businessPlans?.length || 0) && (businessPlans?.length || 0) > 0}
+                    checked={selectedItems.size === (sortedBusinessPlans?.length || 0) && (sortedBusinessPlans?.length || 0) > 0}
                   />
                 </label>
               </th>
               <th>Titre</th>
               <th>Date</th>
-              <th>Éléments</th>
+              {#if showCompletion}
+                <th>
+                  <div class="flex items-center gap-2">
+                    État de Completion
+                    {#if sortByCompletion}
+                      <Icon name="arrow-down" size="xs" class="text-primary" />
+                    {/if}
+                  </div>
+                </th>
+              {:else}
+                <th>Éléments</th>
+              {/if}
               <th>Date de création</th>
               <th>Dernière modification</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {#each businessPlans as businessPlan}
+            {#each sortedBusinessPlans as businessPlan}
               <tr class="hover:bg-base-200" class:bg-primary={selectedItems.has(businessPlan.id)} class:bg-opacity-10={selectedItems.has(businessPlan.id)}>
                 <th>
                   <label>
@@ -208,16 +298,27 @@
                   <div class="text-sm">{formatDate(businessPlan.date)}</div>
                 </td>
                 <td>
-                  <div class="flex flex-wrap gap-1">
-                    {#each getRelationsBadges(businessPlan) as badge}
-                      <div class="badge {badge.class} badge-sm">
-                        {badge.label}
-                      </div>
-                    {/each}
-                    {#if getRelationsBadges(businessPlan).length === 0}
-                      <div class="text-sm opacity-50">Aucun élément</div>
-                    {/if}
-                  </div>
+                  {#if showCompletion && hasCompletionStatus(businessPlan)}
+                    <div class="flex justify-center" on:click|stopPropagation>
+                      <CompletionIndicator 
+                        status={businessPlan.completionStatus}
+                        businessPlanId={businessPlan.id}
+                        size="sm"
+                        on:componentClick={handleCompletionClick}
+                      />
+                    </div>
+                  {:else}
+                    <div class="flex flex-wrap gap-1">
+                      {#each getRelationsBadges(businessPlan) as badge}
+                        <div class="badge {badge.class} badge-sm">
+                          {badge.label}
+                        </div>
+                      {/each}
+                      {#if getRelationsBadges(businessPlan).length === 0}
+                        <div class="text-sm opacity-50">Aucun élément</div>
+                      {/if}
+                    </div>
+                  {/if}
                 </td>
                 <td class="text-sm opacity-70">{formatDate(businessPlan.createdAt)}</td>
                 <td class="text-sm opacity-70">{formatDate(businessPlan.updatedAt)}</td>

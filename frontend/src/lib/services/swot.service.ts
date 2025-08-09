@@ -2,8 +2,7 @@ import { apiService } from './api.service';
 import type {
   SwotItem,
   CreateSwotItemRequest,
-  UpdateSwotItemRequest,
-  SwotExportRequest
+  UpdateSwotItemRequest
 } from '$lib/types/domains.types';
 
 export class SwotService {
@@ -51,8 +50,8 @@ export class SwotService {
   /**
    * Exporter l'analyse SWOT en PowerPoint
    */
-  static async exportToPowerPoint(data: SwotExportRequest): Promise<Blob> {
-    const response = await apiService.post(`${this.BASE_PATH}/export/powerpoint`, data, {
+  static async exportToPowerPoint(businessPlanId: string): Promise<Blob> {
+    const response = await apiService.get(`${this.BASE_PATH}/business-plan/${businessPlanId}/export/powerpoint`, {
       responseType: 'blob'
     });
     return response.data;

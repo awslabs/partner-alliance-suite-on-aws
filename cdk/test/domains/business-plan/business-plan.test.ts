@@ -1,5 +1,5 @@
 import { APIGatewayProxyEvent, Context } from 'aws-lambda';
-import { BusinessPlan, CreateBusinessPlanRequest, UpdateBusinessPlanRequest } from '../../../src/shared/types';
+import { BusinessPlan, CreateBusinessPlanRequest, UpdateBusinessPlanRequest, CompletionStatus } from '../../../src/shared/types';
 
 // Helper function to create mock API Gateway events
 function createMockEvent(
@@ -51,6 +51,47 @@ jest.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
   createRepository: jest.fn(() => mockRepository),
 }));
 
+// Mock du service de calcul de completion
+const mockCompletionCalculatorService = {
+  calculateCompletionStatus: jest.fn(),
+  calculateBulkCompletionStatus: jest.fn(),
+};
+
+jest.mock('../../../src/shared/services/completion-calculator.service', () => ({
+  completionCalculatorService: mockCompletionCalculatorService,
+}));
+
+// Mock de withErrorHandling pour gérer les erreurs correctement
+jest.mock('../../../src/shared/utils/error.utils', () => ({
+  ...jest.requireActual('../../../src/shared/utils/error.utils'),
+  withErrorHandling: (fn: any) => async (event: any, context: any) => {
+    try {
+      return await fn(event, context);
+    } catch (error: any) {
+      const statusCode = error.message.includes('not found') ? 404 : 
+                        error.message.includes('Invalid') || error.message.includes('Maximum') || 
+                        error.message.includes('must be') || error.message.includes('Missing required') ||
+                        error.message.includes('cannot exceed') || error.message.includes('Expected format') ? 400 : 
+                        error.message.includes('Method') && error.message.includes('not allowed') ? 405 : 500;
+      
+      return {
+        statusCode,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        },
+        body: JSON.stringify({
+          success: false,
+          error: error.message,
+          requestId: context.awsRequestId
+        })
+      };
+    }
+  }
+}));
+
 // Mock des variables d'environnement
 process.env.BUSINESS_PLANS_TABLE_NAME = 'test-business-plans-table';
 
@@ -81,6 +122,25 @@ describe('Business Plan Handler', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    
+    // Mock par défaut pour le service de completion
+    const mockCompletionStatus: CompletionStatus = {
+      swot: {
+        status: 'empty',
+        count: 0,
+        details: { strengths: 0, weaknesses: 0, opportunities: 0, threats: 0 }
+      },
+      matrix: { status: 'absent' },
+      roadmap: { status: 'absent' },
+      narrative: { status: 'absent', count: 0 },
+      overall: { score: 0, percentage: 0 }
+    };
+    
+    mockCompletionCalculatorService.calculateCompletionStatus.mockResolvedValue(mockCompletionStatus);
+    mockCompletionCalculatorService.calculateBulkCompletionStatus.mockResolvedValue(new Map([
+      ['bp-1', mockCompletionStatus],
+      ['bp-2', mockCompletionStatus]
+    ]));
   });
 
   describe('GET /business-plans', () => {
@@ -186,7 +246,7 @@ describe('Business Plan Handler', () => {
       const event = createMockEvent('GET', '/business-plans/non-existent', { id: 'non-existent' }, null, null, mockUser.userId);
       const result = await handler(event, mockContext);
 
-      expect(result.statusCode).toBe(500); // Error handling converts to 500
+      expect(result.statusCode).toBe(404); // Not found error
       const responseBody = JSON.parse(result.body);
       expect(responseBody.success).toBe(false);
     });
@@ -224,7 +284,7 @@ describe('Business Plan Handler', () => {
       expect(result.statusCode).toBe(400);
       const responseBody = JSON.parse(result.body);
       expect(responseBody.success).toBe(false);
-      expect(responseBody.error.code).toBe('VALIDATION_ERROR');
+      expect(responseBody.error).toContain('Missing required');
     });
 
     it('should validate date format', async () => {
@@ -236,7 +296,7 @@ describe('Business Plan Handler', () => {
       const event = createMockEvent('POST', '/business-plans', null, null, JSON.stringify(invalidRequest), mockUser.userId);
       const result = await handler(event, mockContext);
 
-      expect(result.statusCode).toBe(500); // Error handling converts to 500
+      expect(result.statusCode).toBe(400); // Validation error
       const responseBody = JSON.parse(result.body);
       expect(responseBody.success).toBe(false);
     });
@@ -293,6 +353,119 @@ describe('Business Plan Handler', () => {
 
       expect(result.statusCode).toBe(204);
       expect(mockRepository.delete).toHaveBeenCalledWith('bp-1');
+    });
+  });
+
+  describe('GET /business-plans with includeCompletion=true', () => {
+    it('should list business plans with completion status', async () => {
+      const mockBusinessPlans: BusinessPlan[] = [
+        {
+          id: 'bp-1',
+          title: 'Business Plan 1',
+          date: '2024-01-01',
+          createdAt: '2024-01-01T00:00:00.000Z',
+          updatedAt: '2024-01-01T00:00:00.000Z',
+          createdBy: mockUser.userId,
+          updatedBy: mockUser.userId,
+        },
+        {
+          id: 'bp-2',
+          title: 'Business Plan 2',
+          date: '2024-01-02',
+          createdAt: '2024-01-02T00:00:00.000Z',
+          updatedAt: '2024-01-02T00:00:00.000Z',
+          createdBy: mockUser.userId,
+          updatedBy: mockUser.userId,
+        }
+      ];
+
+      mockRepository.scan.mockResolvedValue({ items: mockBusinessPlans });
+
+      const event = createMockEvent('GET', '/business-plans', null, { includeCompletion: 'true' }, null, mockUser.userId);
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(200);
+      const body = JSON.parse(result.body);
+      expect(body.data).toHaveLength(2);
+      expect(body.data[0]).toHaveProperty('completionStatus');
+      expect(body.data[0].completionStatus).toHaveProperty('swot');
+      expect(body.data[0].completionStatus).toHaveProperty('matrix');
+      expect(body.data[0].completionStatus).toHaveProperty('roadmap');
+      expect(body.data[0].completionStatus).toHaveProperty('narrative');
+      expect(body.data[0].completionStatus).toHaveProperty('overall');
+    });
+
+    it('should list business plans without completion status when includeCompletion is false', async () => {
+      const mockBusinessPlans: BusinessPlan[] = [
+        {
+          id: 'bp-1',
+          title: 'Business Plan 1',
+          date: '2024-01-01',
+          createdAt: '2024-01-01T00:00:00.000Z',
+          updatedAt: '2024-01-01T00:00:00.000Z',
+          createdBy: mockUser.userId,
+          updatedBy: mockUser.userId,
+        }
+      ];
+
+      mockRepository.scan.mockResolvedValue({ items: mockBusinessPlans });
+
+      const event = createMockEvent('GET', '/business-plans', null, { includeCompletion: 'false' }, null, mockUser.userId);
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(200);
+      const body = JSON.parse(result.body);
+      expect(body.data).toHaveLength(1);
+      expect(body.data[0]).not.toHaveProperty('completionStatus');
+    });
+  });
+
+  describe('GET /business-plans/{id}/completion', () => {
+    it('should get completion status for a business plan', async () => {
+      const mockBusinessPlan: BusinessPlan = {
+        id: 'bp-1',
+        title: 'Business Plan 1',
+        date: '2024-01-01',
+        createdAt: '2024-01-01T00:00:00.000Z',
+        updatedAt: '2024-01-01T00:00:00.000Z',
+        createdBy: mockUser.userId,
+        updatedBy: mockUser.userId,
+      };
+
+      mockRepository.get.mockResolvedValue(mockBusinessPlan);
+
+      const event = createMockEvent('GET', '/business-plans/bp-1/completion', { id: 'bp-1' }, null, null, mockUser.userId);
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(200);
+      const body = JSON.parse(result.body);
+      expect(body.data).toHaveProperty('swot');
+      expect(body.data).toHaveProperty('matrix');
+      expect(body.data).toHaveProperty('roadmap');
+      expect(body.data).toHaveProperty('narrative');
+      expect(body.data).toHaveProperty('overall');
+      expect(body.data.overall).toHaveProperty('score');
+      expect(body.data.overall).toHaveProperty('percentage');
+    });
+
+    it('should return 404 when business plan does not exist', async () => {
+      mockRepository.get.mockResolvedValue(null);
+
+      const event = createMockEvent('GET', '/business-plans/non-existent/completion', { id: 'non-existent' }, null, null, mockUser.userId);
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(404);
+      const body = JSON.parse(result.body);
+      expect(body.error).toContain('Business plan with id non-existent not found');
+    });
+
+    it('should handle method not allowed for completion endpoint', async () => {
+      const event = createMockEvent('POST', '/business-plans/bp-1/completion', { id: 'bp-1' }, null, null, mockUser.userId);
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(405);
+      const body = JSON.parse(result.body);
+      expect(body.error.message).toContain('POST not allowed');
     });
   });
 

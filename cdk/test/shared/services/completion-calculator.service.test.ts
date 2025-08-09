@@ -1,0 +1,318 @@
+/**
+ * Tests unitaires pour le service de calcul de completion
+ */
+
+import { CompletionCalculatorService } from '../../../src/shared/services/completion-calculator.service';
+import { SwotItem, SolutionMatrix, CompletionStatus } from '../../../src/shared/types/index';
+
+// Mock du repository
+const mockSwotRepository = {
+  queryByIndex: jest.fn()
+};
+
+const mockMatrixRepository = {
+  queryByIndex: jest.fn()
+};
+
+const mockNarrativeRepository = {
+  queryByIndex: jest.fn()
+};
+
+// Mock du createRepository
+jest.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
+  createRepository: jest.fn((tableName: string) => {
+    if (tableName?.includes('Swot')) return mockSwotRepository;
+    if (tableName?.includes('SolutionMatrix')) return mockMatrixRepository;
+    if (tableName?.includes('Narratives')) return mockNarrativeRepository;
+    return {};
+  })
+}));
+
+describe('CompletionCalculatorService', () => {
+  let service: CompletionCalculatorService;
+  const businessPlanId = 'test-business-plan-id';
+
+  beforeEach(() => {
+    service = new CompletionCalculatorService();
+    jest.clearAllMocks();
+  });
+
+  describe('calculateCompletionStatus', () => {
+    it('should calculate completion status for a business plan with complete SWOT', async () => {
+      // Arrange
+      const swotItems: SwotItem[] = [
+        { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '2', businessPlanId, category: 'weaknesses', title: 'Faiblesse 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '3', businessPlanId, category: 'opportunities', title: 'Opportunité 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '4', businessPlanId, category: 'threats', title: 'Menace 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+
+      const matrix: SolutionMatrix = {
+        id: 'matrix-1',
+        businessPlanId,
+        name: 'Test Matrix',
+        description: 'Test',
+        verticals: ['V1'],
+        horizontals: ['H1'],
+        cells: [[]],
+        status: 'published',
+        version: 1,
+        roadmap: {
+          startQuarter: 'Q1 2024',
+          endQuarter: 'Q4 2024',
+          workstreams: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          createdBy: 'test',
+          updatedBy: 'test'
+        },
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      const narratives = [{ id: 'narrative-1', businessPlanId, content: 'Test narrative' }];
+
+      mockSwotRepository.queryByIndex.mockResolvedValue(swotItems);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([matrix]);
+      mockNarrativeRepository.queryByIndex.mockResolvedValue(narratives);
+
+      // Act
+      const result = await service.calculateCompletionStatus(businessPlanId);
+
+      // Assert
+      expect(result.swot.status).toBe('complete');
+      expect(result.swot.count).toBe(4);
+      expect(result.swot.details.strengths).toBe(1);
+      expect(result.swot.details.weaknesses).toBe(1);
+      expect(result.swot.details.opportunities).toBe(1);
+      expect(result.swot.details.threats).toBe(1);
+
+      expect(result.matrix.status).toBe('present');
+      expect(result.matrix.id).toBe('matrix-1');
+
+      expect(result.roadmap.status).toBe('present');
+      expect(result.roadmap.id).toBe('matrix-1');
+
+      expect(result.narrative.status).toBe('present');
+      expect(result.narrative.count).toBe(1);
+
+      expect(result.overall.score).toBe(4);
+      expect(result.overall.percentage).toBe(100);
+    });
+
+    it('should calculate completion status for a business plan with partial SWOT', async () => {
+      // Arrange
+      const swotItems: SwotItem[] = [
+        { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '2', businessPlanId, category: 'strengths', title: 'Force 2', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '3', businessPlanId, category: 'weaknesses', title: 'Faiblesse 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+
+      mockSwotRepository.queryByIndex.mockResolvedValue(swotItems);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([]);
+      mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
+
+      // Act
+      const result = await service.calculateCompletionStatus(businessPlanId);
+
+      // Assert
+      expect(result.swot.status).toBe('partial');
+      expect(result.swot.count).toBe(3);
+      expect(result.swot.details.strengths).toBe(2);
+      expect(result.swot.details.weaknesses).toBe(1);
+      expect(result.swot.details.opportunities).toBe(0);
+      expect(result.swot.details.threats).toBe(0);
+
+      expect(result.matrix.status).toBe('absent');
+      expect(result.roadmap.status).toBe('absent');
+      expect(result.narrative.status).toBe('absent');
+
+      expect(result.overall.score).toBe(0);
+      expect(result.overall.percentage).toBe(0);
+    });
+
+    it('should calculate completion status for an empty business plan', async () => {
+      // Arrange
+      mockSwotRepository.queryByIndex.mockResolvedValue([]);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([]);
+      mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
+
+      // Act
+      const result = await service.calculateCompletionStatus(businessPlanId);
+
+      // Assert
+      expect(result.swot.status).toBe('empty');
+      expect(result.swot.count).toBe(0);
+      expect(result.matrix.status).toBe('absent');
+      expect(result.roadmap.status).toBe('absent');
+      expect(result.narrative.status).toBe('absent');
+      expect(result.overall.score).toBe(0);
+      expect(result.overall.percentage).toBe(0);
+    });
+
+    it('should handle matrix without roadmap', async () => {
+      // Arrange
+      const matrix: SolutionMatrix = {
+        id: 'matrix-1',
+        businessPlanId,
+        name: 'Test Matrix',
+        description: 'Test',
+        verticals: ['V1'],
+        horizontals: ['H1'],
+        cells: [[]],
+        status: 'published',
+        version: 1,
+        // roadmap is undefined
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      mockSwotRepository.queryByIndex.mockResolvedValue([]);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([matrix]);
+      mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
+
+      // Act
+      const result = await service.calculateCompletionStatus(businessPlanId);
+
+      // Assert
+      expect(result.matrix.status).toBe('present');
+      expect(result.roadmap.status).toBe('absent');
+      expect(result.overall.score).toBe(1); // Only matrix is present
+    });
+
+    it('should handle errors gracefully', async () => {
+      // Arrange
+      mockSwotRepository.queryByIndex.mockRejectedValue(new Error('Database error'));
+      mockMatrixRepository.queryByIndex.mockRejectedValue(new Error('Database error'));
+      mockNarrativeRepository.queryByIndex.mockRejectedValue(new Error('Database error'));
+
+      // Act
+      const result = await service.calculateCompletionStatus(businessPlanId);
+
+      // Assert
+      expect(result.swot.status).toBe('empty');
+      expect(result.matrix.status).toBe('absent');
+      expect(result.roadmap.status).toBe('absent');
+      expect(result.narrative.status).toBe('absent');
+      expect(result.overall.score).toBe(0);
+    });
+  });
+
+  describe('calculateBulkCompletionStatus', () => {
+    it('should calculate completion status for multiple business plans', async () => {
+      // Arrange
+      const businessPlanIds = ['bp-1', 'bp-2'];
+      
+      const bp1SwotItems: SwotItem[] = [
+        { id: '1', businessPlanId: 'bp-1', category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '2', businessPlanId: 'bp-1', category: 'weaknesses', title: 'Faiblesse 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '3', businessPlanId: 'bp-1', category: 'opportunities', title: 'Opportunité 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '4', businessPlanId: 'bp-1', category: 'threats', title: 'Menace 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+
+      const bp2SwotItems: SwotItem[] = [
+        { id: '5', businessPlanId: 'bp-2', category: 'strengths', title: 'Force 2', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+
+      // Mock les appels de repository pour chaque Business Plan
+      mockSwotRepository.queryByIndex
+        .mockResolvedValueOnce(bp1SwotItems)  // Premier appel pour bp-1
+        .mockResolvedValueOnce(bp2SwotItems); // Deuxième appel pour bp-2
+
+      mockMatrixRepository.queryByIndex
+        .mockResolvedValueOnce([])  // Premier appel pour bp-1
+        .mockResolvedValueOnce([]); // Deuxième appel pour bp-2
+
+      mockNarrativeRepository.queryByIndex
+        .mockResolvedValueOnce([])  // Premier appel pour bp-1
+        .mockResolvedValueOnce([]); // Deuxième appel pour bp-2
+
+      // Act
+      const result = await service.calculateBulkCompletionStatus(businessPlanIds);
+
+      // Assert
+      expect(result.size).toBe(2);
+      
+      const bp1Status = result.get('bp-1')!;
+      expect(bp1Status.swot.status).toBe('complete');
+      expect(bp1Status.swot.count).toBe(4);
+      
+      const bp2Status = result.get('bp-2')!;
+      expect(bp2Status.swot.status).toBe('partial');
+      expect(bp2Status.swot.count).toBe(1);
+    });
+
+    it('should handle empty business plan list', async () => {
+      // Act
+      const result = await service.calculateBulkCompletionStatus([]);
+
+      // Assert
+      expect(result.size).toBe(0);
+    });
+  });
+
+  describe('SWOT status calculation edge cases', () => {
+    it('should correctly identify complete SWOT with multiple items per category', async () => {
+      // Arrange
+      const swotItems: SwotItem[] = [
+        { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '2', businessPlanId, category: 'strengths', title: 'Force 2', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '3', businessPlanId, category: 'weaknesses', title: 'Faiblesse 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '4', businessPlanId, category: 'opportunities', title: 'Opportunité 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '5', businessPlanId, category: 'opportunities', title: 'Opportunité 2', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '6', businessPlanId, category: 'threats', title: 'Menace 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+
+      mockSwotRepository.queryByIndex.mockResolvedValue(swotItems);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([]);
+      mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
+
+      // Act
+      const result = await service.calculateCompletionStatus(businessPlanId);
+
+      // Assert
+      expect(result.swot.status).toBe('complete');
+      expect(result.swot.count).toBe(6);
+      expect(result.swot.details.strengths).toBe(2);
+      expect(result.swot.details.weaknesses).toBe(1);
+      expect(result.swot.details.opportunities).toBe(2);
+      expect(result.swot.details.threats).toBe(1);
+    });
+
+    it('should correctly calculate overall score with partial completion', async () => {
+      // Arrange - SWOT complete, matrix present, no roadmap, no narrative
+      const swotItems: SwotItem[] = [
+        { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '2', businessPlanId, category: 'weaknesses', title: 'Faiblesse 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '3', businessPlanId, category: 'opportunities', title: 'Opportunité 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '4', businessPlanId, category: 'threats', title: 'Menace 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+
+      const matrix: SolutionMatrix = {
+        id: 'matrix-1',
+        businessPlanId,
+        name: 'Test Matrix',
+        description: 'Test',
+        verticals: ['V1'],
+        horizontals: ['H1'],
+        cells: [[]],
+        status: 'published',
+        version: 1,
+        // No roadmap
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      mockSwotRepository.queryByIndex.mockResolvedValue(swotItems);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([matrix]);
+      mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
+
+      // Act
+      const result = await service.calculateCompletionStatus(businessPlanId);
+
+      // Assert
+      expect(result.overall.score).toBe(2); // SWOT complete + matrix present
+      expect(result.overall.percentage).toBe(50);
+    });
+  });
+});

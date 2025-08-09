@@ -49,6 +49,15 @@ import {
   WORKING_BACKWARDS_QUESTIONS
 } from '../src/domains/cvp/types/index';
 
+// Import des types Business Plan et SWOT
+import {
+  BusinessPlan,
+  SwotItem,
+  SwotCategory,
+  CreateBusinessPlanRequest,
+  CreateSwotItemRequest
+} from '../src/shared/types/index';
+
 // Type étendu pour le script avec analysisId
 interface WorkingBackwardsPostIt extends BaseWorkingBackwardsPostIt {
   analysisId: string;
@@ -79,7 +88,10 @@ const TABLES = {
   SOLUTION_MATRIX: 'SolutionMatrix',
   CVP: 'CVP',
   WORKING_BACKWARDS_ANALYSIS: 'WorkingBackwardsAnalysis',
-  WORKING_BACKWARDS_POSTITS: 'WorkingBackwardsPostIt'
+  WORKING_BACKWARDS_POSTITS: 'WorkingBackwardsPostIt',
+  BUSINESS_PLANS: 'BusinessPlans',
+  SWOT_ITEMS: 'Swot',
+  NARRATIVES: 'Narratives'
 };
 
 // Données de base pour la génération
@@ -661,14 +673,53 @@ function quarterToDate(quarter: string, endOfQuarter: boolean = false): Date {
   }
 }
 
-function generateSolutionMatrices(customerReferences: CustomerReference[], packagedOfferings: PackagedOffering[]): SolutionMatrix[] {
+function generateSolutionMatrices(customerReferences: CustomerReference[], packagedOfferings: PackagedOffering[], businessPlans?: BusinessPlan[]): SolutionMatrix[] {
   const matrices: SolutionMatrix[] = [];
   const now = new Date();
 
-  // Matrice 1: Solutions par Gammes de Services et Secteurs Clients
-  // Horizontaux = gammes de services (lignes) | Verticaux = secteurs clients (colonnes)
-  const matrix1Horizontals = ['Data & Analytics', 'Cloud Migration', 'DevOps & Automation', 'Security & Compliance', 'AI/ML & Serverless'];
-  const matrix1Verticals = ['Finance', 'Healthcare', 'Retail', 'Manufacturing', 'Government'];
+  // Générer plus de matrices pour couvrir plus de Business Plans
+  const matrixTemplates = [
+    {
+      name: 'Solutions par Gammes de Services et Secteurs - Q1 2024',
+      description: 'Matrice présentant nos gammes de services (lignes) organisées par secteur client (colonnes)',
+      horizontals: ['Data & Analytics', 'Cloud Migration', 'DevOps & Automation', 'Security & Compliance', 'AI/ML & Serverless'],
+      verticals: ['Finance', 'Healthcare', 'Retail', 'Manufacturing', 'Government'],
+      roadmapStart: 'Q1 2024',
+      roadmapEnd: 'Q4 2025'
+    },
+    {
+      name: 'Solutions par Services AWS et Types d\'Entreprises - Q4 2023',
+      description: 'Matrice présentant nos solutions AWS (lignes) organisées par type d\'entreprise cliente (colonnes)',
+      horizontals: ['Compute & Storage', 'Database & Analytics', 'Networking & CDN', 'Security & Identity', 'Serverless & Containers'],
+      verticals: ['Startup', 'SMB', 'Enterprise', 'Public Sector', 'Global Corp'],
+      roadmapStart: 'Q4 2023',
+      roadmapEnd: 'Q3 2025'
+    },
+    {
+      name: 'Solutions par Technologies Émergentes - Q2 2024',
+      description: 'Matrice des technologies émergentes par secteur d\'application',
+      horizontals: ['IA Générative', 'IoT & Edge', 'Blockchain', 'Quantum Computing', 'AR/VR'],
+      verticals: ['Finance', 'Santé', 'Industrie', 'Éducation', 'Gouvernement'],
+      roadmapStart: 'Q2 2024',
+      roadmapEnd: 'Q1 2026'
+    },
+    {
+      name: 'Solutions par Niveau de Maturité Cloud - Q3 2024',
+      description: 'Matrice des solutions selon le niveau de maturité cloud des clients',
+      horizontals: ['Migration Lift&Shift', 'Optimisation Cloud', 'Cloud Native', 'Multi-Cloud', 'Edge Computing'],
+      verticals: ['Débutant', 'Intermédiaire', 'Avancé', 'Expert', 'Innovateur'],
+      roadmapStart: 'Q3 2024',
+      roadmapEnd: 'Q2 2026'
+    }
+  ];
+
+  // Générer une matrice pour chaque template (ou autant que de Business Plans disponibles)
+  const matricesToGenerate = Math.min(matrixTemplates.length, businessPlans?.length || 2);
+  
+  for (let matrixIndex = 0; matrixIndex < matricesToGenerate; matrixIndex++) {
+    const template = matrixTemplates[matrixIndex];
+    const matrix1Horizontals = template.horizontals;
+    const matrix1Verticals = template.verticals;
 
   const matrix1Cells: MatrixCell[][] = [];
 
@@ -732,139 +783,23 @@ function generateSolutionMatrices(customerReferences: CustomerReference[], packa
     matrix1Cells.push(row);
   }
 
-  const matrix1: SolutionMatrix = {
-    id: generateId(),
-    createdAt: now.toISOString(),
-    updatedAt: now.toISOString(),
-    version: 1,
-    name: 'Solutions par Gammes de Services et Secteurs - Q1 2024',
-    description: 'Matrice présentant nos gammes de services (lignes) organisées par secteur client (colonnes)',
-    verticals: matrix1Verticals,     // Colonnes = secteurs
-    horizontals: matrix1Horizontals, // Lignes = technologies
-    cells: matrix1Cells,
-    roadmap: generateRoadmapConfig('Q1 2024', 'Q4 2025'), // Roadmap sur 2 ans
-    status: 'published' as SolutionMatrixStatus
-  };
+    const matrix: SolutionMatrix = {
+      id: generateId(),
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString(),
+      version: 1,
+      name: template.name,
+      description: template.description,
+      verticals: matrix1Verticals,     // Colonnes
+      horizontals: matrix1Horizontals, // Lignes
+      cells: matrix1Cells,
+      roadmap: generateRoadmapConfig(template.roadmapStart, template.roadmapEnd),
+      status: 'published' as SolutionMatrixStatus,
+      businessPlanId: businessPlans && businessPlans.length > matrixIndex ? businessPlans[matrixIndex].id : undefined
+    };
 
-  matrices.push(matrix1);
-
-  // Matrice 2: Solutions par Services AWS et Types d'Entreprises
-  // Horizontaux = services AWS (lignes) | Verticaux = types d'entreprises (colonnes)
-  const matrix2Horizontals = ['Compute & Storage', 'Database & Analytics', 'Networking & CDN', 'Security & Identity', 'Serverless & Containers'];
-  const matrix2Verticals = ['Startup', 'SMB', 'Enterprise', 'Public Sector', 'Global Corp'];
-
-  const matrix2Cells: MatrixCell[][] = [];
-
-  // Parcourir les lignes (horizontaux = services AWS)
-  for (let h = 0; h < matrix2Horizontals.length; h++) {
-    const row: MatrixCell[] = [];
-    // Parcourir les colonnes (verticaux = types d'entreprises)
-    for (let v = 0; v < matrix2Verticals.length; v++) {
-      // Sélectionner des références clients par type d'entreprise (colonnes)
-      const relevantReferences = customerReferences
-        .filter(ref => {
-          const vertical = matrix2Verticals[v].toLowerCase();
-          if (vertical.includes('startup')) {
-            return ref.clientName.toLowerCase().includes('tech') || ref.clientName.toLowerCase().includes('start');
-          }
-          if (vertical.includes('smb')) {
-            return ref.industry.toLowerCase().includes('retail') || ref.industry.toLowerCase().includes('education');
-          }
-          if (vertical.includes('enterprise')) {
-            return ref.industry.toLowerCase().includes('finance') || ref.industry.toLowerCase().includes('manufacturing');
-          }
-          if (vertical.includes('public')) {
-            return ref.industry.toLowerCase().includes('government') || ref.industry.toLowerCase().includes('education');
-          }
-          if (vertical.includes('global')) {
-            return ref.region.toLowerCase().includes('global') || Math.random() > 0.6;
-          }
-          return Math.random() > 0.5;
-        })
-        .slice(0, randomInt(1, 2));
-
-      // Sélectionner des offres par catégorie de service AWS (lignes)
-      const relevantOfferings = packagedOfferings
-        .filter(off => {
-          const horizontal = matrix2Horizontals[h].toLowerCase();
-          return off.services.some(service => {
-            if (horizontal.includes('compute') || horizontal.includes('storage')) {
-              return ['ec2', 's3', 'ebs', 'efs'].some(s => service.toLowerCase().includes(s));
-            }
-            if (horizontal.includes('database') || horizontal.includes('analytics')) {
-              return ['rds', 'dynamodb', 'redshift', 'athena', 'glue'].some(s => service.toLowerCase().includes(s));
-            }
-            if (horizontal.includes('networking') || horizontal.includes('cdn')) {
-              return ['vpc', 'cloudfront', 'route53', 'elb'].some(s => service.toLowerCase().includes(s));
-            }
-            if (horizontal.includes('security') || horizontal.includes('identity')) {
-              return ['iam', 'cognito', 'waf', 'shield'].some(s => service.toLowerCase().includes(s));
-            }
-            if (horizontal.includes('serverless') || horizontal.includes('containers')) {
-              return ['lambda', 'fargate', 'ecs', 'eks'].some(s => service.toLowerCase().includes(s));
-            }
-            return false;
-          });
-        })
-        .slice(0, randomInt(0, 2));
-
-      const linkedReferences: LinkedEntity[] = relevantReferences.map(ref => ({
-        type: 'customer-reference' as const,
-        id: ref.id,
-        displayName: ref.clientName,
-        addedAt: now.toISOString(),
-        addedBy: 'demo-generator'
-      }));
-
-      const linkedOfferings: LinkedEntity[] = relevantOfferings.map(off => ({
-        type: 'packaged-offering' as const,
-        id: off.id,
-        displayName: off.name,
-        addedAt: now.toISOString(),
-        addedBy: 'demo-generator'
-      }));
-
-      // Contenu personnalisé avec focus sur le type d'entreprise
-      const enterpriseTexts = [
-        `Solutions ${matrix2Horizontals[h]} adaptées aux ${matrix2Verticals[v]}`,
-        `Expertise ${matrix2Horizontals[h]} pour les besoins ${matrix2Verticals[v]}`,
-        `Approche ${matrix2Horizontals[h]} spécialisée ${matrix2Verticals[v]}`,
-        `Solutions ${matrix2Horizontals[h]} sur mesure pour ${matrix2Verticals[v]}`
-      ];
-
-      const content: CellContent = {
-        customText: Math.random() > 0.4 ? randomChoice(enterpriseTexts) : undefined,
-        customNote: Math.random() > 0.8 ? `Approche adaptée à la taille et aux besoins spécifiques des ${matrix2Verticals[v]}` : undefined,
-        linkedReferences,
-        linkedOfferings,
-        lastUpdated: now.toISOString(),
-        updatedBy: 'demo-generator'
-      };
-
-      row.push({
-        verticalIndex: v,    // Index de colonne (type d'entreprise)
-        horizontalIndex: h,  // Index de ligne (service AWS)
-        content
-      });
-    }
-    matrix2Cells.push(row);
+    matrices.push(matrix);
   }
-
-  const matrix2: SolutionMatrix = {
-    id: generateId(),
-    createdAt: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 jours plus tôt
-    updatedAt: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-    version: 1,
-    name: 'Solutions par Services AWS et Types d\'Entreprises - Q4 2023',
-    description: 'Matrice présentant nos solutions AWS (lignes) organisées par type d\'entreprise cliente (colonnes)',
-    verticals: matrix2Verticals,     // Colonnes = types d'entreprises
-    horizontals: matrix2Horizontals, // Lignes = services AWS
-    cells: matrix2Cells,
-    roadmap: generateRoadmapConfig('Q4 2023', 'Q3 2025'), // Roadmap sur ~2 ans
-    status: 'published' as SolutionMatrixStatus
-  };
-
-  matrices.push(matrix2);
 
   return matrices;
 }
@@ -1067,6 +1002,307 @@ function generateWorkingBackwardsPostIts(analyses: WorkingBackwardsAnalysis[]): 
   return allPostIts;
 }
 
+// ============================================================================
+// GÉNÉRATION BUSINESS PLANS ET SWOT
+// ============================================================================
+
+function generateBusinessPlans(count: number): BusinessPlan[] {
+  const businessPlans: BusinessPlan[] = [];
+  const now = new Date();
+
+  const businessPlanTemplates = [
+    {
+      title: 'Expansion Cloud Services Q1 2024',
+      date: '2024-03-15'
+    },
+    {
+      title: 'Stratégie Data Analytics 2024-2025',
+      date: '2024-02-20'
+    },
+    {
+      title: 'Transformation DevOps Enterprise',
+      date: '2024-01-10'
+    },
+    {
+      title: 'Initiative Serverless & Containers',
+      date: '2024-04-05'
+    },
+    {
+      title: 'Programme Security & Compliance',
+      date: '2024-03-01'
+    },
+    {
+      title: 'Roadmap AI/ML Solutions',
+      date: '2024-02-15'
+    },
+    {
+      title: 'Plan Migration Cloud Hybride',
+      date: '2024-01-25'
+    },
+    {
+      title: 'Stratégie IoT & Edge Computing',
+      date: '2024-04-12'
+    }
+  ];
+
+  for (let i = 0; i < count; i++) {
+    const template = businessPlanTemplates[i % businessPlanTemplates.length];
+    const createdDate = new Date(now.getTime() - randomInt(0, 90 * 24 * 60 * 60 * 1000));
+
+    const businessPlan: BusinessPlan = {
+      id: generateId(),
+      createdAt: createdDate.toISOString(),
+      updatedAt: createdDate.toISOString(),
+      title: i > 7 ? `${template.title} (Phase ${Math.floor(i / 8) + 2})` : template.title,
+      date: template.date
+    };
+
+    businessPlans.push(businessPlan);
+  }
+
+  return businessPlans;
+}
+
+function generateSwotItems(businessPlans: BusinessPlan[]): SwotItem[] {
+  const swotItems: SwotItem[] = [];
+  const now = new Date();
+
+  // Templates d'éléments SWOT par catégorie
+  const swotTemplates = {
+    strengths: [
+      {
+        title: 'Expertise technique AWS',
+        description: 'Équipe certifiée avec une expertise approfondie sur les services AWS core et avancés',
+        actionPlan: 'Continuer à développer les certifications et maintenir la veille technologique'
+      },
+      {
+        title: 'Portfolio de solutions éprouvées',
+        description: 'Catalogue d\'offres packagées validées par de nombreux clients',
+        actionPlan: 'Enrichir le portfolio avec de nouvelles solutions émergentes'
+      },
+      {
+        title: 'Relations partenaires AWS',
+        description: 'Statut de partenaire privilégié avec accès aux programmes exclusifs',
+        actionPlan: 'Renforcer la collaboration et viser des niveaux de partenariat supérieurs'
+      },
+      {
+        title: 'Méthodologie éprouvée',
+        description: 'Processus de delivery standardisés et documentés',
+        actionPlan: 'Automatiser davantage les processus et améliorer l\'efficacité'
+      }
+    ],
+    weaknesses: [
+      {
+        title: 'Capacité limitée',
+        description: 'Équipe technique encore restreinte face à la demande croissante',
+        actionPlan: 'Accélérer le recrutement et développer les partenariats de sous-traitance'
+      },
+      {
+        title: 'Couverture géographique',
+        description: 'Présence limitée sur certains marchés internationaux',
+        actionPlan: 'Établir des partenariats locaux et développer les capacités remote'
+      },
+      {
+        title: 'Outils internes',
+        description: 'Systèmes de gestion de projet et CRM à moderniser',
+        actionPlan: 'Investir dans des outils collaboratifs modernes et intégrations'
+      },
+      {
+        title: 'Visibilité marketing',
+        description: 'Présence digitale et content marketing à renforcer',
+        actionPlan: 'Développer une stratégie de contenu et améliorer le SEO'
+      }
+    ],
+    opportunities: [
+      {
+        title: 'Croissance du marché cloud',
+        description: 'Adoption accélérée du cloud par les entreprises post-COVID',
+        actionPlan: 'Capitaliser sur cette tendance avec des offres adaptées aux nouveaux besoins'
+      },
+      {
+        title: 'Émergence de l\'IA générative',
+        description: 'Nouvelles opportunités avec les services AWS d\'IA et ML',
+        actionPlan: 'Développer des compétences et offres spécialisées en IA générative'
+      },
+      {
+        title: 'Réglementations data',
+        description: 'Besoins croissants en conformité et gouvernance des données',
+        actionPlan: 'Créer des offres spécialisées en compliance et data governance'
+      },
+      {
+        title: 'Transformation digitale',
+        description: 'Accélération des projets de modernisation applicative',
+        actionPlan: 'Positionner nos services sur les projets de transformation end-to-end'
+      }
+    ],
+    threats: [
+      {
+        title: 'Concurrence accrue',
+        description: 'Arrivée de nouveaux acteurs et consolidation du marché',
+        actionPlan: 'Différencier notre proposition de valeur et renforcer la fidélisation client'
+      },
+      {
+        title: 'Évolution rapide des technologies',
+        description: 'Risque d\'obsolescence des compétences et solutions',
+        actionPlan: 'Maintenir une veille active et investir en R&D continue'
+      },
+      {
+        title: 'Pénurie de talents',
+        description: 'Difficulté à recruter et retenir les profils techniques qualifiés',
+        actionPlan: 'Développer une marque employeur attractive et des programmes de formation'
+      },
+      {
+        title: 'Dépendance AWS',
+        description: 'Risque lié à la concentration sur un seul fournisseur cloud',
+        actionPlan: 'Diversifier progressivement vers d\'autres clouds tout en maintenant l\'expertise AWS'
+      }
+    ]
+  };
+
+  // Générer des éléments SWOT pour chaque Business Plan
+  businessPlans.forEach(businessPlan => {
+    const categories: SwotCategory[] = ['strengths', 'weaknesses', 'opportunities', 'threats'];
+    
+    categories.forEach(category => {
+      const templates = swotTemplates[category];
+      const itemCount = randomInt(2, 4); // 2-4 éléments par catégorie
+      const selectedTemplates = randomChoices(templates, itemCount);
+      
+      selectedTemplates.forEach((template, index) => {
+        const createdDate = new Date(businessPlan.createdAt);
+        createdDate.setDate(createdDate.getDate() + randomInt(1, 7)); // Créé quelques jours après le business plan
+        
+        const swotItem: SwotItem = {
+          id: generateId(),
+          createdAt: createdDate.toISOString(),
+          updatedAt: createdDate.toISOString(),
+          businessPlanId: businessPlan.id,
+          category,
+          title: template.title,
+          description: template.description,
+          actionPlan: template.actionPlan,
+          position: {
+            x: randomInt(50, 450), // Position aléatoire dans la grille
+            y: randomInt(50, 300)
+          }
+        };
+        
+        swotItems.push(swotItem);
+      });
+    });
+  });
+
+  return swotItems;
+}
+
+function generateNarratives(businessPlans: BusinessPlan[], swotItems: SwotItem[]): any[] {
+  const narratives: any[] = [];
+  const now = new Date();
+
+  // Organiser les éléments SWOT par Business Plan
+  const swotByBusinessPlan = swotItems.reduce((acc, item) => {
+    if (!acc[item.businessPlanId]) {
+      acc[item.businessPlanId] = [];
+    }
+    acc[item.businessPlanId].push(item);
+    return acc;
+  }, {} as Record<string, SwotItem[]>);
+
+  // Générer des narratives pour quelques Business Plans
+  const selectedBusinessPlans = businessPlans.slice(0, 4); // 4 narratives d'exemple
+
+  selectedBusinessPlans.forEach((businessPlan, index) => {
+    const businessPlanSwot = swotByBusinessPlan[businessPlan.id] || [];
+    const createdDate = new Date(businessPlan.createdAt);
+    createdDate.setDate(createdDate.getDate() + randomInt(3, 10)); // Créé quelques jours après le business plan
+
+    // Organiser les éléments SWOT par catégorie
+    const swotByCategory = {
+      strengths: businessPlanSwot.filter(item => item.category === 'strengths'),
+      weaknesses: businessPlanSwot.filter(item => item.category === 'weaknesses'),
+      opportunities: businessPlanSwot.filter(item => item.category === 'opportunities'),
+      threats: businessPlanSwot.filter(item => item.category === 'threats')
+    };
+
+    // Générer le contenu du narrative basé sur l'analyse SWOT
+    const narrativeContent = generateSwotBasedNarrativeContent(businessPlan, swotByCategory);
+
+    const narrative = {
+      id: generateId(),
+      version: 1,
+      businessPlanId: businessPlan.id,
+      content: narrativeContent,
+      prompt: `Générer un narrative stratégique pour le business plan "${businessPlan.title}" en intégrant l'analyse SWOT complète avec ${businessPlanSwot.length} éléments identifiés.`,
+      createdAt: createdDate.toISOString(),
+      updatedAt: createdDate.toISOString(),
+      createdBy: 'demo-generator',
+      isGenerated: true
+    };
+
+    narratives.push(narrative);
+  });
+
+  return narratives;
+}
+
+function generateSwotBasedNarrativeContent(businessPlan: BusinessPlan, swotByCategory: Record<string, SwotItem[]>): string {
+  const { strengths, weaknesses, opportunities, threats } = swotByCategory;
+
+  return `# Narrative Stratégique - ${businessPlan.title}
+
+## Vue d'ensemble
+
+Ce document présente l'analyse stratégique complète pour ${businessPlan.title}, établie le ${new Date(businessPlan.date).toLocaleDateString('fr-FR')}. Cette analyse s'appuie sur une évaluation SWOT approfondie de notre position actuelle et des opportunités de marché.
+
+## Analyse des Forces
+
+Nos principales forces constituent le socle de notre stratégie :
+
+${strengths.map(item => `**${item.title}** : ${item.description} Notre plan d'action consiste à ${item.actionPlan.toLowerCase()}.`).join('\n\n')}
+
+Ces atouts nous positionnent favorablement pour saisir les opportunités du marché et nous différencier de la concurrence.
+
+## Défis à Adresser
+
+Nous avons identifié plusieurs axes d'amélioration prioritaires :
+
+${weaknesses.map(item => `**${item.title}** : ${item.description} Pour mitiger ce risque, nous prévoyons de ${item.actionPlan.toLowerCase()}.`).join('\n\n')}
+
+Ces défis, bien qu'importants, sont surmontables avec une approche structurée et des investissements ciblés.
+
+## Opportunités de Croissance
+
+Le marché nous offre plusieurs leviers de croissance significatifs :
+
+${opportunities.map(item => `**${item.title}** : ${item.description} Notre stratégie d'exploitation consiste à ${item.actionPlan.toLowerCase()}.`).join('\n\n')}
+
+Ces opportunités représentent un potentiel de croissance considérable si nous agissons rapidement et efficacement.
+
+## Gestion des Risques
+
+Nous surveillons attentivement les menaces suivantes :
+
+${threats.map(item => `**${item.title}** : ${item.description} Notre approche de mitigation consiste à ${item.actionPlan.toLowerCase()}.`).join('\n\n')}
+
+Une veille active et des plans de contingence nous permettront de minimiser l'impact de ces risques.
+
+## Synthèse Stratégique
+
+L'analyse SWOT révèle une position globalement favorable avec ${strengths.length} forces majeures et ${opportunities.length} opportunités significatives. Les ${weaknesses.length} faiblesses identifiées sont adressables, et les ${threats.length} menaces peuvent être mitigées par une approche proactive.
+
+## Recommandations
+
+1. **Capitaliser sur nos forces** : Exploiter notre expertise technique et nos relations partenaires pour accélérer la croissance
+2. **Adresser les faiblesses** : Investir prioritairement dans les capacités et outils identifiés comme limitants
+3. **Saisir les opportunités** : Développer rapidement les compétences nécessaires pour les marchés émergents
+4. **Mitiger les risques** : Mettre en place une veille concurrentielle et diversifier nos approches
+
+Cette stratégie équilibrée nous permettra d'atteindre nos objectifs tout en construisant une base solide pour la croissance future.
+
+---
+*Document généré automatiquement le ${new Date().toLocaleDateString('fr-FR')} à partir de l'analyse SWOT du business plan.*`;
+}
+
 function addRealisticConnections(postIts: WorkingBackwardsPostIt[]): void {
   // Grouper les post-its par question
   const postItsByQuestion: Record<WorkingBackwardsQuestion, WorkingBackwardsPostIt[]> = {
@@ -1140,7 +1376,11 @@ async function batchInsert(tableName: string, items: Record<string, any>[], batc
       if (i + batchSize < items.length) {
         await new Promise(resolve => setTimeout(resolve, 100));
       }
-    } catch (error) {
+    } catch (error: any) {
+      if (error.name === 'ResourceNotFoundException') {
+        console.log(`   ⚠️  Table ${tableName} n'existe pas - insertion ignorée`);
+        return;
+      }
       console.error(`   ❌ Erreur lors de l'insertion du batch ${Math.floor(i / batchSize) + 1}:`, error);
       throw error;
     }
@@ -1305,6 +1545,14 @@ function validateDataIntegrity(
 async function main(): Promise<void> {
   console.log('🚀 Génération du contenu de démonstration...\n');
 
+  const isDryRun = process.argv.includes('--dry-run');
+  if (isDryRun) {
+    console.log('🔍 Mode test activé - Aucune insertion en base\n');
+  } else {
+    console.log('💡 Si des tables sont manquantes, elles seront ignorées gracieusement.');
+    console.log('   Pour créer toutes les tables : npm run deploy\n');
+  }
+
   try {
     // Génération des données
     console.log('📊 Génération des données...');
@@ -1317,7 +1565,18 @@ async function main(): Promise<void> {
     let apnDesignations = generateAPNDesignations(9, customerReferences, packagedOfferings);
     console.log(`   ✅ ${apnDesignations.length} APN designations générées`);
 
-    let solutionMatrices = generateSolutionMatrices(customerReferences, packagedOfferings);
+    // Génération des Business Plans et SWOT
+    console.log('📋 Génération des Business Plans et analyses SWOT...');
+    const businessPlans = generateBusinessPlans(8);
+    console.log(`   ✅ ${businessPlans.length} Business Plans générés`);
+
+    const swotItems = generateSwotItems(businessPlans);
+    console.log(`   ✅ ${swotItems.length} éléments SWOT générés`);
+
+    const narratives = generateNarratives(businessPlans, swotItems);
+    console.log(`   ✅ ${narratives.length} narratives avec intégration SWOT générés\n`);
+
+    let solutionMatrices = generateSolutionMatrices(customerReferences, packagedOfferings, businessPlans);
     console.log(`   ✅ ${solutionMatrices.length} matrices de solution générées`);
 
     // Génération des CVP et Working Backwards
@@ -1330,6 +1589,8 @@ async function main(): Promise<void> {
 
     const workingBackwardsPostIts = generateWorkingBackwardsPostIts(workingBackwardsAnalyses);
     console.log(`   ✅ ${workingBackwardsPostIts.length} post-its Working Backwards générés\n`);
+
+
 
     // Validation et correction des données
     const correctedData = validateAndFixData(customerReferences, packagedOfferings, apnDesignations);
@@ -1347,15 +1608,22 @@ async function main(): Promise<void> {
     }
 
     // Insertion dans DynamoDB
-    console.log('\n💾 Insertion dans DynamoDB...');
+    if (!isDryRun) {
+      console.log('\n💾 Insertion dans DynamoDB...');
 
-    await batchInsert(TABLES.CUSTOMER_REFERENCES, customerReferences);
-    await batchInsert(TABLES.PACKAGED_OFFERINGS, packagedOfferings);
-    await batchInsert(TABLES.APN_DESIGNATIONS, apnDesignations);
-    await batchInsert(TABLES.SOLUTION_MATRIX, solutionMatrices);
-    await batchInsert(TABLES.CVP, cvps);
-    await batchInsert(TABLES.WORKING_BACKWARDS_ANALYSIS, workingBackwardsAnalyses);
-    await batchInsert(TABLES.WORKING_BACKWARDS_POSTITS, workingBackwardsPostIts);
+      await batchInsert(TABLES.CUSTOMER_REFERENCES, customerReferences);
+      await batchInsert(TABLES.PACKAGED_OFFERINGS, packagedOfferings);
+      await batchInsert(TABLES.APN_DESIGNATIONS, apnDesignations);
+      await batchInsert(TABLES.SOLUTION_MATRIX, solutionMatrices);
+      await batchInsert(TABLES.CVP, cvps);
+      await batchInsert(TABLES.WORKING_BACKWARDS_ANALYSIS, workingBackwardsAnalyses);
+      await batchInsert(TABLES.WORKING_BACKWARDS_POSTITS, workingBackwardsPostIts);
+      await batchInsert(TABLES.BUSINESS_PLANS, businessPlans);
+      await batchInsert(TABLES.SWOT_ITEMS, swotItems);
+      await batchInsert(TABLES.NARRATIVES, narratives);
+    } else {
+      console.log('\n🔍 Mode test - Insertion en base ignorée');
+    }
 
     console.log('\n🎉 Génération terminée avec succès !');
     console.log('\n📈 Résumé:');
@@ -1366,12 +1634,18 @@ async function main(): Promise<void> {
     console.log(`   • ${cvps.length} CVP (Customer Value Propositions)`);
     console.log(`   • ${workingBackwardsAnalyses.length} analyses Working Backwards`);
     console.log(`   • ${workingBackwardsPostIts.length} post-its Working Backwards`);
+    console.log(`   • ${businessPlans.length} Business Plans`);
+    console.log(`   • ${swotItems.length} éléments SWOT`);
+    console.log(`   • ${narratives.length} narratives avec intégration SWOT`);
     console.log('\n🔗 Relations créées:');
     console.log(`   • Package offerings → Customer references: ${packagedOfferings.reduce((sum, po) => sum + po.customerReferenceIds.length, 0)} liens`);
     console.log(`   • APN designations → Customer references: ${apnDesignations.reduce((sum, apn) => sum + apn.customerReferenceIds.length, 0)} liens`);
     console.log(`   • APN designations → Package offerings: ${apnDesignations.filter(apn => apn.packagedOfferingId).length} liens`);
     console.log(`   • CVP → Package offerings: ${cvps.filter(cvp => cvp.packagedOfferingId).length} liens`);
     console.log(`   • Working Backwards analyses → CVP: ${workingBackwardsAnalyses.length} liens`);
+    console.log(`   • SWOT items → Business Plans: ${swotItems.length} liens`);
+    console.log(`   • Narratives → Business Plans: ${narratives.length} liens`);
+    console.log(`   • Solution Matrices → Business Plans: ${solutionMatrices.filter(matrix => matrix.businessPlanId).length} liens`);
 
     // Statistiques des Working Backwards
     const totalConnections = workingBackwardsPostIts.reduce((sum, postIt) =>
@@ -1414,7 +1688,33 @@ async function main(): Promise<void> {
     console.log(`   • Roadmaps → Activités totales: ${totalActivities}`);
     console.log(`   • Roadmaps → Jalons totaux: ${totalMilestones}`);
 
+    // Statistiques des Business Plans et SWOT
+    const swotByCategory = swotItems.reduce((acc, item) => {
+      acc[item.category] = (acc[item.category] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    const businessPlansWithSwot = businessPlans.filter(bp => 
+      swotItems.some(item => item.businessPlanId === bp.id)
+    ).length;
+
+    const businessPlansWithNarratives = businessPlans.filter(bp => 
+      narratives.some(narrative => narrative.businessPlanId === bp.id)
+    ).length;
+
+    console.log(`   • Business Plans → Avec analyse SWOT: ${businessPlansWithSwot}/${businessPlans.length}`);
+    console.log(`   • Business Plans → Avec narrative: ${businessPlansWithNarratives}/${businessPlans.length}`);
+    console.log(`   • SWOT → Forces: ${swotByCategory.strengths || 0}, Faiblesses: ${swotByCategory.weaknesses || 0}, Opportunités: ${swotByCategory.opportunities || 0}, Menaces: ${swotByCategory.threats || 0}`);
+    console.log(`   • Narratives → Longueur moyenne: ${Math.round(narratives.reduce((sum, n) => sum + n.content.length, 0) / narratives.length)} caractères`);
+
     console.log('\n✅ Toutes les données sont garanties cohérentes !');
+    
+    // Vérifier si des tables ont été ignorées
+    const potentiallyMissingTables = ['BusinessPlans', 'Swot'];
+    console.log('\n💡 INFORMATIONS IMPORTANTES:');
+    console.log('   • Si des tables ont été ignorées, déployez l\'infrastructure : npm run deploy');
+    console.log('   • Pour vérifier l\'état des tables : npm run check-tables-status');
+    console.log('   • Pour générer uniquement les données SWOT : npm run generate-business-plan-swot');
 
   } catch (error) {
     console.error('❌ Erreur lors de la génération:', error);

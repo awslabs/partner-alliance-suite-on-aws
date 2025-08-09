@@ -2,10 +2,12 @@
   import { createEventDispatcher } from 'svelte';
   import type { SwotItem, SwotCategory } from '$lib/types/domains.types';
   import SwotPostIt from './SwotPostIt.svelte';
+  import SwotExportButton from './SwotExportButton.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
 
   // Props
   export const businessPlanId: string = '';
+  export let businessPlanTitle: string = '';
   export let swotItems: SwotItem[] = [];
   export let isEditable = true;
 
@@ -14,6 +16,9 @@
     itemCreate: { category: SwotCategory; position: { x: number; y: number } };
     itemUpdate: { item: SwotItem };
     itemDelete: { itemId: string };
+    exportStart: void;
+    exportSuccess: void;
+    exportError: { error: string };
   }>();
 
   // SWOT categories configuration
@@ -83,9 +88,26 @@
 
 <div class="swot-grid w-full max-w-6xl mx-auto">
   <!-- Grid Header -->
-  <div class="mb-6 text-center">
-    <h2 class="text-2xl font-bold text-base-content mb-2">Analyse SWOT</h2>
-    <p class="text-base-content/70">Cliquez dans un quadrant pour ajouter un élément</p>
+  <div class="mb-6">
+    <div class="flex items-center justify-between mb-2">
+      <div class="text-center flex-1">
+        <h2 class="text-2xl font-bold text-base-content">Analyse SWOT</h2>
+      </div>
+      {#if swotItems.length > 0}
+        <div class="flex gap-2">
+          <SwotExportButton
+            {businessPlanId}
+            {businessPlanTitle}
+            on:exportStart={() => dispatch('exportStart')}
+            on:exportSuccess={() => dispatch('exportSuccess')}
+            on:exportError={(e) => dispatch('exportError', e.detail)}
+          />
+        </div>
+      {/if}
+    </div>
+    <div class="text-center">
+      <p class="text-base-content/70">Cliquez dans un quadrant pour ajouter un élément</p>
+    </div>
   </div>
 
   <!-- 2x2 Grid -->

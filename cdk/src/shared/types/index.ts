@@ -422,6 +422,7 @@ export interface SolutionMatrix extends BaseEntity {
   cells: MatrixCell[][];         // Matrice 2D des cellules
   roadmap?: RoadmapConfig;       // Configuration de la roadmap (optionnel)
   status: SolutionMatrixStatus;  // Statut de la matrice
+  businessPlanId?: string;       // ID du Business Plan associé (optionnel)
 }
 
 /**
@@ -813,6 +814,66 @@ export const SWOT_CATEGORIES: { value: SwotCategory; label: string; color: strin
   { value: 'opportunities', label: 'Opportunités', color: '#3B82F6' },
   { value: 'threats', label: 'Risques', color: '#F59E0B' }
 ];
+
+// ============================================================================
+// COMPLETION STATUS DOMAIN
+// ============================================================================
+
+/**
+ * SWOT Completion Status - Statut de completion de l'analyse SWOT
+ */
+export interface SwotCompletionStatus {
+  status: 'empty' | 'partial' | 'complete';
+  count: number;
+  details: {
+    strengths: number;
+    weaknesses: number;
+    opportunities: number;
+    threats: number;
+  };
+}
+
+/**
+ * Component Status - Statut générique d'un composant
+ */
+export interface ComponentStatus {
+  status: 'present' | 'absent';
+  id?: string;
+}
+
+/**
+ * Narrative Status - Statut des narratives
+ */
+export interface NarrativeStatus {
+  status: 'present' | 'absent';
+  count: number;
+}
+
+/**
+ * Overall Status - Statut global de completion
+ */
+export interface OverallStatus {
+  score: number;      // 0-4 (nombre de composants complétés)
+  percentage: number; // 0-100%
+}
+
+/**
+ * Completion Status - Statut complet de completion d'un Business Plan
+ */
+export interface CompletionStatus {
+  swot: SwotCompletionStatus;
+  matrix: ComponentStatus;
+  roadmap: ComponentStatus;
+  narrative: NarrativeStatus;
+  overall: OverallStatus;
+}
+
+/**
+ * Business Plan with Completion - Business Plan avec statut de completion
+ */
+export interface BusinessPlanWithCompletion extends BusinessPlan {
+  completionStatus: CompletionStatus;
+}
 
 // ============================================================================
 // WORKING BACKWARDS DOMAIN

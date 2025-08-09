@@ -45,6 +45,31 @@ const TABLES_CONFIG = {
     name: 'CVP',
     partitionKey: 'id',
     sortKey: null
+  },
+  WorkingBackwardsAnalysis: {
+    name: 'WorkingBackwardsAnalysis',
+    partitionKey: 'id',
+    sortKey: null
+  },
+  WorkingBackwardsPostIt: {
+    name: 'WorkingBackwardsPostIt',
+    partitionKey: 'id',
+    sortKey: null
+  },
+  BusinessPlans: {
+    name: 'BusinessPlans',
+    partitionKey: 'id',
+    sortKey: null
+  },
+  Swot: {
+    name: 'Swot',
+    partitionKey: 'id',
+    sortKey: null
+  },
+  Narratives: {
+    name: 'Narratives',
+    partitionKey: 'id',
+    sortKey: 'version'
   }
 };
 
@@ -100,7 +125,11 @@ async function cleanTable(tableName: string, partitionKey: string, sortKey: stri
       
       console.log(`  ✅ ${itemsDeleted} éléments supprimés jusqu'à présent...`);
       
-    } catch (error) {
+    } catch (error: any) {
+      if (error.name === 'ResourceNotFoundException') {
+        console.log(`⚠️  Table ${tableName} n'existe pas - ignorée`);
+        return;
+      }
       console.error(`❌ Erreur lors du nettoyage de la table ${tableName}:`, error);
       throw error;
     }
@@ -114,13 +143,34 @@ async function cleanTable(tableName: string, partitionKey: string, sortKey: stri
  * Fonction principale
  */
 async function main(): Promise<void> {
-  console.log('🚀 Démarrage du nettoyage des tables DynamoDB...\n');
+  const isBusinessPlanOnly = process.argv.includes('--business-plan-only') || process.argv.includes('--bp-only');
+  
+  if (isBusinessPlanOnly) {
+    console.log('🚀 Démarrage du nettoyage des tables Business Plans et SWOT...\n');
+  } else {
+    console.log('🚀 Démarrage du nettoyage des tables DynamoDB...\n');
+  }
   
   const startTime = Date.now();
   
   try {
-    // Nettoyer chaque table
-    for (const [tableName, config] of Object.entries(TABLES_CONFIG)) {
+    let tablesToClean: Record<string, any>;
+    
+    if (isBusinessPlanOnly) {
+      // Nettoyer seulement les tables Business Plans et SWOT
+      tablesToClean = {
+        BusinessPlans: TABLES_CONFIG.BusinessPlans,
+        Swot: TABLES_CONFIG.Swot,
+        Narratives: TABLES_CONFIG.Narratives
+      };
+      console.log('🎯 Mode spécialisé: nettoyage des tables Business Plans, SWOT et Narratives uniquement\n');
+    } else {
+      // Nettoyer toutes les tables
+      tablesToClean = TABLES_CONFIG;
+    }
+    
+    // Nettoyer chaque table sélectionnée
+    for (const [tableName, config] of Object.entries(tablesToClean)) {
       await cleanTable(config.name, config.partitionKey, config.sortKey);
       console.log(''); // Ligne vide pour la lisibilité
     }
@@ -130,6 +180,7 @@ async function main(): Promise<void> {
     
     console.log('🎉 Nettoyage terminé avec succès !');
     console.log(`⏱️  Durée totale: ${duration} secondes`);
+    console.log(`📊 Tables nettoyées: ${Object.keys(tablesToClean).length}/${Object.keys(TABLES_CONFIG).length}`);
     
   } catch (error) {
     console.error('💥 Erreur lors du nettoyage des tables:', error);
@@ -147,8 +198,14 @@ async function confirmAction(): Promise<boolean> {
     output: process.stdout
   });
   
+  const isBusinessPlanOnly = process.argv.includes('--business-plan-only') || process.argv.includes('--bp-only');
+  
+  const message = isBusinessPlanOnly 
+    ? '⚠️  ATTENTION: Cette action va supprimer TOUT le contenu des tables Business Plans, SWOT et Narratives.\nÊtes-vous sûr de vouloir continuer ? (oui/non): '
+    : '⚠️  ATTENTION: Cette action va supprimer TOUT le contenu des tables DynamoDB.\nÊtes-vous sûr de vouloir continuer ? (oui/non): ';
+  
   return new Promise((resolve) => {
-    rl.question('⚠️  ATTENTION: Cette action va supprimer TOUT le contenu des tables DynamoDB.\nÊtes-vous sûr de vouloir continuer ? (oui/non): ', (answer: string) => {
+    rl.question(message, (answer: string) => {
       rl.close();
       resolve(answer.toLowerCase() === 'oui' || answer.toLowerCase() === 'o' || answer.toLowerCase() === 'yes' || answer.toLowerCase() === 'y');
     });

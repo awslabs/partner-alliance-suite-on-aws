@@ -302,20 +302,7 @@ describe('SWOT Handler', () => {
     });
   });
 
-  describe('GET /swot/business-plan/{businessPlanId}/export/powerpoint', () => {
-    it('should return placeholder response for PowerPoint export', async () => {
-      mockBusinessPlansRepository.get.mockResolvedValue(mockBusinessPlan);
-      mockSwotRepository.queryByIndex.mockResolvedValue([]);
-
-      const event = createMockEvent('GET', '/swot/business-plan/bp-1/export/powerpoint', { businessPlanId: 'bp-1' }, null, null, mockUser.userId);
-      const result = await handler(event, mockContext);
-
-      expect(result.statusCode).toBe(200);
-      const responseBody = JSON.parse(result.body);
-      expect(responseBody.success).toBe(true);
-      expect(responseBody.data.message).toContain('PowerPoint export feature will be implemented');
-    });
-  });
+  // PowerPoint export tests are now in handler.export.test.ts
 
   describe('CORS handling', () => {
     it('should handle OPTIONS requests', async () => {

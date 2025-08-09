@@ -1194,6 +1194,14 @@ export class ApiStack extends cdk.Stack {
       ...corsMethodOptions,
     });
 
+    // Route completion pour Business Plans
+    const businessPlanCompletionResource = businessPlanResource.addResource('completion');
+    businessPlanCompletionResource.addMethod('GET', businessPlansIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
     // Routes SWOT
     const swotResource = this.api.root.addResource('swot');
     const swotBusinessPlanResource = swotResource.addResource('business-plan').addResource('{businessPlanId}');

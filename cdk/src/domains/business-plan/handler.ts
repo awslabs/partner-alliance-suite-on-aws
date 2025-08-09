@@ -2,9 +2,12 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult, Context } from 'aws-lambda
 import {
   BusinessPlan,
   CreateBusinessPlanRequest,
-  UpdateBusinessPlanRequest
+  UpdateBusinessPlanRequest,
+  BusinessPlanWithCompletion,
+  CompletionStatus
 } from '../../shared/types';
 import { createRepository } from '../../shared/infrastructure/dynamodb-client';
+import { completionCalculatorService } from '../../shared/services/completion-calculator.service';
 import {
   successResponse,
   paginatedResponse,
@@ -59,8 +62,9 @@ async function listBusinessPlans(event: APIGatewayProxyEvent, context: Context):
   
   const { page, limit } = getPaginationParams(event);
   const search = event.queryStringParameters?.search;
+  const includeCompletion = event.queryStringParameters?.includeCompletion === 'true';
   
-  logInfo('Pagination params', { page, limit, search }, context.awsRequestId);
+  logInfo('Pagination params', { page, limit, search, includeCompletion }, context.awsRequestId);
   
   // Récupérer tous les éléments
   const result = await repository.scan();
@@ -93,8 +97,25 @@ async function listBusinessPlans(event: APIGatewayProxyEvent, context: Context):
     totalPages: Math.ceil(total / limit)
   }, context.awsRequestId);
   
+  let responseItems: (BusinessPlan | BusinessPlanWithCompletion)[] = paginatedItems;
+  
+  // Ajouter les statuts de completion si demandé
+  if (includeCompletion) {
+    logInfo('Including completion status for business plans', { count: paginatedItems.length }, context.awsRequestId);
+    
+    const businessPlanIds = paginatedItems.map(item => item.id);
+    const completionStatuses = await completionCalculatorService.calculateBulkCompletionStatus(businessPlanIds);
+    
+    responseItems = paginatedItems.map(item => ({
+      ...item,
+      completionStatus: completionStatuses.get(item.id)!
+    })) as BusinessPlanWithCompletion[];
+    
+    logInfo('Completion statuses calculated', { count: completionStatuses.size }, context.awsRequestId);
+  }
+  
   const response = paginatedResponse(
-    paginatedItems,
+    responseItems,
     {
       page,
       limit,
@@ -108,10 +129,11 @@ async function listBusinessPlans(event: APIGatewayProxyEvent, context: Context):
   );
 
   logInfo('Business plans listed successfully', {
-    returned: paginatedItems.length,
+    returned: responseItems.length,
     total,
     page,
-    totalPages: Math.ceil(total / limit)
+    totalPages: Math.ceil(total / limit),
+    includeCompletion
   }, context.awsRequestId);
   
   return response;
@@ -215,6 +237,29 @@ async function deleteBusinessPlan(event: APIGatewayProxyEvent, context: Context)
   return noContentResponse();
 }
 
+// GET /business-plans/{id}/completion - Obtenir le statut de completion d'un Business Plan
+async function getBusinessPlanCompletion(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const id = getPathParameter(event, 'id');
+  logInfo('Getting business plan completion status', { id }, context.awsRequestId);
+  
+  // Vérifier que le Business Plan existe
+  const existing = await repository.get(id);
+  if (!existing) {
+    throw new Error(`Business plan with id ${id} not found`);
+  }
+  
+  // Calculer le statut de completion
+  const completionStatus = await completionCalculatorService.calculateCompletionStatus(id);
+  
+  logInfo('Business plan completion status calculated', { 
+    id, 
+    overallScore: completionStatus.overall.score,
+    overallPercentage: completionStatus.overall.percentage 
+  }, context.awsRequestId);
+  
+  return successResponse(completionStatus, 200, context.awsRequestId);
+}
+
 // Handler principal
 export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> => {
   const method = getHttpMethod(event);
@@ -247,6 +292,15 @@ export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, con
         return await updateBusinessPlan(event, context);
       case 'DELETE':
         return await deleteBusinessPlan(event, context);
+      default:
+        return methodNotAllowedResponse(method!, context.awsRequestId);
+    }
+  }
+  
+  if (path.match(/^\/business-plans\/[^\/]+\/completion$/)) {
+    switch (method) {
+      case 'GET':
+        return await getBusinessPlanCompletion(event, context);
       default:
         return methodNotAllowedResponse(method!, context.awsRequestId);
     }

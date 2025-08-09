@@ -646,3 +646,63 @@ export const SwotItemValidation = {
     y: { min: 0, max: 1000 }
   }
 } as const;
+
+// ============================================================================
+// COMPLETION STATUS - INDICATEUR DE COMPLETION
+// ============================================================================
+
+/**
+ * Statut de completion d'un composant SWOT
+ */
+export interface SwotCompletionStatus {
+  status: 'empty' | 'partial' | 'complete';
+  count: number;
+  details: {
+    strengths: number;
+    weaknesses: number;
+    opportunities: number;
+    threats: number;
+  };
+}
+
+/**
+ * Statut de completion d'un composant simple (présent/absent)
+ */
+export interface ComponentStatus {
+  status: 'present' | 'absent';
+  id?: string;
+}
+
+/**
+ * Statut de completion des narratives
+ */
+export interface NarrativeStatus {
+  status: 'present' | 'absent';
+  count: number;
+}
+
+/**
+ * Score global de completion
+ */
+export interface OverallStatus {
+  score: number; // 0-4 (nombre de composants complétés)
+  percentage: number; // 0-100%
+}
+
+/**
+ * Statut de completion complet d'un Business Plan
+ */
+export interface CompletionStatus {
+  swot: SwotCompletionStatus;
+  matrix: ComponentStatus;
+  roadmap: ComponentStatus;
+  narrative: NarrativeStatus;
+  overall: OverallStatus;
+}
+
+/**
+ * Business Plan avec son statut de completion
+ */
+export interface BusinessPlanWithCompletion extends BusinessPlan {
+  completionStatus: CompletionStatus;
+}

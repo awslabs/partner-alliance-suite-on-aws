@@ -137,17 +137,16 @@ describe('SwotService', () => {
   describe('exportToPowerPoint', () => {
     it('should export SWOT to PowerPoint', async () => {
       const mockBlob = new Blob(['mock pptx content'], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
-      vi.mocked(apiService.post).mockResolvedValue({ 
+      vi.mocked(apiService.get).mockResolvedValue({ 
         data: mockBlob, 
         success: true, 
         timestamp: '2024-01-01T00:00:00Z' 
       });
 
-      const result = await SwotService.exportToPowerPoint({ businessPlanId: mockBusinessPlanId });
+      const result = await SwotService.exportToPowerPoint(mockBusinessPlanId);
 
-      expect(apiService.post).toHaveBeenCalledWith(
-        '/swot/export/powerpoint',
-        { businessPlanId: mockBusinessPlanId },
+      expect(apiService.get).toHaveBeenCalledWith(
+        `/swot/business-plan/${mockBusinessPlanId}/export/powerpoint`,
         { responseType: 'blob' }
       );
       expect(result).toEqual(mockBlob);

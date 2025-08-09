@@ -124,25 +124,18 @@
     await handleCancelAndReturn(returnUrl);
   };
 
-  const handleExportPowerPoint = async () => {
-    if (!businessPlanId) return;
-    
-    try {
-      const blob = await SwotService.exportToPowerPoint({ businessPlanId });
-      
-      // Créer un lien de téléchargement
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `SWOT-${$currentBusinessPlan?.title || 'Business-Plan'}.pptx`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Erreur lors de l\'export PowerPoint:', error);
-      swotError = 'Impossible d\'exporter en PowerPoint';
-    }
+  // Export event handlers
+  const handleExportStart = () => {
+    console.log('Export PowerPoint démarré');
+  };
+
+  const handleExportSuccess = () => {
+    console.log('Export PowerPoint réussi');
+  };
+
+  const handleExportError = (event: CustomEvent<{ error: string }>) => {
+    console.error('Erreur export PowerPoint:', event.detail.error);
+    swotError = event.detail.error;
   };
 
   const formatDate = (dateString: string) => {
@@ -246,25 +239,21 @@
               </p>
             </div>
             
-            <!-- Export PowerPoint Button -->
-            <button 
-              class="btn btn-outline btn-sm"
-              on:click={handleExportPowerPoint}
-              disabled={swotItems.length === 0}
-            >
-              <Icon name="document-arrow-down" size="sm" />
-              Exporter PowerPoint
-            </button>
+            <!-- Export functionality is now handled by SwotGrid component -->
           </div>
 
           <!-- SWOT Grid -->
           <SwotGrid
             {businessPlanId}
+            businessPlanTitle={$currentBusinessPlan?.title || ''}
             {swotItems}
             isEditable={true}
             on:itemCreate={handleSwotItemCreate}
             on:itemUpdate={handleSwotItemUpdate}
             on:itemDelete={handleSwotItemDelete}
+            on:exportStart={handleExportStart}
+            on:exportSuccess={handleExportSuccess}
+            on:exportError={handleExportError}
           />
         </div>
       </div>

@@ -55,7 +55,9 @@ module.exports = {
       // ← AJOUTER dans chaque projet aussi
       modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
       watchPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
-      testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/']
+      testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
+      // Module resolution for nested dependencies
+      modulePaths: ['<rootDir>/src/node_modules', '<rootDir>/node_modules']
     },
     {
       preset: 'ts-jest',
@@ -71,7 +73,9 @@ module.exports = {
       // ← AJOUTER dans chaque projet aussi
       modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
       watchPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
-      testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/']
+      testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
+      // Module resolution for nested dependencies
+      modulePaths: ['<rootDir>/src/node_modules', '<rootDir>/node_modules']
     }
   ]
 };

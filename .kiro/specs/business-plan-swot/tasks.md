@@ -102,8 +102,15 @@
   - Écrire les tests unitaires pour l'intégration SWOT-narrative
   - _Exigences : 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8_
 
-- [ ] 6. Développement de l'export PowerPoint
-  - [ ] 6.1 Implémenter le service d'export PowerPoint
+- [x] 6. Développement de l'export PowerPoint
+
+
+
+
+
+  - [x] 6.1 Implémenter le service d'export PowerPoint
+
+
     - Intégrer la bibliothèque PptxGenJS ou équivalent
     - Créer la logique de génération de présentation avec grille SWOT
     - Implémenter la mise en page professionnelle avec post-its organisés par quadrant
@@ -111,7 +118,9 @@
     - Écrire les tests unitaires pour le service d'export
     - _Exigences : 7.2, 7.3, 7.4, 7.5_
 
-  - [ ] 6.2 Créer l'interface d'export
+  - [x] 6.2 Créer l'interface d'export
+
+
     - Ajouter le bouton "Exporter en PowerPoint" sur la page dédiée SWOT
     - Implémenter la gestion des états de chargement pendant l'export
     - Créer la logique de téléchargement automatique du fichier
@@ -119,7 +128,11 @@
     - Écrire les tests unitaires pour l'interface d'export
     - _Exigences : 7.1, 7.6, 7.7_
 
-- [ ] 7. Mise à jour des scripts de démonstration
+- [x] 7. Mise à jour des scripts de démonstration
+
+
+
+
   - Analyser les scripts existants dans cdk/scripts pour comprendre la structure
   - Créer des Business Plans d'exemple avec titres et dates réalistes
   - Générer des analyses SWOT cohérentes avec éléments dans chaque quadrant
@@ -143,10 +156,66 @@
     - Tester l'accessibilité de l'interface utilisateur
     - _Exigences : Stratégie de test définie_
 
-- [ ] 9. Intégration finale et déploiement
+- [ ] 9. Indicateur de Completion des Business Plans
+  - [x] 9.1 Développement du service de calcul de completion
+
+
+
+
+
+
+
+    - Implémenter le service CompletionCalculator avec calcul des statuts SWOT, Matrice, Roadmap et Narrative
+    - Créer les méthodes de calcul pour chaque composant (SWOT partiel/complet, présence matrice/roadmap/narrative)
+    - Implémenter le calcul du score global de completion (0-4 composants)
+    - Optimiser les requêtes pour le calcul en lot (liste des Business Plans)
+    - Écrire les tests unitaires pour tous les cas de calcul de completion
+    - _Exigences : 10.3, 10.4, 10.5, 10.11, 10.12_
+
+  - [x] 9.2 Extension de l'API Business Plans
+
+
+
+
+
+    - Ajouter l'endpoint GET /api/business-plans/{id}/completion pour un Business Plan
+    - Étendre l'endpoint GET /api/business-plans avec paramètre ?includeCompletion=true
+    - Implémenter la logique de calcul de completion dans les handlers
+    - Optimiser les performances pour éviter les N+1 queries
+    - Écrire les tests d'intégration pour les nouveaux endpoints
+    - _Exigences : 10.1, 10.12_
+
+  - [x] 9.3 Composant Indicateur de Completion
+
+
+
+    - Créer le composant CompletionIndicator avec badges pour chaque composant
+    - Implémenter les codes couleur et icônes selon les spécifications design
+    - Développer le tooltip détaillé avec breakdown par catégorie SWOT
+    - Ajouter les interactions de clic pour redirection vers les onglets appropriés
+    - Gérer les états de chargement et d'erreur de l'indicateur
+    - Écrire les tests unitaires pour tous les états de l'indicateur
+    - _Exigences : 10.1, 10.6, 10.7, 10.8, 10.9_
+
+  - [x] 9.4 Intégration dans la Liste des Business Plans
+
+
+
+
+
+    - Ajouter la colonne "État de Completion" dans le composant liste
+    - Intégrer le composant CompletionIndicator dans chaque ligne
+    - Implémenter le tri par état de completion (score global)
+    - Ajouter les interactions de clic pour navigation contextuelle
+    - Optimiser le rendu pour les listes avec beaucoup d'éléments
+    - Écrire les tests d'intégration pour la liste avec indicateurs
+    - _Exigences : 10.1, 10.9, 10.10_
+
+- [ ] 10. Intégration finale et déploiement
   - Intégrer tous les composants dans l'application principale
   - Vérifier la compatibilité ascendante avec les fonctionnalités existantes
   - Effectuer les tests de régression sur les workflows existants
   - Valider l'intégration dans le menu "Plan" et la cohérence visuelle
+  - Tester les performances de l'indicateur de completion sur de gros volumes
   - Préparer la documentation utilisateur pour les nouvelles fonctionnalités
   - _Exigences : Toutes les exigences d'intégration et de compatibilité_
