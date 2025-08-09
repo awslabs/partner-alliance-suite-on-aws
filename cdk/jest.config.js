@@ -76,6 +76,22 @@ module.exports = {
       testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
       // Module resolution for nested dependencies
       modulePaths: ['<rootDir>/src/node_modules', '<rootDir>/node_modules']
+    },
+    {
+      preset: 'ts-jest',
+      displayName: 'validation',
+      testEnvironment: 'node',
+      testMatch: ['<rootDir>/test/validation/**/*.test.ts'],
+      testTimeout: 30000,
+      transform: {
+        '^.+\\.tsx?$': ['ts-jest', {
+          tsconfig: 'tsconfig.test.json'
+        }]
+      },
+      modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
+      watchPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
+      testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
+      modulePaths: ['<rootDir>/src/node_modules', '<rootDir>/node_modules']
     }
   ]
 };
