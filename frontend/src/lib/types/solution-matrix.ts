@@ -48,6 +48,7 @@ export interface SolutionMatrix {
   cells: MatrixCell[][];
   roadmap?: RoadmapConfig; // Configuration de la roadmap
   status: SolutionMatrixStatus;
+  businessPlanId?: string; // Association avec un Business Plan
   createdAt: string;
   updatedAt: string;
   createdBy?: string;
@@ -60,6 +61,7 @@ export interface CreateSolutionMatrixRequest {
   verticals: string[]; // Groupes de clients (affichés en colonnes)
   horizontals: string[]; // Gammes de services (affichées en lignes)
   status?: SolutionMatrixStatus;
+  businessPlanId?: string; // Association avec un Business Plan
 }
 
 export interface UpdateSolutionMatrixRequest extends Partial<CreateSolutionMatrixRequest> {

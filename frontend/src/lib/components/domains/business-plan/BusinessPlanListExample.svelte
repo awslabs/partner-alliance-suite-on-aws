@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import BusinessPlanList from './BusinessPlanList.svelte';
   import type { BusinessPlanWithRelations } from '$lib/types/business-plan';
-  import type { BusinessPlanWithCompletion } from '../../../shared-types';
+  import type { BusinessPlanWithCompletion } from '$lib/types';
   import { completionService } from '$lib/services/completion.service';
 
   // État local
@@ -34,7 +34,7 @@
         businessPlansWithCompletion = await completionService.getBusinessPlansWithCompletion();
         businessPlans = []; // Vider l'autre liste
       } else {
-        businessPlans = await completionService.getBusinessPlansWithoutCompletion();
+        businessPlans = [];
         businessPlansWithCompletion = []; // Vider l'autre liste
       }
 

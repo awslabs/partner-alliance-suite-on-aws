@@ -7,7 +7,7 @@
     NarrativeMetadata, 
     NarrativeSource,
     NarrativeResponse
-  } from '../../../shared-types';
+  } from '$lib/types';
   import { narrativeService } from '../../services/narrative.service';
   import { bedrockService, type BedrockModel } from '../../services/bedrock.service';
   import { currentUser } from '../../stores/auth';
@@ -18,7 +18,7 @@
   let loadingPrompt = false;
 
   // Props du composant
-  export let sourceType: NarrativeSource; // 'solution-matrix' ou 'cvp'
+  export let sourceType: 'solution-matrix' | 'cvp'; // 'solution-matrix' ou 'cvp'
   export let sourceId: string;            // ID de la matrice de solutions ou du CVP
   export let sourceName: string;          // Nom de la source pour l'affichage
   export let roadmapData: any = null;     // Données de la roadmap pour calculer les dates

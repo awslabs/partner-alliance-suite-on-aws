@@ -218,4 +218,46 @@ export class SolutionMatrixService {
   static async deleteMilestone(matrixId: string, workstreamId: string, milestoneId: string): Promise<void> {
     await apiService.delete(`${this.BASE_PATH}/${matrixId}/roadmap/workstreams/${workstreamId}/milestones/${milestoneId}`);
   }
+
+  // Méthodes pour l'intégration Business Plan
+
+  /**
+   * Obtenir la matrice associée à un Business Plan
+   */
+  static async getByBusinessPlanId(businessPlanId: string): Promise<SolutionMatrix | null> {
+    try {
+      const response = await apiService.get(`${this.BASE_PATH}`, {
+        params: { businessPlanId }
+      });
+      return response.data.length > 0 ? response.data[0] : null;
+    } catch (error) {
+      // Si aucune matrice n'est trouvée, retourner null au lieu de lever une erreur
+      if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Créer une matrice associée à un Business Plan
+   */
+  static async createForBusinessPlan(businessPlanId: string, data: CreateSolutionMatrixRequest): Promise<SolutionMatrix> {
+    const matrixData = { ...data, businessPlanId };
+    const response = await apiService.post(this.BASE_PATH, matrixData);
+    return response.data;
+  }
+
+  /**
+   * Associer une matrice existante à un Business Plan
+   */
+  static async updateBusinessPlanAssociation(matrixId: string, businessPlanId: string): Promise<void> {
+    await apiService.patch(`${this.BASE_PATH}/${matrixId}`, {
+      businessPlanId
+    });
+    
+    // Invalider le cache de completion pour le Business Plan
+    // Note: Le backend s'occupe déjà de l'invalidation, mais on peut ajouter
+    // une invalidation côté frontend si nécessaire
+  }
 }

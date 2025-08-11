@@ -7,7 +7,8 @@ export default defineConfig({
     svelte({
       hot: !process.env.VITEST,
       compilerOptions: {
-        // Disable CSS processing in tests to avoid client-side issues
+        // Enable client-side compilation for tests
+        hydratable: true,
         css: 'external'
       }
     })
@@ -21,8 +22,21 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: ['./src/test/setup.ts'],
+    setupFiles: ['./src/test-setup.ts', './src/test/svelte-setup.ts'],
+    environmentOptions: {
+      jsdom: {
+        resources: 'usable'
+      }
+    },
     include: ['src/**/*.{test,spec}.{js,ts}'],
+    exclude: [
+      'node_modules/',
+      'src/test/',
+      '**/*.d.ts',
+      '**/*.config.*',
+      'build/',
+      '.svelte-kit/'
+    ],
     coverage: {
       reporter: ['text', 'json', 'html'],
       exclude: [
@@ -33,6 +47,15 @@ export default defineConfig({
         'build/',
         '.svelte-kit/'
       ]
+    },
+    // Optimiser les dépendances pour les tests
+    server: {
+      deps: {
+        inline: ['@testing-library/svelte', 'svelte']
+      }
     }
+  },
+  define: {
+    'process.env.NODE_ENV': '"test"'
   }
 });

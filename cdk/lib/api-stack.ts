@@ -295,6 +295,9 @@ export class ApiStack extends cdk.Stack {
       functionName: 'business-plans',
       environment: {
         BUSINESS_PLANS_TABLE_NAME: props.tables.businessPlans.tableName,
+        SWOT_TABLE_NAME: props.tables.swot.tableName,
+        SOLUTION_MATRIX_TABLE_NAME: props.tables.solutionMatrix.tableName,
+        NARRATIVES_TABLE_NAME: props.tables.narratives.tableName,
         NODE_ENV: 'production',
       },
       timeout: cdk.Duration.seconds(30),
@@ -569,6 +572,11 @@ export class ApiStack extends cdk.Stack {
       ...corsMethodOptions,
     });
     solutionMatrixItemResource.addMethod('PUT', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    solutionMatrixItemResource.addMethod('PATCH', solutionMatrixIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
       ...corsMethodOptions,

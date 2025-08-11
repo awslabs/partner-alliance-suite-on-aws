@@ -713,11 +713,11 @@ function generateSolutionMatrices(customerReferences: CustomerReference[], packa
     }
   ];
 
-  // Générer une matrice pour chaque template (ou autant que de Business Plans disponibles)
-  const matricesToGenerate = Math.min(matrixTemplates.length, businessPlans?.length || 2);
+  // Générer une matrice pour chaque Business Plan (en réutilisant les templates si nécessaire)
+  const matricesToGenerate = businessPlans?.length || 2;
   
   for (let matrixIndex = 0; matrixIndex < matricesToGenerate; matrixIndex++) {
-    const template = matrixTemplates[matrixIndex];
+    const template = matrixTemplates[matrixIndex % matrixTemplates.length]; // Réutiliser les templates si nécessaire
     const matrix1Horizontals = template.horizontals;
     const matrix1Verticals = template.verticals;
 
@@ -1208,8 +1208,8 @@ function generateNarratives(businessPlans: BusinessPlan[], swotItems: SwotItem[]
     return acc;
   }, {} as Record<string, SwotItem[]>);
 
-  // Générer des narratives pour quelques Business Plans
-  const selectedBusinessPlans = businessPlans.slice(0, 4); // 4 narratives d'exemple
+  // Générer des narratives pour TOUS les Business Plans
+  const selectedBusinessPlans = businessPlans; // Narratives pour tous les Business Plans
 
   selectedBusinessPlans.forEach((businessPlan, index) => {
     const businessPlanSwot = swotByBusinessPlan[businessPlan.id] || [];

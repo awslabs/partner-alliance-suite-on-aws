@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
-  import type { BusinessPlan, CompletionStatus } from '../../../../shared-types';
+  import type { BusinessPlan, CompletionStatus } from '$lib/types';
   import CompletionIndicator from './CompletionIndicator.svelte';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
 

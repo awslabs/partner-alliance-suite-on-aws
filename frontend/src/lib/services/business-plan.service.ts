@@ -5,6 +5,7 @@ import type {
   UpdateBusinessPlanRequest,
   BusinessPlanWithRelations
 } from '$lib/types/business-plan';
+import type { BusinessPlanWithCompletion } from '../types';
 
 export class BusinessPlanService {
   private static readonly BASE_PATH = '/business-plans';
@@ -16,8 +17,9 @@ export class BusinessPlanService {
     page?: number;
     limit?: number;
     search?: string;
+    includeCompletion?: boolean;
   }): Promise<{
-    data: BusinessPlanWithRelations[];
+    data: BusinessPlanWithRelations[] | BusinessPlanWithCompletion[];
     pagination: {
       page: number;
       limit: number;
@@ -31,6 +33,7 @@ export class BusinessPlanService {
     if (params?.page) searchParams.set('page', params.page.toString());
     if (params?.limit) searchParams.set('limit', params.limit.toString());
     if (params?.search) searchParams.set('search', params.search);
+    if (params?.includeCompletion) searchParams.set('includeCompletion', 'true');
 
     const response = await apiService.getPaginated(this.BASE_PATH, params);
     

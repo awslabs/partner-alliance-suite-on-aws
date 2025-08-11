@@ -7,6 +7,7 @@ import {
   SWOT_CATEGORIES
 } from '../../shared/types';
 import { createRepository } from '../../shared/infrastructure/dynamodb-client';
+import { completionCalculatorService } from '../../shared/services/completion-calculator.service';
 import {
   successResponse,
   noContentResponse,
@@ -153,6 +154,10 @@ async function createSwotItem(event: APIGatewayProxyEvent, context: Context): Pr
   // Sauvegarde
   await repository.put(swotItem);
   
+  // Invalider le cache de completion pour le Business Plan
+  completionCalculatorService.invalidateCompletionCache(businessPlanId);
+  logInfo('Completion cache invalidated for Business Plan', { businessPlanId }, context.awsRequestId);
+  
   logInfo('SWOT item created successfully', { id: swotItem.id, businessPlanId }, context.awsRequestId);
   return successResponse(swotItem, 201, context.awsRequestId);
 }
@@ -195,6 +200,10 @@ async function updateSwotItem(event: APIGatewayProxyEvent, context: Context): Pr
   
   await repository.put(updatedSwotItem);
   
+  // Invalider le cache de completion pour le Business Plan
+  completionCalculatorService.invalidateCompletionCache(existing.businessPlanId);
+  logInfo('Completion cache invalidated for Business Plan', { businessPlanId: existing.businessPlanId }, context.awsRequestId);
+  
   logInfo('SWOT item updated successfully', { id }, context.awsRequestId);
   return successResponse(updatedSwotItem, 200, context.awsRequestId);
 }
@@ -211,6 +220,10 @@ async function deleteSwotItem(event: APIGatewayProxyEvent, context: Context): Pr
   }
   
   await repository.delete(id);
+  
+  // Invalider le cache de completion pour le Business Plan
+  completionCalculatorService.invalidateCompletionCache(existing.businessPlanId);
+  logInfo('Completion cache invalidated for Business Plan', { businessPlanId: existing.businessPlanId }, context.awsRequestId);
   
   logInfo('SWOT item deleted successfully', { id }, context.awsRequestId);
   return noContentResponse();

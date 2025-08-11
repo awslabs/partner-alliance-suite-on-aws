@@ -1,7 +1,7 @@
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle } from 'docx';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import type { Narrative } from '../../shared-types';
+import type { Narrative } from '../types';
 
 /**
  * Service pour l'export des narratives au format DOCX

@@ -21,12 +21,7 @@
     "clean-tables-content:business-plan:force": "cross-env AWS_PROFILE=dev npx ts-node scripts/clean-tables-content.ts --business-plan-only --force",
     "generate-demo-content": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-demo-content.ts",
     "generate-demo-content:dry-run": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-demo-content.ts --dry-run",
-    "generate-business-plan-swot": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-business-plan-swot-only.ts",
-    "generate-business-plan-swot:dry-run": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-business-plan-swot-only.ts --dry-run",
-    "generate-business-plan-swot:clean": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-business-plan-swot-only.ts --clean",
-    "reset-business-plan-swot": "cross-env AWS_PROFILE=dev npx ts-node scripts/reset-business-plan-swot.ts",
-    "reset-business-plan-swot:dry-run": "cross-env AWS_PROFILE=dev npx ts-node scripts/reset-business-plan-swot.ts --dry-run",
-    "reset-business-plan-swot:force": "cross-env AWS_PROFILE=dev npx ts-node scripts/reset-business-plan-swot.ts --force",
+
     "check-tables-status": "cross-env AWS_PROFILE=dev npx ts-node scripts/check-tables-status.ts",
     "generate-coherent-demo-data": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-coherent-demo-data.ts",
     "generate-coherent-demo-data:dry-run": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-coherent-demo-data.ts --dry-run",

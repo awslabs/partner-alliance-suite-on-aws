@@ -11,7 +11,16 @@ export class SwotService {
   /**
    * Obtenir tous les éléments SWOT pour un Business Plan
    */
-  static async getByBusinessPlanId(businessPlanId: string): Promise<SwotItem[]> {
+  static async getByBusinessPlanId(businessPlanId: string): Promise<{
+    businessPlanId: string;
+    items: SwotItem[];
+    itemsByCategory: {
+      strengths: SwotItem[];
+      weaknesses: SwotItem[];
+      opportunities: SwotItem[];
+      threats: SwotItem[];
+    };
+  }> {
     const response = await apiService.get(`${this.BASE_PATH}/business-plan/${businessPlanId}`);
     return response.data;
   }

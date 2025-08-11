@@ -3,22 +3,27 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type { BusinessPlanCompletionStatus, BusinessPlanWithCompletion } from '../types';
+
+// Mock du service API avec factory function
+vi.mock('./api.service', () => {
+  const mockApiService = {
+    get: vi.fn()
+  };
+  return {
+    apiService: mockApiService
+  };
+});
+
+// Import du service après le mock
 import { CompletionService } from './completion.service';
-import type { CompletionStatus, BusinessPlanWithCompletion } from '../../../shared-types';
-
-// Mock du service API
-const mockApiService = {
-  get: vi.fn()
-};
-
-vi.mock('./api.service', () => ({
-  apiService: mockApiService
-}));
+import { apiService } from './api.service';
 
 describe('CompletionService', () => {
   let service: CompletionService;
+  const mockApiService = vi.mocked(apiService);
 
-  const mockCompletionStatus: CompletionStatus = {
+  const mockCompletionStatus: any = {
     swot: {
       status: 'complete',
       count: 4,
@@ -53,6 +58,7 @@ describe('CompletionService', () => {
     date: '2024-01-01',
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
+    createdBy: 'test-user',
     completionStatus: mockCompletionStatus
   };
 
@@ -68,7 +74,9 @@ describe('CompletionService', () => {
         data: {
           businessPlanId,
           completionStatus: mockCompletionStatus
-        }
+        },
+        success: true,
+        timestamp: new Date().toISOString()
       };
 
       mockApiService.get.mockResolvedValue(mockResponse);
@@ -95,7 +103,9 @@ describe('CompletionService', () => {
           businessPlans: [mockBusinessPlanWithCompletion],
           count: 1,
           includeCompletion: true
-        }
+        },
+        success: true,
+        timestamp: new Date().toISOString()
       };
 
       mockApiService.get.mockResolvedValue(mockResponse);
@@ -129,7 +139,9 @@ describe('CompletionService', () => {
           businessPlans: [mockBusinessPlanWithoutCompletion],
           count: 1,
           includeCompletion: false
-        }
+        },
+        success: true,
+        timestamp: new Date().toISOString()
       };
 
       mockApiService.get.mockResolvedValue(mockResponse);

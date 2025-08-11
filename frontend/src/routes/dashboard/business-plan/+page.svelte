@@ -6,6 +6,7 @@
   import { 
     businessPlanStore, 
     businessPlans, 
+    businessPlansWithCompletion,
     isLoading, 
     businessPlanError, 
     businessPlanPagination 
@@ -15,12 +16,12 @@
   let isCreating = false;
 
   onMount(() => {
-    // Charger les Business Plans avec pagination
-    businessPlanStore.loadBusinessPlans({ page: 1, limit: 10 });
+    // Charger les Business Plans avec pagination et completion
+    businessPlanStore.loadBusinessPlans({ page: 1, limit: 10, includeCompletion: true });
   });
 
   const handleRefresh = () => {
-    businessPlanStore.loadBusinessPlans({ page: 1, limit: 10 });
+    businessPlanStore.loadBusinessPlans({ page: 1, limit: 10, includeCompletion: true });
   };
 
   const handleDelete = async (event: CustomEvent<{ id: string }>) => {
@@ -36,12 +37,20 @@
 
   const handlePageChange = async (event: CustomEvent<{ page: number }>) => {
     const { page } = event.detail;
-    await businessPlanStore.changePage(page);
+    await businessPlanStore.loadBusinessPlans({
+      page,
+      limit: $businessPlanPagination.limit,
+      includeCompletion: true
+    });
   };
 
   const handleLimitChange = async (event: CustomEvent<{ limit: number }>) => {
     const { limit } = event.detail;
-    await businessPlanStore.changeLimit(limit);
+    await businessPlanStore.loadBusinessPlans({
+      page: 1,
+      limit,
+      includeCompletion: true
+    });
   };
 
   const handleSearch = async (event: CustomEvent<{ query: string }>) => {
@@ -106,6 +115,8 @@
   <div class="mt-8 w-full">
     <BusinessPlanList
       businessPlans={$businessPlans}
+      businessPlansWithCompletion={$businessPlansWithCompletion}
+      showCompletion={true}
       loading={$isLoading}
       error={$businessPlanError}
       pagination={$businessPlanPagination}
@@ -113,7 +124,6 @@
       on:delete={handleDelete}
       on:pageChange={handlePageChange}
       on:limitChange={handleLimitChange}
-      on:search={handleSearch}
       on:create={handleCreate}
     />
   </div>

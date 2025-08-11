@@ -251,6 +251,126 @@ describe('CompletionCalculatorService', () => {
     });
   });
 
+  describe('Cache management', () => {
+    it('should use cache when available and not expired', async () => {
+      // Arrange
+      const swotItems: SwotItem[] = [
+        { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+
+      mockSwotRepository.queryByIndex.mockResolvedValue(swotItems);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([]);
+      mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
+
+      // Act - First call should hit the database
+      const result1 = await service.calculateCompletionStatus(businessPlanId);
+      
+      // Act - Second call should use cache
+      const result2 = await service.calculateCompletionStatus(businessPlanId);
+
+      // Assert
+      expect(result1).toEqual(result2);
+      expect(mockSwotRepository.queryByIndex).toHaveBeenCalledTimes(1); // Only called once due to cache
+    });
+
+    it('should bypass cache when useCache is false', async () => {
+      // Arrange
+      const swotItems: SwotItem[] = [
+        { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+
+      mockSwotRepository.queryByIndex.mockResolvedValue(swotItems);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([]);
+      mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
+
+      // Act - Both calls should hit the database
+      await service.calculateCompletionStatus(businessPlanId, false);
+      await service.calculateCompletionStatus(businessPlanId, false);
+
+      // Assert
+      expect(mockSwotRepository.queryByIndex).toHaveBeenCalledTimes(2); // Called twice, no cache
+    });
+
+    it('should invalidate cache for specific business plan', async () => {
+      // Arrange
+      const swotItems: SwotItem[] = [
+        { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+
+      mockSwotRepository.queryByIndex.mockResolvedValue(swotItems);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([]);
+      mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
+
+      // Act - First call to populate cache
+      await service.calculateCompletionStatus(businessPlanId);
+      
+      // Invalidate cache
+      service.invalidateCompletionCache(businessPlanId);
+      
+      // Second call should hit database again
+      await service.calculateCompletionStatus(businessPlanId);
+
+      // Assert
+      expect(mockSwotRepository.queryByIndex).toHaveBeenCalledTimes(2); // Called twice due to cache invalidation
+    });
+
+    it('should clean expired cache entries', async () => {
+      // Arrange - Mock Date.now to control time
+      const originalDateNow = Date.now;
+      let currentTime = 1000000;
+      Date.now = jest.fn(() => currentTime);
+
+      const swotItems: SwotItem[] = [
+        { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+
+      mockSwotRepository.queryByIndex.mockResolvedValue(swotItems);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([]);
+      mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
+
+      // Act - Populate cache
+      await service.calculateCompletionStatus(businessPlanId);
+      
+      // Advance time beyond cache TTL (5 minutes = 300000ms)
+      currentTime += 400000;
+      
+      // Clean expired cache
+      service.cleanExpiredCache();
+      
+      // Next call should hit database again
+      await service.calculateCompletionStatus(businessPlanId);
+
+      // Assert
+      expect(mockSwotRepository.queryByIndex).toHaveBeenCalledTimes(2); // Called twice due to expired cache
+
+      // Restore original Date.now
+      Date.now = originalDateNow;
+    });
+
+    it('should provide cache statistics', async () => {
+      // Arrange
+      const swotItems: SwotItem[] = [
+        { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+
+      mockSwotRepository.queryByIndex.mockResolvedValue(swotItems);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([]);
+      mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
+
+      // Act - Populate cache
+      await service.calculateCompletionStatus(businessPlanId);
+      
+      // Get cache stats
+      const stats = service.getCacheStats();
+
+      // Assert
+      expect(stats.size).toBe(1);
+      expect(stats.entries).toHaveLength(1);
+      expect(stats.entries[0].businessPlanId).toBe(businessPlanId);
+      expect(typeof stats.entries[0].age).toBe('number');
+    });
+  });
+
   describe('SWOT status calculation edge cases', () => {
     it('should correctly identify complete SWOT with multiple items per category', async () => {
       // Arrange

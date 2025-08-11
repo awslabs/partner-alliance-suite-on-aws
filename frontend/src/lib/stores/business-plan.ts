@@ -5,12 +5,14 @@ import type {
   UpdateBusinessPlanRequest,
   BusinessPlanWithRelations
 } from '$lib/types/business-plan';
+import type { BusinessPlanWithCompletion } from '../types';
 import { BusinessPlanService } from '$lib/services/business-plan.service';
 
 // Types pour le store
 interface BusinessPlanStore {
   // Données
   businessPlans: BusinessPlanWithRelations[];
+  businessPlansWithCompletion: BusinessPlanWithCompletion[];
   currentBusinessPlan: BusinessPlanWithRelations | null;
   
   // États de chargement
@@ -44,6 +46,7 @@ interface BusinessPlanStore {
 // État initial
 const initialState: BusinessPlanStore = {
   businessPlans: [],
+  businessPlansWithCompletion: [],
   currentBusinessPlan: null,
   isLoading: false,
   isLoadingBusinessPlan: false,
@@ -66,7 +69,7 @@ export const businessPlanStore = {
   reset: () => set(initialState),
   
   // Charger la liste des Business Plans
-  loadBusinessPlans: async (params?: { page?: number; limit?: number; search?: string }) => {
+  loadBusinessPlans: async (params?: { page?: number; limit?: number; search?: string; includeCompletion?: boolean }) => {
     update(state => ({ ...state, isLoading: true, error: null }));
     
     try {
@@ -74,7 +77,8 @@ export const businessPlanStore = {
       
       update(state => ({
         ...state,
-        businessPlans: response.data,
+        businessPlans: params?.includeCompletion ? [] : response.data as BusinessPlanWithRelations[],
+        businessPlansWithCompletion: params?.includeCompletion ? response.data as BusinessPlanWithCompletion[] : [],
         pagination: response.pagination,
         filters: params || {},
         isLoading: false
@@ -216,7 +220,8 @@ export const businessPlanStore = {
     await businessPlanStore.loadBusinessPlans({
       ...currentState.filters,
       page,
-      limit: currentState.pagination?.limit || 10
+      limit: currentState.pagination?.limit || 10,
+      includeCompletion: true
     });
   },
 
@@ -226,7 +231,8 @@ export const businessPlanStore = {
     await businessPlanStore.loadBusinessPlans({
       ...currentState.filters,
       page: 1, // Retour à la première page
-      limit
+      limit,
+      includeCompletion: true
     });
   }
 };
@@ -245,6 +251,11 @@ export const isLoading = derived(
 export const businessPlans = derived(
   { subscribe },
   $store => $store.businessPlans
+);
+
+export const businessPlansWithCompletion = derived(
+  { subscribe },
+  $store => $store.businessPlansWithCompletion
 );
 
 export const businessPlanError = derived(

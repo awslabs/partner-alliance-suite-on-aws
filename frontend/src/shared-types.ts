@@ -441,6 +441,7 @@ export function compareQuarters(quarter1: string, quarter2: string): number {
 export interface Narrative {
   id: string;                // Identifiant unique du narrative
   version: number;           // Numéro de version du narrative
+  businessPlanId?: string;   // ID du business plan associé (optionnel)
   solutionMatrixId?: string; // ID de la matrice de solutions associée (optionnel)
   cvpId?: string;            // ID du CVP associé (optionnel)
   content: string;           // Contenu du narrative au format Markdown
@@ -493,6 +494,9 @@ export interface NarrativeResponse {
   sourceType: NarrativeSource;
   sourceName: string;        // Nom de la source (nom de la matrice de solutions ou du CVP)
   versions: NarrativeMetadata[]; // Liste des versions disponibles
+  version?: number;          // Version du narrative (pour compatibilité)
+  id?: string;              // ID du narrative (pour compatibilité)
+  businessPlanId?: string;  // ID du business plan (pour compatibilité)
 }
 
 /**
@@ -525,3 +529,254 @@ export const NarrativeValidation = {
     maxLength: 3500          // Équivalent approximatif d'une page Word avec marges étroites, police Calibri 11
   }
 } as const;
+
+// ============================================================================
+// BUSINESS PLAN ET SWOT - DÉFINITION CANONIQUE
+// ============================================================================
+
+/**
+ * Business Plan - Conteneur principal pour organiser l'analyse stratégique
+ * Sert de point central pour regrouper SWOT, matrice des solutions, roadmap et narrative
+ */
+export interface BusinessPlan extends BaseEntity {
+  title: string;               // Titre du Business Plan
+  date: string;                // Date associée au Business Plan (format ISO)
+}
+
+/**
+ * SWOT Category - Catégories d'analyse SWOT
+ */
+export type SwotCategory = 'strengths' | 'weaknesses' | 'opportunities' | 'threats';
+
+/**
+ * SWOT Item - Élément individuel d'analyse SWOT
+ * Représente un post-it dans la grille SWOT avec son contenu et plan d'action
+ */
+export interface SwotItem extends BaseEntity {
+  businessPlanId: string;      // ID du Business Plan parent
+  category: SwotCategory;      // Catégorie SWOT
+  title: string;               // Titre de l'élément
+  description: string;         // Description détaillée
+  actionPlan: string;          // Plan d'action (amplifier/accélérer ou adresser/mitiger)
+  position: {                  // Position du post-it dans la grille
+    x: number;
+    y: number;
+  };
+}
+
+/**
+ * Create Business Plan Request - Données pour créer un nouveau Business Plan
+ */
+export interface CreateBusinessPlanRequest {
+  title: string;
+  date: string;
+  userId: string;
+}
+
+/**
+ * Update Business Plan Request - Données pour mettre à jour un Business Plan
+ */
+export interface UpdateBusinessPlanRequest {
+  id: string;
+  title?: string;
+  date?: string;
+  userId: string;
+}
+
+/**
+ * Create SWOT Item Request - Données pour créer un nouvel élément SWOT
+ */
+export interface CreateSwotItemRequest {
+  businessPlanId: string;
+  category: SwotCategory;
+  title: string;
+  description: string;
+  actionPlan: string;
+  position: { x: number; y: number };
+  userId: string;
+}
+
+/**
+ * Update SWOT Item Request - Données pour mettre à jour un élément SWOT
+ */
+export interface UpdateSwotItemRequest {
+  id: string;
+  title?: string;
+  description?: string;
+  actionPlan?: string;
+  position?: { x: number; y: number };
+  userId: string;
+}
+
+/**
+ * SWOT Analysis - Analyse SWOT complète pour un Business Plan
+ * Regroupe tous les éléments SWOT organisés par catégorie
+ */
+export interface SwotAnalysis {
+  businessPlanId: string;
+  strengths: SwotItem[];
+  weaknesses: SwotItem[];
+  opportunities: SwotItem[];
+  threats: SwotItem[];
+}
+
+/**
+ * Business Plan Context - Contexte complet d'un Business Plan
+ * Inclut le Business Plan et tous ses éléments associés
+ */
+export interface BusinessPlanContext {
+  businessPlan: BusinessPlan;
+  swotAnalysis?: SwotAnalysis;
+  solutionMatrix?: any;        // Référence à la matrice de solutions existante
+  roadmap?: any;               // Référence à la roadmap existante
+  narratives?: any[];          // Références aux narratives existants
+}
+
+// ============================================================================
+// VALIDATION RULES - BUSINESS PLAN ET SWOT
+// ============================================================================
+
+export const BusinessPlanValidation = {
+  title: { min: 2, max: 200 },
+  date: { pattern: /^\d{4}-\d{2}-\d{2}$/ }  // Format ISO date (YYYY-MM-DD)
+} as const;
+
+export const SwotItemValidation = {
+  title: { min: 2, max: 100 },
+  description: { min: 10, max: 1000 },
+  actionPlan: { min: 10, max: 1000 },
+  position: {
+    x: { min: 0, max: 1000 },
+    y: { min: 0, max: 1000 }
+  }
+} as const;
+
+// ============================================================================
+// COMPLETION STATUS - INDICATEUR DE COMPLETION
+// ============================================================================
+
+/**
+ * Statut de completion d'un composant SWOT
+ */
+export interface SwotCompletionStatus {
+  status: 'empty' | 'partial' | 'complete';
+  count: number;
+  details: {
+    strengths: number;
+    weaknesses: number;
+    opportunities: number;
+    threats: number;
+  };
+}
+
+/**
+ * Statut de completion d'un composant simple (présent/absent)
+ */
+export interface ComponentStatus {
+  status: 'present' | 'absent';
+  id?: string;
+}
+
+/**
+ * Statut de completion des narratives
+ */
+export interface NarrativeStatus {
+  status: 'present' | 'absent';
+  count: number;
+}
+
+/**
+ * Score global de completion
+ */
+export interface OverallStatus {
+  score: number; // 0-4 (nombre de composants complétés)
+  percentage: number; // 0-100%
+}
+
+/**
+ * Statut de completion complet d'un Business Plan
+ */
+export interface CompletionStatus {
+  swot: SwotCompletionStatus;
+  matrix: ComponentStatus;
+  roadmap: ComponentStatus;
+  narrative: NarrativeStatus;
+  overall: OverallStatus;
+}
+
+/**
+ * Business Plan avec son statut de completion
+ */
+export interface BusinessPlanWithCompletion extends BusinessPlan {
+  completionStatus: CompletionStatus;
+}
+
+// ============================================================================
+// TYPES ADDITIONNELS POUR LE FRONTEND
+// ============================================================================
+
+/**
+ * Business Plan avec relations complètes
+ */
+export interface BusinessPlanWithRelations extends BusinessPlan {
+  name?: string;
+  createdBy?: string;
+  swot?: SwotAnalysis;
+  swotItems?: SwotItem[];
+  solutionMatrix?: SolutionMatrix | null;
+  roadmap?: RoadmapConfig | null;
+  narratives?: Narrative[];
+}
+
+/**
+ * Solution Matrix - Matrice de solutions
+ */
+export interface SolutionMatrix extends BaseEntity {
+  businessPlanId: string;
+  title: string;
+  description?: string;
+  data?: any;
+}
+
+/**
+ * Statut de completion pour Business Plan
+ */
+export interface BusinessPlanCompletionStatus {
+  swot: SwotCompletionStatus;
+  matrix: ComponentStatus;
+  roadmap: ComponentStatus;
+  narrative: NarrativeStatus;
+  overall: OverallStatus;
+}
+
+/**
+ * Navigation Context
+ */
+export interface NavigationContext {
+  businessPlanId: string;
+  returnUrl: string;
+}
+
+/**
+ * Business Plan Context pour navigation
+ */
+export interface BusinessPlanContext extends NavigationContext {
+  activeTab: string;
+  timestamp: number;
+}
+
+/**
+ * SWOT Response avec structure organisée
+ */
+export interface SwotResponse {
+  businessPlanId: string;
+  items: SwotItem[];
+  itemsByCategory: {
+    strengths: SwotItem[];
+    weaknesses: SwotItem[];
+    opportunities: SwotItem[];
+    threats: SwotItem[];
+  };
+}
+
+

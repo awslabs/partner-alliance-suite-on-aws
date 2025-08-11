@@ -441,6 +441,7 @@ export function compareQuarters(quarter1: string, quarter2: string): number {
 export interface Narrative {
   id: string;                // Identifiant unique du narrative
   version: number;           // Numéro de version du narrative
+  businessPlanId?: string;   // ID du business plan associé (optionnel)
   solutionMatrixId?: string; // ID de la matrice de solutions associée (optionnel)
   cvpId?: string;            // ID du CVP associé (optionnel)
   content: string;           // Contenu du narrative au format Markdown
@@ -493,6 +494,9 @@ export interface NarrativeResponse {
   sourceType: NarrativeSource;
   sourceName: string;        // Nom de la source (nom de la matrice de solutions ou du CVP)
   versions: NarrativeMetadata[]; // Liste des versions disponibles
+  version?: number;          // Version du narrative (pour compatibilité)
+  id?: string;              // ID du narrative (pour compatibilité)
+  businessPlanId?: string;  // ID du business plan (pour compatibilité)
 }
 
 /**
@@ -706,3 +710,73 @@ export interface CompletionStatus {
 export interface BusinessPlanWithCompletion extends BusinessPlan {
   completionStatus: CompletionStatus;
 }
+
+// ============================================================================
+// TYPES ADDITIONNELS POUR LE FRONTEND
+// ============================================================================
+
+/**
+ * Business Plan avec relations complètes
+ */
+export interface BusinessPlanWithRelations extends BusinessPlan {
+  name?: string;
+  createdBy?: string;
+  swot?: SwotAnalysis;
+  swotItems?: SwotItem[];
+  solutionMatrix?: SolutionMatrix | null;
+  roadmap?: RoadmapConfig | null;
+  narratives?: Narrative[];
+}
+
+/**
+ * Solution Matrix - Matrice de solutions
+ */
+export interface SolutionMatrix extends BaseEntity {
+  businessPlanId: string;
+  title: string;
+  description?: string;
+  data?: any;
+}
+
+/**
+ * Statut de completion pour Business Plan
+ */
+export interface BusinessPlanCompletionStatus {
+  swot: SwotCompletionStatus;
+  matrix: ComponentStatus;
+  roadmap: ComponentStatus;
+  narrative: NarrativeStatus;
+  overall: OverallStatus;
+}
+
+/**
+ * Navigation Context
+ */
+export interface NavigationContext {
+  businessPlanId: string;
+  returnUrl: string;
+}
+
+/**
+ * Business Plan Context pour navigation
+ */
+export interface BusinessPlanContext extends NavigationContext {
+  activeTab: string;
+  timestamp: number;
+}
+
+/**
+ * SWOT Response avec structure organisée
+ */
+export interface SwotResponse {
+  businessPlanId: string;
+  items: SwotItem[];
+  itemsByCategory: {
+    strengths: SwotItem[];
+    weaknesses: SwotItem[];
+    opportunities: SwotItem[];
+    threats: SwotItem[];
+  };
+}
+
+

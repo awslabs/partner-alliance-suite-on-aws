@@ -1,246 +1,211 @@
-import { browser } from '$app/environment';
 import { goto } from '$app/navigation';
+import { browser } from '$app/environment';
 
-/**
- * Interface pour le contexte de navigation Business Plan
- */
 export interface NavigationContext {
   businessPlanId: string;
-  activeTab: 'swot' | 'matrix' | 'roadmap';
+  tab: string;
+  returnUrl: string;
+}
+
+interface BusinessPlanContext {
+  businessPlanId: string;
+  activeTab: string;
   returnUrl: string;
   timestamp: number;
 }
 
-/**
- * Service de navigation contextuelle pour les Business Plans
- * Gère la persistance du contexte et les redirections intelligentes
- */
 export class NavigationService {
-  private static readonly CONTEXT_KEY = 'businessPlan_navigationContext';
-  private static readonly CONTEXT_EXPIRY = 30 * 60 * 1000; // 30 minutes
 
-  /**
-   * Définit le contexte de navigation pour un Business Plan
-   */
-  static setBusinessPlanContext(context: NavigationContext): void {
+  static async navigateTo(url: string): Promise<void> {
     if (!browser) return;
     
     try {
-      const contextWithTimestamp = {
-        ...context,
-        timestamp: Date.now()
-      };
-      
-      localStorage.setItem(
-        this.CONTEXT_KEY, 
-        JSON.stringify(contextWithTimestamp)
-      );
+      await goto(url);
     } catch (error) {
-      console.warn('Impossible de sauvegarder le contexte de navigation:', error);
+      console.error('Navigation failed:', error);
+      throw error;
     }
   }
 
-  /**
-   * Récupère le contexte de navigation actuel
-   * Retourne null si le contexte n'existe pas ou a expiré
-   */
-  static getBusinessPlanContext(): NavigationContext | null {
+  static buildUrl(path: string, params?: Record<string, string>): string {
+    if (!params || Object.keys(params).length === 0) {
+      return path;
+    }
+
+    const searchParams = new URLSearchParams(params);
+    return `${path}?${searchParams.toString()}`;
+  }
+
+  static parseUrl(url: string): { path: string; params: Record<string, string> } {
+    try {
+      const urlObj = new URL(url, 'http://localhost');
+      const params: Record<string, string> = {};
+      
+      urlObj.searchParams.forEach((value, key) => {
+        params[key] = value;
+      });
+
+      return {
+        path: urlObj.pathname,
+        params
+      };
+    } catch (error) {
+      return {
+        path: url,
+        params: {}
+      };
+    }
+  }
+
+  static extractContextFromUrl(url: URL): Record<string, string> {
+    const params: Record<string, string> = {};
+    url.searchParams.forEach((value, key) => {
+      params[key] = value;
+    });
+    return params;
+  }
+
+  static isBusinessPlanEditPage(routeId: string): boolean {
+    return (
+      routeId.includes('/business-plan/') && routeId.includes('/edit') ||
+      routeId.includes('/matrix/') ||
+      routeId.includes('/roadmap/') ||
+      routeId.includes('/swot/')
+    );
+  }
+
+  static getEditTypeFromUrl(routeId: string): string | null {
+    if (routeId.includes('/matrix/')) return 'matrix';
+    if (routeId.includes('/roadmap/')) return 'roadmap';
+    if (routeId.includes('/swot/')) return 'swot';
+    return null;
+  }
+
+  static buildReturnUrl(businessPlanId: string, tab: string): string {
+    return `/dashboard/business-plan/${businessPlanId}?tab=${tab}`;
+  }
+
+  static setBusinessPlanContext(context: BusinessPlanContext): void {
+    if (!browser) return;
+    
+    try {
+      localStorage.setItem('businessPlan_navigationContext', JSON.stringify(context));
+    } catch (error) {
+      console.error('Impossible de sauvegarder le contexte de navigation:', error);
+    }
+  }
+
+  static getBusinessPlanContext(): BusinessPlanContext | null {
     if (!browser) return null;
     
     try {
-      const stored = localStorage.getItem(this.CONTEXT_KEY);
+      const stored = localStorage.getItem('businessPlan_navigationContext');
       if (!stored) return null;
       
-      const context: NavigationContext = JSON.parse(stored);
+      const context = JSON.parse(stored) as BusinessPlanContext;
       
-      // Vérifier l'expiration
-      if (Date.now() - context.timestamp > this.CONTEXT_EXPIRY) {
+      // Vérifier si le contexte n'est pas expiré (24h)
+      const now = Date.now();
+      const maxAge = 24 * 60 * 60 * 1000; // 24 heures
+      
+      if (now - context.timestamp > maxAge) {
         this.clearBusinessPlanContext();
         return null;
       }
       
       return context;
     } catch (error) {
-      console.warn('Impossible de récupérer le contexte de navigation:', error);
+      console.error('Impossible de récupérer le contexte de navigation:', error);
       this.clearBusinessPlanContext();
       return null;
     }
   }
 
-  /**
-   * Efface le contexte de navigation
-   */
   static clearBusinessPlanContext(): void {
     if (!browser) return;
     
     try {
-      localStorage.removeItem(this.CONTEXT_KEY);
+      localStorage.removeItem('businessPlan_navigationContext');
     } catch (error) {
-      console.warn('Impossible d\'effacer le contexte de navigation:', error);
+      console.error('Impossible d\'effacer le contexte de navigation:', error);
     }
   }
 
-  /**
-   * Construit une URL de retour pour un Business Plan avec l'onglet spécifié
-   */
-  static buildReturnUrl(businessPlanId: string, tab: 'swot' | 'matrix' | 'roadmap'): string {
-    return `/dashboard/business-plan/${businessPlanId}?tab=${tab}`;
-  }
-
-  /**
-   * Construit une URL d'édition avec les paramètres de contexte
-   */
-  static buildEditUrl(
-    businessPlanId: string, 
-    editType: 'swot' | 'matrix' | 'roadmap',
-    returnTab: 'swot' | 'matrix' | 'roadmap'
-  ): string {
-    const baseUrl = this.getEditBaseUrl(editType, businessPlanId);
-    const returnUrl = this.buildReturnUrl(businessPlanId, returnTab);
-    
-    return `${baseUrl}?businessPlanId=${businessPlanId}&return=${returnTab}&returnUrl=${encodeURIComponent(returnUrl)}`;
-  }
-
-  /**
-   * Obtient l'URL de base pour l'édition selon le type
-   */
-  private static getEditBaseUrl(editType: 'swot' | 'matrix' | 'roadmap', businessPlanId: string): string {
-    switch (editType) {
-      case 'swot':
-        return `/dashboard/business-plan/${businessPlanId}/swot/edit`;
-      case 'matrix':
-        return `/dashboard/matrix/create`; // TODO: Adapter selon l'implémentation existante
-      case 'roadmap':
-        return `/dashboard/roadmap/create`; // TODO: Adapter selon l'implémentation existante
-      default:
-        throw new Error(`Type d'édition non supporté: ${editType}`);
-    }
-  }
-
-  /**
-   * Gère la navigation de retour après sauvegarde
-   * Utilise le contexte stocké pour rediriger vers le bon onglet
-   */
   static async handleReturnNavigation(): Promise<void> {
     const context = this.getBusinessPlanContext();
-    
     if (context) {
-      // Effacer le contexte après utilisation
-      this.clearBusinessPlanContext();
-      
-      // Rediriger vers l'URL de retour
       await goto(context.returnUrl, { replaceState: true });
+      this.clearBusinessPlanContext();
     }
   }
 
-  /**
-   * Navigue vers un Business Plan avec un onglet spécifique
-   */
-  static async navigateToBusinessPlan(
-    businessPlanId: string, 
-    tab: 'swot' | 'matrix' | 'roadmap' = 'swot'
-  ): Promise<void> {
-    const url = this.buildReturnUrl(businessPlanId, tab);
+  static async navigateToBusinessPlan(businessPlanId: string, tab: string = 'swot'): Promise<void> {
+    const url = `/dashboard/business-plan/${businessPlanId}?tab=${tab}`;
     await goto(url);
   }
 
-  /**
-   * Navigue vers l'édition d'un élément avec contexte
-   */
-  static async navigateToEdit(
-    businessPlanId: string,
-    editType: 'swot' | 'matrix' | 'roadmap',
-    returnTab: 'swot' | 'matrix' | 'roadmap'
-  ): Promise<void> {
-    // Sauvegarder le contexte
-    const context: NavigationContext = {
-      businessPlanId,
-      activeTab: returnTab,
-      returnUrl: this.buildReturnUrl(businessPlanId, returnTab),
-      timestamp: Date.now()
-    };
-    
-    this.setBusinessPlanContext(context);
-    
-    // Naviguer vers l'édition
-    const editUrl = this.buildEditUrl(businessPlanId, editType, returnTab);
-    await goto(editUrl);
-  }
-
-  /**
-   * Met à jour l'onglet actif dans l'URL sans recharger la page
-   */
-  static async updateActiveTab(
-    businessPlanId: string, 
-    tab: 'swot' | 'matrix' | 'roadmap'
-  ): Promise<void> {
-    const url = this.buildReturnUrl(businessPlanId, tab);
+  static async updateActiveTab(businessPlanId: string, tab: 'swot' | 'matrix' | 'roadmap'): Promise<void> {
+    const url = `/dashboard/business-plan/${businessPlanId}?tab=${tab}`;
     await goto(url, { replaceState: true });
   }
 
-  /**
-   * Extrait les paramètres de contexte depuis l'URL
-   */
-  static extractContextFromUrl(url: URL): {
-    businessPlanId?: string;
-    returnTab?: string;
-    returnUrl?: string;
-  } {
-    const searchParams = url.searchParams;
-    
-    return {
-      businessPlanId: searchParams.get('businessPlanId') || undefined,
-      returnTab: searchParams.get('return') || undefined,
-      returnUrl: searchParams.get('returnUrl') || undefined
+  static async navigateToEdit(businessPlanId: string, editType: string, returnTab: string): Promise<void> {
+    // Sauvegarder le contexte
+    const context: BusinessPlanContext = {
+      businessPlanId,
+      activeTab: returnTab,
+      returnUrl: `/dashboard/business-plan/${businessPlanId}?tab=${returnTab}`,
+      timestamp: Date.now()
     };
+    this.setBusinessPlanContext(context);
+    
+    const params = {
+      returnTo: 'business-plan',
+      businessPlanId,
+      tab: returnTab
+    };
+    const url = this.buildUrl(`/dashboard/${editType}/edit`, params);
+    await goto(url);
   }
 
-  /**
-   * Génère les données de breadcrumb pour un Business Plan
-   */
-  static generateBreadcrumb(businessPlanTitle: string, activeTab?: string): Array<{
-    label: string;
-    href?: string;
-  }> {
+  static generateBreadcrumb(businessPlanTitle: string, tab?: string): Array<{ label: string; href?: string }> {
     const breadcrumb = [
       { label: 'Dashboard', href: '/dashboard' },
       { label: 'Business Plans', href: '/dashboard/business-plan' },
       { label: businessPlanTitle }
     ];
 
-    if (activeTab) {
-      const tabLabels = {
+    if (tab) {
+      const tabLabels: Record<string, string> = {
         swot: 'SWOT',
         matrix: 'Matrice',
         roadmap: 'Roadmap'
       };
-      
-      breadcrumb.push({ label: tabLabels[activeTab as keyof typeof tabLabels] || activeTab });
+      breadcrumb.push({ label: tabLabels[tab] || tab.charAt(0).toUpperCase() + tab.slice(1) });
     }
 
     return breadcrumb;
   }
 
-  /**
-   * Vérifie si une URL correspond à une page d'édition Business Plan
-   */
-  static isBusinessPlanEditPage(pathname: string): boolean {
-    const editPatterns = [
-      /^\/dashboard\/business-plan\/[^\/]+\/swot\/edit$/,
-      /^\/dashboard\/matrix\/(create|edit|[^\/]+)$/,
-      /^\/dashboard\/roadmap\/(create|edit|[^\/]+)$/
-    ];
-
-    return editPatterns.some(pattern => pattern.test(pathname));
+  static buildEditUrl(businessPlanId: string, editType: string, returnTab: string): string {
+    const returnUrl = encodeURIComponent(`/dashboard/business-plan/${businessPlanId}?tab=${returnTab}`);
+    
+    if (editType === 'swot') {
+      return `/dashboard/business-plan/${businessPlanId}/swot/edit?businessPlanId=${businessPlanId}&return=${returnTab}&returnUrl=${returnUrl}`;
+    } else if (editType === 'matrix') {
+      return `/dashboard/matrix/create?businessPlanId=${businessPlanId}&return=${returnTab}&returnUrl=${returnUrl}`;
+    } else if (editType === 'roadmap') {
+      return `/dashboard/roadmap/create?businessPlanId=${businessPlanId}&return=${returnTab}&returnUrl=${returnUrl}`;
+    }
+    
+    // Fallback
+    const params = {
+      businessPlanId,
+      return: returnTab,
+      returnUrl
+    };
+    return this.buildUrl(`/dashboard/${editType}/edit`, params);
   }
 
-  /**
-   * Obtient le type d'édition depuis l'URL
-   */
-  static getEditTypeFromUrl(pathname: string): 'swot' | 'matrix' | 'roadmap' | null {
-    if (pathname.includes('/swot/edit')) return 'swot';
-    if (pathname.includes('/matrix/')) return 'matrix';
-    if (pathname.includes('/roadmap/')) return 'roadmap';
-    return null;
-  }
+
 }

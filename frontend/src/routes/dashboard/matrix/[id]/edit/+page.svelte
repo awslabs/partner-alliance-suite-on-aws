@@ -4,16 +4,27 @@
   import { goto } from '$app/navigation';
   import MatrixEditor from '$lib/components/solution-matrix/MatrixEditor.svelte';
   import { solutionMatrixStore, currentMatrix, isLoading, matrixError } from '$lib/stores/solution-matrix';
+  import { NavigationContextService, type NavigationContext } from '$lib/services/navigation-context.service';
+  import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
   import type { SolutionMatrix } from '$lib/types/solution-matrix';
 
   $: matrixId = $page.params.id;
+  $: currentUrl = $page.url.href;
 
   let loading = false;
   let error: string | null = null;
+  let returnContext: NavigationContext | null = null;
 
   onMount(() => {
     if (matrixId) {
       solutionMatrixStore.loadMatrix(matrixId);
+    }
+    
+    // Parse navigation context from URL parameters
+    returnContext = NavigationContextService.parseReturnContext(currentUrl);
+    
+    if (returnContext) {
+      console.log('Navigation context detected:', returnContext);
     }
   });
 
@@ -26,8 +37,28 @@
     try {
       const savedMatrix = await solutionMatrixStore.updateMatrix($currentMatrix.id, $currentMatrix);
       console.log('Matrice sauvegardée:', savedMatrix);
-      // Rediriger vers la vue de la matrice après sauvegarde
-      goto(`/dashboard/matrix/${savedMatrix.id}`);
+      
+      // If we have a return context, handle Business Plan association and redirect
+      if (returnContext) {
+        try {
+          // Ensure the matrix is associated with the Business Plan
+          await SolutionMatrixService.updateBusinessPlanAssociation(
+            savedMatrix.id, 
+            returnContext.businessPlanId
+          );
+          console.log('Matrix associated with Business Plan:', returnContext.businessPlanId);
+          
+          // Redirect back to Business Plan with the correct tab
+          await NavigationContextService.handleReturn(returnContext);
+        } catch (associationError: any) {
+          console.error('Failed to associate matrix with Business Plan:', associationError);
+          // Still redirect back even if association fails
+          await NavigationContextService.handleReturn(returnContext);
+        }
+      } else {
+        // Default behavior: redirect to matrix view
+        goto(`/dashboard/matrix/${savedMatrix.id}`);
+      }
     } catch (err: any) {
       error = err.message || 'Erreur lors de la sauvegarde de la matrice';
     } finally {
@@ -36,11 +67,16 @@
   }
 
   function handleMatrixCancel() {
-    // Retourner à la vue de la matrice
-    if ($currentMatrix) {
-      goto(`/dashboard/matrix/${$currentMatrix.id}`);
+    // If we have a return context, go back to Business Plan
+    if (returnContext) {
+      NavigationContextService.handleReturn(returnContext);
     } else {
-      goto('/dashboard/matrix');
+      // Default behavior: return to matrix view or list
+      if ($currentMatrix) {
+        goto(`/dashboard/matrix/${$currentMatrix.id}`);
+      } else {
+        goto('/dashboard/matrix');
+      }
     }
   }
 </script>
@@ -56,16 +92,27 @@
     <div class="breadcrumbs text-sm">
       <ul>
         <li><a href="/dashboard">Dashboard</a></li>
-        <li><a href="/dashboard/matrix">Matrices de Solutions</a></li>
-        {#if $currentMatrix}
-          <li><a href="/dashboard/matrix/{$currentMatrix.id}">{$currentMatrix.name}</a></li>
+        {#if returnContext}
+          <li><a href="/dashboard/business-plan">Business Plans</a></li>
+          <li><a href="/dashboard/business-plan/{returnContext.businessPlanId}">Business Plan</a></li>
+          <li><a href="/dashboard/business-plan/{returnContext.businessPlanId}?tab=matrix">Matrice</a></li>
+        {:else}
+          <li><a href="/dashboard/matrix">Matrices de Solutions</a></li>
+          {#if $currentMatrix}
+            <li><a href="/dashboard/matrix/{$currentMatrix.id}">{$currentMatrix.name}</a></li>
+          {/if}
         {/if}
         <li>Modifier</li>
       </ul>
     </div>
     <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Modifier la matrice de solutions
+      {returnContext ? 'Modifier la matrice du Business Plan' : 'Modifier la matrice de solutions'}
     </h1>
+    {#if returnContext}
+      <p class="mt-2 text-sm text-gray-600">
+        Modification dans le contexte du Business Plan
+      </p>
+    {/if}
     <div class="flex justify-end gap-2">
       <button
         class="btn btn-outline"

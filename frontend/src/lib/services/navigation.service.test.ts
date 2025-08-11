@@ -27,7 +27,7 @@ Object.defineProperty(global, 'localStorage', {
 
 describe('NavigationService', () => {
   const mockBusinessPlanId = 'bp-123';
-  const mockContext: NavigationContext = {
+  const mockContext: any = {
     businessPlanId: mockBusinessPlanId,
     activeTab: 'swot',
     returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}?tab=swot`,
@@ -63,7 +63,7 @@ describe('NavigationService', () => {
         throw new Error('Storage error');
       });
 
-      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       expect(() => {
         NavigationService.setBusinessPlanContext(mockContext);
@@ -99,7 +99,7 @@ describe('NavigationService', () => {
     it('should return null and clear context when expired', () => {
       const expiredContext = {
         ...mockContext,
-        timestamp: Date.now() - (31 * 60 * 1000) // 31 minutes ago
+        timestamp: Date.now() - (25 * 60 * 60 * 1000) // 25 hours ago
       };
       (localStorage.getItem as any).mockReturnValue(JSON.stringify(expiredContext));
 
@@ -112,7 +112,7 @@ describe('NavigationService', () => {
     it('should handle JSON parse errors gracefully', () => {
       (localStorage.getItem as any).mockReturnValue('invalid json');
 
-      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = NavigationService.getBusinessPlanContext();
 
@@ -139,7 +139,7 @@ describe('NavigationService', () => {
         throw new Error('Storage error');
       });
 
-      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       expect(() => {
         NavigationService.clearBusinessPlanContext();
@@ -242,7 +242,7 @@ describe('NavigationService', () => {
         expect.stringContaining(mockBusinessPlanId)
       );
       expect(goto).toHaveBeenCalledWith(
-        expect.stringContaining(`/dashboard/business-plan/${mockBusinessPlanId}/swot/edit`)
+        expect.stringContaining(`/dashboard/swot/edit`)
       );
     });
   });
@@ -270,6 +270,14 @@ describe('NavigationService', () => {
               returnUrl: '/dashboard/business-plan/bp-123?tab=swot'
             };
             return params[key] || null;
+          }),
+          forEach: vi.fn((callback: (value: string, key: string) => void) => {
+            const params: Record<string, string> = {
+              businessPlanId: 'bp-123',
+              return: 'swot',
+              returnUrl: '/dashboard/business-plan/bp-123?tab=swot'
+            };
+            Object.entries(params).forEach(([key, value]) => callback(value, key));
           })
         }
       } as any;
@@ -278,7 +286,7 @@ describe('NavigationService', () => {
 
       expect(result).toEqual({
         businessPlanId: 'bp-123',
-        returnTab: 'swot',
+        return: 'swot',
         returnUrl: '/dashboard/business-plan/bp-123?tab=swot'
       });
     });
@@ -287,17 +295,14 @@ describe('NavigationService', () => {
       // Mock URL object with no params
       const mockUrl = {
         searchParams: {
-          get: vi.fn(() => null)
+          get: vi.fn(() => null),
+          forEach: vi.fn()
         }
       } as any;
 
       const result = NavigationService.extractContextFromUrl(mockUrl);
 
-      expect(result).toEqual({
-        businessPlanId: undefined,
-        returnTab: undefined,
-        returnUrl: undefined
-      });
+      expect(result).toEqual({});
     });
   });
 

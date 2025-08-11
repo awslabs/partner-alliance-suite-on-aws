@@ -78,6 +78,63 @@ global.console = {
   error: vi.fn(),
 };
 
+// Mock URL constructor for navigation tests
+if (typeof global.URL === 'undefined') {
+  global.URL = class URL {
+    href: string;
+    searchParams: URLSearchParams;
+    
+    constructor(url: string, base?: string) {
+      if (base && !url.startsWith('http')) {
+        this.href = base + (url.startsWith('/') ? url : '/' + url);
+      } else {
+        this.href = url;
+      }
+      
+      const [, search] = this.href.split('?');
+      this.searchParams = new URLSearchParams(search || '');
+    }
+  } as any;
+}
+
+// Mock URLSearchParams if not available
+if (typeof global.URLSearchParams === 'undefined') {
+  global.URLSearchParams = class URLSearchParams {
+    private params: Map<string, string> = new Map();
+    
+    constructor(search?: string) {
+      if (search) {
+        search.split('&').forEach(param => {
+          const [key, value] = param.split('=');
+          if (key) {
+            this.params.set(decodeURIComponent(key), decodeURIComponent(value || ''));
+          }
+        });
+      }
+    }
+    
+    get(key: string): string | null {
+      return this.params.get(key) || null;
+    }
+    
+    set(key: string, value: string): void {
+      this.params.set(key, value);
+    }
+    
+    toString(): string {
+      const pairs: string[] = [];
+      this.params.forEach((value, key) => {
+        pairs.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
+      });
+      return pairs.join('&');
+    }
+    
+    entries(): IterableIterator<[string, string]> {
+      return this.params.entries();
+    }
+  } as any;
+}
+
 // Mock SvelteKit modules
 vi.mock('$app/environment', () => ({
   browser: true,

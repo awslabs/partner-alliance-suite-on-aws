@@ -2,12 +2,10 @@
   import { createEventDispatcher } from "svelte";
   import { goto } from "$app/navigation";
   import type { BusinessPlanWithRelations } from "$lib/types/business-plan";
-  import type { BusinessPlanWithCompletion, CompletionStatus } from "../../../shared-types";
+  import type { BusinessPlanWithCompletion, CompletionStatus } from "$lib/types";
   import Icon from "$lib/components/ui/Icon.svelte";
   import Pagination from "$lib/components/ui/Pagination.svelte";
-  import SearchAndFilter from "$lib/components/ui/SearchAndFilter.svelte";
   import CompletionIndicator from "./CompletionIndicator.svelte";
-  import { completionService } from "$lib/services/completion.service";
 
   // Props
   export let businessPlans: BusinessPlanWithRelations[] = [];
@@ -30,30 +28,20 @@
     delete: { id: string };
     pageChange: { page: number };
     limitChange: { limit: number };
-    search: { query: string };
     create: void;
-    sortByCompletion: { enabled: boolean };
-    toggleCompletion: { enabled: boolean };
   }>();
 
   let selectedItems: Set<string> = new Set();
   let showDeleteConfirm = false;
   let itemToDelete: BusinessPlanWithRelations | null = null;
-  let searchQuery = '';
-  let sortByCompletion = false;
 
   // Données combinées pour l'affichage
   $: displayBusinessPlans = showCompletion ? businessPlansWithCompletion : businessPlans;
-  
-  // Tri par completion si activé
-  $: sortedBusinessPlans = sortByCompletion && showCompletion 
-    ? completionService.sortByCompletionLevel(businessPlansWithCompletion)
-    : displayBusinessPlans;
 
   const handleSelectAll = (event: Event) => {
     const target = event.target as HTMLInputElement;
     if (target.checked) {
-      selectedItems = new Set(sortedBusinessPlans.map((bp) => bp.id));
+      selectedItems = new Set(displayBusinessPlans.map((bp) => bp.id));
     } else {
       selectedItems = new Set();
     }
@@ -69,7 +57,7 @@
   };
 
   const handleDelete = (item: BusinessPlanWithRelations | BusinessPlanWithCompletion) => {
-    itemToDelete = item;
+    itemToDelete = item as BusinessPlanWithRelations;
     showDeleteConfirm = true;
   };
 
@@ -86,23 +74,8 @@
     itemToDelete = null;
   };
 
-  const handleSearch = (event: CustomEvent<{ query: string }>) => {
-    searchQuery = event.detail.query;
-    dispatch("search", { query: searchQuery });
-  };
-
   const handleCreateNew = () => {
     dispatch("create");
-  };
-
-  const handleSortByCompletion = () => {
-    sortByCompletion = !sortByCompletion;
-    dispatch("sortByCompletion", { enabled: sortByCompletion });
-  };
-
-  const handleToggleCompletion = () => {
-    showCompletion = !showCompletion;
-    dispatch("toggleCompletion", { enabled: showCompletion });
   };
 
   const handleCompletionClick = (event: CustomEvent<{ component: string; businessPlanId: string }>) => {
@@ -150,9 +123,9 @@
       <div>
         <p class="text-sm text-base-content/70">
           {pagination.total || 0} Business Plan{(pagination.total || 0) !== 1 ? "s" : ""} au total
-          {#if sortedBusinessPlans?.length > 0}
+          {#if displayBusinessPlans?.length > 0}
             <span class="text-xs opacity-60">
-              ({sortedBusinessPlans.length} affiché{sortedBusinessPlans.length !== 1 ? "s" : ""})
+              ({displayBusinessPlans.length} affiché{displayBusinessPlans.length !== 1 ? "s" : ""})
             </span>
           {/if}
         </p>
@@ -173,42 +146,7 @@
       </div>
     </div>
 
-    <!-- Contrôles de tri et affichage -->
-    <div class="flex gap-4 items-center mb-4">
-      <div class="form-control">
-        <label class="label cursor-pointer">
-          <span class="label-text mr-2">Afficher la completion</span>
-          <input 
-            type="checkbox" 
-            class="toggle toggle-primary" 
-            bind:checked={showCompletion}
-            on:change={handleToggleCompletion}
-          />
-        </label>
-      </div>
-      
-      {#if showCompletion}
-        <div class="form-control">
-          <label class="label cursor-pointer">
-            <span class="label-text mr-2">Trier par completion</span>
-            <input 
-              type="checkbox" 
-              class="toggle toggle-secondary" 
-              bind:checked={sortByCompletion}
-              on:change={handleSortByCompletion}
-            />
-          </label>
-        </div>
-      {/if}
-    </div>
 
-    <!-- Recherche et filtres -->
-    <div class="mb-6">
-      <SearchAndFilter
-        searchPlaceholder="Rechercher un Business Plan..."
-        on:search={handleSearch}
-      />
-    </div>
 
     <!-- État de chargement -->
     {#if loading}
@@ -227,7 +165,7 @@
           Réessayer
         </button>
       </div>
-    {:else if !sortedBusinessPlans || sortedBusinessPlans.length === 0}
+    {:else if !displayBusinessPlans || displayBusinessPlans.length === 0}
       <div class="hero min-h-96">
         <div class="hero-content text-center">
           <div class="max-w-md">
@@ -255,21 +193,14 @@
                     type="checkbox"
                     class="checkbox"
                     on:change={handleSelectAll}
-                    checked={selectedItems.size === (sortedBusinessPlans?.length || 0) && (sortedBusinessPlans?.length || 0) > 0}
+                    checked={selectedItems.size === (displayBusinessPlans?.length || 0) && (displayBusinessPlans?.length || 0) > 0}
                   />
                 </label>
               </th>
               <th>Titre</th>
               <th>Date</th>
               {#if showCompletion}
-                <th>
-                  <div class="flex items-center gap-2">
-                    État de Completion
-                    {#if sortByCompletion}
-                      <Icon name="arrow-down" size="xs" class="text-primary" />
-                    {/if}
-                  </div>
-                </th>
+                <th>État de Completion</th>
               {:else}
                 <th>Éléments</th>
               {/if}
@@ -279,7 +210,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each sortedBusinessPlans as businessPlan}
+            {#each displayBusinessPlans as businessPlan}
               <tr class="hover:bg-base-200" class:bg-primary={selectedItems.has(businessPlan.id)} class:bg-opacity-10={selectedItems.has(businessPlan.id)}>
                 <th>
                   <label>
@@ -299,22 +230,26 @@
                 </td>
                 <td>
                   {#if showCompletion && hasCompletionStatus(businessPlan)}
-                    <div class="flex justify-center" on:click|stopPropagation>
+                    <button 
+                      class="flex justify-center bg-transparent border-none p-0 cursor-pointer" 
+                      on:click|stopPropagation
+                      aria-label="Voir les détails de completion"
+                    >
                       <CompletionIndicator 
                         status={businessPlan.completionStatus}
                         businessPlanId={businessPlan.id}
                         size="sm"
                         on:componentClick={handleCompletionClick}
                       />
-                    </div>
+                    </button>
                   {:else}
                     <div class="flex flex-wrap gap-1">
-                      {#each getRelationsBadges(businessPlan) as badge}
+                      {#each getRelationsBadges(businessPlan as BusinessPlanWithRelations) as badge}
                         <div class="badge {badge.class} badge-sm">
                           {badge.label}
                         </div>
                       {/each}
-                      {#if getRelationsBadges(businessPlan).length === 0}
+                      {#if getRelationsBadges(businessPlan as BusinessPlanWithRelations).length === 0}
                         <div class="text-sm opacity-50">Aucun élément</div>
                       {/if}
                     </div>

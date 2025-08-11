@@ -8,6 +8,7 @@ import {
 } from '../../shared/types';
 import { createRepository } from '../../shared/infrastructure/dynamodb-client';
 import { completionCalculatorService } from '../../shared/services/completion-calculator.service';
+import type { SwotItem, SolutionMatrix } from '../../shared/types';
 import {
   successResponse,
   paginatedResponse,
@@ -35,6 +36,9 @@ import {
 
 // Repository DynamoDB pour Business Plans
 const repository = createRepository<BusinessPlan>(process.env.BUSINESS_PLANS_TABLE_NAME!);
+const swotRepository = createRepository<SwotItem>(process.env.SWOT_TABLE_NAME!);
+const matrixRepository = createRepository<SolutionMatrix>(process.env.SOLUTION_MATRIX_TABLE_NAME!);
+const narrativeRepository = createRepository<any>(process.env.NARRATIVES_TABLE_NAME!);
 
 // Validation spécifique au domaine Business Plan
 function validateBusinessPlan(data: CreateBusinessPlanRequest): void {
@@ -139,6 +143,44 @@ async function listBusinessPlans(event: APIGatewayProxyEvent, context: Context):
   return response;
 }
 
+// Fonction pour calculer les relations d'un Business Plan
+async function calculateBusinessPlanRelations(businessPlanId: string): Promise<{
+  hasSwot: boolean;
+  hasMatrix: boolean;
+  hasRoadmap: boolean;
+  hasNarrative: boolean;
+}> {
+  try {
+    const [swotItems, matrices, narratives] = await Promise.all([
+      swotRepository.queryByIndex(
+        'BusinessPlanIndex',
+        'businessPlanId = :businessPlanId',
+        { ':businessPlanId': businessPlanId }
+      ),
+      matrixRepository.queryByIndex(
+        'BusinessPlanIndex',
+        'businessPlanId = :businessPlanId',
+        { ':businessPlanId': businessPlanId }
+      ),
+      narrativeRepository.queryByIndex(
+        'BusinessPlanIndex',
+        'businessPlanId = :businessPlanId',
+        { ':businessPlanId': businessPlanId }
+      )
+    ]);
+
+    const hasSwot = swotItems.length > 0;
+    const hasMatrix = matrices.length > 0;
+    const hasRoadmap = matrices.some(matrix => matrix.roadmap != null);
+    const hasNarrative = narratives.length > 0;
+
+    return { hasSwot, hasMatrix, hasRoadmap, hasNarrative };
+  } catch (error) {
+    console.error('Error calculating business plan relations:', error);
+    return { hasSwot: false, hasMatrix: false, hasRoadmap: false, hasNarrative: false };
+  }
+}
+
 // GET /business-plans/{id} - Obtenir un Business Plan spécifique
 async function getBusinessPlan(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
   const id = getPathParameter(event, 'id');
@@ -149,9 +191,25 @@ async function getBusinessPlan(event: APIGatewayProxyEvent, context: Context): P
   if (!item) {
     throw new Error(`Business plan with id ${id} not found`);
   }
+
+  // Calculer les relations
+  const relations = await calculateBusinessPlanRelations(id);
   
-  logInfo('Business plan retrieved successfully', { id }, context.awsRequestId);
-  return successResponse(item, 200, context.awsRequestId);
+  // Créer l'objet BusinessPlanWithRelations
+  const businessPlanWithRelations = {
+    ...item,
+    ...relations
+  };
+  
+  logInfo('Business plan retrieved successfully', { 
+    id, 
+    hasSwot: relations.hasSwot,
+    hasMatrix: relations.hasMatrix,
+    hasRoadmap: relations.hasRoadmap,
+    hasNarrative: relations.hasNarrative
+  }, context.awsRequestId);
+  
+  return successResponse(businessPlanWithRelations, 200, context.awsRequestId);
 }
 
 // POST /business-plans - Créer un nouveau Business Plan

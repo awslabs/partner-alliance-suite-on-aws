@@ -27,10 +27,12 @@ import {
   RoadmapMilestone,
   DEFAULT_WORKSTREAMS,
   DEFAULT_WORKSTREAM_COLORS,
-  ROADMAP_VALIDATION
+  ROADMAP_VALIDATION,
+  ValidationError
 } from '../../shared/types';
 import { exportHandler, exportOptionsHandler } from './handlers/export-handler';
 import { createRepository, dynamoDbClient } from '../../shared/infrastructure/dynamodb-client';
+import { completionCalculatorService } from '../../shared/services/completion-calculator.service';
 import { BatchGetCommand } from '@aws-sdk/lib-dynamodb';
 import {
   successResponse,
@@ -75,7 +77,10 @@ function sanitizeForDynamoDB(obj: any): any {
   if (typeof obj === 'object') {
     const cleaned: any = {};
     for (const [key, value] of Object.entries(obj)) {
-      if (value !== null && value !== undefined && value !== '') {
+      // Special handling for businessPlanId - preserve null values
+      if (key === 'businessPlanId') {
+        cleaned[key] = value;
+      } else if (value !== null && value !== undefined && value !== '') {
         cleaned[key] = sanitizeForDynamoDB(value);
       }
     }
@@ -91,7 +96,7 @@ function sanitizeForDynamoDB(obj: any): any {
 }
 
 // Validation spécifique au domaine Solution Matrix
-function validateSolutionMatrix(data: CreateSolutionMatrixRequest): void {
+function validateSolutionMatrix(data: CreateSolutionMatrixRequest & { businessPlanId?: string }): void {
   // Champs requis
   validateRequiredFields(data, ['name', 'verticals', 'horizontals']);
 
@@ -148,6 +153,19 @@ function validateSolutionMatrix(data: CreateSolutionMatrixRequest): void {
       throw new Error(`Invalid status. Must be one of: ${validStatuses.join(', ')}`);
     }
   }
+
+  // Validation du businessPlanId
+  if (data.businessPlanId !== undefined) {
+    if (data.businessPlanId !== null && typeof data.businessPlanId !== 'string') {
+      throw new ValidationError('businessPlanId must be a string or null');
+    }
+    if (typeof data.businessPlanId === 'string' && data.businessPlanId.trim() === '') {
+      throw new ValidationError('businessPlanId cannot be empty string');
+    }
+    if (data.businessPlanId && data.businessPlanId.length > 100) {
+      throw new ValidationError('businessPlanId cannot exceed 100 characters');
+    }
+  }
 }
 
 // Fonction pour initialiser les cellules vides d'une matrice
@@ -183,12 +201,26 @@ async function listSolutionMatrices(event: APIGatewayProxyEvent, context: Contex
   // Filtrage par statut si spécifié
   const status = event.queryStringParameters?.status as SolutionMatrixStatus;
   const search = event.queryStringParameters?.search;
+  const businessPlanId = event.queryStringParameters?.businessPlanId;
   
-  logInfo('Pagination params', { page, limit, status, search }, context.awsRequestId);
+  logInfo('Pagination params', { page, limit, status, search, businessPlanId }, context.awsRequestId);
   
-  // Récupérer TOUS les éléments d'abord
-  const result = await repository.scan();
-  let allItems = result.items;
+  let allItems: SolutionMatrix[];
+  
+  // Si businessPlanId est spécifié, utiliser l'index BusinessPlanIndex
+  if (businessPlanId) {
+    logInfo('Querying by businessPlanId', { businessPlanId }, context.awsRequestId);
+    const result = await repository.queryByIndex(
+      'BusinessPlanIndex',
+      'businessPlanId = :businessPlanId',
+      { ':businessPlanId': businessPlanId }
+    );
+    allItems = result;
+  } else {
+    // Récupérer TOUS les éléments d'abord
+    const result = await repository.scan();
+    allItems = result.items;
+  }
   
   logInfo('Total items from DB', { count: allItems.length }, context.awsRequestId);
   
@@ -264,9 +296,9 @@ async function getSolutionMatrix(event: APIGatewayProxyEvent, context: Context):
 // POST /solution-matrix - Créer une nouvelle matrice
 async function createSolutionMatrix(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
   const user = getUserFromEvent(event);
-  const data = parseJsonBody<CreateSolutionMatrixRequest>(event.body, event.isBase64Encoded);
+  const data = parseJsonBody<CreateSolutionMatrixRequest & { businessPlanId?: string }>(event.body, event.isBase64Encoded);
   
-  logInfo('Creating solution matrix', { name: data.name }, context.awsRequestId);
+  logInfo('Creating solution matrix', { name: data.name, businessPlanId: data.businessPlanId }, context.awsRequestId);
   
   // Validation
   validateSolutionMatrix(data);
@@ -282,6 +314,7 @@ async function createSolutionMatrix(event: APIGatewayProxyEvent, context: Contex
     horizontals: data.horizontals,
     cells: initializeEmptyCells(data.verticals, data.horizontals, user.userId),
     status: data.status || 'draft',
+    businessPlanId: data.businessPlanId,
     createdAt: now,
     updatedAt: now,
     createdBy: user.userId,
@@ -293,6 +326,12 @@ async function createSolutionMatrix(event: APIGatewayProxyEvent, context: Contex
   
   // Sauvegarde
   await repository.put(sanitizedMatrix);
+  
+  // Invalider le cache de completion si la matrice est associée à un Business Plan
+  if (sanitizedMatrix.businessPlanId) {
+    completionCalculatorService.invalidateCompletionCache(sanitizedMatrix.businessPlanId);
+    logInfo('Completion cache invalidated for Business Plan', { businessPlanId: sanitizedMatrix.businessPlanId }, context.awsRequestId);
+  }
   
   logInfo('Solution matrix created successfully', { id: sanitizedMatrix.id }, context.awsRequestId);
   return successResponse(sanitizedMatrix, 201, context.awsRequestId);
@@ -358,6 +397,16 @@ async function updateSolutionMatrix(event: APIGatewayProxyEvent, context: Contex
   
   await repository.put(sanitizedMatrix);
   
+  // Invalider le cache de completion pour les Business Plans concernés
+  const businessPlanIds = new Set<string>();
+  if (existing.businessPlanId) businessPlanIds.add(existing.businessPlanId);
+  if (sanitizedMatrix.businessPlanId) businessPlanIds.add(sanitizedMatrix.businessPlanId);
+  
+  businessPlanIds.forEach(businessPlanId => {
+    completionCalculatorService.invalidateCompletionCache(businessPlanId);
+    logInfo('Completion cache invalidated for Business Plan', { businessPlanId }, context.awsRequestId);
+  });
+  
   logInfo('Solution matrix updated successfully', { id }, context.awsRequestId);
   return successResponse(sanitizedMatrix, 200, context.awsRequestId);
 }
@@ -374,6 +423,12 @@ async function deleteSolutionMatrix(event: APIGatewayProxyEvent, context: Contex
   }
   
   await repository.delete(id);
+  
+  // Invalider le cache de completion si la matrice était associée à un Business Plan
+  if (existing.businessPlanId) {
+    completionCalculatorService.invalidateCompletionCache(existing.businessPlanId);
+    logInfo('Completion cache invalidated for Business Plan', { businessPlanId: existing.businessPlanId }, context.awsRequestId);
+  }
   
   logInfo('Solution matrix deleted successfully', { id }, context.awsRequestId);
   return noContentResponse();
@@ -667,6 +722,12 @@ async function createRoadmap(event: APIGatewayProxyEvent, context: Context): Pro
   const sanitizedMatrix = sanitizeForDynamoDB(updatedMatrix);
   await repository.put(sanitizedMatrix);
   
+  // Invalider le cache de completion si la matrice est associée à un Business Plan
+  if (existing.businessPlanId) {
+    completionCalculatorService.invalidateCompletionCache(existing.businessPlanId);
+    logInfo('Completion cache invalidated for Business Plan', { businessPlanId: existing.businessPlanId }, context.awsRequestId);
+  }
+  
   logInfo('Roadmap created successfully', { id }, context.awsRequestId);
   return successResponse(roadmap, 201, context.awsRequestId);
 }
@@ -733,6 +794,12 @@ async function updateRoadmap(event: APIGatewayProxyEvent, context: Context): Pro
   const sanitizedMatrix = sanitizeForDynamoDB(updatedMatrix);
   await repository.put(sanitizedMatrix);
   
+  // Invalider le cache de completion si la matrice est associée à un Business Plan
+  if (existing.businessPlanId) {
+    completionCalculatorService.invalidateCompletionCache(existing.businessPlanId);
+    logInfo('Completion cache invalidated for Business Plan', { businessPlanId: existing.businessPlanId }, context.awsRequestId);
+  }
+  
   logInfo('Roadmap updated successfully', { id }, context.awsRequestId);
   return successResponse(updatedRoadmap, 200, context.awsRequestId);
 }
@@ -763,6 +830,12 @@ async function deleteRoadmap(event: APIGatewayProxyEvent, context: Context): Pro
   
   const sanitizedMatrix = sanitizeForDynamoDB(updatedMatrix);
   await repository.put(sanitizedMatrix);
+  
+  // Invalider le cache de completion si la matrice était associée à un Business Plan
+  if (existing.businessPlanId) {
+    completionCalculatorService.invalidateCompletionCache(existing.businessPlanId);
+    logInfo('Completion cache invalidated for Business Plan', { businessPlanId: existing.businessPlanId }, context.awsRequestId);
+  }
   
   logInfo('Roadmap deleted successfully', { id }, context.awsRequestId);
   return noContentResponse();
@@ -916,6 +989,70 @@ async function createMilestone(event: APIGatewayProxyEvent, context: Context): P
   return successResponse(newMilestone, 201, context.awsRequestId);
 }
 
+// GET /solution-matrix/by-business-plan/{businessPlanId} - Obtenir la matrice d'un Business Plan
+async function getMatrixByBusinessPlan(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const businessPlanId = getPathParameter(event, 'businessPlanId');
+  logInfo('Getting solution matrix by business plan', { businessPlanId }, context.awsRequestId);
+  
+  // Utiliser l'index BusinessPlanIndex pour récupérer la matrice
+  const result = await repository.queryByIndex(
+    'BusinessPlanIndex',
+    'businessPlanId = :businessPlanId',
+    { ':businessPlanId': businessPlanId }
+  );
+  
+  if (result.length === 0) {
+    logInfo('No solution matrix found for business plan', { businessPlanId }, context.awsRequestId);
+    return successResponse(null, 200, context.awsRequestId);
+  }
+  
+  // Retourner la première matrice trouvée (il ne devrait y en avoir qu'une par Business Plan)
+  const matrix = result[0];
+  logInfo('Solution matrix retrieved successfully by business plan', { businessPlanId, matrixId: matrix.id }, context.awsRequestId);
+  return successResponse(matrix, 200, context.awsRequestId);
+}
+
+// PATCH /solution-matrix/{id} - Mettre à jour l'association businessPlanId
+async function patchSolutionMatrix(event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> {
+  const id = getPathParameter(event, 'id');
+  const user = getUserFromEvent(event);
+  const data = parseJsonBody<{ businessPlanId?: string }>(event.body, event.isBase64Encoded);
+  
+  logInfo('Patching solution matrix', { id, businessPlanId: data.businessPlanId }, context.awsRequestId);
+  
+  // Vérifier que la matrice existe
+  const existing = await repository.get(id);
+  if (!existing) {
+    throw new ValidationError(`Solution matrix with id ${id} not found`);
+  }
+  
+  // Validation du businessPlanId si fourni
+  if (data.businessPlanId !== undefined) {
+    if (data.businessPlanId !== null && typeof data.businessPlanId !== 'string') {
+      throw new ValidationError('businessPlanId must be a string or null');
+    }
+    if (typeof data.businessPlanId === 'string' && data.businessPlanId.trim() === '') {
+      throw new ValidationError('businessPlanId cannot be empty string');
+    }
+  }
+  
+  // Mise à jour partielle
+  const updatedMatrix: SolutionMatrix = {
+    ...existing,
+    businessPlanId: data.businessPlanId,
+    updatedAt: generateTimestamp(),
+    updatedBy: user.userId,
+  };
+  
+  // Nettoyer les données avant sauvegarde
+  const sanitizedMatrix = sanitizeForDynamoDB(updatedMatrix);
+  
+  await repository.put(sanitizedMatrix);
+  
+  logInfo('Solution matrix patched successfully', { id, businessPlanId: data.businessPlanId }, context.awsRequestId);
+  return successResponse(sanitizedMatrix, 200, context.awsRequestId);
+}
+
 // Handler principal avec routage
 export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, context: Context): Promise<APIGatewayProxyResult> => {
   // Gestion des événements de test direct (non API Gateway)
@@ -979,6 +1116,12 @@ export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, con
         return await updateMatrixCell(event, context);
       } else if (pathParameters?.id) {
         return await updateSolutionMatrix(event, context);
+      }
+      break;
+    
+    case 'PATCH':
+      if (pathParameters?.id) {
+        return await patchSolutionMatrix(event, context);
       }
       break;
     

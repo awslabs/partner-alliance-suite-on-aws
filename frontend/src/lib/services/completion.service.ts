@@ -2,7 +2,7 @@
  * Service pour gérer les appels API liés à la completion des Business Plans
  */
 
-import type { CompletionStatus, BusinessPlanWithCompletion } from '../../../shared-types';
+import type { CompletionStatus, BusinessPlanWithCompletion } from '../types';
 import { apiService } from './api.service';
 
 export interface BusinessPlanListResponse {
@@ -83,6 +83,10 @@ export class CompletionService {
    */
   getDefaultCompletionStatus(): CompletionStatus {
     return {
+      overall: {
+        score: 0,
+        percentage: 0
+      },
       swot: {
         status: 'empty',
         count: 0,
@@ -102,10 +106,6 @@ export class CompletionService {
       narrative: {
         status: 'absent',
         count: 0
-      },
-      overall: {
-        score: 0,
-        percentage: 0
       }
     };
   }

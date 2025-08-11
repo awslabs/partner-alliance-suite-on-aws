@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
-  import type { BusinessPlanWithCompletion } from '../../../../shared-types';
+  import type { BusinessPlanWithCompletion } from '$lib/types';
   import { completionService } from '$lib/services/completion.service';
   import CompletionIndicator from './CompletionIndicator.svelte';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
@@ -271,14 +271,18 @@
 
             <!-- Indicateur de completion -->
             {#if showCompletion}
-              <div class="ml-4" on:click|stopPropagation>
+              <button 
+                class="ml-4 bg-transparent border-none p-0 cursor-pointer" 
+                on:click|stopPropagation
+                aria-label="Voir les détails de completion"
+              >
                 <CompletionIndicator 
                   status={businessPlan.completionStatus}
                   businessPlanId={businessPlan.id}
                   size="md"
                   on:componentClick={handleCompletionClick}
                 />
-              </div>
+              </button>
             {/if}
           </div>
         </div>

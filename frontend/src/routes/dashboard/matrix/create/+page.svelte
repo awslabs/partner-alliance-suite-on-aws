@@ -1,16 +1,40 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import MatrixEditor from '$lib/components/solution-matrix/MatrixEditor.svelte';
   import { solutionMatrixStore, currentMatrix, isLoading, matrixError } from '$lib/stores/solution-matrix';
+  import { NavigationContextService, type NavigationContext } from '$lib/services/navigation-context.service';
+  import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
   import type { SolutionMatrix } from '$lib/types/solution-matrix';
+
+  $: currentUrl = $page.url.href;
 
   let loading = false;
   let error: string | null = null;
+  let returnContext: NavigationContext | null = null;
 
   onMount(() => {
+    // Parse navigation context from URL parameters
+    returnContext = NavigationContextService.parseReturnContext(currentUrl);
+    
+    if (returnContext) {
+      console.log('Navigation context detected for creation:', returnContext);
+    }
+    
     // Initialiser une nouvelle matrice pour la création
     solutionMatrixStore.initializeNewMatrix();
+    
+    // Pre-fill matrix name based on Business Plan context
+    if (returnContext && $currentMatrix) {
+      // Set a default name that indicates it's for a Business Plan
+      if (!$currentMatrix.name || $currentMatrix.name === 'Nouvelle Matrice') {
+        solutionMatrixStore.setCurrentMatrix({
+          ...$currentMatrix,
+          name: 'Matrice Business Plan'
+        });
+      }
+    }
   });
 
   async function handleSave() {
@@ -20,16 +44,38 @@
     error = null;
 
     try {
-      const savedMatrix = await solutionMatrixStore.createMatrix({
-        name: $currentMatrix.name,
-        description: $currentMatrix.description,
-        verticals: $currentMatrix.verticals,
-        horizontals: $currentMatrix.horizontals,
-        status: $currentMatrix.status
-      });
-      console.log('Matrice créée:', savedMatrix);
-      // Rediriger vers la vue de la matrice créée
-      goto(`/dashboard/matrix/${savedMatrix.id}`);
+      let savedMatrix: SolutionMatrix;
+      
+      // If we have a Business Plan context, create with association
+      if (returnContext) {
+        savedMatrix = await SolutionMatrixService.createForBusinessPlan(
+          returnContext.businessPlanId,
+          {
+            name: $currentMatrix.name,
+            description: $currentMatrix.description,
+            verticals: $currentMatrix.verticals,
+            horizontals: $currentMatrix.horizontals,
+            status: $currentMatrix.status
+          }
+        );
+        console.log('Matrice créée pour Business Plan:', savedMatrix);
+        
+        // Redirect back to Business Plan with matrix tab
+        await NavigationContextService.handleReturn(returnContext);
+      } else {
+        // Default creation without Business Plan association
+        savedMatrix = await solutionMatrixStore.createMatrix({
+          name: $currentMatrix.name,
+          description: $currentMatrix.description,
+          verticals: $currentMatrix.verticals,
+          horizontals: $currentMatrix.horizontals,
+          status: $currentMatrix.status
+        });
+        console.log('Matrice créée:', savedMatrix);
+        
+        // Default behavior: redirect to matrix view
+        goto(`/dashboard/matrix/${savedMatrix.id}`);
+      }
     } catch (err: any) {
       error = err.message || 'Erreur lors de la création de la matrice';
     } finally {
@@ -38,8 +84,13 @@
   }
 
   function handleMatrixCancel() {
-    // Retourner à la liste des matrices
-    goto('/dashboard/matrix');
+    // If we have a return context, go back to Business Plan
+    if (returnContext) {
+      NavigationContextService.handleReturn(returnContext);
+    } else {
+      // Default behavior: return to matrix list
+      goto('/dashboard/matrix');
+    }
   }
 </script>
 
@@ -52,13 +103,24 @@
     <div class="breadcrumbs text-sm">
       <ul>
         <li><a href="/dashboard">Dashboard</a></li>
-        <li><a href="/dashboard/matrix">Matrices de Solutions</a></li>
+        {#if returnContext}
+          <li><a href="/dashboard/business-plan">Business Plans</a></li>
+          <li><a href="/dashboard/business-plan/{returnContext.businessPlanId}">Business Plan</a></li>
+          <li><a href="/dashboard/business-plan/{returnContext.businessPlanId}?tab=matrix">Matrice</a></li>
+        {:else}
+          <li><a href="/dashboard/matrix">Matrices de Solutions</a></li>
+        {/if}
         <li>Nouvelle Matrice</li>
       </ul>
     </div>
     <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Créer une nouvelle matrice de solutions
+      {returnContext ? 'Créer une matrice pour le Business Plan' : 'Créer une nouvelle matrice de solutions'}
     </h1>
+    {#if returnContext}
+      <p class="mt-2 text-sm text-gray-600">
+        Cette matrice sera automatiquement associée à votre Business Plan
+      </p>
+    {/if}
     <div class="flex justify-end gap-2">
       <button
         class="btn btn-outline"

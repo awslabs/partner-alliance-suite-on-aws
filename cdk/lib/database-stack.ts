@@ -125,6 +125,19 @@ export class DatabaseStack extends cdk.Stack {
       },
     });
 
+    // Index secondaire global pour rechercher par Business Plan
+    this.solutionMatrixTable.addGlobalSecondaryIndex({
+      indexName: 'BusinessPlanIndex',
+      partitionKey: {
+        name: 'businessPlanId',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'createdAt',
+        type: dynamodb.AttributeType.STRING,
+      },
+    });
+
     // Table CVP (Customer Value Proposition)
     this.cvpTable = new dynamodb.Table(this, 'CVPTable', {
       tableName: 'CVP',
@@ -282,6 +295,19 @@ export class DatabaseStack extends cdk.Stack {
       sortKey: {
         name: 'createdAt',
         type: dynamodb.AttributeType.STRING,
+      },
+    });
+
+    // Index secondaire global pour rechercher par Business Plan
+    this.narrativesTable.addGlobalSecondaryIndex({
+      indexName: 'BusinessPlanIndex',
+      partitionKey: {
+        name: 'businessPlanId',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'version',
+        type: dynamodb.AttributeType.NUMBER,
       },
     });
 

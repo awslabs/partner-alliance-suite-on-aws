@@ -111,7 +111,7 @@ export function useBreadcrumb(businessPlanTitle: string, activeTab?: string) {
     [page],
     ([$page]) => {
       const editType = NavigationService.getEditTypeFromUrl($page.route.id || '');
-      const finalTab = editType || activeTab;
+      const finalTab = editType || activeTab || 'swot';
       
       return NavigationService.generateBreadcrumb(businessPlanTitle, finalTab);
     }

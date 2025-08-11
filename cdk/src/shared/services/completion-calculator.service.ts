@@ -18,11 +18,23 @@ export class CompletionCalculatorService {
   private swotRepository = createRepository<SwotItem>(process.env.SWOT_TABLE_NAME!);
   private matrixRepository = createRepository<SolutionMatrix>(process.env.SOLUTION_MATRIX_TABLE_NAME!);
   private narrativeRepository = createRepository<any>(process.env.NARRATIVES_TABLE_NAME!);
+  
+  // Cache pour les statuts de completion
+  private completionCache = new Map<string, { status: CompletionStatus; timestamp: number }>();
+  private readonly CACHE_TTL = 5 * 60 * 1000; // 5 minutes en millisecondes
 
   /**
    * Calcule le statut de completion pour un Business Plan
    */
-  async calculateCompletionStatus(businessPlanId: string): Promise<CompletionStatus> {
+  async calculateCompletionStatus(businessPlanId: string, useCache: boolean = true): Promise<CompletionStatus> {
+    // Vérifier le cache si demandé
+    if (useCache) {
+      const cached = this.completionCache.get(businessPlanId);
+      if (cached && (Date.now() - cached.timestamp) < this.CACHE_TTL) {
+        return cached.status;
+      }
+    }
+
     const [swotStatus, matrixStatus, roadmapStatus, narrativeStatus] = await Promise.all([
       this.calculateSwotStatus(businessPlanId),
       this.calculateMatrixStatus(businessPlanId),
@@ -38,13 +50,21 @@ export class CompletionCalculatorService {
       overall: { score: 0, percentage: 0 } // Sera calculé
     });
 
-    return {
+    const completionStatus = {
       swot: swotStatus,
       matrix: matrixStatus,
       roadmap: roadmapStatus,
       narrative: narrativeStatus,
       overall
     };
+
+    // Mettre en cache le résultat
+    this.completionCache.set(businessPlanId, {
+      status: completionStatus,
+      timestamp: Date.now()
+    });
+
+    return completionStatus;
   }
 
   /**
@@ -380,6 +400,58 @@ export class CompletionCalculatorService {
     }
 
     return grouped;
+  }
+
+  /**
+   * Invalide le cache de completion pour un Business Plan spécifique
+   */
+  invalidateCompletionCache(businessPlanId: string): void {
+    this.completionCache.delete(businessPlanId);
+    console.log(`Completion cache invalidated for Business Plan: ${businessPlanId}`);
+  }
+
+  /**
+   * Invalide tout le cache de completion
+   */
+  invalidateAllCompletionCache(): void {
+    this.completionCache.clear();
+    console.log('All completion cache invalidated');
+  }
+
+  /**
+   * Nettoie le cache des entrées expirées
+   */
+  cleanExpiredCache(): void {
+    const now = Date.now();
+    const expiredKeys: string[] = [];
+
+    for (const [key, value] of this.completionCache.entries()) {
+      if ((now - value.timestamp) >= this.CACHE_TTL) {
+        expiredKeys.push(key);
+      }
+    }
+
+    expiredKeys.forEach(key => this.completionCache.delete(key));
+    
+    if (expiredKeys.length > 0) {
+      console.log(`Cleaned ${expiredKeys.length} expired completion cache entries`);
+    }
+  }
+
+  /**
+   * Obtient les statistiques du cache
+   */
+  getCacheStats(): { size: number; entries: Array<{ businessPlanId: string; age: number }> } {
+    const now = Date.now();
+    const entries = Array.from(this.completionCache.entries()).map(([businessPlanId, cached]) => ({
+      businessPlanId,
+      age: now - cached.timestamp
+    }));
+
+    return {
+      size: this.completionCache.size,
+      entries
+    };
   }
 }
 

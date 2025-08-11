@@ -4,10 +4,10 @@
   import { page } from '$app/stores';
   import { marked } from 'marked';
   import DOMPurify from 'dompurify';
-  import type { Narrative, NarrativeResponse } from '../../../../shared-types';
+  import type { Narrative, NarrativeResponse } from '$lib/types';
   import { narrativeService } from '$lib/services/narrative.service';
 
-  import { NarrativeValidation } from '../../../../shared-types';
+  import type { NarrativeValidation } from '$lib/types';
 
   // État local
   let loading = true;
@@ -52,10 +52,12 @@
       const response = await narrativeService.getNarrativeVersion(narrativeId, 1);
       narrativeResponse = response;
       narrative = response.narrative;
-      content = narrative.content;
-      originalContent = narrative.content;
+      if (narrative) {
+        content = narrative.content;
+        originalContent = narrative.content;
+      }
       sourceType = response.sourceType;
-      sourceId = sourceType === 'solution-matrix' ? narrative.solutionMatrixId! : narrative.cvpId!;
+      sourceId = sourceType === 'solution-matrix' ? (narrative?.solutionMatrixId || 'unknown') : (narrative?.cvpId || 'unknown');
       sourceName = response.sourceName;
     } catch (err) {
       console.error('Erreur lors du chargement du narrative:', err);
@@ -81,7 +83,9 @@
 
       const response = await narrativeService.updateNarrative(request);
       narrativeResponse = response;
-      narrative = response.narrative;
+      if (response.narrative) {
+        narrative = response.narrative;
+      }
       originalContent = content;
       hasUnsavedChanges = false;
       lastSavedAt = new Date();
@@ -173,7 +177,7 @@
   // Fonction pour obtenir le statut de validation du contenu
   function getContentValidation() {
     const length = content.length;
-    const maxLength = NarrativeValidation.content.maxLength;
+    const maxLength = 3500; // NarrativeValidation.content.maxLength
     
     return {
       isValid: length <= maxLength,
@@ -334,8 +338,8 @@
       console.log('Régénération du narrative');
       
       const request = {
-        solutionMatrixId: narrative.solutionMatrixId,
-        cvpId: narrative.cvpId,
+        solutionMatrixId: narrative?.solutionMatrixId,
+        cvpId: narrative?.cvpId,
         userId: 'current-user' // À remplacer par l'ID de l'utilisateur actuel
       };
 

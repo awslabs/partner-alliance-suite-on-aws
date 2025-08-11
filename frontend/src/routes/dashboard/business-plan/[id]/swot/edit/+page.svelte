@@ -47,8 +47,8 @@
     swotError = null;
     
     try {
-      const items = await SwotService.getByBusinessPlanId(businessPlanId);
-      swotItems = items;
+      const response = await SwotService.getByBusinessPlanId(businessPlanId);
+      swotItems = response.items || [];
     } catch (error) {
       console.error('Erreur lors du chargement du SWOT:', error);
       swotError = 'Impossible de charger les éléments SWOT';

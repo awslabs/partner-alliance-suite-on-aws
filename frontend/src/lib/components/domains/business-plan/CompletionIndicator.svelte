@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
-  import type { CompletionStatus } from '../../../../shared-types';
+  import type { CompletionStatus } from '$lib/types';
   import Tooltip from '$lib/components/ui/Tooltip.svelte';
 
   export let status: CompletionStatus;
