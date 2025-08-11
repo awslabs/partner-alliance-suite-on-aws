@@ -5,7 +5,18 @@
 import { CompletionCalculatorService } from '../../../src/shared/services/completion-calculator.service';
 import { SwotItem, SolutionMatrix } from '../../../src/shared/types/index';
 
-// Mock du repository
+// Mock du createRepository
+jest.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
+  createRepository: jest.fn(() => ({
+    queryByIndex: jest.fn()
+  }))
+}));
+
+// Get the mocked function
+const { createRepository } = require('../../../src/shared/infrastructure/dynamodb-client');
+const mockCreateRepository = createRepository as jest.MockedFunction<typeof createRepository>;
+
+// Create mock repositories
 const mockSwotRepository = {
   queryByIndex: jest.fn()
 };
@@ -18,28 +29,48 @@ const mockNarrativeRepository = {
   queryByIndex: jest.fn()
 };
 
-// Mock du createRepository
-jest.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
-  createRepository: jest.fn((tableName: string) => {
-    if (tableName?.includes('Swot')) return mockSwotRepository;
-    if (tableName?.includes('SolutionMatrix')) return mockMatrixRepository;
-    if (tableName?.includes('Narratives')) return mockNarrativeRepository;
-    return {};
-  })
-}));
-
 describe('CompletionCalculatorService - Cache Management', () => {
   let service: CompletionCalculatorService;
   const businessPlanId = 'test-business-plan-id';
 
   beforeEach(() => {
-    service = new CompletionCalculatorService();
+    // Set up environment variables
+    process.env.SWOT_TABLE_NAME = 'TestSwotTable';
+    process.env.SOLUTION_MATRIX_TABLE_NAME = 'TestSolutionMatrixTable';
+    process.env.NARRATIVES_TABLE_NAME = 'TestNarrativesTable';
+    
     jest.clearAllMocks();
+    
+    // Configure mock repository returns
+    mockCreateRepository.mockImplementation((tableName: string) => {
+      if (tableName?.includes('Swot') || tableName?.includes('SWOT')) return mockSwotRepository;
+      if (tableName?.includes('Matrix') || tableName?.includes('MATRIX')) return mockMatrixRepository;
+      if (tableName?.includes('Narratives') || tableName?.includes('NARRATIVES')) return mockNarrativeRepository;
+      return mockSwotRepository; // Default fallback
+    });
+    
+    // Reset mock implementations
+    mockSwotRepository.queryByIndex.mockResolvedValue([]);
+    mockMatrixRepository.queryByIndex.mockResolvedValue([]);
+    mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
+    
+    // Clear any existing service cache if service exists
+    if (service) {
+      service.invalidateAllCompletionCache();
+    }
+  });
+
+  afterEach(() => {
+    delete process.env.SWOT_TABLE_NAME;
+    delete process.env.SOLUTION_MATRIX_TABLE_NAME;
+    delete process.env.NARRATIVES_TABLE_NAME;
   });
 
   describe('Cache invalidation hooks', () => {
     it('should invalidate cache when called explicitly', async () => {
       // Arrange
+      service = new CompletionCalculatorService();
+      
       const swotItems: SwotItem[] = [
         { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
       ];
@@ -170,13 +201,15 @@ describe('CompletionCalculatorService - Cache Management', () => {
   describe('Cache behavior with business plan associations', () => {
     it('should handle matrix creation affecting completion status', async () => {
       // Arrange
+      service = new CompletionCalculatorService();
+      
       const swotItems: SwotItem[] = [
         { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
       ];
 
       // Initially no matrix
       mockSwotRepository.queryByIndex.mockResolvedValue(swotItems);
-      mockMatrixRepository.queryByIndex.mockResolvedValueOnce([]);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([]);
       mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
 
       // Act - First calculation (no matrix)
@@ -201,7 +234,7 @@ describe('CompletionCalculatorService - Cache Management', () => {
         updatedAt: new Date().toISOString()
       };
 
-      mockMatrixRepository.queryByIndex.mockResolvedValueOnce([matrix]);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([matrix]);
 
       // Act - Second calculation (with matrix)
       const statusAfter = await service.calculateCompletionStatus(businessPlanId);
@@ -209,11 +242,13 @@ describe('CompletionCalculatorService - Cache Management', () => {
       // Assert
       expect(statusAfter.matrix.status).toBe('present');
       expect(statusAfter.matrix.id).toBe('matrix-1');
-      expect(mockMatrixRepository.queryByIndex).toHaveBeenCalledTimes(2); // Called twice due to cache invalidation
+      expect(mockMatrixRepository.queryByIndex).toHaveBeenCalledTimes(4); // Called twice per calculateCompletionStatus (matrix + roadmap) * 2 calls
     });
 
     it('should handle roadmap creation affecting completion status', async () => {
       // Arrange
+      service = new CompletionCalculatorService();
+      
       const swotItems: SwotItem[] = [
         { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
       ];
@@ -234,7 +269,7 @@ describe('CompletionCalculatorService - Cache Management', () => {
 
       // Initially matrix without roadmap
       mockSwotRepository.queryByIndex.mockResolvedValue(swotItems);
-      mockMatrixRepository.queryByIndex.mockResolvedValueOnce([matrixWithoutRoadmap]);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([matrixWithoutRoadmap]);
       mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
 
       // Act - First calculation (no roadmap)
@@ -258,7 +293,7 @@ describe('CompletionCalculatorService - Cache Management', () => {
         }
       };
 
-      mockMatrixRepository.queryByIndex.mockResolvedValueOnce([matrixWithRoadmap]);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([matrixWithRoadmap]);
 
       // Act - Second calculation (with roadmap)
       const statusAfter = await service.calculateCompletionStatus(businessPlanId);
@@ -266,7 +301,7 @@ describe('CompletionCalculatorService - Cache Management', () => {
       // Assert
       expect(statusAfter.roadmap.status).toBe('present');
       expect(statusAfter.roadmap.id).toBe('matrix-1');
-      expect(mockMatrixRepository.queryByIndex).toHaveBeenCalledTimes(2); // Called twice due to cache invalidation
+      expect(mockMatrixRepository.queryByIndex).toHaveBeenCalledTimes(4); // Called twice per calculateCompletionStatus (matrix + roadmap) * 2 calls
     });
   });
 });

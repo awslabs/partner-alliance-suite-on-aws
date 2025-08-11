@@ -24,9 +24,9 @@ jest.mock('pptxgenjs', () => {
   return jest.fn(() => mockPptx);
 }, { virtual: true });
 
-import { createRepository } from '../../../src/shared/infrastructure/dynamodb-client';
-import { generateSwotPowerPoint, generatePowerPointFileName } from '../../../src/shared/utils/powerpoint-export.utils';
-import { handler } from '../../../src/domains/swot/handler';
+// Set up environment variables before any imports
+process.env.SWOT_TABLE_NAME = 'swot-table';
+process.env.BUSINESS_PLANS_TABLE_NAME = 'business-plans-table';
 
 const mockRepository = {
   get: jest.fn(),
@@ -44,12 +44,19 @@ const mockBusinessPlansRepository = {
   scan: jest.fn()
 };
 
+import { createRepository } from '../../../src/shared/infrastructure/dynamodb-client';
+import { generateSwotPowerPoint, generatePowerPointFileName } from '../../../src/shared/utils/powerpoint-export.utils';
+
+// Configure mocks BEFORE importing the handler
 (createRepository as jest.Mock).mockImplementation((tableName: string) => {
-  if (tableName === process.env.BUSINESS_PLANS_TABLE_NAME) {
+  if (tableName === 'business-plans-table') {
     return mockBusinessPlansRepository;
   }
   return mockRepository;
 });
+
+// Import handler AFTER configuring mocks
+import { handler } from '../../../src/domains/swot/handler';
 
 const mockGenerateSwotPowerPoint = generateSwotPowerPoint as jest.MockedFunction<typeof generateSwotPowerPoint>;
 const mockGeneratePowerPointFileName = generatePowerPointFileName as jest.MockedFunction<typeof generatePowerPointFileName>;
@@ -121,16 +128,12 @@ describe('SWOT Handler - PowerPoint Export', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     
-    // Set up environment variables
-    process.env.SWOT_TABLE_NAME = 'swot-table';
-    process.env.BUSINESS_PLANS_TABLE_NAME = 'business-plans-table';
-    
     // Configure mocks
     mockGenerateSwotPowerPoint.mockResolvedValue(Buffer.from('mock-pptx-content'));
     mockGeneratePowerPointFileName.mockReturnValue('test.pptx');
   });
 
-  describe.skip('GET /swot/business-plan/{businessPlanId}/export/powerpoint', () => {
+  describe('GET /swot/business-plan/{businessPlanId}/export/powerpoint', () => {
     const createExportEvent = (businessPlanId: string): APIGatewayProxyEvent => ({
       httpMethod: 'GET',
       path: `/swot/business-plan/${businessPlanId}/export/powerpoint`,
@@ -370,7 +373,7 @@ describe('SWOT Handler - PowerPoint Export', () => {
     });
   });
 
-  describe.skip('Method not allowed', () => {
+  describe('Method not allowed', () => {
     it('should return 405 for POST method on export endpoint', async () => {
       // Arrange
       const event: APIGatewayProxyEvent = {
