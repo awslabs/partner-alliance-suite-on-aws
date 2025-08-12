@@ -26,7 +26,7 @@
   };
 </script>
 
-<div class="flex mx-auto w-1/3 pt-8">
+<div class="w-full max-w-md">
   <div class="card bg-base-100 shadow">
     <div class="card-body">
       <div class="card-title">

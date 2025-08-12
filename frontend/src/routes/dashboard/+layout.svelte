@@ -1,9 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { browser } from "$app/environment";
-  import { requireAuth } from "$lib/stores/auth";
+  import { requireAuth, authActions, currentUser } from "$lib/stores/auth";
   import { page } from "$app/stores";
-  import { currentUser } from "$lib/stores/auth";
   import Icon from "$lib/components/ui/Icon.svelte";
 
   let unsubscribe: (() => void) | undefined;
@@ -183,12 +182,12 @@
           </div>
         </div>
         <div class="hidden md:block">
-          <a
-            href="/logout"
-            class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
+          <button
+            on:click={() => authActions.signOut()}
+            class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer"
             role="menuitem"
             tabindex="-1"
-            id="user-menu-item-2">Sign out</a
+            id="user-menu-item-2">Sign out</button
           >
           <div class="avatar avatar-placeholder">
             <div class="bg-secondary text-neutral-content w-10 rounded-full">

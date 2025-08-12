@@ -22,7 +22,7 @@
                      "awsProfile":  "dev"
                  },
     "cognito":  {
-                    "domainURL":  null,
+                    "domainURL":  "http://localhost:5173",
                     "authority":  "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_bPOsuyrmO",
                     "domainName":  null
                 },

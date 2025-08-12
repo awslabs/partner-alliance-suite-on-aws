@@ -25,23 +25,13 @@ export const userManager = new UserManager({
   ...COGNITO_OIDC_CONFIG,
 });
 
-// Fonction de déconnexion avec redirection vers Cognito
+// Fonction de déconnexion avec redirection locale directe
 export async function signOutRedirect(): Promise<void> {
-  const clientId = awsConfig.aws.userPoolWebClientId;
-  const logoutUri = COGNITO_OIDC_CONFIG.post_logout_redirect_uri;
-  const redirectUri = COGNITO_OIDC_CONFIG.redirect_uri;
-  
-  // Utiliser le domaine Cognito depuis la configuration ou construire l'URL par défaut
-  const cognitoDomain = awsConfig.cognito.domainURL ||
-    `https://churros-machine-0980bde0.auth.${awsConfig.aws.region}.amazoncognito.com`;
-  
   // Supprimer l'utilisateur du stockage local
   await userManager.removeUser();
   
-  // Rediriger vers l'endpoint de déconnexion Cognito avec les paramètres requis
-  // Pour la déconnexion, on n'utilise que client_id et post_logout_redirect_uri
-  const logoutUrl = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(logoutUri)}`;
-  window.location.href = logoutUrl;
+  // Rediriger directement vers la page de login locale (éviter Cognito)
+  window.location.href = 'http://localhost:5173/login';
 }
 
 export class AuthService {

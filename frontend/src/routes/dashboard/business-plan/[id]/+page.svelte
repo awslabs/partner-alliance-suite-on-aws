@@ -82,6 +82,12 @@
   const handleGenerateNarrative = async () => {
     if (!$currentBusinessPlan) return;
     
+    // Vérifier que tous les éléments sont complétés
+    if (!$currentBusinessPlan.hasSwot || !$currentBusinessPlan.hasMatrix || !$currentBusinessPlan.hasRoadmap) {
+      alert('Vous devez compléter l\'analyse SWOT, la matrice et la roadmap avant de générer le narrative.');
+      return;
+    }
+    
     isLoadingNarrative = true;
     try {
       // TODO: Implement narrative generation with SWOT context
@@ -93,6 +99,9 @@
       isLoadingNarrative = false;
     }
   };
+
+  // Vérifier si tous les éléments sont complétés pour activer le narrative
+  $: canGenerateNarrative = $currentBusinessPlan?.hasSwot && $currentBusinessPlan?.hasMatrix && $currentBusinessPlan?.hasRoadmap;
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('fr-FR');
@@ -322,9 +331,10 @@
             </p>
           </div>
           <button
-            class="btn btn-primary"
+            class="btn btn-primary shadow-none"
             on:click={handleGenerateNarrative}
-            disabled={isLoadingNarrative}
+            disabled={isLoadingNarrative || !canGenerateNarrative}
+            title={!canGenerateNarrative ? 'Complétez d\'abord l\'analyse SWOT, la matrice et la roadmap' : ''}
           >
             {#if isLoadingNarrative}
               <span class="loading loading-spinner loading-sm"></span>
@@ -347,13 +357,31 @@
               <div class="max-w-md">
                 <Icon name="document-text" size="xl" className="mx-auto text-base-content/30 mb-4" />
                 <h4 class="text-lg font-bold">Aucun narrative généré</h4>
-                <p class="py-4 text-base-content/70 text-sm">
-                  Générez votre narrative stratégique en vous basant sur vos analyses SWOT, matrice et roadmap.
-                </p>
+                {#if !canGenerateNarrative}
+                  <div class="alert bg-gray-50 border-gray-200 text-gray-700 mt-4 mb-4">
+                    <Icon name="lightbulb" size="sm" />
+                    <div class="text-sm">
+                      <strong>J'ai besoin de plus de données sinon ce ne sera pas de qualité ! Envoyez-moi les éléments suivants :</strong>
+                      <ul class="list-disc list-inside mt-2">
+                        {#if !$currentBusinessPlan?.hasSwot}<li>Analyse SWOT</li>{/if}
+                        {#if !$currentBusinessPlan?.hasMatrix}<li>Matrice des solutions</li>{/if}
+                        {#if !$currentBusinessPlan?.hasRoadmap}<li>Roadmap</li>{/if}
+                      </ul>
+                    </div>
+                  </div>
+                  <p class="py-4 text-base-content/70 text-sm">
+                    Complétez d'abord tous les éléments requis pour générer votre narrative stratégique.
+                  </p>
+                {:else}
+                  <p class="py-4 text-base-content/70 text-sm">
+                    Générez votre narrative stratégique en vous basant sur vos analyses SWOT, matrice et roadmap.
+                  </p>
+                {/if}
                 <button
-                  class="btn btn-primary"
+                  class="btn btn-primary shadow-none"
                   on:click={handleGenerateNarrative}
-                  disabled={isLoadingNarrative}
+                  disabled={isLoadingNarrative || !canGenerateNarrative}
+                  title={!canGenerateNarrative ? 'Complétez d\'abord l\'analyse SWOT, la matrice et la roadmap' : ''}
                 >
                   {#if isLoadingNarrative}
                     <span class="loading loading-spinner loading-sm"></span>

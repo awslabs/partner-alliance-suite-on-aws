@@ -48,21 +48,21 @@
   const categoryConfig = {
     strengths: {
       title: 'Forces',
-      icon: 'arrow-trending-up',
+      icon: 'plus-circle',
       color: 'text-green-600',
       bgColor: 'bg-green-50',
       borderColor: 'border-green-200'
     },
     weaknesses: {
       title: 'Faiblesses',
-      icon: 'arrow-trending-down',
+      icon: 'minus-circle',
       color: 'text-red-600',
       bgColor: 'bg-red-50',
       borderColor: 'border-red-200'
     },
     opportunities: {
       title: 'Opportunités',
-      icon: 'light-bulb',
+      icon: 'trending-up-arrow',
       color: 'text-blue-600',
       bgColor: 'bg-blue-50',
       borderColor: 'border-blue-200'
@@ -107,7 +107,7 @@
       <div class="card {config.bgColor} {config.borderColor} border">
         <div class="card-body">
           <h4 class="card-title {config.color} flex items-center">
-            <Icon name={config.icon} size="md" className="mr-2" />
+            <Icon name={config.icon} size="xl" className="mr-2" />
             {config.title}
             <div class="badge badge-neutral badge-sm ml-2">{items.length}</div>
           </h4>
@@ -137,29 +137,5 @@
         </div>
       </div>
     {/each}
-  </div>
-
-  <!-- Statistiques -->
-  <div class="stats shadow mt-6">
-    <div class="stat">
-      <div class="stat-title">Total éléments</div>
-      <div class="stat-value text-primary">{swotItems.length}</div>
-    </div>
-    <div class="stat">
-      <div class="stat-title">Forces</div>
-      <div class="stat-value text-success">{swotByCategory.strengths.length}</div>
-    </div>
-    <div class="stat">
-      <div class="stat-title">Faiblesses</div>
-      <div class="stat-value text-error">{swotByCategory.weaknesses.length}</div>
-    </div>
-    <div class="stat">
-      <div class="stat-title">Opportunités</div>
-      <div class="stat-value text-info">{swotByCategory.opportunities.length}</div>
-    </div>
-    <div class="stat">
-      <div class="stat-title">Menaces</div>
-      <div class="stat-value text-warning">{swotByCategory.threats.length}</div>
-    </div>
   </div>
 {/if}

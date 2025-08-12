@@ -29,6 +29,6 @@
   <title>Connexion - Churros Machine</title>
 </svelte:head>
 
-<div class="bg-gray-800 min-h-full mt-0 w-full">
+<div class="bg-gray-800 min-h-screen flex items-center justify-center">
   <LoginForm on:success={handleLoginSuccess} />
 </div>
