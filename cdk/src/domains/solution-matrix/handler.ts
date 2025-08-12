@@ -1086,6 +1086,8 @@ export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, con
         return await getRoadmap(event, context);
       } else if (path.includes('/linked-data')) {
         return await getLinkedData(event, context);
+      } else if (path.includes('/by-business-plan/')) {
+        return await getMatrixByBusinessPlan(event, context);
       } else if (pathParameters?.id) {
         return await getSolutionMatrix(event, context);
       } else {

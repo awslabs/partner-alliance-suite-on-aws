@@ -67,6 +67,9 @@
       }
     : error;
 
+  // Debug logs
+  $: console.log(`RoadmapTabWrapper props:`, { businessPlanId, roadmap, loading, error });
+
   // Helper functions to generate quarter options and years
   function generateQuarterOptions(startQuarter: string, endQuarter: string): string[] {
     const quarters = [];
@@ -139,9 +142,8 @@
   <div class="w-full">
     <div class="flex justify-between items-center mb-4">
       <div>
-        <h4 class="text-lg font-semibold">Roadmap</h4>
         <p class="text-sm text-base-content/70">
-          Période: {roadmap.startQuarter} - {roadmap.endQuarter}
+          {roadmap.startQuarter} - {roadmap.endQuarter}
         </p>
       </div>
       <div class="flex gap-2">
@@ -149,19 +151,16 @@
           <Icon name="pencil" size="sm" />
           Modifier
         </button>
-        <button class="btn btn-ghost btn-sm" on:click={handleRefresh}>
-          <Icon name="refresh" size="sm" />
-        </button>
       </div>
     </div>
     
-    <div class="overflow-x-auto max-w-full bg-base-100 rounded-lg border">
-      <RoadmapView 
-        {roadmap} 
+    <div class="overflow-x-auto max-w-full">
+      <RoadmapView
+        {roadmap}
+        readonly={true}
         {quarterOptions}
         {years}
         {quartersByYear}
-        readonly={true} 
       />
     </div>
   </div>

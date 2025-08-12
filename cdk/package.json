@@ -21,9 +21,7 @@
     "clean-tables-content:business-plan:force": "cross-env AWS_PROFILE=dev npx ts-node scripts/clean-tables-content.ts --business-plan-only --force",
     "generate-demo-content": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-demo-content-unified.ts",
     "generate-demo-content:dry-run": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-demo-content-unified.ts --dry-run",
-
     "check-tables-status": "cross-env AWS_PROFILE=dev npx ts-node scripts/check-tables-status.ts",
-
     "validate-demo-dependencies": "npx ts-node scripts/validate-demo-dependencies.ts"
   },
   "devDependencies": {
@@ -47,9 +45,11 @@
     "@aws-sdk/client-sts": "^3.363.0",
     "@aws-sdk/credential-providers": "^3.830.0",
     "@aws-sdk/lib-dynamodb": "^3.363.0",
+    "@types/node-fetch": "^2.6.13",
     "aws-cdk-lib": "2.87.0",
     "axios": "^1.4.0",
     "constructs": "^10.0.0",
+    "node-fetch": "^3.3.2",
     "pptxgenjs": "^3.12.0",
     "uuid": "^9.0.1"
   }

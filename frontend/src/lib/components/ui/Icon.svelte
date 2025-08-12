@@ -114,12 +114,34 @@
     "bars-3": "M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5",
     "x-mark": "M6 18L18 6M6 6l12 12",
     "lightbulb": "M12 18v3m-3-3h6m-3-3a6 6 0 100-12 6 6 0 000 12z",
+    "swot": "M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z",
   };
 
   $: iconPath = iconPaths[name] || iconPaths["x"];
   $: classes = `${sizeClasses[size]} ${className}`.trim();
 </script>
 
+{#if name === "swot"}
+<svg
+  class={classes}
+  fill="none"
+  stroke="currentColor"
+  viewBox="0 0 24 24"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <!-- Croix pour séparer les quadrants -->
+  <line x1="12" y1="4" x2="12" y2="20" stroke="currentColor"/>
+  <line x1="4" y1="12" x2="20" y2="12" stroke="currentColor"/>
+  
+  <!-- Letters centrées dans chaque quadrant -->
+  <text x="6" y="9" text-anchor="middle" font-size="7" font-weight="normal" fill="currentColor" stroke="none">S</text>
+  <text x="18" y="9" text-anchor="middle" font-size="7" font-weight="normal" fill="currentColor" stroke="none">W</text>
+  <text x="6" y="19" text-anchor="middle" font-size="7" font-weight="normal" fill="currentColor" stroke="none">O</text>
+  <text x="18" y="19" text-anchor="middle" font-size="7" font-weight="normal" fill="currentColor" stroke="none">T</text>
+</svg>
+{:else}
 <svg
   class={classes}
   fill="none"
@@ -131,3 +153,4 @@
 >
   <path d={iconPath} />
 </svg>
+{/if}

@@ -7,6 +7,12 @@
   export let matrix: SolutionMatrix;
   export let readonly = false;
 
+  // Debug logs (commented out for production)
+  // console.log('MatrixGrid: Component loaded with matrix:', matrix);
+  // console.log('MatrixGrid: readonly mode:', readonly);
+  // console.log('MatrixGrid: verticals length:', matrix?.verticals?.length);
+  // console.log('MatrixGrid: horizontals length:', matrix?.horizontals?.length);
+
   // État local pour l'édition des en-têtes
   let editingVerticalIndex = -1;
   let editingHorizontalIndex = -1;
@@ -118,7 +124,10 @@
   }
 </script>
 
+{#if matrix && matrix.verticals && matrix.horizontals}
 <div class="flex-1 bg-white rounded-lg shadow-sm p-4">
+
+  
   <div class="grid gap-px bg-gray-300 border border-gray-300 rounded overflow-hidden w-full"
        style="grid-template-columns: 200px repeat({matrix.verticals.length}, 1fr);">
     
@@ -306,3 +315,10 @@
     {/each}
   </div>
 </div>
+{:else}
+  <div class="flex-1 bg-white rounded-lg shadow-sm p-4">
+    <div class="text-center text-gray-500">
+      <p>Aucune donnée de matrice disponible</p>
+    </div>
+  </div>
+{/if}

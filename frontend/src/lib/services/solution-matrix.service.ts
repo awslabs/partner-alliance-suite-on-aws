@@ -226,10 +226,9 @@ export class SolutionMatrixService {
    */
   static async getByBusinessPlanId(businessPlanId: string): Promise<SolutionMatrix | null> {
     try {
-      const response = await apiService.get(`${this.BASE_PATH}`, {
-        params: { businessPlanId }
-      });
-      return response.data.length > 0 ? response.data[0] : null;
+      const response = await apiService.getPaginated(`${this.BASE_PATH}`, { businessPlanId });
+      // L'API retourne un objet paginé, on prend le premier élément s'il existe
+      return response.data && response.data.length > 0 ? response.data[0] : null;
     } catch (error) {
       // Si aucune matrice n'est trouvée, retourner null au lieu de lever une erreur
       if (error && typeof error === 'object' && 'status' in error && error.status === 404) {

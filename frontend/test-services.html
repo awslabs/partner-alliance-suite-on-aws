@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Services Frontend</title>
+</head>
+<body>
+    <h1>Test des Services Frontend</h1>
+    <div id="results"></div>
+    
+    <script type="module">
+        // Test simple des services
+        const businessPlanId = '6bb9303e-e5b8-422f-8ffc-d7e741b92de0';
+        const apiUrl = 'https://vh65iv8f69.execute-api.us-east-1.amazonaws.com/prod';
+        
+        const results = document.getElementById('results');
+        
+        function log(message) {
+            console.log(message);
+            results.innerHTML += '<p>' + message + '</p>';
+        }
+        
+        // Test 1: Appel direct à l'API SWOT
+        log('🧪 Test 1: Appel direct API SWOT');
+        fetch(`${apiUrl}/swot/business-plan/${businessPlanId}`)
+            .then(response => {
+                log(`Status: ${response.status}`);
+                if (response.status === 401) {
+                    log('✅ API SWOT répond (401 = authentification requise)');
+                } else {
+                    return response.json();
+                }
+            })
+            .then(data => {
+                if (data) {
+                    log(`Données SWOT: ${JSON.stringify(data)}`);
+                }
+            })
+            .catch(error => {
+                log(`❌ Erreur SWOT: ${error.message}`);
+            });
+        
+        // Test 2: Appel direct à l'API Matrix
+        log('🧪 Test 2: Appel direct API Matrix');
+        fetch(`${apiUrl}/solution-matrix?businessPlanId=${businessPlanId}`)
+            .then(response => {
+                log(`Status: ${response.status}`);
+                if (response.status === 401) {
+                    log('✅ API Matrix répond (401 = authentification requise)');
+                } else {
+                    return response.json();
+                }
+            })
+            .then(data => {
+                if (data) {
+                    log(`Données Matrix: ${JSON.stringify(data)}`);
+                }
+            })
+            .catch(error => {
+                log(`❌ Erreur Matrix: ${error.message}`);
+            });
+    </script>
+</body>
+</html>

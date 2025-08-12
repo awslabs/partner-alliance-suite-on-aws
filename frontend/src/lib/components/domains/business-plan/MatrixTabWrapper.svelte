@@ -59,6 +59,9 @@
         actionLabel: 'Réessayer'
       }
     : error;
+
+  // Debug logs (commented out for production)
+  // $: console.log(`MatrixTabWrapper props:`, { businessPlanId, matrix, loading, error });
 </script>
 
 {#if loading}
@@ -88,14 +91,14 @@
           <Icon name="pencil" size="sm" />
           Modifier
         </button>
-        <button class="btn btn-ghost btn-sm" on:click={handleRefresh}>
-          <Icon name="refresh" size="sm" />
-        </button>
       </div>
     </div>
     
-    <div class="overflow-x-auto max-w-full bg-base-100 rounded-lg border">
-      <MatrixGrid {matrix} readonly={true} />
+    <div class="overflow-x-auto max-w-full">
+      <MatrixGrid
+        {matrix}
+        readonly={true}
+      />
     </div>
   </div>
 {:else}

@@ -53,16 +53,30 @@ export class TabDataManager {
    * Récupère les données de matrice pour un Business Plan
    */
   async getMatrixData(businessPlanId: string): Promise<SolutionMatrix | null> {
+    console.log(`TabDataManager: Getting matrix data for business plan ${businessPlanId}`);
+    
     const cached = this.getCachedData(businessPlanId, 'matrix');
     if (cached && !this.isStale(cached)) {
+      console.log(`TabDataManager: Using cached matrix data`);
       return cached.data as SolutionMatrix | null;
     }
 
     try {
+      console.log(`TabDataManager: Fetching matrix data from API`);
       const data = await SolutionMatrixService.getByBusinessPlanId(businessPlanId);
+      console.log(`TabDataManager: Matrix data received:`, data);
       this.setCachedData(businessPlanId, 'matrix', data);
       return data;
     } catch (error) {
+      console.error(`TabDataManager: Error fetching matrix data:`, error);
+      
+      // Si c'est une erreur 404 ou pas de données, retourner null au lieu de throw
+      if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
+        console.log(`TabDataManager: No matrix found for business plan ${businessPlanId}, returning null`);
+        this.setCachedData(businessPlanId, 'matrix', null);
+        return null;
+      }
+      
       this.handleError(error, businessPlanId, 'matrix');
       throw error;
     }
@@ -72,19 +86,33 @@ export class TabDataManager {
    * Récupère les données de roadmap pour un Business Plan
    */
   async getRoadmapData(businessPlanId: string): Promise<RoadmapConfig | null> {
+    console.log(`TabDataManager: Getting roadmap data for business plan ${businessPlanId}`);
+    
     const cached = this.getCachedData(businessPlanId, 'roadmap');
     if (cached && !this.isStale(cached)) {
+      console.log(`TabDataManager: Using cached roadmap data`);
       return cached.data as RoadmapConfig | null;
     }
 
     try {
+      console.log(`TabDataManager: Fetching roadmap data via matrix`);
       // La roadmap est récupérée via la matrice
       const matrix = await this.getMatrixData(businessPlanId);
       const roadmapData = matrix?.roadmap || null;
+      console.log(`TabDataManager: Roadmap data received:`, roadmapData);
       
       this.setCachedData(businessPlanId, 'roadmap', roadmapData);
       return roadmapData;
     } catch (error) {
+      console.error(`TabDataManager: Error fetching roadmap data:`, error);
+      
+      // Si c'est une erreur 404 ou pas de données, retourner null au lieu de throw
+      if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
+        console.log(`TabDataManager: No roadmap found for business plan ${businessPlanId}, returning null`);
+        this.setCachedData(businessPlanId, 'roadmap', null);
+        return null;
+      }
+      
       this.handleError(error, businessPlanId, 'roadmap');
       throw error;
     }
@@ -94,17 +122,31 @@ export class TabDataManager {
    * Récupère les données SWOT pour un Business Plan
    */
   async getSwotData(businessPlanId: string): Promise<SwotItem[]> {
+    console.log(`TabDataManager: Getting SWOT data for business plan ${businessPlanId}`);
+    
     const cached = this.getCachedData(businessPlanId, 'swot');
     if (cached && !this.isStale(cached)) {
+      console.log(`TabDataManager: Using cached SWOT data`);
       return cached.data as SwotItem[];
     }
 
     try {
+      console.log(`TabDataManager: Fetching SWOT data from API`);
       const response = await SwotService.getByBusinessPlanId(businessPlanId);
       const data = response.items || [];
+      console.log(`TabDataManager: SWOT data received:`, data);
       this.setCachedData(businessPlanId, 'swot', data);
       return data;
     } catch (error) {
+      console.error(`TabDataManager: Error fetching SWOT data:`, error);
+      
+      // Si c'est une erreur 404 ou pas de données, retourner un tableau vide au lieu de throw
+      if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
+        console.log(`TabDataManager: No SWOT data found for business plan ${businessPlanId}, returning empty array`);
+        this.setCachedData(businessPlanId, 'swot', []);
+        return [];
+      }
+      
       this.handleError(error, businessPlanId, 'swot');
       throw error;
     }
