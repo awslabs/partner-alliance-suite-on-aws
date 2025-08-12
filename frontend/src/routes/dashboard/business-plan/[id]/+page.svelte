@@ -291,93 +291,21 @@
 
     <!-- Tab Content -->
     <div class="mb-8">
-      {#if activeTab === 'swot'}
-        {#if $currentBusinessPlan.hasSwot}
-          <div class="card bg-base-100 shadow">
-            <div class="card-body">
-              <div class="flex justify-between items-center mb-4">
-                <div>
-                  <h4 class="text-lg font-semibold">Analyse SWOT</h4>
-                  <p class="text-sm text-base-content/70">
-                    Forces, Faiblesses, Opportunités et Menaces
-                  </p>
-                </div>
-                <div class="flex gap-2">
-                  <button
-                    class="btn btn-error btn-outline btn-sm shadow-none"
-                    on:click={() => {
-                      if (confirm("Êtes-vous sûr de vouloir supprimer cette analyse SWOT ?")) {
-                        // TODO: Implement SWOT deletion
-                      }
-                    }}
-                  >
-                    <Icon name="trash" size="sm" />
-                    Supprimer
-                  </button>
-                  <button
-                    class="btn btn-outline btn-sm shadow-none"
-                    on:click={handleEditSwot}
-                  >
-                    <Icon name="pencil" size="sm" />
-                    Modifier
-                  </button>
-                </div>
-              </div>
-              <!-- SWOT Content will be loaded here -->
-              <div class="text-center py-8 text-base-content/70">
-                Contenu SWOT à charger...
-              </div>
-            </div>
-          </div>
-        {:else}
-          <div class="card bg-base-100 shadow">
-            <div class="card-body">
-              <div class="hero min-h-64">
-                <div class="hero-content text-center">
-                  <div class="max-w-md">
-                    <Icon name="swot" size="xl" className="mx-auto text-base-content/30 mb-4" />
-                    <h4 class="text-lg font-bold">Aucune analyse SWOT</h4>
-                    <p class="py-4 text-base-content/70 text-sm">
-                      Créez votre analyse SWOT pour identifier les forces, faiblesses, opportunités et menaces.
-                    </p>
-                    <button
-                      class="btn btn-primary shadow-none"
-                      on:click={handleCreateSwot}
-                    >
-                      <Icon name="plus" size="sm" />
-                      Créer une analyse SWOT
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        {/if}
-      {:else if activeTab === 'matrix'}
-        <div class="card bg-base-100 shadow">
-          <div class="card-body">
-            <BusinessPlanTabs
-              businessPlan={$currentBusinessPlan}
-              {activeTab}
-              on:tabChange={handleTabChange}
-              on:createMatrix={handleCreateMatrix}
-              on:editMatrix={handleEditMatrix}
-            />
-          </div>
+      <div class="card bg-base-100 shadow">
+        <div class="card-body">
+          <BusinessPlanTabs
+            businessPlan={$currentBusinessPlan}
+            {activeTab}
+            on:tabChange={handleTabChange}
+            on:createSwot={handleCreateSwot}
+            on:editSwot={handleEditSwot}
+            on:createMatrix={handleCreateMatrix}
+            on:editMatrix={handleEditMatrix}
+            on:createRoadmap={handleCreateRoadmap}
+            on:editRoadmap={handleEditRoadmap}
+          />
         </div>
-      {:else if activeTab === 'roadmap'}
-        <div class="card bg-base-100 shadow">
-          <div class="card-body">
-            <BusinessPlanTabs
-              businessPlan={$currentBusinessPlan}
-              {activeTab}
-              on:tabChange={handleTabChange}
-              on:createRoadmap={handleCreateRoadmap}
-              on:editRoadmap={handleEditRoadmap}
-            />
-          </div>
-        </div>
-      {/if}
+      </div>
     </div>
 
     <!-- Narrative Section -->

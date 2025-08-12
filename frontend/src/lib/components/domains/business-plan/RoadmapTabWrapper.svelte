@@ -131,11 +131,7 @@
   }
 </script>
 
-{#if loading}
-  <div class="flex justify-center items-center min-h-64">
-    <LoadingSpinner size="lg" text="Chargement de la roadmap..." />
-  </div>
-{:else if enrichedError}
+{#if enrichedError}
   <EnhancedErrorAlert 
     error={enrichedError}
     title="Erreur de chargement de la roadmap"

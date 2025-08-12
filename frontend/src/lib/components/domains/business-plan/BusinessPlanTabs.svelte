@@ -48,6 +48,13 @@
   let roadmapData: RoadmapConfig | null = null;
   let swotData: SwotItem[] = [];
 
+  // Track if data has been loaded at least once to avoid flicker
+  let dataInitialized = {
+    matrix: false,
+    roadmap: false,
+    swot: false,
+  };
+
   // Debounce timer for rapid tab changes
   let debounceTimer: NodeJS.Timeout | null = null;
 
@@ -421,7 +428,62 @@
   }
 </script>
 
-{#if activeTab === "matrix"}
+{#if activeTab === "swot"}
+  <!-- SWOT avec en-tête -->
+  {#if businessPlan.hasSwot}
+    <div class="w-full">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <h4 class="text-lg font-semibold">Analyse SWOT</h4>
+          <p class="text-sm text-base-content/70">
+            Forces, Faiblesses, Opportunités et Menaces
+          </p>
+        </div>
+        <div class="flex gap-2">
+          <button
+            class="btn btn-error btn-outline btn-sm shadow-none"
+            on:click={handleSwotDelete}
+          >
+            <Icon name="trash" size="sm" />
+            Supprimer
+          </button>
+          <button
+            class="btn btn-outline btn-sm shadow-none"
+            on:click={handleSwotEdit}
+          >
+            <Icon name="pencil" size="sm" />
+            Modifier
+          </button>
+        </div>
+      </div>
+      <SwotDisplay businessPlanId={businessPlan.id} swotItems={swotData} />
+    </div>
+  {:else}
+    <div class="hero min-h-64">
+      <div class="hero-content text-center">
+        <div class="max-w-md">
+          <Icon
+            name="swot"
+            size="xl"
+            className="mx-auto text-base-content/30 mb-4"
+          />
+          <h4 class="text-lg font-bold">Aucune analyse SWOT</h4>
+          <p class="py-4 text-base-content/70 text-sm">
+            Créez votre analyse SWOT pour identifier les forces,
+            faiblesses, opportunités et menaces.
+          </p>
+          <button
+            class="btn btn-primary shadow-none"
+            on:click={() => dispatch("createSwot")}
+          >
+            <Icon name="plus" size="sm" />
+            Créer une analyse SWOT
+          </button>
+        </div>
+      </div>
+    </div>
+  {/if}
+{:else if activeTab === "matrix"}
   <!-- Utilisation du composant MatrixTabWrapper existant -->
   <MatrixTabWrapper
     businessPlanId={businessPlan.id}

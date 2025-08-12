@@ -117,7 +117,7 @@
   <div class="hero min-h-64">
     <div class="hero-content text-center">
       <div class="max-w-md">
-        <Icon name="table-cells" size="xl" className="mx-auto text-base-content/30 mb-4" />
+        <Icon name="squares-2x2" size="xl" className="mx-auto text-base-content/30 mb-4" />
         <h4 class="text-lg font-bold">Aucune matrice</h4>
         <p class="py-4 text-base-content/70 text-sm">
           Créez votre matrice des solutions pour croiser vos gammes de services avec vos groupes de clients.
