@@ -5,9 +5,10 @@
   import Icon from '$lib/components/ui/Icon.svelte';
 
   export let businessPlanId: string;
+  export let swotItems: SwotItem[] = []; // Recevoir les données depuis le parent
+  export let showLoader = false; // Désactiver le loader par défaut
 
-  let swotItems: SwotItem[] = [];
-  let loading = true;
+  let loading = showLoader;
   let error: string | null = null;
 
   // Organiser les éléments par catégorie
@@ -19,12 +20,15 @@
   };
 
   onMount(async () => {
-    await loadSwotItems();
+    // Si pas de données passées en prop, charger depuis l'API
+    if (swotItems.length === 0) {
+      await loadSwotItems();
+    }
   });
 
   async function loadSwotItems() {
     try {
-      loading = true;
+      loading = showLoader;
       error = null;
       const response = await SwotService.getByBusinessPlanId(businessPlanId);
       
@@ -73,12 +77,7 @@
   };
 </script>
 
-{#if loading}
-  <div class="flex flex-col items-center justify-center py-12">
-    <span class="loading loading-spinner loading-lg"></span>
-    <p class="mt-4 text-base-content/70">Chargement de l'analyse SWOT...</p>
-  </div>
-{:else if error}
+{#if error}
   <div class="alert alert-error">
     <Icon name="exclamation-triangle" size="lg" />
     <div>

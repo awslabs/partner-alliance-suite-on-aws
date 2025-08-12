@@ -230,17 +230,21 @@
 
 
     <!-- Grille de la matrice -->
-    <MatrixGrid
-      {matrix}
-      {readonly}
-      on:cellUpdate={handleCellUpdate}
-      on:updateVerticalHeader={handleUpdateVerticalHeader}
-      on:updateHorizontalHeader={handleUpdateHorizontalHeader}
-      on:removeVertical={handleRemoveVertical}
-      on:removeHorizontal={handleRemoveHorizontal}
-      on:addVertical={handleAddVertical}
-      on:addHorizontal={handleAddHorizontal}
-    />
+    <div class="card bg-base-100 shadow">
+      <div class="card-body p-4">
+        <MatrixGrid
+          {matrix}
+          {readonly}
+          on:cellUpdate={handleCellUpdate}
+          on:updateVerticalHeader={handleUpdateVerticalHeader}
+          on:updateHorizontalHeader={handleUpdateHorizontalHeader}
+          on:removeVertical={handleRemoveVertical}
+          on:removeHorizontal={handleRemoveHorizontal}
+          on:addVertical={handleAddVertical}
+          on:addHorizontal={handleAddHorizontal}
+        />
+      </div>
+    </div>
 
     <!-- Indicateur de modifications supprimé car non utilisé -->
   {:else}

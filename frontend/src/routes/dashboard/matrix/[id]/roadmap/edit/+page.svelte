@@ -6,12 +6,24 @@
   import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
   import Icon from '$lib/components/ui/Icon.svelte';
   import RoadmapView from '$lib/components/roadmap/RoadmapView.svelte';
+  import { BusinessPlanService } from '$lib/services/business-plan.service';
   import type { RoadmapConfig, WorkstreamConfig, ActivityConfig, MilestoneConfig, ActivityStatus, MilestoneStatus } from '$lib/types/solution-matrix';
 
   $: matrixId = $page.params.id;
 
   // États de l'édition
   let roadmapData: RoadmapConfig | null = null;
+  let businessPlanName: string = 'Business Plan'; // Valeur par défaut
+  
+  // Réactif : charger le nom du BP quand les paramètres changent
+  $: {
+    const returnTo = $page.url.searchParams.get('returnTo');
+    const businessPlanId = $page.url.searchParams.get('businessPlanId');
+    
+    if (returnTo === 'business-plan' && businessPlanId && businessPlanName === 'Business Plan') {
+      loadBusinessPlanName(businessPlanId);
+    }
+  }
   let isModified = false;
   let isSaving = false;
   let saveError: string | null = null;
@@ -48,6 +60,8 @@
     if (matrixId) {
       solutionMatrixStore.loadMatrix(matrixId);
     }
+    
+    // Le chargement du nom du BP se fait maintenant via la déclaration réactive
   });
 
   // Initialiser les données de roadmap
@@ -636,7 +650,29 @@
     if (isModified && !confirm('Vous avez des modifications non sauvegardées. Êtes-vous sûr de vouloir quitter ?')) {
       return;
     }
-    goto(`/dashboard/matrix/${matrixId}`);
+    
+    // Vérifier les paramètres de retour
+    const returnTo = $page.url.searchParams.get('returnTo');
+    const businessPlanId = $page.url.searchParams.get('businessPlanId');
+    const tab = $page.url.searchParams.get('tab');
+    
+    if (returnTo === 'business-plan' && businessPlanId) {
+      goto(`/dashboard/business-plan/${businessPlanId}?tab=${tab || 'roadmap'}`);
+    } else {
+      goto(`/dashboard/matrix/${matrixId}`);
+    }
+  }
+
+  async function loadBusinessPlanName(businessPlanId: string) {
+    try {
+      console.log('Loading business plan name for roadmap edit, ID:', businessPlanId);
+      const businessPlan = await BusinessPlanService.getById(businessPlanId);
+      console.log('Business plan loaded for roadmap:', businessPlan);
+      businessPlanName = businessPlan.title || businessPlan.name || 'Business Plan';
+    } catch (err) {
+      console.error('Erreur lors du chargement du Business Plan pour roadmap:', err);
+      businessPlanName = 'Business Plan';
+    }
   }
 
   function getStatusClass(status: string) {
@@ -671,11 +707,17 @@
     <div class="breadcrumbs text-sm">
       <ul>
         <li><a href="/dashboard">Dashboard</a></li>
-        <li><a href="/dashboard/matrix">Matrices de Solutions</a></li>
-        {#if $currentMatrix}
-          <li><a href="/dashboard/matrix/{$currentMatrix.id}">{$currentMatrix.name}</a></li>
+        {#if $page.url.searchParams.get('returnTo') === 'business-plan' && $page.url.searchParams.get('businessPlanId')}
+          <li><a href="/dashboard/business-plan">Business Plans</a></li>
+          <li><a href="/dashboard/business-plan/{$page.url.searchParams.get('businessPlanId')}">{businessPlanName}</a></li>
+          <li><a href="/dashboard/business-plan/{$page.url.searchParams.get('businessPlanId')}?tab=roadmap">Roadmap</a></li>
+        {:else}
+          <li><a href="/dashboard/matrix">Matrices de Solutions</a></li>
+          {#if $currentMatrix}
+            <li><a href="/dashboard/matrix/{$currentMatrix.id}">{$currentMatrix.name}</a></li>
+          {/if}
         {/if}
-        <li>Édition Roadmap</li>
+        <li>Édition</li>
       </ul>
     </div>
     <div class="flex justify-between items-center">
@@ -720,7 +762,7 @@
       </div>
     </div>
   {:else if roadmapData}
-    <div class="mx-auto max-w-full px-4 py-6 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       {#if saveError}
         <div class="alert alert-error mb-6">
           <Icon name="error" />
@@ -728,21 +770,26 @@
         </div>
       {/if}
 
-      <!-- Utiliser le composant RoadmapView centralisé -->
-      {#if roadmapData}
-        <RoadmapView
-          roadmap={roadmapData}
-          readonly={false}
-          {quarterOptions}
-          {years}
-          {quartersByYear}
-          on:updateWorkstream={handleUpdateWorkstream}
-          on:addWorkstream={handleAddWorkstream}
-          on:removeWorkstream={handleRemoveWorkstream}
-          on:openActivityModal={handleOpenActivityModal}
-          on:openMilestoneModal={handleOpenMilestoneModal}
-        />
-      {/if}
+      <!-- Conteneur avec largeur limitée -->
+      <div class="card bg-base-100 shadow">
+        <div class="card-body">
+          <!-- Utiliser le composant RoadmapView centralisé -->
+          {#if roadmapData}
+            <RoadmapView
+              roadmap={roadmapData}
+              readonly={false}
+              {quarterOptions}
+              {years}
+              {quartersByYear}
+              on:updateWorkstream={handleUpdateWorkstream}
+              on:addWorkstream={handleAddWorkstream}
+              on:removeWorkstream={handleRemoveWorkstream}
+              on:openActivityModal={handleOpenActivityModal}
+              on:openMilestoneModal={handleOpenMilestoneModal}
+            />
+          {/if}
+        </div>
+      </div>
     </div>
   {/if}
 </main>

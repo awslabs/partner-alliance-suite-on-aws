@@ -19,6 +19,7 @@
     create: void;
     refresh: void;
     retry: void;
+    delete: void;
   }>();
 
   // Generate quarter options and years for the roadmap view
@@ -46,6 +47,12 @@
     dispatch('retry');
   };
 
+  const handleDelete = () => {
+    if (roadmap && confirm('Êtes-vous sûr de vouloir supprimer cette roadmap ?')) {
+      dispatch('delete');
+    }
+  };
+
   const handleErrorAction = (event: CustomEvent<{ actionType: string }>) => {
     const { actionType } = event.detail;
     if (actionType === 'créer') {
@@ -67,8 +74,7 @@
       }
     : error;
 
-  // Debug logs
-  $: console.log(`RoadmapTabWrapper props:`, { businessPlanId, roadmap, loading, error });
+  // Debug logs removed
 
   // Helper functions to generate quarter options and years
   function generateQuarterOptions(startQuarter: string, endQuarter: string): string[] {
@@ -142,11 +148,16 @@
   <div class="w-full">
     <div class="flex justify-between items-center mb-4">
       <div>
+        <h4 class="text-lg font-semibold">Roadmap</h4>
         <p class="text-sm text-base-content/70">
-          {roadmap.startQuarter} - {roadmap.endQuarter}
+          Planification des initiatives • {roadmap.startQuarter} - {roadmap.endQuarter}
         </p>
       </div>
       <div class="flex gap-2">
+        <button class="btn btn-error btn-outline btn-sm" on:click={handleDelete}>
+          <Icon name="trash" size="sm" />
+          Supprimer
+        </button>
         <button class="btn btn-outline btn-sm" on:click={handleEdit}>
           <Icon name="pencil" size="sm" />
           Modifier
@@ -154,15 +165,13 @@
       </div>
     </div>
     
-    <div class="overflow-x-auto max-w-full">
-      <RoadmapView
-        {roadmap}
-        readonly={true}
-        {quarterOptions}
-        {years}
-        {quartersByYear}
-      />
-    </div>
+    <RoadmapView
+      {roadmap}
+      readonly={true}
+      {quarterOptions}
+      {years}
+      {quartersByYear}
+    />
   </div>
 {:else}
   <div class="hero min-h-64">

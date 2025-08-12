@@ -6,7 +6,9 @@
   import { solutionMatrixStore, currentMatrix, isLoading, matrixError } from '$lib/stores/solution-matrix';
   import { NavigationContextService, type NavigationContext } from '$lib/services/navigation-context.service';
   import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
+  import { BusinessPlanService } from '$lib/services/business-plan.service';
   import type { SolutionMatrix } from '$lib/types/solution-matrix';
+    import Icon from '$lib/components/ui/Icon.svelte';
 
   $: matrixId = $page.params.id;
   $: currentUrl = $page.url.href;
@@ -14,6 +16,7 @@
   let loading = false;
   let error: string | null = null;
   let returnContext: NavigationContext | null = null;
+  let businessPlanName: string = 'Business Plan'; // Valeur par défaut
 
   onMount(() => {
     if (matrixId) {
@@ -25,6 +28,8 @@
     
     if (returnContext) {
       console.log('Navigation context detected:', returnContext);
+      // Charger le nom du Business Plan
+      loadBusinessPlanName(returnContext.businessPlanId);
     }
   });
 
@@ -79,6 +84,19 @@
       }
     }
   }
+
+  async function loadBusinessPlanName(businessPlanId: string) {
+    try {
+      console.log('Loading business plan name for ID:', businessPlanId);
+      const businessPlan = await BusinessPlanService.getById(businessPlanId);
+      console.log('Business plan loaded:', businessPlan);
+      businessPlanName = businessPlan.title || businessPlan.name || 'Business Plan';
+    } catch (err) {
+      console.error('Erreur lors du chargement du Business Plan:', err);
+      // Forcer une valeur par défaut
+      businessPlanName = 'Business Plan';
+    }
+  }
 </script>
 
 <svelte:head>
@@ -94,7 +112,7 @@
         <li><a href="/dashboard">Dashboard</a></li>
         {#if returnContext}
           <li><a href="/dashboard/business-plan">Business Plans</a></li>
-          <li><a href="/dashboard/business-plan/{returnContext.businessPlanId}">Business Plan</a></li>
+          <li><a href="/dashboard/business-plan/{returnContext.businessPlanId}">{businessPlanName}</a></li>
           <li><a href="/dashboard/business-plan/{returnContext.businessPlanId}?tab=matrix">Matrice</a></li>
         {:else}
           <li><a href="/dashboard/matrix">Matrices de Solutions</a></li>
@@ -119,6 +137,7 @@
         on:click={handleMatrixCancel}
         disabled={loading}
       >
+        <Icon name="back" />
         Annuler
       </button>
       {#if $currentMatrix}
@@ -185,7 +204,7 @@
         {/if}
 
         <!-- Formulaire d'édition des informations de base -->
-        <div class="card bg-base-100 shadow-xl">
+        <div class="card bg-base-100">
           <div class="card-body">
             <h2 class="card-title text-xl mb-6">Informations générales</h2>
             

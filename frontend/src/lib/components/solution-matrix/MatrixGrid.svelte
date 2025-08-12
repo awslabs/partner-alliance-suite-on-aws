@@ -125,7 +125,7 @@
 </script>
 
 {#if matrix && matrix.verticals && matrix.horizontals}
-<div class="flex-1 bg-white rounded-lg shadow-sm p-4">
+<div class="flex-1 bg-white rounded-lg shadow-sm">
 
   
   <div class="grid gap-px bg-gray-300 border border-gray-300 rounded overflow-hidden w-full"
@@ -316,7 +316,7 @@
   </div>
 </div>
 {:else}
-  <div class="flex-1 bg-white rounded-lg shadow-sm p-4">
+  <div class="flex-1 bg-white rounded-lg shadow-sm">
     <div class="text-center text-gray-500">
       <p>Aucune donnée de matrice disponible</p>
     </div>

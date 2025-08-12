@@ -23,6 +23,7 @@
     tabChange: { tab: "swot" | "matrix" | "roadmap" };
     createSwot: void;
     editSwot: void;
+    deleteSwot: void;
   }>();
 
   // State for tab data
@@ -119,7 +120,6 @@
     dispatch("tabChange", { tab: tabId });
 
     // Always try to load data when tab is clicked
-    console.log(`Loading data for tab: ${tabId}`);
     await loadTabData(tabId);
   };
 
@@ -127,11 +127,8 @@
   const loadTabData = async (tabId: "swot" | "matrix" | "roadmap") => {
     // Don't reload if data is already loaded and not stale
     if (tabStates[tabId].data !== undefined && !tabStates[tabId].error) {
-      console.log(`Data already loaded for ${tabId}, skipping...`);
       return;
     }
-
-    console.log(`Loading data for ${tabId}...`);
 
     // Set loading state and force reactivity
     tabStates = {
@@ -155,8 +152,6 @@
           swotData = data;
           break;
       }
-
-      console.log(`Data loaded for ${tabId}:`, data);
 
       // Update state and force reactivity
       tabStates = {
@@ -282,23 +277,43 @@
   const handleRoadmapEdit = async () => {
     if (!roadmapData) return;
 
-    // Create navigation context for roadmap editing
-    const context = NavigationContextService.createContext(
-      businessPlan.id,
-      "roadmap",
-    );
-    const editUrl = NavigationContextService.buildEditUrl(
-      "roadmap",
-      businessPlan.id, // Use business plan ID since roadmap doesn't have its own ID
-      context,
-    );
-
-    // Navigate to roadmap editing with context
-    await goto(editUrl);
+    // La roadmap est liée à une matrice, il faut trouver l'ID de la matrice
+    if (matrixData) {
+      const editUrl = `/dashboard/matrix/${matrixData.id}/roadmap/edit?returnTo=business-plan&businessPlanId=${businessPlan.id}&tab=roadmap`;
+      await goto(editUrl);
+    } else {
+      alert('Impossible de modifier la roadmap : matrice non trouvée');
+    }
   };
 
   const handleRoadmapRefresh = () => {
     refreshTabData("roadmap");
+  };
+
+  const handleSwotEdit = () => {
+    // Pour l'instant, dispatch l'événement comme avant
+    // TODO: Créer une vraie page d'édition SWOT si nécessaire
+    dispatch("editSwot");
+  };
+
+  const handleSwotDelete = () => {
+    if (confirm("Êtes-vous sûr de vouloir supprimer cette analyse SWOT ?")) {
+      dispatch("deleteSwot");
+    }
+  };
+
+  const handleMatrixDelete = async (
+    event: CustomEvent<{ matrixId: string }>,
+  ) => {
+    // TODO: Implémenter la suppression de la matrice
+    // Après suppression, recharger les données
+    await refreshTabData("matrix");
+  };
+
+  const handleRoadmapDelete = async () => {
+    // TODO: Implémenter la suppression de la roadmap
+    // Après suppression, recharger les données
+    await refreshTabData("roadmap");
   };
 
   const handleCreateAction = async (tabId: "swot" | "matrix" | "roadmap") => {
@@ -358,15 +373,11 @@
 
   // Load initial data when component mounts
   onMount(async () => {
-    console.log(
-      `BusinessPlanTabs mounted for business plan: ${businessPlan.id}, active tab: ${activeTab}`,
-    );
 
     // Handle return navigation first
     await handleReturnNavigation();
 
     // Load active tab data first
-    console.log(`Loading initial data for active tab: ${activeTab}`);
     await loadTabData(activeTab);
 
     // Preload other tabs in background after a short delay
@@ -391,7 +402,6 @@
   // Load data when activeTab changes (but avoid infinite loops)
   let lastActiveTab = "";
   $: if (activeTab && businessPlan?.id && activeTab !== lastActiveTab) {
-    console.log(`Active tab changed to: ${activeTab}, loading data...`);
     lastActiveTab = activeTab;
     debouncedLoadTabData(activeTab, 100); // Use debounced loading
   }
@@ -431,11 +441,15 @@
             <div class="relative flex-shrink-0">
               <Icon name={tab.icon} size="xl" />
               {#if tab.hasContent}
-                <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-success rounded-full flex items-center justify-center border-2 border-white">
+                <div
+                  class="absolute -bottom-1 -right-1 w-4 h-4 bg-success rounded-full flex items-center justify-center border-2 border-white"
+                >
                   <Icon name="check" size="sm" className="text-white w-2 h-2" />
                 </div>
               {:else}
-                <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-base-300 rounded-full flex items-center justify-center border-2 border-white">
+                <div
+                  class="absolute -bottom-1 -right-1 w-4 h-4 bg-base-300 rounded-full flex items-center justify-center border-2 border-white"
+                >
                   <Icon name="plus" size="sm" className="text-white w-2 h-2" />
                 </div>
               {/if}
@@ -453,8 +467,60 @@
           <div class="w-full">
             <!-- Content Area -->
             {#if tab.id === "swot"}
-              <!-- SWOT Display - keep existing implementation -->
-              <SwotDisplay businessPlanId={businessPlan.id} />
+              <!-- SWOT avec en-tête -->
+              {#if businessPlan.hasSwot}
+                <div class="w-full">
+                  <div class="flex justify-between items-center mb-4">
+                    <div>
+                      <h4 class="text-lg font-semibold">Analyse SWOT</h4>
+                      <p class="text-sm text-base-content/70">
+                        Forces, Faiblesses, Opportunités et Menaces
+                      </p>
+                    </div>
+                    <div class="flex gap-2">
+                      <button
+                        class="btn btn-error btn-outline btn-sm"
+                        on:click={handleSwotDelete}
+                      >
+                        <Icon name="trash" size="sm" />
+                        Supprimer
+                      </button>
+                      <button
+                        class="btn btn-outline btn-sm"
+                        on:click={handleSwotEdit}
+                      >
+                        <Icon name="pencil" size="sm" />
+                        Modifier
+                      </button>
+                    </div>
+                  </div>
+                  <SwotDisplay businessPlanId={businessPlan.id} swotItems={swotData} />
+                </div>
+              {:else}
+                <div class="hero min-h-64">
+                  <div class="hero-content text-center">
+                    <div class="max-w-md">
+                      <Icon
+                        name="swot"
+                        size="xl"
+                        className="mx-auto text-base-content/30 mb-4"
+                      />
+                      <h4 class="text-lg font-bold">Aucune analyse SWOT</h4>
+                      <p class="py-4 text-base-content/70 text-sm">
+                        Créez votre analyse SWOT pour identifier les forces,
+                        faiblesses, opportunités et menaces.
+                      </p>
+                      <button
+                        class="btn btn-primary"
+                        on:click={() => dispatch("createSwot")}
+                      >
+                        <Icon name="plus" size="sm" />
+                        Créer une analyse SWOT
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              {/if}
             {:else if tab.id === "matrix"}
               <!-- Utilisation du composant MatrixTabWrapper existant -->
               <MatrixTabWrapper
@@ -466,6 +532,7 @@
                 on:create={handleMatrixCreate}
                 on:refresh={handleMatrixRefresh}
                 on:retry={() => refreshTabData("matrix")}
+                on:delete={handleMatrixDelete}
               />
             {:else if tab.id === "roadmap"}
               <!-- Utilisation du composant RoadmapTabWrapper existant -->
@@ -478,6 +545,7 @@
                 on:create={handleRoadmapCreate}
                 on:refresh={handleRoadmapRefresh}
                 on:retry={() => refreshTabData("roadmap")}
+                on:delete={handleRoadmapDelete}
               />
             {/if}
           </div>

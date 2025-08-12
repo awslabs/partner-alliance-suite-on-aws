@@ -19,6 +19,7 @@
     create: void;
     refresh: void;
     retry: void;
+    delete: { matrixId: string };
   }>();
 
   const handleEdit = () => {
@@ -33,6 +34,12 @@
 
   const handleRefresh = () => {
     dispatch('refresh');
+  };
+
+  const handleDelete = () => {
+    if (matrix && confirm(`Êtes-vous sûr de vouloir supprimer la matrice "${matrix.name}" ?`)) {
+      dispatch('delete', { matrixId: matrix.id });
+    }
   };
 
   const handleRetry = () => {
@@ -87,6 +94,10 @@
         {/if}
       </div>
       <div class="flex gap-2">
+        <button class="btn btn-error btn-outline btn-sm" on:click={handleDelete}>
+          <Icon name="trash" size="sm" />
+          Supprimer
+        </button>
         <button class="btn btn-outline btn-sm" on:click={handleEdit}>
           <Icon name="pencil" size="sm" />
           Modifier
@@ -94,12 +105,10 @@
       </div>
     </div>
     
-    <div class="overflow-x-auto max-w-full">
-      <MatrixGrid
-        {matrix}
-        readonly={true}
-      />
-    </div>
+    <MatrixGrid
+      {matrix}
+      readonly={true}
+    />
   </div>
 {:else}
   <div class="hero min-h-64">
