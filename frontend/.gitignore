@@ -21,3 +21,12 @@ Thumbs.db
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Test coverage
+coverage/
+
+# Temporary test files
+test-*.html
+debug-*.html
+example-*.svelte
+*.temp.json

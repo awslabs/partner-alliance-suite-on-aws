@@ -1,2 +1,19 @@
 node_modules
 lab
+
+# Test coverage
+coverage/
+
+# Build artifacts
+dist/
+build/
+*.out/
+
+# Temporary files
+test-*.ps1
+test-*.html
+debug-*.html
+*.temp.*
+
+# IDE temp files
+.vscode/settings.json
