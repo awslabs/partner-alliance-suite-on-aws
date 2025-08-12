@@ -1,3 +1,5 @@
+import type { SwotData } from './swot.types';
+
 export interface BusinessPlan {
   id: string;
   title: string;
@@ -5,6 +7,7 @@ export interface BusinessPlan {
   createdAt: string;
   updatedAt: string;
   createdBy: string;
+  swotData?: SwotData;
 }
 
 export interface CreateBusinessPlanRequest {
@@ -15,6 +18,7 @@ export interface CreateBusinessPlanRequest {
 export interface UpdateBusinessPlanRequest {
   title?: string;
   date?: string;
+  swotData?: SwotData;
 }
 
 export interface BusinessPlanWithRelations extends BusinessPlan {

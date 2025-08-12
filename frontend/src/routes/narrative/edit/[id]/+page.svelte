@@ -121,9 +121,10 @@
       clearTimeout(autoSaveTimeout);
     }
 
-    // Retourner à la page de la matrice avec ancre vers les narratives
+    // Retourner à la page appropriée
     if (sourceType === 'solution-matrix') {
-      goto(`/dashboard/matrix/${sourceId}`);
+      // Rediriger vers les business plans car les matrices sont maintenant intégrées
+      goto(`/dashboard/business-plan`);
     } else {
       goto(`/dashboard/cvp/${sourceId}`);
     }

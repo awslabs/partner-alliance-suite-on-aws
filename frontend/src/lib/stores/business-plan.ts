@@ -214,6 +214,35 @@ export const businessPlanStore = {
     update(state => ({ ...state, currentBusinessPlan: businessPlan, isDirty: false }));
   },
 
+  // Mettre à jour les données SWOT
+  updateSwotData: async (id: string, swotData: any) => {
+    update(state => ({ ...state, isSaving: true, error: null }));
+    
+    try {
+      // Mettre à jour via l'API
+      const businessPlan = await BusinessPlanService.update(id, { swotData });
+      
+      update(state => ({
+        ...state,
+        currentBusinessPlan: businessPlan,
+        businessPlans: state.businessPlans.map(bp => bp.id === id ? businessPlan : bp),
+        isSaving: false,
+        isDirty: false,
+        lastSaved: new Date().toISOString()
+      }));
+      
+      return businessPlan;
+    } catch (error) {
+      console.error('Erreur lors de la mise à jour des données SWOT:', error);
+      update(state => ({
+        ...state,
+        error: 'Erreur lors de la mise à jour des données SWOT',
+        isSaving: false
+      }));
+      throw error;
+    }
+  },
+
   // Changer de page
   changePage: async (page: number) => {
     const currentState = get({ subscribe });

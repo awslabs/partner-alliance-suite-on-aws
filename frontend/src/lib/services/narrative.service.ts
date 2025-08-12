@@ -57,6 +57,22 @@ export class NarrativeService {
     };
   }
 
+  async getNarrativesForSwot(swotId: string): Promise<NarrativeListResponse> {
+    return {
+      narratives: [],
+      sourceType: 'swot',
+      sourceName: 'Analyse SWOT'
+    };
+  }
+
+  async getNarrativesForBusinessPlan(businessPlanId: string): Promise<NarrativeListResponse> {
+    return {
+      narratives: [],
+      sourceType: 'business-plan',
+      sourceName: 'Business Plan'
+    };
+  }
+
   async getNarrativeVersion(id: string, version: number): Promise<NarrativeResponse> {
     const narrative: Narrative = {
       id,
@@ -87,18 +103,29 @@ export class NarrativeService {
     const narrative: Narrative = {
       id: `narrative-${Date.now()}`,
       version: 1,
-      content: 'Generated narrative content',
-      businessPlanId: 'test-bp',
+      content: this.generateMockContent(request),
+      businessPlanId: request.businessPlanId || 'test-bp',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       createdBy: request.userId,
-      isGenerated: true
+      isGenerated: true,
+      ...(request.solutionMatrixId && { solutionMatrixId: request.solutionMatrixId }),
+      ...(request.cvpId && { cvpId: request.cvpId }),
+      ...(request.swotId && { swotId: request.swotId })
     };
+
+    const sourceType = request.businessPlanId ? 'business-plan' : 
+                      request.swotId ? 'swot' : 
+                      request.cvpId ? 'cvp' : 'solution-matrix';
+    
+    const sourceName = request.businessPlanId ? 'Business Plan' :
+                      request.swotId ? 'Analyse SWOT' : 
+                      request.cvpId ? 'CVP' : 'Matrice de Solutions';
 
     return {
       narrative,
-      sourceType: 'solution-matrix',
-      sourceName: 'Test Matrix',
+      sourceType,
+      sourceName,
       versions: [{
         id: narrative.id,
         version: narrative.version,
@@ -107,6 +134,61 @@ export class NarrativeService {
         isGenerated: narrative.isGenerated
       }]
     };
+  }
+
+  private generateMockContent(request: GenerateNarrativeRequest): string {
+    if (request.businessPlanId) {
+      return `# Business Plan - Narrative Stratégique
+
+## Synthèse Exécutive
+
+Ce business plan présente une stratégie complète basée sur une analyse approfondie de notre environnement concurrentiel et de nos capacités internes.
+
+## Analyse Stratégique
+
+### Analyse SWOT
+Notre analyse SWOT révèle des opportunités significatives de croissance tout en identifiant les défis à relever pour assurer notre succès.
+
+### Matrice des Solutions
+La matrice des solutions démontre l'alignement entre nos offres et les besoins spécifiques de nos segments clients cibles.
+
+### Roadmap d'Exécution
+Notre roadmap détaille les étapes clés et les jalons critiques pour la mise en œuvre de cette stratégie.
+
+## Recommandations
+
+Basé sur cette analyse complète, nous recommandons une approche phased qui maximise nos avantages concurrentiels tout en minimisant les risques identifiés.
+
+## Prochaines Étapes
+
+L'exécution de ce plan nécessite un engagement coordonné de toutes les parties prenantes et un suivi rigoureux des indicateurs de performance clés.`;
+    } else if (request.swotId) {
+      return `# Narrative basé sur l'Analyse SWOT
+
+## Synthèse Stratégique
+
+Cette analyse SWOT révèle les éléments clés de notre positionnement stratégique et guide nos décisions futures.
+
+### Forces Identifiées
+Nos principales forces constituent les fondations sur lesquelles nous pouvons construire notre stratégie de croissance.
+
+### Faiblesses à Adresser
+Les faiblesses identifiées nécessitent une attention particulière et des plans d'action ciblés.
+
+### Opportunités à Saisir
+Le marché présente des opportunités que nous devons évaluer et exploiter de manière stratégique.
+
+### Menaces à Anticiper
+Les menaces identifiées requièrent une surveillance continue et des mesures préventives.
+
+## Recommandations Stratégiques
+
+Basé sur cette analyse, nous recommandons une approche équilibrée qui capitalise sur nos forces, adresse nos faiblesses, saisit les opportunités et atténue les menaces.`;
+    } else if (request.cvpId) {
+      return 'Narrative généré basé sur la Customer Value Proposition...';
+    } else {
+      return 'Narrative généré basé sur la Matrice de Solutions...';
+    }
   }
 
   async updateNarrative(request: UpdateNarrativeRequest): Promise<NarrativeResponse> {
@@ -140,11 +222,15 @@ export class NarrativeService {
   }
 
   async getNarrativesBySourceType(sourceType: string, sourceId: string): Promise<NarrativeListResponse> {
-    return {
-      narratives: [],
-      sourceType: sourceType as any,
-      sourceName: 'Test Source'
-    };
+    if (sourceType === 'swot') {
+      return this.getNarrativesForSwot(sourceId);
+    } else if (sourceType === 'cvp') {
+      return this.getNarrativesForCVP(sourceId);
+    } else if (sourceType === 'business-plan') {
+      return this.getNarrativesForBusinessPlan(sourceId);
+    } else {
+      return this.getNarrativesForSolutionMatrix(sourceId);
+    }
   }
 
   async exportToDocx(narrative: Narrative, sourceName: string): Promise<Blob> {

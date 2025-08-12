@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test SWOT avec Narratives</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header {
+            border-bottom: 1px solid #e5e5e5;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+        .test-section {
+            margin-bottom: 32px;
+            padding: 16px;
+            border: 1px solid #e5e5e5;
+            border-radius: 6px;
+        }
+        .test-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        .feature-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        .status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status.implemented {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status.planned {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .code-block {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 12px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Test SWOT avec Narratives - Intégration Complète</h1>
+            <p>Test de l'intégration des narratives dans l'éditeur SWOT, basé sur l'ancienne implémentation des matrices.</p>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">✅ Fonctionnalités Implémentées</div>
+            <ul class="feature-list">
+                <li>
+                    <span class="status implemented">✓</span>
+                    <strong>Types mis à jour</strong> - Ajout du type 'swot' dans NarrativeSource
+                </li>
+                <li>
+                    <span class="status implemented">✓</span>
+                    <strong>Interface Narrative étendue</strong> - Support du champ swotId
+                </li>
+                <li>
+                    <span class="status implemented">✓</span>
+                    <strong>Service Narrative adapté</strong> - Méthodes pour gérer les narratives SWOT
+                </li>
+                <li>
+                    <span class="status implemented">✓</span>
+                    <strong>SwotEditor enrichi</strong> - Bouton et section narratives intégrés
+                </li>
+                <li>
+                    <span class="status implemented">✓</span>
+                    <strong>NarrativeBlock compatible</strong> - Support du sourceType 'swot'
+                </li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">🔄 Fonctionnalités Héritées des Matrices</div>
+            <ul class="feature-list">
+                <li>
+                    <span class="status implemented">✓</span>
+                    <strong>Sélection de modèles IA</strong> - Dropdown avec modèles Bedrock disponibles
+                </li>
+                <li>
+                    <span class="status implemented">✓</span>
+                    <strong>Génération de narratives</strong> - Bouton "Générer" avec indicateur de chargement
+                </li>
+                <li>
+                    <span class="status implemented">✓</span>
+                    <strong>Gestion des versions</strong> - Navigation entre versions, sélecteur avec compteur
+                </li>
+                <li>
+                    <span class="status implemented">✓</span>
+                    <strong>Actions sur narratives</strong> - Modifier, supprimer, télécharger DOCX
+                </li>
+                <li>
+                    <span class="status implemented">✓</span>
+                    <strong>Affichage one-pager</strong> - Rendu Markdown avec numérotation des lignes
+                </li>
+                <li>
+                    <span class="status implemented">✓</span>
+                    <strong>Raccourcis clavier</strong> - Alt+E (modifier), Alt+D (télécharger)
+                </li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">🎨 UX Spécifique au SWOT</div>
+            <ul class="feature-list">
+                <li>
+                    <span class="status implemented">✓</span>
+                    <strong>Bouton contextuel</strong> - "Narratives" avec badge IA, désactivé si SWOT vide
+                </li>
+                <li>
+                    <span class="status implemented">✓</span>
+                    <strong>Affichage conditionnel</strong> - Section narratives masquée par défaut
+                </li>
+                <li>
+                    <span class="status implemented">✓</span>
+                    <strong>Validation intelligente</strong> - Vérification que le SWOT contient du contenu
+                </li>
+                <li>
+                    <span class="status implemented">✓</span>
+                    <strong>Intégration seamless</strong> - Section séparée avec bordure, pas de popup
+                </li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">📝 Contenu Généré Spécialisé</div>
+            <div class="code-block">
+# Narrative basé sur l'Analyse SWOT
+
+## Synthèse Stratégique
+Cette analyse SWOT révèle les éléments clés de notre positionnement...
+
+### Forces Identifiées
+Nos principales forces constituent les fondations...
+
+### Faiblesses à Adresser  
+Les faiblesses identifiées nécessitent une attention...
+
+### Opportunités à Saisir
+Le marché présente des opportunités...
+
+### Menaces à Anticiper
+Les menaces identifiées requièrent une surveillance...
+
+## Recommandations Stratégiques
+Basé sur cette analyse, nous recommandons...
+            </div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">🔧 Utilisation</div>
+            <p><strong>Pour tester l'intégration :</strong></p>
+            <ol>
+                <li>Ouvrir une page de business plan avec un SWOT</li>
+                <li>Remplir au moins un élément dans une catégorie SWOT</li>
+                <li>Cliquer sur le bouton "Narratives" (badge IA visible)</li>
+                <li>La section narratives s'affiche avec le NarrativeBlock</li>
+                <li>Sélectionner un modèle IA et cliquer "Générer"</li>
+                <li>Le narrative spécialisé SWOT est généré et affiché</li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">🎯 Props du SwotEditor Étendues</div>
+            <div class="code-block">
+// Nouvelles props ajoutées
+export let businessPlanId: string | null = null;
+export let businessPlanTitle: string = '';
+
+// Nouvel événement
+dispatch('narrativeGenerated', narrative);
+
+// Utilisation
+&lt;SwotEditor 
+  bind:swotData={swot}
+  businessPlanId={businessPlan.id}
+  businessPlanTitle={businessPlan.title}
+  on:narrativeGenerated={handleNarrativeGenerated}
+/&gt;
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+</script>

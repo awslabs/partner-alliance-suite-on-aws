@@ -56,11 +56,6 @@
       icon: "document-text",
     },
     {
-      href: "/dashboard/matrix",
-      label: "Matrix",
-      icon: "table",
-    },
-    {
       href: "/dashboard/cvp",
       label: "CVP",
       icon: "star",

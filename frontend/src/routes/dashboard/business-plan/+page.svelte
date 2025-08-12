@@ -85,21 +85,23 @@
 </header>
 
 <main>
-  <!-- Page Content -->
-  <div class="mt-8 w-full">
-    <BusinessPlanList
-      businessPlans={$businessPlans}
-      businessPlansWithCompletion={$businessPlansWithCompletion}
-      showCompletion={true}
-      loading={$isLoading}
-      error={$businessPlanError}
-      pagination={$businessPlanPagination}
-      on:refresh={handleRefresh}
-      on:delete={handleDelete}
-      on:pageChange={handlePageChange}
-      on:limitChange={handleLimitChange}
-      on:create={handleCreate}
-    />
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <!-- Page Content -->
+    <div class="mt-2 w-full">
+      <BusinessPlanList
+        businessPlans={$businessPlans}
+        businessPlansWithCompletion={$businessPlansWithCompletion}
+        showCompletion={true}
+        loading={$isLoading}
+        error={$businessPlanError}
+        pagination={$businessPlanPagination}
+        on:refresh={handleRefresh}
+        on:delete={handleDelete}
+        on:pageChange={handlePageChange}
+        on:limitChange={handleLimitChange}
+        on:create={handleCreate}
+      />
+    </div>
   </div>
 </main>
 

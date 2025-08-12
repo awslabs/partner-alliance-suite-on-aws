@@ -18,8 +18,8 @@
   let loadingPrompt = false;
 
   // Props du composant
-  export let sourceType: 'solution-matrix' | 'cvp'; // 'solution-matrix' ou 'cvp'
-  export let sourceId: string;            // ID de la matrice de solutions ou du CVP
+  export let sourceType: 'solution-matrix' | 'cvp' | 'swot' | 'business-plan'; // Type de source
+  export let sourceId: string;            // ID de la source
   export let sourceName: string;          // Nom de la source pour l'affichage
   export let roadmapData: any = null;     // Données de la roadmap pour calculer les dates
   
@@ -122,7 +122,10 @@
       const request = {
         userId: 'current-user', // À remplacer par l'ID de l'utilisateur actuel
         modelId: selectedModel.id,
-        ...(sourceType === 'solution-matrix' ? { solutionMatrixId: sourceId } : { cvpId: sourceId })
+        ...(sourceType === 'solution-matrix' ? { solutionMatrixId: sourceId } : 
+            sourceType === 'cvp' ? { cvpId: sourceId } : 
+            sourceType === 'swot' ? { swotId: sourceId } : 
+            { businessPlanId: sourceId })
       };
       
       narrativeResponse = await narrativeService.generateNarrative(request);
@@ -583,12 +586,12 @@
     
     <div class="flex items-center space-x-3">
       <!-- Sélection du modèle IA -->
-      <div class="flex items-center gap-2">
-        <label for="model-select" class="text-sm text-gray-600">Modèle IA:</label>
+      <div class="flex items-center gap-3">
+        <label for="model-select" class="text-sm text-gray-600 whitespace-nowrap min-w-[80px]">Modèle IA:</label>
         <select 
           id="model-select"
           bind:value={selectedModel}
-          class="select select-bordered select-sm max-w-xs"
+          class="select select-bordered select-sm w-full max-w-xs"
           disabled={loadingModels || generating}
           title="Sélectionner le modèle IA pour la génération"
         >

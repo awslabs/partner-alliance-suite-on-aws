@@ -444,6 +444,7 @@ export interface Narrative {
   businessPlanId?: string;   // ID du business plan associé (optionnel)
   solutionMatrixId?: string; // ID de la matrice de solutions associée (optionnel)
   cvpId?: string;            // ID du CVP associé (optionnel)
+  swotId?: string;           // ID du SWOT associé (optionnel)
   content: string;           // Contenu du narrative au format Markdown
   createdAt: string;         // Date de création (format ISO)
   updatedAt: string;         // Date de dernière modification (format ISO)
@@ -454,7 +455,7 @@ export interface Narrative {
 /**
  * NarrativeSource - Type de source pour un narrative
  */
-export type NarrativeSource = 'solution-matrix' | 'cvp';
+export type NarrativeSource = 'solution-matrix' | 'cvp' | 'swot' | 'business-plan';
 
 /**
  * NarrativeMetadata - Métadonnées d'un narrative sans son contenu
@@ -472,9 +473,12 @@ export interface NarrativeMetadata {
  * Generate Narrative Request - Données pour générer un nouveau narrative
  */
 export interface GenerateNarrativeRequest {
-  solutionMatrixId?: string; // ID de la matrice de solutions (mutuellement exclusif avec cvpId)
-  cvpId?: string;            // ID du CVP (mutuellement exclusif avec solutionMatrixId)
+  solutionMatrixId?: string; // ID de la matrice de solutions (mutuellement exclusif avec les autres)
+  cvpId?: string;            // ID du CVP (mutuellement exclusif avec les autres)
+  swotId?: string;           // ID du SWOT (mutuellement exclusif avec les autres)
+  businessPlanId?: string;   // ID du Business Plan (mutuellement exclusif avec les autres)
   userId: string;            // ID de l'utilisateur demandant la génération
+  modelId?: string;          // ID du modèle IA à utiliser (optionnel)
 }
 
 /**

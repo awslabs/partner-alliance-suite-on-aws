@@ -85,62 +85,64 @@
     </div>
   {/if}
 
-  <!-- Pagination controls -->
-  <div class="flex items-center gap-2 order-1 sm:order-2">
-      <!-- Previous button -->
-      <button
-        class="btn btn-sm btn-outline"
-        class:btn-disabled={!hasPrevious || loading}
-        disabled={!hasPrevious || loading}
-        on:click={handlePrevious}
-        title="Page précédente"
-      >
-        <Icon name="chevron-left" size="sm" />
-        <span class="hidden sm:inline">Précédent</span>
-      </button>
+  <!-- Pagination controls - Only show if more than 1 page -->
+  {#if totalPages > 1}
+    <div class="flex items-center gap-2 order-1 sm:order-2">
+        <!-- Previous button -->
+        <button
+          class="btn btn-sm btn-outline"
+          class:btn-disabled={!hasPrevious || loading}
+          disabled={!hasPrevious || loading}
+          on:click={handlePrevious}
+          title="Page précédente"
+        >
+          <Icon name="chevron-left" size="sm" />
+          <span class="hidden sm:inline">Précédent</span>
+        </button>
 
-      <!-- Page numbers -->
-      <div class="flex items-center gap-1">
-        {#each visiblePages as page}
-          {#if page === -1}
-            <span class="px-2 py-1 text-base-content/50">...</span>
-          {:else}
-            <button
-              class="btn btn-sm"
-              class:btn-primary={page === currentPage}
-              class:btn-ghost={page !== currentPage}
-              class:btn-disabled={loading}
-              disabled={loading}
-              on:click={() => handlePageChange(page)}
-            >
-              {page}
-            </button>
-          {/if}
-        {/each}
-      </div>
+        <!-- Page numbers -->
+        <div class="flex items-center gap-1">
+          {#each visiblePages as page}
+            {#if page === -1}
+              <span class="px-2 py-1 text-base-content/50">...</span>
+            {:else}
+              <button
+                class="btn btn-sm"
+                class:btn-primary={page === currentPage}
+                class:btn-ghost={page !== currentPage}
+                class:btn-disabled={loading}
+                disabled={loading}
+                on:click={() => handlePageChange(page)}
+              >
+                {page}
+              </button>
+            {/if}
+          {/each}
+        </div>
 
-      <!-- Next button -->
-      <button
-        class="btn btn-sm btn-outline"
-        class:btn-disabled={!hasNext || loading}
-        disabled={!hasNext || loading}
-        on:click={handleNext}
-        title="Page suivante"
-      >
-        <span class="hidden sm:inline">Suivant</span>
-        <Icon name="chevron-right" size="sm" />
-      </button>
-  </div>
+        <!-- Next button -->
+        <button
+          class="btn btn-sm btn-outline"
+          class:btn-disabled={!hasNext || loading}
+          disabled={!hasNext || loading}
+          on:click={handleNext}
+          title="Page suivante"
+        >
+          <span class="hidden sm:inline">Suivant</span>
+          <Icon name="chevron-right" size="sm" />
+        </button>
+    </div>
+  {/if}
 
   <!-- Limit selector -->
   {#if showLimitSelector}
-    <div class="flex items-center gap-2 text-sm order-3">
-      <label for="limit-select" class="text-base-content/70">
+    <div class="flex items-center gap-3 text-sm order-3">
+      <label for="limit-select" class="text-base-content/70 whitespace-nowrap">
         Afficher :
       </label>
       <select
         id="limit-select"
-        class="select select-sm select-bordered"
+        class="select select-sm select-bordered min-w-20"
         value={limit}
         disabled={loading}
         on:change={handleLimitChange}
@@ -149,7 +151,7 @@
           <option value={option}>{option}</option>
         {/each}
       </select>
-      <span class="text-base-content/70">par page</span>
+      <span class="text-base-content/70 whitespace-nowrap">par page</span>
     </div>
   {/if}
 </div>

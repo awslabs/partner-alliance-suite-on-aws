@@ -270,16 +270,6 @@
         <table class="table table-zebra">
           <thead>
             <tr>
-              <th>
-                <label>
-                  <input
-                    type="checkbox"
-                    class="checkbox"
-                    on:change={handleSelectAll}
-                    checked={selectedItems.size === (cvps?.length || 0) && (cvps?.length || 0) > 0}
-                  />
-                </label>
-              </th>
               <th>Titre</th>
               <th>Statut</th>
               <th>Offre Packagée</th>
@@ -290,20 +280,15 @@
           </thead>
           <tbody>
             {#each cvps as cvp (cvp.id)}
-              <tr class="hover:bg-base-200" class:bg-primary={selectedItems.has(cvp.id)} class:bg-opacity-10={selectedItems.has(cvp.id)}>
-                <th>
-                  <label>
-                    <input
-                      type="checkbox"
-                      class="checkbox"
-                      checked={selectedItems.has(cvp.id)}
-                      on:change={() => handleSelectItem(cvp.id)}
-                    />
-                  </label>
-                </th>
+              <tr class="hover:bg-base-200">
                 <td>
                   <div>
-                    <div class="font-bold">{cvp.title}</div>
+                    <a 
+                      href="/dashboard/cvp/{cvp.id}"
+                      class="font-bold text-primary hover:text-primary-focus hover:underline"
+                    >
+                      {cvp.title}
+                    </a>
                     <div class="text-sm opacity-70">
                       ID: {cvp.id.substring(0, 8)}...
                     </div>
@@ -342,13 +327,6 @@
                 </td>
                 <td>
                   <div class="flex gap-2">
-                    <button
-                      class="btn btn-ghost btn-xs"
-                      on:click={() => handleView(cvp)}
-                      title="Voir"
-                    >
-                      <Icon name="eye" size="sm" />
-                    </button>
                     <button
                       class="btn btn-ghost btn-xs"
                       on:click={() => handleEdit(cvp)}

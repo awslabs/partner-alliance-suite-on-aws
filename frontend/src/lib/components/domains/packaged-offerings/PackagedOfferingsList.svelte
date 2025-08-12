@@ -255,16 +255,6 @@
         <table class="table table-zebra">
           <thead>
             <tr>
-              <th>
-                <label>
-                  <input
-                    type="checkbox"
-                    class="checkbox"
-                    on:change={handleSelectAll}
-                    checked={selectedItems.size === (packagedOfferings?.length || 0) && (packagedOfferings?.length || 0) > 0}
-                  />
-                </label>
-              </th>
               <th>Nom de l'offre</th>
               <th>Catégorie</th>
               <th>Référence client</th>
@@ -278,21 +268,16 @@
           </thead>
           <tbody>
             {#each (packagedOfferings || []) as offering}
-              <tr class="hover:bg-base-200" class:bg-primary={selectedItems.has(offering.id)} class:bg-opacity-10={selectedItems.has(offering.id)}>
-                <th>
-                  <label>
-                    <input
-                      type="checkbox"
-                      class="checkbox"
-                      checked={selectedItems.has(offering.id)}
-                      on:change={() => handleSelectItem(offering.id)}
-                    />
-                  </label>
-                </th>
+              <tr class="hover:bg-base-200">
                 <td>
                   <div class="flex items-center gap-3">
                     <div>
-                      <div class="font-bold">{offering.name}</div>
+                      <a 
+                        href="/dashboard/packaged-offerings/{offering.id}"
+                        class="font-bold text-primary hover:text-primary-focus hover:underline"
+                      >
+                        {offering.name}
+                      </a>
                       {#if offering.description}
                         <div class="text-sm opacity-70">
                           {offering.description.substring(0, 80)}{offering.description.length > 80 ? '...' : ''}
@@ -361,13 +346,6 @@
                 <td class="text-sm opacity-70">{formatDate(offering.createdAt)}</td>
                 <td>
                   <div class="flex gap-2">
-                    <a
-                      href="/dashboard/packaged-offerings/{offering.id}"
-                      class="btn btn-ghost btn-xs"
-                      title="Voir"
-                    >
-                      <Icon name="eye" size="sm" />
-                    </a>
                     <a
                       href="/dashboard/packaged-offerings/{offering.id}/edit"
                       class="btn btn-ghost btn-xs"

@@ -27,8 +27,6 @@
 
   // Dispatcher pour les événements
   const dispatch = createEventDispatcher<{
-    edit: { designation: APNDesignation };
-    view: { designation: APNDesignation };
     delete: { designation: APNDesignation };
     refresh: void;
     pageChange: { page: number };
@@ -36,7 +34,6 @@
   }>();
 
   // État local
-  let selectedItems: Set<string> = new Set();
   let itemToDelete: APNDesignation | null = null;
   let showDeleteModal = false;
 
@@ -56,13 +53,11 @@
     if (browser) {
       handleVisibilityChange = () => {
         if (!document.hidden) {
-          console.log('Page visible, rechargement des données liées...');
           loadRelatedData();
         }
       };
       
       handleFocus = () => {
-        console.log('Fenêtre en focus, rechargement des données liées...');
         loadRelatedData();
       };
       
@@ -73,13 +68,6 @@
 
   // Charger les données liées quand les désignations changent
   $: if (designations && designations.length > 0 && !loadingRelatedData && !relatedDataLoaded) {
-    console.log('Désignations chargées, chargement des données liées...');
-    console.log('🔍 Désignations avec références:', designations.map(d => ({
-      id: d.id,
-      nom: d.nom,
-      customerReferenceIds: d.customerReferenceIds,
-      packagedOfferingId: d.packagedOfferingId
-    })));
     loadRelatedData();
   }
 
@@ -93,18 +81,15 @@
 
   const loadRelatedData = async () => {
     if (loadingRelatedData) {
-      console.log('Chargement des données liées déjà en cours, ignoré');
       return;
     }
 
     if (!designations || designations.length === 0) {
-      console.log('Aucune désignation disponible, chargement des données liées ignoré');
       return;
     }
 
     try {
       loadingRelatedData = true;
-      console.log('🔄 Début du chargement intelligent des données liées...');
       
       // Collecter tous les IDs nécessaires depuis les désignations
       const neededCustomerRefIds = new Set<string>();
@@ -122,7 +107,7 @@
         }
       });
       
-      console.log(`🎯 IDs nécessaires: ${neededCustomerRefIds.size} références clients, ${neededOfferingIds.size} offres packagées`);
+
       
       // Charger spécifiquement les données nécessaires par IDs
       const promises: Promise<any>[] = [];
@@ -130,14 +115,12 @@
       // Charger les références clients nécessaires par IDs
       if (neededCustomerRefIds.size > 0) {
         const customerRefIdsArray = Array.from(neededCustomerRefIds);
-        console.log(`🎯 Chargement de ${customerRefIdsArray.length} références clients spécifiques`);
         promises.push(customerReferencesService.getCustomerReferencesByIds(customerRefIdsArray));
       }
       
       // Charger les offres packagées nécessaires par IDs
       if (neededOfferingIds.size > 0) {
         const offeringIdsArray = Array.from(neededOfferingIds);
-        console.log(`🎯 Chargement de ${offeringIdsArray.length} offres packagées spécifiques`);
         promises.push(packagedOfferingsService.getPackagedOfferingsByIds(offeringIdsArray));
       }
       
@@ -159,32 +142,11 @@
       // Assigner les données récupérées
       if (referencesResponse) {
         customerReferences = referencesResponse.data || [];
-        console.log(`📋 ${customerReferences.length}/${neededCustomerRefIds.size} références clients chargées`);
-        
-        // Log des références manquantes
-        const foundIds = new Set(customerReferences.map((ref: any) => ref.id));
-        const missingIds = Array.from(neededCustomerRefIds).filter(id => !foundIds.has(id));
-        if (missingIds.length > 0) {
-          console.warn(`⚠️ Références clients manquantes: ${missingIds.join(', ')}`);
-        }
       }
       
       if (offeringsResponse) {
         packagedOfferings = offeringsResponse.data || [];
-        console.log(`📦 ${packagedOfferings.length}/${neededOfferingIds.size} offres packagées chargées`);
-        
-        // Log des offres manquantes
-        const foundIds = new Set(packagedOfferings.map((off: any) => off.id));
-        const missingIds = Array.from(neededOfferingIds).filter(id => !foundIds.has(id));
-        if (missingIds.length > 0) {
-          console.warn(`⚠️ Offres packagées manquantes: ${missingIds.join(', ')}`);
-        }
       }
-      
-      console.log('✅ Chargement intelligent terminé:', {
-        customerReferences: customerReferences.length,
-        packagedOfferings: packagedOfferings.length
-      });
       
       relatedDataLoaded = true;
     } catch (error) {
@@ -219,33 +181,7 @@
     return found;
   };
 
-  // Sélection des éléments
-  const handleSelectAll = (event: Event) => {
-    const target = event.target as HTMLInputElement;
-    if (target.checked) {
-      selectedItems = new Set(designations.map(designation => designation.id));
-    } else {
-      selectedItems = new Set();
-    }
-  };
-  
-  const handleSelectItem = (id: string) => {
-    if (selectedItems.has(id)) {
-      selectedItems.delete(id);
-    } else {
-      selectedItems.add(id);
-    }
-    selectedItems = selectedItems;
-  };
 
-  // Actions sur les éléments
-  function handleEdit(designation: APNDesignation) {
-    dispatch('edit', { designation });
-  }
-
-  function handleView(designation: APNDesignation) {
-    dispatch('view', { designation });
-  }
 
   function handleDelete(designation: APNDesignation) {
     itemToDelete = designation;
@@ -387,16 +323,6 @@
         <table class="table table-zebra">
           <thead>
             <tr>
-              <th>
-                <label>
-                  <input
-                    type="checkbox"
-                    class="checkbox"
-                    on:change={handleSelectAll}
-                    checked={selectedItems.size === (designations?.length || 0) && (designations?.length || 0) > 0}
-                  />
-                </label>
-              </th>
               <th>Nom de la désignation</th>
               <th>Type</th>
               <th>Désignation</th>
@@ -413,21 +339,16 @@
           </thead>
           <tbody>
             {#each designations as designation (designation.id)}
-              <tr class="hover:bg-base-200" class:bg-primary={selectedItems.has(designation.id)} class:bg-opacity-10={selectedItems.has(designation.id)}>
-                <th>
-                  <label>
-                    <input
-                      type="checkbox"
-                      class="checkbox"
-                      checked={selectedItems.has(designation.id)}
-                      on:change={() => handleSelectItem(designation.id)}
-                    />
-                  </label>
-                </th>
+              <tr class="hover:bg-base-200">
                 <td>
                   <div class="flex items-center gap-3">
                     <div>
-                      <div class="font-bold">{designation.nom}</div>
+                      <a 
+                        href="/dashboard/apn-designations/{designation.id}"
+                        class="font-bold text-primary hover:text-primary-focus hover:underline"
+                      >
+                        {designation.nom}
+                      </a>
                       <div class="text-sm opacity-70">
                         ID: {designation.id.substring(0, 8)}...
                       </div>
@@ -487,20 +408,13 @@
                 </td>
                 <td>
                   <div class="flex gap-2">
-                    <button
+                    <a
+                      href="/dashboard/apn-designations/{designation.id}/edit"
                       class="btn btn-ghost btn-xs"
-                      on:click={() => handleView(designation)}
-                      title="Voir"
-                    >
-                      <Icon name="eye" size="sm" />
-                    </button>
-                    <button
-                      class="btn btn-ghost btn-xs"
-                      on:click={() => handleEdit(designation)}
                       title="Modifier"
                     >
                       <Icon name="pencil" size="sm" />
-                    </button>
+                    </a>
                     <button
                       class="btn btn-ghost btn-xs text-error"
                       on:click={() => handleDelete(designation)}

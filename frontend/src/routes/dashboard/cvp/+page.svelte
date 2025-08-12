@@ -84,23 +84,25 @@
 </header>
 
 <main>
-  <!-- Page Content -->
-  <div class="mt-8 w-full">
-    <CVPList
-      pagination={{
-        page: $cvpStore.pagination.page,
-        limit: $cvpStore.pagination.limit,
-        total: $cvpStore.pagination.total,
-        totalPages: $cvpStore.pagination.totalPages,
-        hasNext: $cvpStore.pagination.page * $cvpStore.pagination.limit < $cvpStore.pagination.total,
-        hasPrevious: $cvpStore.pagination.page > 1
-      }}
-      on:edit={handleEdit}
-      on:view={handleView}
-      on:delete={handleDelete}
-      on:refresh={handleRefresh}
-      on:pageChange={handlePageChange}
-      on:limitChange={handleLimitChange}
-    />
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <!-- Page Content -->
+    <div class="mt-2 w-full">
+      <CVPList
+        pagination={{
+          page: $cvpStore.pagination.page,
+          limit: $cvpStore.pagination.limit,
+          total: $cvpStore.pagination.total,
+          totalPages: $cvpStore.pagination.totalPages,
+          hasNext: $cvpStore.pagination.page * $cvpStore.pagination.limit < $cvpStore.pagination.total,
+          hasPrevious: $cvpStore.pagination.page > 1
+        }}
+        on:edit={handleEdit}
+        on:view={handleView}
+        on:delete={handleDelete}
+        on:refresh={handleRefresh}
+        on:pageChange={handlePageChange}
+        on:limitChange={handleLimitChange}
+      />
+    </div>
   </div>
 </main>

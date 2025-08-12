@@ -7,7 +7,7 @@
   } from "$lib/types/solution-matrix";
   import type { SwotItem } from "$lib/types/domains.types";
   import Icon from "$lib/components/ui/Icon.svelte";
-  import SwotDisplay from "./SwotDisplay.svelte";
+  import { SwotEditor } from "$lib/components/swot";
   import MatrixTabWrapper from "./MatrixTabWrapper.svelte";
   import RoadmapTabWrapper from "./RoadmapTabWrapper.svelte";
   import { tabDataManager } from "$lib/services/tab-data-manager.service";
@@ -46,7 +46,7 @@
   // Data storage
   let matrixData: SolutionMatrix | null = null;
   let roadmapData: RoadmapConfig | null = null;
-  let swotData: SwotItem[] = [];
+
 
   // Track if data has been loaded at least once to avoid flicker
   let dataInitialized = {
@@ -155,8 +155,7 @@
           roadmapData = data;
           break;
         case "swot":
-          data = await tabDataManager.getSwotData(businessPlan.id);
-          swotData = data;
+          // SWOT data is now stored directly in businessPlan.swotData
           break;
       }
 
@@ -200,7 +199,7 @@
         roadmapData = null;
         break;
       case "swot":
-        swotData = [];
+        // SWOT data is now stored directly in businessPlan.swotData
         break;
     }
 
@@ -284,10 +283,10 @@
   const handleRoadmapEdit = async () => {
     if (!roadmapData) return;
 
-    // La roadmap est liée à une matrice, il faut trouver l'ID de la matrice
+    // La roadmap est liée à une matrice, mais les routes matrix ont été supprimées
     if (matrixData) {
-      const editUrl = `/dashboard/matrix/${matrixData.id}/roadmap/edit?returnTo=business-plan&businessPlanId=${businessPlan.id}&tab=roadmap`;
-      await goto(editUrl);
+      // TODO: Implémenter l'édition de roadmap directement dans les business plans
+      console.warn('Édition de roadmap non disponible - routes matrix supprimées');
     } else {
       alert('Impossible de modifier la roadmap : matrice non trouvée');
     }
@@ -308,6 +307,8 @@
       dispatch("deleteSwot");
     }
   };
+
+
 
   const handleMatrixDelete = async (
     event: CustomEvent<{ matrixId: string }>,
@@ -422,15 +423,14 @@
     if (roadmapData !== undefined) {
       businessPlan.hasRoadmap = roadmapData !== null;
     }
-    if (swotData.length > 0) {
-      businessPlan.hasSwot = true;
-    }
+    // SWOT data is now stored directly in businessPlan.swotData
+    // hasSwot is determined by the presence of swotData
   }
 </script>
 
 {#if activeTab === "swot"}
   <!-- SWOT avec en-tête -->
-  {#if businessPlan.hasSwot}
+  {#if businessPlan.swotData && (businessPlan.swotData.strengths?.length > 0 || businessPlan.swotData.weaknesses?.length > 0 || businessPlan.swotData.opportunities?.length > 0 || businessPlan.swotData.threats?.length > 0)}
     <div class="w-full">
       <div class="flex justify-between items-center mb-4">
         <div>
@@ -456,7 +456,10 @@
           </button>
         </div>
       </div>
-      <SwotDisplay businessPlanId={businessPlan.id} swotItems={swotData} />
+      <SwotEditor 
+        swotData={businessPlan.swotData} 
+        readonly={true}
+      />
     </div>
   {:else}
     <div class="hero min-h-64">

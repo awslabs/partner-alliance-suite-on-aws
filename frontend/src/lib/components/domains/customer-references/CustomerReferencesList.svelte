@@ -143,16 +143,6 @@
         <table class="table table-zebra">
           <thead>
             <tr>
-              <th>
-                <label>
-                  <input
-                    type="checkbox"
-                    class="checkbox"
-                    on:change={handleSelectAll}
-                    checked={selectedItems.size === (customerReferences?.length || 0) && (customerReferences?.length || 0) > 0}
-                  />
-                </label>
-              </th>
               <th>Entreprise / Projet</th>
               <th>Contact</th>
               <th>Industrie</th>
@@ -166,21 +156,16 @@
           </thead>
           <tbody>
             {#each customerReferences as reference}
-              <tr class="hover:bg-base-200" class:bg-primary={selectedItems.has(reference.id)} class:bg-opacity-10={selectedItems.has(reference.id)}>
-                <th>
-                  <label>
-                    <input
-                      type="checkbox"
-                      class="checkbox"
-                      checked={selectedItems.has(reference.id)}
-                      on:change={() => handleSelectItem(reference.id)}
-                    />
-                  </label>
-                </th>
+              <tr class="hover:bg-base-200">
                 <td>
                   <div class="flex items-center gap-3">
                     <div>
-                      <div class="font-bold">{reference.clientName}</div>
+                      <a 
+                        href="/dashboard/customer-references/{reference.id}"
+                        class="font-bold text-primary hover:text-primary-focus hover:underline"
+                      >
+                        {reference.clientName}
+                      </a>
                       {#if reference.projectName}
                         <div class="text-sm opacity-70 font-medium">
                           {reference.projectName}
@@ -244,13 +229,6 @@
                 <td class="text-sm opacity-70">{formatDate(reference.createdAt)}</td>
                 <td>
                   <div class="flex gap-2">
-                    <a
-                      href="/dashboard/customer-references/{reference.id}"
-                      class="btn btn-ghost btn-xs"
-                      title="Voir"
-                    >
-                      <Icon name="eye" size="sm" />
-                    </a>
                     <a
                       href="/dashboard/customer-references/{reference.id}/edit"
                       class="btn btn-ghost btn-xs"

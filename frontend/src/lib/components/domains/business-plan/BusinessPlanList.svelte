@@ -187,16 +187,6 @@
         <table class="table table-zebra">
           <thead>
             <tr>
-              <th>
-                <label>
-                  <input
-                    type="checkbox"
-                    class="checkbox"
-                    on:change={handleSelectAll}
-                    checked={selectedItems.size === (displayBusinessPlans?.length || 0) && (displayBusinessPlans?.length || 0) > 0}
-                  />
-                </label>
-              </th>
               <th>Titre</th>
               <th>Date</th>
               {#if showCompletion}
@@ -211,19 +201,14 @@
           </thead>
           <tbody>
             {#each displayBusinessPlans as businessPlan}
-              <tr class="hover:bg-base-200" class:bg-primary={selectedItems.has(businessPlan.id)} class:bg-opacity-10={selectedItems.has(businessPlan.id)}>
-                <th>
-                  <label>
-                    <input
-                      type="checkbox"
-                      class="checkbox"
-                      checked={selectedItems.has(businessPlan.id)}
-                      on:change={() => handleSelectItem(businessPlan.id)}
-                    />
-                  </label>
-                </th>
+              <tr class="hover:bg-base-200">
                 <td>
-                  <div class="font-bold">{businessPlan.title}</div>
+                  <a 
+                    href="/dashboard/business-plan/{businessPlan.id}"
+                    class="font-bold text-primary hover:text-primary-focus hover:underline"
+                  >
+                    {businessPlan.title}
+                  </a>
                 </td>
                 <td>
                   <div class="text-sm">{formatDate(businessPlan.date)}</div>
@@ -259,13 +244,6 @@
                 <td class="text-sm opacity-70">{formatDate(businessPlan.updatedAt)}</td>
                 <td>
                   <div class="flex gap-2">
-                    <a
-                      href="/dashboard/business-plan/{businessPlan.id}"
-                      class="btn btn-ghost btn-xs"
-                      title="Voir"
-                    >
-                      <Icon name="eye" size="sm" />
-                    </a>
                     <a
                       href="/dashboard/business-plan/{businessPlan.id}/edit"
                       class="btn btn-ghost btn-xs"

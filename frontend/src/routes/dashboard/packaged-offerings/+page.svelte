@@ -84,23 +84,25 @@
   </div>
 </header>
 <main>
-  <div class="mt-8 w-full">
-    <PackagedOfferingsList
-      packagedOfferings={items}
-      {loading}
-      {error}
-      pagination={{
-        page: $packagedOfferingsPagination.page,
-        limit: $packagedOfferingsPagination.limit,
-        total: $packagedOfferingsPagination.total,
-        totalPages: $packagedOfferingsPagination.totalPages,
-        hasNext: $packagedOfferingsPagination.page * $packagedOfferingsPagination.limit < $packagedOfferingsPagination.total,
-        hasPrevious: $packagedOfferingsPagination.page > 1
-      }}
-      on:refresh={handleRefresh}
-      on:delete={handleDelete}
-      on:pageChange={handlePageChange}
-      on:limitChange={handleLimitChange}
-    />
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div class="mt-2 w-full">
+      <PackagedOfferingsList
+        packagedOfferings={items}
+        {loading}
+        {error}
+        pagination={{
+          page: $packagedOfferingsPagination.page,
+          limit: $packagedOfferingsPagination.limit,
+          total: $packagedOfferingsPagination.total,
+          totalPages: $packagedOfferingsPagination.totalPages,
+          hasNext: $packagedOfferingsPagination.page * $packagedOfferingsPagination.limit < $packagedOfferingsPagination.total,
+          hasPrevious: $packagedOfferingsPagination.page > 1
+        }}
+        on:refresh={handleRefresh}
+        on:delete={handleDelete}
+        on:pageChange={handlePageChange}
+        on:limitChange={handleLimitChange}
+      />
+    </div>
   </div>
 </main>

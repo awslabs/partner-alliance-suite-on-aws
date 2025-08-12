@@ -191,7 +191,7 @@ export class NavigationService {
     const returnUrl = encodeURIComponent(`/dashboard/business-plan/${businessPlanId}?tab=${returnTab}`);
     
     if (editType === 'swot') {
-      return `/dashboard/business-plan/${businessPlanId}/swot/edit?businessPlanId=${businessPlanId}&return=${returnTab}&returnUrl=${returnUrl}`;
+      return `/dashboard/swot/edit?businessPlanId=${businessPlanId}&return=${returnTab}&returnUrl=${returnUrl}`;
     } else if (editType === 'matrix') {
       return `/dashboard/matrix/create?businessPlanId=${businessPlanId}&return=${returnTab}&returnUrl=${returnUrl}`;
     } else if (editType === 'roadmap') {
