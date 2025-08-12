@@ -421,136 +421,30 @@
   }
 </script>
 
-<div class="card bg-base-100 shadow">
-  <div class="card-body">
-    <!-- Tabs Navigation -->
-    <div class="bg-base-200 rounded-lg p-1 mb-6">
-      <div class="flex gap-1">
-        {#each tabs as tab}
-          <button
-            class="flex-1 flex items-center justify-center gap-3 px-4 py-3 rounded-md font-medium transition-all duration-200 relative"
-            class:bg-white={activeTab === tab.id}
-            class:shadow-sm={activeTab === tab.id}
-            class:text-primary={activeTab === tab.id}
-            class:font-semibold={activeTab === tab.id}
-            class:text-base-content={activeTab !== tab.id}
-            class:hover:bg-base-100={activeTab !== tab.id}
-            on:click={() => handleTabClick(tab.id)}
-          >
-            <!-- Icône avec indicateur intégré -->
-            <div class="relative flex-shrink-0">
-              <Icon name={tab.icon} size="xl" />
-              {#if tab.hasContent}
-                <div
-                  class="absolute -bottom-1 -right-1 w-4 h-4 bg-success rounded-full flex items-center justify-center border-2 border-white"
-                >
-                  <Icon name="check" size="sm" className="text-white w-2 h-2" />
-                </div>
-              {:else}
-                <div
-                  class="absolute -bottom-1 -right-1 w-4 h-4 bg-base-300 rounded-full flex items-center justify-center border-2 border-white"
-                >
-                  <Icon name="plus" size="sm" className="text-white w-2 h-2" />
-                </div>
-              {/if}
-            </div>
-            <span class="text-sm">{tab.label}</span>
-          </button>
-        {/each}
-      </div>
-    </div>
-
-    <!-- Tab Content -->
-    <div class="w-full">
-      {#each tabs as tab}
-        {#if activeTab === tab.id}
-          <div class="w-full">
-            <!-- Content Area -->
-            {#if tab.id === "swot"}
-              <!-- SWOT avec en-tête -->
-              {#if businessPlan.hasSwot}
-                <div class="w-full">
-                  <div class="flex justify-between items-center mb-4">
-                    <div>
-                      <h4 class="text-lg font-semibold">Analyse SWOT</h4>
-                      <p class="text-sm text-base-content/70">
-                        Forces, Faiblesses, Opportunités et Menaces
-                      </p>
-                    </div>
-                    <div class="flex gap-2">
-                      <button
-                        class="btn btn-error btn-outline btn-sm"
-                        on:click={handleSwotDelete}
-                      >
-                        <Icon name="trash" size="sm" />
-                        Supprimer
-                      </button>
-                      <button
-                        class="btn btn-outline btn-sm"
-                        on:click={handleSwotEdit}
-                      >
-                        <Icon name="pencil" size="sm" />
-                        Modifier
-                      </button>
-                    </div>
-                  </div>
-                  <SwotDisplay businessPlanId={businessPlan.id} swotItems={swotData} />
-                </div>
-              {:else}
-                <div class="hero min-h-64">
-                  <div class="hero-content text-center">
-                    <div class="max-w-md">
-                      <Icon
-                        name="swot"
-                        size="xl"
-                        className="mx-auto text-base-content/30 mb-4"
-                      />
-                      <h4 class="text-lg font-bold">Aucune analyse SWOT</h4>
-                      <p class="py-4 text-base-content/70 text-sm">
-                        Créez votre analyse SWOT pour identifier les forces,
-                        faiblesses, opportunités et menaces.
-                      </p>
-                      <button
-                        class="btn btn-primary"
-                        on:click={() => dispatch("createSwot")}
-                      >
-                        <Icon name="plus" size="sm" />
-                        Créer une analyse SWOT
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              {/if}
-            {:else if tab.id === "matrix"}
-              <!-- Utilisation du composant MatrixTabWrapper existant -->
-              <MatrixTabWrapper
-                businessPlanId={businessPlan.id}
-                matrix={matrixData}
-                loading={tabStates.matrix.loading}
-                error={tabStates.matrix.error}
-                on:edit={handleMatrixEdit}
-                on:create={handleMatrixCreate}
-                on:refresh={handleMatrixRefresh}
-                on:retry={() => refreshTabData("matrix")}
-                on:delete={handleMatrixDelete}
-              />
-            {:else if tab.id === "roadmap"}
-              <!-- Utilisation du composant RoadmapTabWrapper existant -->
-              <RoadmapTabWrapper
-                businessPlanId={businessPlan.id}
-                roadmap={roadmapData}
-                loading={tabStates.roadmap.loading}
-                error={tabStates.roadmap.error}
-                on:edit={handleRoadmapEdit}
-                on:create={handleRoadmapCreate}
-                on:refresh={handleRoadmapRefresh}
-                on:retry={() => refreshTabData("roadmap")}
-                on:delete={handleRoadmapDelete}
-              />
-            {/if}
-          </div>
-        {/if}
-      {/each}
-    </div>
-  </div>
-</div>
+{#if activeTab === "matrix"}
+  <!-- Utilisation du composant MatrixTabWrapper existant -->
+  <MatrixTabWrapper
+    businessPlanId={businessPlan.id}
+    matrix={matrixData}
+    loading={tabStates.matrix.loading}
+    error={tabStates.matrix.error}
+    on:edit={handleMatrixEdit}
+    on:create={handleMatrixCreate}
+    on:refresh={handleMatrixRefresh}
+    on:retry={() => refreshTabData("matrix")}
+    on:delete={handleMatrixDelete}
+  />
+{:else if activeTab === "roadmap"}
+  <!-- Utilisation du composant RoadmapTabWrapper existant -->
+  <RoadmapTabWrapper
+    businessPlanId={businessPlan.id}
+    roadmap={roadmapData}
+    loading={tabStates.roadmap.loading}
+    error={tabStates.roadmap.error}
+    on:edit={handleRoadmapEdit}
+    on:create={handleRoadmapCreate}
+    on:refresh={handleRoadmapRefresh}
+    on:retry={() => refreshTabData("roadmap")}
+    on:delete={handleRoadmapDelete}
+  />
+{/if}

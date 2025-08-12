@@ -576,7 +576,7 @@
         <div class="mt-2">
           <button
             type="button"
-            class="btn btn-ghost btn-sm w-full text-gray-600 flex items-center justify-center gap-2"
+            class="btn btn-ghost btn-sm shadow-none w-full text-gray-600 flex items-center justify-center gap-2"
             on:click|stopPropagation={startEditing}
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

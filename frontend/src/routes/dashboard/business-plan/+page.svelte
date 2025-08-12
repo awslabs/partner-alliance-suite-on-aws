@@ -2,7 +2,6 @@
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import BusinessPlanList from '$lib/components/domains/business-plan/BusinessPlanList.svelte';
-  import BusinessPlanCreateModal from '$lib/components/domains/business-plan/BusinessPlanCreateModal.svelte';
   import { 
     businessPlanStore, 
     businessPlans, 
@@ -11,9 +10,6 @@
     businessPlanError, 
     businessPlanPagination 
   } from '$lib/stores/business-plan';
-
-  let showCreateModal = false;
-  let isCreating = false;
 
   onMount(() => {
     // Charger les Business Plans avec pagination et completion
@@ -63,29 +59,7 @@
   };
 
   const handleCreate = () => {
-    showCreateModal = true;
-  };
-
-  const handleCreateSubmit = async (event: CustomEvent<{ title: string; date: string }>) => {
-    const { title, date } = event.detail;
-    isCreating = true;
-    
-    try {
-      const newBusinessPlan = await businessPlanStore.createBusinessPlan({ title, date });
-      showCreateModal = false;
-      isCreating = false;
-      
-      // Rediriger vers la page de détails du nouveau Business Plan
-      goto(`/dashboard/business-plan/${newBusinessPlan.id}`);
-    } catch (error) {
-      console.error('Erreur lors de la création:', error);
-      isCreating = false;
-    }
-  };
-
-  const handleCreateCancel = () => {
-    showCreateModal = false;
-    isCreating = false;
+    goto('/dashboard/business-plan/create');
   };
 </script>
 
@@ -129,10 +103,3 @@
   </div>
 </main>
 
-<!-- Modal de création -->
-<BusinessPlanCreateModal
-  show={showCreateModal}
-  loading={isCreating}
-  on:create={handleCreateSubmit}
-  on:cancel={handleCreateCancel}
-/>

@@ -261,6 +261,7 @@
     cursor: pointer;
     transition: all 0.2s;
     white-space: nowrap;
+    box-shadow: none;
   }
 
   .btn-sm {

@@ -139,7 +139,7 @@
           <Icon name="refresh" size="sm" />
           Actualiser
         </button>
-        <button class="btn btn-primary" on:click={handleCreateNew}>
+        <button class="btn btn-primary shadow-none" on:click={handleCreateNew}>
           <Icon name="plus" size="sm" />
           Nouveau Business Plan
         </button>
@@ -174,7 +174,7 @@
             <p class="py-6 text-base-content/70">
               Commencez par créer votre premier Business Plan pour organiser votre analyse stratégique.
             </p>
-            <button class="btn btn-primary" on:click={handleCreateNew}>
+            <button class="btn btn-primary shadow-none" on:click={handleCreateNew}>
               <Icon name="plus" size="sm" />
               Créer un Business Plan
             </button>

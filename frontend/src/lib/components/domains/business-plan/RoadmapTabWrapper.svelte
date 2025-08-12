@@ -154,11 +154,11 @@
         </p>
       </div>
       <div class="flex gap-2">
-        <button class="btn btn-error btn-outline btn-sm" on:click={handleDelete}>
+        <button class="btn btn-error btn-outline btn-sm shadow-none" on:click={handleDelete}>
           <Icon name="trash" size="sm" />
           Supprimer
         </button>
-        <button class="btn btn-outline btn-sm" on:click={handleEdit}>
+        <button class="btn btn-outline btn-sm shadow-none" on:click={handleEdit}>
           <Icon name="pencil" size="sm" />
           Modifier
         </button>
@@ -182,7 +182,7 @@
         <p class="py-4 text-base-content/70 text-sm">
           Créez votre roadmap pour planifier les initiatives dans le temps et organiser vos chantiers.
         </p>
-        <button class="btn btn-primary" on:click={handleCreate}>
+        <button class="btn btn-primary shadow-none" on:click={handleCreate}>
           <Icon name="plus" size="sm" />
           Créer une roadmap
         </button>

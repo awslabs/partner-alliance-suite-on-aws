@@ -84,7 +84,7 @@
       <h3 class="font-bold">Erreur de chargement</h3>
       <div class="text-xs">{error}</div>
     </div>
-    <button class="btn btn-sm btn-outline" on:click={loadSwotItems}>
+    <button class="btn btn-sm btn-outline shadow-none" on:click={loadSwotItems}>
       Réessayer
     </button>
   </div>

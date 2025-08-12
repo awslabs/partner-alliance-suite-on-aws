@@ -73,7 +73,10 @@
 
 {#if loading}
   <div class="flex justify-center items-center min-h-64">
-    <LoadingSpinner size="lg" text="Chargement de la matrice..." />
+    <div class="text-center py-8 text-base-content/70">
+      <div class="loading loading-spinner loading-lg mb-4"></div>
+      <p>Chargement de la matrice...</p>
+    </div>
   </div>
 {:else if enrichedError}
   <EnhancedErrorAlert 
@@ -94,11 +97,11 @@
         {/if}
       </div>
       <div class="flex gap-2">
-        <button class="btn btn-error btn-outline btn-sm" on:click={handleDelete}>
+        <button class="btn btn-error btn-outline btn-sm shadow-none" on:click={handleDelete}>
           <Icon name="trash" size="sm" />
           Supprimer
         </button>
-        <button class="btn btn-outline btn-sm" on:click={handleEdit}>
+        <button class="btn btn-outline btn-sm shadow-none" on:click={handleEdit}>
           <Icon name="pencil" size="sm" />
           Modifier
         </button>
@@ -114,12 +117,12 @@
   <div class="hero min-h-64">
     <div class="hero-content text-center">
       <div class="max-w-md">
-        <Icon name="table" size="xl" className="mx-auto text-base-content/30 mb-4" />
+        <Icon name="table-cells" size="xl" className="mx-auto text-base-content/30 mb-4" />
         <h4 class="text-lg font-bold">Aucune matrice</h4>
         <p class="py-4 text-base-content/70 text-sm">
           Créez votre matrice des solutions pour croiser vos gammes de services avec vos groupes de clients.
         </p>
-        <button class="btn btn-primary" on:click={handleCreate}>
+        <button class="btn btn-primary shadow-none" on:click={handleCreate}>
           <Icon name="plus" size="sm" />
           Créer une matrice
         </button>

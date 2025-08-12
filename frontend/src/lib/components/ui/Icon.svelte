@@ -1,6 +1,6 @@
 <script lang="ts">
   export let name: string;
-  export let size: "sm" | "md" | "lg" | "xl" = "md";
+  export let size: "sm" | "md" | "lg" | "xl" | "2xl" = "md";
   export let className: string = "";
 
   const sizeClasses = {
@@ -8,6 +8,7 @@
     md: "w-5 h-5",
     lg: "w-6 h-6",
     xl: "w-8 h-8",
+    "2xl": "w-12 h-12",
   };
 
   const iconPaths: Record<string, string> = {
