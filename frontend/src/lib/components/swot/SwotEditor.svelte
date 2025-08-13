@@ -8,6 +8,7 @@
   export let swotData: SwotData | null = null;
   export let readonly = false;
   export let businessPlanId: string | null = null;
+  export let showNarrativesButton = false;
   export const businessPlanTitle: string = '';
 
   // Événement personnalisé pour la sauvegarde
@@ -243,7 +244,7 @@
 
 <div class="space-y-6">
   <!-- Header avec actions -->
-  {#if !readonly && businessPlanId}
+  {#if !readonly && businessPlanId && showNarrativesButton}
     <div class="flex justify-between items-center mb-6">
       <div>
         <h2 class="text-2xl font-bold text-gray-900">Analyse SWOT</h2>

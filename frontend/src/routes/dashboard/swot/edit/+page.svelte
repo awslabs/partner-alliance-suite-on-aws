@@ -14,6 +14,7 @@
     isLoading, 
     businessPlanError 
   } from '$lib/stores/business-plan';
+  import { SwotService } from '$lib/services/swot.service';
   import { logger } from "$lib/utils/logger";
 
   // Navigation hooks
@@ -37,6 +38,54 @@
 
   let swotData: SwotData | null = null;
   let isSaving = false;
+  let isLoadingSwot = false;
+  let swotError: string | null = null;
+
+  // Fonction pour charger les données SWOT
+  const loadSwotData = async () => {
+    if (!businessPlanId) return;
+    
+    isLoadingSwot = true;
+    swotError = null;
+    
+    try {
+      const swotResponse = await SwotService.getByBusinessPlanId(businessPlanId);
+      
+      // Convertir les données de l'API vers le format attendu par SwotEditor
+      swotData = {
+        strengths: swotResponse.itemsByCategory.strengths.map(item => ({
+          text: item.title,
+          actionPlan: item.actionPlan || ''
+        })),
+        weaknesses: swotResponse.itemsByCategory.weaknesses.map(item => ({
+          text: item.title,
+          actionPlan: item.actionPlan || ''
+        })),
+        opportunities: swotResponse.itemsByCategory.opportunities.map(item => ({
+          text: item.title,
+          actionPlan: item.actionPlan || ''
+        })),
+        threats: swotResponse.itemsByCategory.threats.map(item => ({
+          text: item.title,
+          actionPlan: item.actionPlan || ''
+        }))
+      };
+      
+      logger.info('Données SWOT chargées pour édition', { businessPlanId, itemCount: swotResponse.items.length });
+    } catch (error) {
+      logger.error('Erreur lors du chargement des données SWOT', error, { businessPlanId });
+      swotError = 'Impossible de charger les données SWOT';
+      // Initialiser avec des données vides pour permettre la création
+      swotData = {
+        strengths: [{ text: '', actionPlan: '' }],
+        weaknesses: [{ text: '', actionPlan: '' }],
+        opportunities: [{ text: '', actionPlan: '' }],
+        threats: [{ text: '', actionPlan: '' }]
+      };
+    } finally {
+      isLoadingSwot = false;
+    }
+  };
 
   onMount(async () => {
     if (!businessPlanId) {
@@ -45,24 +94,28 @@
       return;
     }
 
-    // Charger le business plan si pas déjà chargé
-    if (!$currentBusinessPlan || $currentBusinessPlan.id !== businessPlanId) {
-      await businessPlanStore.loadBusinessPlan(businessPlanId);
-    }
+    // Charger le business plan et les données SWOT en parallèle
+    await Promise.all([
+      // Charger le business plan si pas déjà chargé
+      (!$currentBusinessPlan || $currentBusinessPlan.id !== businessPlanId) 
+        ? businessPlanStore.loadBusinessPlan(businessPlanId)
+        : Promise.resolve(),
+      // Charger les données SWOT
+      loadSwotData()
+    ]);
   });
-
-  // Réactif : charger les données SWOT quand le business plan est chargé
-  $: if ($currentBusinessPlan && $currentBusinessPlan.id === businessPlanId && !swotData) {
-    swotData = $currentBusinessPlan.swotData || null;
-  }
 
   const handleSave = async (updatedSwotData: SwotData) => {
     if (!businessPlanId) return;
 
     try {
       isSaving = true;
-      // Sauvegarder les données SWOT dans le business plan (sans rechargement)
-      await businessPlanStore.updateSwotData(businessPlanId, updatedSwotData);
+      
+      // TODO: Implémenter la sauvegarde via l'API SWOT
+      // Pour l'instant, on met juste à jour les données locales
+      swotData = updatedSwotData;
+      
+      logger.info('Données SWOT sauvegardées localement', { businessPlanId });
       
     } catch (error) {
       logger.error("Erreur lors de la sauvegarde SWOT:", error);
@@ -140,21 +193,46 @@
 
   <!-- Content -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    {#if $isLoading}
+    {#if $isLoading || isLoadingSwot}
       <div class="flex justify-center items-center py-12">
         <span class="loading loading-spinner loading-lg"></span>
+        <span class="ml-3">
+          {#if $isLoading}
+            Chargement du business plan...
+          {:else if isLoadingSwot}
+            Chargement des données SWOT...
+          {/if}
+        </span>
       </div>
     {:else if $businessPlanError}
       <div class="alert alert-error">
         <Icon name="warning-triangle-1" size="sm" />
         <span>Erreur lors du chargement: {$businessPlanError}</span>
       </div>
-    {:else if $currentBusinessPlan}
+    {:else if swotError}
+      <div class="alert alert-warning mb-4">
+        <Icon name="warning-triangle-1" size="sm" />
+        <span>{swotError}</span>
+      </div>
+      {#if swotData}
+        <div class="card bg-base-100 shadow">
+          <div class="card-body">
+            <SwotEditor
+              bind:swotData
+              readonly={false}
+              businessPlanId={businessPlanId}
+              on:save={(e) => handleSave(e.detail)}
+            />
+          </div>
+        </div>
+      {/if}
+    {:else if $currentBusinessPlan && swotData}
       <div class="card bg-base-100 shadow">
         <div class="card-body">
           <SwotEditor
             bind:swotData
             readonly={false}
+            businessPlanId={businessPlanId}
             on:save={(e) => handleSave(e.detail)}
           />
         </div>
