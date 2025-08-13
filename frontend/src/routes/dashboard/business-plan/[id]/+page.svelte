@@ -306,7 +306,7 @@
         sourceName={$currentBusinessPlan.title}
         roadmapData={($currentBusinessPlan as any).roadmap || null}
         onNarrativeGenerated={(narrative) => {
-          logger.debug("Narrative généré pour le BP:", narrative);
+          logger.debug("Narrative généré pour le BP", { narrative });
         }}
       />
     {:else}

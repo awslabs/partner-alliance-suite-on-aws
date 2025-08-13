@@ -2,6 +2,8 @@
  * Service d'optimisation des performances pour les onglets Business Plan
  */
 
+import { logger } from '$lib/utils/logger';
+
 /**
  * Options pour le debouncing
  */

@@ -1,11 +1,18 @@
 <script lang="ts">
-  import { createEventDispatcher, onMount } from 'svelte';
-  import type { CellContent, LinkedEntity, CustomTextItem } from '$lib/types/solution-matrix';
-  import type { PackagedOffering, CustomerReference } from '$lib/types/domains.types';
-  import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
-  import { customerReferencesService } from '$lib/services/customer-references.service';
-  import { logger } from '$lib/utils/logger';
-  import Icon from '$lib/components/ui/Icon.svelte';
+  import { createEventDispatcher, onMount } from "svelte";
+  import type {
+    CellContent,
+    LinkedEntity,
+    CustomTextItem,
+  } from "$lib/types/solution-matrix";
+  import type {
+    PackagedOffering,
+    CustomerReference,
+  } from "$lib/types/domains.types";
+  import { packagedOfferingsService } from "$lib/services/packaged-offerings.service";
+  import { customerReferencesService } from "$lib/services/customer-references.service";
+  import { logger } from "$lib/utils/logger";
+  import Icon from "$lib/components/ui/Icon.svelte";
 
   export let content: CellContent;
   export let verticalIndex: number;
@@ -13,7 +20,7 @@
   export let readonly = false;
 
   let isEditing = false;
-  let editingText = '';
+  let editingText = "";
   let showAddMenu = false;
   let editingTextId: string | null = null;
   let isAddingOffering = false;
@@ -22,10 +29,14 @@
   let loadingReferences = false;
   let availableOfferings: PackagedOffering[] = [];
   let availableReferences: CustomerReference[] = [];
-  let referenceSearchQuery = '';
+  let referenceSearchQuery = "";
 
   const dispatch = createEventDispatcher<{
-    update: { verticalIndex: number; horizontalIndex: number; content: CellContent };
+    update: {
+      verticalIndex: number;
+      horizontalIndex: number;
+      content: CellContent;
+    };
   }>();
 
   onMount(async () => {
@@ -36,15 +47,15 @@
     try {
       loadingOfferings = true;
       const response = await packagedOfferingsService.getPackagedOfferings({
-        status: 'active',
-        limit: 100
+        status: "active",
+        limit: 100,
       });
-      
+
       if (response.success && response.data) {
         availableOfferings = response.data;
       }
     } catch (error) {
-      logger.error('Erreur lors du chargement des offres packagées', error, { query });
+      logger.error("Erreur lors du chargement des offres packagées", { error });
       availableOfferings = [];
     } finally {
       loadingOfferings = false;
@@ -60,18 +71,22 @@
     try {
       loadingReferences = true;
       const response = await customerReferencesService.getCustomerReferences({
-        status: 'active',
+        status: "active",
         limit: 50,
-        search: query.trim()
+        search: query.trim(),
       });
-      
+
       if (response.success && response.data) {
         availableReferences = response.data;
       } else {
         availableReferences = [];
       }
     } catch (error) {
-      logger.error('Erreur lors de la recherche des références clients', error, { query });
+      logger.error(
+        "Erreur lors de la recherche des références clients",
+        error,
+        { query },
+      );
       availableReferences = [];
     } finally {
       loadingReferences = false;
@@ -95,7 +110,7 @@
       editingText = textItem.text;
       editingTextId = textItem.id;
     } else {
-      editingText = '';
+      editingText = "";
       editingTextId = null;
     }
     showAddMenu = false;
@@ -116,24 +131,26 @@
     showAddMenu = false;
     isAddingOffering = false;
     isAddingReference = true;
-    referenceSearchQuery = '';
+    referenceSearchQuery = "";
     availableReferences = [];
   }
 
   function saveTextChanges() {
-    if (editingText.trim() === '') {
+    if (editingText.trim() === "") {
       cancelEditing();
       return;
     }
 
     const updatedCustomTexts = [...(content?.customTexts || [])];
-    
+
     if (editingTextId) {
-      const index = updatedCustomTexts.findIndex(item => item.id === editingTextId);
+      const index = updatedCustomTexts.findIndex(
+        (item) => item.id === editingTextId,
+      );
       if (index !== -1) {
         updatedCustomTexts[index] = {
           ...updatedCustomTexts[index],
-          text: editingText.trim()
+          text: editingText.trim(),
         };
       }
     } else {
@@ -141,7 +158,7 @@
         id: generateId(),
         text: editingText.trim(),
         createdAt: new Date().toISOString(),
-        createdBy: 'current-user'
+        createdBy: "current-user",
       };
       updatedCustomTexts.push(newTextItem);
     }
@@ -150,66 +167,68 @@
       ...content,
       customTexts: updatedCustomTexts,
       lastUpdated: new Date().toISOString(),
-      updatedBy: 'current-user'
+      updatedBy: "current-user",
     };
 
-    dispatch('update', {
+    dispatch("update", {
       verticalIndex,
       horizontalIndex,
-      content: updatedContent
+      content: updatedContent,
     });
 
     isEditing = false;
     showAddMenu = false;
-    editingText = '';
+    editingText = "";
     editingTextId = null;
   }
 
   function cancelEditing() {
     isEditing = false;
-    editingText = '';
+    editingText = "";
     showAddMenu = false;
     editingTextId = null;
     isAddingOffering = false;
     isAddingReference = false;
-    referenceSearchQuery = '';
+    referenceSearchQuery = "";
   }
 
   function handleKeydown(event: KeyboardEvent) {
-    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
       saveTextChanges();
-    } else if (event.key === 'Escape') {
+    } else if (event.key === "Escape") {
       event.preventDefault();
       cancelEditing();
     }
   }
 
   function selectOffering(offering: PackagedOffering) {
-    const isAlreadyAdded = content?.linkedOfferings?.some(linked => linked.id === offering.id) || false;
+    const isAlreadyAdded =
+      content?.linkedOfferings?.some((linked) => linked.id === offering.id) ||
+      false;
     if (isAlreadyAdded) {
       return;
     }
 
     const newOffering: LinkedEntity = {
-      type: 'packaged-offering',
+      type: "packaged-offering",
       id: offering.id,
       displayName: offering.name,
       addedAt: new Date().toISOString(),
-      addedBy: 'current-user'
+      addedBy: "current-user",
     };
 
     const updatedContent: CellContent = {
       ...content,
       linkedOfferings: [...(content?.linkedOfferings || []), newOffering],
       lastUpdated: new Date().toISOString(),
-      updatedBy: 'current-user'
+      updatedBy: "current-user",
     };
 
-    dispatch('update', {
+    dispatch("update", {
       verticalIndex,
       horizontalIndex,
-      content: updatedContent
+      content: updatedContent,
     });
 
     isEditing = false;
@@ -218,40 +237,46 @@
   }
 
   function selectReference(reference: CustomerReference) {
-    const isAlreadyAdded = content?.linkedReferences?.some(linked => linked.id === reference.id) || false;
+    const isAlreadyAdded =
+      content?.linkedReferences?.some((linked) => linked.id === reference.id) ||
+      false;
     if (isAlreadyAdded) {
       return;
     }
 
     const newReference: LinkedEntity = {
-      type: 'customer-reference',
+      type: "customer-reference",
       id: reference.id,
       displayName: `${reference.clientName} - ${reference.projectName}`,
       addedAt: new Date().toISOString(),
-      addedBy: 'current-user'
+      addedBy: "current-user",
     };
 
     const updatedContent: CellContent = {
       ...content,
       linkedReferences: [...(content?.linkedReferences || []), newReference],
       lastUpdated: new Date().toISOString(),
-      updatedBy: 'current-user'
+      updatedBy: "current-user",
     };
 
-    dispatch('update', {
+    dispatch("update", {
       verticalIndex,
       horizontalIndex,
-      content: updatedContent
+      content: updatedContent,
     });
 
     isEditing = false;
     showAddMenu = false;
     isAddingReference = false;
-    referenceSearchQuery = '';
+    referenceSearchQuery = "";
   }
 
-  $: availableOfferingsFiltered = availableOfferings.filter(offering =>
-    !(content?.linkedOfferings?.some(linked => linked.id === offering.id) || false)
+  $: availableOfferingsFiltered = availableOfferings.filter(
+    (offering) =>
+      !(
+        content?.linkedOfferings?.some((linked) => linked.id === offering.id) ||
+        false
+      ),
   );
 
   $: if (isAddingReference && referenceSearchQuery.trim().length >= 2) {
@@ -260,70 +285,101 @@
     availableReferences = [];
   }
 
-  $: availableReferencesFiltered = availableReferences.filter(reference => {
-    const isAlreadyAdded = content?.linkedReferences?.some(linked => linked.id === reference.id) || false;
+  $: availableReferencesFiltered = availableReferences.filter((reference) => {
+    const isAlreadyAdded =
+      content?.linkedReferences?.some((linked) => linked.id === reference.id) ||
+      false;
     return !isAlreadyAdded;
   });
 
   function removeCustomText(textId: string) {
     if (readonly) return;
-    
-    const updatedCustomTexts = (content?.customTexts || []).filter(item => item.id !== textId);
-    
+
+    const updatedCustomTexts = (content?.customTexts || []).filter(
+      (item) => item.id !== textId,
+    );
+
     const updatedContent: CellContent = {
       ...content,
       customTexts: updatedCustomTexts,
       lastUpdated: new Date().toISOString(),
-      updatedBy: 'current-user'
+      updatedBy: "current-user",
     };
 
-    dispatch('update', {
+    dispatch("update", {
       verticalIndex,
       horizontalIndex,
-      content: updatedContent
+      content: updatedContent,
     });
   }
 
-  function removeLinkedEntity(type: 'reference' | 'offering', entityId: string) {
+  function removeLinkedEntity(
+    type: "reference" | "offering",
+    entityId: string,
+  ) {
     if (readonly) return;
 
     const updatedContent: CellContent = { ...content };
-    
-    if (type === 'reference') {
-      updatedContent.linkedReferences = (content?.linkedReferences || []).filter(ref => ref.id !== entityId);
+
+    if (type === "reference") {
+      updatedContent.linkedReferences = (
+        content?.linkedReferences || []
+      ).filter((ref) => ref.id !== entityId);
     } else {
-      updatedContent.linkedOfferings = (content?.linkedOfferings || []).filter(off => off.id !== entityId);
+      updatedContent.linkedOfferings = (content?.linkedOfferings || []).filter(
+        (off) => off.id !== entityId,
+      );
     }
 
     updatedContent.lastUpdated = new Date().toISOString();
-    updatedContent.updatedBy = 'current-user';
+    updatedContent.updatedBy = "current-user";
 
-    dispatch('update', {
+    dispatch("update", {
       verticalIndex,
       horizontalIndex,
-      content: updatedContent
+      content: updatedContent,
     });
   }
 
-  $: hasContent = !!(content?.customTexts?.length > 0 ||
-                     content?.linkedReferences?.length > 0 ||
-                     content?.linkedOfferings?.length > 0);
+  $: hasContent = !!(
+    content?.customTexts?.length > 0 ||
+    content?.linkedReferences?.length > 0 ||
+    content?.linkedOfferings?.length > 0
+  );
 </script>
 
-<div class="bg-white min-h-[120px] flex flex-col relative group
+<div
+  class="bg-white min-h-[120px] flex flex-col relative group
             {hasContent ? 'border-l-2 border-l-blue-500' : ''}
-            {readonly ? 'bg-gray-50' : (!hasContent ? 'hover:bg-gray-50 cursor-pointer' : '')}"
-     on:click={hasContent || readonly ? null : startEditing}
-     on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && !hasContent && !readonly && startEditing()}
-     role={hasContent || readonly ? null : "button"}
-     {...(!hasContent && !readonly ? { tabindex: 0 } : {})}>
-  
+            {readonly
+    ? 'bg-gray-50'
+    : !hasContent
+      ? 'hover:bg-gray-50 cursor-pointer'
+      : ''}"
+  on:click={hasContent || readonly ? null : startEditing}
+  on:keydown={(e) =>
+    (e.key === "Enter" || e.key === " ") &&
+    !hasContent &&
+    !readonly &&
+    startEditing()}
+  role={hasContent || readonly ? null : "button"}
+  {...!hasContent && !readonly ? { tabindex: 0 } : {}}
+>
   {#if isEditing}
-    <div class="flex-1 p-3 flex flex-col gap-3" on:click|stopPropagation on:keydown|stopPropagation role="dialog" aria-label="Édition du contenu de la cellule" tabindex="-1">
+    <div
+      class="flex-1 p-3 flex flex-col gap-3"
+      on:click|stopPropagation
+      on:keydown|stopPropagation
+      role="dialog"
+      aria-label="Édition du contenu de la cellule"
+      tabindex="-1"
+    >
       {#if showAddMenu}
         <div class="flex flex-col gap-2">
-          <h4 class="text-sm font-medium text-gray-700 mb-2">Ajouter un élément :</h4>
-          
+          <h4 class="text-sm font-medium text-gray-700 mb-2">
+            Ajouter un élément :
+          </h4>
+
           <button
             type="button"
             class="w-full px-3 py-2 text-sm rounded border border-green-300 bg-green-50 text-green-700 hover:bg-green-100 transition-colors flex items-center gap-2"
@@ -332,7 +388,7 @@
             <Icon name="users" size="sm" />
             Référence client
           </button>
-          
+
           <button
             type="button"
             class="w-full px-3 py-2 text-sm rounded border border-purple-300 bg-purple-50 text-purple-700 hover:bg-purple-100 transition-colors flex items-center gap-2"
@@ -341,7 +397,7 @@
             <Icon name="cube" size="sm" />
             Offre packagée
           </button>
-          
+
           <button
             type="button"
             class="w-full px-3 py-2 text-sm rounded border border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors flex items-center gap-2"
@@ -351,11 +407,11 @@
             Description libre
           </button>
         </div>
-        
+
         <div class="flex gap-2 justify-end pt-2 border-t border-gray-200">
-          <button 
+          <button
             type="button"
-            on:click|stopPropagation={cancelEditing} 
+            on:click|stopPropagation={cancelEditing}
             class="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors"
           >
             Fermer
@@ -363,10 +419,14 @@
         </div>
       {:else if isAddingOffering}
         <div class="flex flex-col gap-3">
-          <h4 class="text-sm font-medium text-gray-700">Sélectionner une offre packagée :</h4>
-          
+          <h4 class="text-sm font-medium text-gray-700">
+            Sélectionner une offre packagée :
+          </h4>
+
           {#if loadingOfferings}
-            <div class="text-center py-4 text-gray-500 text-sm">Chargement...</div>
+            <div class="text-center py-4 text-gray-500 text-sm">
+              Chargement...
+            </div>
           {:else if availableOfferingsFiltered.length > 0}
             <div class="max-h-48 overflow-y-auto space-y-2">
               {#each availableOfferingsFiltered as offering}
@@ -376,14 +436,18 @@
                   on:click|stopPropagation={() => selectOffering(offering)}
                 >
                   <div class="font-medium text-purple-900">{offering.name}</div>
-                  <div class="text-xs text-purple-600">{offering.description}</div>
+                  <div class="text-xs text-purple-600">
+                    {offering.description}
+                  </div>
                 </button>
               {/each}
             </div>
           {:else}
-            <div class="text-center py-4 text-gray-500 text-sm">Aucune offre disponible</div>
+            <div class="text-center py-4 text-gray-500 text-sm">
+              Aucune offre disponible
+            </div>
           {/if}
-          
+
           <div class="flex justify-end pt-2 border-t border-gray-200">
             <button
               type="button"
@@ -396,8 +460,10 @@
         </div>
       {:else if isAddingReference}
         <div class="flex flex-col gap-3">
-          <h4 class="text-sm font-medium text-gray-700">Sélectionner une référence client :</h4>
-          
+          <h4 class="text-sm font-medium text-gray-700">
+            Sélectionner une référence client :
+          </h4>
+
           <div class="relative">
             <input
               type="text"
@@ -405,11 +471,17 @@
               placeholder="Rechercher par client, projet, secteur..."
               class="w-full pl-8 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
             />
-            <Icon name="search" size="sm" className="absolute left-2.5 top-2.5 text-gray-400" />
+            <Icon
+              name="search"
+              size="sm"
+              className="absolute left-2.5 top-2.5 text-gray-400"
+            />
           </div>
-          
+
           {#if loadingReferences}
-            <div class="text-center py-4 text-gray-500 text-sm">Chargement...</div>
+            <div class="text-center py-4 text-gray-500 text-sm">
+              Chargement...
+            </div>
           {:else if availableReferencesFiltered.length > 0}
             <div class="max-h-48 overflow-y-auto space-y-2">
               {#each availableReferencesFiltered as reference}
@@ -418,8 +490,12 @@
                   class="w-full p-3 text-left border border-green-200 rounded-lg hover:bg-green-50 hover:border-green-300 transition-colors"
                   on:click|stopPropagation={() => selectReference(reference)}
                 >
-                  <div class="font-medium text-green-900">{reference.clientName}</div>
-                  <div class="text-sm text-green-700">{reference.projectName}</div>
+                  <div class="font-medium text-green-900">
+                    {reference.clientName}
+                  </div>
+                  <div class="text-sm text-green-700">
+                    {reference.projectName}
+                  </div>
                   <div class="text-xs text-green-600 mt-1">
                     {reference.industry} • {reference.region}
                   </div>
@@ -428,10 +504,12 @@
             </div>
           {:else}
             <div class="text-center py-4 text-gray-500 text-sm">
-              {referenceSearchQuery.trim() !== '' ? 'Aucune référence trouvée' : 'Tapez au moins 2 caractères pour rechercher'}
+              {referenceSearchQuery.trim() !== ""
+                ? "Aucune référence trouvée"
+                : "Tapez au moins 2 caractères pour rechercher"}
             </div>
           {/if}
-          
+
           <div class="flex justify-end pt-2 border-t border-gray-200">
             <button
               type="button"
@@ -445,9 +523,11 @@
       {:else}
         <div class="flex flex-col gap-3">
           <h4 class="text-sm font-medium text-gray-700">
-            {editingTextId ? 'Modifier la description :' : 'Nouvelle description :'}
+            {editingTextId
+              ? "Modifier la description :"
+              : "Nouvelle description :"}
           </h4>
-          
+
           <textarea
             bind:value={editingText}
             on:keydown={handleKeydown}
@@ -456,14 +536,14 @@
             class="p-2 text-sm border border-gray-300 rounded resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             rows="4"
           ></textarea>
-          
+
           <div class="flex gap-2 justify-end">
             <button
               type="button"
               on:click|stopPropagation={saveTextChanges}
               class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
             >
-              {editingTextId ? 'Modifier' : 'Ajouter'}
+              {editingTextId ? "Modifier" : "Ajouter"}
             </button>
             <button
               type="button"
@@ -480,22 +560,25 @@
     <div class="flex-1 p-3 flex flex-col gap-2">
       {#each content?.customTexts || [] as textItem}
         <div class="relative">
-          <div class="text-sm text-gray-800 whitespace-pre-wrap bg-yellow-100 p-3 rounded-lg border-l-4 border-yellow-400 shadow-sm transform rotate-1 hover:rotate-0 transition-transform">
+          <div
+            class="text-sm text-gray-800 whitespace-pre-wrap bg-yellow-100 p-3 rounded-lg border-l-4 border-yellow-400 shadow-sm transform rotate-1 hover:rotate-0 transition-transform"
+          >
             <div class="flex items-start gap-2">
               <span class="flex-1 font-medium">{textItem.text}</span>
               {#if !readonly}
                 <div class="flex gap-1">
                   <button
-                      class="p-1 text-yellow-700 hover:bg-yellow-200 rounded transition-colors"
-                      on:click|stopPropagation={() => startEditingText(textItem)}
-                      title="Modifier"
-                      aria-label="Modifier le texte"
-                    >
+                    class="p-1 text-yellow-700 hover:bg-yellow-200 rounded transition-colors"
+                    on:click|stopPropagation={() => startEditingText(textItem)}
+                    title="Modifier"
+                    aria-label="Modifier le texte"
+                  >
                     <Icon name="pencil" size="xs" />
                   </button>
                   <button
                     class="p-1 text-yellow-700 hover:bg-yellow-200 rounded transition-colors"
-                    on:click|stopPropagation={() => removeCustomText(textItem.id)}
+                    on:click|stopPropagation={() =>
+                      removeCustomText(textItem.id)}
                     title="Supprimer"
                     aria-label="Supprimer le texte"
                   >
@@ -510,14 +593,21 @@
 
       {#each content?.linkedOfferings || [] as offering}
         <div class="relative">
-          <div class="text-sm text-purple-900 whitespace-pre-wrap bg-purple-100 p-3 rounded-lg border-l-4 border-purple-400 shadow-sm transform -rotate-1 hover:rotate-0 transition-transform">
+          <div
+            class="text-sm text-purple-900 whitespace-pre-wrap bg-purple-100 p-3 rounded-lg border-l-4 border-purple-400 shadow-sm transform -rotate-1 hover:rotate-0 transition-transform"
+          >
             <div class="flex items-start gap-2">
-              <Icon name="cube" size="sm" className="text-purple-600 flex-shrink-0 mt-0.5" />
+              <Icon
+                name="cube"
+                size="sm"
+                className="text-purple-600 flex-shrink-0 mt-0.5"
+              />
               <span class="flex-1 font-medium">{offering.displayName}</span>
               {#if !readonly}
                 <button
                   class="p-1 text-purple-700 hover:bg-purple-200 rounded transition-colors"
-                  on:click|stopPropagation={() => removeLinkedEntity('offering', offering.id)}
+                  on:click|stopPropagation={() =>
+                    removeLinkedEntity("offering", offering.id)}
                   title="Supprimer"
                   aria-label="Supprimer l'offre packagée"
                 >
@@ -531,14 +621,21 @@
 
       {#each content?.linkedReferences || [] as reference}
         <div class="relative">
-          <div class="text-sm text-green-900 whitespace-pre-wrap bg-green-100 p-3 rounded-lg border-l-4 border-green-400 shadow-sm transform rotate-1 hover:rotate-0 transition-transform">
+          <div
+            class="text-sm text-green-900 whitespace-pre-wrap bg-green-100 p-3 rounded-lg border-l-4 border-green-400 shadow-sm transform rotate-1 hover:rotate-0 transition-transform"
+          >
             <div class="flex items-start gap-2">
-              <Icon name="company" size="sm" className="text-green-600 flex-shrink-0 mt-0.5" />
+              <Icon
+                name="company"
+                size="sm"
+                className="text-green-600 flex-shrink-0 mt-0.5"
+              />
               <span class="flex-1 font-medium">{reference.displayName}</span>
               {#if !readonly}
                 <button
                   class="p-1 text-green-700 hover:bg-green-200 rounded transition-colors"
-                  on:click|stopPropagation={() => removeLinkedEntity('reference', reference.id)}
+                  on:click|stopPropagation={() =>
+                    removeLinkedEntity("reference", reference.id)}
                   title="Supprimer"
                   aria-label="Supprimer la référence client"
                 >
@@ -551,8 +648,10 @@
       {/each}
 
       {#if !hasContent}
-        <div class="flex-1 flex items-center justify-center text-gray-400 text-sm">
-          {readonly ? 'Aucun contenu' : 'Cliquez pour ajouter du contenu'}
+        <div
+          class="flex-1 flex items-center justify-center text-gray-400 text-sm"
+        >
+          {readonly ? "Aucun contenu" : "Cliquez pour ajouter du contenu"}
         </div>
       {:else if !readonly}
         <div class="mt-2">

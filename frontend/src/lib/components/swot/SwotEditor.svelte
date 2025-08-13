@@ -135,7 +135,7 @@
   // Ajouter un plan d'action
   const focusActionPlan = (category: SwotCategory, index: number) => {
     const key = `${category}-${index}`;
-    logger.debug("Ajout plan d'action:", key);
+    logger.debug("Ajout plan d'action", { key });
 
     // Ajouter à la liste des plans d'action actifs
     activeActionPlans.add(key);

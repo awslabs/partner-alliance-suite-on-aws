@@ -208,7 +208,7 @@
       await saveNarrative();
       logger.debug('Auto-sauvegarde réussie', { narrativeId: narrative?.id });
     } catch (error) {
-      logger.warn('Échec de l\'auto-sauvegarde', error, { narrativeId: narrative?.id });
+      logger.warn('Échec de l\'auto-sauvegarde', { error, narrativeId: narrative?.id });
       // Ne pas afficher d'erreur pour l'auto-save, juste logger
     }
   }

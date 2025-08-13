@@ -6,7 +6,6 @@
   // Props
   export let postIts: WorkingBackwardsPostIt[] = [];
   export let containerElement: HTMLElement | null = null;
-  export let readonly = false;
 
   // Events
   const dispatch = createEventDispatcher<{

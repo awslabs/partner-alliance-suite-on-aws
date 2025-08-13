@@ -36,7 +36,7 @@
 
   // Recharger les données quand l'ID change (navigation)
   $: if (designationId) {
-    logger.debug("Rechargement de la désignation:", designationId);
+    logger.debug("Rechargement de la désignation", { designationId });
     loadDesignation(designationId);
   }
 

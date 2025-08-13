@@ -319,7 +319,7 @@ export const workingBackwardsActions = {
       }
       
       if (postItData) {
-        log.info('Post-it créé', { postItId: postItData.id, analysisId: postItData.analysisId });
+        log.info('Post-it créé', { postItId: postItData.id, analysisId: request.analysisId });
         
         workingBackwardsStore.update(state => ({
           ...state,
@@ -441,7 +441,7 @@ export const workingBackwardsActions = {
         throw new Error('Erreur lors du vote');
       }
     } catch (error) {
-      log.error('Erreur lors du vote', error, { postItId, userId });
+      log.error('Erreur lors du vote', { error, postItId: id });
       workingBackwardsStore.update(state => ({
         ...state,
         error: error instanceof Error ? error.message : 'Erreur inconnue'
@@ -479,7 +479,7 @@ export const workingBackwardsActions = {
         throw new Error('Erreur lors du retrait du vote');
       }
     } catch (error) {
-      log.error('Erreur lors du retrait du vote', error, { postItId, userId });
+      log.error('Erreur lors du retrait du vote', { error, postItId: id });
       workingBackwardsStore.update(state => ({
         ...state,
         error: error instanceof Error ? error.message : 'Erreur inconnue'

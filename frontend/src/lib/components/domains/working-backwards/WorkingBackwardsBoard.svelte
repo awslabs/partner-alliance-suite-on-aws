@@ -215,7 +215,7 @@
   async function updatePostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
     const { postIt } = event.detail;
     
-    logger.debug("Préparation mise à jour post-it:", postIt);
+    logger.debug("Préparation mise à jour post-it", { postIt });
     
     // Construire la requête avec toutes les propriétés nécessaires
     // IMPORTANT: Forcer l'inclusion de stackParentId même si undefined
@@ -242,7 +242,7 @@
     
     logger.debug("Debug info");
 
-    logger.debug("📤 Requête de mise à jour:", request);
+    logger.debug("📤 Requête de mise à jour", { request });
     
     await workingBackwardsActions.updatePostIt(request);
   }
@@ -351,8 +351,8 @@
         const existingChildren = targetPostIt.stackChildren || [];
         const newStackOrder = existingChildren.length; // Nouvel ordre = nombre d'enfants existants
         
-        logger.debug("📋 Enfants existants:", existingChildren);
-        logger.debug("🔢 Nouvel ordre pour le post-it ajouté:", newStackOrder);
+        logger.debug("📋 Enfants existants", { existingChildren });
+        logger.debug("🔢 Nouvel ordre pour le post-it ajouté", { newStackOrder });
         
         // 1. Transformer le post-it glissé en enfant
         const updatedPostItToStack: WorkingBackwardsPostIt = {
@@ -437,7 +437,7 @@
 
   // Gestion du modal de stack (clic sur le badge ou bouton détails)
   function handleManageStack(event: CustomEvent<{ postIt: WorkingBackwardsPostIt; event?: MouseEvent }>) {
-    logger.debug("🎯 handleManageStack appelé !", event.detail);
+    logger.debug("🎯 handleManageStack appelé !", { detail: event.detail });
     
     const { postIt, event: mouseEvent } = event.detail;
     
@@ -445,11 +445,11 @@
     if (mouseEvent) {
       // Utiliser la position de la souris si disponible
       stackMenuPosition = { x: mouseEvent.clientX + 10, y: mouseEvent.clientY };
-      logger.debug("📍 Position souris:", stackMenuPosition);
+      logger.debug("📍 Position souris", { stackMenuPosition });
     } else {
       // Position par défaut si pas d'événement souris
       stackMenuPosition = { x: 300, y: 200 };
-      logger.debug("📍 Position par défaut:", stackMenuPosition);
+      logger.debug("📍 Position par défaut", { stackMenuPosition });
     }
     
     stackMenuParent = postIt;
@@ -473,6 +473,7 @@
   async function reorderStackFromMenu(event: CustomEvent<{ parentId: string; newOrder: WorkingBackwardsPostIt[] }>) {
     const { parentId, newOrder } = event.detail;
     
+    logger.debug("Réorganisation de la stack", {
       parentId,
       newOrder: newOrder.map(p => ({ id: p.id, content: p.content, stackOrder: p.stackOrder, isParent: !p.stackParentId }))
     });
@@ -510,7 +511,7 @@
 
   // Dépiler un post-it spécifique (utilisé par le menu)
   async function unstackPostIt(event: CustomEvent<{ postItId: string }>) {
-    logger.debug("WorkingBackwardsBoard: unstackPostIt reçu !", event.detail);
+    logger.debug("WorkingBackwardsBoard: unstackPostIt reçu !", { detail: event.detail });
     const { postItId } = event.detail;
     
     isUnstacking = true;
@@ -518,7 +519,7 @@
       const postItToUnstack = postIts.find(p => p.id === postItId);
       if (!postItToUnstack) return;
 
-      logger.debug("Dépilage post-it:", postItId);
+      logger.debug("Dépilage post-it", { postItId });
 
       // Retirer le post-it de la pile
       const updatedPostIt: WorkingBackwardsPostIt = {
@@ -568,7 +569,7 @@
           };
           
           try {
-            logger.debug("Transformation du parent en post-it simple:", simpleParent.id);
+            logger.debug("Transformation du parent en post-it simple", { id: simpleParent.id });
             await updatePostIt({
               detail: { postIt: simpleParent }
             } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
@@ -602,7 +603,7 @@
           }
         }
       } else {
-        logger.debug("Parent non trouvé pour le post-it:", postItId);
+        logger.debug("Parent non trouvé pour le post-it", { postItId });
       }
 
       // IMPORTANT: Recharger les données depuis le store pour forcer la mise à jour de l'interface
@@ -618,15 +619,15 @@
 
   // Dépiler tous les post-its d'une stack (utilisé par le menu ET le modal)
   async function unstackAll(event: CustomEvent<{ parentId: string }>) {
-    logger.debug("WorkingBackwardsBoard: unstackAll reçu !", event.detail);
+    logger.debug("WorkingBackwardsBoard: unstackAll reçu !", { detail: event.detail });
     const { parentId } = event.detail;
     
     isUnstacking = true;
     try {
-      logger.debug("Dépilage complet pour parent:", parentId);
+      logger.debug("Dépilage complet pour parent", { parentId });
       
       const stackedPostIts = getStackedPostIts(parentId);
-      logger.debug("📋 Post-its à dépiler:", stackedPostIts.length);
+      logger.debug("📋 Post-its à dépiler", { count: stackedPostIts.length });
       
       // Dépiler chaque post-it
       for (let i = 0; i < stackedPostIts.length; i++) {
@@ -655,7 +656,7 @@
           stackOrder: 0
         };
 
-        logger.debug("Transformation du parent en post-it simple après dépilage complet:", simpleParent.id);
+        logger.debug("Transformation du parent en post-it simple après dépilage complet", { id: simpleParent.id });
         await updatePostIt({
           detail: { postIt: simpleParent }
         } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
@@ -679,7 +680,7 @@
   // Gestion des connexions
   function handleStartConnection(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
     const { postIt } = event.detail;
-    logger.debug("🔗 Début de connexion depuis:", postIt.content);
+    logger.debug("🔗 Début de connexion depuis", { content: postIt.content });
     
     isConnecting = true;
     connectingPostIt = postIt;
@@ -696,8 +697,12 @@
     
     if (!connectingPostIt) return;
     
-    logger.debug("🔗 Connexion:", connectingPostIt.content, '→', targetPostIt.content);
-    logger.debug("🔗 Source ID:", connectingPostIt.id, 'Target ID:', targetPostIt.id);
+    logger.debug("🔗 Connexion", { 
+      source: connectingPostIt.content, 
+      target: targetPostIt.content,
+      sourceId: connectingPostIt.id,
+      targetId: targetPostIt.id
+    });
     
     // Vérifier si la connexion existe déjà pour éviter les doublons
     const existingRightConnections = connectingPostIt.connectionsRight || [];
@@ -746,8 +751,8 @@
         connectionsLeft: [...existingLeftConnections, connectingPostIt.id]
       };
       
-      logger.debug("🔗 Source mis à jour:", updatedSourcePostIt.connectionsRight);
-      logger.debug("🔗 Target mis à jour:", updatedTargetPostIt.connectionsLeft);
+      logger.debug("🔗 Source mis à jour", { connectionsRight: updatedSourcePostIt.connectionsRight });
+      logger.debug("🔗 Target mis à jour", { connectionsLeft: updatedTargetPostIt.connectionsLeft });
       
       // Sauvegarder les deux post-its
       await updatePostIt({ detail: { postIt: updatedSourcePostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
@@ -775,7 +780,7 @@
   async function handleRemoveConnection(event: CustomEvent<{ sourceId: string; targetId: string }>) {
     const { sourceId, targetId } = event.detail;
     
-    logger.debug("🗑️ Suppression de connexion:", sourceId, '→', targetId);
+    logger.debug("🗑️ Suppression de connexion", { sourceId, targetId });
     
     // Activer le loader
     isCalculatingConnections = true;
@@ -802,8 +807,8 @@
         connectionsLeft: (targetPostIt.connectionsLeft || []).filter(id => id !== sourceId)
       };
       
-      logger.debug("🔗 Source après suppression:", updatedSourcePostIt.connectionsRight);
-      logger.debug("🔗 Target après suppression:", updatedTargetPostIt.connectionsLeft);
+      logger.debug("🔗 Source après suppression", { connectionsRight: updatedSourcePostIt.connectionsRight });
+      logger.debug("🔗 Target après suppression", { connectionsLeft: updatedTargetPostIt.connectionsLeft });
       
       // Sauvegarder les deux post-its
       await updatePostIt({ detail: { postIt: updatedSourcePostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);

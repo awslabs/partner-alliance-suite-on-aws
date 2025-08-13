@@ -194,13 +194,13 @@
         currentStep = analysis.currentStep;
       } else {
         // Sinon, charger par CVP ID
-        logger.debug("Chargement analyse Working Backwards pour CVP:", cvpId);
+        logger.debug("Chargement analyse Working Backwards pour CVP", { cvpId });
         await workingBackwardsActions.loadAnalysisByCvpId(cvpId);
         
         // Vérifier si une analyse a été trouvée
         const loadedAnalysis = store.currentAnalysis;
         if (loadedAnalysis) {
-          logger.debug("Analyse trouvée:", loadedAnalysis.title);
+          logger.debug("Analyse trouvée", { title: loadedAnalysis.title });
           // Charger les post-its de l'analyse
           await workingBackwardsActions.loadPostItsByAnalysisId(loadedAnalysis.id);
         } else {
@@ -985,7 +985,6 @@
         bind:this={connectionLinesComponent}
         postIts={postIts}
         containerElement={boardElement}
-        {readonly}
         on:removeConnection={handleRemoveConnection}
       />
     </div>

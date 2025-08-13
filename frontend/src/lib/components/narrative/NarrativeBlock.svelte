@@ -582,7 +582,7 @@
   }
 </script>
 
-<div class="bg-white rounded-lg shadow-md p-6 my-4 border border-gray-200">
+<div class="narrative-one-pager bg-white rounded-lg shadow-md p-6 my-4 border border-gray-200">
   <div class="flex justify-between items-center mb-4">
     <h2 class="text-xl font-semibold text-gray-800">Narratives</h2>
     

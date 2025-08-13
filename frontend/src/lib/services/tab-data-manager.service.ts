@@ -181,7 +181,7 @@ export class TabDataManager {
       await Promise.allSettled(promises);
     } catch (error) {
       // Ignorer les erreurs de préchargement
-      logger.warn("Preload failed for business plan:", businessPlanId, error);
+      logger.warn("Preload failed for business plan", { businessPlanId, error });
     }
   }
 

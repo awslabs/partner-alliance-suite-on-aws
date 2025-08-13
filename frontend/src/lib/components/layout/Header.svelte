@@ -89,45 +89,7 @@
 </header>
 
 <style>
-  .header {
-    background: white;
-    border-bottom: 1px solid #e5e7eb;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    position: sticky;
-    top: 0;
-    z-index: 50;
-  }
-  
-  .header-content {
-    max-width: 100%;
-    margin: 0 auto;
-    padding: 1rem 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  
-  .header-brand {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-  
-  .logo {
-    width: 2.5rem;
-    height: 2.5rem;
-    background: #3b82f6;
-    color: white;
-    border-radius: 0.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  
-  .logo svg {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
+
   
   .brand-text h1 {
     font-size: 1.25rem;
@@ -197,16 +159,7 @@
     line-height: 1;
   }
   
-  .chevron {
-    width: 1rem;
-    height: 1rem;
-    color: #6b7280;
-    transition: transform 0.2s;
-  }
-  
-  .chevron.rotated {
-    transform: rotate(180deg);
-  }
+
   
   .user-menu-dropdown {
     position: absolute;
@@ -300,18 +253,10 @@
     background: #fef2f2;
   }
   
-  .menu-item svg {
-    width: 1rem;
-    height: 1rem;
-    flex-shrink: 0;
-  }
+
   
   /* Responsive */
   @media (max-width: 640px) {
-    .header-content {
-      padding: 0.75rem 1rem;
-    }
-    
     .user-info {
       display: none;
     }

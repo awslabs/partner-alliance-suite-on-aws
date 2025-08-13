@@ -267,7 +267,6 @@ export class ErrorHandlerService {
    */
   private logError(errorType: ErrorType, error: any, context: ErrorContext): void {
     logger.error(`ErrorHandler [${errorType}]`, error, {
-      context,
       errorDetails: {
         message: error.message,
         code: error.code,

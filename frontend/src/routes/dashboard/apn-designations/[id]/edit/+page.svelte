@@ -26,7 +26,7 @@
 
   // Recharger les données quand l'ID change (navigation)
   $: if (designationId) {
-    logger.debug("Rechargement de la désignation:", designationId);
+    logger.debug("Rechargement de la désignation", { designationId });
     apnDesignationsActions.loadApnDesignation(designationId);
   }
 
@@ -42,13 +42,13 @@
     error = null;
 
     try {
-      logger.debug("Mise à jour de la désignation:", designationId, event.detail.data);
+      logger.debug("Mise à jour de la désignation", { designationId, data: event.detail.data });
       
       // En mode édition, on sait que c'est un UpdateAPNDesignationRequest
       const updateData = event.detail.data as UpdateAPNDesignationRequest;
       const updatedDesignation = await apnDesignationsActions.updateApnDesignation(designationId, updateData);
       
-      logger.debug("Désignation mise à jour:", updatedDesignation);
+      logger.debug("Désignation mise à jour", { updatedDesignation });
       
       if (updatedDesignation) {
         // Recharger la désignation pour s'assurer d'avoir les dernières données

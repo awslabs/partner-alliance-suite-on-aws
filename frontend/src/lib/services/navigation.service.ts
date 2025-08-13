@@ -128,7 +128,7 @@ export class NavigationService {
     try {
       localStorage.removeItem('businessPlan_navigationContext');
     } catch (error) {
-      logger.error("Error occurred");
+      logger.error("Impossible d'effacer le contexte de navigation:", error);
     }
   }
 

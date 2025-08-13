@@ -9,10 +9,21 @@ vi.mock('$app/navigation', () => ({
   goto: vi.fn()
 }));
 
+// Mock du logger
+vi.mock('$lib/utils/logger', () => ({
+  logger: {
+    error: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    debug: vi.fn()
+  }
+}));
+
 // Now import the service
 import { NavigationService } from './navigation.service';
 import type { NavigationContext } from './navigation.service';
 import { goto } from '$app/navigation';
+import { logger } from '$lib/utils/logger';
 
 // Mock browser environment
 Object.defineProperty(global, 'localStorage', {
@@ -63,18 +74,16 @@ describe('NavigationService', () => {
         throw new Error('Storage error');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const loggerSpy = vi.mocked(logger.error);
 
       expect(() => {
         NavigationService.setBusinessPlanContext(mockContext);
       }).not.toThrow();
 
-      expect(consoleSpy).toHaveBeenCalledWith(
+      expect(loggerSpy).toHaveBeenCalledWith(
         'Impossible de sauvegarder le contexte de navigation:',
         expect.any(Error)
       );
-
-      consoleSpy.mockRestore();
     });
   });
 
@@ -112,18 +121,16 @@ describe('NavigationService', () => {
     it('should handle JSON parse errors gracefully', () => {
       (localStorage.getItem as any).mockReturnValue('invalid json');
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const loggerSpy = vi.mocked(logger.error);
 
       const result = NavigationService.getBusinessPlanContext();
 
       expect(result).toBeNull();
       expect(localStorage.removeItem).toHaveBeenCalledWith('businessPlan_navigationContext');
-      expect(consoleSpy).toHaveBeenCalledWith(
+      expect(loggerSpy).toHaveBeenCalledWith(
         'Impossible de récupérer le contexte de navigation:',
         expect.any(Error)
       );
-
-      consoleSpy.mockRestore();
     });
   });
 
@@ -139,18 +146,16 @@ describe('NavigationService', () => {
         throw new Error('Storage error');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const loggerSpy = vi.mocked(logger.error);
 
       expect(() => {
         NavigationService.clearBusinessPlanContext();
       }).not.toThrow();
 
-      expect(consoleSpy).toHaveBeenCalledWith(
+      expect(loggerSpy).toHaveBeenCalledWith(
         'Impossible d\'effacer le contexte de navigation:',
         expect.any(Error)
       );
-
-      consoleSpy.mockRestore();
     });
   });
 

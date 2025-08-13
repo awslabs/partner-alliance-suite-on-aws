@@ -43,7 +43,7 @@ export class AuthService {
     
     // Configuration des événements
     this.userManager.events.addUserLoaded((user) => {
-      logger.debug("Utilisateur chargé:", user.profile?.email);
+      logger.debug("Utilisateur chargé", { email: user.profile?.email });
     });
 
     this.userManager.events.addUserUnloaded(() => {
@@ -91,7 +91,7 @@ export class AuthService {
       const user = this.mapOidcUserToUser(oidcUser);
       const tokens = this.mapOidcUserToTokens(oidcUser);
 
-      logger.debug("Connexion réussie pour:", user.email);
+      logger.debug("Connexion réussie pour", { email: user.email });
       return { user, tokens };
     } catch (error: any) {
       logger.error("Error occurred", error);

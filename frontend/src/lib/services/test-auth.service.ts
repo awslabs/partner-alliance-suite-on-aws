@@ -3,6 +3,8 @@
  * que le script PowerShell de test
  */
 
+import { logger } from '$lib/utils/logger';
+
 export interface TestAuthCredentials {
   username: string;
   password: string;

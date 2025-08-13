@@ -51,7 +51,7 @@ export class ApiService {
               authMethod = 'test-jwt';
               success = true;
             } catch (error) {
-              logger.warn("Warning", error);
+              logger.warn("Warning", { error });
             }
           }
           
@@ -77,11 +77,11 @@ export class ApiService {
                   config.headers.Authorization = `Bearer ${idToken}`;
                   authMethod = 'oidc-jwt-fallback';
                   success = true;
-                  logger.warn("Warning", credentialsResult.error);
+                  logger.warn("Warning", { error: credentialsResult.error });
                 }
               }
             } catch (error) {
-              logger.warn("Warning", error);
+              logger.warn("Warning", { error });
             }
           }
 
@@ -95,7 +95,7 @@ export class ApiService {
                 success = true;
               }
             } catch (error) {
-              logger.warn("Warning", error);
+              logger.warn("Warning", { error });
             }
           }
 

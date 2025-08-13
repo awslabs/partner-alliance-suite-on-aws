@@ -41,7 +41,7 @@
 
   // Dépiler un post-it spécifique
   function unstackPostIt(postItId: string) {
-    logger.debug("StackMenu: unstackPostIt appelé pour:", postItId);
+    logger.debug("StackMenu: unstackPostIt appelé pour", { postItId });
     dispatch('unstack', { postItId });
     logger.debug("Action performed");
     closeMenu();
@@ -49,7 +49,7 @@
 
   // Dépiler tous les post-its
   function unstackAll() {
-    logger.debug("StackMenu: unstackAll appelé pour parent:", stackParent.id);
+    logger.debug("StackMenu: unstackAll appelé pour parent", { parentId: stackParent.id });
     dispatch('unstackAll', { parentId: stackParent.id });
     logger.debug("Action performed");
     closeMenu();

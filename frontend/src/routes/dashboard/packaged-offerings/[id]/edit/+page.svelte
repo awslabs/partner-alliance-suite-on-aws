@@ -36,7 +36,7 @@
         event.detail.data
       );
       
-      logger.debug("Offre mise à jour:", updatedOffering);
+      logger.debug("Offre mise à jour", { updatedOffering });
       
       if (updatedOffering) {
         // Recharger l'offre pour s'assurer d'avoir les dernières données

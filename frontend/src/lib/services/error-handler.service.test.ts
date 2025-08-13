@@ -1,6 +1,18 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { ErrorHandlerService, type ErrorContext } from './error-handler.service';
 
+// Mock du logger
+vi.mock('$lib/utils/logger', () => ({
+  logger: {
+    error: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    debug: vi.fn()
+  }
+}));
+
+import { logger } from '$lib/utils/logger';
+
 describe('ErrorHandlerService', () => {
   let errorHandler: ErrorHandlerService;
   let mockRetryFunction: ReturnType<typeof vi.fn<[], Promise<void>>>;
@@ -259,7 +271,7 @@ describe('ErrorHandlerService', () => {
 
   describe('error logging', () => {
     it('should log errors with structured information', async () => {
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const loggerSpy = vi.mocked(logger.error);
       
       const error = { statusCode: 500, message: 'Server error', stack: 'stack trace' };
       const context: ErrorContext = {
@@ -275,10 +287,11 @@ describe('ErrorHandlerService', () => {
 
       await errorHandler.handleError(error, context);
 
-      expect(consoleSpy).toHaveBeenCalledWith(
-        'ErrorHandler [SERVER_ERROR]:',
+      expect(loggerSpy).toHaveBeenCalledWith(
+        'ErrorHandler [SERVER_ERROR]',
+        error,
         expect.objectContaining({
-          error: expect.objectContaining({
+          errorDetails: expect.objectContaining({
             message: 'Server error',
             statusCode: 500,
             stack: 'stack trace'
@@ -293,8 +306,6 @@ describe('ErrorHandlerService', () => {
           timestamp: expect.any(String)
         })
       );
-
-      consoleSpy.mockRestore();
     }, 10000);
   });
 });

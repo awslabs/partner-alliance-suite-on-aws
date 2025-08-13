@@ -1,5 +1,6 @@
 import { writable, derived, get } from 'svelte/store';
 import { browser } from '$app/environment';
+import { logger } from '$lib/utils/logger';
 
 // Types
 export interface TabPerformanceOptions {
@@ -86,7 +87,6 @@ export function useTabPerformance(options: TabPerformanceOptions = {}) {
       }).catch(() => {
         // Ignore les erreurs d'import en environnement de test
       });
-import { logger } from '$lib/utils/logger';
     } catch (error) {
       // Ignore les erreurs en environnement de test
     }
