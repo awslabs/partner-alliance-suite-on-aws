@@ -289,7 +289,8 @@ export class ErrorHandlerService {
   private handleNotFoundFallback(context: ErrorContext): void {
     // Cette méthode sera étendue pour déclencher des actions spécifiques
     // comme la navigation vers la création d'une ressource
-    console.info('Fallback NOT_FOUND:', context);
+    // Log removed to reduce test output noise
+    // console.info('Fallback NOT_FOUND:', context);
   }
 
   /**

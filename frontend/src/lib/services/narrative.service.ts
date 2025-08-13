@@ -60,7 +60,7 @@ export class NarrativeService {
   async getNarrativesForSwot(swotId: string): Promise<NarrativeListResponse> {
     return {
       narratives: [],
-      sourceType: 'swot',
+      sourceType: 'solution-matrix',
       sourceName: 'Analyse SWOT'
     };
   }
@@ -68,7 +68,7 @@ export class NarrativeService {
   async getNarrativesForBusinessPlan(businessPlanId: string): Promise<NarrativeListResponse> {
     return {
       narratives: [],
-      sourceType: 'business-plan',
+      sourceType: 'solution-matrix',
       sourceName: 'Business Plan'
     };
   }
@@ -104,23 +104,17 @@ export class NarrativeService {
       id: `narrative-${Date.now()}`,
       version: 1,
       content: this.generateMockContent(request),
-      businessPlanId: request.businessPlanId || 'test-bp',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       createdBy: request.userId,
       isGenerated: true,
       ...(request.solutionMatrixId && { solutionMatrixId: request.solutionMatrixId }),
-      ...(request.cvpId && { cvpId: request.cvpId }),
-      ...(request.swotId && { swotId: request.swotId })
+      ...(request.cvpId && { cvpId: request.cvpId })
     };
 
-    const sourceType = request.businessPlanId ? 'business-plan' : 
-                      request.swotId ? 'swot' : 
-                      request.cvpId ? 'cvp' : 'solution-matrix';
+    const sourceType = request.cvpId ? 'cvp' : 'solution-matrix';
     
-    const sourceName = request.businessPlanId ? 'Business Plan' :
-                      request.swotId ? 'Analyse SWOT' : 
-                      request.cvpId ? 'CVP' : 'Matrice de Solutions';
+    const sourceName = request.cvpId ? 'CVP' : 'Matrice de Solutions';
 
     return {
       narrative,
@@ -137,20 +131,20 @@ export class NarrativeService {
   }
 
   private generateMockContent(request: GenerateNarrativeRequest): string {
-    if (request.businessPlanId) {
-      return `# Business Plan - Narrative Stratégique
+    if (request.solutionMatrixId) {
+      return `# Matrice de Solutions - Narrative Stratégique
 
 ## Synthèse Exécutive
 
-Ce business plan présente une stratégie complète basée sur une analyse approfondie de notre environnement concurrentiel et de nos capacités internes.
+Cette matrice de solutions présente une stratégie complète basée sur une analyse approfondie de notre environnement concurrentiel et de nos capacités internes.
 
 ## Analyse Stratégique
 
-### Analyse SWOT
-Notre analyse SWOT révèle des opportunités significatives de croissance tout en identifiant les défis à relever pour assurer notre succès.
+### Solutions Proposées
+Notre matrice révèle des opportunités significatives de croissance tout en identifiant les défis à relever pour assurer notre succès.
 
-### Matrice des Solutions
-La matrice des solutions démontre l'alignement entre nos offres et les besoins spécifiques de nos segments clients cibles.
+### Alignement Client-Solution
+La matrice démontre l'alignement entre nos offres et les besoins spécifiques de nos segments clients cibles.
 
 ### Roadmap d'Exécution
 Notre roadmap détaille les étapes clés et les jalons critiques pour la mise en œuvre de cette stratégie.
@@ -162,8 +156,8 @@ Basé sur cette analyse complète, nous recommandons une approche phased qui max
 ## Prochaines Étapes
 
 L'exécution de ce plan nécessite un engagement coordonné de toutes les parties prenantes et un suivi rigoureux des indicateurs de performance clés.`;
-    } else if (request.swotId) {
-      return `# Narrative basé sur l'Analyse SWOT
+    } else if (request.cvpId) {
+      return `# CVP - Narrative Stratégique
 
 ## Synthèse Stratégique
 

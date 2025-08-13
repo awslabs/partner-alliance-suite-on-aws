@@ -3,11 +3,12 @@
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import { browser } from '$app/environment';
-  import SwotGrid from '$lib/components/domains/swot/SwotGrid.svelte';
+  import { SwotEditor } from '$lib/components/swot';
   import Icon from '$lib/components/ui/Icon.svelte';
   import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
   import { NavigationService } from '$lib/services/navigation.service';
   import { SwotService } from '$lib/services/swot.service';
+  import type { SwotData } from '$lib/types/swot.types';
   import { useBusinessPlanNavigation, useBreadcrumb } from '$lib/hooks/useNavigation';
   import { 
     businessPlanStore, 
@@ -32,6 +33,42 @@
   let swotItems: SwotItem[] = [];
   let isLoadingSwot = false;
   let swotError: string | null = null;
+
+  // Transform SwotItem[] to SwotData
+  function transformSwotItemsToSwotData(items: SwotItem[]): SwotData {
+    const swotData: SwotData = {
+      strengths: [],
+      weaknesses: [],
+      opportunities: [],
+      threats: []
+    };
+
+    items.forEach(item => {
+      const swotItem = {
+        text: item.title || item.description || '',
+        actionPlan: item.actionPlan
+      };
+
+      switch (item.category) {
+        case 'strengths':
+          swotData.strengths.push(swotItem);
+          break;
+        case 'weaknesses':
+          swotData.weaknesses.push(swotItem);
+          break;
+        case 'opportunities':
+          swotData.opportunities.push(swotItem);
+          break;
+        case 'threats':
+          swotData.threats.push(swotItem);
+          break;
+      }
+    });
+
+    return swotData;
+  }
+
+  $: swotData = transformSwotItemsToSwotData(swotItems);
 
   onMount(() => {
     if (businessPlanId) {
@@ -242,12 +279,12 @@
             <!-- Export functionality is now handled by SwotGrid component -->
           </div>
 
-          <!-- SWOT Grid -->
-          <SwotGrid
+          <!-- SWOT Editor -->
+          <SwotEditor
             {businessPlanId}
             businessPlanTitle={$currentBusinessPlan?.title || ''}
-            {swotItems}
-            isEditable={true}
+            {swotData}
+            readonly={false}
             on:itemCreate={handleSwotItemCreate}
             on:itemUpdate={handleSwotItemUpdate}
             on:itemDelete={handleSwotItemDelete}

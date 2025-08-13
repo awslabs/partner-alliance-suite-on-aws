@@ -166,6 +166,8 @@ describe('SolutionMatrixService', () => {
 
     describe('getById', () => {
       it('should get matrix by id', async () => {
+        // Reset all mocks to ensure clean state
+        vi.clearAllMocks();
         mockApiService.get.mockResolvedValueOnce({ data: mockMatrix });
 
         const result = await SolutionMatrixService.getById('matrix-123');

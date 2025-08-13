@@ -175,8 +175,8 @@
       <!-- SWOT Card -->
       <div 
         class="card bg-base-100 shadow hover:shadow-lg transition-shadow duration-300 cursor-pointer {activeTab === 'swot' ? 'ring-2 ring-primary' : ''}"
-        on:click={() => handleTabChange({ detail: { tab: 'swot' } })}
-        on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && handleTabChange({ detail: { tab: 'swot' } })}
+        on:click={() => updateActiveTab('swot')}
+        on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && updateActiveTab('swot')}
         role="button"
         tabindex="0"
       >
@@ -210,8 +210,8 @@
       <!-- Matrix Card -->
       <div 
         class="card bg-base-100 shadow hover:shadow-lg transition-shadow duration-300 cursor-pointer {activeTab === 'matrix' ? 'ring-2 ring-secondary' : ''}"
-        on:click={() => handleTabChange({ detail: { tab: 'matrix' } })}
-        on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && handleTabChange({ detail: { tab: 'matrix' } })}
+        on:click={() => updateActiveTab('matrix')}
+        on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && updateActiveTab('matrix')}
         role="button"
         tabindex="0"
       >
@@ -245,8 +245,8 @@
       <!-- Roadmap Card -->
       <div 
         class="card bg-base-100 shadow hover:shadow-lg transition-shadow duration-300 cursor-pointer {activeTab === 'roadmap' ? 'ring-2 ring-accent' : ''}"
-        on:click={() => handleTabChange({ detail: { tab: 'roadmap' } })}
-        on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && handleTabChange({ detail: { tab: 'roadmap' } })}
+        on:click={() => updateActiveTab('roadmap')}
+        on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && updateActiveTab('roadmap')}
         role="button"
         tabindex="0"
       >
@@ -303,7 +303,7 @@
         sourceType="business-plan"
         sourceId={$currentBusinessPlan.id}
         sourceName={$currentBusinessPlan.title}
-        roadmapData={$currentBusinessPlan.roadmap}
+        roadmapData={($currentBusinessPlan as any).roadmap || null}
         onNarrativeGenerated={(narrative) => {
           console.log('Narrative généré pour le BP:', narrative);
         }}

@@ -278,10 +278,11 @@ describe('TabDataManager', () => {
 
   describe('Error Handling', () => {
     it('should handle 404 errors appropriately', async () => {
-      const error = { status: 404 };
-      mockSolutionMatrixService.getByBusinessPlanId.mockRejectedValueOnce(error);
+      // SolutionMatrixService.getByBusinessPlanId returns null for 404 errors
+      mockSolutionMatrixService.getByBusinessPlanId.mockResolvedValueOnce(null);
 
-      await expect(tabDataManager.getMatrixData('bp-456')).rejects.toEqual(error);
+      const result = await tabDataManager.getMatrixData('bp-456');
+      expect(result).toBeNull();
     });
 
     it('should handle network errors appropriately', async () => {

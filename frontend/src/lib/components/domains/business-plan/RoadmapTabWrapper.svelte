@@ -10,7 +10,7 @@
   // Props
   export let businessPlanId: string;
   export let roadmap: RoadmapConfig | null = null;
-  export let loading: boolean = false;
+  export const loading: boolean = false;
   export let error: EnrichedError | string | undefined = undefined;
 
   // Events

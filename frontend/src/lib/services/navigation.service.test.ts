@@ -185,7 +185,7 @@ describe('NavigationService', () => {
       const expectedReturnUrl = encodeURIComponent(`/dashboard/business-plan/${mockBusinessPlanId}?tab=matrix`);
 
       expect(result).toBe(
-        `/dashboard/matrix/create?businessPlanId=${mockBusinessPlanId}&return=matrix&returnUrl=${expectedReturnUrl}`
+        `/dashboard/business-plan/${mockBusinessPlanId}/matrix/edit?businessPlanId=${mockBusinessPlanId}&return=matrix&returnUrl=${expectedReturnUrl}`
       );
     });
 
@@ -194,7 +194,7 @@ describe('NavigationService', () => {
       const expectedReturnUrl = encodeURIComponent(`/dashboard/business-plan/${mockBusinessPlanId}?tab=roadmap`);
 
       expect(result).toBe(
-        `/dashboard/roadmap/create?businessPlanId=${mockBusinessPlanId}&return=roadmap&returnUrl=${expectedReturnUrl}`
+        `/dashboard/business-plan/${mockBusinessPlanId}/roadmap/edit?businessPlanId=${mockBusinessPlanId}&return=roadmap&returnUrl=${expectedReturnUrl}`
       );
     });
   });

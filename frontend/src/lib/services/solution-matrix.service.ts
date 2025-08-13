@@ -226,7 +226,9 @@ export class SolutionMatrixService {
    */
   static async getByBusinessPlanId(businessPlanId: string): Promise<SolutionMatrix | null> {
     try {
-      const response = await apiService.getPaginated(`${this.BASE_PATH}`, { businessPlanId });
+      const response = await apiService.get(`${this.BASE_PATH}`, { 
+        params: { businessPlanId } 
+      });
       // L'API retourne un objet paginé, on prend le premier élément s'il existe
       return response.data && response.data.length > 0 ? response.data[0] : null;
     } catch (error) {

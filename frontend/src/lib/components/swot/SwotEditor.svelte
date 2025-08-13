@@ -8,7 +8,7 @@
   export let swotData: SwotData | null = null;
   export let readonly = false;
   export let businessPlanId: string | null = null;
-  export let businessPlanTitle: string = '';
+  export const businessPlanTitle: string = '';
 
   // Événement personnalisé pour la sauvegarde
   import { createEventDispatcher } from "svelte";
@@ -70,7 +70,7 @@
     if (swot && !initialized) {
       const newActiveActionPlans = new Set<string>();
       Object.entries(swot).forEach(([category, items]) => {
-        items.forEach((item, index) => {
+        items.forEach((item: any, index: number) => {
           if (item.actionPlan && item.actionPlan.trim() !== "") {
             newActiveActionPlans.add(`${category}-${index}`);
           }
@@ -231,7 +231,7 @@
 
   // Vérifier si le SWOT est suffisamment rempli pour générer un narrative
   $: canGenerateNarrative = swot && Object.values(swot).some(category => 
-    category.some(item => item.text.trim() !== '')
+    category.some((item: any) => item.text.trim() !== '')
   );
 
   // Cleanup

@@ -191,11 +191,11 @@ export class NavigationService {
     const returnUrl = encodeURIComponent(`/dashboard/business-plan/${businessPlanId}?tab=${returnTab}`);
     
     if (editType === 'swot') {
-      return `/dashboard/swot/edit?businessPlanId=${businessPlanId}&return=${returnTab}&returnUrl=${returnUrl}`;
+      return `/dashboard/business-plan/${businessPlanId}/swot/edit?businessPlanId=${businessPlanId}&return=${returnTab}&returnUrl=${returnUrl}`;
     } else if (editType === 'matrix') {
-      return `/dashboard/matrix/create?businessPlanId=${businessPlanId}&return=${returnTab}&returnUrl=${returnUrl}`;
+      return `/dashboard/business-plan/${businessPlanId}/matrix/edit?businessPlanId=${businessPlanId}&return=${returnTab}&returnUrl=${returnUrl}`;
     } else if (editType === 'roadmap') {
-      return `/dashboard/roadmap/create?businessPlanId=${businessPlanId}&return=${returnTab}&returnUrl=${returnUrl}`;
+      return `/dashboard/business-plan/${businessPlanId}/roadmap/edit?businessPlanId=${businessPlanId}&return=${returnTab}&returnUrl=${returnUrl}`;
     }
     
     // Fallback
@@ -204,7 +204,7 @@ export class NavigationService {
       return: returnTab,
       returnUrl
     };
-    return this.buildUrl(`/dashboard/${editType}/edit`, params);
+    return this.buildUrl(`/dashboard/business-plan/${businessPlanId}/${editType}/edit`, params);
   }
 
 
