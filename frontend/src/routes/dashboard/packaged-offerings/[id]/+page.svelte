@@ -133,7 +133,7 @@
     <div class="not-found-container">
       <div class="not-found-content">
         <div class="not-found-icon">
-          <Icon name="document-not-found-6" />
+          <Icon name="not-found" />
         </div>
         <h3>Offre packagée non trouvée</h3>
         <p>L'offre packagée demandée n'existe pas ou a été supprimée.</p>

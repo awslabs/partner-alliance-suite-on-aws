@@ -176,5 +176,5 @@
 </script>
 
 {#if containerElement}
-  <Icon name="svg-82ddfdc7" className="absolute top-0 left-0 pointer-events-none z-0" />
+  <Icon name="connection-line" className="absolute top-0 left-0 pointer-events-none z-0" />
 {/if}

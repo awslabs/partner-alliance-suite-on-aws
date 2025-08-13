@@ -711,7 +711,7 @@
       notification.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-warning text-warning-content px-4 py-2 rounded-lg shadow-lg';
       notification.innerHTML = `
         <div class="flex items-center gap-2">
-          <Icon name="warning-triangle-5" className="w-5 h-5" />
+          <Icon name="warning-triangle-1" className="w-5 h-5" />
           <span>Cette connexion existe déjà</span>
         </div>
       `;

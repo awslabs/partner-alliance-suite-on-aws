@@ -237,7 +237,7 @@
         </div>
       {:else}
         <div class="text-sm text-base-content/50">
-          <Icon name="exclamation-triangle" size="sm" className="inline mr-2" />
+          <Icon name="warning-triangle-1" size="sm" className="inline mr-2" />
           Référence client introuvable
         </div>
       {/if}

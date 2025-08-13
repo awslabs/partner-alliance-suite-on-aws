@@ -354,7 +354,7 @@
     <div class="not-found-container">
       <div class="not-found-content">
         <div class="not-found-icon">
-          <Icon name="svg-40a95877" />
+          <Icon name="document-missing" />
         </div>
         <h3>Désignation APN non trouvée</h3>
         <p>La désignation APN demandée n'existe pas ou a été supprimée.</p>

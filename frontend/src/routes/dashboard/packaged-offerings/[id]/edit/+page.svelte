@@ -100,7 +100,7 @@
     {:else if $packagedOfferingsError}
       <div class="error-container">
         <div class="alert alert-error">
-          <Icon name="warning-triangle-5" className="w-6 h-6" />
+          <Icon name="warning-triangle-1" className="w-6 h-6" />
           <div>
             <h3>Erreur de chargement</h3>
             <p>{$packagedOfferingsError}</p>
@@ -129,7 +129,7 @@
       <div class="not-found-container">
         <div class="not-found-content">
           <div class="not-found-icon">
-            <Icon name="document-not-found-6" />
+            <Icon name="not-found" />
           </div>
           <h3>Offre packagée non trouvée</h3>
           <p>L'offre packagée que vous tentez de modifier n'existe pas ou a été supprimée.</p>

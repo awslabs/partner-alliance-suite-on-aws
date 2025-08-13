@@ -626,7 +626,7 @@
   
   {#if error}
     <div class="alert alert-error mb-4">
-      <Icon name="x-circle-1" size="lg" className="stroke-current shrink-0 h-6 w-6" />
+      <Icon name="x-circle" size="lg" className="stroke-current shrink-0 h-6 w-6" />
       <span>{error}</span>
     </div>
   {/if}
@@ -647,7 +647,7 @@
             title="Version précédente"
             aria-label="Version précédente"
           >
-            <Icon name="chevron-left-1" size="sm" className="h-4 w-4" />
+            <Icon name="chevron-left" size="sm" className="h-4 w-4" />
           </button>
           
           <div class="relative mx-1">
@@ -676,7 +676,7 @@
             title="Version suivante"
             aria-label="Version suivante"
           >
-            <Icon name="chevron-right-1" size="sm" className="h-4 w-4" />
+            <Icon name="chevron-right" size="sm" className="h-4 w-4" />
           </button>
         </div>
         
@@ -701,7 +701,7 @@
             aria-label="Modifier le narrative"
             data-test-id="edit-narrative-button"
           >
-            <Icon name="pencil-edit" size="sm" className="h-4 w-4" />
+            <Icon name="edit" size="sm" className="h-4 w-4" />
             <span class="hidden sm:inline">Modifier</span>
           </button>
         </div>
@@ -718,7 +718,7 @@
             {#if deletingNarrative}
               <span class="loading loading-spinner loading-xs"></span>
             {:else}
-              <Icon name="trash-delete" size="sm" className="h-4 w-4" />
+              <Icon name="delete" size="sm" className="h-4 w-4" />
             {/if}
             <span class="hidden sm:inline">{deletingNarrative ? 'Suppression...' : 'Supprimer'}</span>
           </button>
@@ -736,7 +736,7 @@
             {#if downloadingDocx}
               <span class="loading loading-spinner loading-xs"></span>
             {:else}
-              <Icon name="download-document-1" size="sm" className="h-4 w-4" />
+              <Icon name="download-document" size="sm" className="h-4 w-4" />
             {/if}
             <span class="hidden sm:inline">{downloadingDocx ? 'Téléchargement...' : 'Télécharger (Word)'}</span>
           </button>
@@ -828,7 +828,7 @@
             </div>
           {:else if promptContent.includes("Erreur")}
             <div class="alert alert-warning">
-              <Icon name="warning-triangle-2" size="lg" className="stroke-current shrink-0 h-6 w-6" />
+              <Icon name="warning" size="lg" className="stroke-current shrink-0 h-6 w-6" />
               <span>Impossible de récupérer le prompt. Veuillez réessayer plus tard.</span>
             </div>
           {:else}

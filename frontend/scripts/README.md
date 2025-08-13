@@ -92,12 +92,164 @@ npm run svg:verify
 - Utilisation correcte des composants Icon
 - État de la documentation
 
-### 8. Script complet - Tout en une fois
+### 8. `check-icon-usage.js` - Vérification de l'utilisation des icônes
+```bash
+npm run svg:check-usage
+```
+
+**Fonction :** Analyse l'utilisation de chaque icône dans le code pour identifier les icônes inutilisées.
+
+**Analyse :**
+- Scanne tous les fichiers pour les utilisations d'icônes
+- Identifie les icônes inutilisées
+- Génère des statistiques d'utilisation
+- Crée un rapport détaillé JSON
+
+### 9. `clean-unused-icons.js` - Nettoyage des icônes inutilisées
+```bash
+# Mode simulation (recommandé d'abord)
+npm run svg:clean-unused-dry
+
+# Nettoyage réel
+npm run svg:clean-unused
+```
+
+**Fonction :** Supprime automatiquement les icônes inutilisées du composant Icon.
+
+**Actions :**
+- Charge le rapport d'utilisation
+- Supprime les icônes inutilisées du composant
+- Met à jour la documentation
+- Mode simulation disponible pour tester
+
+### 10. `consolidate-similar-icons.js` - Consolidation des icônes similaires
+```bash
+# Mode simulation (recommandé d'abord)
+npm run svg:consolidate-dry
+
+# Consolidation réelle
+npm run svg:consolidate
+```
+
+**Fonction :** Détecte et consolide les icônes similaires pour optimiser le système.
+
+**Détection :**
+- Icônes avec noms similaires (ex: `check-circle` et `check-circle-1`)
+- Icônes avec contenu visuel identique
+- Icônes visuellement très similaires (>90% de similitude)
+
+**Actions :**
+- Remplace les icônes dupliquées par l'icône principale (la plus utilisée)
+- Supprime les icônes consolidées du composant
+- Met à jour tous les fichiers automatiquement
+
+### 11. `ultimate-svg-optimization.js` - Optimisation ultime
+```bash
+# Mode simulation (recommandé d'abord)
+npm run svg:ultimate-optimize-dry
+
+# Optimisation complète
+npm run svg:ultimate-optimize
+```
+
+**Fonction :** Processus d'optimisation ultime combinant toutes les optimisations.
+
+**Étapes :**
+1. Analyse initiale du système
+2. Consolidation des icônes similaires
+3. Nouvelle analyse après consolidation
+4. Nettoyage des icônes inutilisées
+5. Vérification finale du système
+6. Analyse finale optimisée
+
+### 12. Script complet - Tout en une fois
 ```bash
 npm run svg:complete
 ```
 
 **Fonction :** Exécute automatiquement l'ajout de toutes les icônes ET leur remplacement.
+
+## 🎯 Optimisation du Système
+
+### Workflow d'Optimisation Recommandé
+
+#### Étape 1 : Vérifier l'utilisation
+```bash
+npm run svg:check-usage
+```
+Identifie les icônes inutilisées et génère des statistiques.
+
+#### Étape 2 : Simuler le nettoyage
+```bash
+npm run svg:clean-unused-dry
+```
+Teste le nettoyage sans modifier les fichiers.
+
+#### Étape 3 : Nettoyer les icônes inutilisées
+```bash
+npm run svg:clean-unused
+```
+Supprime automatiquement les icônes inutilisées.
+
+#### Étape 4 : Vérifier le système
+```bash
+npm run svg:verify
+```
+Confirme que le système fonctionne toujours correctement.
+
+## 🎯 Optimisation Avancée
+
+### Workflow d'Optimisation Ultime
+
+#### Option A : Optimisation complète automatique
+```bash
+# Simulation complète (recommandé d'abord)
+npm run svg:ultimate-optimize-dry
+
+# Optimisation complète réelle
+npm run svg:ultimate-optimize
+```
+
+#### Option B : Optimisation étape par étape
+
+##### Étape 1 : Consolider les icônes similaires
+```bash
+# Simulation
+npm run svg:consolidate-dry
+
+# Consolidation réelle
+npm run svg:consolidate
+```
+
+##### Étape 2 : Nettoyer les icônes inutilisées
+```bash
+# Simulation
+npm run svg:clean-unused-dry
+
+# Nettoyage réel
+npm run svg:clean-unused
+```
+
+##### Étape 3 : Vérification finale
+```bash
+npm run svg:verify
+npm run svg:check-usage
+```
+
+### Types de Consolidation
+
+#### 1. Icônes avec noms similaires
+- `check-circle` et `check-circle-1`
+- `warning-triangle` et `warning-triangle-2`
+- `chevron-left` et `chevron-left-1`
+
+#### 2. Icônes avec contenu identique
+- Même path data SVG
+- Détection automatique par hash
+
+#### 3. Icônes visuellement similaires
+- Similitude >90% du contenu
+- Algorithme de distance de Levenshtein
 
 ## 🚀 Workflow Recommandé
 

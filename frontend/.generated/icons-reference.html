@@ -1,0 +1,2751 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Référence des Icônes SVG</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8fafc;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .header h1 {
+            color: #1e293b;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        .header p {
+            color: #64748b;
+            font-size: 18px;
+            margin: 0;
+        }
+        .stats {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .stat-item {
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+        }
+        .stats strong {
+            font-size: 24px;
+            color: #3b82f6;
+            display: block;
+        }
+        .search-container {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .search-box {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+        .search-box:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .icons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .icon-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        .icon-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-color: #3b82f6;
+        }
+        .icon-display {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            border-radius: 12px;
+            transition: background-color 0.2s;
+        }
+        .icon-card:hover .icon-display {
+            background: #eff6ff;
+        }
+        .icon-display svg {
+            width: 32px;
+            height: 32px;
+            stroke: #374151;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .icon-name {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        .icon-usage {
+            font-family: 'SF Mono', 'Monaco', 'Menlo', monospace;
+            font-size: 13px;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            user-select: all;
+            transition: all 0.2s;
+            border: 1px solid #e2e8f0;
+        }
+        .icon-usage:hover {
+            background: #e2e8f0;
+            border-color: #cbd5e1;
+        }
+        .icon-usage.copied {
+            background: #dcfce7 !important;
+            color: #166534 !important;
+            border-color: #bbf7d0 !important;
+        }
+        .icon-card.unused {
+            opacity: 0.6;
+            border: 2px dashed #e5e7eb;
+        }
+        .icon-card.unused:hover {
+            opacity: 0.8;
+        }
+        .icon-stats {
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .usage-count {
+            font-size: 12px;
+            font-weight: 600;
+            color: #059669;
+            background: #ecfdf5;
+            padding: 2px 8px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+        .usage-count.unused {
+            color: #dc2626;
+            background: #fef2f2;
+        }
+        .usage-files {
+            margin-top: 8px;
+            font-size: 10px;
+            color: #6b7280;
+            text-align: left;
+        }
+        .usage-files small {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .file-usage {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 6px 8px;
+            margin: 4px 0;
+            font-family: 'SF Mono', 'Monaco', 'Menlo', monospace;
+        }
+        .file-name {
+            font-weight: 600;
+            color: #374151;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .file-lines {
+            color: #6b7280;
+            font-size: 9px;
+        }
+        .line-number {
+            color: #3b82f6;
+            font-weight: 600;
+        }
+        .file-more {
+            color: #9ca3af;
+            font-style: italic;
+            text-align: center;
+            padding: 4px;
+        }
+        .usage-details {
+            max-height: 120px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #f1f5f9;
+        }
+        .usage-details::-webkit-scrollbar {
+            width: 4px;
+        }
+        .usage-details::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 2px;
+        }
+        .usage-details::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+        .show-more-btn {
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 9px;
+            color: #374151;
+            cursor: pointer;
+            margin-top: 4px;
+            transition: all 0.2s;
+        }
+        .show-more-btn:hover {
+            background: #e5e7eb;
+            border-color: #9ca3af;
+        }
+        .usage-code {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 3px;
+            padding: 2px 4px;
+            font-family: 'SF Mono', 'Monaco', 'Menlo', monospace;
+            font-size: 8px;
+            color: #475569;
+            margin-top: 2px;
+            display: none;
+        }
+        .usage-expanded .usage-code {
+            display: block;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid #e5e7eb;
+            color: #64748b;
+            font-size: 14px;
+        }
+        .footer p {
+            margin: 8px 0;
+        }
+        .footer code {
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'SF Mono', 'Monaco', 'Menlo', monospace;
+        }
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+        .no-results h3 {
+            color: #374151;
+            margin-bottom: 8px;
+        }
+        @media (max-width: 768px) {
+            .icons-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+                gap: 16px;
+            }
+            .icon-card {
+                padding: 20px;
+            }
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 Référence des Icônes</h1>
+            <p>Collection complète des icônes disponibles dans le composant Icon</p>
+            <div style="background: #fef3c7; border: 2px solid #f59e0b; border-radius: 8px; padding: 16px; margin: 20px 0; text-align: center;">
+                <strong style="color: #92400e; font-size: 18px;">📅 Dernière génération : 13/08/2025 à 14:51:11</strong>
+                <br>
+                <small style="color: #78350f; margin-top: 8px; display: block;">Actualisez cette page si vous avez modifié des icônes</small>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <strong>38</strong> icônes au total
+            </div>
+            <div class="stat-item">
+                <strong>38</strong> icônes utilisées (100%)
+            </div>
+            <div class="stat-item">
+                <strong>0</strong> icônes inutilisées
+            </div>
+        </div>
+        
+        <div class="search-container">
+            <input 
+                type="text" 
+                class="search-box" 
+                placeholder="Rechercher une icône..." 
+                id="searchBox"
+            >
+        </div>
+        
+        <div class="icons-grid" id="iconsGrid">
+            
+            <div class="icon-card " data-name="warning-triangle-1" data-usage="26">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                    </svg>
+                </div>
+                <div class="icon-name">warning-triangle-1</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">26 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">ApnDesignationForm.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L387</span>
+                                </div>
+                                <div class="usage-code"><Icon name="warning-triangle-1" size="lg" className="shrink-0" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">ApnDesignationsList.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L293</span>
+                                </div>
+                                <div class="usage-code"><Icon name="warning-triangle-1" size="lg" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">BusinessPlanList.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L159</span>
+                                </div>
+                                <div class="usage-code"><Icon name="warning-triangle-1" size="lg" /></div>
+                            </div>
+                            
+                            
+                            <button class="show-more-btn" onclick="toggleDetails(this, 'warning-triangle-1')">
+                                Voir tous les détails (26 utilisations)
+                            </button>
+                            
+                            <div class="file-more">+15 autres fichiers</div>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="warning-triangle-1" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">ApnDesignationForm.svelte</div>
+                            <div style="color: #6b7280;">Ligne 387: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" className="shrink-0" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">ApnDesignationsList.svelte</div>
+                            <div style="color: #6b7280;">Ligne 293: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">BusinessPlanList.svelte</div>
+                            <div style="color: #6b7280;">Ligne 159: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">SwotTabWrapper.svelte</div>
+                            <div style="color: #6b7280;">Ligne 92: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;">icon: 'warning-triangle-1'</code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">CustomerReferencesList.svelte</div>
+                            <div style="color: #6b7280;">Ligne 115: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">CVPList.svelte</div>
+                            <div style="color: #6b7280;">Ligne 232: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">PackagedOfferingCard.svelte</div>
+                            <div style="color: #6b7280;">Ligne 240: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="sm" className="inline mr-2" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">PackagedOfferingForm.svelte</div>
+                            <div style="color: #6b7280;">Ligne 967: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" className="shrink-0" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">PackagedOfferingsList.svelte</div>
+                            <div style="color: #6b7280;">Ligne 220: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">WorkingBackwards.svelte</div>
+                            <div style="color: #6b7280;">Ligne 524: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" className="w-5 h-5" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">WorkingBackwards.svelte</div>
+                            <div style="color: #6b7280;">Ligne 799: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">WorkingBackwardsBoard.svelte</div>
+                            <div style="color: #6b7280;">Ligne 714: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" className="w-5 h-5" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">SwotEditor.svelte</div>
+                            <div style="color: #6b7280;">Ligne 210: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;">icon: "warning-triangle-1"</code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 117: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" className="w-6 h-6" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 121: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 355: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 94: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 210: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 197: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 256: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 302: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 104: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" className="w-6 h-6" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 162: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="lg" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 103: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" className="w-6 h-6" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 149: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="sm" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 164: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="warning-triangle-1" size="sm" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="chevron-right" data-usage="7">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+                <div class="icon-name">chevron-right</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">7 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">WorkingBackwards.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L890</span>
+                                </div>
+                                <div class="usage-code"><Icon name="chevron-right" size="sm" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">WorkingBackwardsBoard.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L867</span>
+                                </div>
+                                <div class="usage-code"><Icon name="chevron-right" size="sm" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">NarrativeBlock.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L679</span>
+                                </div>
+                                <div class="usage-code"><Icon name="chevron-right" size="sm" className="h-4 w-4" /></div>
+                            </div>
+                            
+                            
+                            <button class="show-more-btn" onclick="toggleDetails(this, 'chevron-right')">
+                                Voir tous les détails (7 utilisations)
+                            </button>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="chevron-right" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">WorkingBackwards.svelte</div>
+                            <div style="color: #6b7280;">Ligne 890: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="chevron-right" size="sm" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">WorkingBackwardsBoard.svelte</div>
+                            <div style="color: #6b7280;">Ligne 867: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="chevron-right" size="sm" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">NarrativeBlock.svelte</div>
+                            <div style="color: #6b7280;">Ligne 679: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="chevron-right" size="sm" className="h-4 w-4" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">Pagination.svelte</div>
+                            <div style="color: #6b7280;">Ligne 132: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="chevron-right" size="sm" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 119: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="chevron-right" size="sm" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 148: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="chevron-right" size="sm" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 175: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="chevron-right" size="sm" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="information-circle" data-usage="6">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                    </svg>
+                </div>
+                <div class="icon-name">information-circle</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">6 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">ApnDesignationForm.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L500</span>
+                                </div>
+                                <div class="usage-code"><Icon name="information-circle" size="lg" className="shrink-0" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">PackagedOfferingForm.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L870</span>, <span class="line-number">L928</span>
+                                </div>
+                                <div class="usage-code"><Icon name="information-circle" size="lg" className="shrink-0" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">NarrativeBlock.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L757</span>
+                                </div>
+                                <div class="usage-code"><Icon name="information-circle" size="sm" className="mr-1" /></div>
+                            </div>
+                            
+                            
+                            <button class="show-more-btn" onclick="toggleDetails(this, 'information-circle')">
+                                Voir tous les détails (6 utilisations)
+                            </button>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="information-circle" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">ApnDesignationForm.svelte</div>
+                            <div style="color: #6b7280;">Ligne 500: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="information-circle" size="lg" className="shrink-0" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">PackagedOfferingForm.svelte</div>
+                            <div style="color: #6b7280;">Ligne 870: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="information-circle" size="lg" className="shrink-0" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">PackagedOfferingForm.svelte</div>
+                            <div style="color: #6b7280;">Ligne 928: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="information-circle" size="lg" className="shrink-0" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">NarrativeBlock.svelte</div>
+                            <div style="color: #6b7280;">Ligne 757: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="information-circle" size="sm" className="mr-1" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">SwotEditor.svelte</div>
+                            <div style="color: #6b7280;">Ligne 295: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="information-circle" size="sm" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 556: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="information-circle" size="sm" className="mr-1" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="not-found" data-usage="6">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <div class="icon-name">not-found</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">6 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L145</span>
+                                </div>
+                                <div class="usage-code"><Icon name="not-found" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L129</span>
+                                </div>
+                                <div class="usage-code"><Icon name="not-found" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L133</span>
+                                </div>
+                                <div class="usage-code"><Icon name="not-found" /></div>
+                            </div>
+                            
+                            
+                            <button class="show-more-btn" onclick="toggleDetails(this, 'not-found')">
+                                Voir tous les détails (6 utilisations)
+                            </button>
+                            
+                            <div class="file-more">+1 autres fichiers</div>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="not-found" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 145: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="not-found" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 129: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="not-found" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 133: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="not-found" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 186: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="not-found" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 136: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="not-found" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 132: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="not-found" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="badge-check" data-usage="5">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                    </svg>
+                </div>
+                <div class="icon-name">badge-check</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">5 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">ApnDesignationCard.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L152</span>, <span class="line-number">L187</span>
+                                </div>
+                                <div class="usage-code"><Icon name="badge-check" size="xl" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+layout.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L47</span>
+                                </div>
+                                <div class="usage-code">icon: "badge-check"</div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L84</span>, <span class="line-number">L161</span>
+                                </div>
+                                <div class="usage-code"><Icon name="badge-check" size="xl" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="badge-check" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">ApnDesignationCard.svelte</div>
+                            <div style="color: #6b7280;">Ligne 152: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="badge-check" size="xl" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">ApnDesignationCard.svelte</div>
+                            <div style="color: #6b7280;">Ligne 187: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="badge-check" className="inline mr-2" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+layout.svelte</div>
+                            <div style="color: #6b7280;">Ligne 47: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;">icon: "badge-check"</code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 84: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="badge-check" size="xl" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 161: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="badge-check" size="lg" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="x-mark" data-usage="5">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </div>
+                <div class="icon-name">x-mark</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">5 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">StackMenu.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L188</span>
+                                </div>
+                                <div class="usage-code"><Icon name="x-mark" size="sm" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">WorkingBackwards.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L1010</span>
+                                </div>
+                                <div class="usage-code"><Icon name="x-mark" size="sm" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">WorkingBackwardsBoard.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L990</span>
+                                </div>
+                                <div class="usage-code"><Icon name="x-mark" size="sm" /></div>
+                            </div>
+                            
+                            
+                            <button class="show-more-btn" onclick="toggleDetails(this, 'x-mark')">
+                                Voir tous les détails (5 utilisations)
+                            </button>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="x-mark" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">StackMenu.svelte</div>
+                            <div style="color: #6b7280;">Ligne 188: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="x-mark" size="sm" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">WorkingBackwards.svelte</div>
+                            <div style="color: #6b7280;">Ligne 1010: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="x-mark" size="sm" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">WorkingBackwardsBoard.svelte</div>
+                            <div style="color: #6b7280;">Ligne 990: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="x-mark" size="sm" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">SwotEditor.svelte</div>
+                            <div style="color: #6b7280;">Ligne 451: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="x-mark" size="xs" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 233: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="x-mark" size="sm" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="document-text" data-usage="4">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5-3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0-1.125.504-1.125 1.125V11.25a9 9 0 00-9-9z" />
+                    </svg>
+                </div>
+                <div class="icon-name">document-text</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">4 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">BusinessPlanList.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L172</span>
+                                </div>
+                                <div class="usage-code"><Icon name="document-text" size="xl" className="mx-auto text-base-content/30" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+layout.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L56</span>
+                                </div>
+                                <div class="usage-code">icon: "document-text"</div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L318</span>, <span class="line-number">L330</span>
+                                </div>
+                                <div class="usage-code"><Icon name="document-text" size="md" className="mr-2" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="document-text" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">BusinessPlanList.svelte</div>
+                            <div style="color: #6b7280;">Ligne 172: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="document-text" size="xl" className="mx-auto text-base-content/30" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+layout.svelte</div>
+                            <div style="color: #6b7280;">Ligne 56: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;">icon: "document-text"</code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 318: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="document-text" size="md" className="mr-2" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 330: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="document-text" size="xl" className="mx-auto text-base-content/30 mb-4" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="squares-2x2" data-usage="4">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+                    </svg>
+                </div>
+                <div class="icon-name">squares-2x2</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">4 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">BusinessPlanTabs.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L112</span>
+                                </div>
+                                <div class="usage-code">icon: "squares-2x2"</div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">MatrixTabWrapper.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L119</span>
+                                </div>
+                                <div class="usage-code"><Icon name="squares-2x2" size="xl" className="mx-auto text-base-content/30 mb-4" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">WorkingBackwardsPostIt.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L270</span>
+                                </div>
+                                <div class="usage-code"><Icon name="squares-2x2" size="sm" /></div>
+                            </div>
+                            
+                            
+                            <button class="show-more-btn" onclick="toggleDetails(this, 'squares-2x2')">
+                                Voir tous les détails (4 utilisations)
+                            </button>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="squares-2x2" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">BusinessPlanTabs.svelte</div>
+                            <div style="color: #6b7280;">Ligne 112: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;">icon: "squares-2x2"</code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">MatrixTabWrapper.svelte</div>
+                            <div style="color: #6b7280;">Ligne 119: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="squares-2x2" size="xl" className="mx-auto text-base-content/30 mb-4" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">WorkingBackwardsPostIt.svelte</div>
+                            <div style="color: #6b7280;">Ligne 270: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="squares-2x2" size="sm" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 223: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="squares-2x2" size="2xl" className="text-secondary w-16 h-16" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="chart-bar" data-usage="3">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                </div>
+                <div class="icon-name">chart-bar</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">3 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">OptimizedBusinessPlanTabs.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L76</span>
+                                </div>
+                                <div class="usage-code">icon: 'chart-bar'</div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">SwotTabWrapper.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L117</span>
+                                </div>
+                                <div class="usage-code"><Icon name="chart-bar" size="xl" className="mx-auto text-base-content/30 mb-4" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L272</span>
+                                </div>
+                                <div class="usage-code"><Icon name="chart-bar" size="md" className="mr-2" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="chart-bar" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">OptimizedBusinessPlanTabs.svelte</div>
+                            <div style="color: #6b7280;">Ligne 76: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;">icon: 'chart-bar'</code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">SwotTabWrapper.svelte</div>
+                            <div style="color: #6b7280;">Ligne 117: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="chart-bar" size="xl" className="mx-auto text-base-content/30 mb-4" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 272: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="chart-bar" size="md" className="mr-2" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="check-circle" data-usage="3">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div class="icon-name">check-circle</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">3 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">RoadmapEditor.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L362</span>
+                                </div>
+                                <div class="usage-code"><Icon name="check-circle" size="sm" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">RoadmapView.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L494</span>
+                                </div>
+                                <div class="usage-code"><Icon name="check-circle" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L693</span>
+                                </div>
+                                <div class="usage-code"><Icon name="check-circle" size="lg" className="stroke-current shrink-0 h-6 w-6" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="check-circle" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">RoadmapEditor.svelte</div>
+                            <div style="color: #6b7280;">Ligne 362: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="check-circle" size="sm" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">RoadmapView.svelte</div>
+                            <div style="color: #6b7280;">Ligne 494: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="check-circle" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 693: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="check-circle" size="lg" className="stroke-current shrink-0 h-6 w-6" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="dropdown-arrow" data-usage="3">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M19 9l-7 7-7-7" />
+                    </svg>
+                </div>
+                <div class="icon-name">dropdown-arrow</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">3 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">Header.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L56</span>
+                                </div>
+                                <div class="usage-code"><Icon name="dropdown-arrow" className="chevron" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+layout.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L125</span>, <span class="line-number">L154</span>
+                                </div>
+                                <div class="usage-code"><Icon name="dropdown-arrow" size="sm" className="ml-1" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="dropdown-arrow" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">Header.svelte</div>
+                            <div style="color: #6b7280;">Ligne 56: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="dropdown-arrow" className="chevron" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+layout.svelte</div>
+                            <div style="color: #6b7280;">Ligne 125: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="dropdown-arrow" size="sm" className="ml-1" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+layout.svelte</div>
+                            <div style="color: #6b7280;">Ligne 154: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="dropdown-arrow" size="sm" className="ml-1" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="file-pptx" data-usage="3">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 2h12l4 4v14a2 2 0 01-2 2H4a2 2 0 01-2-2V4a2 2 0 012-2z M16 2v4h4 M8 10h2c1.1 0 2 .9 2 2s-.9 2-2 2H8v2 M8 10v6" />
+                    </svg>
+                </div>
+                <div class="icon-name">file-pptx</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">3 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">ExportManager.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L38</span>, <span class="line-number">L48</span> +1
+                                </div>
+                                <div class="usage-code">icon: 'file-pptx'</div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="file-pptx" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">ExportManager.svelte</div>
+                            <div style="color: #6b7280;">Ligne 38: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;">icon: 'file-pptx'</code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">ExportManager.svelte</div>
+                            <div style="color: #6b7280;">Ligne 48: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;">icon: 'file-pptx'</code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">ExportManager.svelte</div>
+                            <div style="color: #6b7280;">Ligne 58: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;">icon: 'file-pptx'</code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="new-item" data-usage="3">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 4v16m8-8H4" />
+                    </svg>
+                </div>
+                <div class="icon-name">new-item</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">3 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">Sidebar.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L91</span>, <span class="line-number">L95</span> +1
+                                </div>
+                                <div class="usage-code"><Icon name="new-item" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="new-item" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">Sidebar.svelte</div>
+                            <div style="color: #6b7280;">Ligne 91: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="new-item" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">Sidebar.svelte</div>
+                            <div style="color: #6b7280;">Ligne 95: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="new-item" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">Sidebar.svelte</div>
+                            <div style="color: #6b7280;">Ligne 99: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="new-item" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="x-circle" data-usage="3">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div class="icon-name">x-circle</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">3 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">NarrativeBlock.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L629</span>
+                                </div>
+                                <div class="usage-code"><Icon name="x-circle" size="lg" className="stroke-current shrink-0 h-6 w-6" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L65</span>
+                                </div>
+                                <div class="usage-code"><Icon name="x-circle" size="lg" className="shrink-0" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L699</span>
+                                </div>
+                                <div class="usage-code"><Icon name="x-circle" size="lg" className="stroke-current shrink-0" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="x-circle" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">NarrativeBlock.svelte</div>
+                            <div style="color: #6b7280;">Ligne 629: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="x-circle" size="lg" className="stroke-current shrink-0 h-6 w-6" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 65: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="x-circle" size="lg" className="shrink-0" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 699: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="x-circle" size="lg" className="stroke-current shrink-0" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="archive-box-arrow-down" data-usage="2">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z M12 10.5v6m3-3l-3 3-3-3" />
+                    </svg>
+                </div>
+                <div class="icon-name">archive-box-arrow-down</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">2 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">StackMenu.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L266</span>, <span class="line-number">L287</span>
+                                </div>
+                                <div class="usage-code"><Icon name="archive-box-arrow-down" size="sm" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="archive-box-arrow-down" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">StackMenu.svelte</div>
+                            <div style="color: #6b7280;">Ligne 266: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="archive-box-arrow-down" size="sm" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">StackMenu.svelte</div>
+                            <div style="color: #6b7280;">Ligne 287: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="archive-box-arrow-down" size="sm" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="arrow-down-tray" data-usage="2">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                </div>
+                <div class="icon-name">arrow-down-tray</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">2 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">WorkingBackwards.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L832</span>
+                                </div>
+                                <div class="usage-code"><Icon name="arrow-down-tray" size="sm" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">ExportManager.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L237</span>
+                                </div>
+                                <div class="usage-code"><Icon name="arrow-down-tray" size="sm" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="arrow-down-tray" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">WorkingBackwards.svelte</div>
+                            <div style="color: #6b7280;">Ligne 832: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="arrow-down-tray" size="sm" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">ExportManager.svelte</div>
+                            <div style="color: #6b7280;">Ligne 237: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="arrow-down-tray" size="sm" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="arrow-trending-up" data-usage="2">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.94" />
+                    </svg>
+                </div>
+                <div class="icon-name">arrow-trending-up</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">2 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">SwotTabWrapper.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L71</span>
+                                </div>
+                                <div class="usage-code">icon: 'arrow-trending-up'</div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">SwotEditor.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L197</span>
+                                </div>
+                                <div class="usage-code">icon: "arrow-trending-up"</div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="arrow-trending-up" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">SwotTabWrapper.svelte</div>
+                            <div style="color: #6b7280;">Ligne 71: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;">icon: 'arrow-trending-up'</code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">SwotEditor.svelte</div>
+                            <div style="color: #6b7280;">Ligne 197: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;">icon: "arrow-trending-up"</code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="chevron-left" data-usage="2">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M15.75 19.5L8.25 12l7.5-7.5" />
+                    </svg>
+                </div>
+                <div class="icon-name">chevron-left</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">2 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">NarrativeBlock.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L650</span>
+                                </div>
+                                <div class="usage-code"><Icon name="chevron-left" size="sm" className="h-4 w-4" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">Pagination.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L99</span>
+                                </div>
+                                <div class="usage-code"><Icon name="chevron-left" size="sm" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="chevron-left" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">NarrativeBlock.svelte</div>
+                            <div style="color: #6b7280;">Ligne 650: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="chevron-left" size="sm" className="h-4 w-4" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">Pagination.svelte</div>
+                            <div style="color: #6b7280;">Ligne 99: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="chevron-left" size="sm" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="paper-airplane" data-usage="2">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                    </svg>
+                </div>
+                <div class="icon-name">paper-airplane</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">2 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">SwotEditor.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L366</span>, <span class="line-number">L435</span>
+                                </div>
+                                <div class="usage-code"><Icon
+                              name="paper-airplane"
+                              size="xs"
+                              className="text-yellow-700 mt-0.5 flex-shrink-0"
+                            /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="paper-airplane" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">SwotEditor.svelte</div>
+                            <div style="color: #6b7280;">Ligne 366: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon
+                              name="paper-airplane"
+                              size="xs"
+                              className="text-yellow-700 mt-0.5 flex-shrink-0"
+                            /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">SwotEditor.svelte</div>
+                            <div style="color: #6b7280;">Ligne 435: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon
+                                    name="paper-airplane"
+                                    size="xs"
+                                    className="text-blue-600 flex-shrink-0"
+                                  /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="sign-in" data-usage="2">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                    </svg>
+                </div>
+                <div class="icon-name">sign-in</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">2 utilisations</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">LoginForm.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L64</span>
+                                </div>
+                                <div class="usage-code"><Icon name="sign-in" /></div>
+                            </div>
+                            
+                            <div class="file-usage">
+                                <div class="file-name">Header.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L80</span>
+                                </div>
+                                <div class="usage-code"><Icon name="sign-in" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="sign-in" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">LoginForm.svelte</div>
+                            <div style="color: #6b7280;">Ligne 64: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="sign-in" /></code></div>
+                        </div>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">Header.svelte</div>
+                            <div style="color: #6b7280;">Ligne 80: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="sign-in" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="add-column" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M6 2v20h2V2H6zm4 0v20h2V2h-2zm4 0v20h2V2h-2z M12 8v8M8 12h8" />
+                    </svg>
+                </div>
+                <div class="icon-name">add-column</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">MatrixGrid.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L153</span>
+                                </div>
+                                <div class="usage-code"><Icon name="add-column" size="md" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="add-column" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">MatrixGrid.svelte</div>
+                            <div style="color: #6b7280;">Ligne 153: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="add-column" size="md" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="add-row" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2 6h20v2H2V6zm0 4h20v2H2v-2zm0 4h20v2H2v-2z M12 8v8M8 12h8" />
+                    </svg>
+                </div>
+                <div class="icon-name">add-row</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">MatrixGrid.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L145</span>
+                                </div>
+                                <div class="usage-code"><Icon name="add-row" size="md" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="add-row" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">MatrixGrid.svelte</div>
+                            <div style="color: #6b7280;">Ligne 145: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="add-row" size="md" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="arrow-left" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                    </svg>
+                </div>
+                <div class="icon-name">arrow-left</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L119</span>
+                                </div>
+                                <div class="usage-code"><Icon name="arrow-left" size="sm" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="arrow-left" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 119: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="arrow-left" size="sm" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="check-fill" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" />
+                    </svg>
+                </div>
+                <div class="icon-name">check-fill</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L647</span>
+                                </div>
+                                <div class="usage-code"><Icon name="check-fill" size="xs" className="mr-1" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="check-fill" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 647: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="check-fill" size="xs" className="mr-1" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="code-block" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div class="icon-name">code-block</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L840</span>
+                                </div>
+                                <div class="usage-code"><Icon name="code-block" size="sm" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="code-block" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 840: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="code-block" size="sm" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="code-inline" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                </div>
+                <div class="icon-name">code-inline</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L764</span>
+                                </div>
+                                <div class="usage-code"><Icon name="code-inline" size="sm" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="code-inline" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 764: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="code-inline" size="sm" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="connection-line" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M {connection.from.x} {connection.from.y} C {connection.from.x + 50} {connection.from.y}, {connection.to.x - 50} {connection.to.y}, {connection.to.x} {connection.to.y} M-3,-3 L3,3 M3,-3 L-3,3" />
+                    </svg>
+                </div>
+                <div class="icon-name">connection-line</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">ConnectionLines.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L179</span>
+                                </div>
+                                <div class="usage-code"><Icon name="connection-line" className="absolute top-0 left-0 pointer-events-none z-0" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="connection-line" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">ConnectionLines.svelte</div>
+                            <div style="color: #6b7280;">Ligne 179: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="connection-line" className="absolute top-0 left-0 pointer-events-none z-0" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="document-missing" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <div class="icon-name">document-missing</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L357</span>
+                                </div>
+                                <div class="usage-code"><Icon name="document-missing" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="document-missing" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 357: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="document-missing" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="download-document" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <div class="icon-name">download-document</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">NarrativeBlock.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L739</span>
+                                </div>
+                                <div class="usage-code"><Icon name="download-document" size="sm" className="h-4 w-4" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="download-document" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">NarrativeBlock.svelte</div>
+                            <div style="color: #6b7280;">Ligne 739: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="download-document" size="sm" className="h-4 w-4" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="folder-open" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z M8 5v4M16 5v4" />
+                    </svg>
+                </div>
+                <div class="icon-name">folder-open</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">Header.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L75</span>
+                                </div>
+                                <div class="usage-code"><Icon name="folder-open" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="folder-open" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">Header.svelte</div>
+                            <div style="color: #6b7280;">Ligne 75: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="folder-open" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="horizontal-rule" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M20 12H4" />
+                    </svg>
+                </div>
+                <div class="icon-name">horizontal-rule</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L856</span>
+                                </div>
+                                <div class="usage-code"><Icon name="horizontal-rule" size="sm" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="horizontal-rule" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 856: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="horizontal-rule" size="sm" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="light-bulb" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 18v3m-3-3h6m-3-3a6 6 0 100-12 6 6 0 000 12z" />
+                    </svg>
+                </div>
+                <div class="icon-name">light-bulb</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">SwotTabWrapper.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L85</span>
+                                </div>
+                                <div class="usage-code">icon: 'light-bulb'</div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="light-bulb" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">SwotTabWrapper.svelte</div>
+                            <div style="color: #6b7280;">Ligne 85: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;">icon: 'light-bulb'</code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="list-bullet" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 16a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" />
+                    </svg>
+                </div>
+                <div class="icon-name">list-bullet</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L804</span>
+                                </div>
+                                <div class="usage-code"><Icon name="list-bullet" size="sm" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="list-bullet" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 804: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="list-bullet" size="sm" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="list-numbered" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                </div>
+                <div class="icon-name">list-numbered</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">+page.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L812</span>
+                                </div>
+                                <div class="usage-code"><Icon name="list-numbered" size="sm" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="list-numbered" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">+page.svelte</div>
+                            <div style="color: #6b7280;">Ligne 812: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="list-numbered" size="sm" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="minus-circle" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11H7v-2h10v2z" />
+                    </svg>
+                </div>
+                <div class="icon-name">minus-circle</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">SwotEditor.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L184</span>
+                                </div>
+                                <div class="usage-code">icon: "minus-circle"</div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="minus-circle" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">SwotEditor.svelte</div>
+                            <div style="color: #6b7280;">Ligne 184: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;">icon: "minus-circle"</code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="plus-circle" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z" />
+                    </svg>
+                </div>
+                <div class="icon-name">plus-circle</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">SwotEditor.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L171</span>
+                                </div>
+                                <div class="usage-code">icon: "plus-circle"</div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="plus-circle" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">SwotEditor.svelte</div>
+                            <div style="color: #6b7280;">Ligne 171: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;">icon: "plus-circle"</code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="thumb-down" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17" />
+                    </svg>
+                </div>
+                <div class="icon-name">thumb-down</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">WorkingBackwardsPostIt.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L257</span>
+                                </div>
+                                <div class="usage-code"><Icon name="thumb-down" size="sm" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="thumb-down" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">WorkingBackwardsPostIt.svelte</div>
+                            <div style="color: #6b7280;">Ligne 257: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="thumb-down" size="sm" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+            <div class="icon-card " data-name="thumb-up" data-usage="1">
+                <div class="icon-display">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" />
+                    </svg>
+                </div>
+                <div class="icon-name">thumb-up</div>
+                <div class="icon-stats">
+                    <span class="usage-count ">1 utilisation</span>
+                    
+                    <div class="usage-files">
+                        <small>Utilisée dans :</small>
+                        <div class="usage-details">
+                            
+                            <div class="file-usage">
+                                <div class="file-name">WorkingBackwardsPostIt.svelte</div>
+                                <div class="file-lines">
+                                    <span class="line-number">L249</span>
+                                </div>
+                                <div class="usage-code"><Icon name="thumb-up" size="sm" /></div>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="icon-usage" onclick="copyToClipboard(this)">
+                    &lt;Icon name="thumb-up" /&gt;
+                </div>
+                
+                
+                <div class="usage-code" style="margin-top: 8px; display: none;">
+                    <strong>Toutes les utilisations :</strong><br>
+                    
+                        <div style="margin: 4px 0; padding: 2px 0; border-bottom: 1px solid #e2e8f0;">
+                            <div style="font-weight: 600; color: #374151;">WorkingBackwardsPostIt.svelte</div>
+                            <div style="color: #6b7280;">Ligne 249: <code style="background: #f1f5f9; padding: 1px 3px; border-radius: 2px;"><Icon name="thumb-up" size="sm" /></code></div>
+                        </div>
+                    
+                </div>
+                
+            </div>
+            
+        </div>
+        
+        <div class="no-results" id="noResults" style="display: none;">
+            <h3>Aucune icône trouvée</h3>
+            <p>Essayez avec un autre terme de recherche</p>
+        </div>
+        
+        <div class="footer">
+            <p><strong>Généré automatiquement</strong> le 13/08/2025 à 14:51:11</p>
+            <p>Utilisez le composant <code>&lt;Icon name="nom-icone" /&gt;</code> dans vos fichiers Svelte</p>
+            <p>Tailles disponibles : <code>xs</code>, <code>sm</code>, <code>md</code>, <code>lg</code>, <code>xl</code>, <code>2xl</code></p>
+        </div>
+    </div>
+
+    <script>
+        // Fonction de recherche
+        const searchBox = document.getElementById('searchBox');
+        const iconsGrid = document.getElementById('iconsGrid');
+        const noResults = document.getElementById('noResults');
+        const iconCards = document.querySelectorAll('.icon-card');
+
+        searchBox.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase().trim();
+            let visibleCount = 0;
+            
+            iconCards.forEach(card => {
+                const iconName = card.dataset.name.toLowerCase();
+                const isVisible = !searchTerm || iconName.includes(searchTerm);
+                card.style.display = isVisible ? 'block' : 'none';
+                if (isVisible) visibleCount++;
+            });
+            
+            // Afficher/masquer le message "aucun résultat"
+            noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+            iconsGrid.style.display = visibleCount === 0 ? 'none' : 'grid';
+        });
+
+        // Fonction pour copier dans le presse-papiers
+        function copyToClipboard(element) {
+            const text = element.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const original = element.textContent;
+                element.textContent = '✓ Copié !';
+                element.classList.add('copied');
+                
+                setTimeout(() => {
+                    element.textContent = original;
+                    element.classList.remove('copied');
+                }, 1500);
+            }).catch(() => {
+                // Fallback pour les navigateurs plus anciens
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                const original = element.textContent;
+                element.textContent = '✓ Copié !';
+                element.classList.add('copied');
+                
+                setTimeout(() => {
+                    element.textContent = original;
+                    element.classList.remove('copied');
+                }, 1500);
+            });
+        }
+
+        // Fonction pour afficher/masquer les détails complets
+        function toggleDetails(button, iconName) {
+            const card = button.closest('.icon-card');
+            const detailsDiv = card.querySelector('.usage-code[style*="margin-top: 8px"]');
+            const isExpanded = detailsDiv && detailsDiv.style.display !== 'none';
+            
+            if (isExpanded) {
+                detailsDiv.style.display = 'none';
+                button.textContent = button.textContent.replace('Masquer', 'Voir tous');
+            } else {
+                if (detailsDiv) {
+                    detailsDiv.style.display = 'block';
+                    button.textContent = button.textContent.replace('Voir tous', 'Masquer');
+                }
+            }
+        }
+
+        // Raccourci clavier pour la recherche
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                searchBox.focus();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -88,15 +88,15 @@
       <h3 class="nav-section-title">Actions rapides</h3>
       <div class="quick-actions">
         <a href="/dashboard/customer-references/create" class="quick-action primary">
-          <Icon name="plus-add-2" />
+          <Icon name="new-item" />
           <span>Nouvelle référence</span>
         </a>
         <a href="/dashboard/packaged-offerings/create" class="quick-action secondary">
-          <Icon name="plus-add-2" />
+          <Icon name="new-item" />
           <span>Nouvelle offre</span>
         </a>
         <a href="/dashboard/apn-designations/create" class="quick-action accent">
-          <Icon name="plus-add-2" />
+          <Icon name="new-item" />
           <span>Nouvelle désignation</span>
         </a>
       </div>

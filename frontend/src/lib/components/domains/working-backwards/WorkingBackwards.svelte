@@ -521,7 +521,7 @@
       notification.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-warning text-warning-content px-4 py-2 rounded-lg shadow-lg';
       notification.innerHTML = `
         <div class="flex items-center gap-2">
-          <Icon name="warning-triangle-5" className="w-5 h-5" />
+          <Icon name="warning-triangle-1" className="w-5 h-5" />
           <span>Cette connexion existe déjà</span>
         </div>
       `;
@@ -796,7 +796,7 @@
     <!-- État d'erreur -->
     <div class="flex flex-col items-center justify-center h-96">
       <div class="alert alert-error max-w-md">
-        <Icon name="exclamation-triangle" size="lg" />
+        <Icon name="warning-triangle-1" size="lg" />
         <div>
           <h3 class="font-bold">Erreur de chargement</h3>
           <div class="text-xs">{error}</div>

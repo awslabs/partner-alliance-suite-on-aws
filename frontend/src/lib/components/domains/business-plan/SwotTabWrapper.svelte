@@ -89,7 +89,7 @@
     },
     threats: {
       title: 'Menaces',
-      icon: 'exclamation-triangle',
+      icon: 'warning-triangle-1',
       color: 'text-orange-600',
       bgColor: 'bg-orange-50',
       borderColor: 'border-orange-200'

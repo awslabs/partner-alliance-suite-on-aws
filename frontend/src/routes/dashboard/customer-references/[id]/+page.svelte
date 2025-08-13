@@ -126,7 +126,7 @@
     <div class="not-found-container">
       <div class="not-found-content">
         <div class="not-found-icon">
-          <Icon name="document-not-found-6" />
+          <Icon name="not-found" />
         </div>
         <h3>Référence client non trouvée</h3>
         <p>La référence client demandée n'existe pas ou a été supprimée.</p>

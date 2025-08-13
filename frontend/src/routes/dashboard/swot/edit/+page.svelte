@@ -146,7 +146,7 @@
       </div>
     {:else if $businessPlanError}
       <div class="alert alert-error">
-        <Icon name="exclamation-triangle" size="sm" />
+        <Icon name="warning-triangle-1" size="sm" />
         <span>Erreur lors du chargement: {$businessPlanError}</span>
       </div>
     {:else if $currentBusinessPlan}
@@ -161,7 +161,7 @@
       </div>
     {:else}
       <div class="alert alert-warning">
-        <Icon name="exclamation-triangle" size="sm" />
+        <Icon name="warning-triangle-1" size="sm" />
         <span>Business Plan non trouvé</span>
       </div>
     {/if}

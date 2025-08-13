@@ -29,7 +29,7 @@
     <!-- Logo et titre -->
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 bg-primary text-primary-content rounded-lg flex items-center justify-center">
-        <Icon name="header-icon" />
+        <Icon name="logo" />
       </div>
       <div class="brand-text">
         <h1>Churros Machine</h1>
@@ -53,7 +53,7 @@
             <span class="user-email">{$currentUser.email}</span>
             <span class="user-role">Utilisateur</span>
           </div>
-          <Icon name="header-icon-1" className="chevron" />
+          <Icon name="dropdown-arrow" className="chevron" />
         </button>
         
         {#if showUserMenu}
@@ -72,12 +72,12 @@
             
             <div class="menu-items">
               <a href="/dashboard" class="menu-item">
-                <Icon name="folder-open-1" />
+                <Icon name="folder-open" />
                 Tableau de bord
               </a>
               
               <button class="menu-item danger" on:click={handleSignOut}>
-                <Icon name="sign-out-1" />
+                <Icon name="sign-in" />
                 Se déconnecter
               </button>
             </div>

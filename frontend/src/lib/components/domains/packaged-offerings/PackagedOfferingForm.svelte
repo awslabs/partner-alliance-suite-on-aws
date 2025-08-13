@@ -964,7 +964,7 @@
       <div class="mt-6">
         <h4 class="text-lg font-semibold mb-3">Field Ready Kit (FRK)</h4>
         <div class="alert alert-warning mb-4">
-          <Icon name="exclamation-triangle" size="lg" className="shrink-0" />
+          <Icon name="warning-triangle-1" size="lg" className="shrink-0" />
           <span class="text-sm">
             <strong>Important :</strong> Ces URLs doivent être privées et accessibles uniquement aux équipes internes et aux partenaires AWS autorisés.
           </span>

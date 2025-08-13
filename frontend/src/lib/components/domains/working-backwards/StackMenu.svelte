@@ -284,7 +284,7 @@
           <span class="loading loading-spinner loading-xs"></span>
           Dépilage...
         {:else}
-          <Icon name="archive-box-x-mark" size="sm" />
+          <Icon name="archive-box-arrow-down" size="sm" />
           Tout dépiler
         {/if}
       </button>

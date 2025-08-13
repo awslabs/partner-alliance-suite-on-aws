@@ -138,7 +138,7 @@
             aria-label={detailsExpanded ? 'Masquer les détails' : 'Afficher les détails'}
             title={detailsExpanded ? 'Masquer les détails' : 'Afficher les détails'}
           >
-            <i class="fas fa-{detailsExpanded ? 'chevron-up' : 'chevron-down'}"></i>
+            <i class="fas fa-{detailsExpanded ? 'chevron-up' : 'dropdown-arrow'}"></i>
           </button>
         {/if}
 

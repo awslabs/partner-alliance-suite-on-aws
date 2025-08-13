@@ -50,7 +50,7 @@
         <div class="rounded-md bg-red-50 p-4">
           <div class="flex">
             <div class="flex-shrink-0">
-              <Icon name="error-circle-1" className="h-5 w-5 text-red-400" />
+              <Icon name="error" className="h-5 w-5 text-red-400" />
             </div>
             <div class="ml-3">
               <h3 class="text-sm font-medium text-red-800">

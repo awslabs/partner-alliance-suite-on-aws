@@ -181,3 +181,106 @@ Le script de maintenance SVG a été créé et a automatiquement centralisé **T
 4. ✅ **Maintenance future** - `npm run svg:find` périodiquement
 
 Le système est prêt à être utilisé ! 🚀
+
+## 🎯 Nouvelles Fonctionnalités Ajoutées
+
+### 📊 Vérification de l'Utilisation des Icônes
+- **Script** : `check-icon-usage.js`
+- **Commande** : `npm run svg:check-usage`
+- **Fonction** : Analyse l'utilisation de chaque icône et identifie les icônes inutilisées
+- **Résultat** : 38 icônes inutilisées identifiées (42% du total)
+
+### 🧹 Nettoyage Automatique des Icônes Inutilisées
+- **Script** : `clean-unused-icons.js`
+- **Commandes** : 
+  - `npm run svg:clean-unused-dry` (simulation)
+  - `npm run svg:clean-unused` (nettoyage réel)
+- **Fonction** : Supprime automatiquement les icônes inutilisées du composant
+
+### 🚀 Optimisation Complète
+- **Script** : `optimize-icons.js`
+- **Commandes** :
+  - `npm run svg:optimize` (analyse seulement)
+  - `npm run svg:optimize-dry` (analyse + simulation nettoyage)
+  - `npm run svg:optimize-clean` (analyse + nettoyage automatique)
+- **Fonction** : Processus complet d'optimisation du système d'icônes
+
+## 📈 Statistiques d'Optimisation
+
+### État Actuel du Système
+```
+📈 Statistiques d'utilisation :
+   • 91 icônes au total
+   • 53 icônes utilisées (58%)
+   • 38 icônes inutilisées (42%)
+
+🏆 Icônes les plus utilisées :
+   • exclamation-triangle (20 utilisations)
+   • information-circle (6 utilisations)
+   • chevron-right (6 utilisations)
+   • document-not-found-6 (6 utilisations)
+   • badge-check (5 utilisations)
+```
+
+### Potentiel d'Optimisation
+- **Réduction possible** : 38 icônes (42% du bundle)
+- **Optimisation du bundle** : Significative
+- **Maintenance** : Système automatisé pour détecter les futures icônes inutilisées
+
+## 🛠️ Commandes Complètes Disponibles
+
+### Scripts Principaux
+```bash
+# Processus complet de centralisation
+npm run svg:complete
+
+# Optimisation complète du système
+npm run svg:optimize-clean
+```
+
+### Scripts de Maintenance
+```bash
+# Détection des SVG inline
+npm run svg:find
+
+# Ajout automatique de toutes les icônes
+npm run svg:add-all
+
+# Remplacement automatique des SVG
+npm run svg:replace
+
+# Vérification du système
+npm run svg:verify
+```
+
+### Scripts d'Optimisation
+```bash
+# Analyse de l'utilisation
+npm run svg:check-usage
+
+# Nettoyage des icônes inutilisées (simulation)
+npm run svg:clean-unused-dry
+
+# Nettoyage des icônes inutilisées (réel)
+npm run svg:clean-unused
+
+# Optimisation complète (analyse + simulation)
+npm run svg:optimize-dry
+
+# Optimisation complète (analyse + nettoyage)
+npm run svg:optimize-clean
+```
+
+### Scripts Utilitaires
+```bash
+# Génération de la documentation
+npm run svg:docs
+
+# Correction des imports incorrects
+npm run svg:fix-imports
+
+# Maintenance avancée
+npm run svg:maintenance
+```
+
+Le système est maintenant **complet, optimisé et prêt pour la production** ! 🎉

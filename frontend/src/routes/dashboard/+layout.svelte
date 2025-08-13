@@ -122,7 +122,7 @@
                   class:text-white={isPortfolioActive}
                 >
                   Portfolio
-                  <Icon name="chevron-down" size="sm" className="ml-1" />
+                  <Icon name="dropdown-arrow" size="sm" className="ml-1" />
                 </div>
                 <ul role="menu" tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200">
                   {#each portfolioItems as item}
@@ -151,7 +151,7 @@
                   class:text-white={isPlanActive}
                 >
                   Plan
-                  <Icon name="chevron-down" size="sm" className="ml-1" />
+                  <Icon name="dropdown-arrow" size="sm" className="ml-1" />
                 </div>
                 <ul role="menu" tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200">
                   {#each planItems as item}

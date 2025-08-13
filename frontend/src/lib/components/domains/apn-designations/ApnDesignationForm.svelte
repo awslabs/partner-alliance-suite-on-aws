@@ -384,7 +384,7 @@
 
       {#if formData.statut === 'passée' && !formData.dateObtention}
         <div class="alert alert-warning mt-4">
-          <Icon name="exclamation-triangle" size="lg" className="shrink-0" />
+          <Icon name="warning-triangle-1" size="lg" className="shrink-0" />
           <span class="text-sm">
             <strong>Attention :</strong> Une date d'obtention est requise pour une désignation passée.
           </span>

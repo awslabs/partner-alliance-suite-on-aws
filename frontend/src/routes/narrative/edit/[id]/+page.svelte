@@ -639,7 +639,7 @@
             <div class="flex items-center gap-2">
               {#if hasUnsavedChanges}
                 <span class="badge badge-warning badge-sm animate-pulse">
-                  <Icon name="warning-triangle-fill" size="xs" className="mr-1" />
+                  <Icon name="warning" size="xs" className="mr-1" />
                   Non sauvegardé
                 </span>
               {:else}
@@ -690,7 +690,7 @@
     {/if}
     
     <div id="success-message" class="alert alert-success mb-4 hidden">
-      <Icon name="check-circle-1" size="lg" className="stroke-current shrink-0 h-6 w-6" />
+      <Icon name="check-circle" size="lg" className="stroke-current shrink-0 h-6 w-6" />
       <span>Narrative sauvegardé avec succès!</span>
     </div>
     

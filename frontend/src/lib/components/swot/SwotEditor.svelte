@@ -207,7 +207,7 @@
       title: "Risques",
       subtitle: "Threats",
       description: "Facteurs externes négatifs",
-      icon: "exclamation-triangle-fill",
+      icon: "warning-triangle-1",
       color: "text-orange-700",
       bgColor: "bg-orange-50/50",
       borderColor: "border-orange-200",

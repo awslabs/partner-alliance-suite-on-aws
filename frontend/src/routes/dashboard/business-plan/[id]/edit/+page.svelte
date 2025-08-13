@@ -91,7 +91,7 @@
   </div>
 {:else if $businessPlanError}
   <div class="alert alert-error max-w-2xl mx-auto mt-8">
-    <Icon name="exclamation-triangle" size="lg" />
+    <Icon name="warning-triangle-1" size="lg" />
     <div>
       <h3 class="font-bold">Erreur de chargement</h3>
       <div class="text-xs">{$businessPlanError}</div>
@@ -207,7 +207,7 @@
   </main>
 {:else}
   <div class="alert alert-warning max-w-2xl mx-auto mt-8">
-    <Icon name="exclamation-triangle" size="lg" />
+    <Icon name="warning-triangle-1" size="lg" />
     <div>
       <h3 class="font-bold">Business Plan non trouvé</h3>
       <div class="text-xs">Le Business Plan demandé n'existe pas ou a été supprimé.</div>
