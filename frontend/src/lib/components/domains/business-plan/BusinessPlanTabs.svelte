@@ -6,6 +6,7 @@
     RoadmapConfig,
   } from "$lib/types/solution-matrix";
   import type { SwotItem } from "$lib/types/domains.types";
+  import type { SwotData } from "$lib/types/swot.types";
   import Icon from "$lib/components/ui/Icon.svelte";
   import { SwotEditor } from "$lib/components/swot";
   import MatrixTabWrapper from "./MatrixTabWrapper.svelte";
@@ -46,6 +47,7 @@
   // Data storage
   let matrixData: SolutionMatrix | null = null;
   let roadmapData: RoadmapConfig | null = null;
+  let swotData: SwotData = { strengths: [], weaknesses: [], opportunities: [], threats: [] };
 
 
   // Track if data has been loaded at least once to avoid flicker
@@ -155,7 +157,27 @@
           roadmapData = data;
           break;
         case "swot":
-          // SWOT data is now stored directly in businessPlan.swotData
+          const swotResponse = await tabDataManager.getSwotData(businessPlan.id);
+          // Convertir les SwotItem de l'API vers le format attendu par SwotEditor
+          swotData = {
+            strengths: swotResponse.itemsByCategory.strengths.map(item => ({
+              text: item.title,
+              actionPlan: item.actionPlan || ''
+            })),
+            weaknesses: swotResponse.itemsByCategory.weaknesses.map(item => ({
+              text: item.title,
+              actionPlan: item.actionPlan || ''
+            })),
+            opportunities: swotResponse.itemsByCategory.opportunities.map(item => ({
+              text: item.title,
+              actionPlan: item.actionPlan || ''
+            })),
+            threats: swotResponse.itemsByCategory.threats.map(item => ({
+              text: item.title,
+              actionPlan: item.actionPlan || ''
+            }))
+          };
+          data = swotData;
           break;
       }
 
@@ -198,7 +220,7 @@
         roadmapData = null;
         break;
       case "swot":
-        // SWOT data is now stored directly in businessPlan.swotData
+        swotData = { strengths: [], weaknesses: [], opportunities: [], threats: [] };
         break;
     }
 
@@ -427,7 +449,7 @@
 
 {#if activeTab === "swot"}
   <!-- SWOT avec en-tête -->
-  {#if businessPlan.swotData && (businessPlan.swotData.strengths?.length > 0 || businessPlan.swotData.weaknesses?.length > 0 || businessPlan.swotData.opportunities?.length > 0 || businessPlan.swotData.threats?.length > 0)}
+  {#if swotData && (swotData.strengths?.length > 0 || swotData.weaknesses?.length > 0 || swotData.opportunities?.length > 0 || swotData.threats?.length > 0)}
     <div class="w-full">
       <div class="flex justify-between items-center mb-4">
         <div>
@@ -454,7 +476,7 @@
         </div>
       </div>
       <SwotEditor 
-        swotData={businessPlan.swotData} 
+        swotData={swotData} 
         readonly={true}
       />
     </div>

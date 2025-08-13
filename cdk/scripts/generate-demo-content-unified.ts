@@ -27,26 +27,26 @@
  */
 
 import { TABLES } from './demo-generation/config';
-import { 
-  generateCustomerReferences, 
-  generatePackagedOfferings, 
-  generateAPNDesignations 
+import {
+  generateCustomerReferences,
+  generatePackagedOfferings,
+  generateAPNDesignations
 } from './demo-generation/wave1-base-data';
 import { generateBusinessPlans } from './demo-generation/wave2-business-plans';
-import { 
-  generateSwotItems, 
-  generateSolutionMatrices, 
-  generateNarratives 
+import {
+  generateSwotItems,
+  generateSolutionMatrices,
+  generateNarratives
 } from './demo-generation/wave3-bp-dependent';
-import { 
-  generateCVPs, 
-  generateWorkingBackwardsAnalyses, 
-  generateWorkingBackwardsPostIts 
+import {
+  generateCVPs,
+  generateWorkingBackwardsAnalyses,
+  generateWorkingBackwardsPostIts
 } from './demo-generation/wave4-cvp';
-import { 
-  validateAndFixData, 
-  validateDataIntegrity, 
-  batchInsert 
+import {
+  validateAndFixData,
+  validateDataIntegrity,
+  batchInsert
 } from './demo-generation/validation-utils';
 
 // Fonction principale
@@ -119,27 +119,38 @@ async function main(): Promise<void> {
     if (!isDryRun) {
       console.log('\n💾 Insertion dans DynamoDB dans l\'ordre des dépendances...');
 
-      // PREMIÈRE VAGUE : données de base
-      console.log('   📊 Insertion première vague...');
-      await batchInsert(TABLES.CUSTOMER_REFERENCES, customerReferences);
-      await batchInsert(TABLES.PACKAGED_OFFERINGS, packagedOfferings);
-      await batchInsert(TABLES.APN_DESIGNATIONS, apnDesignations);
+      try {
+        // PREMIÈRE VAGUE : données de base
+        console.log('   📊 Insertion première vague...');
+        await batchInsert(TABLES.CUSTOMER_REFERENCES, customerReferences);
+        await batchInsert(TABLES.PACKAGED_OFFERINGS, packagedOfferings);
+        await batchInsert(TABLES.APN_DESIGNATIONS, apnDesignations);
 
-      // DEUXIÈME VAGUE : business plans
-      console.log('   📋 Insertion deuxième vague...');
-      await batchInsert(TABLES.BUSINESS_PLANS, businessPlans);
+        // DEUXIÈME VAGUE : business plans
+        console.log('   📋 Insertion deuxième vague...');
+        await batchInsert(TABLES.BUSINESS_PLANS, businessPlans);
 
-      // TROISIÈME VAGUE : contenus dépendants des BP
-      console.log('   🔄 Insertion troisième vague...');
-      await batchInsert(TABLES.SWOT_ITEMS, swotItems);
-      await batchInsert(TABLES.SOLUTION_MATRIX, solutionMatrices);
-      await batchInsert(TABLES.NARRATIVES, narratives);
+        // TROISIÈME VAGUE : contenus dépendants des BP
+        console.log('   🔄 Insertion troisième vague...');
+        await batchInsert(TABLES.SWOT_ITEMS, swotItems);
+        await batchInsert(TABLES.SOLUTION_MATRIX, solutionMatrices);
+        await batchInsert(TABLES.NARRATIVES, narratives);
 
-      // QUATRIÈME VAGUE : CVP
-      console.log('   🎯 Insertion quatrième vague...');
-      await batchInsert(TABLES.CVP, cvps);
-      await batchInsert(TABLES.WORKING_BACKWARDS_ANALYSIS, workingBackwardsAnalyses);
-      await batchInsert(TABLES.WORKING_BACKWARDS_POSTITS, workingBackwardsPostIts);
+        // QUATRIÈME VAGUE : CVP
+        console.log('   🎯 Insertion quatrième vague...');
+        await batchInsert(TABLES.CVP, cvps);
+        await batchInsert(TABLES.WORKING_BACKWARDS_ANALYSIS, workingBackwardsAnalyses);
+        await batchInsert(TABLES.WORKING_BACKWARDS_POSTITS, workingBackwardsPostIts);
+      } catch (error: any) {
+        if (error.message?.includes('credentials') || error.message?.includes('mwinit')) {
+          console.log('\n⚠️  Problème d\'authentification AWS détecté.');
+          console.log('   Pour insérer les données en base, authentifiez-vous d\'abord :');
+          console.log('   mwinit -o');
+          console.log('\n   Les données ont été générées avec succès mais pas insérées.');
+        } else {
+          throw error;
+        }
+      }
     } else {
       console.log('\n🔍 Mode test - Insertion en base ignorée');
     }
@@ -214,11 +225,11 @@ async function main(): Promise<void> {
       return acc;
     }, {} as Record<string, number>);
 
-    const businessPlansWithSwot = businessPlans.filter(bp => 
+    const businessPlansWithSwot = businessPlans.filter(bp =>
       swotItems.some(item => item.businessPlanId === bp.id)
     ).length;
 
-    const businessPlansWithNarratives = businessPlans.filter(bp => 
+    const businessPlansWithNarratives = businessPlans.filter(bp =>
       narratives.some(narrative => narrative.businessPlanId === bp.id)
     ).length;
 
@@ -228,7 +239,7 @@ async function main(): Promise<void> {
     console.log(`   • Narratives → Longueur moyenne: ${Math.round(narratives.reduce((sum, n) => sum + n.content.length, 0) / narratives.length)} caractères`);
 
     console.log('\n✅ Toutes les données sont garanties cohérentes !');
-    
+
     console.log('\n💡 INFORMATIONS IMPORTANTES:');
     console.log('   • Si des tables ont été ignorées, déployez l\'infrastructure : npm run deploy');
     console.log('   • Pour vérifier l\'état des tables : npm run check-tables-status');

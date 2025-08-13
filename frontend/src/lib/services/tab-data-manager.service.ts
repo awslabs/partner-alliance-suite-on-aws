@@ -21,7 +21,16 @@ export interface TabDataCache {
   data: {
     matrix?: CachedData<SolutionMatrix | null>;
     roadmap?: CachedData<RoadmapConfig | null>;
-    swot?: CachedData<SwotItem[]>;
+    swot?: CachedData<{
+      businessPlanId: string;
+      items: SwotItem[];
+      itemsByCategory: {
+        strengths: SwotItem[];
+        weaknesses: SwotItem[];
+        opportunities: SwotItem[];
+        threats: SwotItem[];
+      };
+    }>;
   };
   lastUpdated: Date;
 }
@@ -119,25 +128,53 @@ export class TabDataManager {
   /**
    * Récupère les données SWOT pour un Business Plan
    */
-  async getSwotData(businessPlanId: string): Promise<SwotItem[]> {
+  async getSwotData(businessPlanId: string): Promise<{
+    businessPlanId: string;
+    items: SwotItem[];
+    itemsByCategory: {
+      strengths: SwotItem[];
+      weaknesses: SwotItem[];
+      opportunities: SwotItem[];
+      threats: SwotItem[];
+    };
+  }> {
     
     const cached = this.getCachedData(businessPlanId, 'swot');
     if (cached && !this.isStale(cached)) {
-      return cached.data as SwotItem[];
+      return cached.data as {
+        businessPlanId: string;
+        items: SwotItem[];
+        itemsByCategory: {
+          strengths: SwotItem[];
+          weaknesses: SwotItem[];
+          opportunities: SwotItem[];
+          threats: SwotItem[];
+        };
+      };
     }
 
     try {
       const response = await SwotService.getByBusinessPlanId(businessPlanId);
-      const data = response.items || [];
-      this.setCachedData(businessPlanId, 'swot', data);
-      return data;
+      // Retourner l'objet complet avec itemsByCategory
+      this.setCachedData(businessPlanId, 'swot', response);
+      return response;
     } catch (error) {
       logger.error("TabDataManager: Error fetching SWOT data:", error);
       
-      // Si c'est une erreur 404 ou pas de données, retourner un tableau vide au lieu de throw
+      // Si c'est une erreur 404 ou pas de données, retourner un objet vide au lieu de throw
       if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
-        this.setCachedData(businessPlanId, 'swot', []);
-        return [];
+        const emptyResponse = {
+          businessPlanId,
+          items: [],
+          itemsByCategory: {
+            strengths: [],
+            weaknesses: [],
+            opportunities: [],
+            threats: []
+          }
+        };
+        this.setCachedData(businessPlanId, 'swot', emptyResponse);
+        return emptyResponse;
       }
       
       this.handleError(error, businessPlanId, 'swot');

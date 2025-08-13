@@ -1,0 +1,108 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
+  import { page } from '$app/stores';
+  import { solutionMatrixService } from '$lib/services';
+  import { logger } from '$lib/utils/logger';
+  import type { SolutionMatrix } from '$lib/types/domains.types';
+  import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
+  import ErrorMessage from '$lib/components/ui/ErrorMessage.svelte';
+  import Icon from '$lib/components/ui/Icon.svelte';
+
+  // État
+  let matrices: SolutionMatrix[] = [];
+  let isLoading = false;
+  let error: string | null = null;
+
+  // Charger les matrices
+  const loadMatrices = async () => {
+    isLoading = true;
+    error = null;
+
+    try {
+      matrices = await solutionMatrixService.getAll();
+      logger.info('Matrices chargées', { count: matrices.length });
+    } catch (err) {
+      logger.error('Erreur lors du chargement des matrices', err);
+      error = 'Impossible de charger les matrices';
+    } finally {
+      isLoading = false;
+    }
+  };
+
+  // Navigation vers l'édition
+  const handleEdit = (matrixId: string) => {
+    goto(`/dashboard/matrix/${matrixId}/edit`);
+  };
+
+  // Navigation vers la création
+  const handleCreate = () => {
+    goto('/dashboard/matrix/create');
+  };
+
+  onMount(() => {
+    loadMatrices();
+  });
+</script>
+
+<svelte:head>
+  <title>Matrices de Solution - Dashboard</title>
+</svelte:head>
+
+<div class="container mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold text-gray-900">Matrices de Solution</h1>
+    <button
+      class="btn btn-primary"
+      on:click={handleCreate}
+    >
+      <Icon name="plus" class="w-4 h-4 mr-2" />
+      Nouvelle Matrice
+    </button>
+  </div>
+
+  {#if isLoading}
+    <LoadingSpinner size="lg" text="Chargement des matrices..." />
+  {:else if error}
+    <ErrorMessage message={error} />
+    <button class="btn btn-outline mt-4" on:click={loadMatrices}>
+      Réessayer
+    </button>
+  {:else if matrices.length === 0}
+    <div class="text-center py-12">
+      <Icon name="grid" class="w-16 h-16 mx-auto text-gray-400 mb-4" />
+      <h3 class="text-lg font-medium text-gray-900 mb-2">Aucune matrice trouvée</h3>
+      <p class="text-gray-500 mb-4">Créez votre première matrice de solution</p>
+      <button class="btn btn-primary" on:click={handleCreate}>
+        <Icon name="plus" class="w-4 h-4 mr-2" />
+        Créer une matrice
+      </button>
+    </div>
+  {:else}
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {#each matrices as matrix}
+        <div class="card bg-base-100 shadow-xl">
+          <div class="card-body">
+            <h2 class="card-title">{matrix.name}</h2>
+            <p class="text-sm text-gray-600">{matrix.description}</p>
+            
+            <div class="flex items-center gap-2 mt-2">
+              <span class="badge badge-outline">{matrix.status}</span>
+              <span class="text-xs text-gray-500">v{matrix.version}</span>
+            </div>
+
+            <div class="card-actions justify-end mt-4">
+              <button 
+                class="btn btn-sm btn-outline"
+                on:click={() => handleEdit(matrix.id)}
+              >
+                <Icon name="edit" class="w-4 h-4 mr-1" />
+                Modifier
+              </button>
+            </div>
+          </div>
+        </div>
+      {/each}
+    </div>
+  {/if}
+</div>
