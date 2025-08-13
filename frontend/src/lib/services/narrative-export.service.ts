@@ -2,6 +2,7 @@ import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, Bord
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import type { Narrative } from '../types';
+import { logger } from '$lib/utils/logger';
 
 /**
  * Service pour l'export des narratives au format DOCX
@@ -176,7 +177,7 @@ export class NarrativeExportService {
       
       return blob;
     } catch (error) {
-      console.error('Erreur lors de l\'export DOCX:', error);
+      logger.error("Error occurred");
       throw new Error('Erreur lors de la génération du document DOCX');
     }
   }
@@ -210,7 +211,7 @@ export class NarrativeExportService {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (error) {
-      console.error('Erreur lors du téléchargement du DOCX:', error);
+      logger.error("Erreur lors du téléchargement du DOCX:", error);
       throw error;
     }
   }

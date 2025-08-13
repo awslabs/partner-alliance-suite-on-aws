@@ -125,16 +125,77 @@
     "plus-circle": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z",
     "minus-circle": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11H7v-2h10v2z",
     "arrow-trending-up": "M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.94",
+    "grip-vertical": "M10 9a2 2 0 100-4 2 2 0 000 4zM10 15a2 2 0 100-4 2 2 0 000 4zM10 21a2 2 0 100-4 2 2 0 000 4z",
     "exclamation-triangle-fill": "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z",
     "swot": "M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z",
     "trophy": "M5.166 2.621v.858c-1.035.148-2.059.33-3.071.543a.9.9 0 0 0-.606.81v.03a1 1 0 0 0 .131.448l2.394 4.111a3.693 3.693 0 0 0 3.248 1.928h.006c.7 0 1.371-.331 1.845-.89l1.779-2.102a1.58 1.58 0 0 1 2.416 0l1.779 2.102a2.548 2.548 0 0 0 1.845.89h.006a3.693 3.693 0 0 0 3.248-1.928l2.394-4.111a1 1 0 0 0 .131-.448v-.03a.9.9 0 0 0-.606-.81c-1.012-.213-2.036-.395-3.071-.543V2.62a1.125 1.125 0 0 0-1.125-1.125H6.291A1.125 1.125 0 0 0 5.166 2.621zM7.5 5.25a.75.75 0 0 1 .75-.75h7.5a.75.75 0 0 1 0 1.5h-7.5a.75.75 0 0 1-.75-.75zm.75 2.25a.75.75 0 0 0 0 1.5h7.5a.75.75 0 0 0 0-1.5h-7.5zM8.25 12a.75.75 0 0 1 .75-.75h6a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75z",
     "target": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",
     "arrow-up-circle": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm1-13h-2v6l-2.5-2.5-1.42 1.42L12 18.84l4.92-4.92L15.5 12.5 13 15V7z",
     "trending-up-arrow": "M7 14l3-3 3 3 5-5m0 0h-4m4 0v4",
-  };
+    
+    // Text Formatting
+    "bold": "M3 5a1 1 0 011-1h5.5a2.5 2.5 0 010 5H4v2h4.5a2.5 2.5 0 010 5H4a1 1 0 01-1-1V5z",
+    "italic": "M8 5a1 1 0 000 2h1.5L7.5 13H6a1 1 0 000 2h4a1 1 0 000-2h-1.5L10.5 7H12a1 1 0 000-2H8z",
+    "code-inline": "M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4",
+    "list-bullet": "M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 16a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z",
+    "list-numbered": "M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2",
+    "quote": "M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z",
+    "code-block": "M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z",
+    "table": "M3 10h18M3 14h18m-9-4v8m-7 0V4a1 1 0 011-1h16a1 1 0 011 1v16a1 1 0 01-1 1H5a1 1 0 01-1-1V10z",
+    "horizontal-rule": "M20 12H4",
+    
+    // Status indicators with fill-rule
+    "warning-triangle-fill": "M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z",
+    "check-fill": "M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z",
+    "x-circle-fill": "M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z",
+    
+    // Matrix grid specific icons
+    "add-row": "M2 6h20v2H2V6zm0 4h20v2H2v-2zm0 4h20v2H2v-2z M12 8v8M8 12h8",
+    "add-column": "M6 2v20h2V2H6zm4 0v20h2V2h-2zm4 0v20h2V2h-2z M12 8v8M8 12h8",
+    
+    // Nouvelles icônes trouvées dans le code
+    "document-not-found": "M9.172 16.172a4 4 0 015.656 0M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+    "sign-out": "M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1",
+    "folder-open": "M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z M8 5v4M16 5v4",
+    "download-document": "M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+    "error-circle": "M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z",
+  
+    // Icônes ajoutées automatiquement le 13/08/2025
+    "check-circle-1": "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
+    "chevron-left-1": "M15 19l-7-7 7-7",
+    "chevron-right-1": "M9 5l7 7-7 7",
+    "document-not-found-1": "M9.172 16.172a4 4 0 015.656 0M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+    "document-not-found-2": "M9.172 16.172a4 4 0 015.656 0M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+    "document-not-found-3": "M9.172 16.172a4 4 0 015.656 0M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+    "document-not-found-4": "M9.172 16.172a4 4 0 015.656 0M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+    "document-not-found-5": "M9.172 16.172a4 4 0 015.656 0M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+    "document-not-found-6": "M9.172 16.172a4 4 0 015.656 0M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+    "download-document-1": "M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+    "error-circle-1": "M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z",
+    "folder-open-1": "M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z M8 5v4M16 5v4",
+    "header-icon": "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-4m-5 0H3m2 0h4M9 7h6m-6 4h6m-6 4h6",
+    "header-icon-1": "M19 9l-7 7-7-7",
+    "pencil-edit": "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z",
+    "plus-add": "M12 4v16m8-8H4",
+    "plus-add-1": "M12 4v16m8-8H4",
+    "plus-add-2": "M12 4v16m8-8H4",
+    "sign-out-1": "M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1",
+    "svg-40a95877": "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+    "svg-82ddfdc7": "M {connection.from.x} {connection.from.y} C {connection.from.x + 50} {connection.from.y}, {connection.to.x - 50} {connection.to.y}, {connection.to.x} {connection.to.y} M-3,-3 L3,3 M3,-3 L-3,3",
+    "trash-delete": "M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16",
+    "warning-triangle": "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z",
+    "warning-triangle-1": "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z",
+    "warning-triangle-2": "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z",
+    "warning-triangle-3": "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z",
+    "warning-triangle-4": "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z",
+    "warning-triangle-5": "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z",
+    "x-circle-1": "M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z",
+};
 
   $: iconPath = iconPaths[name] || iconPaths["x"];
   $: classes = `${sizeClasses[size]} ${className}`.trim();
+  $: isFillIcon = ["warning-triangle-fill", "check-fill", "x-circle-fill", "bold", "italic", "list-bullet", "quote"].includes(name);
+  $: isComplexIcon = ["add-row", "add-column"].includes(name);
 </script>
 
 {#if name === "swot"}
@@ -156,6 +217,42 @@
   <text x="18" y="9" text-anchor="middle" font-size="7" font-weight="normal" fill="currentColor" stroke="none">W</text>
   <text x="6" y="19" text-anchor="middle" font-size="7" font-weight="normal" fill="currentColor" stroke="none">O</text>
   <text x="18" y="19" text-anchor="middle" font-size="7" font-weight="normal" fill="currentColor" stroke="none">T</text>
+</svg>
+{:else if name.includes("-fill") || name === "warning-triangle-fill" || name === "check-fill" || name === "x-circle-fill"}
+<svg
+  class={classes}
+  fill="currentColor"
+  viewBox="0 0 20 20"
+>
+  <path fill-rule="evenodd" d={iconPath} clip-rule="evenodd" />
+</svg>
+{:else if isComplexIcon}
+<svg
+  class={classes}
+  fill="currentColor"
+  viewBox="0 0 24 24"
+>
+  {#if name === "add-row"}
+    <rect x="2" y="6" width="20" height="2" rx="1"/>
+    <rect x="2" y="10" width="20" height="2" rx="1"/>
+    <rect x="2" y="14" width="20" height="2" rx="1"/>
+    <circle cx="12" cy="12" r="8" fill="white" stroke="currentColor" stroke-width="1"/>
+    <path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  {:else if name === "add-column"}
+    <rect x="6" y="2" width="2" height="20" rx="1"/>
+    <rect x="10" y="2" width="2" height="20" rx="1"/>
+    <rect x="14" y="2" width="2" height="20" rx="1"/>
+    <circle cx="12" cy="12" r="8" fill="white" stroke="currentColor" stroke-width="1"/>
+    <path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  {/if}
+</svg>
+{:else if isFillIcon}
+<svg
+  class={classes}
+  fill="currentColor"
+  viewBox="0 0 20 20"
+>
+  <path fill-rule="evenodd" d={iconPath} clip-rule="evenodd" />
 </svg>
 {:else}
 <svg

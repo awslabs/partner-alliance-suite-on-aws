@@ -147,7 +147,6 @@ export const validateConfig = (): boolean => {
   );
 
   if (hasPlaceholders) {
-    console.warn('⚠️ Configuration AWS incomplète - des valeurs placeholder sont présentes');
     return false;
   }
 

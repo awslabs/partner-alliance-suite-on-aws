@@ -124,7 +124,6 @@
   const loadRelatedData = async () => {
     try {
       loadingCustomerReferences = true;
-      console.log('🔄 Chargement intelligent des données liées...');
       
       // Extraire les IDs uniques des références clients depuis les offres packagées
       const customerReferenceIds = new Set<string>();
@@ -136,7 +135,6 @@
       });
       
       const uniqueIds = Array.from(customerReferenceIds);
-      console.log(`📋 ${uniqueIds.length} références clients uniques à charger:`, uniqueIds);
       
       if (uniqueIds.length > 0) {
         // Utiliser le service batch pour charger seulement les références nécessaires
@@ -149,13 +147,10 @@
           customerReferencesMap.set(ref.id, ref);
         });
         
-        console.log(`✅ ${references.length}/${uniqueIds.length} références clients chargées avec succès`);
       } else {
-        console.log('ℹ️ Aucune référence client à charger');
         customerReferencesMap = new Map();
       }
     } catch (error) {
-      console.error('❌ Erreur chargement données liées:', error);
       customerReferencesMap = new Map();
     } finally {
       loadingCustomerReferences = false;
@@ -165,15 +160,13 @@
   const getCustomerReferenceInfo = (referenceId?: string) => {
     if (!referenceId) return null;
     const ref = customerReferencesMap.get(referenceId);
-    console.log('🔍 Recherche référence client:', referenceId, 'trouvée:', !!ref, ref?.clientName);
     return ref;
   };
 
   // Recharger les données liées quand les offres packagées changent
   $: if (packagedOfferings && packagedOfferings.length > 0) {
-    console.log('📦 Offres packagées reçues:', packagedOfferings.length);
     packagedOfferings.forEach((offering, index) => {
-      console.log(`📦 Offre ${index + 1}:`, {
+      console.debug('Processing offering:', {
         name: offering.name,
         id: offering.id,
         primaryCustomerReferenceId: offering.primaryCustomerReferenceId,

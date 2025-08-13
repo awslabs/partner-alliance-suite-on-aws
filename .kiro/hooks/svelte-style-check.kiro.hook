@@ -1,10 +1,10 @@
 {
-  "enabled": true,
-  "name": "Svelte Style Checker",
+  "enabled": false,
+  "name": "03 - Svelte Style Checker",
   "description": "Monitors all Svelte files to ensure they only use Tailwind CSS classes and Daisy UI components, preventing custom CSS usage",
   "version": "1",
   "when": {
-    "type": "fileEdited",
+    "type": "userTriggered",
     "patterns": [
       "frontend/src/**/*.svelte"
     ]

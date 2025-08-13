@@ -13,6 +13,7 @@ import {
 } from '$lib/types/domains.types';
 import type { PaginatedResponse } from '$lib/types/api.types';
 import { apnDesignationsService } from '$lib/services/apn-designations.service';
+import { logger } from '$lib/utils/logger';
 
 // ============================================================================
 // TYPES INTERNES DU STORE
@@ -273,7 +274,7 @@ export const apnDesignationsActions = {
         sortOrder: params?.sortOrder || state.sortOrder
       }));
     } catch (error) {
-      console.error('Erreur chargement désignations APN:', error);
+      logger.error("Erreur chargement désignations APN:", error);
       apnDesignationsStore.update(state => ({
         ...state,
         loading: false,
@@ -294,7 +295,7 @@ export const apnDesignationsActions = {
         throw new Error('Désignation APN introuvable');
       }
     } catch (error) {
-      console.error('Erreur chargement désignation APN:', error);
+      logger.error("Erreur chargement désignation APN:", error);
       selectedApnDesignation.set(null);
       throw error;
     }
@@ -320,7 +321,7 @@ export const apnDesignationsActions = {
         throw new Error('Erreur lors de la création');
       }
     } catch (error) {
-      console.error('Erreur création désignation APN:', error);
+      logger.error("Erreur création désignation APN:", error);
       apnDesignationsOperations.update(ops => ({ ...ops, creating: false }));
       throw error;
     }
@@ -353,7 +354,7 @@ export const apnDesignationsActions = {
         throw new Error('Erreur lors de la mise à jour');
       }
     } catch (error) {
-      console.error('Erreur mise à jour désignation APN:', error);
+      logger.error("Erreur mise à jour désignation APN:", error);
       apnDesignationsOperations.update(ops => ({ ...ops, updating: false }));
       throw error;
     }
@@ -383,7 +384,7 @@ export const apnDesignationsActions = {
         throw new Error('Erreur lors de la suppression');
       }
     } catch (error) {
-      console.error('Erreur suppression désignation APN:', error);
+      logger.error("Erreur suppression désignation APN:", error);
       apnDesignationsOperations.update(ops => ({ ...ops, deleting: false }));
       throw error;
     }
@@ -407,7 +408,7 @@ export const apnDesignationsActions = {
         }
       }));
     } catch (error) {
-      console.error('Erreur recherche désignations APN:', error);
+      logger.error("Erreur recherche désignations APN:", error);
       throw error;
     }
   },
@@ -425,7 +426,7 @@ export const apnDesignationsActions = {
       
       apnDesignationsOperations.update(ops => ({ ...ops, loadingStats: false }));
     } catch (error) {
-      console.error('Erreur chargement statistiques:', error);
+      logger.error("Erreur chargement statistiques:", error);
       apnDesignationsOperations.update(ops => ({ ...ops, loadingStats: false }));
     }
   },
@@ -443,7 +444,7 @@ export const apnDesignationsActions = {
       
       apnDesignationsOperations.update(ops => ({ ...ops, loadingMetadata: false }));
     } catch (error) {
-      console.error('Erreur chargement métadonnées:', error);
+      logger.error("Erreur chargement métadonnées:", error);
       apnDesignationsOperations.update(ops => ({ ...ops, loadingMetadata: false }));
     }
   },
@@ -467,7 +468,7 @@ export const apnDesignationsActions = {
         throw new Error('Erreur lors du changement de statut');
       }
     } catch (error) {
-      console.error('Erreur changement statut:', error);
+      logger.error("Erreur changement statut:", error);
       throw error;
     }
   },
@@ -491,7 +492,7 @@ export const apnDesignationsActions = {
         throw new Error('Erreur lors de la planification du renouvellement');
       }
     } catch (error) {
-      console.error('Erreur planification renouvellement:', error);
+      logger.error("Erreur planification renouvellement:", error);
       throw error;
     }
   },
@@ -501,7 +502,7 @@ export const apnDesignationsActions = {
     try {
       return await this.changeStatus(id, 'archivée');
     } catch (error) {
-      console.error('Erreur archivage désignation:', error);
+      logger.error("Erreur archivage désignation:", error);
       throw error;
     }
   },

@@ -62,7 +62,6 @@
     }).format(amount);
   };
 
-  console.log("REF", reference)
 </script>
 
 <!-- Header avec logo et informations principales -->

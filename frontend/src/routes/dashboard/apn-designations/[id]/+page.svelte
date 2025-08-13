@@ -13,6 +13,7 @@
     APN_DESIGNATION_STATUSES
   } from '$lib/types/domains.types';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { logger } from "$lib/utils/logger";
 
   // État local
   let designation: APNDesignation | null = null;
@@ -35,7 +36,7 @@
 
   // Recharger les données quand l'ID change (navigation)
   $: if (designationId) {
-    console.log('🔄 Rechargement de la désignation:', designationId);
+    logger.debug("Rechargement de la désignation:", designationId);
     loadDesignation(designationId);
   }
 
@@ -51,7 +52,7 @@
       error = null;
       await apnDesignationsActions.loadApnDesignation(id);
     } catch (err) {
-      console.error('Erreur chargement désignation:', err);
+      logger.error("Erreur chargement désignation:", err);
       error = err instanceof Error ? err.message : 'Erreur lors du chargement de la désignation';
     } finally {
       loading = false;
@@ -73,7 +74,7 @@
         await apnDesignationsActions.deleteApnDesignation(designation.id);
         goto('/dashboard/apn-designations');
       } catch (err) {
-        console.error('Erreur suppression:', err);
+        logger.error("Erreur suppression:", err);
         error = err instanceof Error ? err.message : 'Erreur lors de la suppression';
       }
     }
@@ -166,9 +167,9 @@
 <main>
   <!-- Main Content -->
   {#if loading}
-    <div class="loading-container">
-      <div class="loading loading-spinner loading-lg"></div>
-      <p>Chargement de la désignation APN...</p>
+    <div class="flex flex-col items-center justify-center py-12">
+      <span class="loading loading-spinner loading-lg"></span>
+      <p class="mt-4 text-base-content/70">Chargement de la désignation APN...</p>
     </div>
   {:else if error}
     <div class="error-container">
@@ -353,14 +354,7 @@
     <div class="not-found-container">
       <div class="not-found-content">
         <div class="not-found-icon">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-            />
-          </svg>
+          <Icon name="svg-40a95877" />
         </div>
         <h3>Désignation APN non trouvée</h3>
         <p>La désignation APN demandée n'existe pas ou a été supprimée.</p>
@@ -372,55 +366,4 @@
   {/if}
 </main>
 
-<style>
-  .loading-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 3rem 0;
-  }
-
-  .error-container {
-    margin: 0 auto;
-    max-width: 42rem;
-    padding: 3rem 1rem;
-  }
-
-  .error-actions {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-    margin-top: 1.5rem;
-  }
-
-  .not-found-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 24rem;
-  }
-
-  .not-found-content {
-    text-align: center;
-  }
-
-  .not-found-icon {
-    margin: 0 auto 1rem;
-    height: 3rem;
-    width: 3rem;
-    color: #9ca3af;
-  }
-
-  .not-found-content h3 {
-    font-size: 1.125rem;
-    font-weight: 500;
-    color: #111827;
-    margin-bottom: 0.5rem;
-  }
-
-  .not-found-content p {
-    color: #6b7280;
-    margin-bottom: 1.5rem;
-  }
-</style>
+<!-- Tous les styles sont maintenant remplacés par les classes Tailwind dans le template -->

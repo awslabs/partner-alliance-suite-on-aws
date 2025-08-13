@@ -49,7 +49,6 @@
   const { handleError } = useErrorHandler({
     businessPlanId: businessPlan.id,
     onRetrySuccess: () => {
-      console.info('Tab data retry successful');
     }
   });
 
@@ -238,12 +237,10 @@
 
   async function handleRoadmapEdit() {
     // Navigation vers l'édition de roadmap
-    console.log('Edit roadmap for business plan:', businessPlan.id);
   }
 
   async function handleRoadmapCreate() {
     // Navigation vers la création de roadmap
-    console.log('Create roadmap for business plan:', businessPlan.id);
   }
 
   async function handleSwotEdit() {
@@ -303,9 +300,8 @@
   <div class="tabs tabs-bordered mb-6">
     {#each tabs as tab}
       <button
-        class="tab tab-lg"
+        class="tab tab-lg relative"
         class:tab-active={activeTab === tab.id}
-        class:tab-loading={$performanceState.isLoading && activeTab === tab.id}
         on:click={() => handleTabClick(tab.id)}
         disabled={$performanceState.isLoading}
         title={tab.description}
@@ -319,6 +315,12 @@
         
         {#if isTabPreloaded(tab.id)}
           <div class="badge badge-info badge-xs ml-1" title="Préchargé">⚡</div>
+        {/if}
+
+        {#if $performanceState.isLoading && activeTab === tab.id}
+          <div class="absolute top-1/2 right-2 -translate-y-1/2">
+            <span class="loading loading-spinner loading-xs"></span>
+          </div>
         {/if}
       </button>
     {/each}
@@ -400,35 +402,6 @@
   .business-plan-tabs {
     width: 100%;
     min-height: 400px;
-  }
-
-  .tab-loading {
-    position: relative;
-    pointer-events: none;
-  }
-
-  .tab-loading::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    right: 8px;
-    width: 12px;
-    height: 12px;
-    border: 2px solid transparent;
-    border-top: 2px solid currentColor;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-    transform: translateY(-50%);
-  }
-
-  @keyframes spin {
-    to {
-      transform: translateY(-50%) rotate(360deg);
-    }
-  }
-
-  /* Optimisations pour les performances */
-  .business-plan-tabs {
     contain: layout style paint;
   }
 
@@ -441,10 +414,6 @@
   @media (prefers-reduced-motion: reduce) {
     .tab {
       transition: none;
-    }
-    
-    .tab-loading::after {
-      animation: none;
     }
   }
 </style>

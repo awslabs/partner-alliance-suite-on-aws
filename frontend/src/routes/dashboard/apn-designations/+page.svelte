@@ -7,9 +7,10 @@
     apnDesignationsStore,
     apnDesignationsActions
   } from "$lib/stores/apn-designations";
+  import { logger } from "$lib/utils/logger";
 
   onMount(async () => {
-    console.log('🚀 Chargement des désignations APN depuis l\'API...');
+    logger.debug('Chargement des désignations APN depuis l\'API...');
     
     // Charger les désignations APN depuis l'API
     await apnDesignationsActions.loadApnDesignations();
@@ -36,13 +37,13 @@
 
   const handlePageChange = async (event: CustomEvent<{ page: number }>) => {
     const { page } = event.detail;
-    console.log('📄 Changement de page APN:', page);
+    logger.debug('Changement de page APN', { page });
     await apnDesignationsActions.changePage(page);
   };
 
   const handleLimitChange = async (event: CustomEvent<{ limit: number }>) => {
     const { limit } = event.detail;
-    console.log('📊 Changement de limite APN:', limit);
+    logger.debug('Changement de limite APN', { limit });
     await apnDesignationsActions.changeLimit(limit);
   };
 </script>

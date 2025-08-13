@@ -6,6 +6,7 @@
   import { workingBackwardsService } from '$lib/services/working-backwards.service';
   import PostItComponent from './WorkingBackwardsPostIt.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { logger } from "$lib/utils/logger";
 
   // Props
   export let cvpId: string;
@@ -37,7 +38,7 @@
     try {
       await workingBackwardsActions.loadAnalysisByCvpId(cvpId);
     } catch (error) {
-      console.error('Erreur lors du chargement:', error);
+      logger.error("Erreur lors du chargement:", error);
     } finally {
       isLoading = false;
     }
@@ -61,7 +62,7 @@
         throw new Error('Erreur lors de la suppression');
       }
     } catch (error) {
-      console.error('❌ Erreur lors de la suppression de l\'analyse:', error);
+      logger.error("Error occurred");
       alert('Erreur lors de la suppression de l\'analyse. Veuillez réessayer.');
     } finally {
       deleting = false;

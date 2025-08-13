@@ -150,7 +150,6 @@
       
       relatedDataLoaded = true;
     } catch (error) {
-      console.error('❌ Erreur chargement données liées:', error);
     } finally {
       loadingRelatedData = false;
     }
@@ -160,7 +159,7 @@
   $: getCustomerReference = (id: string): CustomerReference | undefined => {
     const found = customerReferences.find(ref => ref.id === id);
     if (!found && customerReferences.length > 0) {
-      console.log(`❌ Référence client non trouvée pour ID: ${id}`, {
+      console.debug('Customer reference not found:', {
         searchedId: id,
         availableIds: customerReferences.slice(0, 5).map(r => r.id),
         totalReferences: customerReferences.length
@@ -172,7 +171,7 @@
   $: getPackagedOffering = (id: string): PackagedOffering | undefined => {
     const found = packagedOfferings.find(off => off.id === id);
     if (!found && packagedOfferings.length > 0) {
-      console.log(`❌ Offre packagée non trouvée pour ID: ${id}`, {
+      console.debug('Packaged offering not found:', {
         searchedId: id,
         availableIds: packagedOfferings.slice(0, 5).map(o => o.id),
         totalOfferings: packagedOfferings.length
@@ -199,7 +198,6 @@
       itemToDelete = null;
       dispatch('delete', { designation: designationToDelete });
     } catch (error) {
-      console.error('Erreur suppression:', error);
     }
   }
 

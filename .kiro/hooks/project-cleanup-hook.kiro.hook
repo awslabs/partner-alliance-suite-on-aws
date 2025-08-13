@@ -1,0 +1,26 @@
+{
+  "enabled": true,
+  "name": "00 - Project Cleanup",
+  "description": "Automatically cleans the project by removing unnecessary files, outdated documentation, and deprecated resources when project files are modified",
+  "version": "1",
+  "when": {
+    "type": "userTriggered",
+    "patterns": [
+      "package.json",
+      "*/package.json",
+      "README.md",
+      "*/README.md",
+      "*.md",
+      "docs/**/*",
+      "cdk.out/**/*",
+      "build/**/*",
+      "dist/**/*",
+      "coverage/**/*",
+      "node_modules/**/*"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Analyze the current project structure and identify files that are no longer necessary. Look for:\n1. Outdated documentation files (*.md files with obsolete information)\n2. Build artifacts that should be cleaned (cdk.out, build, dist, coverage folders)\n3. Temporary or experimental files in the lab folder\n4. Deprecated configuration files\n5. Old documentation that contradicts current implementation\n6. Unused assets or resources\n\nClean up the project by removing these unnecessary files while preserving important documentation and configuration. Focus on files like BP_NARRATIVES_FINAL.md, SOLUTION_DEPLOYED.md, SWOT_NARRATIVES_INTEGRATION.md and other documentation that may be outdated. Also clean build outputs and temporary files."
+  }
+}

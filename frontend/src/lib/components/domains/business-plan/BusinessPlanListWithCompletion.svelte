@@ -40,9 +40,7 @@
         }));
       }
 
-      console.log(`✅ ${businessPlans.length} Business Plans chargés`);
     } catch (err) {
-      console.error('❌ Erreur lors du chargement des Business Plans:', err);
       error = err instanceof Error ? err.message : 'Erreur inconnue';
     } finally {
       loading = false;

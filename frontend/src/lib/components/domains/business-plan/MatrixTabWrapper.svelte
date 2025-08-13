@@ -68,7 +68,6 @@
     : error;
 
   // Debug logs (commented out for production)
-  // $: console.log(`MatrixTabWrapper props:`, { businessPlanId, matrix, loading, error });
 </script>
 
 {#if loading}

@@ -12,6 +12,7 @@
 
   // Événement personnalisé pour la sauvegarde
   import { createEventDispatcher } from "svelte";
+  import { logger } from "$lib/utils/logger";
   const dispatch = createEventDispatcher<{
     save: SwotData;
     narrativeGenerated: Narrative;
@@ -134,16 +135,16 @@
   // Ajouter un plan d'action
   const focusActionPlan = (category: SwotCategory, index: number) => {
     const key = `${category}-${index}`;
-    console.log("Ajout plan d'action:", key);
+    logger.debug("Ajout plan d'action:", key);
 
     // Ajouter à la liste des plans d'action actifs
     activeActionPlans.add(key);
     activeActionPlans = new Set(activeActionPlans); // Forcer la réactivité
-    console.log("Plans actifs après ajout:", [...activeActionPlans]);
+    logger.debug("Plans actifs après ajout:", [...activeActionPlans]);
 
     // Initialiser le plan d'action avec un espace pour éviter qu'il soit considéré comme vide
     swot[category][index].actionPlan = " ";
-    console.log("Plan d'action initialisé avec espace");
+    logger.debug("Plan d'action initialisé avec espace");
 
     // Focus sur le textarea après un court délai pour laisser le DOM se mettre à jour
     setTimeout(() => {
@@ -156,7 +157,7 @@
         targetTextarea.value = "";
         swot[category][index].actionPlan = "";
         targetTextarea.focus();
-        console.log("Focus mis et contenu vidé");
+        logger.debug("Focus mis et contenu vidé");
       }
     }, 100);
   };
@@ -387,10 +388,9 @@
                         <!-- Élément principal -->
                         <textarea
                           bind:value={swot[category.key][index].text}
-                          class="w-full bg-transparent border-none resize-none text-sm leading-relaxed placeholder-gray-500 focus:outline-none font-medium pr-8"
+                          class="w-full bg-transparent border-none resize-none text-sm leading-relaxed placeholder-gray-500 focus:outline-none font-medium pr-8 min-h-[50px]"
                           placeholder="Décrivez un élément..."
                           rows="2"
-                          style="min-height: 50px;"
                         ></textarea>
 
                         <!-- Actions sur l'élément principal -->
@@ -458,10 +458,9 @@
                                     swot[category.key][index].actionPlan
                                   }
                                   data-action-plan="{category.key}-{index}"
-                                  class="w-full bg-transparent border-none resize-none text-xs leading-tight placeholder-slate-400 focus:outline-none text-slate-800 font-medium"
+                                  class="w-full bg-transparent border-none resize-none text-xs leading-tight placeholder-slate-400 focus:outline-none text-slate-800 font-medium min-h-[30px]"
                                   placeholder={category.actionLabel}
                                   rows="2"
-                                  style="min-height: 30px;"
                                 ></textarea>
                               </div>
                             </div>

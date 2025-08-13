@@ -13,7 +13,15 @@
 		"check:prod": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.prod.json",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"test:coverage": "vitest run --coverage"
+		"test:coverage": "vitest run --coverage",
+		"svg:maintenance": "node scripts/svg-maintenance.js",
+		"svg:find": "node scripts/find-inline-svgs.js",
+		"svg:docs": "node scripts/generate-icons-docs.js",
+		"svg:add-all": "node scripts/add-all-svgs.js",
+		"svg:replace": "node scripts/replace-inline-svgs.js",
+		"svg:complete": "npm run svg:add-all && npm run svg:replace",
+		"svg:fix-imports": "node scripts/fix-icon-imports.js",
+		"svg:verify": "node scripts/verify-svg-system.js"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^6.0.0",

@@ -2,6 +2,7 @@ import { SolutionMatrixService } from './solution-matrix.service';
 import { SwotService } from './swot.service';
 import type { SolutionMatrix, RoadmapConfig } from '$lib/types/solution-matrix';
 import type { SwotItem } from '$lib/types/domains.types';
+import { logger } from '$lib/utils/logger';
 
 /**
  * Interface pour les données mises en cache
@@ -68,7 +69,7 @@ export class TabDataManager {
       this.setCachedData(businessPlanId, 'matrix', data);
       return data;
     } catch (error) {
-      console.error(`TabDataManager: Error fetching matrix data:`, error);
+      logger.error("TabDataManager: Error fetching matrix data:", error);
       
       // Si c'est une erreur 404 ou pas de données, retourner null au lieu de throw
       if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
@@ -102,7 +103,7 @@ export class TabDataManager {
       this.setCachedData(businessPlanId, 'roadmap', roadmapData);
       return roadmapData;
     } catch (error) {
-      console.error(`TabDataManager: Error fetching roadmap data:`, error);
+      logger.error("TabDataManager: Error fetching roadmap data:", error);
       
       // Si c'est une erreur 404 ou pas de données, retourner null au lieu de throw
       if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
@@ -131,7 +132,7 @@ export class TabDataManager {
       this.setCachedData(businessPlanId, 'swot', data);
       return data;
     } catch (error) {
-      console.error(`TabDataManager: Error fetching SWOT data:`, error);
+      logger.error("TabDataManager: Error fetching SWOT data:", error);
       
       // Si c'est une erreur 404 ou pas de données, retourner un tableau vide au lieu de throw
       if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
@@ -180,7 +181,7 @@ export class TabDataManager {
       await Promise.allSettled(promises);
     } catch (error) {
       // Ignorer les erreurs de préchargement
-      console.warn('Preload failed for business plan:', businessPlanId, error);
+      logger.warn("Preload failed for business plan:", businessPlanId, error);
     }
   }
 
@@ -283,7 +284,7 @@ export class TabDataManager {
     }
 
     // Log de l'erreur pour le debugging
-    console.error(`TabDataManager Error [${errorType}]:`, {
+    logger.error("TabDataManager Error [${errorType}]:", {
       businessPlanId,
       tabType,
       error,

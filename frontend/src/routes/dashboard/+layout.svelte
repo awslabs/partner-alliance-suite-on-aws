@@ -122,9 +122,7 @@
                   class:text-white={isPortfolioActive}
                 >
                   Portfolio
-                  <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
+                  <Icon name="chevron-down" size="sm" className="ml-1" />
                 </div>
                 <ul role="menu" tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200">
                   {#each portfolioItems as item}
@@ -153,9 +151,7 @@
                   class:text-white={isPlanActive}
                 >
                   Plan
-                  <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
+                  <Icon name="chevron-down" size="sm" className="ml-1" />
                 </div>
                 <ul role="menu" tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200">
                   {#each planItems as item}

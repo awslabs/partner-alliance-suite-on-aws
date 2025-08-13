@@ -26,11 +26,4 @@
   <title>Churros Machine</title>
 </svelte:head>
 
-<!-- <div style="display: flex; align-items: center; justify-content: center; min-height: 100vh;">
-  <div style="text-align: center;">
-    <div class="loading-spinner" style="margin: 0 auto;"></div>
-    <p style="margin-top: 1rem; font-size: 1.125rem; color: #6b7280;">
-      Initialisation de l'application...
-    </p>
-  </div>
-</div> -->
+

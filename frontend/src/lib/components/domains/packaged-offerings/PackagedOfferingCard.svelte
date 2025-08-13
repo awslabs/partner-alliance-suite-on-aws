@@ -104,7 +104,6 @@
         primaryCustomerReference = response.data;
       }
     } catch (error) {
-      console.error('Erreur chargement référence client:', error);
       primaryCustomerReference = null;
     } finally {
       loadingCustomerReference = false;

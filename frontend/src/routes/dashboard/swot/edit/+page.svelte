@@ -14,6 +14,7 @@
     isLoading, 
     businessPlanError 
   } from '$lib/stores/business-plan';
+  import { logger } from "$lib/utils/logger";
 
   // Navigation hooks
   const { contextParams, handleSaveAndReturn, handleCancelAndReturn } = useBusinessPlanNavigation();
@@ -39,7 +40,7 @@
 
   onMount(async () => {
     if (!businessPlanId) {
-      console.error('Business Plan ID manquant');
+      logger.error("Business Plan ID manquant");
       await goto('/dashboard/business-plan');
       return;
     }
@@ -64,7 +65,7 @@
       await businessPlanStore.updateSwotData(businessPlanId, updatedSwotData);
       
     } catch (error) {
-      console.error('Erreur lors de la sauvegarde SWOT:', error);
+      logger.error("Erreur lors de la sauvegarde SWOT:", error);
       // TODO: Afficher un message d'erreur à l'utilisateur
     } finally {
       isSaving = false;
@@ -79,7 +80,7 @@
       // Retourner à la page du business plan après sauvegarde finale
       await handleSaveAndReturn();
     } catch (error) {
-      console.error('Erreur lors de la sauvegarde finale:', error);
+      logger.error("Erreur lors de la sauvegarde finale:", error);
     }
   };
 

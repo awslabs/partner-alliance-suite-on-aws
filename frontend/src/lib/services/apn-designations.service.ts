@@ -8,6 +8,7 @@ import type {
 } from '$lib/types/domains.types';
 import type { ApiResponse, PaginatedResponse } from '$lib/types/api.types';
 import { API_ENDPOINTS } from '$lib/utils/config';
+import { logger } from '$lib/utils/logger';
 
 export class ApnDesignationsService {
   private readonly endpoint = API_ENDPOINTS.apnDesignations;
@@ -27,7 +28,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.getPaginated<APNDesignation>(this.endpoint, params);
     } catch (error) {
-      console.error('Erreur récupération désignations APN:', error);
+      logger.error("Erreur récupération désignations APN:", error);
       throw error;
     }
   }
@@ -39,7 +40,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.get<APNDesignation>(`${this.endpoint}/${id}`);
     } catch (error) {
-      console.error(`Erreur récupération désignation APN ${id}:`, error);
+      logger.error("Erreur récupération désignation APN ${id}:", error);
       throw error;
     }
   }
@@ -54,7 +55,7 @@ export class ApnDesignationsService {
       
       return await apiService.post<APNDesignation>(this.endpoint, data);
     } catch (error) {
-      console.error('Erreur création désignation APN:', error);
+      logger.error("Erreur création désignation APN:", error);
       throw error;
     }
   }
@@ -69,7 +70,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.put<APNDesignation>(`${this.endpoint}/${id}`, data);
     } catch (error) {
-      console.error(`Erreur mise à jour désignation APN ${id}:`, error);
+      logger.error("Erreur mise à jour désignation APN ${id}:", error);
       throw error;
     }
   }
@@ -81,7 +82,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.delete<void>(`${this.endpoint}/${id}`);
     } catch (error) {
-      console.error(`Erreur suppression désignation APN ${id}:`, error);
+      logger.error("Erreur suppression désignation APN ${id}:", error);
       throw error;
     }
   }
@@ -101,7 +102,7 @@ export class ApnDesignationsService {
 
       return await apiService.getPaginated<APNDesignation>(this.endpoint, params);
     } catch (error) {
-      console.error('Erreur recherche désignations APN:', error);
+      logger.error("Erreur recherche désignations APN:", error);
       throw error;
     }
   }
@@ -120,7 +121,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.get<any>(`${this.endpoint}/stats`);
     } catch (error) {
-      console.error('Erreur récupération statistiques désignations APN:', error);
+      logger.error("Erreur récupération statistiques désignations APN:", error);
       throw error;
     }
   }
@@ -136,7 +137,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.get<any>(`${this.endpoint}/metadata`);
     } catch (error) {
-      console.error('Erreur récupération métadonnées désignations APN:', error);
+      logger.error("Erreur récupération métadonnées désignations APN:", error);
       throw error;
     }
   }
@@ -148,7 +149,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.downloadFile(`${this.endpoint}/export`, { format });
     } catch (error) {
-      console.error('Erreur export désignations APN:', error);
+      logger.error("Erreur export désignations APN:", error);
       throw error;
     }
   }
@@ -230,7 +231,7 @@ export class ApnDesignationsService {
 
       return await this.updateApnDesignation(id, updateData);
     } catch (error) {
-      console.error(`Erreur changement statut désignation APN ${id}:`, error);
+      logger.error("Erreur changement statut désignation APN ${id}:", error);
       throw error;
     }
   }
@@ -245,7 +246,7 @@ export class ApnDesignationsService {
         dateRenouvellement: renewalDate
       });
     } catch (error) {
-      console.error(`Erreur planification renouvellement désignation APN ${id}:`, error);
+      logger.error("Erreur planification renouvellement désignation APN ${id}:", error);
       throw error;
     }
   }
@@ -257,7 +258,7 @@ export class ApnDesignationsService {
     try {
       return await this.changeStatus(id, 'archivée');
     } catch (error) {
-      console.error(`Erreur archivage désignation APN ${id}:`, error);
+      logger.error("Erreur archivage désignation APN ${id}:", error);
       throw error;
     }
   }

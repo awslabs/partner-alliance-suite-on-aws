@@ -3,6 +3,7 @@ import { browser } from '$app/environment';
 import { goto } from '$app/navigation';
 import type { AuthState, User, AuthTokens, AuthEvent, AuthEventData } from '$lib/types/auth.types';
 import { authService } from '$lib/services/auth.service';
+import { logger } from '$lib/utils/logger';
 
 // État initial de l'authentification
 const initialAuthState: AuthState = {
@@ -62,7 +63,7 @@ export const authActions = {
         });
       }
     } catch (error: any) {
-      console.error('Erreur initialisation auth:', error);
+      logger.error("Erreur initialisation auth:", error);
       authStore.set({
         ...initialAuthState,
         isLoading: false,
@@ -82,7 +83,7 @@ export const authActions = {
       await authService.signIn();
       // La suite se passe dans le callback
     } catch (error: any) {
-      console.error('Erreur connexion:', error);
+      logger.error("Erreur connexion:", error);
       authStore.update(state => ({
         ...state,
         isLoading: false,
@@ -130,7 +131,7 @@ export const authActions = {
         goto('/login');
       }
     } catch (error: any) {
-      console.error('Erreur déconnexion:', error);
+      logger.error("Erreur déconnexion:", error);
       authStore.update(state => ({
         ...state,
         isLoading: false,
@@ -162,7 +163,7 @@ export const authActions = {
 
       this.emitEvent('tokenRefresh', { tokens });
     } catch (error: any) {
-      console.error('Erreur rafraîchissement tokens:', error);
+      logger.error("Erreur rafraîchissement tokens:", error);
       
       // Si le rafraîchissement échoue, déconnecter l'utilisateur
       await this.signOut();
@@ -199,7 +200,7 @@ export const authActions = {
     try {
       return await this.ensureValidTokens();
     } catch (error) {
-      console.error('Erreur récupération access token:', error);
+      logger.error("Erreur récupération access token:", error);
       return null;
     }
   },
@@ -226,7 +227,7 @@ export const authActions = {
 
       return currentState.tokens.idToken;
     } catch (error) {
-      console.error('Erreur récupération ID token:', error);
+      logger.error("Erreur récupération ID token:", error);
       return null;
     }
   },

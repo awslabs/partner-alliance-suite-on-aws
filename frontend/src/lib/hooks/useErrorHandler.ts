@@ -1,5 +1,6 @@
 import { writable, type Writable } from 'svelte/store';
 import { errorHandlerService, type EnrichedError, type ErrorContext } from '$lib/services/error-handler.service';
+import { logger } from '$lib/utils/logger';
 
 /**
  * Options pour le hook useErrorHandler
@@ -259,10 +260,10 @@ export function useTabErrorHandler(businessPlanId: string, tabType: 'matrix' | '
     tabType,
     maxRetries: 3,
     onRetrySuccess: () => {
-      console.info(`Retry successful for ${tabType} tab in business plan ${businessPlanId}`);
+      logger.info("Retry successful for ${tabType} tab in business plan ${businessPlanId}");
     },
     onRetryFailure: (error) => {
-      console.error(`Final retry failure for ${tabType} tab:`, error);
+      logger.error("Final retry failure for ${tabType} tab:", error);
     }
   });
 }

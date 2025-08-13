@@ -96,13 +96,11 @@ export const validateConfig = (): boolean => {
   );
 
   if (hasPlaceholders) {
-    console.warn('⚠️ Configuration AWS incomplète - des valeurs placeholder sont présentes');
     return false;
   }
 
   const hasEmptyFields = requiredFields.some(field => !field);
   if (hasEmptyFields) {
-    console.warn('⚠️ Configuration AWS incomplète - des champs requis sont vides');
     return false;
   }
 

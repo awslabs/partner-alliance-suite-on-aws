@@ -9,6 +9,7 @@
   } from "$lib/types/domains.types";
   import { PACKAGED_OFFERING_CATEGORIES } from "$lib/types/domains.types";
   import { customerReferencesService } from "$lib/services/customer-references.service";
+  import Icon from "$lib/components/ui/Icon.svelte";
 
   const dispatch = createEventDispatcher();
 
@@ -78,7 +79,6 @@
   // Réactivité : mettre à jour formData seulement quand offering change vraiment
   $: {
     if (offering && offering.id !== lastOfferingId) {
-      console.log('🔄 Formulaire mis à jour avec:', offering);
       formData = initializeFormData(offering);
       selectedAwsServices = [...(formData.services || [])];
       featuresText = (formData.features || []).join("\n");
@@ -90,7 +90,6 @@
       lastOfferingId = offering.id;
     } else if (!offering && lastOfferingId !== null) {
       // Mode création - réinitialiser une seule fois
-      console.log('🆕 Mode création - initialisation du formulaire');
       formData = initializeFormData(null);
       selectedAwsServices = [];
       featuresText = "";
@@ -181,9 +180,7 @@
       
       // Le service peut retourner soit response.data soit response.items
       customerReferences = response.data || (response as any).items || [];
-      console.log('🔍 Références clients chargées:', customerReferences.length, customerReferences);
     } catch (error) {
-      console.error('Erreur chargement références clients:', error);
       customerReferencesError = 'Impossible de charger les références clients';
       customerReferences = [];
     } finally {
@@ -870,7 +867,7 @@
           </div>
         {:else}
           <div class="alert alert-info">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <Icon name="information-circle" size="lg" className="shrink-0" />
             <span>La durée sera définie lors de l'analyse du projet avec le client.</span>
           </div>
         {/if}
@@ -928,7 +925,7 @@
           </div>
         {:else}
           <div class="alert alert-info">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <Icon name="information-circle" size="lg" className="shrink-0" />
             <span>Le tarif sera établi sur mesure selon les besoins spécifiques du client.</span>
           </div>
         {/if}
@@ -967,9 +964,7 @@
       <div class="mt-6">
         <h4 class="text-lg font-semibold mb-3">Field Ready Kit (FRK)</h4>
         <div class="alert alert-warning mb-4">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.268 15.5c-.77.833.192 2.5 1.732 2.5z" />
-          </svg>
+          <Icon name="exclamation-triangle" size="lg" className="shrink-0" />
           <span class="text-sm">
             <strong>Important :</strong> Ces URLs doivent être privées et accessibles uniquement aux équipes internes et aux partenaires AWS autorisés.
           </span>

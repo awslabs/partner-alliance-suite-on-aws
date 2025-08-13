@@ -46,7 +46,6 @@
         packagedOfferings = response.data;
       }
     } catch (error) {
-      console.error('Erreur lors du chargement des offres packagées:', error);
     } finally {
       loadingPackagedOfferings = false;
     }

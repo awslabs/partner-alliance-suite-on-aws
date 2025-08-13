@@ -2,16 +2,18 @@
   import { createEventDispatcher } from 'svelte';
   import type { SolutionMatrix, CellContent } from '$lib/types/solution-matrix';
   import MatrixCell from './MatrixCell.svelte';
+  import Icon from '$lib/components/ui/Icon.svelte';
+  import { logger } from "$lib/utils/logger";
 
   // Props
   export let matrix: SolutionMatrix;
   export let readonly = false;
 
   // Debug logs (commented out for production)
-  // console.log('MatrixGrid: Component loaded with matrix:', matrix);
-  // console.log('MatrixGrid: readonly mode:', readonly);
-  // console.log('MatrixGrid: verticals length:', matrix?.verticals?.length);
-  // console.log('MatrixGrid: horizontals length:', matrix?.horizontals?.length);
+  // logger.debug("MatrixGrid: Component loaded with matrix:", matrix);
+  // logger.debug("MatrixGrid: readonly mode:", readonly);
+  // logger.debug("MatrixGrid: verticals length:", matrix?.verticals?.length);
+  // logger.debug("MatrixGrid: horizontals length:", matrix?.horizontals?.length);
 
   // État local pour l'édition des en-têtes
   let editingVerticalIndex = -1;
@@ -140,15 +142,7 @@
           title="Ajouter une gamme de services (ligne)"
         >
           <!-- Icône pour ajouter une ligne (grille horizontale avec +) -->
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-            <!-- Grille horizontale -->
-            <rect x="2" y="6" width="20" height="2" rx="1"/>
-            <rect x="2" y="10" width="20" height="2" rx="1"/>
-            <rect x="2" y="14" width="20" height="2" rx="1"/>
-            <!-- Signe + au centre -->
-            <circle cx="12" cy="12" r="8" fill="white" stroke="currentColor" stroke-width="1"/>
-            <path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          </svg>
+          <Icon name="add-row" size="md" />
         </button>
         <button
           on:click={addHorizontal}
@@ -156,15 +150,7 @@
           title="Ajouter un groupe de clients (colonne)"
         >
           <!-- Icône pour ajouter une colonne (grille verticale avec +) -->
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-            <!-- Grille verticale -->
-            <rect x="6" y="2" width="2" height="20" rx="1"/>
-            <rect x="10" y="2" width="2" height="20" rx="1"/>
-            <rect x="14" y="2" width="2" height="20" rx="1"/>
-            <!-- Signe + au centre -->
-            <circle cx="12" cy="12" r="8" fill="white" stroke="currentColor" stroke-width="1"/>
-            <path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          </svg>
+          <Icon name="add-column" size="md" />
         </button>
       {/if}
     </div>
@@ -182,14 +168,10 @@
               placeholder="Nom du groupe de clients"
             />
             <button on:click={saveVertical} class="p-1 text-green-600 hover:bg-green-50 rounded" aria-label="Sauvegarder">
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-              </svg>
+              <Icon name="check" size="xs" />
             </button>
             <button on:click={cancelVerticalEdit} class="p-1 text-gray-600 hover:bg-gray-50 rounded" aria-label="Annuler">
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <Icon name="x" size="xs" />
             </button>
           </div>
         {:else}
@@ -208,9 +190,7 @@
                   title="Modifier"
                   aria-label="Modifier le groupe de clients"
                 >
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
+                  <Icon name="pencil" size="xs" />
                 </button>
                 {#if matrix.verticals.length > 1}
                   <button
@@ -219,9 +199,7 @@
                     title="Supprimer"
                     aria-label="Supprimer le groupe de clients"
                   >
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
+                    <Icon name="trash" size="xs" />
                   </button>
                 {/if}
               </div>
@@ -246,14 +224,10 @@
             />
             <div class="flex gap-1">
               <button on:click={saveHorizontal} class="p-1 text-green-600 hover:bg-green-50 rounded" aria-label="Sauvegarder">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
+                <Icon name="check" size="xs" />
               </button>
               <button on:click={cancelHorizontalEdit} class="p-1 text-gray-600 hover:bg-gray-50 rounded" aria-label="Annuler">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <Icon name="x" size="xs" />
               </button>
             </div>
           </div>
@@ -274,9 +248,7 @@
                   title="Modifier"
                   aria-label="Modifier la gamme de services"
                 >
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
+                  <Icon name="pencil" size="xs" />
                 </button>
                 {#if matrix.horizontals.length > 1}
                   <button
@@ -285,9 +257,7 @@
                     title="Supprimer"
                     aria-label="Supprimer la gamme de services"
                   >
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
+                    <Icon name="trash" size="xs" />
                   </button>
                 {/if}
               </div>

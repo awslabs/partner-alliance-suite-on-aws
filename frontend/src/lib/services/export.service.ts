@@ -12,6 +12,7 @@ import type {
   MilestoneExportData
 } from '$lib/types/export.types';
 import type { SolutionMatrix, CellContent, RoadmapConfig } from '$lib/types/solution-matrix';
+import { logger } from '$lib/utils/logger';
 
 export class ExportService {
   /**
@@ -43,7 +44,7 @@ export class ExportService {
       this.downloadFile(response, fileName);
       
     } catch (error: any) {
-      console.error('Erreur lors de l\'export PPTX:', error);
+      logger.error("Error occurred");
       throw new Error(
         error.response?.data?.message || 
         'Erreur lors de la génération du fichier PPTX'

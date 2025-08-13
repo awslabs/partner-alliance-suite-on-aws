@@ -6,6 +6,7 @@ import type {
 } from '$lib/types/domains.types';
 import type { ApiResponse, PaginatedResponse } from '$lib/types/api.types';
 import { API_ENDPOINTS } from '$lib/utils/config';
+import { logger } from '$lib/utils/logger';
 
 export class PackagedOfferingsService {
   private readonly endpoint = API_ENDPOINTS.packagedOfferings;
@@ -26,7 +27,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.getPaginated<PackagedOffering>(this.endpoint, params);
     } catch (error) {
-      console.error('Erreur récupération offres packagées:', error);
+      logger.error("Erreur récupération offres packagées:", error);
       throw error;
     }
   }
@@ -73,7 +74,7 @@ export class PackagedOfferingsService {
             allOfferings.push(...batchResponse.data);
           }
         } catch (error) {
-          console.error(`❌ Erreur chunk ${i + 1}:`, error);
+          logger.error("Error occurred", error);
           // Continue avec les autres chunks même si un échoue
         }
       }
@@ -91,7 +92,7 @@ export class PackagedOfferingsService {
         }
       } as PaginatedResponse<PackagedOffering>;
     } catch (error) {
-      console.error('Erreur récupération offres packagées par IDs:', error);
+      logger.error("Erreur récupération offres packagées par IDs:", error);
       throw error;
     }
   }
@@ -103,7 +104,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<PackagedOffering>(`${this.endpoint}/${id}`);
     } catch (error) {
-      console.error(`Erreur récupération offre packagée ${id}:`, error);
+      logger.error("Erreur récupération offre packagée ${id}:", error);
       throw error;
     }
   }
@@ -118,7 +119,7 @@ export class PackagedOfferingsService {
       
       return await apiService.post<PackagedOffering>(this.endpoint, data);
     } catch (error) {
-      console.error('Erreur création offre packagée:', error);
+      logger.error("Erreur création offre packagée:", error);
       throw error;
     }
   }
@@ -133,7 +134,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.put<PackagedOffering>(`${this.endpoint}/${id}`, data);
     } catch (error) {
-      console.error(`Erreur mise à jour offre packagée ${id}:`, error);
+      logger.error("Erreur mise à jour offre packagée ${id}:", error);
       throw error;
     }
   }
@@ -145,7 +146,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.delete<void>(`${this.endpoint}/${id}`);
     } catch (error) {
-      console.error(`Erreur suppression offre packagée ${id}:`, error);
+      logger.error("Erreur suppression offre packagée ${id}:", error);
       throw error;
     }
   }
@@ -166,7 +167,7 @@ export class PackagedOfferingsService {
 
       return await apiService.getPaginated<PackagedOffering>(this.endpoint, params);
     } catch (error) {
-      console.error('Erreur recherche offres packagées:', error);
+      logger.error("Erreur recherche offres packagées:", error);
       throw error;
     }
   }
@@ -185,7 +186,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<any>(`${this.endpoint}/stats`);
     } catch (error) {
-      console.error('Erreur récupération statistiques offres packagées:', error);
+      logger.error("Erreur récupération statistiques offres packagées:", error);
       throw error;
     }
   }
@@ -197,7 +198,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.downloadFile(`${this.endpoint}/export`, { format });
     } catch (error) {
-      console.error('Erreur export offres packagées:', error);
+      logger.error("Erreur export offres packagées:", error);
       throw error;
     }
   }
@@ -283,7 +284,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<string[]>(`${this.endpoint}/categories`);
     } catch (error) {
-      console.error('Erreur récupération catégories:', error);
+      logger.error("Erreur récupération catégories:", error);
       throw error;
     }
   }
@@ -295,7 +296,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<string[]>(`${this.endpoint}/delivery-methods`);
     } catch (error) {
-      console.error('Erreur récupération méthodes de livraison:', error);
+      logger.error("Erreur récupération méthodes de livraison:", error);
       throw error;
     }
   }
@@ -307,7 +308,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<string[]>(`${this.endpoint}/aws-services`);
     } catch (error) {
-      console.error('Erreur récupération services AWS:', error);
+      logger.error("Erreur récupération services AWS:", error);
       throw error;
     }
   }
@@ -321,7 +322,7 @@ export class PackagedOfferingsService {
         name: newName
       });
     } catch (error) {
-      console.error(`Erreur duplication offre packagée ${id}:`, error);
+      logger.error("Erreur duplication offre packagée ${id}:", error);
       throw error;
     }
   }
@@ -333,7 +334,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.post<PackagedOffering>(`${this.endpoint}/${id}/publish`);
     } catch (error) {
-      console.error(`Erreur publication offre packagée ${id}:`, error);
+      logger.error("Erreur publication offre packagée ${id}:", error);
       throw error;
     }
   }
@@ -345,7 +346,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.post<PackagedOffering>(`${this.endpoint}/${id}/archive`);
     } catch (error) {
-      console.error(`Erreur archivage offre packagée ${id}:`, error);
+      logger.error("Erreur archivage offre packagée ${id}:", error);
       throw error;
     }
   }

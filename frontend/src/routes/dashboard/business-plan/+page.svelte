@@ -10,6 +10,7 @@
     businessPlanError, 
     businessPlanPagination 
   } from '$lib/stores/business-plan';
+  import { logger } from "$lib/utils/logger";
 
   onMount(() => {
     // Charger les Business Plans avec pagination et completion
@@ -27,7 +28,7 @@
       // Recharger la liste après suppression
       handleRefresh();
     } catch (error) {
-      console.error('Erreur lors de la suppression:', error);
+      logger.error("Erreur lors de la suppression:", error);
     }
   };
 

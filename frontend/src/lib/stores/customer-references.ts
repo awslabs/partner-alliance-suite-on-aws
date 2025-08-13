@@ -7,6 +7,7 @@ import type {
 } from '$lib/types/domains.types';
 import type { PaginatedResponse } from '$lib/types/api.types';
 import { customerReferencesService } from '$lib/services/customer-references.service';
+import { logger } from '$lib/utils/logger';
 
 // Types pour l'état du store
 interface CustomerReferencesState {
@@ -166,19 +167,7 @@ export const customerReferencesActions = {
         }
       }
 
-      console.log('📊 Données références clients reçues:', {
-        responseType: typeof response,
-        hasSuccess: response?.success,
-        hasData: response?.data ? 'oui' : 'non',
-        hasItems: response?.items ? 'oui' : 'non',
-        dataType: Array.isArray(response?.data) ? 'array' : typeof response?.data,
-        itemsType: Array.isArray(response?.items) ? 'array' : typeof response?.items,
-        dataLength: Array.isArray(response?.data) ? response.data.length : 'N/A',
-        itemsLength: Array.isArray(response?.items) ? response.items.length : 'N/A',
-        hasPagination: response?.pagination ? 'oui' : 'non',
-        itemsExtracted: items.length,
-        paginationExtracted: pagination
-      });
+      logger.debug("Data info");
 
       customerReferencesStore.update(state => ({
         ...state,
@@ -191,7 +180,7 @@ export const customerReferencesActions = {
         }
       }));
     } catch (error: any) {
-      console.error('Erreur chargement références clients:', error);
+      logger.error("Erreur chargement références clients:", error);
       customerReferencesStore.update(state => ({
         ...state,
         items: Array.isArray(state.items) ? state.items : [],
@@ -222,7 +211,7 @@ export const customerReferencesActions = {
         loading: false
       }));
     } catch (error: any) {
-      console.error(`Erreur chargement référence client ${id}:`, error);
+      logger.error("Erreur chargement référence client ${id}:", error);
       customerReferencesStore.update(state => ({
         ...state,
         loading: false,
@@ -258,7 +247,7 @@ export const customerReferencesActions = {
 
       return response.data;
     } catch (error: any) {
-      console.error('Erreur création référence client:', error);
+      logger.error("Erreur création référence client:", error);
       customerReferencesStore.update(state => ({
         ...state,
         loading: false,
@@ -294,7 +283,7 @@ export const customerReferencesActions = {
 
       return response.data;
     } catch (error: any) {
-      console.error(`Erreur mise à jour référence client ${id}:`, error);
+      logger.error("Erreur mise à jour référence client ${id}:", error);
       customerReferencesStore.update(state => ({
         ...state,
         loading: false,
@@ -332,7 +321,7 @@ export const customerReferencesActions = {
 
       return true;
     } catch (error: any) {
-      console.error(`Erreur suppression référence client ${id}:`, error);
+      logger.error("Erreur suppression référence client ${id}:", error);
       customerReferencesStore.update(state => ({
         ...state,
         loading: false,
@@ -411,7 +400,7 @@ export const customerReferencesActions = {
         pagination
       }));
     } catch (error: any) {
-      console.error('Erreur recherche références clients:', error);
+      logger.error("Erreur recherche références clients:", error);
       customerReferencesStore.update(state => ({
         ...state,
         items: Array.isArray(state.items) ? state.items : [],
@@ -441,7 +430,7 @@ export const customerReferencesActions = {
         }
       }));
     } catch (error: any) {
-      console.error('Erreur chargement statistiques:', error);
+      logger.error("Erreur chargement statistiques:", error);
       // Ne pas mettre à jour l'erreur globale pour les stats
     }
   },
@@ -545,7 +534,7 @@ export const customerReferencesActions = {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (error: any) {
-      console.error('Erreur export:', error);
+      logger.error("Erreur export:", error);
       customerReferencesStore.update(state => ({
         ...state,
         error: error.message || 'Erreur lors de l\'export'

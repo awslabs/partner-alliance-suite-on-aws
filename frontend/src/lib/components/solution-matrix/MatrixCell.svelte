@@ -4,6 +4,8 @@
   import type { PackagedOffering, CustomerReference } from '$lib/types/domains.types';
   import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
   import { customerReferencesService } from '$lib/services/customer-references.service';
+  import { logger } from '$lib/utils/logger';
+  import Icon from '$lib/components/ui/Icon.svelte';
 
   export let content: CellContent;
   export let verticalIndex: number;
@@ -42,7 +44,7 @@
         availableOfferings = response.data;
       }
     } catch (error) {
-      console.error('Erreur lors du chargement des offres packagées:', error);
+      logger.error('Erreur lors du chargement des offres packagées', error, { query });
       availableOfferings = [];
     } finally {
       loadingOfferings = false;
@@ -69,7 +71,7 @@
         availableReferences = [];
       }
     } catch (error) {
-      console.error('Erreur lors de la recherche des références clients:', error);
+      logger.error('Erreur lors de la recherche des références clients', error, { query });
       availableReferences = [];
     } finally {
       loadingReferences = false;
@@ -327,9 +329,7 @@
             class="w-full px-3 py-2 text-sm rounded border border-green-300 bg-green-50 text-green-700 hover:bg-green-100 transition-colors flex items-center gap-2"
             on:click|stopPropagation={startAddingReference}
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 515.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 919.288 0M15 7a3 3 0 11-6 0 3 3 0 616 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
+            <Icon name="users" size="sm" />
             Référence client
           </button>
           
@@ -338,9 +338,7 @@
             class="w-full px-3 py-2 text-sm rounded border border-purple-300 bg-purple-50 text-purple-700 hover:bg-purple-100 transition-colors flex items-center gap-2"
             on:click|stopPropagation={startAddingOffering}
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-            </svg>
+            <Icon name="cube" size="sm" />
             Offre packagée
           </button>
           
@@ -349,9 +347,7 @@
             class="w-full px-3 py-2 text-sm rounded border border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors flex items-center gap-2"
             on:click|stopPropagation={() => startEditingText()}
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
+            <Icon name="pencil" size="sm" />
             Description libre
           </button>
         </div>
@@ -409,9 +405,7 @@
               placeholder="Rechercher par client, projet, secteur..."
               class="w-full pl-8 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
             />
-            <svg class="w-4 h-4 absolute left-2.5 top-2.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            <Icon name="search" size="sm" className="absolute left-2.5 top-2.5 text-gray-400" />
           </div>
           
           {#if loadingReferences}
@@ -497,9 +491,7 @@
                       title="Modifier"
                       aria-label="Modifier le texte"
                     >
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
+                    <Icon name="pencil" size="xs" />
                   </button>
                   <button
                     class="p-1 text-yellow-700 hover:bg-yellow-200 rounded transition-colors"
@@ -507,9 +499,7 @@
                     title="Supprimer"
                     aria-label="Supprimer le texte"
                   >
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
+                    <Icon name="trash" size="xs" />
                   </button>
                 </div>
               {/if}
@@ -522,9 +512,7 @@
         <div class="relative">
           <div class="text-sm text-purple-900 whitespace-pre-wrap bg-purple-100 p-3 rounded-lg border-l-4 border-purple-400 shadow-sm transform -rotate-1 hover:rotate-0 transition-transform">
             <div class="flex items-start gap-2">
-              <svg class="w-4 h-4 text-purple-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-              </svg>
+              <Icon name="cube" size="sm" className="text-purple-600 flex-shrink-0 mt-0.5" />
               <span class="flex-1 font-medium">{offering.displayName}</span>
               {#if !readonly}
                 <button
@@ -533,9 +521,7 @@
                   title="Supprimer"
                   aria-label="Supprimer l'offre packagée"
                 >
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
+                  <Icon name="trash" size="xs" />
                 </button>
               {/if}
             </div>
@@ -547,9 +533,7 @@
         <div class="relative">
           <div class="text-sm text-green-900 whitespace-pre-wrap bg-green-100 p-3 rounded-lg border-l-4 border-green-400 shadow-sm transform rotate-1 hover:rotate-0 transition-transform">
             <div class="flex items-start gap-2">
-              <svg class="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
+              <Icon name="company" size="sm" className="text-green-600 flex-shrink-0 mt-0.5" />
               <span class="flex-1 font-medium">{reference.displayName}</span>
               {#if !readonly}
                 <button
@@ -558,9 +542,7 @@
                   title="Supprimer"
                   aria-label="Supprimer la référence client"
                 >
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
+                  <Icon name="trash" size="xs" />
                 </button>
               {/if}
             </div>
@@ -579,9 +561,7 @@
             class="btn btn-ghost btn-sm shadow-none w-full text-gray-600 flex items-center justify-center gap-2"
             on:click|stopPropagation={startEditing}
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-            </svg>
+            <Icon name="plus" size="sm" />
             Ajouter un élément
           </button>
         </div>

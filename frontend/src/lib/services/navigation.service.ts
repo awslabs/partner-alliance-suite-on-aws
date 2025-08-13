@@ -1,5 +1,6 @@
 import { goto } from '$app/navigation';
 import { browser } from '$app/environment';
+import { logger } from '$lib/utils/logger';
 
 export interface NavigationContext {
   businessPlanId: string;
@@ -22,7 +23,7 @@ export class NavigationService {
     try {
       await goto(url);
     } catch (error) {
-      console.error('Navigation failed:', error);
+      logger.error("Navigation failed:", error);
       throw error;
     }
   }
@@ -91,7 +92,7 @@ export class NavigationService {
     try {
       localStorage.setItem('businessPlan_navigationContext', JSON.stringify(context));
     } catch (error) {
-      console.error('Impossible de sauvegarder le contexte de navigation:', error);
+      logger.error("Impossible de sauvegarder le contexte de navigation:", error);
     }
   }
 
@@ -115,7 +116,7 @@ export class NavigationService {
       
       return context;
     } catch (error) {
-      console.error('Impossible de récupérer le contexte de navigation:', error);
+      logger.error("Impossible de récupérer le contexte de navigation:", error);
       this.clearBusinessPlanContext();
       return null;
     }
@@ -127,7 +128,7 @@ export class NavigationService {
     try {
       localStorage.removeItem('businessPlan_navigationContext');
     } catch (error) {
-      console.error('Impossible d\'effacer le contexte de navigation:', error);
+      logger.error("Error occurred");
     }
   }
 

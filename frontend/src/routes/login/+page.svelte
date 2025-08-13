@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { browser } from "$app/environment";
   import { redirectIfAuthenticated } from "$lib/stores/auth";
+  import { logger } from "$lib/utils/logger";
   import LoginForm from "$lib/components/auth/LoginForm.svelte";
 
   let unsubscribe: (() => void) | undefined;
@@ -10,7 +11,7 @@
     if (browser) {
       // Rediriger si déjà connecté
       unsubscribe = redirectIfAuthenticated();
-      console.log("Page de connexion chargée");
+      logger.debug("Page de connexion chargée");
     }
 
     return () => {
@@ -21,7 +22,7 @@
   });
 
   const handleLoginSuccess = () => {
-    console.log("Connexion réussie");
+    logger.info("Connexion réussie");
   };
 </script>
 

@@ -6,6 +6,7 @@
   import { cvpActions } from '$lib/stores/cvp';
   import { workingBackwardsActions, workingBackwardsStore } from '$lib/stores/working-backwards';
   import WorkingBackwards from '$lib/components/domains/working-backwards/WorkingBackwards.svelte';
+  import { logger } from '$lib/utils/logger';
   import Icon from '$lib/components/ui/Icon.svelte';
 
   // Paramètres de la route
@@ -52,11 +53,11 @@
           isNewAnalysis = true;
         } else {
           // Si la création échoue, afficher un message d'information
-          console.log('ℹ️ Impossible de créer l\'analyse automatiquement, affichage en mode lecture seule');
+          logger.debug('Impossible de créer l\'analyse automatiquement, affichage en mode lecture seule', { cvpId });
         }
       }
     } catch (err) {
-      console.error('Erreur lors du chargement:', err);
+      logger.error('Erreur lors du chargement working backwards', err, { cvpId });
       error = err instanceof Error ? err.message : 'Erreur inconnue';
     } finally {
       loading = false;
@@ -76,7 +77,7 @@
         analysis = newAnalysis;
       }
     } catch (err) {
-      console.error('Erreur lors de la création de l\'analyse:', err);
+      logger.error('Erreur lors de la création de l\'analyse', err, { cvpId });
       error = err instanceof Error ? err.message : 'Erreur lors de la création';
     }
   }
@@ -87,10 +88,10 @@
     
     try {
       // TODO: Implémenter l'export PPTX
-      console.log('Export PPTX de l\'analyse:', analysis);
+      logger.debug('Export PPTX de l\'analyse', { analysisId: analysis.id, cvpId });
       alert('Export PPTX - Fonctionnalité à implémenter');
     } catch (err) {
-      console.error('Erreur lors de l\'export:', err);
+      logger.error('Erreur lors de l\'export', err, { analysisId: analysis.id, cvpId });
       error = err instanceof Error ? err.message : 'Erreur lors de l\'export';
     }
   }
@@ -98,7 +99,7 @@
   // Gérer la sauvegarde
   function handleSave(event: CustomEvent<{ analysis: WorkingBackwardsAnalysis }>) {
     const { analysis } = event.detail;
-    console.log('Analyse sauvegardée:', analysis);
+    logger.info('Analyse sauvegardée', { analysisId: analysis.id, cvpId });
     // Rediriger vers la page de détail de la CVP
     goto(`/dashboard/cvp/${cvpId}`);
   }

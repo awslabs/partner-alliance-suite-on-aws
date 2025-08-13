@@ -44,9 +44,7 @@
         total: showCompletion ? businessPlansWithCompletion.length : businessPlans.length
       };
 
-      console.log(`✅ ${showCompletion ? businessPlansWithCompletion.length : businessPlans.length} Business Plans chargés`);
     } catch (err) {
-      console.error('❌ Erreur lors du chargement des Business Plans:', err);
       error = err instanceof Error ? err.message : 'Erreur inconnue';
     } finally {
       loading = false;
@@ -65,7 +63,6 @@
    */
   function handleDelete(event: CustomEvent<{ id: string }>) {
     const { id } = event.detail;
-    console.log(`🗑️ Suppression du Business Plan: ${id}`);
     // Ici, vous appelleriez votre service de suppression
     // Puis rechargeriez les données
     loadBusinessPlans();
@@ -93,7 +90,6 @@
    */
   function handleSearch(event: CustomEvent<{ query: string }>) {
     const { query } = event.detail;
-    console.log(`🔍 Recherche: ${query}`);
     // Ici, vous filtreriez les données ou appelleriez l'API avec le terme de recherche
     loadBusinessPlans();
   }
@@ -102,7 +98,6 @@
    * Gère la création d'un nouveau Business Plan
    */
   function handleCreate() {
-    console.log('➕ Création d\'un nouveau Business Plan');
     // Ici, vous ouvririez un modal ou navigueriez vers la page de création
   }
 
@@ -111,7 +106,6 @@
    */
   function handleSortByCompletion(event: CustomEvent<{ enabled: boolean }>) {
     const { enabled } = event.detail;
-    console.log(`📊 Tri par completion: ${enabled ? 'activé' : 'désactivé'}`);
     // Le tri est géré automatiquement par le composant BusinessPlanList
   }
 
@@ -121,7 +115,6 @@
   function handleToggleCompletion(event: CustomEvent<{ enabled: boolean }>) {
     const { enabled } = event.detail;
     showCompletion = enabled;
-    console.log(`🎯 Affichage completion: ${enabled ? 'activé' : 'désactivé'}`);
     
     // Recharger les données avec ou sans completion
     loadBusinessPlans();

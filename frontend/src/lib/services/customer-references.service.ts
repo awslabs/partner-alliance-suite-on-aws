@@ -6,6 +6,7 @@ import type {
 } from '$lib/types/domains.types';
 import type { ApiResponse, PaginatedResponse } from '$lib/types/api.types';
 import { API_ENDPOINTS } from '$lib/utils/config';
+import { logger } from '$lib/utils/logger';
 
 export class CustomerReferencesService {
   private readonly endpoint = API_ENDPOINTS.customerReferences;
@@ -29,7 +30,7 @@ export class CustomerReferencesService {
       // Le store gère maintenant cette structure directement
       return response;
     } catch (error) {
-      console.error('Erreur récupération références clients:', error);
+      logger.error("Erreur récupération références clients:", error);
       throw error;
     }
   }
@@ -65,7 +66,7 @@ export class CustomerReferencesService {
             allReferences.push(...batchResponse.data);
           }
         } catch (error) {
-          console.error(`❌ Erreur chunk ${i + 1}:`, error);
+          logger.error("Error occurred", error);
           // Continue avec les autres chunks même si un échoue
         }
       }
@@ -76,7 +77,7 @@ export class CustomerReferencesService {
         pagination: { total: allReferences.length }
       };
     } catch (error) {
-      console.error('Erreur récupération références clients par IDs:', error);
+      logger.error("Erreur récupération références clients par IDs:", error);
       throw error;
     }
   }
@@ -88,7 +89,7 @@ export class CustomerReferencesService {
     try {
       return await apiService.get<CustomerReference>(`${this.endpoint}/${id}`);
     } catch (error) {
-      console.error(`Erreur récupération référence client ${id}:`, error);
+      logger.error("Erreur récupération référence client ${id}:", error);
       throw error;
     }
   }
@@ -103,7 +104,7 @@ export class CustomerReferencesService {
       
       return await apiService.post<CustomerReference>(this.endpoint, data);
     } catch (error) {
-      console.error('Erreur création référence client:', error);
+      logger.error("Erreur création référence client:", error);
       throw error;
     }
   }
@@ -118,7 +119,7 @@ export class CustomerReferencesService {
     try {
       return await apiService.put<CustomerReference>(`${this.endpoint}/${id}`, data);
     } catch (error) {
-      console.error(`Erreur mise à jour référence client ${id}:`, error);
+      logger.error("Erreur mise à jour référence client ${id}:", error);
       throw error;
     }
   }
@@ -130,7 +131,7 @@ export class CustomerReferencesService {
     try {
       return await apiService.delete<void>(`${this.endpoint}/${id}`);
     } catch (error) {
-      console.error(`Erreur suppression référence client ${id}:`, error);
+      logger.error("Erreur suppression référence client ${id}:", error);
       throw error;
     }
   }
@@ -155,7 +156,7 @@ export class CustomerReferencesService {
       // Le store gère maintenant cette structure directement
       return response;
     } catch (error) {
-      console.error('Erreur recherche références clients:', error);
+      logger.error("Erreur recherche références clients:", error);
       throw error;
     }
   }
@@ -171,7 +172,7 @@ export class CustomerReferencesService {
     try {
       return await apiService.get<any>(`${this.endpoint}/stats`);
     } catch (error) {
-      console.error('Erreur récupération statistiques références clients:', error);
+      logger.error("Erreur récupération statistiques références clients:", error);
       throw error;
     }
   }
@@ -183,7 +184,7 @@ export class CustomerReferencesService {
     try {
       return await apiService.downloadFile(`${this.endpoint}/export`, { format });
     } catch (error) {
-      console.error('Erreur export références clients:', error);
+      logger.error("Erreur export références clients:", error);
       throw error;
     }
   }

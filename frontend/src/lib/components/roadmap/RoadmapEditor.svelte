@@ -3,6 +3,7 @@
   import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { createEventDispatcher } from 'svelte';
+  import { logger } from "$lib/utils/logger";
 
   export let roadmap: RoadmapConfig;
   export const matrixId: string = '';
@@ -147,7 +148,7 @@
         workstreams: localRoadmap.workstreams
       });
     } catch (error) {
-      console.error('Erreur lors de la sauvegarde:', error);
+      logger.error("Erreur lors de la sauvegarde:", error);
       saveError = 'Erreur lors de la sauvegarde. Veuillez réessayer.';
     } finally {
       isSaving = false;

@@ -11,6 +11,8 @@
   import { narrativeService } from '../../services/narrative.service';
   import { bedrockService, type BedrockModel } from '../../services/bedrock.service';
   import { currentUser } from '../../stores/auth';
+  import Icon from '$lib/components/ui/Icon.svelte';
+  import { logger } from "$lib/utils/logger";
 
   // Variables pour le prompt
   let promptContent = '';
@@ -52,7 +54,7 @@
         selectedModel = availableModels[0]; // Claude 3 Haiku par défaut
       }
     } catch (error) {
-      console.error('Erreur lors du chargement des modèles:', error);
+      logger.error("Erreur lors du chargement des modèles:", error);
       // Utiliser le modèle par défaut en cas d'erreur
       selectedModel = bedrockService.getDefaultModel();
       availableModels = [selectedModel];
@@ -82,7 +84,7 @@
         narrativeResponse = null;
       }
     } catch (err) {
-      console.error('Erreur lors du chargement des narratives:', err);
+      logger.error("Erreur lors du chargement des narratives:", err);
       error = 'Impossible de charger les narratives. Veuillez réessayer.';
       currentNarrative = null;
       narrativeResponse = null;
@@ -101,7 +103,7 @@
       currentNarrative = narrativeResponse.narrative;
       versions = narrativeResponse.versions;
     } catch (err) {
-      console.error('Erreur lors du chargement de la version du narrative:', err);
+      logger.error("Erreur lors du chargement de la version du narrative:", err);
       error = 'Impossible de charger cette version du narrative. Veuillez réessayer.';
     } finally {
       loading = false;
@@ -134,7 +136,7 @@
         currentNarrative = narrativeResponse.narrative;
         versions = narrativeResponse.versions || [];
         
-        console.log('🔍 FRONTEND DEBUG - Versions avant tri:', versions.length, versions.map(v => v.version));
+        logger.debug('Versions avant tri', { versionsCount: versions.length, versions: versions.map(v => v.version) });
         
         // Trier les versions par numéro décroissant
         versions.sort((a, b) => b.version - a.version);
@@ -146,7 +148,7 @@
         }
       }
     } catch (err) {
-      console.error('Erreur lors de la génération du narrative:', err);
+      logger.error("Erreur lors de la génération du narrative:", err);
       error = `Impossible de générer le narrative avec ${selectedModel.name}. Veuillez vérifier que toutes les données requises sont complètes.`;
     } finally {
       generating = false;
@@ -178,7 +180,7 @@
         onNarrativeDeleted();
       }
     } catch (err) {
-      console.error('Erreur lors de la suppression du narrative:', err);
+      logger.error("Erreur lors de la suppression du narrative:", err);
       error = 'Impossible de supprimer le narrative. Veuillez réessayer.';
     } finally {
       deletingNarrative = false;
@@ -198,7 +200,7 @@
     try {
       await narrativeService.downloadDocx(currentNarrative, sourceName);
     } catch (err) {
-      console.error('Erreur lors du téléchargement du DOCX:', err);
+      logger.error("Erreur lors du téléchargement du DOCX:", err);
       error = 'Impossible de télécharger le document DOCX. Veuillez réessayer.';
     } finally {
       downloadingDocx = false;
@@ -493,7 +495,7 @@
       // Afficher une notification temporaire
       showNotification(`Lien vers la ligne ${lineNumber} copié !`);
     }).catch(err => {
-      console.error('Erreur lors de la copie du lien:', err);
+      logger.error("Erreur lors de la copie du lien:", err);
     });
   }
 
@@ -571,7 +573,7 @@
         // Passer l'ID du narrative pour récupérer le prompt spécifique
         promptContent = await narrativeService.getLastPrompt(currentNarrative.id);
       } catch (err) {
-        console.error('Erreur lors de la récupération du prompt:', err);
+        logger.error("Erreur lors de la récupération du prompt:", err);
         promptContent = "Erreur lors de la récupération du prompt. Veuillez réessayer.";
       }
     }
@@ -580,7 +582,7 @@
   }
 </script>
 
-<div class="narrative-block bg-white rounded-lg shadow-md p-6 my-4">
+<div class="bg-white rounded-lg shadow-md p-6 my-4 border border-gray-200">
   <div class="flex justify-between items-center mb-4">
     <h2 class="text-xl font-semibold text-gray-800">Narratives</h2>
     
@@ -615,9 +617,7 @@
         {#if generating}
           <span class="loading loading-spinner loading-sm"></span>
         {:else}
-          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
+          <Icon name="lightbulb" size="sm" className="mr-1" />
         {/if}
         {versions.length > 0 ? 'Régénérer' : 'Générer'}
       </button>
@@ -626,9 +626,7 @@
   
   {#if error}
     <div class="alert alert-error mb-4">
-      <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
+      <Icon name="x-circle-1" size="lg" className="stroke-current shrink-0 h-6 w-6" />
       <span>{error}</span>
     </div>
   {/if}
@@ -649,9 +647,7 @@
             title="Version précédente"
             aria-label="Version précédente"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-            </svg>
+            <Icon name="chevron-left-1" size="sm" className="h-4 w-4" />
           </button>
           
           <div class="relative mx-1">
@@ -680,9 +676,7 @@
             title="Version suivante"
             aria-label="Version suivante"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
+            <Icon name="chevron-right-1" size="sm" className="h-4 w-4" />
           </button>
         </div>
         
@@ -707,9 +701,7 @@
             aria-label="Modifier le narrative"
             data-test-id="edit-narrative-button"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
+            <Icon name="pencil-edit" size="sm" className="h-4 w-4" />
             <span class="hidden sm:inline">Modifier</span>
           </button>
         </div>
@@ -726,9 +718,7 @@
             {#if deletingNarrative}
               <span class="loading loading-spinner loading-xs"></span>
             {:else}
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
+              <Icon name="trash-delete" size="sm" className="h-4 w-4" />
             {/if}
             <span class="hidden sm:inline">{deletingNarrative ? 'Suppression...' : 'Supprimer'}</span>
           </button>
@@ -746,9 +736,7 @@
             {#if downloadingDocx}
               <span class="loading loading-spinner loading-xs"></span>
             {:else}
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
+              <Icon name="download-document-1" size="sm" className="h-4 w-4" />
             {/if}
             <span class="hidden sm:inline">{downloadingDocx ? 'Téléchargement...' : 'Télécharger (Word)'}</span>
           </button>
@@ -766,9 +754,7 @@
             {#if loadingPrompt}
               <span class="loading loading-spinner loading-xs"></span>
             {:else}
-              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
+              <Icon name="information-circle" size="sm" className="mr-1" />
             {/if}
             <span class="hidden sm:inline">Prompt</span>
           </button>
@@ -777,30 +763,30 @@
     </div>
     
     <!-- One-pager display with enhanced styling -->
-    <div class="narrative-one-pager">
+    <div class="bg-white rounded-lg shadow-sm p-6 mt-4 font-['Calibri','Segoe_UI',sans-serif] text-[10pt] leading-6 text-gray-800 max-w-full overflow-x-hidden">
       <!-- Page A4 avec marges et numérotation des lignes -->
       <div 
-        class="a4-page-container" 
+        class="flex justify-center bg-gray-100 p-5 min-h-[400px]" 
         bind:this={pageContainer}
       >
-        <div class="a4-page">
-          <div class="page-content">
+        <div class="w-[794px] min-h-[1123px] bg-white shadow-lg relative mx-auto">
+          <div class="pt-12 pb-12 pl-[108px] pr-12 font-['Calibri','Segoe_UI',sans-serif] text-[10pt] leading-[1.2] text-gray-800 relative">
             {#each narrativeLines as line (line.id)}
               <div 
-                class="word-line" 
-                class:is-title={line.isTitle}
-                class:is-author={line.isAuthor}
-                class:is-empty={line.isEmpty}
-                class:is-content={line.isContent}
+                class="flex relative min-h-[14.4px] mb-0 hover:bg-blue-50/50 group" 
+                class:font-bold={line.isTitle}
+                class:text-center={line.isTitle || line.isAuthor}
+                class:h-[14.4px]={line.isEmpty}
+                class:text-justify={line.isContent}
                 id="line-{line.id}"
                 role="button"
                 tabindex="0"
                 on:mouseenter={() => hoveredLine = line.id}
                 on:mouseleave={() => hoveredLine = null}
               >
-                <div class="line-gutter">
+                <div class="absolute -left-[60px] w-[50px] h-full flex items-center justify-end pr-2 border-r border-gray-200 bg-gray-50/80">
                   <button 
-                    class="line-number-btn"
+                    class="bg-transparent border-none text-gray-400 text-[8pt] cursor-pointer px-1 py-0.5 rounded-sm transition-all duration-200 opacity-0 group-hover:opacity-100 font-mono hover:bg-blue-500 hover:text-white"
                     on:click={() => copyLineLink(line.id)}
                     title="Copier le lien vers la ligne {line.id}"
                   >
@@ -808,7 +794,7 @@
                   </button>
                 </div>
                 <div 
-                  class="line-text"
+                  class="flex-1 break-words whitespace-normal leading-[1.2] text-justify"
                   style={line.style || ''}
                 >
                   {line.content}
@@ -842,9 +828,7 @@
             </div>
           {:else if promptContent.includes("Erreur")}
             <div class="alert alert-warning">
-              <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
+              <Icon name="warning-triangle-2" size="lg" className="stroke-current shrink-0 h-6 w-6" />
               <span>Impossible de récupérer le prompt. Veuillez réessayer plus tard.</span>
             </div>
           {:else}
@@ -869,17 +853,17 @@
   
   <!-- Notification pour les liens copiés -->
   {#if showNotificationFlag}
-    <div class="notification">
-      {notificationMessage}
+    <div class="toast toast-top toast-end">
+      <div class="alert alert-success">
+        <span>{notificationMessage}</span>
+      </div>
     </div>
   {/if}
 
 </div>
 
 <style>
-  .narrative-block {
-    border: 1px solid #e5e7eb;
-  }
+  /* Border géré par Tailwind dans le template */
   
   /* Version selector styling */
   .version-selector {
@@ -920,20 +904,7 @@
     cursor: not-allowed;
   }
   
-  /* One-pager styling */
-  .narrative-one-pager {
-    background-color: white;
-    border-radius: 0.5rem;
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
-    padding: 1.5rem;
-    margin-top: 1rem;
-    font-family: 'Calibri', 'Segoe UI', sans-serif;
-    font-size: 10pt;
-    line-height: 1.5;
-    color: #1f2937;
-    max-width: 100%;
-    overflow-x: hidden;
-  }
+  /* One-pager styling - remplacé par Tailwind dans le template */
   
 
   
@@ -953,165 +924,9 @@
     transition: all 0.2s ease-in-out;
   }
   
-  .btn-outline:hover {
-    transform: translateY(-1px);
-    /* Removed box-shadow to comply with design requirements */
-  }
-  
-  .btn-outline.btn-error:hover {
-    background-color: #fee2e2;
-  }
-  
-  /* Add a subtle animation for the download button */
-  @keyframes pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-    100% { transform: scale(1); }
-  }
-  
-  button[data-test-id="download-docx-button"]:active svg {
-    animation: pulse 0.3s ease-in-out;
-  }
-  
-  /* Page A4 avec vraies dimensions */
-  .a4-page-container {
-    display: flex;
-    justify-content: center;
-    background-color: #f5f5f5;
-    padding: 20px;
-    min-height: 400px;
-  }
 
-  .a4-page {
-    width: 794px; /* A4 width at 96 DPI */
-    min-height: 1123px; /* A4 height at 96 DPI */
-    background-color: white;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    position: relative;
-    margin: 0 auto;
-  }
 
-  .page-content {
-    padding-top: 48px; /* 12.7mm margin top */
-    padding-bottom: 48px; /* 12.7mm margin bottom */
-    padding-left: 108px; /* 12.7mm margin left + 60px gutter */
-    padding-right: 48px; /* 12.7mm margin right */
-    font-family: 'Calibri', 'Segoe UI', sans-serif;
-    font-size: 10pt;
-    line-height: 1.2;
-    color: #1f2937;
-    position: relative;
-  }
 
-  .word-line {
-    display: flex;
-    position: relative;
-    min-height: 14.4px; /* 10pt * 1.2 line-height */
-    margin-bottom: 0;
-  }
-
-  .word-line:hover {
-    background-color: rgba(59, 130, 246, 0.05);
-  }
-
-  /* Note: highlighted-line class removed since it's not used in current implementation */
-
-  @keyframes highlight-fade {
-    0% { background-color: #fbbf24; }
-    100% { background-color: transparent; }
-  }
-
-  .line-gutter {
-    position: absolute;
-    left: -60px; /* Gouttière dans la marge gauche */
-    width: 50px;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding-right: 8px;
-    border-right: 1px solid #e5e7eb;
-    background-color: rgba(249, 250, 251, 0.8);
-  }
-
-  .line-number-btn {
-    font-size: 8pt;
-    color: #6b7280;
-    font-family: 'Consolas', 'Monaco', monospace;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 1px 4px;
-    border-radius: 2px;
-    user-select: none;
-    transition: all 0.2s ease;
-  }
-
-  .line-number-btn:hover {
-    background-color: #3b82f6;
-    color: white;
-    transform: scale(1.1);
-  }
-
-  .line-text {
-    flex: 1;
-    word-wrap: break-word;
-    white-space: normal;
-    line-height: 1.2;
-  }
-
-  /* Styles spécifiques pour les différents types de lignes */
-  .word-line.is-title .line-text {
-    font-weight: bold;
-    text-align: center;
-    font-size: 10pt;
-  }
-
-  .word-line.is-author .line-text {
-    text-align: center;
-    font-size: 10pt;
-  }
-
-  .word-line.is-empty .line-text {
-    height: 14.4px; /* Hauteur d'une ligne vide */
-  }
-
-  .word-line.is-content .line-text {
-    text-align: justify;
-    text-justify: inter-word;
-  }
-  
-  /* Assurer la justification pour tout le contenu */
-  .line-text {
-    text-align: justify;
-    text-justify: inter-word;
-  }
-
-  /* Notification styles */
-  .notification {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    background-color: #10b981;
-    color: white;
-    padding: 0.75rem 1rem;
-    border-radius: 0.375rem;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    z-index: 1000;
-    font-size: 0.875rem;
-    animation: slide-in 0.3s ease-out;
-  }
-
-  @keyframes slide-in {
-    from {
-      transform: translateX(100%);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0);
-      opacity: 1;
-    }
-  }
 
   /* Print-friendly styles */
   @media print {
@@ -1119,27 +934,6 @@
       box-shadow: none;
       padding: 0;
     }
-    
-    .a4-page-container {
-      background-color: white;
-      padding: 0;
-    }
-    
-    .a4-page {
-      box-shadow: none;
-      width: 100%;
-      min-height: auto;
-    }
-    
-    .line-gutter {
-      display: none;
-    }
-    
-    .page-content {
-      padding-left: 48px; /* Retirer la gouttière en impression */
-    }
-    
-    /* Note: narrative-content and heading styles removed since we generate plain text */
     
     /* Hide action buttons when printing */
     button[data-test-id="edit-narrative-button"],

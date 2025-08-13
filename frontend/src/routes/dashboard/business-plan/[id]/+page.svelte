@@ -15,6 +15,7 @@
   import { useTabPersistence, useBreadcrumb } from '$lib/hooks/useNavigation';
   import Icon from '$lib/components/ui/Icon.svelte';
   import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
+  import { logger } from "$lib/utils/logger";
 
   // Get the business plan ID from the URL
   $: businessPlanId = $page.params.id;
@@ -97,7 +98,7 @@
         await businessPlanStore.deleteBusinessPlan($currentBusinessPlan.id);
         goto('/dashboard/business-plan');
       } catch (error) {
-        console.error('Erreur lors de la suppression:', error);
+        logger.error("Erreur lors de la suppression:", error);
         alert('Erreur lors de la suppression du Business Plan');
       }
     }
@@ -305,7 +306,7 @@
         sourceName={$currentBusinessPlan.title}
         roadmapData={($currentBusinessPlan as any).roadmap || null}
         onNarrativeGenerated={(narrative) => {
-          console.log('Narrative généré pour le BP:', narrative);
+          logger.debug("Narrative généré pour le BP:", narrative);
         }}
       />
     {:else}

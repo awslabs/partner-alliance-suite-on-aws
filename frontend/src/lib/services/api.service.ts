@@ -5,6 +5,7 @@ import { testAuthService } from './test-auth.service';
 import { awsCredentialsService } from './aws-credentials.service';
 import { awsConfig, validateConfig, isDevelopment } from '$lib/utils/aws-config';
 import { DEBUG_CONFIG } from '$lib/utils/config';
+import { logger } from '$lib/utils/logger';
 
 export class ApiService {
   private client: AxiosInstance;
@@ -14,9 +15,9 @@ export class ApiService {
   constructor() {
     // Validation de la configuration au démarrage
     if (!validateConfig()) {
-      console.error('❌ Configuration AWS invalide pour le service API');
+      logger.error("Error occurred");
       if (isDevelopment()) {
-        console.warn('💡 Exécutez: cd cdk && .\\scripts\\generate-frontend-config.ps1');
+        logger.info("Info");
       }
     }
 
@@ -50,7 +51,7 @@ export class ApiService {
               authMethod = 'test-jwt';
               success = true;
             } catch (error) {
-              console.warn('⚠️ Erreur avec token de test, essai avec OIDC...', error);
+              logger.warn("Warning", error);
             }
           }
           
@@ -69,18 +70,18 @@ export class ApiService {
                   authMethod = 'oidc-jwt-with-aws-credentials';
                   success = true;
                   if (DEBUG_CONFIG.isEnabled('apiService')) {
-                    console.log('🔑 Credentials AWS obtenus, utilisation JWT en attendant signature V4');
+                    logger.debug("Authentication info");
                   }
                 } else {
                   // Fallback vers JWT simple
                   config.headers.Authorization = `Bearer ${idToken}`;
                   authMethod = 'oidc-jwt-fallback';
                   success = true;
-                  console.warn('⚠️ Échec credentials AWS, utilisation JWT:', credentialsResult.error);
+                  logger.warn("Warning", credentialsResult.error);
                 }
               }
             } catch (error) {
-              console.warn('⚠️ Erreur avec authentification OIDC...', error);
+              logger.warn("Warning", error);
             }
           }
 
@@ -94,26 +95,26 @@ export class ApiService {
                 success = true;
               }
             } catch (error) {
-              console.warn('⚠️ Erreur avec access token OIDC...', error);
+              logger.warn("Warning", error);
             }
           }
 
           if (success) {
             if (DEBUG_CONFIG.isEnabled('apiService')) {
-              console.log(`🔑 Authentification réussie via: ${authMethod}`);
+              logger.debug("Authentification réussie via: ${authMethod}");
             }
           } else {
-            console.warn('⚠️ Aucune méthode d\'authentification disponible');
-            console.log('💡 Solutions disponibles:');
-            console.log('1. Aller sur /test-token et utiliser l\'authentification automatique');
-            console.log('2. Exécuter le script: .\\test-api.ps1');
-            console.log('3. Utiliser testAuthService.testDirectAuth() dans la console');
+            logger.warn("Warning");
+            logger.info("Info");
+            logger.debug("Debug info");
+            logger.debug("2. Exécuter le script: .\\test-api.ps1");
+            logger.debug("3. Utiliser testAuthService.testDirectAuth() dans la console");
           }
         } catch (error) {
-          console.error('❌ Erreur récupération authentification pour API:', error);
-          console.log('💡 Solutions disponibles:');
-          console.log('1. Aller sur /test-token pour configurer l\'authentification');
-          console.log('2. Vérifier que l\'utilisateur de test existe avec: .\\debug-auth.ps1');
+          logger.error("Error occurred", error);
+          logger.info("Info");
+          logger.debug("Debug info");
+          logger.debug("Debug info");
         }
         
         return config;
@@ -132,37 +133,37 @@ export class ApiService {
         // Gestion de l'expiration du token (401)
         if (error.response?.status === 401 && !originalRequest._retry) {
           originalRequest._retry = true;
-          console.warn('🔒 Erreur 401 - Token invalide ou expiré');
+          logger.warn("Erreur 401 - Token invalide ou expiré");
 
           try {
             // Essayer d'abord de rafraîchir le token de test
             if (testAuthService.hasValidToken()) {
-              console.log('🔄 Tentative de renouvellement du token de test...');
+              logger.debug("Operation in progress");
               const testResult = await testAuthService.testDirectAuth();
               if (testResult.success && testResult.token) {
                 const newToken = await testAuthService.getAccessToken();
                 originalRequest.headers.Authorization = `Bearer ${newToken}`;
-                console.log('✅ Token de test renouvelé');
+                logger.info("Operation successful");
                 return this.client(originalRequest);
               }
             }
 
             // Fallback vers le rafraîchissement OIDC
-            console.log('🔄 Tentative de rafraîchissement du token OIDC...');
+            logger.debug("Operation in progress");
             await authActions.refreshTokens();
             
             const newToken = await authActions.getAccessToken();
             if (newToken) {
               originalRequest.headers.Authorization = `Bearer ${newToken}`;
-              console.log('✅ Token OIDC rafraîchi');
+              logger.info("Operation successful");
               return this.client(originalRequest);
             }
           } catch (refreshError) {
-            console.error('❌ Échec du rafraîchissement du token:', refreshError);
-            console.log('💡 Solutions:');
-            console.log('1. Aller sur /test-token pour reconfigurer l\'authentification');
-            console.log('2. Exécuter: testAuthService.testDirectAuth()');
-            console.log('3. Utiliser le script: .\\test-api.ps1');
+            logger.error("Error occurred", refreshError);
+            logger.info("Info");
+            logger.debug("Debug info");
+            logger.debug("2. Exécuter: testAuthService.testDirectAuth()");
+            logger.debug("3. Utiliser le script: .\\test-api.ps1");
             
             // Ne pas déconnecter automatiquement en mode test
             if (!testAuthService.hasValidToken()) {
@@ -386,7 +387,7 @@ export class ApiService {
           
           return new Blob([bytes], { type: contentType });
         } catch (base64Error) {
-          console.error('❌ Erreur décodage Base64:', base64Error);
+          logger.error("Error occurred", base64Error);
           // Fallback: traiter comme blob direct
           const fallbackResponse = await this.client.post(url, data, {
             responseType: 'blob'

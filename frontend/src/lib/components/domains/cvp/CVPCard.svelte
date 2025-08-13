@@ -43,7 +43,6 @@
     });
   };
 
-  console.log("CVP", cvp);
 </script>
 
 <!-- Header avec icône et informations principales -->

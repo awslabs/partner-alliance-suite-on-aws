@@ -44,25 +44,25 @@
     dispatch('hide');
   }
 
-  // Classes CSS pour les positions
+  // Classes Tailwind pour les positions
   const positionClasses = {
-    top: 'bottom-full left-1/2 transform -translate-x-1/2 mb-2',
-    bottom: 'top-full left-1/2 transform -translate-x-1/2 mt-2',
-    left: 'right-full top-1/2 transform -translate-y-1/2 mr-2',
-    right: 'left-full top-1/2 transform -translate-y-1/2 ml-2'
+    top: 'bottom-full left-1/2 -translate-x-1/2 mb-2',
+    bottom: 'top-full left-1/2 -translate-x-1/2 mt-2',
+    left: 'right-full top-1/2 -translate-y-1/2 mr-2',
+    right: 'left-full top-1/2 -translate-y-1/2 ml-2'
   };
 
-  // Classes CSS pour les flèches
+  // Classes Tailwind pour les flèches
   const arrowClasses = {
-    top: 'top-full left-1/2 transform -translate-x-1/2 border-l-transparent border-r-transparent border-b-transparent border-t-gray-800',
-    bottom: 'bottom-full left-1/2 transform -translate-x-1/2 border-l-transparent border-r-transparent border-t-transparent border-b-gray-800',
-    left: 'left-full top-1/2 transform -translate-y-1/2 border-t-transparent border-b-transparent border-r-transparent border-l-gray-800',
-    right: 'right-full top-1/2 transform -translate-y-1/2 border-t-transparent border-b-transparent border-l-transparent border-r-gray-800'
+    top: 'top-full left-1/2 -translate-x-1/2 border-l-transparent border-r-transparent border-b-transparent border-t-gray-800',
+    bottom: 'bottom-full left-1/2 -translate-x-1/2 border-l-transparent border-r-transparent border-t-transparent border-b-gray-800',
+    left: 'left-full top-1/2 -translate-y-1/2 border-t-transparent border-b-transparent border-r-transparent border-l-gray-800',
+    right: 'right-full top-1/2 -translate-y-1/2 border-t-transparent border-b-transparent border-l-transparent border-r-gray-800'
   };
 </script>
 
 <div 
-  class="tooltip-container relative inline-block"
+  class="relative inline-block"
   on:mouseenter={handleMouseEnter}
   on:mouseleave={handleMouseLeave}
   on:focus={handleFocus}
@@ -76,82 +76,18 @@
   {#if showTooltip && content.trim()}
     <div
       bind:this={tooltipElement}
-      class="tooltip absolute z-50 {positionClasses[position]} pointer-events-none"
+      class="absolute z-50 {positionClasses[position]} pointer-events-none animate-in fade-in-0 zoom-in-95 duration-200"
       style="max-width: {maxWidth}"
     >
       <!-- Contenu du tooltip -->
       <div class="bg-gray-800 text-white text-sm rounded-lg px-3 py-2 shadow-lg">
-        {@html content}
+        <div class="[&_.font-semibold]:font-semibold [&_.text-xs]:text-xs [&_.text-sm]:text-sm [&_.mb-2]:mb-2 [&_.mt-2]:mt-2 [&_.pt-2]:pt-2 [&_.ml-4]:ml-4 [&_.space-y-1>*]:mb-1 [&_.border-t]:border-t [&_.border-t]:border-white/20 [&_.text-gray-500]:text-white/70 [&_.text-gray-600]:text-white/80">
+          {@html content}
+        </div>
       </div>
       
       <!-- Flèche -->
-      <div class="tooltip-arrow absolute w-0 h-0 border-4 {arrowClasses[position]}"></div>
+      <div class="absolute w-0 h-0 border-4 {arrowClasses[position]}"></div>
     </div>
   {/if}
 </div>
-
-<style>
-  .tooltip-container {
-    display: inline-block;
-  }
-
-  .tooltip {
-    animation: fadeIn 0.2s ease-in-out;
-  }
-
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(-5px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  /* Styles pour le contenu HTML dans le tooltip */
-  :global(.tooltip .font-semibold) {
-    font-weight: 600;
-  }
-
-  :global(.tooltip .text-xs) {
-    font-size: 0.75rem;
-  }
-
-  :global(.tooltip .text-sm) {
-    font-size: 0.875rem;
-  }
-
-  :global(.tooltip .mb-2) {
-    margin-bottom: 0.5rem;
-  }
-
-  :global(.tooltip .mt-2) {
-    margin-top: 0.5rem;
-  }
-
-  :global(.tooltip .pt-2) {
-    padding-top: 0.5rem;
-  }
-
-  :global(.tooltip .ml-4) {
-    margin-left: 1rem;
-  }
-
-  :global(.tooltip .space-y-1 > *) {
-    margin-bottom: 0.25rem;
-  }
-
-  :global(.tooltip .border-t) {
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
-  }
-
-  :global(.tooltip .text-gray-500) {
-    color: rgba(255, 255, 255, 0.7);
-  }
-
-  :global(.tooltip .text-gray-600) {
-    color: rgba(255, 255, 255, 0.8);
-  }
-</style>

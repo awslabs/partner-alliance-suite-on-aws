@@ -1,10 +1,10 @@
 {
-  "enabled": true,
-  "name": "SVG Icon Centralization",
+  "enabled": false,
+  "name": "02 - SVG Icon Centralization",
   "description": "Monitors Svelte files for SVG tags and ensures they are centralized in the Icon.svelte component for standardization and reusability",
   "version": "1",
   "when": {
-    "type": "fileEdited",
+    "type": "userTriggered",
     "patterns": [
       "frontend/src/**/*.svelte"
     ]

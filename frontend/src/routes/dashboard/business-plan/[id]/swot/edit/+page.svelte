@@ -17,6 +17,7 @@
     businessPlanError 
   } from '$lib/stores/business-plan';
   import type { SwotItem, SwotCategory } from '$lib/types/domains.types';
+  import { logger } from "$lib/utils/logger";
 
   // Get the business plan ID from the URL
   $: businessPlanId = $page.params.id;
@@ -87,7 +88,7 @@
       const response = await SwotService.getByBusinessPlanId(businessPlanId);
       swotItems = response.items || [];
     } catch (error) {
-      console.error('Erreur lors du chargement du SWOT:', error);
+      logger.error("Erreur lors du chargement du SWOT:", error);
       swotError = 'Impossible de charger les éléments SWOT';
     } finally {
       isLoadingSwot = false;
@@ -113,7 +114,7 @@
       // Recharger les données après création
       await loadSwotItems();
     } catch (error) {
-      console.error('Erreur lors de la création de l\'élément SWOT:', error);
+      logger.error('Erreur lors de la création de l\'élément SWOT', error, { businessPlanId });
       swotError = 'Impossible de créer l\'élément SWOT';
     }
   };
@@ -132,7 +133,7 @@
       // Recharger les données après mise à jour
       await loadSwotItems();
     } catch (error) {
-      console.error('Erreur lors de la mise à jour de l\'élément SWOT:', error);
+      logger.error('Erreur lors de la mise à jour de l\'élément SWOT', error, { businessPlanId });
       swotError = 'Impossible de mettre à jour l\'élément SWOT';
     }
   };
@@ -146,7 +147,7 @@
       // Recharger les données après suppression
       await loadSwotItems();
     } catch (error) {
-      console.error('Erreur lors de la suppression de l\'élément SWOT:', error);
+      logger.error('Erreur lors de la suppression de l\'élément SWOT', error, { businessPlanId });
       swotError = 'Impossible de supprimer l\'élément SWOT';
     }
   };
@@ -163,15 +164,15 @@
 
   // Export event handlers
   const handleExportStart = () => {
-    console.log('Export PowerPoint démarré');
+    logger.debug("Export PowerPoint démarré");
   };
 
   const handleExportSuccess = () => {
-    console.log('Export PowerPoint réussi');
+    logger.debug("Export PowerPoint réussi");
   };
 
   const handleExportError = (event: CustomEvent<{ error: string }>) => {
-    console.error('Erreur export PowerPoint:', event.detail.error);
+    logger.error("Erreur export PowerPoint:", event.detail.error);
     swotError = event.detail.error;
   };
 

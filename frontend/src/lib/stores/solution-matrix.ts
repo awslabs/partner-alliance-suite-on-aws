@@ -7,6 +7,7 @@ import type {
   LinkedDataResponse
 } from '$lib/types/solution-matrix';
 import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
+import { logger } from '$lib/utils/logger';
 
 // Types pour le store
 interface SolutionMatrixStore {
@@ -86,7 +87,7 @@ export const solutionMatrixStore = {
         isLoading: false
       }));
     } catch (error) {
-      console.error('Erreur lors du chargement des matrices:', error);
+      logger.error('Erreur lors du chargement des matrices', error, { params });
       update(state => ({
         ...state,
         error: 'Erreur lors du chargement des matrices',
@@ -111,7 +112,7 @@ export const solutionMatrixStore = {
       
       return matrix;
     } catch (error) {
-      console.error('Erreur lors du chargement de la matrice:', error);
+      logger.error('Erreur lors du chargement de la matrice', error, { matrixId: id });
       update(state => ({
         ...state,
         error: 'Erreur lors du chargement de la matrice',
@@ -139,7 +140,7 @@ export const solutionMatrixStore = {
       
       return matrix;
     } catch (error) {
-      console.error('Erreur lors de la création de la matrice:', error);
+      logger.error('Erreur lors de la création de la matrice', error, { data });
       update(state => ({
         ...state,
         error: 'Erreur lors de la création de la matrice',
@@ -167,7 +168,7 @@ export const solutionMatrixStore = {
       
       return matrix;
     } catch (error) {
-      console.error('Erreur lors de la mise à jour de la matrice:', error);
+      logger.error('Erreur lors de la mise à jour de la matrice', error, { matrixId: id, data });
       update(state => ({
         ...state,
         error: 'Erreur lors de la mise à jour de la matrice',
@@ -191,7 +192,7 @@ export const solutionMatrixStore = {
         isLoading: false
       }));
     } catch (error) {
-      console.error('Erreur lors de la suppression de la matrice:', error);
+      logger.error('Erreur lors de la suppression de la matrice', error, { matrixId: id });
       update(state => ({
         ...state,
         error: 'Erreur lors de la suppression de la matrice',
@@ -231,7 +232,12 @@ export const solutionMatrixStore = {
       
       return updatedCell;
     } catch (error) {
-      console.error('Erreur lors de la mise à jour de la cellule:', error);
+      logger.error('Erreur lors de la mise à jour de la cellule', error, { 
+        matrixId, 
+        verticalIndex, 
+        horizontalIndex, 
+        content 
+      });
       update(state => ({
         ...state,
         error: 'Erreur lors de la mise à jour de la cellule',
@@ -256,7 +262,7 @@ export const solutionMatrixStore = {
       
       return linkedData;
     } catch (error) {
-      console.error('Erreur lors du chargement des données liées:', error);
+      logger.error('Erreur lors du chargement des données liées', error, { matrixId });
       update(state => ({
         ...state,
         error: 'Erreur lors du chargement des données liées',

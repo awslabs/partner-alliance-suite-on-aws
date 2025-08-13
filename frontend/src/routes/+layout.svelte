@@ -4,15 +4,14 @@
   import { browser } from "$app/environment";
   import { authActions, authStore } from "$lib/stores/auth";
   import { validateConfig } from "$lib/utils/config";
+  import { logger } from "$lib/utils/logger";
 
   onMount(() => {
     if (browser) {
       // Vérifier la configuration AWS
       const configValid = validateConfig();
       if (!configValid) {
-        console.warn(
-          "⚠️ Configuration AWS incomplète. Veuillez mettre à jour src/lib/utils/config.ts avec vos vraies valeurs AWS.",
-        );
+        logger.warn("Configuration AWS incomplète. Veuillez mettre à jour src/lib/utils/config.ts avec vos vraies valeurs AWS.");
       }
 
       // Initialiser l'authentification

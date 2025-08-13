@@ -16,6 +16,7 @@
   } from '$lib/types/domains.types';
   import { customerReferencesService } from '$lib/services/customer-references.service';
   import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
+  import Icon from '$lib/components/ui/Icon.svelte';
 
   // Props
   export let designation: APNDesignation | null = null;
@@ -55,12 +56,10 @@
   // Réactivité : mettre à jour formData seulement quand designation change vraiment
   $: {
     if (designation && designation.id !== lastDesignationId) {
-      console.log('🔄 Formulaire mis à jour avec:', designation);
       formData = initializeFormData(designation);
       lastDesignationId = designation.id;
     } else if (!designation && lastDesignationId !== null) {
       // Mode création - réinitialiser une seule fois
-      console.log('🆕 Mode création - initialisation du formulaire');
       formData = initializeFormData(null);
       lastDesignationId = null;
     }
@@ -101,9 +100,7 @@
         limit: 100
       });
       customerReferences = response.data || (response as any).items || [];
-      console.log('🔍 Références clients chargées:', customerReferences.length);
     } catch (error) {
-      console.error('Erreur chargement références clients:', error);
       customerReferencesError = 'Impossible de charger les références clients';
       customerReferences = [];
     } finally {
@@ -119,9 +116,7 @@
         limit: 100
       });
       packagedOfferings = response.data || (response as any).items || [];
-      console.log('🔍 Offres packagées chargées:', packagedOfferings.length);
     } catch (error) {
-      console.error('Erreur chargement offres packagées:', error);
       packagedOfferingsError = 'Impossible de charger les offres packagées';
       packagedOfferings = [];
     } finally {
@@ -389,9 +384,7 @@
 
       {#if formData.statut === 'passée' && !formData.dateObtention}
         <div class="alert alert-warning mt-4">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.268 15.5c-.77.833.192 2.5 1.732 2.5z" />
-          </svg>
+          <Icon name="exclamation-triangle" size="lg" className="shrink-0" />
           <span class="text-sm">
             <strong>Attention :</strong> Une date d'obtention est requise pour une désignation passée.
           </span>
@@ -504,9 +497,7 @@
         </div>
       {:else}
         <div class="alert alert-info">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-          </svg>
+          <Icon name="information-circle" size="lg" className="shrink-0" />
           <span>Vous avez atteint le maximum de 4 références clients.</span>
         </div>
       {/if}

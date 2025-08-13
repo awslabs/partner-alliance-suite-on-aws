@@ -3,6 +3,7 @@
   import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { workingBackwardsService } from '$lib/services/working-backwards.service';
+  import { logger } from "$lib/utils/logger";
 
   // Props
   export let isOpen = false;
@@ -40,17 +41,17 @@
 
   // Dépiler un post-it spécifique
   function unstackPostIt(postItId: string) {
-    console.log('🔥 StackMenu: unstackPostIt appelé pour:', postItId);
+    logger.debug("StackMenu: unstackPostIt appelé pour:", postItId);
     dispatch('unstack', { postItId });
-    console.log('🔥 StackMenu: événement unstack émis');
+    logger.debug("Action performed");
     closeMenu();
   }
 
   // Dépiler tous les post-its
   function unstackAll() {
-    console.log('🔥 StackMenu: unstackAll appelé pour parent:', stackParent.id);
+    logger.debug("StackMenu: unstackAll appelé pour parent:", stackParent.id);
     dispatch('unstackAll', { parentId: stackParent.id });
-    console.log('🔥 StackMenu: événement unstackAll émis');
+    logger.debug("Action performed");
     closeMenu();
   }
 
@@ -101,7 +102,7 @@
       stackChildren: index === 0 ? newOrder.slice(1).map(p => p.id) : [] // Seul le parent a des enfants
     }));
 
-    console.log('🔄 Réorganisation dans le menu:', {
+    logger.debug('Reordering stack:', {
       oldOrder: allPostIts.map(p => ({ id: p.id, content: p.content, order: p.stackOrder })),
       newOrder: updatedPostIts.map(p => ({ id: p.id, content: p.content, order: p.stackOrder, isParent: p.stackParentId === null }))
     });

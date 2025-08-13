@@ -11,12 +11,13 @@ import {
   validateConfig,
   isDevelopment
 } from '$lib/utils/aws-config';
+import { logger } from '$lib/utils/logger';
 
 // Validation de la configuration au démarrage
 if (!validateConfig()) {
-  console.error('❌ Configuration AWS invalide - vérifiez que les stacks CDK sont déployées');
+  logger.error("Error occurred");
   if (isDevelopment()) {
-    console.warn('💡 Exécutez: cd cdk && .\\scripts\\generate-frontend-config.ps1');
+    logger.info("Info");
   }
 }
 
@@ -42,23 +43,23 @@ export class AuthService {
     
     // Configuration des événements
     this.userManager.events.addUserLoaded((user) => {
-      console.log('✅ Utilisateur chargé:', user.profile?.email);
+      logger.debug("Utilisateur chargé:", user.profile?.email);
     });
 
     this.userManager.events.addUserUnloaded(() => {
-      console.log('👋 Utilisateur déchargé');
+      logger.debug("👋 Utilisateur déchargé");
     });
 
     this.userManager.events.addAccessTokenExpiring(() => {
-      console.log('⚠️ Token d\'accès sur le point d\'expirer');
+      logger.debug("Debug info");
     });
 
     this.userManager.events.addAccessTokenExpired(() => {
-      console.log('❌ Token d\'accès expiré');
+      logger.debug("Debug info");
     });
 
     this.userManager.events.addSilentRenewError((error) => {
-      console.error('❌ Erreur de renouvellement silencieux:', error);
+      logger.error("Error occurred", error);
     });
   }
 
@@ -67,10 +68,10 @@ export class AuthService {
    */
   async signIn(credentials?: LoginCredentials): Promise<void> {
     try {
-      console.log('🔐 Redirection vers la page de connexion Cognito...');
+      logger.debug("🔐 Redirection vers la page de connexion Cognito...");
       await this.userManager.signinRedirect();
     } catch (error: any) {
-      console.error('❌ Erreur lors de la redirection de connexion:', error);
+      logger.error("Error occurred", error);
       throw this.handleAuthError(error);
     }
   }
@@ -80,7 +81,7 @@ export class AuthService {
    */
   async handleSigninCallback(): Promise<{ user: User; tokens: AuthTokens }> {
     try {
-      console.log('🔄 Traitement du callback de connexion...');
+      logger.debug("Operation in progress");
       const oidcUser = await this.userManager.signinCallback();
       
       if (!oidcUser) {
@@ -90,10 +91,10 @@ export class AuthService {
       const user = this.mapOidcUserToUser(oidcUser);
       const tokens = this.mapOidcUserToTokens(oidcUser);
 
-      console.log('✅ Connexion réussie pour:', user.email);
+      logger.debug("Connexion réussie pour:", user.email);
       return { user, tokens };
     } catch (error: any) {
-      console.error('❌ Erreur lors du traitement du callback:', error);
+      logger.error("Error occurred", error);
       throw this.handleAuthError(error);
     }
   }
@@ -103,10 +104,10 @@ export class AuthService {
    */
   async signOut(): Promise<void> {
     try {
-      console.log('👋 Déconnexion en cours...');
+      logger.debug("👋 Déconnexion en cours...");
       await signOutRedirect();
     } catch (error: any) {
-      console.error('❌ Erreur de déconnexion:', error);
+      logger.error("Error occurred", error);
       throw this.handleAuthError(error);
     }
   }
@@ -124,7 +125,7 @@ export class AuthService {
 
       return this.mapOidcUserToUser(oidcUser);
     } catch (error: any) {
-      console.error('❌ Erreur récupération utilisateur:', error);
+      logger.error("Error occurred", error);
       throw this.handleAuthError(error);
     }
   }
@@ -142,7 +143,7 @@ export class AuthService {
 
       return this.mapOidcUserToTokens(oidcUser);
     } catch (error: any) {
-      console.error('❌ Erreur récupération tokens:', error);
+      logger.error("Error occurred", error);
       throw this.handleAuthError(error);
     }
   }
@@ -168,7 +169,7 @@ export class AuthService {
       // Utiliser l'ID Token pour l'API Gateway Cognito
       return oidcUser.id_token || oidcUser.access_token;
     } catch (error: any) {
-      console.error('❌ Erreur récupération token pour API:', error);
+      logger.error("Error occurred", error);
       throw this.handleAuthError(error);
     }
   }
@@ -198,7 +199,7 @@ export class AuthService {
 
       return oidcUser.id_token;
     } catch (error: any) {
-      console.error('❌ Erreur récupération ID token:', error);
+      logger.error("Error occurred", error);
       throw this.handleAuthError(error);
     }
   }
@@ -227,7 +228,7 @@ export class AuthService {
    */
   async refreshTokens(): Promise<AuthTokens> {
     try {
-      console.log('🔄 Rafraîchissement des tokens...');
+      logger.debug("Operation in progress");
       const oidcUser = await this.userManager.signinSilent();
       
       if (!oidcUser) {
@@ -236,7 +237,7 @@ export class AuthService {
 
       return this.mapOidcUserToTokens(oidcUser);
     } catch (error: any) {
-      console.error('❌ Erreur rafraîchissement tokens:', error);
+      logger.error("Error occurred", error);
       throw this.handleAuthError(error);
     }
   }
@@ -247,9 +248,9 @@ export class AuthService {
   async handleSilentCallback(): Promise<void> {
     try {
       await this.userManager.signinSilentCallback();
-      console.log('✅ Renouvellement silencieux réussi');
+      logger.info("Operation successful");
     } catch (error: any) {
-      console.error('❌ Erreur callback silencieux:', error);
+      logger.error("Error occurred", error);
       throw this.handleAuthError(error);
     }
   }

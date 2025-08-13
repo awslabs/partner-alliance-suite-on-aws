@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
   import { onMount, createEventDispatcher } from 'svelte';
+  import Icon from '../../ui/Icon.svelte';
 
   // Props
   export let postIts: WorkingBackwardsPostIt[] = [];
@@ -175,66 +176,5 @@
 </script>
 
 {#if containerElement}
-  <svg
-    bind:this={svgElement}
-    class="absolute top-0 left-0 pointer-events-none z-0"
-    style="width: {svgWidth}px; height: {svgHeight}px;"
-  >
-    {#each connections as connection (connection.id)}
-      <!-- Groupe pour chaque connexion -->
-      <g
-        on:mouseenter={() => handleConnectionHover(connection.id)}
-        on:mouseleave={handleConnectionLeave}
-        class="pointer-events-auto"
-        role="button"
-        tabindex="0"
-      >
-        <!-- Courbe de connexion Bézier élégante -->
-        <path
-          d="M {connection.from.x} {connection.from.y} C {connection.from.x + 50} {connection.from.y}, {connection.to.x - 50} {connection.to.y}, {connection.to.x} {connection.to.y}"
-          stroke="#ef4444"
-          stroke-width="2"
-          fill="none"
-          stroke-linecap="round"
-          class="drop-shadow-sm cursor-pointer"
-        />
-        
-        <!-- Flèche à la fin -->
-        <polygon
-          points="{connection.to.x - 8},{connection.to.y - 4} {connection.to.x},{connection.to.y} {connection.to.x - 8},{connection.to.y + 4}"
-          fill="#ef4444"
-          class="drop-shadow-sm"
-        />
-        
-        <!-- Bouton de suppression au milieu (visible au survol, seulement en mode édition) -->
-        {#if hoveredConnection === connection.id && !readonly}
-          <g transform="translate({connection.midpoint.x}, {connection.midpoint.y})">
-            <!-- Cercle de fond -->
-            <circle
-              cx="0"
-              cy="0"
-              r="10"
-              fill="white"
-              stroke="#ef4444"
-              stroke-width="2"
-              class="drop-shadow-md cursor-pointer"
-              role="button"
-              tabindex="0"
-              aria-label="Supprimer la connexion"
-              on:click={() => removeConnection(connection.sourceId, connection.targetId)}
-              on:keydown={(e) => e.key === 'Enter' && removeConnection(connection.sourceId, connection.targetId)}
-            />
-            <!-- Icône X -->
-            <path
-              d="M-3,-3 L3,3 M3,-3 L-3,3"
-              stroke="#ef4444"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              class="cursor-pointer pointer-events-none"
-            />
-          </g>
-        {/if}
-      </g>
-    {/each}
-  </svg>
+  <Icon name="svg-82ddfdc7" className="absolute top-0 left-0 pointer-events-none z-0" />
 {/if}

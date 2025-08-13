@@ -8,41 +8,42 @@
     customerReferencesPagination,
     customerReferencesActions
   } from "$lib/stores/customer-references";
+  import { logger } from "$lib/utils/logger";
 
   // Debug pour voir l'état du store
-  $: console.log('Store state:', {
-    references: $customerReferences,
+  $: logger.debug('Customer References Store state', {
+    referencesCount: $customerReferences.length,
     loading: $customerReferencesLoading,
     error: $customerReferencesError,
     pagination: $customerReferencesPagination
   });
 
   onMount(() => {
-    console.log('Page mounted, loading customer references...');
+    logger.debug('Page mounted, loading customer references...');
     // Forcer le chargement des données
     customerReferencesActions.loadCustomerReferences();
   });
 
   const handleRefresh = () => {
-    console.log('Refresh requested');
+    logger.debug('Refresh requested');
     customerReferencesActions.loadCustomerReferences();
   };
 
   const handleDelete = async (event: CustomEvent<{ id: string }>) => {
     const { id } = event.detail;
-    console.log('Delete requested for:', id);
+    logger.debug('Delete requested', { referenceId: id });
     await customerReferencesActions.deleteCustomerReference(id);
   };
 
   const handlePageChange = async (event: CustomEvent<{ page: number }>) => {
     const { page } = event.detail;
-    console.log('Page change requested:', page);
+    logger.debug('Page change requested', { page });
     await customerReferencesActions.changePage(page);
   };
 
   const handleLimitChange = async (event: CustomEvent<{ limit: number }>) => {
     const { limit } = event.detail;
-    console.log('Limit change requested:', limit);
+    logger.debug('Limit change requested', { limit });
     await customerReferencesActions.changeLimit(limit);
   };
 </script>

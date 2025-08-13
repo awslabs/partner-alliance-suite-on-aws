@@ -1,5 +1,6 @@
 <script lang="ts">
   import { currentUser, authActions } from '$lib/stores/auth';
+  import Icon from '../ui/Icon.svelte';
   
   let showUserMenu = false;
   
@@ -23,15 +24,12 @@
 
 <svelte:window on:click={handleClickOutside} />
 
-<header class="header">
-  <div class="header-content">
+<header class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
+  <div class="max-w-full mx-auto px-6 py-4 flex items-center justify-between">
     <!-- Logo et titre -->
-    <div class="header-brand">
-      <div class="logo">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-4m-5 0H3m2 0h4M9 7h6m-6 4h6m-6 4h6" />
-        </svg>
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-primary text-primary-content rounded-lg flex items-center justify-center">
+        <Icon name="header-icon" />
       </div>
       <div class="brand-text">
         <h1>Churros Machine</h1>
@@ -55,9 +53,7 @@
             <span class="user-email">{$currentUser.email}</span>
             <span class="user-role">Utilisateur</span>
           </div>
-          <svg class="chevron" class:rotated={showUserMenu} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-          </svg>
+          <Icon name="header-icon-1" className="chevron" />
         </button>
         
         {#if showUserMenu}
@@ -76,19 +72,12 @@
             
             <div class="menu-items">
               <a href="/dashboard" class="menu-item">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                        d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5v4M16 5v4" />
-                </svg>
+                <Icon name="folder-open-1" />
                 Tableau de bord
               </a>
               
               <button class="menu-item danger" on:click={handleSignOut}>
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-                </svg>
+                <Icon name="sign-out-1" />
                 Se déconnecter
               </button>
             </div>

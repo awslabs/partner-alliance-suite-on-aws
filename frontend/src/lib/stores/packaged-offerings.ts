@@ -7,6 +7,7 @@ import type {
 } from '$lib/types/domains.types';
 import type { PaginatedResponse } from '$lib/types/api.types';
 import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
+import { logger } from '$lib/utils/logger';
 
 // Types pour l'état du store
 interface PackagedOfferingsState {
@@ -158,16 +159,7 @@ export const packagedOfferingsActions = {
         }
       }
 
-      console.log('📊 Données reçues:', {
-        responseType: typeof response,
-        hasSuccess: response?.success,
-        hasData: response?.data ? 'oui' : 'non',
-        dataType: Array.isArray(response?.data) ? 'array' : typeof response?.data,
-        dataLength: Array.isArray(response?.data) ? response.data.length : 'N/A',
-        hasPagination: response?.pagination ? 'oui' : 'non',
-        itemsExtracted: items.length,
-        paginationExtracted: pagination
-      });
+      logger.debug("Data info");
 
       packagedOfferingsStore.update(state => ({
         ...state,
@@ -180,7 +172,7 @@ export const packagedOfferingsActions = {
         }
       }));
     } catch (error: any) {
-      console.error('Erreur chargement offres packagées:', error);
+      logger.error("Erreur chargement offres packagées:", error);
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
@@ -221,7 +213,7 @@ export const packagedOfferingsActions = {
         loading: false
       }));
     } catch (error: any) {
-      console.error(`Erreur chargement offre packagée ${id}:`, error);
+      logger.error("Error occurred");
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
@@ -275,7 +267,7 @@ export const packagedOfferingsActions = {
 
       return newItem;
     } catch (error: any) {
-      console.error('Erreur création offre packagée:', error);
+      logger.error("Erreur création offre packagée:", error);
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
@@ -321,7 +313,7 @@ export const packagedOfferingsActions = {
           loading: false
         }));
 
-        console.log('✅ Store mis à jour avec:', updatedItem);
+        logger.debug("Store mis à jour avec:", updatedItem);
       } else {
         packagedOfferingsStore.update(state => ({
           ...state,
@@ -331,7 +323,7 @@ export const packagedOfferingsActions = {
 
       return updatedItem;
     } catch (error: any) {
-      console.error(`Erreur mise à jour offre packagée ${id}:`, error);
+      logger.error("Error occurred");
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
@@ -369,7 +361,7 @@ export const packagedOfferingsActions = {
 
       return true;
     } catch (error: any) {
-      console.error(`Erreur suppression offre packagée ${id}:`, error);
+      logger.error("Error occurred");
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
@@ -450,7 +442,7 @@ export const packagedOfferingsActions = {
         pagination
       }));
     } catch (error: any) {
-      console.error('Erreur recherche offres packagées:', error);
+      logger.error("Erreur recherche offres packagées:", error);
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
@@ -484,7 +476,7 @@ export const packagedOfferingsActions = {
         stats
       }));
     } catch (error: any) {
-      console.error('Erreur chargement statistiques:', error);
+      logger.error("Erreur chargement statistiques:", error);
       // Ne pas mettre à jour l'erreur globale pour les stats
     }
   },
@@ -588,7 +580,7 @@ export const packagedOfferingsActions = {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (error: any) {
-      console.error('Erreur export:', error);
+      logger.error("Erreur export:", error);
       packagedOfferingsStore.update(state => ({
         ...state,
         error: error.message || 'Erreur lors de l\'export'

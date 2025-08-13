@@ -252,7 +252,7 @@
   }
 </script>
 
-<div class="roadmap-container overflow-x-auto">
+<div class="overflow-x-auto max-h-[70vh]">
   <div class="roadmap-grid min-w-max">
     <!-- En-tête avec les années et trimestres -->
     <div class="roadmap-header bg-base-200 sticky top-0 z-10">
@@ -284,7 +284,7 @@
       <div class="quarter-row flex border-b-2 border-base-300">
         <div class="workstream-column w-48 border-r border-base-300"></div>
         {#each quarterOptions as quarter}
-          <div class="quarter-header text-center p-2 border-r border-base-300 text-sm" style="width: 150px;">
+          <div class="quarter-header text-center p-2 border-r border-base-300 text-sm w-[150px]">
             {quarter.split(' ')[0]}
           </div>
         {/each}
@@ -376,7 +376,7 @@
             <!-- Lignes de séparation des trimestres -->
             {#each quarterOptions as _, qIndex}
               <div
-                class="quarter-separator absolute top-0 bottom-0 border-r border-base-300"
+                class="absolute top-0 bottom-0 border-r border-base-300 pointer-events-none"
                 style="left: {(qIndex + 1) * 150}px;"
               ></div>
             {/each}
@@ -391,7 +391,7 @@
                 {@const workstreamBgClass = getWorkstreamBgClass(workstream.color || '#3B82F6')}
                 {#if readonly}
                   <div
-                    class="activity absolute h-8 rounded-l-md rounded-r-none flex items-center px-2 text-xs font-medium shadow-sm transition-all duration-200 {activityClasses.textClass} {activityClasses.opacityClass} {activityClasses.borderClass} {activityClasses.extraClasses} {activityClasses.bgClass || workstreamBgClass}"
+                    class="absolute h-8 rounded-l-md rounded-r-none flex items-center px-2 text-xs font-medium shadow-sm transition-all duration-200 {activityClasses.textClass} {activityClasses.opacityClass} {activityClasses.borderClass} {activityClasses.extraClasses} {activityClasses.bgClass || workstreamBgClass}"
                     style="
                       left: calc({activityPos.startPos}% + 2px);
                       width: calc({activityPos.width}% - 4px);
@@ -405,7 +405,7 @@
                   </div>
                 {:else}
                   <div
-                    class="activity absolute h-8 rounded-l-md rounded-r-none flex items-center px-2 text-xs font-medium shadow-sm transition-all duration-200 cursor-pointer hover:shadow-md hover:-translate-y-0.5 {activityClasses.textClass} {activityClasses.opacityClass} {activityClasses.borderClass} {activityClasses.extraClasses} {activityClasses.bgClass || workstreamBgClass}"
+                    class="absolute h-8 rounded-l-md rounded-r-none flex items-center px-2 text-xs font-medium shadow-sm transition-all duration-200 cursor-pointer hover:shadow-md hover:-translate-y-0.5 {activityClasses.textClass} {activityClasses.opacityClass} {activityClasses.borderClass} {activityClasses.extraClasses} {activityClasses.bgClass || workstreamBgClass}"
                     style="
                       left: calc({activityPos.startPos}% + 2px);
                       width: calc({activityPos.width}% - 4px);
@@ -428,7 +428,7 @@
             <!-- Zone des jalons (partie basse) - hauteur fixe -->
             <div class="milestones-zone absolute left-0 right-0 bottom-0" style="height: {milestonesZoneHeight}px; background-color: {workstream.color || '#3B82F6'}05;">
               <!-- Ligne de référence pour les jalons -->
-              <div class="milestone-reference-line absolute w-full border-t border-gray-300 opacity-20" style="top: 25px;"></div>
+              <div class="absolute w-full border-t border-gray-300 opacity-20 pointer-events-none top-[25px]"></div>
               
               <!-- Jalons de ce chantier -->
               {#each workstream.milestones as milestone}
@@ -436,7 +436,7 @@
                 {@const milestoneClasses = getMilestoneClasses(milestone)}
                 {#if readonly}
                   <div
-                    class="milestone absolute flex items-center justify-center"
+                    class="absolute flex items-center justify-center"
                     style="left: {milestonePos}%; top: 15px; width: 24px; height: 24px; transform: translateX(-50%);"
                     title="{milestone.name} - {milestone.quarter} - {getStatusLabel(milestone.status)}"
                   >
@@ -446,7 +446,7 @@
                   </div>
                 {:else}
                   <div
-                    class="milestone absolute flex items-center justify-center"
+                    class="absolute flex items-center justify-center"
                     style="left: {milestonePos}%; top: 15px; width: 24px; height: 24px; transform: translateX(-50%);"
                     role="button"
                     tabindex="0"
@@ -513,33 +513,3 @@
   </div>
 </div>
 
-<style>
-  .roadmap-container {
-    max-height: 70vh;
-  }
-  
-  .activity {
-    transition: all 0.2s ease;
-  }
-  
-  .activity:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  }
-  
-  .milestone {
-    transition: all 0.2s ease;
-  }
-  
-  .milestone:hover {
-    transform: scale(1.1);
-  }
-  
-  .quarter-separator {
-    pointer-events: none;
-  }
-  
-  .milestone-reference-line {
-    pointer-events: none;
-  }
-</style>

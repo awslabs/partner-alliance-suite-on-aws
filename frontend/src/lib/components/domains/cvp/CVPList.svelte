@@ -41,7 +41,6 @@
 
   // Charger les données liées quand les CVP changent
   $: if (cvps && cvps.length > 0 && !loadingRelatedData && !relatedDataLoaded) {
-    console.log('CVP chargées, chargement des données liées...');
     loadRelatedData();
   }
 
@@ -60,20 +59,17 @@
   // Fonction pour charger les données liées (offres packagées)
   async function loadRelatedData() {
     if (!cvps || cvps.length === 0) {
-      console.log('Aucune CVP disponible, chargement des données liées ignoré');
       packagedOfferings = [];
       relatedDataLoaded = true;
       return;
     }
 
     if (loadingRelatedData) {
-      console.log('Chargement des données liées déjà en cours, ignoré');
       return;
     }
 
     try {
       loadingRelatedData = true;
-      console.log('🔄 Chargement des données liées pour les CVP...');
 
       // Collecter tous les IDs des offres packagées nécessaires
       const neededOfferingIds = new Set<string>();
@@ -84,7 +80,6 @@
         }
       });
 
-      console.log(`📋 ${neededOfferingIds.size} offres packagées à charger`);
 
       // Réinitialiser les offres packagées
       packagedOfferings = [];
@@ -97,16 +92,12 @@
 
         if (offeringResponse.success && offeringResponse.data) {
           packagedOfferings = offeringResponse.data;
-          console.log(`✅ ${packagedOfferings.length} offres packagées chargées`);
         } else {
-          console.warn('⚠️ Aucune offre packagée trouvée ou erreur de chargement');
         }
       }
 
       relatedDataLoaded = true;
-      console.log('✅ Données liées chargées avec succès');
     } catch (error) {
-      console.error('❌ Erreur lors du chargement des données liées:', error);
       packagedOfferings = [];
       relatedDataLoaded = true;
     } finally {
@@ -163,7 +154,6 @@
       itemToDelete = null;
       dispatch('delete', { cvp: cvpToDelete });
     } catch (error) {
-      console.error('Erreur lors de la suppression:', error);
       alert('Erreur lors de la suppression de la CVP.');
     }
   }

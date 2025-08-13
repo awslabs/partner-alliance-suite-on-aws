@@ -46,7 +46,6 @@
         designation.customerReferenceIds.includes(ref.id)
       );
     } catch (error) {
-      console.error('Erreur chargement références clients:', error);
       customerReferences = [];
     } finally {
       loadingReferences = false;
@@ -61,7 +60,6 @@
       const response = await packagedOfferingsService.getPackagedOffering(designation.packagedOfferingId);
       packagedOffering = response.data || null;
     } catch (error) {
-      console.error('Erreur chargement offre packagée:', error);
       packagedOffering = null;
     } finally {
       loadingOffering = false;

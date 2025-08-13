@@ -1,6 +1,7 @@
 import { writable, derived } from 'svelte/store';
 import { cvpService } from '$lib/services/cvp.service';
 import type { CVP, CreateCVPRequest, UpdateCVPRequest, CVPStatus } from '$lib/types/domains.types';
+import { logger } from '$lib/utils/logger';
 
 // ============================================================================
 // TYPES POUR LE STORE CVP
@@ -129,7 +130,7 @@ export const cvpActions = {
         throw new Error(response.error || 'Erreur lors du chargement des CVP');
       }
     } catch (error: any) {
-      console.error('Erreur chargement CVP:', error);
+      logger.error("Erreur chargement CVP:", error);
       cvpStore.update(store => ({
         ...store,
         loading: false,
@@ -154,7 +155,7 @@ export const cvpActions = {
         throw new Error(response.message || 'CVP non trouvée');
       }
     } catch (error: any) {
-      console.error(`Erreur chargement CVP ${id}:`, error);
+      logger.error("Erreur chargement CVP ${id}:", error);
       selectedCVP.set(null);
       throw error;
     } finally {
@@ -187,7 +188,7 @@ export const cvpActions = {
         throw new Error(response.message || 'Erreur lors de la création de la CVP');
       }
     } catch (error: any) {
-      console.error('Erreur création CVP:', error);
+      logger.error("Erreur création CVP:", error);
       throw error;
     } finally {
       cvpOperations.update(ops => ({ ...ops, creating: false }));
@@ -222,7 +223,7 @@ export const cvpActions = {
         throw new Error(response.message || 'Erreur lors de la mise à jour de la CVP');
       }
     } catch (error: any) {
-      console.error(`Erreur mise à jour CVP ${id}:`, error);
+      logger.error("Erreur mise à jour CVP ${id}:", error);
       throw error;
     } finally {
       cvpOperations.update(ops => ({ ...ops, updating: false }));
@@ -257,7 +258,7 @@ export const cvpActions = {
         throw new Error(response.message || 'Erreur lors de la suppression de la CVP');
       }
     } catch (error: any) {
-      console.error(`Erreur suppression CVP ${id}:`, error);
+      logger.error("Erreur suppression CVP ${id}:", error);
       throw error;
     } finally {
       cvpOperations.update(ops => ({ ...ops, deleting: false }));
@@ -275,7 +276,7 @@ export const cvpActions = {
         cvpStats.set(response.data);
       }
     } catch (error: any) {
-      console.error('Erreur chargement statistiques CVP:', error);
+      logger.error("Erreur chargement statistiques CVP:", error);
     }
   },
 

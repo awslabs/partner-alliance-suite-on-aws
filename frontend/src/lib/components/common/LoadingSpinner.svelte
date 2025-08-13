@@ -1,53 +1,46 @@
 <script lang="ts">
-  export let size: 'sm' | 'md' | 'lg' = 'md';
-  export let color: string = '#007bff';
+  export let size: 'xs' | 'sm' | 'md' | 'lg' = 'md';
+  export let color: 'primary' | 'secondary' | 'accent' | 'neutral' | 'info' | 'success' | 'warning' | 'error' = 'primary';
   export let text: string = '';
+
+  // Classes de taille pour Daisy UI loading
+  const sizeClasses = {
+    xs: 'loading-xs',
+    sm: 'loading-sm',
+    md: 'loading-md',
+    lg: 'loading-lg'
+  };
+
+  // Classes de couleur pour Daisy UI
+  const colorClasses = {
+    primary: 'text-primary',
+    secondary: 'text-secondary',
+    accent: 'text-accent',
+    neutral: 'text-neutral',
+    info: 'text-info',
+    success: 'text-success',
+    warning: 'text-warning',
+    error: 'text-error'
+  };
+
+  // Classes de texte selon la taille
+  const textSizeClasses = {
+    xs: 'text-xs',
+    sm: 'text-sm',
+    md: 'text-base',
+    lg: 'text-lg'
+  };
 </script>
 
-<div class="loading-spinner" class:size-sm={size === 'sm'} class:size-lg={size === 'lg'}>
-  <div class="spinner" style="border-top-color: {color}"></div>
+<div class="flex flex-col items-center gap-2">
+  <span 
+    class="loading loading-spinner {sizeClasses[size]} {colorClasses[color]}"
+    role="status"
+    aria-label="Chargement en cours"
+  ></span>
   {#if text}
-    <span class="loading-text">{text}</span>
+    <span class="{textSizeClasses[size]} text-base-content/70 text-center">
+      {text}
+    </span>
   {/if}
 </div>
-
-<style>
-  .loading-spinner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .spinner {
-    width: 2rem;
-    height: 2rem;
-    border: 3px solid #f3f3f3;
-    border-top: 3px solid #007bff;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-  }
-
-  .size-sm .spinner {
-    width: 1rem;
-    height: 1rem;
-    border-width: 2px;
-  }
-
-  .size-lg .spinner {
-    width: 3rem;
-    height: 3rem;
-    border-width: 4px;
-  }
-
-  .loading-text {
-    font-size: 0.875rem;
-    color: #6c757d;
-    text-align: center;
-  }
-
-  @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-  }
-</style>

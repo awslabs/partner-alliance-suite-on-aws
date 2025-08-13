@@ -5,6 +5,7 @@ import type {
   WorkingBackwardsAnalysis, 
   WorkingBackwardsPostIt 
 } from '$lib/types/domains.types';
+import { logger } from '$lib/utils/logger';
 
 export interface WorkingBackwardsExportOptions {
   customTitle?: string;
@@ -43,7 +44,7 @@ export class WorkingBackwardsExportService {
     };
 
     try {
-      console.log('Starting Working Backwards export...', {
+      logger.debug("Starting Working Backwards export...", {
         analysisId: analysisData.id,
         postItsCount: postItsData.length,
         cvpId
@@ -59,10 +60,10 @@ export class WorkingBackwardsExportService {
       const fileName = this.generateFileName(analysisData.title, 'pptx', options);
       this.downloadFile(response, fileName);
       
-      console.log('Working Backwards export completed successfully');
+      logger.debug("Working Backwards export completed successfully");
       
     } catch (error: any) {
-      console.error('Erreur lors de l\'export Working Backwards PPTX:', error);
+      logger.error("Error occurred");
       throw new Error(
         error.response?.data?.message || 
         'Erreur lors de la génération du fichier Working Backwards PPTX'

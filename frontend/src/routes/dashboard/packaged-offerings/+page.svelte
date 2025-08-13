@@ -8,6 +8,7 @@
     packagedOfferingsPagination,
     packagedOfferingsActions
   } from "$lib/stores/packaged-offerings";
+  import { logger } from "$lib/utils/logger";
 
   // Variables réactives basées sur le store
   $: items = $packagedOfferings || [];
@@ -17,7 +18,7 @@
   let handleFocus: (() => Promise<void>) | null = null;
 
   onMount(async () => {
-    console.log('🚀 Chargement des offres packagées depuis l\'API...');
+    logger.debug('Chargement des offres packagées depuis l\'API...');
     
     // Charger les offres packagées depuis l'API
     await packagedOfferingsActions.loadPackagedOfferings();

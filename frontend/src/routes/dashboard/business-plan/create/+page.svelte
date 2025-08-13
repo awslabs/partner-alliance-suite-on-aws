@@ -2,6 +2,7 @@
     import { onMount } from "svelte";
     import { goto } from "$app/navigation";
     import { businessPlanStore } from "$lib/stores/business-plan";
+    import { logger } from "$lib/utils/logger";
     import Icon from "$lib/components/ui/Icon.svelte";
     import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
 
@@ -44,7 +45,7 @@
             // Rediriger vers la page de détails du nouveau Business Plan
             goto(`/dashboard/business-plan/${newBusinessPlan.id}`);
         } catch (error) {
-            console.error("Erreur lors de la création:", error);
+            logger.error("Erreur lors de la création du business plan", error, { title, date });
             isCreating = false;
         }
     };

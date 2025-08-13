@@ -3,6 +3,7 @@
   import { browser } from "$app/environment";
   import { goto } from "$app/navigation";
   import { currentUser } from "$lib/stores/auth";
+  import { logger } from "$lib/utils/logger";
   import {
     customerReferencesStats,
     customerReferencesActions,
@@ -19,7 +20,7 @@
 
   onMount(() => {
     if (browser) {
-      console.log("Dashboard chargé avec authentification");
+      logger.debug("Dashboard chargé avec authentification");
       // Charger les statistiques
       customerReferencesActions.loadStats();
       packagedOfferingsActions.loadStats();

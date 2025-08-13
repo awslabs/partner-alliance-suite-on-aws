@@ -108,7 +108,7 @@ export class PerformanceOptimizerService {
       const result = await preloadPromise;
       return result;
     } catch (error) {
-      console.warn(`Preload failed for ${key}:`, error);
+      logger.warn("Warning");
       return null;
     } finally {
       this.preloadQueue.delete(key);
@@ -213,7 +213,7 @@ export class PerformanceOptimizerService {
     
     // Log si le temps dépasse 2 secondes (objectif de performance)
     if (duration > 2000) {
-      console.warn(`Performance warning: ${key} took ${duration.toFixed(2)}ms`);
+      logger.warn('Performance warning', { key, duration: duration.toFixed(2) });
     }
     
     return duration;

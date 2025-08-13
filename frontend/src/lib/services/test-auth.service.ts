@@ -33,10 +33,10 @@ export class TestAuthService {
         
         // Vérifier si le token n'est pas expiré (avec marge de 5 minutes)
         if (tokenData.expiresAt > Date.now() + 5 * 60 * 1000) {
-          console.log('🔑 Utilisation du token stocké');
+          logger.debug("Authentication info");
           return tokenData.accessToken;
         } else {
-          console.log('⚠️ Token stocké expiré, suppression...');
+          logger.debug("Token stocké expiré, suppression...");
           localStorage.removeItem('test-access-token');
         }
       }
@@ -45,7 +45,7 @@ export class TestAuthService {
       throw new Error('Token d\'accès requis. Veuillez utiliser le script PowerShell ou la méthode manuelle.');
       
     } catch (error: any) {
-      console.error('❌ Erreur récupération token de test:', error);
+      logger.error("Error occurred", error);
       
       // Message d'aide détaillé
       const helpMessage = `
@@ -78,7 +78,7 @@ Erreur: ${error.message}
     };
     
     localStorage.setItem('test-access-token', JSON.stringify(tokenData));
-    console.log('Token d\'accès stocké pour les tests');
+    logger.debug("Debug info");
   }
 
   /**
@@ -101,7 +101,7 @@ Erreur: ${error.message}
    */
   clearToken(): void {
     localStorage.removeItem('test-access-token');
-    console.log('Token de test supprimé');
+    logger.debug("Token de test supprimé");
   }
 
   /**
@@ -109,7 +109,7 @@ Erreur: ${error.message}
    */
   async testDirectAuth(): Promise<{ success: boolean; message: string; token?: string }> {
     try {
-      console.log('🧪 Test d\'authentification directe...');
+      logger.debug("Debug info");
       
       // Pour l'instant, on simule une authentification réussie si l'utilisateur a déjà un token
       const storedToken = localStorage.getItem('test-access-token');

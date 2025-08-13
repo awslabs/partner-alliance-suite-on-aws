@@ -3,6 +3,8 @@
   import type { CreateAPNDesignationRequest, UpdateAPNDesignationRequest } from '$lib/types/domains.types';
   import { apnDesignationsActions, apnDesignationsOperations } from '$lib/stores/apn-designations';
   import ApnDesignationForm from '$lib/components/domains/apn-designations/ApnDesignationForm.svelte';
+  import Icon from '$lib/components/ui/Icon.svelte';
+  import { logger } from "$lib/utils/logger";
 
   // État local
   let error: string | null = null;
@@ -21,7 +23,7 @@
       // Rediriger vers la liste après succès
       await goto('/dashboard/apn-designations');
     } catch (err) {
-      console.error('Erreur création désignation:', err);
+      logger.error("Erreur création désignation:", err);
       error = err instanceof Error ? err.message : 'Erreur lors de la création';
     }
   }
@@ -60,9 +62,7 @@
     <!-- Message d'erreur -->
     {#if error}
       <div class="alert alert-error mb-6">
-        <svg class="stroke-current shrink-0 w-6 h-6" fill="none" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
+        <Icon name="x-circle" size="lg" className="shrink-0" />
         <span>{error}</span>
       </div>
     {/if}
@@ -78,5 +78,4 @@
   </div>
 </main>
 
-<style>
-</style>
+<!-- Aucun style custom nécessaire - utilisation de Tailwind et Daisy UI uniquement -->

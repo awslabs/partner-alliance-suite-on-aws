@@ -86,6 +86,7 @@ export function useTabPerformance(options: TabPerformanceOptions = {}) {
       }).catch(() => {
         // Ignore les erreurs d'import en environnement de test
       });
+import { logger } from '$lib/utils/logger';
     } catch (error) {
       // Ignore les erreurs en environnement de test
     }
@@ -177,7 +178,7 @@ export function useTabPerformance(options: TabPerformanceOptions = {}) {
         ...s,
         preloadStatus: { ...s.preloadStatus, [tabKey]: 'error' }
       }));
-      console.warn(`Failed to preload tab ${tabKey}:`, error);
+      logger.warn("Warning");
     }
   }
   

@@ -1,4 +1,5 @@
 import { apiService } from './api.service';
+import { logger } from '$lib/utils/logger';
 
 /**
  * Interface pour un modèle Bedrock
@@ -45,7 +46,7 @@ export class BedrockService {
       // Fallback si la réponse n'est pas dans le format attendu
       return this.getFallbackModels();
     } catch (error) {
-      console.error('Erreur lors de la récupération des modèles Bedrock:', error);
+      logger.error("Erreur lors de la récupération des modèles Bedrock:", error);
       
       // Retourner une liste de modèles par défaut en cas d'erreur
       return this.getFallbackModels();

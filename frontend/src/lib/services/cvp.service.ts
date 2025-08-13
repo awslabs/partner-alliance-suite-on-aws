@@ -1,6 +1,7 @@
 import { apiService } from './api.service';
 import type { CVP, CreateCVPRequest, UpdateCVPRequest } from '$lib/types/domains.types';
 import type { ApiResponse, PaginatedResponse } from '$lib/types/api.types';
+import { logger } from '$lib/utils/logger';
 
 export interface CVPListRequest {
   page?: number;
@@ -22,7 +23,7 @@ export class CVPService {
     try {
       return await apiService.getPaginated<CVP>(this.BASE_PATH, params);
     } catch (error) {
-      console.error('Erreur récupération CVP:', error);
+      logger.error("Erreur récupération CVP:", error);
       throw error;
     }
   }
@@ -34,7 +35,7 @@ export class CVPService {
     try {
       return await apiService.get<CVP>(`${this.BASE_PATH}/${id}`);
     } catch (error) {
-      console.error(`Erreur récupération CVP ${id}:`, error);
+      logger.error("Erreur récupération CVP ${id}:", error);
       throw error;
     }
   }
@@ -46,7 +47,7 @@ export class CVPService {
     try {
       return await apiService.post<CVP>(this.BASE_PATH, data);
     } catch (error) {
-      console.error('Erreur création CVP:', error);
+      logger.error("Erreur création CVP:", error);
       throw error;
     }
   }
@@ -58,7 +59,7 @@ export class CVPService {
     try {
       return await apiService.put<CVP>(`${this.BASE_PATH}/${id}`, data);
     } catch (error) {
-      console.error(`Erreur mise à jour CVP ${id}:`, error);
+      logger.error("Erreur mise à jour CVP ${id}:", error);
       throw error;
     }
   }
@@ -70,7 +71,7 @@ export class CVPService {
     try {
       return await apiService.delete<void>(`${this.BASE_PATH}/${id}`);
     } catch (error) {
-      console.error(`Erreur suppression CVP ${id}:`, error);
+      logger.error("Erreur suppression CVP ${id}:", error);
       throw error;
     }
   }
@@ -88,7 +89,7 @@ export class CVPService {
     try {
       return await apiService.get<any>(`${this.BASE_PATH}/stats`);
     } catch (error) {
-      console.error('Erreur récupération statistiques CVP:', error);
+      logger.error("Erreur récupération statistiques CVP:", error);
       throw error;
     }
   }

@@ -172,7 +172,6 @@
         error instanceof Error
           ? error.message
           : "Une erreur inattendue s'est produite";
-      console.error(`Error loading ${tabId} data:`, error);
 
       // Update state and force reactivity
       tabStates = {
@@ -224,7 +223,6 @@
         await loadTabData(tabId);
       } catch (error) {
         // Silently fail preloading - data will be loaded when tab is clicked
-        console.warn(`Failed to preload ${tabId} data:`, error);
       }
     }
   };
@@ -286,7 +284,6 @@
     // La roadmap est liée à une matrice, mais les routes matrix ont été supprimées
     if (matrixData) {
       // TODO: Implémenter l'édition de roadmap directement dans les business plans
-      console.warn('Édition de roadmap non disponible - routes matrix supprimées');
     } else {
       alert('Impossible de modifier la roadmap : matrice non trouvée');
     }

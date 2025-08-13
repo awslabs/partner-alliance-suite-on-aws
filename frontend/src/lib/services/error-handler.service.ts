@@ -1,4 +1,5 @@
 import type { ApiError } from '$lib/types/api.types';
+import { logger } from '$lib/utils/logger';
 
 /**
  * Types d'erreurs pour la gestion centralisée
@@ -193,7 +194,7 @@ export class ErrorHandlerService {
     const strategy = this.retryStrategies.get(errorType);
     
     if (!strategy) {
-      console.error('Aucune stratégie trouvée pour le type d\'erreur:', errorType);
+      logger.error("Error occurred");
       return false;
     }
 
@@ -265,8 +266,9 @@ export class ErrorHandlerService {
    * Log structuré des erreurs
    */
   private logError(errorType: ErrorType, error: any, context: ErrorContext): void {
-    console.error(`ErrorHandler [${errorType}]:`, {
-      error: {
+    logger.error(`ErrorHandler [${errorType}]`, error, {
+      context,
+      errorDetails: {
         message: error.message,
         code: error.code,
         statusCode: error.statusCode,
@@ -290,7 +292,7 @@ export class ErrorHandlerService {
     // Cette méthode sera étendue pour déclencher des actions spécifiques
     // comme la navigation vers la création d'une ressource
     // Log removed to reduce test output noise
-    // console.info('Fallback NOT_FOUND:', context);
+    // logger.info("Fallback NOT_FOUND:", context);
   }
 
   /**
@@ -298,7 +300,7 @@ export class ErrorHandlerService {
    */
   private handleUnauthorizedFallback(context: ErrorContext): void {
     // Cette méthode sera étendue pour déclencher la reconnexion
-    console.info('Fallback UNAUTHORIZED:', context);
+    logger.info("Fallback UNAUTHORIZED:", context);
   }
 
   /**

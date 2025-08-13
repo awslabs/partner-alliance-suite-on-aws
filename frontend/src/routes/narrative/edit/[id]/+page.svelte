@@ -6,6 +6,8 @@
   import DOMPurify from 'dompurify';
   import type { Narrative, NarrativeResponse } from '$lib/types';
   import { narrativeService } from '$lib/services/narrative.service';
+  import { logger } from '$lib/utils/logger';
+  import Icon from '$lib/components/ui/Icon.svelte';
 
   import type { NarrativeValidation } from '$lib/types';
 
@@ -60,7 +62,7 @@
       sourceId = sourceType === 'solution-matrix' ? (narrative?.solutionMatrixId || 'unknown') : (narrative?.cvpId || 'unknown');
       sourceName = response.sourceName;
     } catch (err) {
-      console.error('Erreur lors du chargement du narrative:', err);
+      logger.error('Erreur lors du chargement du narrative', err, { narrativeId });
       error = 'Impossible de charger le narrative. Veuillez réessayer.';
     } finally {
       loading = false;
@@ -99,7 +101,7 @@
         }, 3000);
       }
     } catch (err) {
-      console.error('Erreur lors de la sauvegarde du narrative:', err);
+      logger.error('Erreur lors de la sauvegarde du narrative', err, { narrativeId: narrative.id });
       error = 'Impossible de sauvegarder le narrative. Veuillez réessayer.';
     } finally {
       saving = false;
@@ -195,15 +197,18 @@
     
     const validation = getContentValidation();
     if (!validation.isValid) {
-      console.warn('Auto-sauvegarde annulée: contenu trop long');
+      logger.warn('Auto-sauvegarde annulée: contenu trop long', { 
+        contentLength: validation.length, 
+        maxLength: validation.maxLength 
+      });
       return;
     }
     
     try {
       await saveNarrative();
-      console.log('Auto-sauvegarde réussie');
+      logger.debug('Auto-sauvegarde réussie', { narrativeId: narrative?.id });
     } catch (error) {
-      console.warn('Échec de l\'auto-sauvegarde:', error);
+      logger.warn('Échec de l\'auto-sauvegarde', error, { narrativeId: narrative?.id });
       // Ne pas afficher d'erreur pour l'auto-save, juste logger
     }
   }
@@ -336,7 +341,7 @@
     error = null;
 
     try {
-      console.log('Régénération du narrative');
+      logger.info('Régénération du narrative', { narrativeId: narrative.id });
       
       const request = {
         solutionMatrixId: narrative?.solutionMatrixId,
@@ -365,7 +370,7 @@
         }
       }
     } catch (err) {
-      console.error('Erreur lors de la régénération:', err);
+      logger.error('Erreur lors de la régénération', err, { narrativeId: narrative.id });
       error = `Impossible de régénérer le narrative. Veuillez réessayer.`;
     } finally {
       saving = false;
@@ -384,7 +389,7 @@
         // Passer l'ID du narrative pour récupérer le prompt spécifique
         promptContent = await narrativeService.getLastPrompt(narrative.id);
       } catch (err) {
-        console.error('Erreur lors de la récupération du prompt:', err);
+        logger.error('Erreur lors de la récupération du prompt', err, { narrativeId: narrative.id });
         promptContent = "Erreur lors de la récupération du prompt. Veuillez réessayer.";
       }
     }
@@ -409,7 +414,7 @@
         ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class']
       });
     } catch (error) {
-      console.error('Erreur lors du rendu Markdown:', error);
+      logger.error('Erreur lors du rendu Markdown', error, { markdownLength: markdown.length });
       return `<p class="text-red-500">Erreur de rendu Markdown: ${error instanceof Error ? error.message : 'Erreur inconnue'}</p>`;
     }
   }
@@ -518,7 +523,7 @@
 
 <svelte:window on:keydown={handleKeydown} />
 
-<div class="narrative-edit-page bg-gray-50 min-h-screen">
+<div class="bg-gray-50 min-h-screen font-['Calibri','Segoe_UI',sans-serif]">
   <div class="container mx-auto px-4 py-6">
     <!-- Header avec titre et actions principales -->
     <div class="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-6 gap-4">
@@ -548,9 +553,7 @@
           {#if loadingPrompt}
             <span class="loading loading-spinner loading-xs mr-1"></span>
           {:else}
-            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+            <Icon name="information-circle" size="sm" className="mr-1" />
           {/if}
           {showPrompt ? 'Masquer le prompt' : 'Voir le prompt'}
         </button>
@@ -562,9 +565,7 @@
             title="Annuler les modifications et revenir à la version sauvegardée"
             aria-label="Réinitialiser le contenu"
           >
-            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
+            <Icon name="refresh" size="sm" className="mr-1" />
             Réinitialiser
           </button>
         {/if}
@@ -575,9 +576,7 @@
           title="Quitter l'éditeur"
           aria-label="Quitter l'éditeur"
         >
-          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          <Icon name="x" size="sm" className="mr-1" />
           Quitter
         </button>
         
@@ -591,9 +590,7 @@
           {#if saving}
             <span class="loading loading-spinner loading-sm mr-1"></span>
           {:else}
-            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3-3m0 0l-3 3m3-3v12" />
-            </svg>
+            <Icon name="save" size="sm" className="mr-1" />
           {/if}
           Sauvegarder
         </button>
@@ -641,17 +638,13 @@
           <div class="flex flex-col sm:flex-row sm:items-center gap-3">
             <div class="flex items-center gap-2">
               {#if hasUnsavedChanges}
-                <span class="badge badge-warning badge-sm unsaved-indicator">
-                  <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-                  </svg>
+                <span class="badge badge-warning badge-sm animate-pulse">
+                  <Icon name="warning-triangle-fill" size="xs" className="mr-1" />
                   Non sauvegardé
                 </span>
               {:else}
                 <span class="badge badge-success badge-sm">
-                  <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                  </svg>
+                  <Icon name="check-fill" size="xs" className="mr-1" />
                   Sauvegardé
                 </span>
               {/if}
@@ -697,17 +690,13 @@
     {/if}
     
     <div id="success-message" class="alert alert-success mb-4 hidden">
-      <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
+      <Icon name="check-circle-1" size="lg" className="stroke-current shrink-0 h-6 w-6" />
       <span>Narrative sauvegardé avec succès!</span>
     </div>
     
     {#if error}
       <div class="alert alert-error mb-4">
-        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
+        <Icon name="x-circle" size="lg" className="stroke-current shrink-0" />
         <span>{error}</span>
       </div>
     {/if}
@@ -756,9 +745,7 @@
                     title="Gras (Ctrl+B)"
                     aria-label="Texte en gras"
                   >
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M3 5a1 1 0 011-1h5.5a2.5 2.5 0 010 5H4v2h4.5a2.5 2.5 0 010 5H4a1 1 0 01-1-1V5z"/>
-                    </svg>
+                    <Icon name="bold" size="sm" />
                   </button>
                   <button 
                     class="btn btn-ghost btn-xs" 
@@ -766,9 +753,7 @@
                     title="Italique (Ctrl+I)"
                     aria-label="Texte en italique"
                   >
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M8 5a1 1 0 000 2h1.5L7.5 13H6a1 1 0 000 2h4a1 1 0 000-2h-1.5L10.5 7H12a1 1 0 000-2H8z"/>
-                    </svg>
+                    <Icon name="italic" size="sm" />
                   </button>
                   <button 
                     class="btn btn-ghost btn-xs" 
@@ -776,9 +761,7 @@
                     title="Code inline"
                     aria-label="Code inline"
                   >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
-                    </svg>
+                    <Icon name="code-inline" size="sm" />
                   </button>
                 </div>
 
@@ -818,9 +801,7 @@
                     title="Liste à puces"
                     aria-label="Liste à puces"
                   >
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 16a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"/>
-                    </svg>
+                    <Icon name="list-bullet" size="sm" />
                   </button>
                   <button 
                     class="btn btn-ghost btn-xs" 
@@ -828,9 +809,7 @@
                     title="Liste numérotée"
                     aria-label="Liste numérotée"
                   >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                    </svg>
+                    <Icon name="list-numbered" size="sm" />
                   </button>
                 </div>
 
@@ -842,9 +821,7 @@
                     title="Lien"
                     aria-label="Insérer un lien"
                   >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-                    </svg>
+                    <Icon name="link" size="sm" />
                   </button>
                   <button 
                     class="btn btn-ghost btn-xs" 
@@ -852,9 +829,7 @@
                     title="Citation"
                     aria-label="Citation"
                   >
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                    </svg>
+                    <Icon name="quote" size="sm" />
                   </button>
                   <button 
                     class="btn btn-ghost btn-xs" 
@@ -862,9 +837,7 @@
                     title="Bloc de code"
                     aria-label="Bloc de code"
                   >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
+                    <Icon name="code-block" size="sm" />
                   </button>
                   <button 
                     class="btn btn-ghost btn-xs" 
@@ -872,9 +845,7 @@
                     title="Tableau"
                     aria-label="Insérer un tableau"
                   >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0V4a1 1 0 011-1h16a1 1 0 011 1v16a1 1 0 01-1 1H5a1 1 0 01-1-1V10z"/>
-                    </svg>
+                    <Icon name="table" size="sm" />
                   </button>
                   <button 
                     class="btn btn-ghost btn-xs" 
@@ -882,9 +853,7 @@
                     title="Ligne horizontale"
                     aria-label="Ligne horizontale"
                   >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
-                    </svg>
+                    <Icon name="horizontal-rule" size="sm" />
                   </button>
                 </div>
               </div>
@@ -997,10 +966,7 @@ Exemple de structure:
 </div>
 
 <style>
-  /* Styles pour la page d'édition */
-  .narrative-edit-page {
-    font-family: 'Calibri', 'Segoe UI', sans-serif;
-  }
+  /* Font family géré par Tailwind dans le template */
   
   /* Styles pour la toolbar */
   .toolbar {
@@ -1224,15 +1190,7 @@ Exemple de structure:
     }
   }
 
-  /* Animation pour les changements non sauvegardés */
-  .unsaved-indicator {
-    animation: pulse 2s infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.7; }
-  }
+  /* Animation remplacée par animate-pulse de Tailwind */
   
   /* Styles pour le one-pager (repris du NarrativeBlock) */
   .narrative-one-pager {

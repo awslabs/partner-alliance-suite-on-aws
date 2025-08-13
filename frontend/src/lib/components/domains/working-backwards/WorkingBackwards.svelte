@@ -15,6 +15,7 @@
   import StackMenu from './StackMenu.svelte';
   import ConnectionLines from './ConnectionLines.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { logger } from "$lib/utils/logger";
 
   // Props
   export let cvpId: string;
@@ -78,12 +79,7 @@
   
   // Debug réactif
   $: if (currentAnalysis) {
-    console.log('🔍 Analyse réactive mise à jour:', {
-      id: currentAnalysis.id,
-      title: currentAnalysis.title,
-      postItsCount: postIts.length,
-      readonly
-    });
+    logger.debug("Debug info");
   }
 
   // Obtenir les questions visibles selon l'étape actuelle
@@ -198,21 +194,21 @@
         currentStep = analysis.currentStep;
       } else {
         // Sinon, charger par CVP ID
-        console.log('🔄 Chargement analyse Working Backwards pour CVP:', cvpId);
+        logger.debug("Chargement analyse Working Backwards pour CVP:", cvpId);
         await workingBackwardsActions.loadAnalysisByCvpId(cvpId);
         
         // Vérifier si une analyse a été trouvée
         const loadedAnalysis = store.currentAnalysis;
         if (loadedAnalysis) {
-          console.log('✅ Analyse trouvée:', loadedAnalysis.title);
+          logger.debug("Analyse trouvée:", loadedAnalysis.title);
           // Charger les post-its de l'analyse
           await workingBackwardsActions.loadPostItsByAnalysisId(loadedAnalysis.id);
         } else {
-          console.log('ℹ️ Aucune analyse Working Backwards trouvée pour cette CVP');
+          logger.info("Information");
         }
       }
     } catch (error) {
-      console.error('❌ Erreur lors du chargement:', error);
+      logger.error("Error occurred", error);
     } finally {
       isLoading = false;
     }
@@ -253,7 +249,7 @@
         currentStep: currentStep
       });
     } catch (error) {
-      console.error('Erreur lors de la mise à jour de l\'étape:', error);
+      logger.error("Error occurred");
     }
   }
 
@@ -275,7 +271,7 @@
         throw new Error('Erreur lors de la suppression');
       }
     } catch (error) {
-      console.error('❌ Erreur lors de la suppression de l\'analyse:', error);
+      logger.error("Error occurred");
       alert('Erreur lors de la suppression de l\'analyse. Veuillez réessayer.');
     } finally {
       deleting = false;
@@ -492,7 +488,7 @@
         } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
       }
     } catch (error) {
-      console.error('❌ Erreur lors de l\'empilement:', error);
+      logger.error("Error occurred");
     } finally {
       isStacking = false;
     }
@@ -525,9 +521,7 @@
       notification.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-warning text-warning-content px-4 py-2 rounded-lg shadow-lg';
       notification.innerHTML = `
         <div class="flex items-center gap-2">
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-          </svg>
+          <Icon name="warning-triangle-5" className="w-5 h-5" />
           <span>Cette connexion existe déjà</span>
         </div>
       `;
@@ -561,7 +555,7 @@
       await updatePostIt({ detail: { postIt: updatedSourcePostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
       await updatePostIt({ detail: { postIt: updatedTargetPostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
     } catch (error) {
-      console.error('❌ Erreur lors de la création de connexion:', error);
+      logger.error("Error occurred", error);
     } finally {
       isConnecting = false;
       connectingPostIt = null;
@@ -602,7 +596,7 @@
       await updatePostIt({ detail: { postIt: updatedSourcePostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
       await updatePostIt({ detail: { postIt: updatedTargetPostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
     } catch (error) {
-      console.error('❌ Erreur lors de la suppression de connexion:', error);
+      logger.error("Error occurred", error);
     } finally {
       isCalculatingConnections = false;
     }
@@ -677,7 +671,7 @@
 
       await workingBackwardsActions.loadPostItsByAnalysisId(currentAnalysis!.id);
     } catch (error) {
-      console.error('❌ Erreur lors du dépilage:', error);
+      logger.error("Error occurred", error);
     } finally {
       isUnstacking = false;
     }
@@ -721,7 +715,7 @@
 
       await workingBackwardsActions.loadPostItsByAnalysisId(currentAnalysis!.id);
     } catch (error) {
-      console.error('❌ Erreur lors du dépilage complet:', error);
+      logger.error("Error occurred", error);
     } finally {
       isUnstacking = false;
     }
@@ -749,7 +743,7 @@
       
       await workingBackwardsActions.loadPostItsByAnalysisId(currentAnalysis!.id);
     } catch (error) {
-      console.error('❌ Erreur lors de la réorganisation:', error);
+      logger.error("Error occurred", error);
     } finally {
       isReordering = false;
     }
@@ -782,7 +776,7 @@
         includeVotes: true
       });
     } catch (error: any) {
-      console.error('Erreur lors de l\'export PPTX:', error);
+      logger.error("Error occurred");
       alert('Erreur lors de l\'export PPTX: ' + error.message);
     } finally {
       isExporting = false;

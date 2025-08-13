@@ -12,6 +12,7 @@
   } from "$lib/stores/cvp";
   import { packagedOfferingsService } from "$lib/services/packaged-offerings.service";
   import type { PackagedOffering } from "$lib/types/domains.types";
+  import { logger } from "$lib/utils/logger";
   import Icon from "$lib/components/ui/Icon.svelte";
 
   $: cvpId = $page.params.id;
@@ -42,27 +43,27 @@
 
   async function loadPackagedOffering(offeringId: string) {
     if (loadingOffering || loadedOfferingId === offeringId) {
-      console.log('⏳ Chargement déjà en cours ou déjà chargé pour offering:', offeringId);
+      logger.debug('Chargement déjà en cours ou déjà chargé pour offering', { offeringId });
       return;
     }
     
     try {
       loadingOffering = true;
-      console.log('🔄 Chargement de l\'offre packagée:', offeringId);
+      logger.debug('Chargement de l\'offre packagée', { offeringId });
       
       const response = await packagedOfferingsService.getPackagedOffering(offeringId);
       
       if (response.success && response.data) {
         packagedOffering = response.data;
         loadedOfferingId = offeringId;
-        console.log('✅ Offre packagée chargée:', response.data.name);
+        logger.info('Offre packagée chargée', { offeringId, offeringName: response.data.name });
       } else {
         packagedOffering = null;
         loadedOfferingId = offeringId; // Marquer comme tenté même en cas d'échec
-        console.log('ℹ️ Aucune offre packagée trouvée pour ID:', offeringId);
+        logger.debug('Aucune offre packagée trouvée', { offeringId });
       }
     } catch (error) {
-      console.error('❌ Erreur lors du chargement de l\'offre packagée:', error);
+      logger.error('Erreur lors du chargement de l\'offre packagée', error, { offeringId });
       packagedOffering = null;
       loadedOfferingId = offeringId; // Marquer comme tenté même en cas d'erreur
     } finally {
@@ -86,7 +87,7 @@
         await cvpActions.deleteCVP(id);
         goto("/dashboard/cvp");
       } catch (error) {
-        console.error('Erreur lors de la suppression:', error);
+        logger.error('Erreur lors de la suppression CVP', error, { cvpId });
       }
     }
   };
@@ -140,9 +141,9 @@
 <main>
   <!-- Main Content -->
   {#if $cvpOperations.loadingMetadata}
-    <div class="loading-container">
-      <div class="loading loading-spinner loading-lg"></div>
-      <p>Chargement de la CVP...</p>
+    <div class="flex flex-col items-center justify-center py-12">
+      <span class="loading loading-spinner loading-lg"></span>
+      <p class="mt-4 text-base-content/70">Chargement de la CVP...</p>
     </div>
   {:else if $cvpStore.error}
     <div class="error-container">
@@ -182,14 +183,7 @@
     <div class="not-found-container">
       <div class="not-found-content">
         <div class="not-found-icon">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-            />
-          </svg>
+          <Icon name="document-not-found-6" />
         </div>
         <h3>CVP non trouvée</h3>
         <p>La CVP demandée n'existe pas ou a été supprimée.</p>
@@ -201,62 +195,4 @@
   {/if}
 </main>
 
-<style>
-  .loading-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 4rem 0;
-    gap: 1rem;
-  }
-
-  .loading-container p {
-    color: #6b7280;
-    font-size: 1.125rem;
-  }
-
-  .error-container {
-    max-width: 600px;
-    margin: 2rem auto;
-    text-align: center;
-  }
-
-  .error-actions {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-    margin-top: 1.5rem;
-  }
-
-  .not-found-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 400px;
-  }
-
-  .not-found-content {
-    text-align: center;
-    max-width: 400px;
-  }
-
-  .not-found-icon {
-    width: 4rem;
-    height: 4rem;
-    color: #9ca3af;
-    margin: 0 auto 1rem;
-  }
-
-  .not-found-content h3 {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: #1f2937;
-    margin-bottom: 0.5rem;
-  }
-
-  .not-found-content p {
-    color: #6b7280;
-    margin-bottom: 1.5rem;
-  }
-</style>
+<!-- Tous les styles sont maintenant remplacés par les classes Tailwind dans le template -->

@@ -7,10 +7,11 @@
     cvpStore,
     cvpActions
   } from "$lib/stores/cvp";
+  import { logger } from "$lib/utils/logger";
   import Icon from "$lib/components/ui/Icon.svelte";
 
   // Debug pour voir l'état du store
-  $: console.log('CVP Store state:', {
+  $: logger.debug("CVP Store state:", {
     items: $cvpStore.items,
     loading: $cvpStore.loading,
     error: $cvpStore.error,
@@ -18,13 +19,13 @@
   });
 
   onMount(() => {
-    console.log('CVP Page mounted, loading CVPs...');
+    logger.debug('CVP Page mounted, loading CVPs...');
     // Forcer le chargement des données
     cvpActions.loadCVPs();
   });
 
   const handleRefresh = () => {
-    console.log('CVP Refresh requested');
+    logger.debug('CVP Refresh requested');
     cvpActions.loadCVPs();
   };
 
@@ -44,19 +45,19 @@
 
   const handleDelete = async (event: CustomEvent<{ cvp: CVP }>) => {
     const { cvp } = event.detail;
-    console.log('CVP Delete requested for:', cvp.id);
+    logger.debug('CVP Delete requested', { cvpId: cvp.id });
     // Le composant CVPList gère déjà la suppression
   };
 
   const handlePageChange = async (event: CustomEvent<{ page: number }>) => {
     const { page } = event.detail;
-    console.log('CVP Page change requested:', page);
+    logger.debug('CVP Page change requested', { page });
     await cvpActions.changePage(page);
   };
 
   const handleLimitChange = async (event: CustomEvent<{ limit: number }>) => {
     const { limit } = event.detail;
-    console.log('CVP Limit change requested:', limit);
+    logger.debug('CVP Limit change requested', { limit });
     await cvpActions.changeLimit(limit);
   };
 </script>

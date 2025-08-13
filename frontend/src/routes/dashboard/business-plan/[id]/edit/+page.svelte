@@ -9,6 +9,7 @@
     businessPlanError 
   } from '$lib/stores/business-plan';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { logger } from "$lib/utils/logger";
 
   // Get the business plan ID from the URL
   $: businessPlanId = $page.params.id;
@@ -58,7 +59,7 @@
       // Redirect back to the business plan details
       goto(`/dashboard/business-plan/${$currentBusinessPlan.id}`);
     } catch (error) {
-      console.error('Erreur lors de la mise à jour:', error);
+      logger.error("Erreur lors de la mise à jour:", error);
     } finally {
       isSaving = false;
     }
