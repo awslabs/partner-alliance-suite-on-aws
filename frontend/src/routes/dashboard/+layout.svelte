@@ -117,12 +117,11 @@
                 <div
                   tabindex="0"
                   role="button"
-                  class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer flex items-center gap-1"
+                  class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer"
                   class:bg-gray-900={isPortfolioActive}
                   class:text-white={isPortfolioActive}
                 >
                   Portfolio
-                  <Icon name="dropdown-arrow" size="sm" className="ml-1" />
                 </div>
                 <ul role="menu" tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200">
                   {#each portfolioItems as item}
@@ -146,12 +145,11 @@
                 <div
                   tabindex="0"
                   role="button"
-                  class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer flex items-center gap-1"
+                  class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer"
                   class:bg-gray-900={isPlanActive}
                   class:text-white={isPlanActive}
                 >
                   Plan
-                  <Icon name="dropdown-arrow" size="sm" className="ml-1" />
                 </div>
                 <ul role="menu" tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200">
                   {#each planItems as item}
