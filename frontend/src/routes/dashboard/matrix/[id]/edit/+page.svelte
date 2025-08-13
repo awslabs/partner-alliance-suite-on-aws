@@ -2,232 +2,270 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
-  import { solutionMatrixService, navigationContextService } from '$lib/services';
-  import { logger } from '$lib/utils/logger';
-  import type { SolutionMatrix } from '$lib/types/domains.types';
-  import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
-  import ErrorMessage from '$lib/components/ui/ErrorMessage.svelte';
+  import { MatrixEditor } from '$lib/components/solution-matrix';
+  import { solutionMatrixStore, currentMatrix, isLoading, matrixError } from '$lib/stores/solution-matrix';
+  import { NavigationContextService, type NavigationContext } from '$lib/services/navigation-context.service';
+  import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
+  import { BusinessPlanService } from '$lib/services/business-plan.service';
+  import type { SolutionMatrix } from '$lib/types/solution-matrix';
   import Icon from '$lib/components/ui/Icon.svelte';
 
-  // Paramètres
   $: matrixId = $page.params.id;
-  $: returnContext = navigationContextService.parseReturnContext($page.url.toString());
+  $: currentUrl = $page.url.href;
 
-  // État
-  let matrix: SolutionMatrix | null = null;
-  let isLoading = false;
+  let loading = false;
   let error: string | null = null;
-  let isSaving = false;
+  let returnContext: NavigationContext | null = null;
+  let businessPlanName: string = 'Business Plan'; // Valeur par défaut
 
-  // Charger la matrice
-  const loadMatrix = async () => {
-    if (!matrixId) return;
+  onMount(() => {
+    if (matrixId) {
+      solutionMatrixStore.loadMatrix(matrixId);
+    }
 
-    isLoading = true;
+    // Parse navigation context from URL parameters
+    returnContext = NavigationContextService.parseReturnContext(currentUrl);
+
+    if (returnContext) {
+      console.log('Navigation context detected:', returnContext);
+      // Charger le nom du Business Plan
+      loadBusinessPlanName(returnContext.businessPlanId);
+    }
+  });
+
+  async function handleSave() {
+    if (!$currentMatrix) return;
+
+    loading = true;
     error = null;
 
     try {
-      matrix = await solutionMatrixService.getById(matrixId);
-      logger.info('Matrice chargée pour édition', { matrixId });
-    } catch (err) {
-      logger.error('Erreur lors du chargement de la matrice', err, { matrixId });
-      error = 'Impossible de charger la matrice';
-    } finally {
-      isLoading = false;
-    }
-  };
+      const savedMatrix = await solutionMatrixStore.updateMatrix($currentMatrix.id, $currentMatrix);
+      console.log('Matrice sauvegardée:', savedMatrix);
 
-  // Sauvegarder les modifications
-  const handleSave = async () => {
-    if (!matrix) return;
-
-    isSaving = true;
-    try {
-      await solutionMatrixService.update(matrix.id, {
-        name: matrix.name,
-        description: matrix.description,
-        verticals: matrix.verticals,
-        horizontals: matrix.horizontals,
-        cells: matrix.cells,
-        status: matrix.status
-      });
-
-      logger.info('Matrice sauvegardée', { matrixId: matrix.id });
-      
-      // Retourner au contexte précédent ou à la liste
+      // If we have a return context, handle Business Plan association and redirect
       if (returnContext) {
-        await navigationContextService.returnToContext(returnContext);
+        try {
+          // Ensure the matrix is associated with the Business Plan
+          await SolutionMatrixService.updateBusinessPlanAssociation(
+            savedMatrix.id,
+            returnContext.businessPlanId
+          );
+          console.log('Matrix associated with Business Plan:', returnContext.businessPlanId);
+
+          // Redirect back to Business Plan with the correct tab
+          await NavigationContextService.handleReturn(returnContext);
+        } catch (associationError: any) {
+          console.error('Failed to associate matrix with Business Plan:', associationError);
+          // Still redirect back even if association fails
+          await NavigationContextService.handleReturn(returnContext);
+        }
       } else {
-        await goto(`/dashboard/matrix/${matrix.id}`);
+        // Default behavior: redirect to matrix view
+        goto(`/dashboard/matrix/${savedMatrix.id}`);
       }
-    } catch (err) {
-      logger.error('Erreur lors de la sauvegarde', err, { matrixId: matrix.id });
-      error = 'Impossible de sauvegarder la matrice';
+    } catch (err: any) {
+      error = err.message || 'Erreur lors de la sauvegarde de la matrice';
     } finally {
-      isSaving = false;
+      loading = false;
     }
-  };
+  }
 
-  // Annuler les modifications
-  const handleCancel = async () => {
+  function handleMatrixCancel() {
+    // If we have a return context, go back to Business Plan
     if (returnContext) {
-      await navigationContextService.returnToContext(returnContext);
+      NavigationContextService.handleReturn(returnContext);
     } else {
-      await goto(`/dashboard/matrix/${matrixId}`);
+      // Default behavior: return to matrix view or list
+      if ($currentMatrix) {
+        goto(`/dashboard/matrix/${$currentMatrix.id}`);
+      } else {
+        goto('/dashboard/matrix');
+      }
     }
-  };
+  }
 
-  onMount(() => {
-    loadMatrix();
-  });
+  async function loadBusinessPlanName(businessPlanId: string) {
+    try {
+      console.log('Loading business plan name for ID:', businessPlanId);
+      const businessPlan = await BusinessPlanService.getById(businessPlanId);
+      console.log('Business plan loaded:', businessPlan);
+      businessPlanName = businessPlan.title || businessPlan.name || 'Business Plan';
+    } catch (err) {
+      console.error('Erreur lors du chargement du Business Plan:', err);
+      // Forcer une valeur par défaut
+      businessPlanName = 'Business Plan';
+    }
+  }
 </script>
 
 <svelte:head>
-  <title>Édition - {matrix?.name || 'Matrice'} - Dashboard</title>
+  <title>
+    {$currentMatrix ? `Modifier ${$currentMatrix.name}` : 'Modifier matrice'} - Churros Machine
+  </title>
 </svelte:head>
 
-<div class="container mx-auto px-4 py-8">
-  {#if isLoading}
-    <LoadingSpinner size="lg" text="Chargement de la matrice..." />
-  {:else if error}
-    <ErrorMessage message={error} />
-    <div class="flex gap-2 mt-4">
-      <button class="btn btn-outline" on:click={loadMatrix}>
-        Réessayer
-      </button>
-      <button class="btn btn-ghost" on:click={handleCancel}>
-        Retour
-      </button>
+<header class="bg-white shadow-sm">
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div class="breadcrumbs text-sm">
+      <ul>
+        <li><a href="/dashboard">Dashboard</a></li>
+        {#if returnContext}
+          <li><a href="/dashboard/business-plan">Business Plans</a></li>
+          <li><a href="/dashboard/business-plan/{returnContext.businessPlanId}">{businessPlanName}</a></li>
+          <li><a href="/dashboard/business-plan/{returnContext.businessPlanId}?tab=matrix">Matrice</a></li>
+        {:else}
+          <li><a href="/dashboard/matrix">Matrices de Solutions</a></li>
+          {#if $currentMatrix}
+            <li><a href="/dashboard/matrix/{$currentMatrix.id}">{$currentMatrix.name}</a></li>
+          {/if}
+        {/if}
+        <li>Modifier</li>
+      </ul>
     </div>
-  {:else if matrix}
-    <div class="flex justify-between items-center mb-6">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-900">Édition de la matrice</h1>
-        <p class="text-gray-600 mt-2">{matrix.name}</p>
-      </div>
-      <div class="flex gap-2">
-        <button 
-          class="btn btn-ghost" 
-          on:click={handleCancel}
-          disabled={isSaving}
-        >
-          Annuler
-        </button>
-        <button 
-          class="btn btn-primary" 
+    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
+      {returnContext ? 'Modifier la matrice du Business Plan' : 'Modifier la matrice de solutions'}
+    </h1>
+    {#if returnContext}
+      <p class="mt-2 text-sm text-gray-600">
+        Modification dans le contexte du Business Plan
+      </p>
+    {/if}
+    <div class="flex justify-end gap-2">
+      <button
+        class="btn btn-outline"
+        on:click={handleMatrixCancel}
+        disabled={loading}
+      >
+        <Icon name="arrow-left" className="w-4 h-4" />
+        Annuler
+      </button>
+      {#if $currentMatrix}
+        <button
+          class="btn btn-primary shadow-none"
           on:click={handleSave}
-          disabled={isSaving}
+          disabled={loading}
         >
-          {#if isSaving}
-            <span class="loading loading-spinner loading-sm mr-2"></span>
+          {#if loading}
+            <span class="loading loading-spinner loading-sm"></span>
           {:else}
-            <Icon name="save" class="w-4 h-4 mr-2" />
+            <Icon name="check" className="w-4 h-4" />
           {/if}
           Sauvegarder
         </button>
-      </div>
+      {/if}
     </div>
+  </div>
+</header>
 
-    <div class="grid gap-6">
-      <!-- Informations générales -->
-      <div class="card bg-base-100 shadow-xl">
-        <div class="card-body">
-          <h2 class="card-title">Informations générales</h2>
-          <div class="grid gap-4">
-            <div class="form-control">
-              <label class="label" for="name">
-                <span class="label-text">Nom de la matrice</span>
-              </label>
-              <input
-                id="name"
-                type="text"
-                class="input input-bordered"
-                bind:value={matrix.name}
-                placeholder="Nom de la matrice"
-              />
+<main>
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    {#if $isLoading && !$currentMatrix}
+      <div class="flex flex-col items-center justify-center py-16 gap-4">
+        <div class="loading loading-spinner loading-lg"></div>
+        <p class="text-lg text-gray-600">Chargement de la matrice...</p>
+      </div>
+    {:else if $matrixError}
+      <div class="max-w-2xl mx-auto text-center">
+        <div class="alert alert-error">
+          <Icon name="alert-triangle" className="w-6 h-6" />
+          <div>
+            <h3 class="font-bold">Erreur de chargement</h3>
+            <p>{$matrixError}</p>
+          </div>
+        </div>
+        <div class="flex justify-center gap-4 mt-6">
+          <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')}>
+            Retour à la liste
+          </button>
+          <button class="btn btn-primary" on:click={() => solutionMatrixStore.loadMatrix(matrixId)}>
+            Réessayer
+          </button>
+        </div>
+      </div>
+    {:else if $currentMatrix}
+      <div class="space-y-6">
+        {#if error}
+          <div class="alert alert-error">
+            <Icon name="alert-triangle" className="w-6 h-6" />
+            <div>
+              <h3 class="font-bold">Erreur</h3>
+              <p>{error}</p>
             </div>
-            <div class="form-control">
-              <label class="label" for="description">
-                <span class="label-text">Description</span>
-              </label>
-              <textarea
-                id="description"
-                class="textarea textarea-bordered"
-                bind:value={matrix.description}
-                placeholder="Description de la matrice"
-                rows="3"
-              ></textarea>
-            </div>
-            <div class="form-control">
-              <label class="label" for="status">
-                <span class="label-text">Statut</span>
-              </label>
-              <select id="status" class="select select-bordered" bind:value={matrix.status}>
-                <option value="draft">Brouillon</option>
-                <option value="review">En révision</option>
-                <option value="approved">Approuvé</option>
-                <option value="published">Publié</option>
-              </select>
+          </div>
+        {/if}
+
+        <!-- Formulaire d'édition des informations de base -->
+        <div class="card bg-base-100">
+          <div class="card-body">
+            <h2 class="card-title text-xl mb-6">Informations générales</h2>
+
+            <div class="space-y-6">
+              <div class="form-control">
+                <label class="label" for="matrix-name">
+                  <span class="label-text font-medium">Nom de la matrice</span>
+                </label>
+                <input
+                  id="matrix-name"
+                  type="text"
+                  bind:value={$currentMatrix.name}
+                  class="input input-bordered w-full"
+                  placeholder="Nom de la matrice"
+                  on:input={() => solutionMatrixStore.markAsDirty()}
+                />
+              </div>
+
+              <div class="form-control">
+                <label class="label" for="matrix-description">
+                  <span class="label-text font-medium">Description</span>
+                </label>
+                <textarea
+                  id="matrix-description"
+                  bind:value={$currentMatrix.description}
+                  class="textarea textarea-bordered w-full"
+                  placeholder="Description de la matrice"
+                  rows="3"
+                  on:input={() => solutionMatrixStore.markAsDirty()}
+                ></textarea>
+              </div>
+
+              <div class="form-control">
+                <label class="label" for="matrix-status">
+                  <span class="label-text font-medium">Statut</span>
+                </label>
+                <select
+                  id="matrix-status"
+                  bind:value={$currentMatrix.status}
+                  class="select select-bordered w-full"
+                  on:change={() => solutionMatrixStore.markAsDirty()}
+                >
+                  <option value="draft">Brouillon</option>
+                  <option value="published">Publié</option>
+                  <option value="archived">Archivé</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Édition de la matrice -->
-      <div class="card bg-base-100 shadow-xl">
-        <div class="card-body">
-          <h2 class="card-title">Matrice</h2>
-          <div class="alert alert-info">
-            <Icon name="info" class="w-5 h-5" />
-            <span>L'édition complète de la matrice nécessite un composant d'édition avancé. Cette page permet de modifier les informations de base.</span>
+        <MatrixEditor
+          {matrixId}
+          mode="edit"
+        />
+      </div>
+    {:else}
+      <div class="flex items-center justify-center min-h-96">
+        <div class="text-center max-w-md">
+          <div class="w-16 h-16 mx-auto mb-4 text-gray-400">
+            <Icon name="grid" className="w-16 h-16" />
           </div>
-          
-          <!-- Aperçu de la matrice -->
-          <div class="overflow-x-auto mt-4">
-            <table class="table table-bordered table-sm">
-              <thead>
-                <tr>
-                  <th class="w-32"></th>
-                  {#each matrix.verticals as vertical}
-                    <th class="text-center text-xs">{vertical}</th>
-                  {/each}
-                </tr>
-              </thead>
-              <tbody>
-                {#each matrix.horizontals as horizontal, rowIndex}
-                  <tr>
-                    <th class="text-xs">{horizontal}</th>
-                    {#each matrix.verticals as _, colIndex}
-                      {@const cell = matrix.cells[rowIndex]?.[colIndex]}
-                      <td class="text-center p-1">
-                        {#if cell?.content?.customText}
-                          <div class="text-xs truncate" title={cell.content.customText}>
-                            {cell.content.customText}
-                          </div>
-                        {/if}
-                        {#if cell?.content?.linkedReferences?.length > 0 || cell?.content?.linkedOfferings?.length > 0}
-                          <div class="text-xs text-gray-500">
-                            {(cell.content.linkedReferences?.length || 0) + (cell.content.linkedOfferings?.length || 0)} lien(s)
-                          </div>
-                        {/if}
-                      </td>
-                    {/each}
-                  </tr>
-                {/each}
-              </tbody>
-            </table>
-          </div>
+          <h3 class="text-xl font-semibold text-gray-900 mb-2">Matrice non trouvée</h3>
+          <p class="text-gray-600 mb-6">La matrice de solutions que vous tentez de modifier n'existe pas ou a été supprimée.</p>
+          <button class="btn btn-primary" on:click={() => goto('/dashboard/matrix')}>
+            Retour à la liste
+          </button>
         </div>
       </div>
-    </div>
-  {:else}
-    <div class="text-center py-12">
-      <Icon name="grid" class="w-16 h-16 mx-auto text-gray-400 mb-4" />
-      <h3 class="text-lg font-medium text-gray-900 mb-2">Matrice non trouvée</h3>
-      <p class="text-gray-500 mb-4">La matrice demandée n'existe pas ou a été supprimée</p>
-      <button class="btn btn-primary" on:click={() => goto('/dashboard/matrix')}>
-        Retour aux matrices
-      </button>
-    </div>
-  {/if}
-</div>
+    {/if}
+  </div>
+</main>

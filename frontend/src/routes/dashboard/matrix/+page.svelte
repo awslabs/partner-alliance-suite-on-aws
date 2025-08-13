@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
-  import { solutionMatrixService } from '$lib/services';
+  import { SolutionMatrixService } from '$lib/services';
   import { logger } from '$lib/utils/logger';
   import type { SolutionMatrix } from '$lib/types/domains.types';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
@@ -20,7 +20,8 @@
     error = null;
 
     try {
-      matrices = await solutionMatrixService.getAll();
+      const response = await SolutionMatrixService.list();
+      matrices = response.data;
       logger.info('Matrices chargées', { count: matrices.length });
     } catch (err) {
       logger.error('Erreur lors du chargement des matrices', err);

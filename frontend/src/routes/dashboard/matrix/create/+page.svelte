@@ -2,13 +2,13 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
-  import { solutionMatrixService, navigationContextService } from '$lib/services';
+  import { SolutionMatrixService, NavigationContextService } from '$lib/services';
   import { logger } from '$lib/utils/logger';
   import type { CreateSolutionMatrixRequest } from '$lib/types/domains.types';
   import Icon from '$lib/components/ui/Icon.svelte';
 
   // Paramètres
-  $: returnContext = navigationContextService.parseReturnContext($page.url.toString());
+  $: returnContext = NavigationContextService.parseReturnContext($page.url.toString());
 
   // État
   let isCreating = false;
@@ -34,12 +34,12 @@
     error = null;
 
     try {
-      const newMatrix = await solutionMatrixService.create(formData);
+      const newMatrix = await SolutionMatrixService.create(formData);
       logger.info('Matrice créée', { matrixId: newMatrix.id });
       
       // Retourner au contexte précédent ou à la nouvelle matrice
       if (returnContext) {
-        await navigationContextService.returnToContext(returnContext);
+        await NavigationContextService.returnToContext(returnContext);
       } else {
         await goto(`/dashboard/matrix/${newMatrix.id}`);
       }
@@ -54,7 +54,7 @@
   // Annuler la création
   const handleCancel = async () => {
     if (returnContext) {
-      await navigationContextService.returnToContext(returnContext);
+      await NavigationContextService.returnToContext(returnContext);
     } else {
       await goto('/dashboard/matrix');
     }
