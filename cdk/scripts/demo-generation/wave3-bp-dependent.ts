@@ -259,7 +259,7 @@ function getMatrixTemplateForDomain(domain: string, index: number): {
       horizontals: ['Migration & Modernisation', 'Optimisation Coûts', 'Sécurité & Compliance', 'DevOps & Automation', 'Monitoring & Observabilité'],
       verticals: ['Finance', 'Santé', 'Retail', 'Industrie', 'Secteur Public'],
       roadmapStart: 'Q1 2024',
-      roadmapEnd: 'Q4 2024'
+      roadmapEnd: 'Q4 2025'
     },
     data: {
       name: `Plateforme Data & Analytics - ${new Date().getFullYear()}`,
@@ -267,15 +267,15 @@ function getMatrixTemplateForDomain(domain: string, index: number): {
       horizontals: ['Data Lake', 'Real-time Analytics', 'Machine Learning', 'Business Intelligence', 'Data Governance'],
       verticals: ['E-commerce', 'Finance', 'IoT', 'Marketing', 'Operations'],
       roadmapStart: 'Q2 2024',
-      roadmapEnd: 'Q1 2025'
+      roadmapEnd: 'Q3 2025'
     },
     devops: {
       name: `Transformation DevOps Enterprise - ${new Date().getFullYear()}`,
       description: 'Solutions DevOps par niveau de maturité',
       horizontals: ['CI/CD Basique', 'Infrastructure as Code', 'Monitoring Avancé', 'DevSecOps', 'GitOps'],
       verticals: ['Startup', 'PME', 'Grande Entreprise', 'Secteur Public', 'Scale-up'],
-      roadmapStart: 'Q1 2024',
-      roadmapEnd: 'Q3 2024'
+      roadmapStart: 'Q3 2024',
+      roadmapEnd: 'Q2 2025'
     },
     security: {
       name: `Framework Sécurité & Compliance - ${new Date().getFullYear()}`,
@@ -283,7 +283,7 @@ function getMatrixTemplateForDomain(domain: string, index: number): {
       horizontals: ['Identity & Access', 'Network Security', 'Data Protection', 'Threat Detection', 'Compliance'],
       verticals: ['RGPD', 'SOC2', 'ISO27001', 'PCI-DSS', 'HIPAA'],
       roadmapStart: 'Q1 2024',
-      roadmapEnd: 'Q2 2025'
+      roadmapEnd: 'Q4 2025'
     }
   };
 
@@ -368,14 +368,22 @@ function generateActivitiesForWorkstream(workstreamName: string, startQuarter: s
   const selectedTemplates = randomChoices(templates, activityCount);
 
   selectedTemplates.forEach((template, index) => {
-    const startDate = generateRandomDateInQuarterRange(startQuarter, endQuarter, index / selectedTemplates.length);
-    const endDate = generateRandomDateInQuarterRange(startQuarter, endQuarter, (index + 0.5) / selectedTemplates.length);
+    // Mieux répartir les activités dans le temps
+    const startPosition = (index * 0.8) / selectedTemplates.length; // Commence plus tôt
+    const duration = 0.2 + (Math.random() * 0.3); // Durée variable entre 0.2 et 0.5 de la période totale
+    const endPosition = Math.min(startPosition + duration, 1.0);
+    
+    const startDate = generateRandomDateInQuarterRange(startQuarter, endQuarter, startPosition);
+    const endDate = generateRandomDateInQuarterRange(startQuarter, endQuarter, endPosition);
 
     activities.push({
       id: generateId(),
       name: template,
       startDate: startDate.toISOString().split('T')[0],
       endDate: endDate.toISOString().split('T')[0],
+      startQuarter: dateToQuarter(startDate),
+      endQuarter: dateToQuarter(endDate),
+      status: randomChoice(['planned', 'in-progress', 'completed', 'blocked']),
       createdAt: now.toISOString(),
       createdBy: 'demo-generator'
     });
@@ -416,13 +424,17 @@ function generateMilestonesForWorkstream(workstreamName: string, startQuarter: s
   const selectedTemplates = randomChoices(templates, milestoneCount);
 
   selectedTemplates.forEach((template, index) => {
-    const date = generateRandomDateInQuarterRange(startQuarter, endQuarter, (index + 1) / (selectedTemplates.length + 1));
+    // Répartir les jalons de manière plus équilibrée
+    const position = (index + 0.5) / selectedTemplates.length;
+    const date = generateRandomDateInQuarterRange(startQuarter, endQuarter, position);
 
     milestones.push({
       id: generateId(),
       name: template.name,
       date: date.toISOString().split('T')[0],
+      quarter: dateToQuarter(date),
       metric: template.metric,
+      status: randomChoice(['planned', 'in-progress', 'completed', 'blocked']),
       createdAt: now.toISOString(),
       createdBy: 'demo-generator'
     });
@@ -453,6 +465,13 @@ function quarterToDate(quarter: string, endOfQuarter: boolean = false): Date {
   } else {
     return new Date(yearNum, month, 1);
   }
+}
+
+function dateToQuarter(date: Date): string {
+  const year = date.getFullYear();
+  const month = date.getMonth(); // 0-11
+  const quarter = Math.floor(month / 3) + 1;
+  return `Q${quarter} ${year}`;
 }
 
 export function generateNarratives(businessPlans: BusinessPlan[], swotItems: SwotItem[]): any[] {

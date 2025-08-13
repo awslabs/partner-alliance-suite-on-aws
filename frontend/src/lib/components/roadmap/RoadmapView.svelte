@@ -1,7 +1,7 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import type { RoadmapConfig, WorkstreamConfig, ActivityConfig, MilestoneConfig } from '$lib/types/solution-matrix';
+  import type { RoadmapConfig, RoadmapWorkstream, RoadmapActivity, RoadmapMilestone } from '$lib/types/solution-matrix';
 
   export let roadmap: RoadmapConfig;
   export let readonly = false;
@@ -17,7 +17,7 @@
   let showAddWorkstream = false;
 
   // Calculer la largeur d'une activité en pourcentage
-  const getActivityWidth = (activity: ActivityConfig): { startPos: number; width: number } => {
+  const getActivityWidth = (activity: RoadmapActivity): { startPos: number; width: number } => {
     if (quarterOptions.length === 0) {
       return { startPos: 0, width: 100 };
     }
@@ -40,7 +40,7 @@
   };
 
   // Calculer la position d'un milestone en pourcentage
-  const getMilestonePosition = (milestone: MilestoneConfig): number => {
+  const getMilestonePosition = (milestone: RoadmapMilestone): number => {
     if (quarterOptions.length === 0) {
       return 50; // Position au centre par défaut
     }
@@ -55,7 +55,7 @@
   };
 
   // Fonction pour calculer les conflits de superposition des activités
-  function calculateActivityLayers(activities: ActivityConfig[]): Map<string, number> {
+  function calculateActivityLayers(activities: RoadmapActivity[]): Map<string, number> {
     const layers = new Map<string, number>();
     
     if (quarterOptions.length === 0) {
@@ -153,18 +153,18 @@
     }
   }
 
-  function openActivityModal(workstreamId: string, activity?: ActivityConfig) {
+  function openActivityModal(workstreamId: string, activity?: RoadmapActivity) {
     if (readonly) return;
     dispatch('openActivityModal', { workstreamId, activity });
   }
 
-  function openMilestoneModal(workstreamId: string, milestone?: MilestoneConfig) {
+  function openMilestoneModal(workstreamId: string, milestone?: RoadmapMilestone) {
     if (readonly) return;
     dispatch('openMilestoneModal', { workstreamId, milestone });
   }
 
   // Fonction pour obtenir les classes CSS selon le statut de l'activité
-  function getActivityClasses(activity: ActivityConfig) {
+  function getActivityClasses(activity: RoadmapActivity) {
     switch (activity.status) {
       case 'completed':
         return {
@@ -206,7 +206,7 @@
   }
 
   // Fonction pour obtenir les classes CSS selon le statut du jalon
-  function getMilestoneClasses(milestone: MilestoneConfig) {
+  function getMilestoneClasses(milestone: RoadmapMilestone) {
     switch (milestone.status) {
       case 'completed':
         return 'text-success opacity-100';

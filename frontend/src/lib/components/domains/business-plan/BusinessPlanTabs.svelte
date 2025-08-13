@@ -303,9 +303,17 @@
   const handleRoadmapEdit = async () => {
     if (!roadmapData) return;
 
-    // La roadmap est liée à une matrice, mais les routes matrix ont été supprimées
+    // La roadmap est liée à une matrice, nous devons trouver l'ID de la matrice
     if (matrixData) {
-      // TODO: Implémenter l'édition de roadmap directement dans les business plans
+      // Créer le contexte de navigation pour revenir au business plan
+      const context = NavigationContextService.createContext(
+        businessPlan.id,
+        "roadmap",
+      );
+      const editUrl = `/dashboard/matrix/${matrixData.id}/roadmap/edit?returnTo=business-plan&businessPlanId=${businessPlan.id}&tab=roadmap`;
+
+      // Naviguer vers l'édition de roadmap avec contexte
+      await goto(editUrl);
     } else {
       alert('Impossible de modifier la roadmap : matrice non trouvée');
     }

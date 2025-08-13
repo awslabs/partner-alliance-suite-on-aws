@@ -2,184 +2,227 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
-  import { SolutionMatrixService } from '$lib/services';
-  import { logger } from '$lib/utils/logger';
-  import type { SolutionMatrix } from '$lib/types/domains.types';
-  import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
-  import ErrorMessage from '$lib/components/ui/ErrorMessage.svelte';
+  import { solutionMatrixStore, currentMatrix, isLoading, matrixError } from '$lib/stores/solution-matrix';
+  import RoadmapView from '$lib/components/roadmap/RoadmapView.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
 
-  // Paramètres
   $: matrixId = $page.params.id;
 
-  // État
-  let matrix: SolutionMatrix | null = null;
-  let isLoading = false;
-  let error: string | null = null;
-
-  // Charger la matrice
-  const loadMatrix = async () => {
-    if (!matrixId) return;
-
-    isLoading = true;
-    error = null;
-
-    try {
-      matrix = await SolutionMatrixService.getById(matrixId);
-      logger.info('Matrice chargée pour roadmap', { matrixId });
-    } catch (err) {
-      logger.error('Erreur lors du chargement de la matrice', err, { matrixId });
-      error = 'Impossible de charger la matrice';
-    } finally {
-      isLoading = false;
+  onMount(() => {
+    if (matrixId) {
+      solutionMatrixStore.loadMatrix(matrixId);
     }
+  });
+
+  const handleBack = () => {
+    goto(`/dashboard/matrix/${matrixId}`);
   };
 
-  // Navigation vers l'édition de la roadmap
   const handleEdit = () => {
     goto(`/dashboard/matrix/${matrixId}/roadmap/edit`);
   };
 
-  // Navigation vers la création de roadmap
   const handleCreate = () => {
     goto(`/dashboard/matrix/${matrixId}/roadmap/create`);
   };
 
-  onMount(() => {
-    loadMatrix();
-  });
+  // Générer les options de trimestres et années pour le composant
+  function generateQuarterOptions(roadmap: any): string[] {
+    if (!roadmap) return [];
+    
+    const startYear = parseInt(roadmap.startQuarter.split(' ')[1]);
+    const startQ = parseInt(roadmap.startQuarter.split(' ')[0].substring(1));
+    const endYear = parseInt(roadmap.endQuarter.split(' ')[1]);
+    const endQ = parseInt(roadmap.endQuarter.split(' ')[0].substring(1));
+    
+    const quarters = [];
+    for (let year = startYear; year <= endYear; year++) {
+      const startQuarter = year === startYear ? startQ : 1;
+      const endQuarter = year === endYear ? endQ : 4;
+      
+      for (let q = startQuarter; q <= endQuarter; q++) {
+        quarters.push(`Q${q} ${year}`);
+      }
+    }
+    
+    return quarters;
+  }
+
+  function getQuartersByYear(quarters: string[]) {
+    const result: { [year: string]: string[] } = {};
+    quarters.forEach(quarter => {
+      const year = quarter.split(' ')[1];
+      if (!result[year]) result[year] = [];
+      result[year].push(quarter);
+    });
+    return result;
+  }
+
+  // Convertir la roadmap au format attendu par le composant
+  function convertRoadmapData(roadmap: any) {
+    if (!roadmap) return null;
+    
+    return {
+      ...roadmap,
+      workstreams: roadmap.workstreams.map((ws: any) => ({
+        ...ws,
+        activities: ws.activities.map((activity: any) => ({
+          ...activity,
+          startQuarter: activity.startQuarter || convertDateToQuarter(activity.startDate || ''),
+          endQuarter: activity.endQuarter || convertDateToQuarter(activity.endDate || ''),
+          status: activity.status || 'planned', // S'assurer que le statut est préservé
+        })),
+        milestones: ws.milestones.map((milestone: any) => ({
+          ...milestone,
+          quarter: milestone.quarter || convertDateToQuarter(milestone.date || ''),
+          status: milestone.status || 'planned', // S'assurer que le statut est préservé
+        }))
+      }))
+    };
+  }
+
+  function convertDateToQuarter(dateString: string): string {
+    if (!dateString) return 'Q1 2024';
+    
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const quarter = Math.ceil(month / 3);
+    
+    return `Q${quarter} ${year}`;
+  }
+
+  $: convertedRoadmap = convertRoadmapData($currentMatrix?.roadmap);
+  $: quarterOptions = convertedRoadmap ? generateQuarterOptions(convertedRoadmap) : [];
+  $: years = quarterOptions.length > 0 ? [...new Set(quarterOptions.map(q => q.split(' ')[1]))] : [];
+  $: quartersByYear = getQuartersByYear(quarterOptions);
 </script>
 
 <svelte:head>
-  <title>Roadmap - {matrix?.name || 'Matrice'} - Dashboard</title>
+  <title>
+    Roadmap - {$currentMatrix?.name || 'Matrice'} - Churros Machine
+  </title>
 </svelte:head>
 
-<div class="container mx-auto px-4 py-8">
-  {#if isLoading}
-    <LoadingSpinner size="lg" text="Chargement de la roadmap..." />
-  {:else if error}
-    <ErrorMessage message={error} />
-    <button class="btn btn-outline mt-4" on:click={loadMatrix}>
-      Réessayer
-    </button>
-  {:else if matrix}
-    <div class="flex justify-between items-center mb-6">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-900">Roadmap</h1>
-        <p class="text-gray-600 mt-2">{matrix.name}</p>
+<header class="bg-white shadow-sm">
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div class="breadcrumbs text-sm">
+      <ul>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/dashboard/matrix">Matrices de Solutions</a></li>
+        <li><a href="/dashboard/matrix/{matrixId}">{$currentMatrix?.name || 'Matrice'}</a></li>
+        <li>Roadmap</li>
+      </ul>
+    </div>
+    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
+      Roadmap - {$currentMatrix?.name || ''}
+    </h1>
+    <div class="flex justify-end gap-2">
+      <button class="btn btn-outline" on:click={handleBack}>
+        <Icon name="back" />
+        Retour à la matrice
+      </button>
+      {#if $currentMatrix?.roadmap}
+        <button class="btn btn-primary" on:click={handleEdit}>
+          <Icon name="pencil" />
+          Modifier
+        </button>
+      {/if}
+    </div>
+  </div>
+</header>
+
+<main>
+  {#if $isLoading}
+    <div class="flex flex-col items-center justify-center py-16 gap-4">
+      <div class="loading loading-spinner loading-lg"></div>
+      <p class="text-lg text-gray-600">Chargement de la roadmap...</p>
+    </div>
+  {:else if $matrixError}
+    <div class="max-w-2xl mx-auto mt-8 text-center">
+      <div class="alert alert-error">
+        <div>
+          <h3 class="font-bold">Erreur de chargement</h3>
+          <p>{$matrixError}</p>
+        </div>
       </div>
-      <div class="flex gap-2">
-        <button class="btn btn-ghost" on:click={() => goto(`/dashboard/matrix/${matrixId}`)}>
-          <Icon name="arrow-left" class="w-4 h-4 mr-2" />
+      <div class="flex justify-center gap-4 mt-6">
+        <button class="btn btn-outline" on:click={handleBack}>
           Retour à la matrice
         </button>
-        {#if matrix.roadmap}
-          <button class="btn btn-outline" on:click={handleEdit}>
-            <Icon name="edit" class="w-4 h-4 mr-2" />
-            Modifier
-          </button>
-        {:else}
-          <button class="btn btn-primary" on:click={handleCreate}>
-            <Icon name="plus" class="w-4 h-4 mr-2" />
-            Créer la roadmap
-          </button>
-        {/if}
-      </div>
-    </div>
-
-    {#if matrix.roadmap}
-      <div class="grid gap-6">
-        <!-- Informations générales -->
-        <div class="card bg-base-100 shadow-xl">
-          <div class="card-body">
-            <h2 class="card-title">Période</h2>
-            <p class="text-lg">
-              <span class="font-medium">{matrix.roadmap.startQuarter}</span>
-              <Icon name="arrow-right" class="w-4 h-4 mx-2 inline" />
-              <span class="font-medium">{matrix.roadmap.endQuarter}</span>
-            </p>
-          </div>
-        </div>
-
-        <!-- Chantiers -->
-        <div class="grid gap-4">
-          {#each matrix.roadmap.workstreams as workstream}
-            <div class="card bg-base-100 shadow-xl">
-              <div class="card-body">
-                <div class="flex items-center gap-3 mb-4">
-                  <div 
-                    class="w-4 h-4 rounded-full" 
-                    style="background-color: {workstream.color}"
-                  ></div>
-                  <h3 class="card-title">{workstream.name}</h3>
-                </div>
-
-                <div class="grid md:grid-cols-2 gap-6">
-                  <!-- Activités -->
-                  <div>
-                    <h4 class="font-medium mb-3 flex items-center gap-2">
-                      <Icon name="calendar" class="w-4 h-4" />
-                      Activités ({workstream.activities.length})
-                    </h4>
-                    <div class="space-y-2">
-                      {#each workstream.activities as activity}
-                        <div class="p-3 bg-gray-50 rounded-lg">
-                          <div class="font-medium text-sm">{activity.name}</div>
-                          <div class="text-xs text-gray-500 mt-1">
-                            {activity.startDate} → {activity.endDate}
-                          </div>
-                        </div>
-                      {/each}
-                    </div>
-                  </div>
-
-                  <!-- Jalons -->
-                  <div>
-                    <h4 class="font-medium mb-3 flex items-center gap-2">
-                      <Icon name="flag" class="w-4 h-4" />
-                      Jalons ({workstream.milestones.length})
-                    </h4>
-                    <div class="space-y-2">
-                      {#each workstream.milestones as milestone}
-                        <div class="p-3 bg-gray-50 rounded-lg">
-                          <div class="font-medium text-sm">{milestone.name}</div>
-                          <div class="text-xs text-gray-500 mt-1">
-                            {milestone.date}
-                          </div>
-                          {#if milestone.metric}
-                            <div class="text-xs text-blue-600 mt-1">
-                              {milestone.metric}
-                            </div>
-                          {/if}
-                        </div>
-                      {/each}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          {/each}
-        </div>
-      </div>
-    {:else}
-      <div class="text-center py-12">
-        <Icon name="calendar" class="w-16 h-16 mx-auto text-gray-400 mb-4" />
-        <h3 class="text-lg font-medium text-gray-900 mb-2">Aucune roadmap définie</h3>
-        <p class="text-gray-500 mb-4">Créez une roadmap pour planifier la mise en œuvre de cette matrice</p>
-        <button class="btn btn-primary" on:click={handleCreate}>
-          <Icon name="plus" class="w-4 h-4 mr-2" />
-          Créer la roadmap
+        <button
+          class="btn btn-primary"
+          on:click={() => solutionMatrixStore.loadMatrix(matrixId)}
+        >
+          Réessayer
         </button>
       </div>
-    {/if}
+    </div>
+  {:else if $currentMatrix?.roadmap}
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <!-- Informations de la roadmap -->
+      <div class="card bg-base-100 shadow-xl mb-6">
+        <div class="card-body">
+          <h2 class="card-title text-xl mb-4">Informations de la roadmap</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="space-y-1">
+              <span class="text-sm font-medium text-gray-500 uppercase tracking-wide">Période</span>
+              <p class="text-base text-gray-900">
+                {$currentMatrix.roadmap.startQuarter} - {$currentMatrix.roadmap.endQuarter}
+              </p>
+            </div>
+
+            <div class="space-y-1">
+              <span class="text-sm font-medium text-gray-500 uppercase tracking-wide">Nombre de chantiers</span>
+              <p class="text-base text-gray-900">{$currentMatrix.roadmap.workstreams.length}</p>
+            </div>
+
+            <div class="space-y-1">
+              <span class="text-sm font-medium text-gray-500 uppercase tracking-wide">Dernière modification</span>
+              <p class="text-base text-gray-900">
+                {new Date($currentMatrix.roadmap.updatedAt).toLocaleDateString('fr-FR')}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille de roadmap -->
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title text-xl mb-4">Roadmap</h2>
+          {#if convertedRoadmap}
+            <RoadmapView
+              roadmap={convertedRoadmap}
+              readonly={true}
+              {quarterOptions}
+              {years}
+              {quartersByYear}
+            />
+          {/if}
+        </div>
+      </div>
+    </div>
   {:else}
-    <div class="text-center py-12">
-      <Icon name="grid" class="w-16 h-16 mx-auto text-gray-400 mb-4" />
-      <h3 class="text-lg font-medium text-gray-900 mb-2">Matrice non trouvée</h3>
-      <p class="text-gray-500 mb-4">La matrice demandée n'existe pas ou a été supprimée</p>
-      <button class="btn btn-primary" on:click={() => goto('/dashboard/matrix')}>
-        Retour aux matrices
-      </button>
+    <div class="flex items-center justify-center min-h-96">
+      <div class="text-center max-w-md">
+        <div class="w-16 h-16 mx-auto mb-4 text-gray-400">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+            />
+          </svg>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucune roadmap</h3>
+        <p class="text-gray-600 mb-6">Cette matrice n'a pas encore de roadmap associée.</p>
+        <a href="/dashboard/matrix/{matrixId}/roadmap/create" class="btn btn-primary">
+          <Icon name="plus" />
+          Créer une roadmap
+        </a>
+      </div>
     </div>
   {/if}
-</div>
+</main>

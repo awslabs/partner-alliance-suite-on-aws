@@ -579,8 +579,12 @@ export class UnauthorizedError extends DomainError {
 export interface RoadmapActivity {
   id: string;
   name: string;
+  description?: string;
   startDate: string; // Format YYYY-MM-DD
   endDate: string;   // Format YYYY-MM-DD
+  startQuarter: string; // Format "Q1 2026"
+  endQuarter: string;   // Format "Q4 2027"
+  status: 'planned' | 'in-progress' | 'completed' | 'blocked';
   createdAt: string;
   createdBy: string;
 }
@@ -591,8 +595,11 @@ export interface RoadmapActivity {
 export interface RoadmapMilestone {
   id: string;
   name: string;
+  description?: string;
   date: string; // Format YYYY-MM-DD
+  quarter: string; // Format "Q1 2026"
   metric?: string;
+  status: 'planned' | 'in-progress' | 'completed' | 'blocked';
   createdAt: string;
   createdBy: string;
 }

@@ -1,0 +1,184 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { page } from '$app/stores';
+  import { goto } from '$app/navigation';
+  import { SolutionMatrixService, NavigationContextService } from '$lib/services';
+  import { logger } from '$lib/utils/logger';
+  import type { SolutionMatrix } from '$lib/types/solution-matrix';
+  import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
+  import ErrorMessage from '$lib/components/ui/ErrorMessage.svelte';
+  import Icon from '$lib/components/ui/Icon.svelte';
+
+  // Paramètres
+  $: matrixId = $page.params.id;
+  $: returnContext = NavigationContextService.parseReturnContext($page.url.toString());
+
+  // État
+  let matrix: SolutionMatrix | null = null;
+  let isLoading = false;
+  let error: string | null = null;
+  let isCreating = false;
+
+  // Données du formulaire
+  let formData = {
+    startQuarter: 'Q1 2024',
+    endQuarter: 'Q4 2024'
+  };
+
+  // Charger la matrice
+  const loadMatrix = async () => {
+    if (!matrixId) return;
+
+    isLoading = true;
+    error = null;
+
+    try {
+      matrix = await SolutionMatrixService.getById(matrixId);
+      logger.info('Matrice chargée pour création roadmap', { matrixId });
+    } catch (err) {
+      logger.error('Erreur lors du chargement de la matrice', err, { matrixId });
+      error = 'Impossible de charger la matrice';
+    } finally {
+      isLoading = false;
+    }
+  };
+
+  // Créer la roadmap
+  const handleCreate = async () => {
+    if (!matrix) return;
+
+    isCreating = true;
+    error = null;
+
+    try {
+      await SolutionMatrixService.createRoadmap(matrix.id, {
+        startQuarter: formData.startQuarter,
+        endQuarter: formData.endQuarter,
+        workstreams: []
+      });
+
+      logger.info('Roadmap créée', { matrixId: matrix.id });
+      
+      // Retourner au contexte précédent ou à la roadmap
+      if (returnContext) {
+        await NavigationContextService.returnToContext(returnContext);
+      } else {
+        await goto(`/dashboard/matrix/${matrix.id}/roadmap`);
+      }
+    } catch (err) {
+      logger.error('Erreur lors de la création', err, { matrixId: matrix.id });
+      error = 'Impossible de créer la roadmap';
+    } finally {
+      isCreating = false;
+    }
+  };
+
+  // Annuler la création
+  const handleCancel = async () => {
+    if (returnContext) {
+      await NavigationContextService.returnToContext(returnContext);
+    } else {
+      await goto(`/dashboard/matrix/${matrixId}/roadmap`);
+    }
+  };
+
+  onMount(() => {
+    loadMatrix();
+  });
+</script>
+
+<svelte:head>
+  <title>Nouvelle Roadmap - {matrix?.name || 'Matrice'} - Dashboard</title>
+</svelte:head>
+
+<div class="container mx-auto px-4 py-8">
+  {#if isLoading}
+    <LoadingSpinner size="lg" text="Chargement de la matrice..." />
+  {:else if error}
+    <ErrorMessage message={error} />
+    <div class="flex gap-2 mt-4">
+      <button class="btn btn-outline" on:click={loadMatrix}>
+        Réessayer
+      </button>
+      <button class="btn btn-ghost" on:click={handleCancel}>
+        Retour
+      </button>
+    </div>
+  {:else if matrix}
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900">Nouvelle roadmap</h1>
+        <p class="text-gray-600 mt-2">{matrix.name}</p>
+      </div>
+      <div class="flex gap-2">
+        <button 
+          class="btn btn-ghost" 
+          on:click={handleCancel}
+          disabled={isCreating}
+        >
+          Annuler
+        </button>
+        <button 
+          class="btn btn-primary" 
+          on:click={handleCreate}
+          disabled={isCreating}
+        >
+          {#if isCreating}
+            <span class="loading loading-spinner loading-sm mr-2"></span>
+          {:else}
+            <Icon name="plus" className="w-4 h-4 mr-2" />
+          {/if}
+          Créer
+        </button>
+      </div>
+    </div>
+
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h2 class="card-title">Configuration de la roadmap</h2>
+        <div class="grid gap-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="form-control">
+              <label class="label" for="startQuarter">
+                <span class="label-text">Trimestre de début</span>
+              </label>
+              <input
+                id="startQuarter"
+                type="text"
+                class="input input-bordered"
+                bind:value={formData.startQuarter}
+                placeholder="Q1 2024"
+              />
+            </div>
+            <div class="form-control">
+              <label class="label" for="endQuarter">
+                <span class="label-text">Trimestre de fin</span>
+              </label>
+              <input
+                id="endQuarter"
+                type="text"
+                class="input input-bordered"
+                bind:value={formData.endQuarter}
+                placeholder="Q4 2024"
+              />
+            </div>
+          </div>
+          
+          <div class="alert alert-info">
+            <Icon name="info" className="w-5 h-5" />
+            <span>Une fois la roadmap créée, vous pourrez ajouter des chantiers, activités et jalons.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  {:else}
+    <div class="text-center py-12">
+      <Icon name="grid" className="w-16 h-16 mx-auto text-gray-400 mb-4" />
+      <h3 class="text-lg font-medium text-gray-900 mb-2">Matrice non trouvée</h3>
+      <p class="text-gray-500 mb-4">La matrice demandée n'existe pas ou a été supprimée</p>
+      <button class="btn btn-primary" on:click={() => goto('/dashboard/matrix')}>
+        Retour aux matrices
+      </button>
+    </div>
+  {/if}
+</div>
