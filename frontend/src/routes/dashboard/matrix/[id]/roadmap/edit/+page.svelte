@@ -93,6 +93,56 @@
 
   $: quartersByYear = getQuartersByYear(quarterOptions);
 
+  // Générer les options de trimestres disponibles pour les sélecteurs
+  function generateAvailableQuarters(): string[] {
+    const quarters = [];
+    const currentYear = new Date().getFullYear();
+    
+    // Générer 3 années : année courante - 1, courante, courante + 2
+    for (let year = currentYear - 1; year <= currentYear + 2; year++) {
+      for (let q = 1; q <= 4; q++) {
+        quarters.push(`Q${q} ${year}`);
+      }
+    }
+    
+    return quarters;
+  }
+
+  // Fonction pour comparer deux trimestres
+  function isQuarterBefore(quarter1: string, quarter2: string): boolean {
+    const [q1, year1] = quarter1.split(' ');
+    const [q2, year2] = quarter2.split(' ');
+    
+    const year1Num = parseInt(year1);
+    const year2Num = parseInt(year2);
+    const q1Num = parseInt(q1.replace('Q', ''));
+    const q2Num = parseInt(q2.replace('Q', ''));
+    
+    if (year1Num < year2Num) return true;
+    if (year1Num > year2Num) return false;
+    return q1Num < q2Num;
+  }
+
+  // Calculer la durée en trimestres
+  function getQuarterDuration(startQuarter: string, endQuarter: string): number {
+    const [startQ, startYear] = startQuarter.split(' ');
+    const [endQ, endYear] = endQuarter.split(' ');
+    
+    const startYearNum = parseInt(startYear);
+    const endYearNum = parseInt(endYear);
+    const startQNum = parseInt(startQ.replace('Q', ''));
+    const endQNum = parseInt(endQ.replace('Q', ''));
+    
+    return (endYearNum - startYearNum) * 4 + (endQNum - startQNum) + 1;
+  }
+
+  // Options disponibles pour les sélecteurs
+  $: allAvailableQuarters = generateAvailableQuarters();
+  $: availableStartQuarters = allAvailableQuarters;
+  $: availableEndQuarters = roadmapData ? 
+    allAvailableQuarters.filter(quarter => !isQuarterBefore(quarter, roadmapData.startQuarter)) : 
+    allAvailableQuarters;
+
   // Sauvegarde
   async function saveRoadmap() {
     if (!roadmapData || !matrixId) return;
@@ -239,29 +289,45 @@
               <label class="label" for="startQuarter">
                 <span class="label-text">Trimestre de début</span>
               </label>
-              <input
+              <select
                 id="startQuarter"
-                type="text"
-                class="input input-bordered"
+                class="select select-bordered w-full"
                 bind:value={roadmapData.startQuarter}
-                placeholder="Q1 2024"
-                on:input={() => isModified = true}
-              />
+                on:change={() => {
+                  isModified = true;
+                  // Vérifier que le trimestre de fin n'est pas avant le début
+                  if (isQuarterBefore(roadmapData.endQuarter, roadmapData.startQuarter)) {
+                    roadmapData.endQuarter = roadmapData.startQuarter;
+                  }
+                }}
+              >
+                {#each availableStartQuarters as quarter}
+                  <option value={quarter}>{quarter}</option>
+                {/each}
+              </select>
             </div>
             <div class="form-control">
               <label class="label" for="endQuarter">
                 <span class="label-text">Trimestre de fin</span>
               </label>
-              <input
+              <select
                 id="endQuarter"
-                type="text"
-                class="input input-bordered"
+                class="select select-bordered w-full"
                 bind:value={roadmapData.endQuarter}
-                placeholder="Q4 2024"
-                on:input={() => isModified = true}
-              />
+                on:change={() => isModified = true}
+              >
+                {#each availableEndQuarters as quarter}
+                  <option value={quarter}>{quarter}</option>
+                {/each}
+              </select>
             </div>
           </div>
+          {#if roadmapData.startQuarter && roadmapData.endQuarter}
+            <div class="text-sm text-gray-500 mt-2">
+              Période sélectionnée : {roadmapData.startQuarter} → {roadmapData.endQuarter}
+              ({getQuarterDuration(roadmapData.startQuarter, roadmapData.endQuarter)} trimestres)
+            </div>
+          {/if}
         </div>
       </div>
 
