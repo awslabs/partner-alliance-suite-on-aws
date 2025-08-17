@@ -38,7 +38,12 @@
             verticalIndex: v,
             horizontalIndex: h,
             content: {
-              customText: '',
+              customTexts: [{
+                id: crypto.randomUUID(),
+                text: '',
+                createdAt: new Date().toISOString(),
+                createdBy: 'system'
+              }],
               linkedReferences: [],
               linkedOfferings: [],
               lastUpdated: new Date().toISOString(),
@@ -124,7 +129,12 @@
         verticalIndex: matrix.verticals.length,
         horizontalIndex: h,
         content: {
-          customText: '',
+          customTexts: [{
+            id: crypto.randomUUID(),
+            text: '',
+            createdAt: new Date().toISOString(),
+            createdBy: 'system'
+          }],
           linkedReferences: [],
           linkedOfferings: [],
           lastUpdated: new Date().toISOString(),
@@ -152,7 +162,12 @@
         verticalIndex: v,
         horizontalIndex: matrix.horizontals.length,
         content: {
-          customText: '',
+          customTexts: [{
+            id: crypto.randomUUID(),
+            text: '',
+            createdAt: new Date().toISOString(),
+            createdBy: 'system'
+          }],
           linkedReferences: [],
           linkedOfferings: [],
           lastUpdated: new Date().toISOString(),

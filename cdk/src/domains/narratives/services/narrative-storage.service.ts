@@ -168,6 +168,31 @@ export class NarrativeStorageService {
   }
 
   /**
+   * Récupère tous les narratives associés à un Business Plan
+   * @param businessPlanId Identifiant du Business Plan
+   * @returns Liste des narratives associés
+   */
+  public async getNarrativesByBusinessPlan(businessPlanId: string): Promise<Narrative[]> {
+    try {
+      const params = {
+        TableName: this.tableName,
+        IndexName: 'BusinessPlanIndex',
+        KeyConditionExpression: 'businessPlanId = :businessPlanId',
+        ExpressionAttributeValues: {
+          ':businessPlanId': businessPlanId
+        }
+      };
+      
+      const result = await this.dynamoDb.send(new QueryCommand(params));
+      
+      return (result.Items || []) as Narrative[];
+    } catch (error) {
+      console.error(`Erreur lors de la récupération des narratives pour le Business Plan ${businessPlanId}:`, error);
+      throw new Error(`Impossible de récupérer les narratives: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
+    }
+  }
+
+  /**
    * Met à jour un narrative existant en créant une nouvelle version
    * @param id Identifiant du narrative à mettre à jour
    * @param content Nouveau contenu

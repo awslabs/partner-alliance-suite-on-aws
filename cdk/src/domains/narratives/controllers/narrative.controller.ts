@@ -68,6 +68,37 @@ export class NarrativeController {
       return this.createErrorResponse(500, `Erreur serveur: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
     }
   }
+
+  /**
+   * Récupère toutes les versions de narrative pour un Business Plan
+   * @param event Événement API Gateway
+   * @returns Réponse API Gateway
+   */
+  public async getNarrativesByBusinessPlan(event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> {
+    try {
+      // Récupérer l'ID du Business Plan depuis les paramètres de chemin
+      const businessPlanId = event.pathParameters?.businessPlanId;
+      
+      if (!businessPlanId) {
+        return this.createErrorResponse(400, 'L\'ID du Business Plan est requis');
+      }
+      
+      // Récupérer les narratives associés au Business Plan
+      const narratives = await narrativeStorageService.getNarrativesByBusinessPlan(businessPlanId);
+      
+      // Créer la réponse
+      const response: NarrativeResponse = {
+        success: true,
+        data: narratives,
+        message: `${narratives.length} narrative(s) trouvé(s) pour le Business Plan ${businessPlanId}`
+      };
+      
+      return this.createSuccessResponse(response);
+    } catch (error) {
+      console.error('Erreur lors de la récupération des narratives par Business Plan:', error);
+      return this.createErrorResponse(500, `Erreur serveur: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
+    }
+  }
   
   /**
    * Récupère une version spécifique d'un narrative
@@ -135,17 +166,20 @@ export class NarrativeController {
         return this.createErrorResponse(400, 'L\'ID de l\'utilisateur est requis');
       }
       
-      if (!requestBody.solutionMatrixId && !requestBody.cvpId) {
-        return this.createErrorResponse(400, 'L\'ID de la matrice de solutions ou du CVP est requis');
+      if (!requestBody.solutionMatrixId && !requestBody.cvpId && !requestBody.businessPlanId) {
+        return this.createErrorResponse(400, 'L\'ID de la matrice de solutions, du CVP ou du Business Plan est requis');
       }
       
-      if (requestBody.solutionMatrixId && requestBody.cvpId) {
-        return this.createErrorResponse(400, 'Vous ne pouvez pas spécifier à la fois un ID de matrice de solutions et un ID de CVP');
+      // Vérifier qu'un seul type de source est spécifié
+      const sourceCount = [requestBody.solutionMatrixId, requestBody.cvpId, requestBody.businessPlanId].filter(Boolean).length;
+      if (sourceCount > 1) {
+        return this.createErrorResponse(400, 'Vous ne pouvez spécifier qu\'un seul type de source (matrice de solutions, CVP ou Business Plan)');
       }
       
       // Déterminer le type de source
-      const sourceType = requestBody.solutionMatrixId ? 'solution-matrix' : 'cvp';
-      const sourceId = requestBody.solutionMatrixId || requestBody.cvpId;
+      const sourceType = requestBody.solutionMatrixId ? 'solution-matrix' : 
+                        requestBody.cvpId ? 'cvp' : 'business-plan';
+      const sourceId = requestBody.solutionMatrixId || requestBody.cvpId || requestBody.businessPlanId;
       
       // Générer le narrative
       const narrative = await narrativeGenerationService.generateNarrative(sourceType, sourceId!, requestBody.userId);
@@ -276,6 +310,36 @@ export class NarrativeController {
       return this.createSuccessResponse(response);
     } catch (error) {
       console.error('Erreur lors de la suppression du narrative:', error);
+      return this.createErrorResponse(500, `Erreur serveur: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
+    }
+  }
+
+  /**
+   * Récupère le prompt utilisé pour générer un narrative
+   * @param event Événement API Gateway
+   * @returns Réponse API Gateway
+   */
+  public async getPrompt(event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> {
+    try {
+      // Récupérer l'ID du narrative depuis les paramètres de chemin
+      const id = event.pathParameters?.id;
+      
+      if (!id) {
+        return this.createErrorResponse(400, 'L\'ID du narrative est requis');
+      }
+      
+      // Récupérer le prompt depuis le service de génération
+      const prompt = narrativeGenerationService.getLastPrompt();
+      
+      // Créer la réponse
+      const response = {
+        success: true,
+        prompt: prompt || 'Aucun prompt disponible pour ce narrative'
+      };
+      
+      return this.createSuccessResponse(response);
+    } catch (error) {
+      console.error('Erreur lors de la récupération du prompt:', error);
       return this.createErrorResponse(500, `Erreur serveur: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
     }
   }

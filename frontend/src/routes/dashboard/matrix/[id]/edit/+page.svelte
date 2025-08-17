@@ -90,7 +90,7 @@
       console.log('Loading business plan name for ID:', businessPlanId);
       const businessPlan = await BusinessPlanService.getById(businessPlanId);
       console.log('Business plan loaded:', businessPlan);
-      businessPlanName = businessPlan.title || businessPlan.name || 'Business Plan';
+      businessPlanName = businessPlan.title || 'Business Plan';
     } catch (err) {
       console.error('Erreur lors du chargement du Business Plan:', err);
       // Forcer une valeur par défaut

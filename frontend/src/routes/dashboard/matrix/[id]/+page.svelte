@@ -4,7 +4,7 @@
   import { goto } from '$app/navigation';
   import { SolutionMatrixService } from '$lib/services';
   import { logger } from '$lib/utils/logger';
-  import type { SolutionMatrix } from '$lib/types/domains.types';
+  import type { SolutionMatrix } from '$lib/types/solution-matrix';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import ErrorMessage from '$lib/components/ui/ErrorMessage.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
@@ -70,12 +70,12 @@
       </div>
       <div class="flex gap-2">
         <button class="btn btn-outline" on:click={handleEdit}>
-          <Icon name="edit" class="w-4 h-4 mr-2" />
+          <Icon name="edit" className="w-4 h-4 mr-2" />
           Modifier
         </button>
         {#if matrix.roadmap}
           <button class="btn btn-primary" on:click={handleRoadmap}>
-            <Icon name="calendar" class="w-4 h-4 mr-2" />
+            <Icon name="calendar" className="w-4 h-4 mr-2" />
             Roadmap
           </button>
         {/if}
@@ -121,8 +121,8 @@
                     {#each matrix.verticals as _, colIndex}
                       {@const cell = matrix.cells[rowIndex]?.[colIndex]}
                       <td class="text-center">
-                        {#if cell?.content?.customText}
-                          <div class="text-sm">{cell.content.customText}</div>
+                        {#if cell?.content?.customTexts && cell.content.customTexts.length > 0}
+                          <div class="text-sm">{cell.content.customTexts[0].text}</div>
                         {/if}
                         {#if cell?.content?.linkedReferences?.length > 0}
                           <div class="text-xs text-blue-600">
@@ -164,7 +164,7 @@
     </div>
   {:else}
     <div class="text-center py-12">
-      <Icon name="grid" class="w-16 h-16 mx-auto text-gray-400 mb-4" />
+      <Icon name="grid" className="w-16 h-16 mx-auto text-gray-400 mb-4" />
       <h3 class="text-lg font-medium text-gray-900 mb-2">Matrice non trouvée</h3>
       <p class="text-gray-500 mb-4">La matrice demandée n'existe pas ou a été supprimée</p>
       <button class="btn btn-primary" on:click={() => goto('/dashboard/matrix')}>

@@ -150,7 +150,16 @@ describe('TabDataManager', () => {
 
       const result = await tabDataManager.getSwotData('bp-456');
 
-      expect(result).toEqual(mockSwotItems);
+      expect(result).toEqual({
+        businessPlanId: 'bp-456',
+        items: mockSwotItems,
+        itemsByCategory: {
+          strengths: [mockSwotItems[0]],
+          weaknesses: [],
+          opportunities: [],
+          threats: []
+        }
+      });
       expect(mockSwotService.getByBusinessPlanId).toHaveBeenCalledWith('bp-456');
     });
 
@@ -168,7 +177,16 @@ describe('TabDataManager', () => {
 
       const result = await tabDataManager.getSwotData('bp-456');
 
-      expect(result).toEqual([]);
+      expect(result).toEqual({
+        businessPlanId: 'bp-456',
+        items: [],
+        itemsByCategory: {
+          strengths: [],
+          weaknesses: [],
+          opportunities: [],
+          threats: []
+        }
+      });
     });
   });
 

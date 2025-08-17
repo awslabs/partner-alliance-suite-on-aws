@@ -454,7 +454,7 @@ export interface Narrative {
 /**
  * NarrativeSource - Type de source pour un narrative
  */
-export type NarrativeSource = 'solution-matrix' | 'cvp';
+export type NarrativeSource = 'solution-matrix' | 'cvp' | 'business-plan';
 
 /**
  * NarrativeMetadata - Métadonnées d'un narrative sans son contenu
@@ -472,9 +472,11 @@ export interface NarrativeMetadata {
  * Generate Narrative Request - Données pour générer un nouveau narrative
  */
 export interface GenerateNarrativeRequest {
-  solutionMatrixId?: string; // ID de la matrice de solutions (mutuellement exclusif avec cvpId)
-  cvpId?: string;            // ID du CVP (mutuellement exclusif avec solutionMatrixId)
+  solutionMatrixId?: string; // ID de la matrice de solutions (mutuellement exclusif avec les autres)
+  cvpId?: string;            // ID du CVP (mutuellement exclusif avec les autres)
+  businessPlanId?: string;   // ID du Business Plan (mutuellement exclusif avec les autres)
   userId: string;            // ID de l'utilisateur demandant la génération
+  modelId?: string;          // ID du modèle IA à utiliser (optionnel)
 }
 
 /**

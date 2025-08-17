@@ -776,3 +776,147 @@ export const SWOT_CATEGORIES: { value: SwotCategory; label: string; color: strin
   { value: 'opportunities', label: 'Opportunités', color: '#3B82F6' },
   { value: 'threats', label: 'Risques', color: '#F59E0B' }
 ];
+
+// ============================================================================
+// SOLUTION MATRIX DOMAIN
+// ============================================================================
+
+/**
+ * Cell Content - Contenu d'une cellule de matrice
+ */
+export interface CellContent {
+  customTexts: string[];                 // Textes personnalisés (au lieu de customText)
+  linkedReferences: string[];            // IDs des références clients liées
+  linkedOfferings: string[];             // IDs des offres packagées liées
+  lastUpdated: string;                   // Date de dernière mise à jour
+  updatedBy: string;                     // Utilisateur ayant fait la dernière mise à jour
+}
+
+/**
+ * Matrix Cell - Cellule individuelle d'une matrice
+ */
+export interface MatrixCell {
+  verticalIndex: number;                 // Index vertical (ligne)
+  horizontalIndex: number;               // Index horizontal (colonne)
+  content: CellContent;                  // Contenu de la cellule
+}
+
+/**
+ * Solution Matrix - Matrice de solution complète
+ */
+export interface SolutionMatrix extends BaseEntity {
+  businessPlanId: string;                // ID du Business Plan parent
+  title: string;                         // Titre de la matrice
+  description?: string;                  // Description optionnelle
+  verticals: string[];                   // Labels des axes verticaux
+  horizontals: string[];                 // Labels des axes horizontaux
+  cells: MatrixCell[][];                 // Grille de cellules [vertical][horizontal]
+  status: 'draft' | 'active' | 'archived'; // Statut de la matrice
+}
+
+/**
+ * Create Solution Matrix Request
+ */
+export interface CreateSolutionMatrixRequest {
+  businessPlanId: string;
+  title: string;
+  description?: string;
+  verticals: string[];
+  horizontals: string[];
+}
+
+/**
+ * Update Solution Matrix Request
+ */
+export interface UpdateSolutionMatrixRequest extends Partial<CreateSolutionMatrixRequest> {
+  id: string;
+  cells?: MatrixCell[][];
+  status?: 'draft' | 'active' | 'archived';
+}
+
+// ============================================================================
+// ROADMAP DOMAIN
+// ============================================================================
+
+/**
+ * Roadmap Activity Status
+ */
+export type RoadmapActivityStatus = 'not-started' | 'in-progress' | 'completed' | 'blocked' | 'cancelled';
+
+/**
+ * Roadmap Milestone Status
+ */
+export type RoadmapMilestoneStatus = 'not-started' | 'in-progress' | 'completed' | 'at-risk' | 'missed';
+
+/**
+ * Roadmap Activity - Activité dans une roadmap
+ */
+export interface RoadmapActivity {
+  id: string;
+  name: string;
+  description?: string;
+  startDate: string;                     // Date de début (format ISO)
+  endDate: string;                       // Date de fin (format ISO)
+  startQuarter: string;                  // Trimestre de début (ex: "Q1 2024")
+  endQuarter: string;                    // Trimestre de fin (ex: "Q2 2024")
+  status: RoadmapActivityStatus;         // Statut de l'activité
+  assignee?: string;                     // Responsable assigné
+  dependencies: string[];                // IDs des activités dépendantes
+}
+
+/**
+ * Roadmap Milestone - Jalon dans une roadmap
+ */
+export interface RoadmapMilestone {
+  id: string;
+  name: string;
+  description?: string;
+  date: string;                          // Date du jalon (format ISO)
+  quarter: string;                       // Trimestre (ex: "Q1 2024")
+  status: RoadmapMilestoneStatus;        // Statut du jalon
+}
+
+/**
+ * Roadmap Workstream - Flux de travail dans une roadmap
+ */
+export interface RoadmapWorkstream {
+  id: string;
+  name: string;
+  description?: string;
+  color: string;                         // Couleur pour l'affichage
+  activities: RoadmapActivity[];         // Activités du workstream
+  milestones: RoadmapMilestone[];        // Jalons du workstream
+}
+
+/**
+ * Roadmap - Roadmap complète
+ */
+export interface Roadmap extends BaseEntity {
+  solutionMatrixId: string;              // ID de la matrice de solution parent
+  title: string;                         // Titre de la roadmap
+  description?: string;                  // Description optionnelle
+  startQuarter: string;                  // Trimestre de début
+  endQuarter: string;                    // Trimestre de fin
+  workstreams: RoadmapWorkstream[];      // Flux de travail
+  status: 'draft' | 'active' | 'completed' | 'archived'; // Statut de la roadmap
+}
+
+/**
+ * Create Roadmap Request
+ */
+export interface CreateRoadmapRequest {
+  solutionMatrixId: string;
+  title: string;
+  description?: string;
+  startQuarter: string;
+  endQuarter: string;
+}
+
+/**
+ * Update Roadmap Request
+ */
+export interface UpdateRoadmapRequest extends Partial<CreateRoadmapRequest> {
+  id: string;
+  workstreams?: RoadmapWorkstream[];
+  status?: 'draft' | 'active' | 'completed' | 'archived';
+}

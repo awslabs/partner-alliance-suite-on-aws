@@ -1,247 +1,199 @@
+import { apiService } from './api.service';
 import type {
   Narrative,
+  NarrativeMetadata,
   NarrativeResponse,
   NarrativeListResponse,
   GenerateNarrativeRequest,
-  UpdateNarrativeRequest
-} from '../types';
+  UpdateNarrativeRequest,
+  NarrativeSource
+} from '../../shared-types';
+import { NarrativeExportService } from './narrative-export.service';
 
-// Service de génération de narratives
-
-export interface NarrativeRequest {
-  businessPlanId: string;
-  context?: any;
-}
-
+/**
+ * Service pour la gestion des narratives
+ */
 export class NarrativeService {
-  static async generateNarrative(request: NarrativeRequest): Promise<NarrativeResponse> {
-    // Mock implementation pour les tests
-    const narrative: Narrative = {
-      id: `narrative-${Date.now()}`,
-      version: 1,
-      content: 'Generated narrative content based on SWOT Analysis',
-      businessPlanId: request.businessPlanId,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      createdBy: 'current-user',
-      isGenerated: true
-    };
+  private static readonly BASE_URL = '/narratives';
 
-    return {
-      narrative,
-      sourceType: 'solution-matrix',
-      sourceName: 'Test Matrix',
-      versions: [{
-        id: narrative.id,
-        version: narrative.version,
-        createdAt: narrative.createdAt,
-        createdBy: narrative.createdBy,
-        isGenerated: narrative.isGenerated
-      }]
-    };
-  }
-
-  async getNarrativesForSolutionMatrix(matrixId: string): Promise<NarrativeListResponse> {
-    return {
-      narratives: [],
-      sourceType: 'solution-matrix',
-      sourceName: 'Test Matrix'
-    };
-  }
-
-  async getNarrativesForCVP(cvpId: string): Promise<NarrativeListResponse> {
-    return {
-      narratives: [],
-      sourceType: 'cvp',
-      sourceName: 'Test CVP'
-    };
-  }
-
-  async getNarrativesForSwot(swotId: string): Promise<NarrativeListResponse> {
-    return {
-      narratives: [],
-      sourceType: 'solution-matrix',
-      sourceName: 'Analyse SWOT'
-    };
-  }
-
-  async getNarrativesForBusinessPlan(businessPlanId: string): Promise<NarrativeListResponse> {
-    return {
-      narratives: [],
-      sourceType: 'solution-matrix',
-      sourceName: 'Business Plan'
-    };
-  }
-
-  async getNarrativeVersion(id: string, version: number): Promise<NarrativeResponse> {
-    const narrative: Narrative = {
-      id,
-      version,
-      content: 'Test narrative content',
-      businessPlanId: 'test-bp',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      createdBy: 'current-user',
-      isGenerated: true
-    };
-
-    return {
-      narrative,
-      sourceType: 'solution-matrix',
-      sourceName: 'Test Matrix',
-      versions: [{
-        id: narrative.id,
-        version: narrative.version,
-        createdAt: narrative.createdAt,
-        createdBy: narrative.createdBy,
-        isGenerated: narrative.isGenerated
-      }]
-    };
-  }
-
-  async generateNarrative(request: GenerateNarrativeRequest): Promise<NarrativeResponse> {
-    const narrative: Narrative = {
-      id: `narrative-${Date.now()}`,
-      version: 1,
-      content: this.generateMockContent(request),
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      createdBy: request.userId,
-      isGenerated: true,
-      ...(request.solutionMatrixId && { solutionMatrixId: request.solutionMatrixId }),
-      ...(request.cvpId && { cvpId: request.cvpId })
-    };
-
-    const sourceType = request.cvpId ? 'cvp' : 'solution-matrix';
-    
-    const sourceName = request.cvpId ? 'CVP' : 'Matrice de Solutions';
-
-    return {
-      narrative,
-      sourceType,
-      sourceName,
-      versions: [{
-        id: narrative.id,
-        version: narrative.version,
-        createdAt: narrative.createdAt,
-        createdBy: narrative.createdBy,
-        isGenerated: narrative.isGenerated
-      }]
-    };
-  }
-
-  private generateMockContent(request: GenerateNarrativeRequest): string {
-    if (request.solutionMatrixId) {
-      return `# Matrice de Solutions - Narrative Stratégique
-
-## Synthèse Exécutive
-
-Cette matrice de solutions présente une stratégie complète basée sur une analyse approfondie de notre environnement concurrentiel et de nos capacités internes.
-
-## Analyse Stratégique
-
-### Solutions Proposées
-Notre matrice révèle des opportunités significatives de croissance tout en identifiant les défis à relever pour assurer notre succès.
-
-### Alignement Client-Solution
-La matrice démontre l'alignement entre nos offres et les besoins spécifiques de nos segments clients cibles.
-
-### Roadmap d'Exécution
-Notre roadmap détaille les étapes clés et les jalons critiques pour la mise en œuvre de cette stratégie.
-
-## Recommandations
-
-Basé sur cette analyse complète, nous recommandons une approche phased qui maximise nos avantages concurrentiels tout en minimisant les risques identifiés.
-
-## Prochaines Étapes
-
-L'exécution de ce plan nécessite un engagement coordonné de toutes les parties prenantes et un suivi rigoureux des indicateurs de performance clés.`;
-    } else if (request.cvpId) {
-      return `# CVP - Narrative Stratégique
-
-## Synthèse Stratégique
-
-Cette analyse SWOT révèle les éléments clés de notre positionnement stratégique et guide nos décisions futures.
-
-### Forces Identifiées
-Nos principales forces constituent les fondations sur lesquelles nous pouvons construire notre stratégie de croissance.
-
-### Faiblesses à Adresser
-Les faiblesses identifiées nécessitent une attention particulière et des plans d'action ciblés.
-
-### Opportunités à Saisir
-Le marché présente des opportunités que nous devons évaluer et exploiter de manière stratégique.
-
-### Menaces à Anticiper
-Les menaces identifiées requièrent une surveillance continue et des mesures préventives.
-
-## Recommandations Stratégiques
-
-Basé sur cette analyse, nous recommandons une approche équilibrée qui capitalise sur nos forces, adresse nos faiblesses, saisit les opportunités et atténue les menaces.`;
-    } else if (request.cvpId) {
-      return 'Narrative généré basé sur la Customer Value Proposition...';
-    } else {
-      return 'Narrative généré basé sur la Matrice de Solutions...';
+  /**
+   * Récupère toutes les versions de narrative pour une matrice de solutions
+   */
+  async getNarrativesForSolutionMatrix(solutionMatrixId: string): Promise<NarrativeListResponse> {
+    try {
+      const response = await apiService.get<NarrativeListResponse>(
+        `${NarrativeService.BASE_URL}/solution-matrix/${solutionMatrixId}`
+      );
+      
+      if (response.data && response.data.narratives !== undefined) {
+        return response.data;
+      }
+      // Si la structure est différente, lancer une erreur explicite
+      throw new Error('Structure de réponse invalide: narratives manquants');
+    } catch (error) {
+      console.error('Erreur lors de la récupération des narratives pour la matrice de solutions:', error);
+      throw error;
     }
   }
 
+  /**
+   * Récupère toutes les versions de narrative pour un CVP
+   */
+  async getNarrativesForCVP(cvpId: string): Promise<NarrativeListResponse> {
+    try {
+      const response = await apiService.get<NarrativeListResponse>(
+        `${NarrativeService.BASE_URL}/cvp/${cvpId}`
+      );
+      
+      if (response.data && response.data.narratives !== undefined) {
+        return response.data;
+      }
+      // Si la structure est différente, lancer une erreur explicite
+      throw new Error('Structure de réponse invalide: narratives manquants');
+    } catch (error) {
+      console.error('Erreur lors de la récupération des narratives pour le CVP:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Récupère toutes les versions de narrative pour un Business Plan
+   */
+  async getNarrativesForBusinessPlan(businessPlanId: string): Promise<NarrativeListResponse> {
+    try {
+      const response = await apiService.get<NarrativeListResponse>(
+        `${NarrativeService.BASE_URL}/business-plan/${businessPlanId}`
+      );
+      
+      if (response.data && response.data.narratives !== undefined) {
+        return response.data;
+      }
+      // Si la structure est différente, lancer une erreur explicite
+      throw new Error('Structure de réponse invalide: narratives manquants');
+    } catch (error) {
+      console.error('Erreur lors de la récupération des narratives pour le Business Plan:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Récupère une version spécifique d'un narrative
+   */
+  async getNarrativeVersion(id: string, version: number): Promise<NarrativeResponse> {
+    try {
+      const response = await apiService.get<NarrativeResponse>(
+        `${NarrativeService.BASE_URL}/${id}/${version}`
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Erreur lors de la récupération de la version du narrative:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Génère un nouveau narrative pour une matrice de solutions, un CVP ou un Business Plan
+   */
+  async generateNarrative(request: GenerateNarrativeRequest): Promise<NarrativeResponse> {
+    try {
+      const response = await apiService.post<NarrativeResponse>(
+        `${NarrativeService.BASE_URL}/generate`,
+        request
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Erreur lors de la génération du narrative:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Met à jour un narrative existant
+   */
   async updateNarrative(request: UpdateNarrativeRequest): Promise<NarrativeResponse> {
-    const narrative: Narrative = {
-      id: request.id,
-      version: 1,
-      content: request.content,
-      businessPlanId: 'test-bp',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      createdBy: request.userId,
-      isGenerated: false
-    };
-
-    return {
-      narrative,
-      sourceType: 'solution-matrix',
-      sourceName: 'Test Matrix',
-      versions: [{
-        id: narrative.id,
-        version: narrative.version,
-        createdAt: narrative.createdAt,
-        createdBy: narrative.createdBy,
-        isGenerated: narrative.isGenerated
-      }]
-    };
+    try {
+      const response = await apiService.put<NarrativeResponse>(
+        `${NarrativeService.BASE_URL}/${request.id}`,
+        request
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Erreur lors de la mise à jour du narrative:', error);
+      throw error;
+    }
   }
 
+  /**
+   * Supprime toutes les versions d'un narrative
+   */
   async deleteNarrative(id: string): Promise<void> {
-    // Mock implementation
+    try {
+      await apiService.delete(`${NarrativeService.BASE_URL}/${id}`);
+    } catch (error) {
+      console.error('Erreur lors de la suppression du narrative:', error);
+      throw error;
+    }
   }
 
+  /**
+   * Récupère les narratives en fonction du type de source
+   */
   async getNarrativesBySourceType(sourceType: string, sourceId: string): Promise<NarrativeListResponse> {
-    if (sourceType === 'swot') {
-      return this.getNarrativesForSwot(sourceId);
+    if (sourceType === 'solution-matrix') {
+      return this.getNarrativesForSolutionMatrix(sourceId);
     } else if (sourceType === 'cvp') {
       return this.getNarrativesForCVP(sourceId);
     } else if (sourceType === 'business-plan') {
       return this.getNarrativesForBusinessPlan(sourceId);
     } else {
-      return this.getNarrativesForSolutionMatrix(sourceId);
+      throw new Error(`Type de source non supporté: ${sourceType}`);
     }
   }
 
+  /**
+   * Exporte un narrative au format DOCX
+   */
   async exportToDocx(narrative: Narrative, sourceName: string): Promise<Blob> {
-    return new Blob(['Mock DOCX content'], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    try {
+      return await NarrativeExportService.exportToDocx(narrative, sourceName);
+    } catch (error) {
+      console.error('Erreur lors de l\'export DOCX:', error);
+      throw new Error('Erreur lors de la génération du document DOCX');
+    }
   }
 
+  /**
+   * Télécharge un narrative au format DOCX
+   */
   async downloadDocx(narrative: Narrative, sourceName: string): Promise<void> {
-    const blob = await this.exportToDocx(narrative, sourceName);
-    // Mock download logic
+    try {
+      await NarrativeExportService.downloadDocx(narrative, sourceName);
+    } catch (error) {
+      console.error('Erreur lors du téléchargement du DOCX:', error);
+      throw error;
+    }
   }
 
+  /**
+   * Estime la taille du fichier DOCX en fonction du contenu
+   */
   estimateFileSize(narrative: Narrative): number {
-    return narrative.content.length * 2; // Estimation simple
+    return NarrativeExportService.estimateFileSize(narrative.content);
   }
 
+  /**
+   * Récupère le dernier prompt utilisé pour la génération d'un narrative
+   */
   async getLastPrompt(narrativeId: string): Promise<string> {
-    return 'Mock prompt content';
+    try {
+      const response = await apiService.get<{ prompt: string }>(
+        `${NarrativeService.BASE_URL}/${narrativeId}/prompt`
+      );
+      return response.data.prompt;
+    } catch (error) {
+      console.error('Erreur lors de la récupération du prompt:', error);
+      throw error;
+    }
   }
 }
 

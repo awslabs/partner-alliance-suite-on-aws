@@ -64,6 +64,20 @@ const repository = createRepository<SolutionMatrix>(process.env.SOLUTION_MATRIX_
 const customerReferencesRepository = createRepository<CustomerReference>(process.env.CUSTOMER_REFERENCES_TABLE_NAME!);
 const packagedOfferingsRepository = createRepository<PackagedOffering>(process.env.PACKAGED_OFFERINGS_TABLE_NAME!);
 
+/**
+ * Convertit une date au format YYYY-MM-DD en trimestre au format "Q1 2026"
+ */
+function convertDateToQuarter(dateString: string): string {
+  if (!dateString) return 'Q1 2024';
+
+  const date = new Date(dateString);
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  const quarter = Math.ceil(month / 3);
+
+  return `Q${quarter} ${year}`;
+}
+
 // Fonction utilitaire pour nettoyer les données avant stockage DynamoDB
 function sanitizeForDynamoDB(obj: any): any {
   if (obj === null || obj === undefined) {
@@ -913,6 +927,9 @@ async function createActivity(event: APIGatewayProxyEvent, context: Context): Pr
     name: data.name,
     startDate: data.startDate,
     endDate: data.endDate,
+    startQuarter: convertDateToQuarter(data.startDate),
+    endQuarter: convertDateToQuarter(data.endDate),
+    status: 'planned' as const,
     createdAt: generateTimestamp(),
     createdBy: user.userId
   };
@@ -963,7 +980,9 @@ async function createMilestone(event: APIGatewayProxyEvent, context: Context): P
     id: generateId(),
     name: data.name,
     date: data.date,
+    quarter: convertDateToQuarter(data.date),
     metric: data.metric,
+    status: 'planned' as const,
     createdAt: generateTimestamp(),
     createdBy: user.userId
   };

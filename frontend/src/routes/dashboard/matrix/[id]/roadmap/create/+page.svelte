@@ -53,15 +53,14 @@
     try {
       await SolutionMatrixService.createRoadmap(matrix.id, {
         startQuarter: formData.startQuarter,
-        endQuarter: formData.endQuarter,
-        workstreams: []
+        endQuarter: formData.endQuarter
       });
 
       logger.info('Roadmap créée', { matrixId: matrix.id });
       
       // Retourner au contexte précédent ou à la roadmap
       if (returnContext) {
-        await NavigationContextService.returnToContext(returnContext);
+        await NavigationContextService.handleReturn(returnContext);
       } else {
         await goto(`/dashboard/matrix/${matrix.id}/roadmap`);
       }
@@ -76,7 +75,7 @@
   // Annuler la création
   const handleCancel = async () => {
     if (returnContext) {
-      await NavigationContextService.returnToContext(returnContext);
+      await NavigationContextService.handleReturn(returnContext);
     } else {
       await goto(`/dashboard/matrix/${matrixId}/roadmap`);
     }

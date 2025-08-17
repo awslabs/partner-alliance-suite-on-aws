@@ -139,8 +139,8 @@
   // Options disponibles pour les sélecteurs
   $: allAvailableQuarters = generateAvailableQuarters();
   $: availableStartQuarters = allAvailableQuarters;
-  $: availableEndQuarters = roadmapData ? 
-    allAvailableQuarters.filter(quarter => !isQuarterBefore(quarter, roadmapData.startQuarter)) : 
+  $: availableEndQuarters = roadmapData && roadmapData.startQuarter ? 
+    allAvailableQuarters.filter(quarter => !isQuarterBefore(quarter, roadmapData!.startQuarter)) : 
     allAvailableQuarters;
 
   // Sauvegarde
@@ -154,7 +154,7 @@
       const updateData = {
         startQuarter: roadmapData.startQuarter,
         endQuarter: roadmapData.endQuarter,
-        workstreams: roadmapData.workstreams
+        workstreams: roadmapData.workstreams as any // Cast temporaire pour compatibilité
       };
 
       if ($currentMatrix?.roadmap) {
@@ -198,7 +198,7 @@
   async function loadBusinessPlanName(businessPlanId: string) {
     try {
       const businessPlan = await BusinessPlanService.getById(businessPlanId);
-      businessPlanName = businessPlan.title || businessPlan.name || 'Business Plan';
+      businessPlanName = businessPlan.title || 'Business Plan';
     } catch (err) {
       console.error('Erreur lors du chargement du Business Plan pour roadmap:', err);
       businessPlanName = 'Business Plan';
@@ -296,7 +296,8 @@
                 on:change={() => {
                   isModified = true;
                   // Vérifier que le trimestre de fin n'est pas avant le début
-                  if (isQuarterBefore(roadmapData.endQuarter, roadmapData.startQuarter)) {
+                  if (roadmapData && roadmapData.endQuarter && roadmapData.startQuarter && 
+                      isQuarterBefore(roadmapData.endQuarter, roadmapData.startQuarter)) {
                     roadmapData.endQuarter = roadmapData.startQuarter;
                   }
                 }}

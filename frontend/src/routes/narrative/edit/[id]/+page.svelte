@@ -20,7 +20,7 @@
   let content = '';
   let originalContent = '';
   let previewMode = false;
-  let sourceType: 'solution-matrix' | 'cvp' = 'solution-matrix';
+  let sourceType: 'solution-matrix' | 'cvp' | 'business-plan' = 'solution-matrix';
   let sourceId = '';
   let sourceName = '';
   let hasUnsavedChanges = false;
@@ -59,7 +59,11 @@
         originalContent = narrative.content;
       }
       sourceType = response.sourceType;
-      sourceId = sourceType === 'solution-matrix' ? (narrative?.solutionMatrixId || 'unknown') : (narrative?.cvpId || 'unknown');
+      sourceId = sourceType === 'solution-matrix' 
+        ? (narrative?.solutionMatrixId || 'unknown') 
+        : sourceType === 'business-plan'
+        ? (narrative?.businessPlanId || 'unknown')
+        : (narrative?.cvpId || 'unknown');
       sourceName = response.sourceName;
     } catch (err) {
       logger.error('Erreur lors du chargement du narrative', err, { narrativeId });

@@ -909,25 +909,8 @@ export class ApiStack extends cdk.Stack {
         ],
       }
     });
-    const narrativesSolutionMatrixResource = narrativesResource.addResource('solution-matrix', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'Accept',
-          'Origin',
-          'Referer',
-          'User-Agent',
-          'Access-Control-Request-Method',
-          'Access-Control-Request-Headers'
-        ],
-      }
-    }).addResource('{solutionMatrixId}', {
+    // Routes solution-matrix et cvp supprimées - migration vers business-plan
+    const narrativesBusinessPlanResource = narrativesResource.addResource('business-plan', {
       defaultCorsPreflightOptions: {
         allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
         allowMethods: apigateway.Cors.ALL_METHODS,
@@ -946,25 +929,7 @@ export class ApiStack extends cdk.Stack {
         ],
       }
     });
-    const narrativesCvpResource = narrativesResource.addResource('cvp', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'Accept',
-          'Origin',
-          'Referer',
-          'User-Agent',
-          'Access-Control-Request-Method',
-          'Access-Control-Request-Headers'
-        ],
-      }
-    }).addResource('{cvpId}', {
+    const narrativesBusinessPlanIdResource = narrativesBusinessPlanResource.addResource('{businessPlanId}', {
       defaultCorsPreflightOptions: {
         allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
         allowMethods: apigateway.Cors.ALL_METHODS,
@@ -984,6 +949,25 @@ export class ApiStack extends cdk.Stack {
       }
     });
     const narrativesItemResource = narrativesResource.addResource('{id}', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent',
+          'Access-Control-Request-Method',
+          'Access-Control-Request-Headers'
+        ],
+      }
+    });
+    const narrativesItemPromptResource = narrativesItemResource.addResource('prompt', {
       defaultCorsPreflightOptions: {
         allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
         allowMethods: apigateway.Cors.ALL_METHODS,
@@ -1066,15 +1050,10 @@ export class ApiStack extends cdk.Stack {
     });
 
     // Méthodes Narratives
-    // GET /narratives/solution-matrix/{solutionMatrixId} - Récupère toutes les versions pour une matrice
-    narrativesSolutionMatrixResource.addMethod('GET', narrativesIntegration, {
-      authorizer: cognitoAuthorizer,
-      authorizationType: apigateway.AuthorizationType.COGNITO,
-      ...corsMethodOptions,
-    });
+    // Routes solution-matrix et cvp supprimées - migration vers business-plan
 
-    // GET /narratives/cvp/{cvpId} - Récupère toutes les versions pour un CVP
-    narrativesCvpResource.addMethod('GET', narrativesIntegration, {
+    // GET /narratives/business-plan/{businessPlanId} - Récupère toutes les versions pour un Business Plan
+    narrativesBusinessPlanIdResource.addMethod('GET', narrativesIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
       ...corsMethodOptions,
@@ -1161,6 +1140,13 @@ export class ApiStack extends cdk.Stack {
 
     // DELETE /narratives/{id} - Supprime toutes les versions d'un narrative
     narrativesItemResource.addMethod('DELETE', narrativesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // GET /narratives/{id}/prompt - Récupère le prompt utilisé pour générer un narrative spécifique
+    narrativesItemPromptResource.addMethod('GET', narrativesIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
       ...corsMethodOptions,

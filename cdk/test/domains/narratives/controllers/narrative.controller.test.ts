@@ -814,7 +814,7 @@ describe('NarrativeController', () => {
       
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toContain('ID de la matrice de solutions ou du CVP est requis');
+      expect(body.error).toContain('L\'ID de la matrice de solutions, du CVP ou du Business Plan est requis');
     });
     
     it('should return 400 when both solutionMatrixId and cvpId are provided', async () => {
@@ -835,7 +835,7 @@ describe('NarrativeController', () => {
       
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toContain('ne pouvez pas spécifier à la fois');
+      expect(body.error).toContain('Vous ne pouvez spécifier qu\'un seul type de source');
     });
     
     it('should return 400 when validation fails', async () => {

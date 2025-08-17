@@ -16,8 +16,34 @@
   let newWorkstreamName = '';
   let showAddWorkstream = false;
 
+  // Convertir ActivityConfig vers RoadmapActivity
+  const convertActivity = (activity: any): RoadmapActivity => ({
+    id: activity.id,
+    name: activity.name,
+    description: activity.description,
+    startDate: activity.startDate || '',
+    endDate: activity.endDate || '',
+    startQuarter: activity.startQuarter,
+    endQuarter: activity.endQuarter,
+    status: activity.status,
+    createdAt: activity.createdAt || new Date().toISOString(),
+    createdBy: activity.createdBy || 'system'
+  });
+
+  // Convertir MilestoneConfig vers RoadmapMilestone
+  const convertMilestone = (milestone: any): RoadmapMilestone => ({
+    id: milestone.id,
+    name: milestone.name,
+    description: milestone.description,
+    date: milestone.date || '',
+    quarter: milestone.quarter,
+    status: milestone.status,
+    createdAt: milestone.createdAt || new Date().toISOString(),
+    createdBy: milestone.createdBy || 'system'
+  });
+
   // Calculer la largeur d'une activité en pourcentage
-  const getActivityWidth = (activity: RoadmapActivity): { startPos: number; width: number } => {
+  const getActivityWidth = (activity: RoadmapActivity | any): { startPos: number; width: number } => {
     if (quarterOptions.length === 0) {
       return { startPos: 0, width: 100 };
     }
@@ -40,7 +66,7 @@
   };
 
   // Calculer la position d'un milestone en pourcentage
-  const getMilestonePosition = (milestone: RoadmapMilestone): number => {
+  const getMilestonePosition = (milestone: RoadmapMilestone | any): number => {
     if (quarterOptions.length === 0) {
       return 50; // Position au centre par défaut
     }
@@ -55,7 +81,7 @@
   };
 
   // Fonction pour calculer les conflits de superposition des activités
-  function calculateActivityLayers(activities: RoadmapActivity[]): Map<string, number> {
+  function calculateActivityLayers(activities: RoadmapActivity[] | any[]): Map<string, number> {
     const layers = new Map<string, number>();
     
     if (quarterOptions.length === 0) {
@@ -164,7 +190,7 @@
   }
 
   // Fonction pour obtenir les classes CSS selon le statut de l'activité
-  function getActivityClasses(activity: RoadmapActivity) {
+  function getActivityClasses(activity: RoadmapActivity | any) {
     switch (activity.status) {
       case 'completed':
         return {
@@ -206,7 +232,7 @@
   }
 
   // Fonction pour obtenir les classes CSS selon le statut du jalon
-  function getMilestoneClasses(milestone: RoadmapMilestone) {
+  function getMilestoneClasses(milestone: RoadmapMilestone | any) {
     switch (milestone.status) {
       case 'completed':
         return 'text-success opacity-100';
@@ -416,8 +442,8 @@
                     role="button"
                     tabindex="0"
                     title="{activity.name} ({activity.startQuarter} - {activity.endQuarter}) - {getStatusLabel(activity.status)}"
-                    on:click={() => openActivityModal(workstream.id, activity)}
-                    on:keydown={(e) => e.key === 'Enter' && openActivityModal(workstream.id, activity)}
+                    on:click={() => openActivityModal(workstream.id, convertActivity(activity))}
+                    on:keydown={(e) => e.key === 'Enter' && openActivityModal(workstream.id, convertActivity(activity))}
                   >
                     <span class="truncate">{activity.name}</span>
                   </div>
@@ -451,8 +477,8 @@
                     role="button"
                     tabindex="0"
                     title="{milestone.name} - {milestone.quarter} - {getStatusLabel(milestone.status)}"
-                    on:click={() => openMilestoneModal(workstream.id, milestone)}
-                    on:keydown={(e) => e.key === 'Enter' && openMilestoneModal(workstream.id, milestone)}
+                    on:click={() => openMilestoneModal(workstream.id, convertMilestone(milestone))}
+                    on:keydown={(e) => e.key === 'Enter' && openMilestoneModal(workstream.id, convertMilestone(milestone))}
                   >
                     <span
                       class="text-xl cursor-pointer hover:scale-110 transition-transform drop-shadow-sm {milestoneClasses}"

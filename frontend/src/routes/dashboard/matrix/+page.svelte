@@ -4,7 +4,7 @@
   import { page } from '$app/stores';
   import { SolutionMatrixService } from '$lib/services';
   import { logger } from '$lib/utils/logger';
-  import type { SolutionMatrix } from '$lib/types/domains.types';
+  import type { SolutionMatrix } from '$lib/types/solution-matrix';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import ErrorMessage from '$lib/components/ui/ErrorMessage.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
@@ -57,7 +57,7 @@
       class="btn btn-primary"
       on:click={handleCreate}
     >
-      <Icon name="plus" class="w-4 h-4 mr-2" />
+      <Icon name="plus" className="w-4 h-4 mr-2" />
       Nouvelle Matrice
     </button>
   </div>
@@ -71,11 +71,11 @@
     </button>
   {:else if matrices.length === 0}
     <div class="text-center py-12">
-      <Icon name="grid" class="w-16 h-16 mx-auto text-gray-400 mb-4" />
+      <Icon name="grid" className="w-16 h-16 mx-auto text-gray-400 mb-4" />
       <h3 class="text-lg font-medium text-gray-900 mb-2">Aucune matrice trouvée</h3>
       <p class="text-gray-500 mb-4">Créez votre première matrice de solution</p>
       <button class="btn btn-primary" on:click={handleCreate}>
-        <Icon name="plus" class="w-4 h-4 mr-2" />
+        <Icon name="plus" className="w-4 h-4 mr-2" />
         Créer une matrice
       </button>
     </div>
@@ -97,7 +97,7 @@
                 class="btn btn-sm btn-outline"
                 on:click={() => handleEdit(matrix.id)}
               >
-                <Icon name="edit" class="w-4 h-4 mr-1" />
+                <Icon name="edit" className="w-4 h-4 mr-1" />
                 Modifier
               </button>
             </div>

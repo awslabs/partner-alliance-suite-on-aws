@@ -9,7 +9,7 @@ export { validationService } from './services/validation.service';
 export { narrativeController } from './controllers/narrative.controller';
 
 // Handlers
-export { handler as narrativeHandler } from './handlers/narrative.handler';
+export { handler as narrativeHandler } from './handler';
 
 // Types
 export * from './types/narrative.types';

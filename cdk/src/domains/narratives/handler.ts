@@ -10,9 +10,15 @@ import { randomUUID } from 'crypto';
 
 // Helper function to get all versions for response
 async function getAllVersionsForResponse(sourceType: string, sourceId: string) {
-  const existingNarratives = sourceType === 'solution-matrix'
-    ? await narrativeStorageService.getNarrativesBySolutionMatrix(sourceId)
-    : await narrativeStorageService.getNarrativesByCvp(sourceId);
+  let existingNarratives;
+
+  if (sourceType === 'business-plan') {
+    existingNarratives = await narrativeStorageService.getNarrativesByBusinessPlan(sourceId);
+  } else if (sourceType === 'solution-matrix') {
+    existingNarratives = await narrativeStorageService.getNarrativesBySolutionMatrix(sourceId);
+  } else {
+    existingNarratives = await narrativeStorageService.getNarrativesByCvp(sourceId);
+  }
 
   return existingNarratives.map(n => ({
     id: n.id,
@@ -47,17 +53,17 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
   }
 
   try {
-    // GET /narratives/solution-matrix/{solutionMatrixId}
-    if (normalizedPath.match(/^\/narratives\/solution-matrix\/[\w-]+$/) && event.httpMethod === 'GET') {
-      const solutionMatrixId = event.pathParameters?.solutionMatrixId || 'unknown';
+    // Routes solution-matrix et cvp supprimées - migration vers business-plan terminée
+
+    // GET /narratives/business-plan/{businessPlanId}
+    if (normalizedPath.match(/^\/narratives\/business-plan\/[\w-]+$/) && event.httpMethod === 'GET') {
+      const businessPlanId = event.pathParameters?.businessPlanId || 'unknown';
 
       try {
-        // Essayer d'utiliser le vrai service de stockage
-        const narratives = await narrativeStorageService.getNarrativesBySolutionMatrix(solutionMatrixId);
+        const narratives = await narrativeStorageService.getNarrativesByBusinessPlan(businessPlanId);
 
-        console.log('📋 Narratives trouvés pour la matrice:', narratives.length);
+        console.log('📋 Narratives trouvés pour le Business Plan:', narratives.length);
 
-        // Convertir les narratives en métadonnées pour la liste
         const narrativeMetadata = narratives.map(narrative => ({
           id: narrative.id,
           version: narrative.version,
@@ -73,14 +79,14 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             success: true,
             data: {
               narratives: narrativeMetadata,
-              sourceType: 'solution-matrix',
-              sourceName: `Solution Matrix ${solutionMatrixId}`
+              sourceType: 'business-plan',
+              sourceName: `Business Plan ${businessPlanId}`
             },
             timestamp: new Date().toISOString()
           })
         };
       } catch (error) {
-        console.warn('⚠️ Erreur avec le service de stockage:', error);
+        console.warn('⚠️ Erreur avec le service de stockage pour Business Plan:', error);
 
         // Vérifier si c'est une erreur de table inexistante ou une vraie erreur
         if (error instanceof Error && (
@@ -89,7 +95,6 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           error.message.includes('does not exist')
         )) {
           console.log('📋 Table DynamoDB non accessible, retour d\'une liste vide');
-          // Si la table n'existe pas, retourner une liste vide (pas de fallback)
           return {
             statusCode: 200,
             headers: corsHeaders,
@@ -97,8 +102,8 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
               success: true,
               data: {
                 narratives: [],
-                sourceType: 'solution-matrix',
-                sourceName: `Solution Matrix ${solutionMatrixId}`
+                sourceType: 'business-plan',
+                sourceName: `Business Plan ${businessPlanId}`
               },
               timestamp: new Date().toISOString()
             })
@@ -106,77 +111,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         }
 
         // Pour les autres erreurs, propager l'erreur avec un message clair
-        console.error('❌ ERREUR - Échec de la récupération des narratives:', error);
-        return {
-          statusCode: 500,
-          headers: corsHeaders,
-          body: JSON.stringify({
-            success: false,
-            error: 'Erreur lors de la récupération des narratives',
-            message: error instanceof Error ? error.message : 'Erreur technique inconnue',
-            timestamp: new Date().toISOString()
-          })
-        };
-      }
-    }
-
-    // GET /narratives/cvp/{cvpId}
-    if (normalizedPath.match(/^\/narratives\/cvp\/[\w-]+$/) && event.httpMethod === 'GET') {
-      const cvpId = event.pathParameters?.cvpId || 'unknown';
-
-      try {
-        const narratives = await narrativeStorageService.getNarrativesByCvp(cvpId);
-
-        console.log('📋 Narratives trouvés pour le CVP:', narratives.length);
-
-        const narrativeMetadata = narratives.map(narrative => ({
-          id: narrative.id,
-          version: narrative.version,
-          createdAt: narrative.createdAt,
-          createdBy: narrative.createdBy,
-          isGenerated: narrative.isGenerated
-        }));
-
-        return {
-          statusCode: 200,
-          headers: corsHeaders,
-          body: JSON.stringify({
-            success: true,
-            data: {
-              narratives: narrativeMetadata,
-              sourceType: 'cvp',
-              sourceName: `CVP ${cvpId}`
-            },
-            timestamp: new Date().toISOString()
-          })
-        };
-      } catch (error) {
-        console.warn('⚠️ Erreur avec le service de stockage:', error);
-
-        // Vérifier si c'est une erreur de table inexistante
-        if (error instanceof Error && (
-          error.message.includes('ResourceNotFoundException') ||
-          error.message.includes('Table') ||
-          error.message.includes('does not exist')
-        )) {
-          console.log('📋 Table DynamoDB non accessible, retour d\'une liste vide');
-          return {
-            statusCode: 200,
-            headers: corsHeaders,
-            body: JSON.stringify({
-              success: true,
-              data: {
-                narratives: [],
-                sourceType: 'cvp',
-                sourceName: `CVP ${cvpId}`
-              },
-              timestamp: new Date().toISOString()
-            })
-          };
-        }
-
-        // Pour les autres erreurs, propager l'erreur avec un message clair
-        console.error('❌ ERREUR - Échec de la récupération des narratives:', error);
+        console.error('❌ ERREUR - Échec de la récupération des narratives pour Business Plan:', error);
         return {
           statusCode: 500,
           headers: corsHeaders,
@@ -220,8 +155,8 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
               success: true,
               data: {
                 narrative: narrative,
-                sourceType: narrative.solutionMatrixId ? 'solution-matrix' : 'cvp',
-                sourceName: `Source ${narrative.solutionMatrixId || narrative.cvpId}`,
+                sourceType: narrative.businessPlanId ? 'business-plan' : narrative.solutionMatrixId ? 'solution-matrix' : 'cvp',
+                sourceName: `Source ${narrative.businessPlanId || narrative.solutionMatrixId || narrative.cvpId}`,
                 versions: versionMetadata
               },
               timestamp: new Date().toISOString()
@@ -280,8 +215,8 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
               success: true,
               data: {
                 narrative: narrative,
-                sourceType: narrative.solutionMatrixId ? 'solution-matrix' : 'cvp',
-                sourceName: `Source ${narrative.solutionMatrixId || narrative.cvpId}`,
+                sourceType: narrative.businessPlanId ? 'business-plan' : narrative.solutionMatrixId ? 'solution-matrix' : 'cvp',
+                sourceName: `Source ${narrative.businessPlanId || narrative.solutionMatrixId || narrative.cvpId}`,
                 versions: versionMetadata
               },
               timestamp: new Date().toISOString()
@@ -379,8 +314,9 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
     // POST /narratives/generate
     if (normalizedPath === '/narratives/generate' && event.httpMethod === 'POST') {
       const requestBody = event.body ? JSON.parse(event.body) : {};
-      const sourceId = requestBody.solutionMatrixId || requestBody.cvpId || 'unknown';
-      const sourceType = requestBody.solutionMatrixId ? 'solution-matrix' : 'cvp';
+      const sourceId = requestBody.businessPlanId || requestBody.solutionMatrixId || requestBody.cvpId || 'unknown';
+      const sourceType = requestBody.businessPlanId ? 'business-plan' :
+        requestBody.solutionMatrixId ? 'solution-matrix' : 'cvp';
       const userId = requestBody.userId || 'handler';
       const modelId = requestBody.modelId; // Nouveau paramètre pour le modèle sélectionné
       let contextualPrompt = requestBody.contextualPrompt || ''; // Contexte existant
@@ -388,9 +324,14 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       // Si pas de contexte fourni, récupérer automatiquement la dernière version
       if (!contextualPrompt) {
         try {
-          const existingNarratives = sourceType === 'solution-matrix'
-            ? await narrativeStorageService.getNarrativesBySolutionMatrix(sourceId)
-            : await narrativeStorageService.getNarrativesByCvp(sourceId);
+          let existingNarratives;
+          if (sourceType === 'business-plan') {
+            existingNarratives = await narrativeStorageService.getNarrativesByBusinessPlan(sourceId);
+          } else if (sourceType === 'solution-matrix') {
+            existingNarratives = await narrativeStorageService.getNarrativesBySolutionMatrix(sourceId);
+          } else {
+            existingNarratives = await narrativeStorageService.getNarrativesByCvp(sourceId);
+          }
 
           if (existingNarratives.length > 0) {
             // Prendre la version la plus récente comme contexte
@@ -446,9 +387,14 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         let narrativeId = randomUUID();
 
         try {
-          const existingNarratives = sourceType === 'solution-matrix'
-            ? await narrativeStorageService.getNarrativesBySolutionMatrix(sourceId)
-            : await narrativeStorageService.getNarrativesByCvp(sourceId);
+          let existingNarratives;
+          if (sourceType === 'business-plan') {
+            existingNarratives = await narrativeStorageService.getNarrativesByBusinessPlan(sourceId);
+          } else if (sourceType === 'solution-matrix') {
+            existingNarratives = await narrativeStorageService.getNarrativesBySolutionMatrix(sourceId);
+          } else {
+            existingNarratives = await narrativeStorageService.getNarrativesByCvp(sourceId);
+          }
 
           if (existingNarratives.length > 0) {
             // Utiliser l'ID du premier narrative existant et incrémenter la version
@@ -470,6 +416,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           updatedAt: new Date().toISOString(),
           createdBy: userId,
           isGenerated: true,
+          businessPlanId: requestBody.businessPlanId,
           solutionMatrixId: requestBody.solutionMatrixId,
           cvpId: requestBody.cvpId
         };
@@ -555,7 +502,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             success: true,
             data: {
               narrative: updatedNarrative,
-              sourceType: updatedNarrative.solutionMatrixId ? 'solution-matrix' : 'cvp',
+              sourceType: updatedNarrative.businessPlanId ? 'business-plan' : updatedNarrative.solutionMatrixId ? 'solution-matrix' : 'cvp',
               sourceName: `Updated ${id}`,
               versions: versionMetadata
             },

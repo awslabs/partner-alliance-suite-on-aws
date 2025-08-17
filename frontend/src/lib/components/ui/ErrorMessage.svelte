@@ -6,6 +6,6 @@
 </script>
 
 <div class="alert alert-{type}">
-  <Icon name="alert-circle" class="w-5 h-5" />
+  <Icon name="alert-circle" className="w-5 h-5" />
   <span>{message}</span>
 </div>

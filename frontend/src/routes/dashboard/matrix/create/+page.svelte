@@ -4,7 +4,7 @@
   import { goto } from '$app/navigation';
   import { SolutionMatrixService, NavigationContextService } from '$lib/services';
   import { logger } from '$lib/utils/logger';
-  import type { CreateSolutionMatrixRequest } from '$lib/types/domains.types';
+  import type { CreateSolutionMatrixRequest } from '$lib/types/solution-matrix';
   import Icon from '$lib/components/ui/Icon.svelte';
 
   // Paramètres
@@ -39,7 +39,7 @@
       
       // Retourner au contexte précédent ou à la nouvelle matrice
       if (returnContext) {
-        await NavigationContextService.returnToContext(returnContext);
+        await NavigationContextService.handleReturn(returnContext);
       } else {
         await goto(`/dashboard/matrix/${newMatrix.id}`);
       }
@@ -54,7 +54,7 @@
   // Annuler la création
   const handleCancel = async () => {
     if (returnContext) {
-      await NavigationContextService.returnToContext(returnContext);
+      await NavigationContextService.handleReturn(returnContext);
     } else {
       await goto('/dashboard/matrix');
     }
@@ -67,7 +67,7 @@
 
   const removeVertical = (index: number) => {
     if (formData.verticals.length > 1) {
-      formData.verticals = formData.verticals.filter((_, i) => i !== index);
+      formData.verticals = formData.verticals.filter((_: string, i: number) => i !== index);
     }
   };
 
@@ -77,7 +77,7 @@
 
   const removeHorizontal = (index: number) => {
     if (formData.horizontals.length > 1) {
-      formData.horizontals = formData.horizontals.filter((_, i) => i !== index);
+      formData.horizontals = formData.horizontals.filter((_: string, i: number) => i !== index);
     }
   };
 </script>
@@ -108,7 +108,7 @@
         {#if isCreating}
           <span class="loading loading-spinner loading-sm mr-2"></span>
         {:else}
-          <Icon name="plus" class="w-4 h-4 mr-2" />
+          <Icon name="plus" className="w-4 h-4 mr-2" />
         {/if}
         Créer
       </button>
@@ -117,7 +117,7 @@
 
   {#if error}
     <div class="alert alert-error mb-6">
-      <Icon name="alert-circle" class="w-5 h-5" />
+      <Icon name="alert-circle" className="w-5 h-5" />
       <span>{error}</span>
     </div>
   {/if}
@@ -165,7 +165,7 @@
           <div class="flex justify-between items-center mb-4">
             <h2 class="card-title">Colonnes</h2>
             <button class="btn btn-sm btn-outline" on:click={addVertical}>
-              <Icon name="plus" class="w-4 h-4" />
+              <Icon name="plus" className="w-4 h-4" />
             </button>
           </div>
           <div class="space-y-2">
@@ -182,7 +182,7 @@
                   on:click={() => removeVertical(index)}
                   disabled={formData.verticals.length <= 1}
                 >
-                  <Icon name="trash" class="w-4 h-4" />
+                  <Icon name="trash" className="w-4 h-4" />
                 </button>
               </div>
             {/each}
@@ -196,7 +196,7 @@
           <div class="flex justify-between items-center mb-4">
             <h2 class="card-title">Lignes</h2>
             <button class="btn btn-sm btn-outline" on:click={addHorizontal}>
-              <Icon name="plus" class="w-4 h-4" />
+              <Icon name="plus" className="w-4 h-4" />
             </button>
           </div>
           <div class="space-y-2">
@@ -213,7 +213,7 @@
                   on:click={() => removeHorizontal(index)}
                   disabled={formData.horizontals.length <= 1}
                 >
-                  <Icon name="trash" class="w-4 h-4" />
+                  <Icon name="trash" className="w-4 h-4" />
                 </button>
               </div>
             {/each}
@@ -242,7 +242,7 @@
                   <th>{horizontal}</th>
                   {#each formData.verticals as _}
                     <td class="text-center text-gray-400">
-                      <Icon name="grid" class="w-6 h-6 mx-auto" />
+                      <Icon name="grid" className="w-6 h-6 mx-auto" />
                     </td>
                   {/each}
                 </tr>

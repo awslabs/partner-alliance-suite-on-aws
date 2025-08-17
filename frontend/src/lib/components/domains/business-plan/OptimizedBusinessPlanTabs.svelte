@@ -132,7 +132,7 @@
           break;
         case 'swot':
           const swotData = await measureOperation(`load-${tabId}`, loadFunctions.swot);
-          tabData.swot = swotData || [];
+          tabData.swot = swotData?.items || [];
           break;
       }
       
