@@ -1,1 +1,17 @@
-{}
+{
+  "name": "aws-churros-machine",
+  "version": "1.0.0",
+  "description": "AWS Churros Machine - Unified project scripts",
+  "type": "module",
+  "scripts": {
+    "console:check": "node scripts/console-logs.js check all",
+    "console:check:frontend": "node scripts/console-logs.js check frontend",
+    "console:check:backend": "node scripts/console-logs.js check cdk",
+    "console:clean": "node scripts/console-logs.js clean all",
+    "console:clean:frontend": "node scripts/console-logs.js clean frontend",
+    "console:clean:backend": "node scripts/console-logs.js clean cdk"
+  },
+  "keywords": ["aws", "cdk", "svelte", "typescript"],
+  "author": "AWS Churros Machine Team",
+  "license": "MIT"
+}
