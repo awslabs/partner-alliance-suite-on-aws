@@ -575,6 +575,84 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       }
     }
 
+    // GET /narratives/models/debug - Endpoint temporaire pour analyser la structure des modèles
+    if (normalizedPath === '/narratives/models/debug' && event.httpMethod === 'GET') {
+      console.log('🔍 DEBUG - Analyse détaillée des modèles Bedrock...');
+      try {
+        // Appeler directement l'API AWS pour récupérer les modèles bruts
+        const { BedrockClient, ListFoundationModelsCommand } = require('@aws-sdk/client-bedrock');
+        const bedrockClient = new BedrockClient({ region: process.env.AWS_REGION || 'us-east-1' });
+        
+        const command = new ListFoundationModelsCommand({
+          byOutputModality: 'TEXT'
+        });
+        
+        const response = await bedrockClient.send(command);
+        
+        // Analyser les doublons Nova Lite
+        const novaLiteModels = response.modelSummaries?.filter((m: any) => 
+          m.modelName?.toLowerCase().includes('nova') && m.modelName?.toLowerCase().includes('lite')
+        ) || [];
+        
+        // Analyser tous les modèles Amazon Nova
+        const novaModels = response.modelSummaries?.filter((m: any) => 
+          m.modelName?.toLowerCase().includes('nova')
+        ) || [];
+        
+        return {
+          statusCode: 200,
+          headers: corsHeaders,
+          body: JSON.stringify({
+            success: true,
+            data: {
+              totalModels: response.modelSummaries?.length || 0,
+              novaLiteCount: novaLiteModels.length,
+              novaLiteModels: novaLiteModels.map((m: any) => ({
+                id: m.modelId,
+                name: m.modelName,
+                provider: m.providerName,
+                inputModalities: m.inputModalities,
+                outputModalities: m.outputModalities,
+                inferenceTypes: m.inferenceTypesSupported,
+                customizations: m.customizationsSupported,
+                responseStreaming: m.responseStreamingSupported
+              })),
+              allNovaModels: novaModels.map((m: any) => ({
+                id: m.modelId,
+                name: m.modelName,
+                provider: m.providerName,
+                inputModalities: m.inputModalities,
+                outputModalities: m.outputModalities
+              })),
+              sampleModels: response.modelSummaries?.slice(0, 5).map((m: any) => ({
+                id: m.modelId,
+                name: m.modelName,
+                provider: m.providerName,
+                inputModalities: m.inputModalities,
+                outputModalities: m.outputModalities,
+                inferenceTypes: m.inferenceTypesSupported,
+                customizations: m.customizationsSupported,
+                responseStreaming: m.responseStreamingSupported
+              })) || []
+            },
+            timestamp: new Date().toISOString()
+          })
+        };
+      } catch (error) {
+        console.error('❌ ERREUR - Échec de l\'analyse des modèles:', error);
+        return {
+          statusCode: 500,
+          headers: corsHeaders,
+          body: JSON.stringify({
+            success: false,
+            error: 'Erreur lors de l\'analyse des modèles',
+            message: error instanceof Error ? error.message : 'Erreur inconnue',
+            timestamp: new Date().toISOString()
+          })
+        };
+      }
+    }
+
     // Route de test
     if (normalizedPath === '/narratives/test' && event.httpMethod === 'GET') {
       return {

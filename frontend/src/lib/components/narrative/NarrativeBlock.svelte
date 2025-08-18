@@ -41,6 +41,7 @@
   
   // Variables pour la gestion des modèles Bedrock
   let availableModels: BedrockModel[] = [];
+  let organizedModels: { [provider: string]: BedrockModel[] } = {};
   let selectedModel: BedrockModel | null = null;
   let loadingModels = false;
 
@@ -49,18 +50,45 @@
     loadingModels = true;
     try {
       availableModels = await bedrockService.getAvailableModels();
-      // Sélectionner le modèle par défaut si aucun n'est sélectionné
+      organizedModels = bedrockService.organizeModelsByProvider(availableModels);
+      
+      // Sélectionner le meilleur modèle par défaut (Claude 4.1 Opus si disponible)
       if (!selectedModel && availableModels.length > 0) {
-        selectedModel = availableModels[0]; // Premier modèle disponible par défaut
+        selectedModel = bedrockService.findDefaultModel(availableModels);
       }
       console.log('🔍 DEBUG - Modèles chargés avec succès:', availableModels.length);
+      console.log('🔍 DEBUG - Modèles organisés par provider:', Object.keys(organizedModels));
     } catch (error) {
       logger.error("ERREUR CRITIQUE - Impossible de charger les modèles:", error);
       // Pas de fallback - laisser l'erreur visible
       error = `Impossible de charger les modèles: ${error.message}`;
       availableModels = [];
+      organizedModels = {};
     } finally {
       loadingModels = false;
+    }
+  }
+
+  // Fonction temporaire pour analyser les modèles
+  async function analyzeModels() {
+    try {
+      const debugInfo = await bedrockService.getModelsDebugInfo();
+      console.log('=== ANALYSE DES MODÈLES ===');
+      console.log('Réponse complète:', debugInfo);
+      console.log('Total modèles:', debugInfo.totalModels);
+      console.log('Nova Lite en doublon:', debugInfo.novaLiteCount);
+      console.log('Modèles Nova Lite:', debugInfo.novaLiteModels);
+      console.log('Tous les modèles Nova:', debugInfo.allNovaModels);
+      console.log('Échantillon de modèles:', debugInfo.sampleModels);
+      
+      // Afficher dans une alerte pour faciliter la lecture
+      alert(`Analyse des modèles:
+- Total: ${debugInfo.totalModels}
+- Nova Lite en doublon: ${debugInfo.novaLiteCount}
+- Voir la console pour les détails complets`);
+    } catch (error) {
+      console.error('Erreur lors de l\'analyse:', error);
+      alert('Erreur lors de l\'analyse des modèles. Voir la console.');
     }
   }
 
@@ -605,10 +633,27 @@
           {#if loadingModels}
             <option>Chargement des modèles...</option>
           {:else}
-            {#each availableModels as model}
-              <option value={model}>
-                {model.name} ({model.provider})
-              </option>
+            {#each Object.entries(organizedModels) as [provider, models]}
+              <optgroup label="{provider} ({models.length} modèles)">
+                {#each models as model}
+                  <option value={model}>
+                    {model.name}
+                    {#if model.id.includes('v1:0')}
+                      (v1.0)
+                    {:else if model.id.includes('v2:0')}
+                      (v2.0)
+                    {:else if model.id.includes('20241022')}
+                      (Oct 2024)
+                    {:else if model.id.includes('20240620')}
+                      (Jun 2024)
+                    {:else if model.id.includes('20240307')}
+                      (Mar 2024)
+                    {:else if model.id.includes('20240229')}
+                      (Feb 2024)
+                    {/if}
+                  </option>
+                {/each}
+              </optgroup>
             {/each}
           {/if}
         </select>
@@ -625,6 +670,15 @@
           <Icon name="lightbulb" size="sm" className="mr-1" />
         {/if}
         {versions.length > 0 ? 'Régénérer' : 'Générer'}
+      </button>
+      
+      <!-- Bouton temporaire pour analyser les modèles -->
+      <button 
+        class="btn btn-outline btn-sm shadow-none" 
+        on:click={analyzeModels}
+        title="Analyser la structure des modèles (debug)"
+      >
+        🔍 Debug
       </button>
     </div>
   </div>

@@ -113,11 +113,36 @@ export class BedrockService {
         return this.availableModels;
       }
 
-      // Log des premiers modèles pour debug
+      // Log des premiers modèles pour debug avec structure complète
       console.log('🔍 DEBUG - Premiers modèles retournés par AWS:');
       response.modelSummaries.slice(0, 10).forEach((model, index) => {
-        console.log(`  ${index + 1}. ${model.modelId} - ${model.modelName} (${model.providerName})`);
+        console.log(`  ${index + 1}. ID: ${model.modelId}`);
+        console.log(`      Name: ${model.modelName}`);
+        console.log(`      Provider: ${model.providerName}`);
+        console.log(`      Input Modalities: ${model.inputModalities?.join(', ')}`);
+        console.log(`      Output Modalities: ${model.outputModalities?.join(', ')}`);
+        console.log(`      Inference Types: ${model.inferenceTypesSupported?.join(', ')}`);
+        console.log(`      Customizations: ${model.customizationsSupported?.join(', ')}`);
+        console.log(`      Response Streaming: ${model.responseStreamingSupported}`);
+        console.log('      ---');
       });
+
+      // Log spécial pour analyser les doublons Amazon Nova Lite
+      const novaLiteModels = response.modelSummaries.filter(m => 
+        m.modelName?.toLowerCase().includes('nova') && m.modelName?.toLowerCase().includes('lite')
+      );
+      if (novaLiteModels.length > 1) {
+        console.log('🔍 DEBUG - Analyse des modèles Nova Lite en doublon:');
+        novaLiteModels.forEach((model, index) => {
+          console.log(`  Nova Lite ${index + 1}:`);
+          console.log(`    ID: ${model.modelId}`);
+          console.log(`    Name: ${model.modelName}`);
+          console.log(`    Provider: ${model.providerName}`);
+          console.log(`    Input: ${model.inputModalities?.join(', ')}`);
+          console.log(`    Output: ${model.outputModalities?.join(', ')}`);
+          console.log('    ---');
+        });
+      }
 
       // Filtrer et mapper les modèles supportés
       const supportedModels: BedrockModel[] = [];
@@ -202,13 +227,113 @@ export class BedrockService {
         console.log(`  ${index + 1}. ${model.id} - ${model.name} (${model.provider})`);
       });
 
+      // Dédupliquer les modèles avant de les retourner
+      const deduplicatedModels = this.deduplicateModels(supportedModels);
+      console.log(`🔍 DEBUG - ${deduplicatedModels.length} modèles après déduplication sur ${supportedModels.length} modèles initiaux`);
+
       // Si aucun modèle supporté n'est trouvé, utiliser la liste statique
-      return supportedModels.length > 0 ? supportedModels : this.availableModels;
+      return deduplicatedModels.length > 0 ? deduplicatedModels : this.availableModels;
 
     } catch (error) {
       console.error('❌ ERREUR - Impossible de récupérer les modèles depuis AWS:', error);
       throw error;
     }
+  }
+
+  /**
+   * Déduplique les modèles en gardant la meilleure version de chaque modèle de base
+   * @param models Liste des modèles à dédupliquer
+   * @returns Liste des modèles dédupliqués
+   */
+  private deduplicateModels(models: BedrockModel[]): BedrockModel[] {
+    const modelGroups = new Map<string, BedrockModel[]>();
+    
+    // Grouper les modèles par nom de base (sans les suffixes de contexte)
+    models.forEach(model => {
+      const baseKey = this.getBaseModelKey(model.id, model.name);
+      if (!modelGroups.has(baseKey)) {
+        modelGroups.set(baseKey, []);
+      }
+      modelGroups.get(baseKey)!.push(model);
+    });
+    
+    const deduplicatedModels: BedrockModel[] = [];
+    
+    // Pour chaque groupe, sélectionner le meilleur modèle
+    modelGroups.forEach((groupModels, baseKey) => {
+      if (groupModels.length === 1) {
+        // Pas de doublon, garder le modèle unique
+        deduplicatedModels.push(groupModels[0]);
+      } else {
+        // Plusieurs versions, sélectionner la meilleure
+        const bestModel = this.selectBestModel(groupModels);
+        console.log(`🔍 DEBUG - Déduplication ${baseKey}: ${groupModels.length} versions -> gardé ${bestModel.id}`);
+        deduplicatedModels.push(bestModel);
+      }
+    });
+    
+    return deduplicatedModels;
+  }
+
+  /**
+   * Génère une clé de base pour grouper les modèles similaires
+   * @param modelId ID du modèle
+   * @param modelName Nom du modèle
+   * @returns Clé de base pour le groupement
+   */
+  private getBaseModelKey(modelId: string, modelName: string): string {
+    // Supprimer les suffixes de contexte et de version spécifiques
+    let baseId = modelId
+      .replace(/:24k$/, '')
+      .replace(/:300k$/, '')
+      .replace(/:128k$/, '')
+      .replace(/:1000k$/, '')
+      .replace(/:8k$/, '')
+      .replace(/:20k$/, '')
+      .replace(/:mm$/, ''); // multimodal
+    
+    // Utiliser le nom + provider pour une clé plus stable
+    return `${modelName.toLowerCase().replace(/\s+/g, '-')}`;
+  }
+
+  /**
+   * Sélectionne le meilleur modèle parmi un groupe de modèles similaires
+   * @param models Groupe de modèles similaires
+   * @returns Le meilleur modèle du groupe
+   */
+  private selectBestModel(models: BedrockModel[]): BedrockModel {
+    // Trier par priorité décroissante
+    return models.sort((a, b) => {
+      const scoreA = this.getModelScore(a.id);
+      const scoreB = this.getModelScore(b.id);
+      return scoreB - scoreA; // Score décroissant
+    })[0];
+  }
+
+  /**
+   * Calcule un score de priorité pour un modèle
+   * @param modelId ID du modèle
+   * @returns Score de priorité (plus élevé = meilleur)
+   */
+  private getModelScore(modelId: string): number {
+    let score = 0;
+    
+    // Privilégier les contextes plus larges
+    if (modelId.includes(':1000k')) score += 1000;
+    else if (modelId.includes(':300k')) score += 300;
+    else if (modelId.includes(':128k')) score += 128;
+    else if (modelId.includes(':24k')) score += 24;
+    else if (modelId.includes(':20k')) score += 20;
+    else if (modelId.includes(':8k')) score += 8;
+    else score += 1; // Version par défaut
+    
+    // Bonus pour les versions multimodales
+    if (modelId.includes(':mm')) score += 50;
+    
+    // Bonus pour les versions plus récentes (v1:0 est standard)
+    if (modelId.includes('v1:0')) score += 10;
+    
+    return score;
   }
 
   /**
