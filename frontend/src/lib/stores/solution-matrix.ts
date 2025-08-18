@@ -1,6 +1,6 @@
 import { writable, derived, get } from 'svelte/store';
-import type { 
-  SolutionMatrix, 
+import type {
+  SolutionMatrix,
   CreateSolutionMatrixRequest,
   UpdateSolutionMatrixRequest,
   UpdateCellContentRequest,
@@ -15,13 +15,13 @@ interface SolutionMatrixStore {
   matrices: SolutionMatrix[];
   currentMatrix: SolutionMatrix | null;
   linkedData: LinkedDataResponse | null;
-  
+
   // États de chargement
   isLoading: boolean;
   isLoadingMatrix: boolean;
   isLoadingLinkedData: boolean;
   isSaving: boolean;
-  
+
   // Pagination
   pagination: {
     page: number;
@@ -31,16 +31,16 @@ interface SolutionMatrixStore {
     hasNext: boolean;
     hasPrevious: boolean;
   } | null;
-  
+
   // Filtres
   filters: {
     status?: string;
     search?: string;
   };
-  
+
   // Erreurs
   error: string | null;
-  
+
   // État de modification
   isDirty: boolean;
   lastSaved: string | null;
@@ -68,17 +68,17 @@ const { subscribe, set, update } = writable<SolutionMatrixStore>(initialState);
 // Actions du store
 export const solutionMatrixStore = {
   subscribe,
-  
+
   // Réinitialiser le store
   reset: () => set(initialState),
-  
+
   // Charger la liste des matrices
   loadMatrices: async (params?: { page?: number; limit?: number; status?: string; search?: string }) => {
     update(state => ({ ...state, isLoading: true, error: null }));
-    
+
     try {
       const response = await SolutionMatrixService.list(params);
-      
+
       update(state => ({
         ...state,
         matrices: response.data,
@@ -95,21 +95,21 @@ export const solutionMatrixStore = {
       }));
     }
   },
-  
+
   // Charger une matrice spécifique
   loadMatrix: async (id: string) => {
     update(state => ({ ...state, isLoadingMatrix: true, error: null }));
-    
+
     try {
       const matrix = await SolutionMatrixService.getById(id);
-      
+
       update(state => ({
         ...state,
         currentMatrix: matrix,
         isLoadingMatrix: false,
         isDirty: false
       }));
-      
+
       return matrix;
     } catch (error) {
       logger.error('Erreur lors du chargement de la matrice', error, { matrixId: id });
@@ -121,14 +121,14 @@ export const solutionMatrixStore = {
       throw error;
     }
   },
-  
+
   // Créer une nouvelle matrice
   createMatrix: async (data: CreateSolutionMatrixRequest) => {
     update(state => ({ ...state, isSaving: true, error: null }));
-    
+
     try {
       const matrix = await SolutionMatrixService.create(data);
-      
+
       update(state => ({
         ...state,
         currentMatrix: matrix,
@@ -137,7 +137,7 @@ export const solutionMatrixStore = {
         isDirty: false,
         lastSaved: new Date().toISOString()
       }));
-      
+
       return matrix;
     } catch (error) {
       logger.error('Erreur lors de la création de la matrice', error, { data });
@@ -149,14 +149,14 @@ export const solutionMatrixStore = {
       throw error;
     }
   },
-  
+
   // Mettre à jour une matrice
   updateMatrix: async (id: string, data: UpdateSolutionMatrixRequest) => {
     update(state => ({ ...state, isSaving: true, error: null }));
-    
+
     try {
       const matrix = await SolutionMatrixService.update(id, data);
-      
+
       update(state => ({
         ...state,
         currentMatrix: matrix,
@@ -165,7 +165,7 @@ export const solutionMatrixStore = {
         isDirty: false,
         lastSaved: new Date().toISOString()
       }));
-      
+
       return matrix;
     } catch (error) {
       logger.error('Erreur lors de la mise à jour de la matrice', error, { matrixId: id, data });
@@ -177,14 +177,14 @@ export const solutionMatrixStore = {
       throw error;
     }
   },
-  
+
   // Supprimer une matrice
   deleteMatrix: async (id: string) => {
     update(state => ({ ...state, isLoading: true, error: null }));
-    
+
     try {
       await SolutionMatrixService.delete(id);
-      
+
       update(state => ({
         ...state,
         matrices: state.matrices.filter(m => m.id !== id),
@@ -201,26 +201,26 @@ export const solutionMatrixStore = {
       throw error;
     }
   },
-  
+
   // Mettre à jour le contenu d'une cellule
   updateCell: async (matrixId: string, verticalIndex: number, horizontalIndex: number, content: UpdateCellContentRequest) => {
     const currentState = get({ subscribe });
     if (!currentState.currentMatrix) return;
-    
+
     update(state => ({ ...state, isSaving: true, error: null }));
-    
+
     try {
       const updatedCell = await SolutionMatrixService.updateCell(matrixId, verticalIndex, horizontalIndex, content);
-      
+
       update(state => {
         if (!state.currentMatrix) return state;
-        
+
         // Mettre à jour la cellule dans la matrice locale
         const updatedMatrix = { ...state.currentMatrix };
         if (updatedMatrix.cells[verticalIndex] && updatedMatrix.cells[verticalIndex][horizontalIndex]) {
           updatedMatrix.cells[verticalIndex][horizontalIndex] = updatedCell;
         }
-        
+
         return {
           ...state,
           currentMatrix: updatedMatrix,
@@ -229,14 +229,14 @@ export const solutionMatrixStore = {
           lastSaved: new Date().toISOString()
         };
       });
-      
+
       return updatedCell;
     } catch (error) {
-      logger.error('Erreur lors de la mise à jour de la cellule', error, { 
-        matrixId, 
-        verticalIndex, 
-        horizontalIndex, 
-        content 
+      logger.error('Erreur lors de la mise à jour de la cellule', error, {
+        matrixId,
+        verticalIndex,
+        horizontalIndex,
+        content
       });
       update(state => ({
         ...state,
@@ -246,20 +246,20 @@ export const solutionMatrixStore = {
       throw error;
     }
   },
-  
+
   // Charger les données liées
   loadLinkedData: async (matrixId: string) => {
     update(state => ({ ...state, isLoadingLinkedData: true, error: null }));
-    
+
     try {
       const linkedData = await SolutionMatrixService.getLinkedData(matrixId);
-      
+
       update(state => ({
         ...state,
         linkedData,
         isLoadingLinkedData: false
       }));
-      
+
       return linkedData;
     } catch (error) {
       logger.error('Erreur lors du chargement des données liées', error, { matrixId });
@@ -271,17 +271,17 @@ export const solutionMatrixStore = {
       throw error;
     }
   },
-  
+
   // Marquer comme modifié
   markAsDirty: () => {
     update(state => ({ ...state, isDirty: true }));
   },
-  
+
   // Effacer les erreurs
   clearError: () => {
     update(state => ({ ...state, error: null }));
   },
-  
+
   // Définir la matrice courante
   setCurrentMatrix: (matrix: SolutionMatrix | null) => {
     update(state => ({ ...state, currentMatrix: matrix, isDirty: false }));
@@ -309,13 +309,17 @@ export const solutionMatrixStore = {
           }
         }))
       ),
+      voting: {
+        verticalVotes: [0, 0, 0],
+        horizontalVotes: [0, 0, 0]
+      },
       status: 'draft',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       createdBy: '',
       updatedBy: ''
     };
-    
+
     update(state => ({
       ...state,
       currentMatrix: newMatrix,
@@ -342,6 +346,252 @@ export const solutionMatrixStore = {
       page: 1, // Retour à la première page
       limit
     });
+  },
+
+  // Actions pour les votes
+
+  // Voter pour une colonne (vertical/industrie)
+  voteForVertical: async (matrixId: string, verticalIndex: number) => {
+    // Mise à jour optimiste locale d'abord
+    update(state => {
+      if (!state.currentMatrix) return state;
+
+      const updatedMatrix = { ...state.currentMatrix };
+      if (!updatedMatrix.voting) {
+        updatedMatrix.voting = {
+          verticalVotes: Array(updatedMatrix.verticals.length).fill(0),
+          horizontalVotes: Array(updatedMatrix.horizontals.length).fill(0)
+        };
+      }
+
+      // Incrémenter le vote localement
+      updatedMatrix.voting.verticalVotes[verticalIndex] = (updatedMatrix.voting.verticalVotes[verticalIndex] || 0) + 1;
+
+      return {
+        ...state,
+        currentMatrix: updatedMatrix,
+        isSaving: true,
+        error: null
+      };
+    });
+
+    try {
+      // Appel API en arrière-plan - on ignore la réponse pour éviter l'écrasement
+      SolutionMatrixService.voteForVertical(matrixId, verticalIndex);
+
+      update(state => ({
+        ...state,
+        isSaving: false,
+        lastSaved: new Date().toISOString()
+      }));
+    } catch (error) {
+      logger.error('Erreur lors du vote pour la colonne', error, { matrixId, verticalIndex });
+
+      // Rollback en cas d'erreur
+      update(state => {
+        if (!state.currentMatrix) return state;
+
+        const rollbackMatrix = { ...state.currentMatrix };
+        if (rollbackMatrix.voting) {
+          rollbackMatrix.voting.verticalVotes[verticalIndex] = Math.max(0, (rollbackMatrix.voting.verticalVotes[verticalIndex] || 1) - 1);
+        }
+
+        return {
+          ...state,
+          currentMatrix: rollbackMatrix,
+          error: 'Erreur lors du vote',
+          isSaving: false
+        };
+      });
+      throw error;
+    }
+  },
+
+  // Voter pour une ligne (horizontal/gamme de services)
+  voteForHorizontal: async (matrixId: string, horizontalIndex: number) => {
+    // Mise à jour optimiste locale d'abord
+    update(state => {
+      if (!state.currentMatrix) return state;
+
+      const updatedMatrix = { ...state.currentMatrix };
+      if (!updatedMatrix.voting) {
+        updatedMatrix.voting = {
+          verticalVotes: Array(updatedMatrix.verticals.length).fill(0),
+          horizontalVotes: Array(updatedMatrix.horizontals.length).fill(0)
+        };
+      }
+
+      // Incrémenter le vote localement
+      updatedMatrix.voting.horizontalVotes[horizontalIndex] = (updatedMatrix.voting.horizontalVotes[horizontalIndex] || 0) + 1;
+
+      return {
+        ...state,
+        currentMatrix: updatedMatrix,
+        isSaving: true,
+        error: null
+      };
+    });
+
+    try {
+      // Appel API en arrière-plan - on ignore la réponse pour éviter l'écrasement
+      SolutionMatrixService.voteForHorizontal(matrixId, horizontalIndex);
+
+      update(state => ({
+        ...state,
+        isSaving: false,
+        lastSaved: new Date().toISOString()
+      }));
+    } catch (error) {
+      logger.error('Erreur lors du vote pour la ligne', error, { matrixId, horizontalIndex });
+
+      // Rollback en cas d'erreur
+      update(state => {
+        if (!state.currentMatrix) return state;
+
+        const rollbackMatrix = { ...state.currentMatrix };
+        if (rollbackMatrix.voting) {
+          rollbackMatrix.voting.horizontalVotes[horizontalIndex] = Math.max(0, (rollbackMatrix.voting.horizontalVotes[horizontalIndex] || 1) - 1);
+        }
+
+        return {
+          ...state,
+          currentMatrix: rollbackMatrix,
+          error: 'Erreur lors du vote',
+          isSaving: false
+        };
+      });
+      throw error;
+    }
+  },
+
+  // Réinitialiser tous les votes
+  resetVotes: async (matrixId: string) => {
+    // Mise à jour optimiste locale d'abord
+    update(state => {
+      if (!state.currentMatrix) return state;
+
+      const updatedMatrix = { ...state.currentMatrix };
+      updatedMatrix.voting = {
+        verticalVotes: Array(updatedMatrix.verticals.length).fill(0),
+        horizontalVotes: Array(updatedMatrix.horizontals.length).fill(0)
+      };
+
+      return {
+        ...state,
+        currentMatrix: updatedMatrix,
+        isSaving: true,
+        error: null
+      };
+    });
+
+    try {
+      // Appel API en arrière-plan - on ignore la réponse pour éviter l'écrasement
+      SolutionMatrixService.resetVotes(matrixId);
+
+      update(state => ({
+        ...state,
+        isSaving: false,
+        lastSaved: new Date().toISOString()
+      }));
+    } catch (error) {
+      logger.error('Erreur lors de la réinitialisation des votes', error, { matrixId });
+      update(state => ({
+        ...state,
+        error: 'Erreur lors de la réinitialisation des votes',
+        isSaving: false
+      }));
+      throw error;
+    }
+  },
+
+  // Réinitialiser les votes d'une colonne spécifique
+  resetVerticalVotes: async (matrixId: string, verticalIndex: number) => {
+    // Mise à jour optimiste locale d'abord
+    update(state => {
+      if (!state.currentMatrix) return state;
+
+      const updatedMatrix = { ...state.currentMatrix };
+      if (!updatedMatrix.voting) {
+        updatedMatrix.voting = {
+          verticalVotes: Array(updatedMatrix.verticals.length).fill(0),
+          horizontalVotes: Array(updatedMatrix.horizontals.length).fill(0)
+        };
+      }
+
+      // Remettre à zéro le vote de la colonne spécifique
+      updatedMatrix.voting.verticalVotes[verticalIndex] = 0;
+
+      return {
+        ...state,
+        currentMatrix: updatedMatrix,
+        isSaving: true,
+        error: null
+      };
+    });
+
+    try {
+      // Appel API en arrière-plan - on ignore la réponse pour éviter l'écrasement
+      SolutionMatrixService.resetVerticalVotes(matrixId, verticalIndex);
+
+      update(state => ({
+        ...state,
+        isSaving: false,
+        lastSaved: new Date().toISOString()
+      }));
+    } catch (error) {
+      logger.error('Erreur lors de la réinitialisation des votes de la colonne', error, { matrixId, verticalIndex });
+      update(state => ({
+        ...state,
+        error: 'Erreur lors de la réinitialisation des votes de la colonne',
+        isSaving: false
+      }));
+      throw error;
+    }
+  },
+
+  // Réinitialiser les votes d'une ligne spécifique
+  resetHorizontalVotes: async (matrixId: string, horizontalIndex: number) => {
+    // Mise à jour optimiste locale d'abord
+    update(state => {
+      if (!state.currentMatrix) return state;
+
+      const updatedMatrix = { ...state.currentMatrix };
+      if (!updatedMatrix.voting) {
+        updatedMatrix.voting = {
+          verticalVotes: Array(updatedMatrix.verticals.length).fill(0),
+          horizontalVotes: Array(updatedMatrix.horizontals.length).fill(0)
+        };
+      }
+
+      // Remettre à zéro le vote de la ligne spécifique
+      updatedMatrix.voting.horizontalVotes[horizontalIndex] = 0;
+
+      return {
+        ...state,
+        currentMatrix: updatedMatrix,
+        isSaving: true,
+        error: null
+      };
+    });
+
+    try {
+      // Appel API en arrière-plan - on ignore la réponse pour éviter l'écrasement
+      SolutionMatrixService.resetHorizontalVotes(matrixId, horizontalIndex);
+
+      update(state => ({
+        ...state,
+        isSaving: false,
+        lastSaved: new Date().toISOString()
+      }));
+    } catch (error) {
+      logger.error('Erreur lors de la réinitialisation des votes de la ligne', error, { matrixId, horizontalIndex });
+      update(state => ({
+        ...state,
+        error: 'Erreur lors de la réinitialisation des votes de la ligne',
+        isSaving: false
+      }));
+      throw error;
+    }
   }
 };
 

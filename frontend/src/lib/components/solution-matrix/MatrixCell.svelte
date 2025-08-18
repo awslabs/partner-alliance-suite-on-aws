@@ -349,13 +349,12 @@
 </script>
 
 <div
-  class="bg-white min-h-[120px] flex flex-col relative group
-            {hasContent ? 'border-l-2 border-l-blue-500' : ''}
+  class="h-full min-h-[120px] flex flex-col relative group border-r border-b border-gray-100
             {readonly
-    ? 'bg-gray-50'
+    ? hasContent ? 'bg-transparent' : 'bg-transparent'
     : !hasContent
-      ? 'hover:bg-gray-50 cursor-pointer'
-      : ''}"
+      ? 'hover:bg-white/10 cursor-pointer bg-transparent'
+      : 'bg-transparent'}"
   on:click={hasContent || readonly ? null : startEditing}
   on:keydown={(e) =>
     (e.key === "Enter" || e.key === " ") &&
@@ -649,15 +648,21 @@
 
       {#if !hasContent}
         <div
-          class="flex-1 flex items-center justify-center text-gray-400 text-sm"
+          class="flex-1 flex items-center justify-center text-sm bg-transparent"
         >
-          {readonly ? "Aucun contenu" : "Cliquez pour ajouter du contenu"}
+          {#if readonly}
+            <span class="text-gray-400">Aucun contenu</span>
+          {:else}
+            <span class="text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+              Cliquez pour ajouter du contenu
+            </span>
+          {/if}
         </div>
       {:else if !readonly}
         <div class="mt-2">
           <button
             type="button"
-            class="btn btn-ghost btn-sm shadow-none w-full text-gray-600 flex items-center justify-center gap-2"
+            class="btn btn-ghost btn-sm shadow-none w-full text-gray-400 flex items-center justify-center gap-2 hover:text-gray-600"
             on:click|stopPropagation={startEditing}
           >
             <Icon name="plus" size="sm" />

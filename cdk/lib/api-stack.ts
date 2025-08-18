@@ -31,6 +31,7 @@ export class ApiStack extends cdk.Stack {
   public readonly packagedOfferingsFunction: lambda.Function;
   public readonly apnDesignationsFunction: lambda.Function;
   public readonly solutionMatrixFunction: lambda.Function;
+  public readonly solutionMatrixVotingFunction: lambda.Function;
   public readonly cvpFunction: lambda.Function;
   public readonly workingBackwardsAnalysisFunction: lambda.Function;
   public readonly workingBackwardsPostItFunction: lambda.Function;
@@ -212,6 +213,21 @@ export class ApiStack extends cdk.Stack {
       description: 'Solution Matrix domain handler with PPTX export - v2',
     });
 
+    // Lambda Function pour Solution Matrix Voting
+    this.solutionMatrixVotingFunction = new lambda.Function(this, 'SolutionMatrixVotingFunction', {
+      runtime: lambda.Runtime.NODEJS_18_X,
+      handler: 'domains/solution-matrix/voting-handler.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
+      functionName: 'solution-matrix-voting',
+      environment: {
+        SOLUTION_MATRIX_TABLE_NAME: props.tables.solutionMatrix.tableName,
+        NODE_ENV: 'production',
+      },
+      timeout: cdk.Duration.seconds(30),
+      memorySize: 256,
+      description: 'Solution Matrix voting handler',
+    });
+
     // Lambda Function pour CVP
     this.cvpFunction = new lambda.Function(this, 'CVPFunction', {
       runtime: lambda.Runtime.NODEJS_18_X,
@@ -331,6 +347,7 @@ export class ApiStack extends cdk.Stack {
     this.packagedOfferingsFunction.addToRolePolicy(dynamoDbPolicy);
     this.apnDesignationsFunction.addToRolePolicy(dynamoDbPolicy);
     this.solutionMatrixFunction.addToRolePolicy(dynamoDbPolicy);
+    this.solutionMatrixVotingFunction.addToRolePolicy(dynamoDbPolicy);
     this.cvpFunction.addToRolePolicy(dynamoDbPolicy);
     this.workingBackwardsAnalysisFunction.addToRolePolicy(dynamoDbPolicy);
     this.workingBackwardsPostItFunction.addToRolePolicy(dynamoDbPolicy);
@@ -554,9 +571,20 @@ export class ApiStack extends cdk.Stack {
     const solutionMatrixLinkedDataResource = solutionMatrixItemResource.addResource('linked-data');
     const solutionMatrixValidateLinksResource = solutionMatrixItemResource.addResource('validate-links');
     const solutionMatrixCellResource = solutionMatrixItemResource.addResource('cell').addResource('{vertical}').addResource('{horizontal}');
+    
+    // Routes pour les votes
+    const solutionMatrixVoteResource = solutionMatrixItemResource.addResource('vote');
+    const solutionMatrixVoteVerticalResource = solutionMatrixVoteResource.addResource('vertical').addResource('{index}');
+    const solutionMatrixVoteHorizontalResource = solutionMatrixVoteResource.addResource('horizontal').addResource('{index}');
+    const solutionMatrixVotesResource = solutionMatrixItemResource.addResource('votes');
 
     // Intégrations Lambda pour Solution Matrix
     const solutionMatrixIntegration = new apigateway.LambdaIntegration(this.solutionMatrixFunction, {
+      proxy: true,
+    });
+
+    // Intégration Lambda pour Solution Matrix Voting
+    const solutionMatrixVotingIntegration = new apigateway.LambdaIntegration(this.solutionMatrixVotingFunction, {
       proxy: true,
     });
 
@@ -608,6 +636,25 @@ export class ApiStack extends cdk.Stack {
 
     // Endpoint pour mettre à jour une cellule spécifique
     solutionMatrixCellResource.addMethod('PUT', solutionMatrixIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // Méthodes pour les votes (avec fonction dédiée)
+    solutionMatrixVoteVerticalResource.addMethod('POST', solutionMatrixVotingIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    
+    solutionMatrixVoteHorizontalResource.addMethod('POST', solutionMatrixVotingIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+    
+    solutionMatrixVotesResource.addMethod('DELETE', solutionMatrixVotingIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
       ...corsMethodOptions,

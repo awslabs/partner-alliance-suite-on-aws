@@ -411,6 +411,14 @@ export interface MatrixCell {
 }
 
 /**
+ * Voting Data - Données de vote pour les lignes et colonnes
+ */
+export interface VotingData {
+  verticalVotes: number[];       // Votes pour chaque colonne (industrie/vertical)
+  horizontalVotes: number[];     // Votes pour chaque ligne (gamme de services/horizontal)
+}
+
+/**
  * Solution Matrix - Matrice de solutions complète
  */
 export interface SolutionMatrix extends BaseEntity {
@@ -420,6 +428,7 @@ export interface SolutionMatrix extends BaseEntity {
   verticals: string[];           // Groupes de clients (affichés en colonnes) - ex: ["Finance", "Healthcare", "Retail"]
   horizontals: string[];         // Gammes de services (affichées en lignes) - ex: ["Data & Analytics", "Cloud Migration", "DevOps"]
   cells: MatrixCell[][];         // Matrice 2D des cellules
+  voting?: VotingData;           // Données de vote (optionnel)
   roadmap?: RoadmapConfig;       // Configuration de la roadmap (optionnel)
   status: SolutionMatrixStatus;  // Statut de la matrice
   businessPlanId?: string;       // ID du Business Plan associé (optionnel)
@@ -441,6 +450,7 @@ export interface CreateSolutionMatrixRequest {
  */
 export interface UpdateSolutionMatrixRequest extends Partial<CreateSolutionMatrixRequest> {
   cells?: MatrixCell[][];
+  voting?: VotingData;
 }
 
 /**

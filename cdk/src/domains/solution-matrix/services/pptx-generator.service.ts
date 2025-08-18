@@ -182,16 +182,31 @@ export class PptxGeneratorService {
     const rows = matrixData.horizontals.length + 1; // +1 pour l'en-tête
     const cols = matrixData.verticals.length + 1; // +1 pour l'en-tête
 
+    // Calculer les couleurs de vote
+    const votingColors = this.calculateVotingColors(matrixData.voting);
+
     // Préparer les données du tableau
     const tableData: any[][] = [];
 
-    // Ligne d'en-tête avec style
-    const headerRow = ['', ...matrixData.verticals.map(v => this.truncateText(v, 20))];
+    // Ligne d'en-tête avec votes
+    const headerRow = [''];
+    for (let v = 0; v < matrixData.verticals.length; v++) {
+      const voteCount = matrixData.voting?.verticalVotes[v] || 0;
+      const headerText = voteCount > 0 
+        ? `${this.truncateText(matrixData.verticals[v], 18)}\n👍 ${voteCount}`
+        : this.truncateText(matrixData.verticals[v], 20);
+      headerRow.push(headerText);
+    }
     tableData.push(headerRow);
 
-    // Lignes de données
+    // Lignes de données avec votes
     for (let h = 0; h < matrixData.horizontals.length; h++) {
-      const row = [this.truncateText(matrixData.horizontals[h], 25)];
+      const voteCount = matrixData.voting?.horizontalVotes[h] || 0;
+      const rowHeader = voteCount > 0 
+        ? `${this.truncateText(matrixData.horizontals[h], 23)}\n👍 ${voteCount}`
+        : this.truncateText(matrixData.horizontals[h], 25);
+      
+      const row = [rowHeader];
       
       for (let v = 0; v < matrixData.verticals.length; v++) {
         const cellData = matrixData.cells[h]?.[v];
@@ -205,6 +220,46 @@ export class PptxGeneratorService {
     // Calculer la taille de police adaptée
     const fontSize = this.calculateFontSize(cols, rows);
     
+    // Préparer les options de style pour les lignes et colonnes
+    const rowOptions: any[] = [];
+    const colOptions: any[] = [];
+    
+    // Style pour l'en-tête (première ligne)
+    rowOptions.push({ 
+      fill: { color: 'E8F4FD' }, 
+      fontFace: 'Arial', 
+      fontSize: fontSize + 1, 
+      bold: true 
+    });
+    
+    // Style pour les lignes de données avec couleurs de vote
+    for (let h = 0; h < matrixData.horizontals.length; h++) {
+      const isPopular = votingColors.isHorizontalPopular[h];
+      rowOptions.push({
+        fill: { color: isPopular ? 'FFF3CD' : 'FFFFFF' }, // Jaune clair pour populaire
+        fontFace: 'Arial',
+        fontSize: fontSize
+      });
+    }
+    
+    // Style pour la première colonne (en-têtes de lignes)
+    colOptions.push({ 
+      fill: { color: 'F8F9FA' }, 
+      fontFace: 'Arial', 
+      fontSize: fontSize, 
+      bold: true 
+    });
+    
+    // Style pour les colonnes avec couleurs de vote
+    for (let v = 0; v < matrixData.verticals.length; v++) {
+      const isPopular = votingColors.isVerticalPopular[v];
+      colOptions.push({
+        fill: { color: isPopular ? 'FFF3CD' : 'FFFFFF' }, // Jaune clair pour populaire
+        fontFace: 'Arial',
+        fontSize: fontSize
+      });
+    }
+    
     // Maximiser l'utilisation de l'espace disponible
     slide.addTable(tableData, {
       x: 0.2,        // Commencer plus près du bord
@@ -216,15 +271,12 @@ export class PptxGeneratorService {
       fill: { color: 'FFFFFF' },
       colW: this.calculateColumnWidths(cols),
       rowH: this.calculateRowHeights(rows),
-      // Style pour l'en-tête
-      rowOptions: [
-        { fill: { color: 'E8F4FD' }, fontFace: 'Arial', fontSize: fontSize + 1, bold: true }
-      ],
-      // Style pour la première colonne
-      colOptions: [
-        { fill: { color: 'F8F9FA' }, fontFace: 'Arial', fontSize: fontSize, bold: true }
-      ]
+      rowOptions: rowOptions,
+      colOptions: colOptions
     });
+
+    // Ajouter des cellules avec couleur hot spot si nécessaire
+    this.addHotSpotCells(slide, matrixData, votingColors, fontSize);
   }
 
   /**
@@ -620,5 +672,81 @@ export class PptxGeneratorService {
     if (rows > 8) fontSize = Math.max(fontSize - 1, 6);
     
     return fontSize;
+  }
+
+  /**
+   * Calcule les couleurs de vote pour la matrice
+   */
+  private calculateVotingColors(voting?: { verticalVotes: number[]; horizontalVotes: number[] }) {
+    if (!voting) {
+      return {
+        isVerticalPopular: [],
+        isHorizontalPopular: [],
+        hotSpots: []
+      };
+    }
+
+    // Trouver les seuils pour déterminer les couleurs
+    const maxVerticalVotes = Math.max(...voting.verticalVotes, 0);
+    const maxHorizontalVotes = Math.max(...voting.horizontalVotes, 0);
+    
+    // Seuil pour être considéré comme "populaire" (au moins 50% du max, minimum 2 votes)
+    const verticalThreshold = Math.max(Math.ceil(maxVerticalVotes * 0.5), 2);
+    const horizontalThreshold = Math.max(Math.ceil(maxHorizontalVotes * 0.5), 2);
+
+    // Calculer les colonnes et lignes populaires
+    const isVerticalPopular = voting.verticalVotes.map(votes => votes >= verticalThreshold);
+    const isHorizontalPopular = voting.horizontalVotes.map(votes => votes >= horizontalThreshold);
+
+    // Calculer les hot spots (intersection de ligne et colonne populaires)
+    const hotSpots: { row: number; col: number }[] = [];
+    for (let h = 0; h < isHorizontalPopular.length; h++) {
+      for (let v = 0; v < isVerticalPopular.length; v++) {
+        if (isHorizontalPopular[h] && isVerticalPopular[v]) {
+          hotSpots.push({ row: h + 1, col: v + 1 }); // +1 car on compte les en-têtes
+        }
+      }
+    }
+
+    return {
+      isVerticalPopular,
+      isHorizontalPopular,
+      hotSpots
+    };
+  }
+
+  /**
+   * Ajoute des cellules avec couleur hot spot
+   */
+  private addHotSpotCells(slide: any, matrixData: MatrixExportData, votingColors: any, fontSize: number): void {
+    if (!votingColors.hotSpots.length) return;
+
+    // Calculer les positions des cellules
+    const tableX = 0.2;
+    const tableY = 0.6;
+    const tableW = 9.6;
+    const tableH = 6.8;
+    
+    const cols = matrixData.verticals.length + 1;
+    const rows = matrixData.horizontals.length + 1;
+    
+    const cellW = tableW / cols;
+    const cellH = tableH / rows;
+
+    // Ajouter une couleur orange pour les hot spots
+    votingColors.hotSpots.forEach((hotSpot: { row: number; col: number }) => {
+      const cellX = tableX + (hotSpot.col * cellW);
+      const cellY = tableY + (hotSpot.row * cellH);
+      
+      // Ajouter un rectangle orange semi-transparent par-dessus la cellule
+      slide.addShape('rect', {
+        x: cellX,
+        y: cellY,
+        w: cellW,
+        h: cellH,
+        fill: { color: 'FD7E14', transparency: 30 }, // Orange avec transparence
+        line: { color: 'FD7E14', width: 2 }
+      });
+    });
   }
 }

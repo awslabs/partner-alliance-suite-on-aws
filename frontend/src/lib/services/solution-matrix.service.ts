@@ -261,4 +261,46 @@ export class SolutionMatrixService {
     // Note: Le backend s'occupe déjà de l'invalidation, mais on peut ajouter
     // une invalidation côté frontend si nécessaire
   }
+
+  // Méthodes pour les votes
+
+  /**
+   * Voter pour une colonne (vertical/industrie)
+   */
+  static async voteForVertical(matrixId: string, verticalIndex: number): Promise<SolutionMatrix> {
+    const response = await apiService.post(`${this.BASE_PATH}/${matrixId}/vote/vertical/${verticalIndex}`);
+    return response.data;
+  }
+
+  /**
+   * Voter pour une ligne (horizontal/gamme de services)
+   */
+  static async voteForHorizontal(matrixId: string, horizontalIndex: number): Promise<SolutionMatrix> {
+    const response = await apiService.post(`${this.BASE_PATH}/${matrixId}/vote/horizontal/${horizontalIndex}`);
+    return response.data;
+  }
+
+  /**
+   * Réinitialiser tous les votes
+   */
+  static async resetVotes(matrixId: string): Promise<SolutionMatrix> {
+    const response = await apiService.delete(`${this.BASE_PATH}/${matrixId}/votes`);
+    return response.data;
+  }
+
+  /**
+   * Réinitialiser les votes d'une colonne spécifique
+   */
+  static async resetVerticalVotes(matrixId: string, verticalIndex: number): Promise<SolutionMatrix> {
+    const response = await apiService.delete(`${this.BASE_PATH}/${matrixId}/vote/vertical/${verticalIndex}`);
+    return response.data;
+  }
+
+  /**
+   * Réinitialiser les votes d'une ligne spécifique
+   */
+  static async resetHorizontalVotes(matrixId: string, horizontalIndex: number): Promise<SolutionMatrix> {
+    const response = await apiService.delete(`${this.BASE_PATH}/${matrixId}/vote/horizontal/${horizontalIndex}`);
+    return response.data;
+  }
 }

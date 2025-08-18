@@ -16,6 +16,10 @@ export interface MatrixExportData {
   verticals: string[];
   horizontals: string[];
   cells: CellExportData[][];
+  voting?: {
+    verticalVotes: number[];
+    horizontalVotes: number[];
+  };
   status: string;
   createdAt: string;
   updatedAt: string;

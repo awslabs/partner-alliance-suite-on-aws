@@ -64,6 +64,7 @@ export class ExportService {
       cells: matrix.cells.map(row => 
         row.map(cell => this.formatCellData(cell.content))
       ),
+      voting: matrix.voting,
       status: matrix.status,
       createdAt: matrix.createdAt,
       updatedAt: matrix.updatedAt

@@ -38,6 +38,11 @@ export interface MatrixCell {
   content: CellContent;
 }
 
+export interface VotingData {
+  verticalVotes: number[]; // Votes pour chaque colonne (industrie/vertical)
+  horizontalVotes: number[]; // Votes pour chaque ligne (gamme de services/horizontal)
+}
+
 export interface SolutionMatrix {
   id: string;
   version: number;
@@ -46,6 +51,7 @@ export interface SolutionMatrix {
   verticals: string[]; // Groupes de clients (affichés en colonnes)
   horizontals: string[]; // Gammes de services (affichées en lignes)
   cells: MatrixCell[][];
+  voting?: VotingData; // Données de vote
   roadmap?: RoadmapConfig; // Configuration de la roadmap
   status: SolutionMatrixStatus;
   businessPlanId?: string; // Association avec un Business Plan
@@ -66,6 +72,7 @@ export interface CreateSolutionMatrixRequest {
 
 export interface UpdateSolutionMatrixRequest extends Partial<CreateSolutionMatrixRequest> {
   cells?: MatrixCell[][];
+  voting?: VotingData;
 }
 
 export interface UpdateCellContentRequest {

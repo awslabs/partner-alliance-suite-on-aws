@@ -4,6 +4,7 @@
   import MatrixCell from './MatrixCell.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { logger } from "$lib/utils/logger";
+  import { calculateVotingColors } from '$lib/utils/voting-colors';
 
   // Props
   export let matrix: SolutionMatrix;
@@ -29,7 +30,15 @@
     removeHorizontal: { index: number };
     addVertical: void;
     addHorizontal: void;
+    voteVertical: { index: number };
+    voteHorizontal: { index: number };
+    resetVotes: void;
+    resetVerticalVotes: { index: number };
+    resetHorizontalVotes: { index: number };
   }>();
+
+  // Calculer les couleurs de vote
+  $: votingColors = calculateVotingColors(matrix?.voting);
 
   // Édition des en-têtes verticaux (gammes de services - lignes)
   function startEditingVertical(index: number) {
@@ -106,6 +115,33 @@
     dispatch('cellUpdate', event.detail);
   }
 
+  // Gestion des votes
+  function handleVoteVertical(index: number) {
+    if (readonly) return;
+    dispatch('voteVertical', { index });
+  }
+
+  function handleVoteHorizontal(index: number) {
+    if (readonly) return;
+    dispatch('voteHorizontal', { index });
+  }
+
+  function handleResetVotes() {
+    if (readonly) return;
+    dispatch('resetVotes');
+  }
+
+  // Gestion des reset individuels
+  function handleResetVerticalVotes(index: number) {
+    if (readonly) return;
+    dispatch('resetVerticalVotes', { index });
+  }
+
+  function handleResetHorizontalVotes(index: number) {
+    if (readonly) return;
+    dispatch('resetHorizontalVotes', { index });
+  }
+
   // Gestion des raccourcis clavier
   function handleKeydown(event: KeyboardEvent) {
     if (event.key === 'Enter') {
@@ -130,34 +166,37 @@
 <div class="flex-1 bg-white rounded-lg shadow-sm">
 
   
-  <div class="grid gap-px bg-gray-300 border border-gray-300 rounded overflow-hidden w-full"
-       style="grid-template-columns: 200px repeat({matrix.verticals.length}, 1fr);">
+  <div class="grid border-l border-t border-gray-100 rounded overflow-hidden w-full"
+       style="grid-template-columns: 200px repeat({matrix.verticals.length}, 1fr); grid-template-rows: auto repeat({matrix.horizontals.length}, minmax(120px, 1fr));">
     
     <!-- Cellule de contrôle en haut à gauche -->
-    <div class="bg-gray-100 p-3 flex items-center justify-center gap-3">
+    <div class="bg-gray-100 p-3 flex flex-col items-center justify-center gap-2 border-r border-b border-gray-100">
       {#if !readonly}
-        <button
-          on:click={addVertical}
-          class="p-2 text-primary hover:bg-primary/10 rounded transition-colors flex items-center justify-center cursor-pointer"
-          title="Ajouter une gamme de services (ligne)"
-        >
-          <!-- Icône pour ajouter une ligne (grille horizontale avec +) -->
-          <Icon name="add-row" size="md" />
-        </button>
-        <button
-          on:click={addHorizontal}
-          class="p-2 text-secondary hover:bg-secondary/10 rounded transition-colors flex items-center justify-center cursor-pointer"
-          title="Ajouter un groupe de clients (colonne)"
-        >
-          <!-- Icône pour ajouter une colonne (grille verticale avec +) -->
-          <Icon name="add-column" size="md" />
-        </button>
+        <div class="flex gap-2">
+          <button
+            on:click={addVertical}
+            class="p-2 text-primary hover:bg-primary/10 rounded transition-colors flex items-center justify-center cursor-pointer"
+            title="Ajouter une gamme de services (ligne)"
+          >
+            <!-- Icône pour ajouter une ligne (grille horizontale avec +) -->
+            <Icon name="add-row" size="md" />
+          </button>
+          <button
+            on:click={addHorizontal}
+            class="p-2 text-secondary hover:bg-secondary/10 rounded transition-colors flex items-center justify-center cursor-pointer"
+            title="Ajouter un groupe de clients (colonne)"
+          >
+            <!-- Icône pour ajouter une colonne (grille verticale avec +) -->
+            <Icon name="add-column" size="md" />
+          </button>
+        </div>
+
       {/if}
     </div>
     
     <!-- En-têtes de colonnes (verticals = groupes de clients) -->
     {#each matrix.verticals as header, index}
-      <div class="bg-gray-50 p-3 font-semibold text-center group relative">
+      <div class="p-3 font-semibold text-center group relative border-r border-b border-gray-100 {votingColors.getVerticalColor(index) || 'bg-gray-50'}">
         {#if editingVerticalIndex === index}
           <div class="flex items-center gap-2">
             <input
@@ -175,35 +214,62 @@
             </button>
           </div>
         {:else}
-          <div class="flex items-center justify-between">
-            <button 
-              on:click={() => startEditingVertical(index)}
-              class="flex-1 text-left hover:text-blue-600 transition-colors"
-            >
-              {header}
-            </button>
-            {#if !readonly}
-              <div class="opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-                <button
-                  on:click={() => startEditingVertical(index)}
-                  class="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
-                  title="Modifier"
-                  aria-label="Modifier le groupe de clients"
-                >
-                  <Icon name="pencil" size="xs" />
-                </button>
-                {#if matrix.verticals.length > 1}
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <button 
+                on:click={() => startEditingVertical(index)}
+                class="flex-1 text-left hover:text-blue-600 transition-colors"
+              >
+                {header}
+              </button>
+              {#if !readonly}
+                <div class="opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
                   <button
-                    on:click={() => removeVertical(index)}
-                    class="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
-                    title="Supprimer"
-                    aria-label="Supprimer le groupe de clients"
+                    on:click={() => startEditingVertical(index)}
+                    class="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
+                    title="Modifier"
+                    aria-label="Modifier le groupe de clients"
                   >
-                    <Icon name="trash" size="xs" />
+                    <Icon name="pencil" size="xs" />
                   </button>
-                {/if}
-              </div>
-            {/if}
+                  {#if matrix.verticals.length > 1}
+                    <button
+                      on:click={() => removeVertical(index)}
+                      class="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
+                      title="Supprimer"
+                      aria-label="Supprimer le groupe de clients"
+                    >
+                      <Icon name="trash" size="xs" />
+                    </button>
+                  {/if}
+                </div>
+              {/if}
+            </div>
+            <!-- Boutons de vote pour la colonne -->
+            <div class="flex justify-center items-center gap-1">
+              {#if !readonly}
+                <button
+                  class="flex items-center gap-1 p-1 rounded transition-colors cursor-pointer hover:bg-primary/10 hover:text-primary"
+                  on:click={() => handleVoteVertical(index)}
+                  title="Voter pour cette colonne"
+                >
+                  <Icon name="thumb-up" size="sm" className="text-primary" />
+                  <span class="text-sm font-medium text-primary">{matrix.voting?.verticalVotes[index] || 0}</span>
+                </button>
+                <button
+                  on:click={() => handleResetVerticalVotes(index)}
+                  class="p-1 text-gray-300 hover:text-red-400 rounded transition-colors opacity-50 hover:opacity-100"
+                  title="Remettre à zéro les votes de cette colonne"
+                >
+                  <Icon name="x" size="xs" />
+                </button>
+              {:else}
+                <div class="flex items-center gap-1 p-1">
+                  <Icon name="thumb-up" size="sm" className="text-gray-400" />
+                  <span class="text-sm font-medium text-gray-600">{matrix.voting?.verticalVotes[index] || 0}</span>
+                </div>
+              {/if}
+            </div>
           </div>
         {/if}
       </div>
@@ -212,7 +278,7 @@
     <!-- Lignes avec en-têtes de lignes (horizontals = gammes de services) -->
     {#each matrix.horizontals as horizontalHeader, horizontalIndex}
       <!-- En-tête de ligne (vertical = gamme de services) -->
-      <div class="bg-gray-50 p-3 font-semibold text-center group relative min-h-[120px] flex items-center justify-center">
+      <div class="p-3 font-semibold text-center group relative min-h-[120px] flex items-center justify-center border-r border-b border-gray-100 {votingColors.getHorizontalColor(horizontalIndex) || 'bg-gray-50'}">
         {#if editingHorizontalIndex === horizontalIndex}
           <div class="flex flex-col items-center gap-2 w-full">
             <input
@@ -232,55 +298,84 @@
             </div>
           </div>
         {:else}
-          <div class="flex flex-col items-center justify-center h-full w-full">
-            <button 
-              on:click={() => startEditingHorizontal(horizontalIndex)}
-              class="text-center hover:text-blue-600 transition-colors mb-2 transform rotate-0"
-              style="writing-mode: vertical-rl; text-orientation: mixed;"
-            >
-              {horizontalHeader}
-            </button>
-            {#if !readonly}
-              <div class="opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-1">
-                <button
-                  on:click={() => startEditingHorizontal(horizontalIndex)}
-                  class="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
-                  title="Modifier"
-                  aria-label="Modifier la gamme de services"
-                >
-                  <Icon name="pencil" size="xs" />
-                </button>
-                {#if matrix.horizontals.length > 1}
+          <div class="flex items-center justify-between h-full w-full">
+            <div class="flex flex-col items-center justify-center flex-1">
+              <button 
+                on:click={() => startEditingHorizontal(horizontalIndex)}
+                class="text-center hover:text-blue-600 transition-colors mb-2 transform rotate-0"
+                style="writing-mode: vertical-rl; text-orientation: mixed;"
+              >
+                {horizontalHeader}
+              </button>
+              {#if !readonly}
+                <div class="opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-1">
                   <button
-                    on:click={() => removeHorizontal(horizontalIndex)}
-                    class="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
-                    title="Supprimer"
-                    aria-label="Supprimer la gamme de services"
+                    on:click={() => startEditingHorizontal(horizontalIndex)}
+                    class="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
+                    title="Modifier"
+                    aria-label="Modifier la gamme de services"
                   >
-                    <Icon name="trash" size="xs" />
+                    <Icon name="pencil" size="xs" />
                   </button>
-                {/if}
-              </div>
-            {/if}
+                  {#if matrix.horizontals.length > 1}
+                    <button
+                      on:click={() => removeHorizontal(horizontalIndex)}
+                      class="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
+                      title="Supprimer"
+                      aria-label="Supprimer la gamme de services"
+                    >
+                      <Icon name="trash" size="xs" />
+                    </button>
+                  {/if}
+                </div>
+              {/if}
+            </div>
+            <!-- Boutons de vote pour la ligne -->
+            <div class="flex items-center justify-center ml-2 gap-1">
+              {#if !readonly}
+                <button
+                  class="flex items-center gap-1 p-1 rounded transition-colors cursor-pointer hover:bg-primary/10 hover:text-primary"
+                  on:click={() => handleVoteHorizontal(horizontalIndex)}
+                  title="Voter pour cette ligne"
+                >
+                  <Icon name="thumb-up" size="sm" className="text-primary" />
+                  <span class="text-sm font-medium text-primary">{matrix.voting?.horizontalVotes[horizontalIndex] || 0}</span>
+                </button>
+                <button
+                  on:click={() => handleResetHorizontalVotes(horizontalIndex)}
+                  class="p-1 text-gray-300 hover:text-red-400 rounded transition-colors opacity-50 hover:opacity-100"
+                  title="Remettre à zéro les votes de cette ligne"
+                >
+                  <Icon name="x" size="xs" />
+                </button>
+              {:else}
+                <div class="flex items-center gap-1 p-1">
+                  <Icon name="thumb-up" size="sm" className="text-gray-400" />
+                  <span class="text-sm font-medium text-gray-600">{matrix.voting?.horizontalVotes[horizontalIndex] || 0}</span>
+                </div>
+              {/if}
+            </div>
           </div>
         {/if}
       </div>
       
       <!-- Cellules de la ligne -->
       {#each matrix.verticals as _, verticalIndex}
-        <MatrixCell
-          content={matrix.cells[horizontalIndex]?.[verticalIndex]?.content || {
-            customTexts: [],
-            linkedReferences: [],
-            linkedOfferings: [],
-            lastUpdated: new Date().toISOString(),
-            updatedBy: ''
-          }}
-          verticalIndex={verticalIndex}
-          horizontalIndex={horizontalIndex}
-          {readonly}
-          on:update={handleCellUpdate}
-        />
+        <div class="matrix-grid-cell {votingColors.getCellColor(verticalIndex, horizontalIndex)}">
+          <MatrixCell
+            content={matrix.cells[horizontalIndex]?.[verticalIndex]?.content || {
+              customTexts: [],
+              linkedReferences: [],
+              linkedOfferings: [],
+              lastUpdated: new Date().toISOString(),
+              updatedBy: ''
+            }}
+            verticalIndex={verticalIndex}
+            horizontalIndex={horizontalIndex}
+            {readonly}
+            on:update={handleCellUpdate}
+          />
+        </div>
       {/each}
     {/each}
   </div>
@@ -292,3 +387,13 @@
     </div>
   </div>
 {/if}
+
+<style>
+  /* Assurer que toutes les cellules d'une ligne ont la même hauteur */
+  :global(.matrix-grid-cell) {
+    height: 100%;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+  }
+</style>

@@ -13,6 +13,7 @@ import {
   MatrixCell,
   CellContent,
   SolutionMatrixStatus,
+  VotingData,
   RoadmapConfig,
   CreateRoadmapRequest,
   UpdateRoadmapRequest,
@@ -327,6 +328,10 @@ async function createSolutionMatrix(event: APIGatewayProxyEvent, context: Contex
     verticals: data.verticals,
     horizontals: data.horizontals,
     cells: initializeEmptyCells(data.verticals, data.horizontals, user.userId),
+    voting: {
+      verticalVotes: Array(data.verticals.length).fill(0),
+      horizontalVotes: Array(data.horizontals.length).fill(0)
+    },
     status: data.status || 'draft',
     businessPlanId: data.businessPlanId,
     createdAt: now,
@@ -388,12 +393,33 @@ async function updateSolutionMatrix(event: APIGatewayProxyEvent, context: Contex
     }
   }
   
-  // Si les dimensions changent, réinitialiser les cellules
+  // Si les dimensions changent, réinitialiser les cellules et ajuster les votes
   let updatedCells = existing.cells;
+  let updatedVoting = existing.voting;
+  
   if (data.verticals || data.horizontals) {
     const newVerticals = data.verticals || existing.verticals;
     const newHorizontals = data.horizontals || existing.horizontals;
     updatedCells = initializeEmptyCells(newVerticals, newHorizontals, user.userId);
+    
+    // Ajuster les votes pour correspondre aux nouvelles dimensions
+    updatedVoting = {
+      verticalVotes: Array(newVerticals.length).fill(0),
+      horizontalVotes: Array(newHorizontals.length).fill(0)
+    };
+    
+    // Si on a des votes existants, essayer de les préserver autant que possible
+    if (existing.voting) {
+      // Préserver les votes pour les colonnes qui existent encore
+      for (let i = 0; i < Math.min(existing.voting.verticalVotes.length, newVerticals.length); i++) {
+        updatedVoting.verticalVotes[i] = existing.voting.verticalVotes[i] || 0;
+      }
+      
+      // Préserver les votes pour les lignes qui existent encore
+      for (let i = 0; i < Math.min(existing.voting.horizontalVotes.length, newHorizontals.length); i++) {
+        updatedVoting.horizontalVotes[i] = existing.voting.horizontalVotes[i] || 0;
+      }
+    }
   }
   
   // Mise à jour
@@ -402,6 +428,7 @@ async function updateSolutionMatrix(event: APIGatewayProxyEvent, context: Contex
     ...data,
     id, // S'assurer que l'ID ne change pas
     cells: data.cells || updatedCells,
+    voting: data.voting || updatedVoting,
     updatedAt: generateTimestamp(),
     updatedBy: user.userId,
   };

@@ -16,6 +16,14 @@
   // Réactivité
   $: matrix = $currentMatrix;
 
+  // Initialiser les votes si nécessaire
+  $: if (matrix && !matrix.voting) {
+    matrix.voting = {
+      verticalVotes: Array(matrix.verticals.length).fill(0),
+      horizontalVotes: Array(matrix.horizontals.length).fill(0)
+    };
+  }
+
   // Charger la matrice au montage
   onMount(async () => {
     if (matrixId && mode !== 'create') {
@@ -51,6 +59,10 @@
             }
           }))
         ),
+        voting: {
+          verticalVotes: [0, 0, 0],
+          horizontalVotes: [0, 0, 0]
+        },
         status: 'draft',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -99,8 +111,18 @@
     // Supprimer la colonne (verticalIndex) de chaque ligne
     const newCells = matrix.cells.map(row => row.filter((_, i) => i !== index));
     
+    // Mettre à jour les votes pour supprimer la colonne
+    const newVoting = matrix.voting ? {
+      ...matrix.voting,
+      verticalVotes: matrix.voting.verticalVotes.filter((_, i) => i !== index)
+    } : {
+      verticalVotes: Array(newVerticals.length).fill(0),
+      horizontalVotes: Array(matrix.horizontals.length).fill(0)
+    };
+    
     matrix.verticals = newVerticals;
     matrix.cells = newCells;
+    matrix.voting = newVoting;
     solutionMatrixStore.markAsDirty();
   }
 
@@ -112,8 +134,18 @@
     // Supprimer la ligne (horizontalIndex)
     const newCells = matrix.cells.filter((_, i) => i !== index);
     
+    // Mettre à jour les votes pour supprimer la ligne
+    const newVoting = matrix.voting ? {
+      ...matrix.voting,
+      horizontalVotes: matrix.voting.horizontalVotes.filter((_, i) => i !== index)
+    } : {
+      verticalVotes: Array(matrix.verticals.length).fill(0),
+      horizontalVotes: Array(newHorizontals.length).fill(0)
+    };
+    
     matrix.horizontals = newHorizontals;
     matrix.cells = newCells;
+    matrix.voting = newVoting;
     solutionMatrixStore.markAsDirty();
   }
 
@@ -144,8 +176,18 @@
       return newRow;
     });
 
+    // Mettre à jour les votes pour inclure la nouvelle colonne
+    const newVoting = matrix.voting ? {
+      ...matrix.voting,
+      verticalVotes: [...matrix.voting.verticalVotes, 0]
+    } : {
+      verticalVotes: Array(newVerticals.length).fill(0),
+      horizontalVotes: Array(matrix.horizontals.length).fill(0)
+    };
+
     matrix.verticals = newVerticals;
     matrix.cells = newCells;
+    matrix.voting = newVoting;
     solutionMatrixStore.markAsDirty();
   }
 
@@ -177,9 +219,70 @@
     }
     newCells.push(newRow);
 
+    // Mettre à jour les votes pour inclure la nouvelle ligne
+    const newVoting = matrix.voting ? {
+      ...matrix.voting,
+      horizontalVotes: [...matrix.voting.horizontalVotes, 0]
+    } : {
+      verticalVotes: Array(matrix.verticals.length).fill(0),
+      horizontalVotes: Array(newHorizontals.length).fill(0)
+    };
+
     matrix.horizontals = newHorizontals;
     matrix.cells = newCells;
+    matrix.voting = newVoting;
     solutionMatrixStore.markAsDirty();
+  }
+
+  // Gestion des votes
+  function handleVoteVertical(event: CustomEvent<{ index: number }>) {
+    if (!matrix || readonly) return;
+    
+    const { index } = event.detail;
+    // Appel non-bloquant - la mise à jour optimiste se fait dans le store
+    solutionMatrixStore.voteForVertical(matrix.id, index).catch(error => {
+      console.error('Erreur lors du vote pour la colonne:', error);
+    });
+  }
+
+  function handleVoteHorizontal(event: CustomEvent<{ index: number }>) {
+    if (!matrix || readonly) return;
+    
+    const { index } = event.detail;
+    // Appel non-bloquant - la mise à jour optimiste se fait dans le store
+    solutionMatrixStore.voteForHorizontal(matrix.id, index).catch(error => {
+      console.error('Erreur lors du vote pour la ligne:', error);
+    });
+  }
+
+  function handleResetVotes() {
+    if (!matrix || readonly) return;
+    
+    // Appel non-bloquant - la mise à jour optimiste se fait dans le store
+    solutionMatrixStore.resetVotes(matrix.id).catch(error => {
+      console.error('Erreur lors de la réinitialisation des votes:', error);
+    });
+  }
+
+  // Gestion des reset individuels
+  function handleResetVerticalVotes(event: CustomEvent<{ index: number }>) {
+    if (!matrix || readonly) return;
+    
+    const { index } = event.detail;
+    // Appel non-bloquant - la mise à jour optimiste se fait dans le store
+    solutionMatrixStore.resetVerticalVotes(matrix.id, index).catch(error => {
+      console.error('Erreur lors de la réinitialisation des votes de la colonne:', error);
+    });
+  }
+
+  function handleResetHorizontalVotes(event: CustomEvent<{ index: number }>) {
+    if (!matrix || readonly) return;
+    
+    const { index } = event.detail;
+    // Appel non-bloquant - la mise à jour optimiste se fait dans le store
+    solutionMatrixStore.resetHorizontalVotes(matrix.id, index).catch(error => {
+      console.error('Erreur lors de la réinitialisation des votes de la ligne:', error);
+    });
   }
 </script>
 
@@ -209,6 +312,11 @@
           on:removeHorizontal={handleRemoveHorizontal}
           on:addVertical={handleAddVertical}
           on:addHorizontal={handleAddHorizontal}
+          on:voteVertical={handleVoteVertical}
+          on:voteHorizontal={handleVoteHorizontal}
+          on:resetVotes={handleResetVotes}
+          on:resetVerticalVotes={handleResetVerticalVotes}
+          on:resetHorizontalVotes={handleResetHorizontalVotes}
         />
       </div>
     </div>
