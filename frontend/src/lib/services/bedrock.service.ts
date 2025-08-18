@@ -34,23 +34,21 @@ export class BedrockService {
    * Récupère la liste des modèles disponibles
    */
   async getAvailableModels(): Promise<BedrockModel[]> {
-    try {
-      const response = await apiService.get<ModelsResponse>(
-        `${BedrockService.BASE_URL}/models`
-      );
-      
-      if (response.data && response.data.data && response.data.data.models) {
-        return response.data.data.models;
-      }
-      
-      // Fallback si la réponse n'est pas dans le format attendu
-      return this.getFallbackModels();
-    } catch (error) {
-      logger.error("Erreur lors de la récupération des modèles Bedrock:", error);
-      
-      // Retourner une liste de modèles par défaut en cas d'erreur
-      return this.getFallbackModels();
+    console.log('🔍 DEBUG - Récupération des modèles depuis:', `${BedrockService.BASE_URL}/models`);
+    const response = await apiService.get<ModelsResponse>(
+      `${BedrockService.BASE_URL}/models`
+    );
+    console.log('🔍 DEBUG - Réponse modèles reçue:', response.data);
+    console.log('🔍 DEBUG - Structure response.data:', Object.keys(response.data));
+    
+    // Correction : l'API retourne directement {models: [...]} pas {data: {models: [...]}}
+    if (response.data && response.data.models) {
+      console.log('🔍 DEBUG - Modèles trouvés:', response.data.models.length);
+      return response.data.models;
     }
+    
+    // Pas de fallback - laisser l'erreur remonter
+    throw new Error(`Format de réponse inattendu: ${JSON.stringify(response.data)}`);
   }
 
   /**

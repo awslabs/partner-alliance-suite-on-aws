@@ -40,6 +40,7 @@
     "typescript": "~4.9.5"
   },
   "dependencies": {
+    "@aws-sdk/client-bedrock": "^3.865.0",
     "@aws-sdk/client-bedrock-runtime": "^3.363.0",
     "@aws-sdk/client-cloudformation": "^3.363.0",
     "@aws-sdk/client-cognito-identity": "^3.830.0",

@@ -139,9 +139,11 @@ export class ApiStack extends cdk.Stack {
       actions: [
         'bedrock:InvokeModel',
         'bedrock:InvokeModelWithResponseStream',
+        'bedrock:ListFoundationModels', // Permission pour lister les modèles disponibles
       ],
       resources: [
         `arn:aws:bedrock:${this.region}::foundation-model/*`,
+        '*', // ListFoundationModels nécessite une permission sur toutes les ressources
       ],
     });
 

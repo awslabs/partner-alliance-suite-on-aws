@@ -51,13 +51,14 @@
       availableModels = await bedrockService.getAvailableModels();
       // Sélectionner le modèle par défaut si aucun n'est sélectionné
       if (!selectedModel && availableModels.length > 0) {
-        selectedModel = availableModels[0]; // Claude 3 Haiku par défaut
+        selectedModel = availableModels[0]; // Premier modèle disponible par défaut
       }
+      console.log('🔍 DEBUG - Modèles chargés avec succès:', availableModels.length);
     } catch (error) {
-      logger.error("Erreur lors du chargement des modèles:", error);
-      // Utiliser le modèle par défaut en cas d'erreur
-      selectedModel = bedrockService.getDefaultModel();
-      availableModels = [selectedModel];
+      logger.error("ERREUR CRITIQUE - Impossible de charger les modèles:", error);
+      // Pas de fallback - laisser l'erreur visible
+      error = `Impossible de charger les modèles: ${error.message}`;
+      availableModels = [];
     } finally {
       loadingModels = false;
     }
@@ -65,14 +66,17 @@
 
   // Fonction pour charger les narratives
   async function loadNarratives() {
+    console.log('🔍 DEBUG - Chargement des narratives pour:', { sourceType, sourceId });
     loading = true;
     error = null;
     
     try {
       const response = await narrativeService.getNarrativesBySourceType(sourceType, sourceId);
+      console.log('🔍 DEBUG - Réponse reçue:', response);
       versions = response.narratives;
       
       if (versions.length > 0) {
+        console.log('🔍 DEBUG - Narratives trouvés:', versions.length);
         // Trier les versions par numéro décroissant pour s'assurer que la plus récente est en premier
         versions.sort((a, b) => b.version - a.version);
         
@@ -80,6 +84,7 @@
         await loadNarrativeVersion(versions[0].id, versions[0].version);
         selectedVersionIndex = 0;
       } else {
+        console.log('🔍 DEBUG - Aucun narrative trouvé');
         currentNarrative = null;
         narrativeResponse = null;
       }

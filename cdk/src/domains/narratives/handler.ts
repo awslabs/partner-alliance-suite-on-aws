@@ -58,9 +58,11 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
     // GET /narratives/business-plan/{businessPlanId}
     if (normalizedPath.match(/^\/narratives\/business-plan\/[\w-]+$/) && event.httpMethod === 'GET') {
       const businessPlanId = event.pathParameters?.businessPlanId || 'unknown';
+      console.log('🔍 DEBUG - Récupération narratives pour business plan:', businessPlanId);
 
       try {
         const narratives = await narrativeStorageService.getNarrativesByBusinessPlan(businessPlanId);
+        console.log('🔍 DEBUG - Narratives trouvés dans DynamoDB:', narratives.length);
 
         console.log('📋 Narratives trouvés pour le Business Plan:', narratives.length);
 
@@ -86,31 +88,6 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           })
         };
       } catch (error) {
-        console.warn('⚠️ Erreur avec le service de stockage pour Business Plan:', error);
-
-        // Vérifier si c'est une erreur de table inexistante ou une vraie erreur
-        if (error instanceof Error && (
-          error.message.includes('ResourceNotFoundException') ||
-          error.message.includes('Table') ||
-          error.message.includes('does not exist')
-        )) {
-          console.log('📋 Table DynamoDB non accessible, retour d\'une liste vide');
-          return {
-            statusCode: 200,
-            headers: corsHeaders,
-            body: JSON.stringify({
-              success: true,
-              data: {
-                narratives: [],
-                sourceType: 'business-plan',
-                sourceName: `Business Plan ${businessPlanId}`
-              },
-              timestamp: new Date().toISOString()
-            })
-          };
-        }
-
-        // Pour les autres erreurs, propager l'erreur avec un message clair
         console.error('❌ ERREUR - Échec de la récupération des narratives pour Business Plan:', error);
         return {
           statusCode: 500,
@@ -236,78 +213,17 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           };
         }
       } catch (error) {
-        console.warn('⚠️ Erreur avec le service de stockage:', error);
-
-        // Vérifier si c'est une erreur de table inexistante
-        if (error instanceof Error && (
-          error.message.includes('ResourceNotFoundException') ||
-          error.message.includes('Table') ||
-          error.message.includes('does not exist')
-        )) {
-          console.log('❌ Table DynamoDB non accessible, narrative non trouvé');
-          return {
-            statusCode: 404,
-            headers: corsHeaders,
-            body: JSON.stringify({
-              success: false,
-              error: 'Narrative non trouvé',
-              message: `Aucun narrative trouvé avec l'ID ${id}`,
-              timestamp: new Date().toISOString()
-            })
-          };
-        }
-
-        // Pour les autres erreurs techniques
         console.error('❌ ERREUR - Échec de la récupération du narrative:', error);
-
-        // En mode test, utiliser le fallback pour que les tests passent
-        if (process.env.NODE_ENV === 'test') {
-          console.log('🔄 Utilisation du fallback pour erreur technique (mode test)');
-          return {
-            statusCode: 200,
-            headers: corsHeaders,
-            body: JSON.stringify({
-              success: true,
-              data: {
-                narrative: {
-                  id: id,
-                  version: version,
-                  content: `# Narrative Test (Hybrid Handler)\n\nCeci est un narrative de test généré par le handler hybride.\n\n## Détails\n- ID: ${id}\n- Version: ${version}\n- Généré le: ${new Date().toLocaleString()}\n\n## Contenu\nCe narrative est généré automatiquement pour les tests. Il contient du contenu Markdown basique pour valider le fonctionnement de l'interface utilisateur.\n\n### Fonctionnalités testées\n- Rendu Markdown\n- Gestion des versions\n- Interface utilisateur\n\n### Prochaines étapes\n- Intégration avec Amazon Bedrock\n- Stockage dans DynamoDB\n- Génération de contenu personnalisé`,
-                  createdAt: new Date().toISOString(),
-                  updatedAt: new Date().toISOString(),
-                  createdBy: 'handler',
-                  isGenerated: true,
-                  solutionMatrixId: id.includes('matrix') ? id : undefined,
-                  cvpId: id.includes('cvp') ? id : undefined
-                },
-                sourceType: id.includes('cvp') ? 'cvp' : 'solution-matrix',
-                sourceName: `Test Source ${id}`,
-                versions: [
-                  {
-                    id: id,
-                    version: version,
-                    createdAt: new Date().toISOString(),
-                    createdBy: 'handler',
-                    isGenerated: true
-                  }
-                ]
-              },
-              timestamp: new Date().toISOString()
-            })
-          };
-        } else {
-          // En production, retourner une erreur 500
-          return {
-            statusCode: 500,
-            headers: corsHeaders,
-            body: JSON.stringify({
-              success: false,
-              error: 'Erreur lors de la récupération du narrative',
-              message: error instanceof Error ? error.message : 'Erreur technique inconnue',
-              timestamp: new Date().toISOString()
-            })
-          };
-        }
+        return {
+          statusCode: 500,
+          headers: corsHeaders,
+          body: JSON.stringify({
+            success: false,
+            error: 'Erreur lors de la récupération du narrative',
+            message: error instanceof Error ? error.message : 'Erreur technique inconnue',
+            timestamp: new Date().toISOString()
+          })
+        };
       }
     }
 
@@ -518,69 +434,16 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         };
       } catch (error) {
         console.error('❌ ERREUR - Échec de la mise à jour du narrative:', error);
-
-        // En mode test, utiliser le fallback pour que les tests passent
-        if (process.env.NODE_ENV === 'test') {
-          console.log('🔄 Utilisation du fallback pour erreur de mise à jour (mode test)');
-
-          // Fallback vers une réponse simulée avec versions multiples
-          const currentTime = new Date().toISOString();
-          const previousTime = new Date(Date.now() - 86400000).toISOString(); // 24h avant
-
-          const narrative = {
-            id: id,
-            version: 2, // Version incrémentée
-            content: requestBody.content || 'Contenu mis à jour',
-            createdAt: currentTime,
-            updatedAt: currentTime,
-            createdBy: userId,
-            isGenerated: false, // Modification manuelle
-            solutionMatrixId: id.includes('matrix') ? id : undefined,
-            cvpId: id.includes('cvp') ? id : undefined
-          };
-
-          return {
-            statusCode: 200,
-            headers: corsHeaders,
-            body: JSON.stringify({
-              success: true,
-              data: {
-                narrative: narrative,
-                sourceType: id.includes('cvp') ? 'cvp' : 'solution-matrix',
-                sourceName: `Updated ${id}`,
-                versions: [
-                  {
-                    id: id,
-                    version: 2,
-                    createdAt: currentTime,
-                    createdBy: userId,
-                    isGenerated: false
-                  },
-                  {
-                    id: id,
-                    version: 1,
-                    createdAt: previousTime,
-                    createdBy: 'handler',
-                    isGenerated: true
-                  }
-                ]
-              },
-              timestamp: new Date().toISOString()
-            })
-          };
-        } else {
-          // En production, retourner une erreur 500 avec des détails
-          return {
-            statusCode: 500,
-            headers: corsHeaders,
-            body: JSON.stringify({
-              success: false,
-              error: 'Erreur lors de la mise à jour du narrative',
-              message: error instanceof Error ? error.message : 'Erreur technique inconnue',
-              timestamp: new Date().toISOString()
-            })
-          };
-        }
+        return {
+          statusCode: 500,
+          headers: corsHeaders,
+          body: JSON.stringify({
+            success: false,
+            error: 'Erreur lors de la mise à jour du narrative',
+            message: error instanceof Error ? error.message : 'Erreur technique inconnue',
+            timestamp: new Date().toISOString()
+          })
+        };
       }
     }
 
@@ -602,34 +465,16 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         };
       } catch (error) {
         console.error('❌ ERREUR - Échec de la suppression du narrative:', error);
-
-        // En mode test, utiliser le fallback pour que les tests passent
-        if (process.env.NODE_ENV === 'test') {
-          console.log('🔄 Utilisation du fallback pour erreur de suppression (mode test)');
-
-          // Même en cas d'erreur, on renvoie un succès pour les tests
-          return {
-            statusCode: 200,
-            headers: corsHeaders,
-            body: JSON.stringify({
-              success: true,
-              message: 'Narrative supprimé avec succès (simulation)',
-              timestamp: new Date().toISOString()
-            })
-          };
-        } else {
-          // En production, retourner une erreur 500 avec des détails
-          return {
-            statusCode: 500,
-            headers: corsHeaders,
-            body: JSON.stringify({
-              success: false,
-              error: 'Erreur lors de la suppression du narrative',
-              message: error instanceof Error ? error.message : 'Erreur technique inconnue',
-              timestamp: new Date().toISOString()
-            })
-          };
-        }
+        return {
+          statusCode: 500,
+          headers: corsHeaders,
+          body: JSON.stringify({
+            success: false,
+            error: 'Erreur lors de la suppression du narrative',
+            message: error instanceof Error ? error.message : 'Erreur technique inconnue',
+            timestamp: new Date().toISOString()
+          })
+        };
       }
     }
 
@@ -640,17 +485,13 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         const narrativeId = event.queryStringParameters?.narrativeId;
 
         if (!narrativeId) {
-          // Fallback: utiliser le service de génération de narrative pour récupérer le dernier prompt
-          const lastPrompt = narrativeGenerationService.getLastPrompt() || bedrockService.getLastPrompt();
-
           return {
-            statusCode: 200,
+            statusCode: 400,
             headers: corsHeaders,
             body: JSON.stringify({
-              success: true,
-              data: {
-                prompt: lastPrompt || "Aucun prompt disponible"
-              },
+              success: false,
+              error: 'Paramètre manquant',
+              message: 'Le paramètre narrativeId est requis',
               timestamp: new Date().toISOString()
             })
           };
@@ -701,8 +542,10 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
     // GET /narratives/models - Récupère la liste des modèles disponibles
     if (normalizedPath === '/narratives/models' && event.httpMethod === 'GET') {
+      console.log('🔍 DEBUG - Récupération des modèles Bedrock disponibles...');
       try {
-        const models = bedrockService.getAvailableModels();
+        const models = await bedrockService.getAvailableModelsFromAWS();
+        console.log('🔍 DEBUG - Modèles récupérés:', models.length);
 
         return {
           statusCode: 200,
