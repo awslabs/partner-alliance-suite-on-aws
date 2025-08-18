@@ -183,20 +183,22 @@ export class BedrockService {
   findDefaultModel(models: BedrockModel[]): BedrockModel {
     // Ordre de préférence pour le modèle par défaut
     const preferredModels = [
-      // Claude Opus 4.1 (priorité absolue - format exact observé)
-      /anthropic\.claude-opus-4-1.*v1:0/i,
-      // Claude 4.1 Opus (variantes possibles)
-      /anthropic\.claude-4.*1.*opus.*v1:0/i,
-      // Claude 4 Opus (toutes versions)
-      /anthropic\.claude-4.*opus/i,
-      // Claude 3.5 Opus
-      /anthropic\.claude-3.*5.*opus/i,
-      // Claude 3.5 Sonnet
+      // Claude 4 Sonnet (priorité absolue)
+      /anthropic\.claude-4.*sonnet/i,
+      // Claude 3.5 Sonnet (excellent équilibre performance/disponibilité)
       /anthropic\.claude-3.*5.*sonnet/i,
+      // Claude 3.5 Opus (si disponible)
+      /anthropic\.claude-3.*5.*opus/i,
       // Claude 3 Opus
       /anthropic\.claude-3.*opus/i,
       // Claude 3 Sonnet
       /anthropic\.claude-3.*sonnet/i,
+      // Claude 4 Opus (peut nécessiter inference profile)
+      /anthropic\.claude-4.*opus/i,
+      // Claude Opus 4.1 (nécessite inference profile - en dernier)
+      /anthropic\.claude-opus-4-1.*v1:0/i,
+      // Claude 4.1 Opus (variantes possibles)
+      /anthropic\.claude-4.*1.*opus.*v1:0/i,
       // Claude 3 Haiku (fallback)
       /anthropic\.claude-3.*haiku/i
     ];

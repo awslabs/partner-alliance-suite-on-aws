@@ -444,69 +444,206 @@ export class BedrockService {
    * Prépare le payload selon le type de modèle
    */
   private preparePayload(modelId: string, prompt: string, modelInfo?: BedrockModel): any {
-    if (modelId.startsWith('anthropic.claude-3')) {
-      // Payload pour Claude 3
-      return {
-        anthropic_version: "bedrock-2023-05-31",
-        max_tokens: Math.min(this.maxTokens, modelInfo?.maxTokens || 4096),
-        temperature: this.temperature,
-        top_p: this.topP,
-        messages: [
-          {
-            role: "user",
-            content: prompt
-          }
-        ]
-      };
-    } else if (modelId.startsWith('amazon.titan')) {
-      // Payload pour Titan
-      return {
-        inputText: prompt,
-        textGenerationConfig: {
-          maxTokenCount: Math.min(this.maxTokens, modelInfo?.maxTokens || 3000),
+    // Détecter le provider automatiquement
+    const provider = this.detectProvider(modelId);
+    
+    switch (provider) {
+      case 'anthropic':
+        // Format standard Anthropic (Claude 3, 4, Opus, Sonnet, Haiku, etc.)
+        return {
+          anthropic_version: "bedrock-2023-05-31",
+          max_tokens: Math.min(this.maxTokens, modelInfo?.maxTokens || 4096),
           temperature: this.temperature,
-          topP: this.topP
-        }
-      };
-    } else if (modelId.startsWith('meta.llama')) {
-      // Payload pour Llama
-      return {
-        prompt: prompt,
-        max_gen_len: Math.min(this.maxTokens, modelInfo?.maxTokens || 2048),
-        temperature: this.temperature,
-        top_p: this.topP
-      };
-    } else {
-      // Au lieu d'un fallback, lancer une erreur explicite
-      throw new Error(`Modèle non supporté: ${modelId}. Veuillez utiliser un modèle Claude 3, Titan ou Llama.`);
+          top_p: this.topP,
+          messages: [
+            {
+              role: "user",
+              content: prompt
+            }
+          ]
+        };
+        
+      case 'amazon-titan':
+        // Format Amazon Titan
+        return {
+          inputText: prompt,
+          textGenerationConfig: {
+            maxTokenCount: Math.min(this.maxTokens, modelInfo?.maxTokens || 3000),
+            temperature: this.temperature,
+            topP: this.topP
+          }
+        };
+        
+      case 'amazon-nova':
+        // Format Amazon Nova (nouveau format)
+        return {
+          messages: [
+            {
+              role: "user",
+              content: [
+                {
+                  text: prompt
+                }
+              ]
+            }
+          ],
+          inferenceConfig: {
+            maxTokens: Math.min(this.maxTokens, modelInfo?.maxTokens || 4096),
+            temperature: this.temperature,
+            topP: this.topP
+          }
+        };
+        
+      case 'meta':
+        // Format Meta Llama
+        return {
+          prompt: prompt,
+          max_gen_len: Math.min(this.maxTokens, modelInfo?.maxTokens || 2048),
+          temperature: this.temperature,
+          top_p: this.topP
+        };
+        
+      case 'mistral':
+        // Format Mistral
+        return {
+          prompt: prompt,
+          max_tokens: Math.min(this.maxTokens, modelInfo?.maxTokens || 4096),
+          temperature: this.temperature,
+          top_p: this.topP
+        };
+        
+      case 'cohere':
+        // Format Cohere
+        return {
+          message: prompt,
+          max_tokens: Math.min(this.maxTokens, modelInfo?.maxTokens || 4096),
+          temperature: this.temperature,
+          p: this.topP
+        };
+        
+      default:
+        // Fallback générique - essayer le format Anthropic qui est le plus commun
+        console.warn(`⚠️ Provider non reconnu pour ${modelId}, utilisation du format Anthropic par défaut`);
+        return {
+          anthropic_version: "bedrock-2023-05-31",
+          max_tokens: Math.min(this.maxTokens, modelInfo?.maxTokens || 4096),
+          temperature: this.temperature,
+          top_p: this.topP,
+          messages: [
+            {
+              role: "user",
+              content: prompt
+            }
+          ]
+        };
     }
   }
 
   /**
-   * Extrait la réponse selon le type de modèle
+   * Détecte automatiquement le provider d'un modèle
+   */
+  private detectProvider(modelId: string): string {
+    if (modelId.startsWith('anthropic.')) return 'anthropic';
+    if (modelId.startsWith('amazon.titan')) return 'amazon-titan';
+    if (modelId.startsWith('amazon.nova')) return 'amazon-nova';
+    if (modelId.startsWith('meta.')) return 'meta';
+    if (modelId.startsWith('mistral.')) return 'mistral';
+    if (modelId.startsWith('cohere.')) return 'cohere';
+    if (modelId.startsWith('ai21.')) return 'ai21';
+    if (modelId.startsWith('stability.')) return 'stability';
+    
+    // Fallback basé sur le nom du modèle
+    const lowerModelId = modelId.toLowerCase();
+    if (lowerModelId.includes('claude')) return 'anthropic';
+    if (lowerModelId.includes('titan')) return 'amazon-titan';
+    if (lowerModelId.includes('nova')) return 'amazon-nova';
+    if (lowerModelId.includes('llama')) return 'meta';
+    if (lowerModelId.includes('mistral')) return 'mistral';
+    if (lowerModelId.includes('command')) return 'cohere';
+    
+    return 'unknown';
+  }
+
+  /**
+   * Extrait la réponse selon le provider du modèle
    */
   private extractResponse(modelId: string, responseBody: Uint8Array): string {
     const responseText = new TextDecoder().decode(responseBody);
     const responseJson = JSON.parse(responseText);
+    const provider = this.detectProvider(modelId);
 
-    if (modelId.startsWith('anthropic.claude-3')) {
-      // Réponse Claude 3
-      if (responseJson.content && responseJson.content.length > 0) {
-        return responseJson.content[0].text;
-      }
-    } else if (modelId.startsWith('amazon.titan')) {
-      // Réponse Titan
-      if (responseJson.results && responseJson.results.length > 0) {
-        return responseJson.results[0].outputText;
-      }
-    } else if (modelId.startsWith('meta.llama')) {
-      // Réponse Llama
-      if (responseJson.generation) {
-        return responseJson.generation;
-      }
+    switch (provider) {
+      case 'anthropic':
+        // Format Anthropic (Claude 3, 4, Opus, etc.)
+        if (responseJson.content && responseJson.content.length > 0) {
+          return responseJson.content[0].text;
+        }
+        break;
+        
+      case 'amazon-titan':
+        // Format Amazon Titan
+        if (responseJson.results && responseJson.results.length > 0) {
+          return responseJson.results[0].outputText;
+        }
+        break;
+        
+      case 'amazon-nova':
+        // Format Amazon Nova
+        if (responseJson.output && responseJson.output.message && responseJson.output.message.content) {
+          return responseJson.output.message.content[0].text;
+        }
+        break;
+        
+      case 'meta':
+        // Format Meta Llama
+        if (responseJson.generation) {
+          return responseJson.generation;
+        }
+        break;
+        
+      case 'mistral':
+        // Format Mistral
+        if (responseJson.outputs && responseJson.outputs.length > 0) {
+          return responseJson.outputs[0].text;
+        }
+        break;
+        
+      case 'cohere':
+        // Format Cohere
+        if (responseJson.text) {
+          return responseJson.text;
+        }
+        break;
+        
+      default:
+        // Fallback générique - essayer plusieurs formats communs
+        console.warn(`⚠️ Provider non reconnu pour ${modelId}, tentative d'extraction générique`);
+        
+        // Essayer le format Anthropic
+        if (responseJson.content && responseJson.content.length > 0 && responseJson.content[0].text) {
+          return responseJson.content[0].text;
+        }
+        
+        // Essayer le format simple text
+        if (responseJson.text) {
+          return responseJson.text;
+        }
+        
+        // Essayer le format generation
+        if (responseJson.generation) {
+          return responseJson.generation;
+        }
+        
+        // Essayer le format results
+        if (responseJson.results && responseJson.results.length > 0 && responseJson.results[0].outputText) {
+          return responseJson.results[0].outputText;
+        }
     }
 
-    throw new Error('Format de réponse non reconnu pour le modèle: ' + modelId);
+    // Si aucun format n'a fonctionné, logger la réponse pour debug
+    console.error('❌ Format de réponse non reconnu pour le modèle:', modelId);
+    console.error('❌ Réponse reçue:', JSON.stringify(responseJson, null, 2));
+    throw new Error(`Format de réponse non reconnu pour le modèle: ${modelId}. Voir les logs pour plus de détails.`);
   }
 
 

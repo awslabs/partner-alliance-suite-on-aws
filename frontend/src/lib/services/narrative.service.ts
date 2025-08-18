@@ -60,18 +60,21 @@ export class NarrativeService {
    * Récupère toutes les versions de narrative pour un Business Plan
    */
   async getNarrativesForBusinessPlan(businessPlanId: string): Promise<NarrativeListResponse> {
+    const url = `${NarrativeService.BASE_URL}/business-plan/${businessPlanId}`;
+    console.log('🔍 DEBUG - Appel API pour récupérer les narratives:', url);
+    
     try {
-      const response = await apiService.get<NarrativeListResponse>(
-        `${NarrativeService.BASE_URL}/business-plan/${businessPlanId}`
-      );
+      const response = await apiService.get<NarrativeListResponse>(url);
+      console.log('🔍 DEBUG - Réponse API narratives:', response.data);
       
       if (response.data && response.data.narratives !== undefined) {
+        console.log('🔍 DEBUG - Narratives trouvés:', response.data.narratives.length);
         return response.data;
       }
       // Si la structure est différente, lancer une erreur explicite
       throw new Error('Structure de réponse invalide: narratives manquants');
     } catch (error) {
-      console.error('Erreur lors de la récupération des narratives pour le Business Plan:', error);
+      console.error('❌ ERREUR - Récupération des narratives pour le Business Plan:', error);
       throw error;
     }
   }
