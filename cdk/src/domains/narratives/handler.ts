@@ -348,7 +348,14 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
       try {
         // Convertir le type de source en enum
-        const sourceTypeEnum = sourceType === 'solution-matrix' ? SourceType.SOLUTION_MATRIX : SourceType.CVP;
+        let sourceTypeEnum: SourceType;
+        if (sourceType === 'solution-matrix') {
+          sourceTypeEnum = SourceType.SOLUTION_MATRIX;
+        } else if (sourceType === 'business-plan') {
+          sourceTypeEnum = SourceType.BUSINESS_PLAN;
+        } else {
+          sourceTypeEnum = SourceType.CVP;
+        }
 
         // Valider les données de la source
         console.log('🔍 DEBUG - Validation des données de la source...');

@@ -1,4 +1,5 @@
 import { bedrockService } from './bedrock.service';
+import { promptBuilderExtendedService } from './prompt-builder-extended.service';
 import { sourceDataService } from './source-data.service';
 import { validationService } from './validation.service';
 import { SourceType, Narrative } from '../types/narrative.types';
@@ -60,9 +61,9 @@ export class NarrativeGenerationService {
         hasRoadmap: !!sourceData.roadmap
       });
 
-      // Construire le prompt avec intégration SWOT
-      const prompt = this.buildPromptWithSwotIntegration(sourceData, sourceTypeEnum, userId);
-      console.log('🔍 DEBUG - Prompt avec intégration SWOT construit, longueur:', prompt.length);
+      // Construire le prompt avec le service étendu (version 1 restaurée)
+      const prompt = promptBuilderExtendedService.buildNarrativePrompt(sourceData, sourceTypeEnum, userId);
+      console.log('🔍 DEBUG - Prompt étendu construit, longueur:', prompt.length);
 
       // Stocker le prompt pour le débogage
       NarrativeGenerationService.lastPrompt = prompt;
