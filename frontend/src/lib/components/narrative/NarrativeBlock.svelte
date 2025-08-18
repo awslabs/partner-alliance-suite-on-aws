@@ -67,21 +67,7 @@
     }
   }
 
-  // Fonction temporaire pour analyser les modèles
-  async function analyzeModels() {
-    try {
-      const debugInfo = await bedrockService.getModelsDebugInfo();
-      
-      // Afficher dans une alerte pour faciliter la lecture
-      alert(`Analyse des modèles:
-- Total: ${debugInfo.totalModels}
-- Nova Lite en doublon: ${debugInfo.novaLiteCount}
-- Voir la console pour les détails complets`);
-    } catch (error) {
-      console.error('Erreur lors de l\'analyse:', error);
-      alert('Erreur lors de l\'analyse des modèles. Voir la console.');
-    }
-  }
+
 
   // Fonction pour charger les narratives
   async function loadNarratives() {
@@ -657,15 +643,6 @@
           <Icon name="lightbulb" size="sm" className="mr-1" />
         {/if}
         {versions.length > 0 ? 'Régénérer' : 'Générer'}
-      </button>
-      
-      <!-- Bouton temporaire pour analyser les modèles -->
-      <button 
-        class="btn btn-outline btn-sm shadow-none" 
-        on:click={analyzeModels}
-        title="Analyser la structure des modèles (debug)"
-      >
-        🔍 Debug
       </button>
     </div>
   </div>
