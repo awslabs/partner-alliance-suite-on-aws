@@ -650,9 +650,7 @@
         <div
           class="flex-1 flex items-center justify-center text-sm bg-transparent"
         >
-          {#if readonly}
-            <span class="text-gray-400">Aucun contenu</span>
-          {:else}
+          {#if !readonly}
             <span class="text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
               Cliquez pour ajouter du contenu
             </span>
