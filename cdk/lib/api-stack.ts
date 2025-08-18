@@ -140,10 +140,13 @@ export class ApiStack extends cdk.Stack {
         'bedrock:InvokeModel',
         'bedrock:InvokeModelWithResponseStream',
         'bedrock:ListFoundationModels', // Permission pour lister les modèles disponibles
+        'bedrock:GetInferenceProfile',
+        'bedrock:ListInferenceProfiles',
       ],
       resources: [
         `arn:aws:bedrock:${this.region}::foundation-model/*`,
-        '*', // ListFoundationModels nécessite une permission sur toutes les ressources
+        `arn:aws:bedrock:${this.region}:${this.account}:inference-profile/*`,
+        '*', // ListFoundationModels et ListInferenceProfiles nécessitent une permission sur toutes les ressources
       ],
     });
 

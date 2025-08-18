@@ -1,10 +1,10 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { 
-  DynamoDBDocumentClient, 
-  PutCommand, 
-  GetCommand, 
-  QueryCommand, 
-  DeleteCommand 
+import {
+  DynamoDBDocumentClient,
+  PutCommand,
+  GetCommand,
+  QueryCommand,
+  DeleteCommand
 } from '@aws-sdk/lib-dynamodb';
 import { Narrative } from '../types/narrative.types';
 
@@ -30,18 +30,18 @@ export class NarrativeStorageService {
     try {
       // Vérifier que le narrative est valide
       this.validateNarrative(narrative);
-      
+
       // Vérifier que le contenu n'est pas trop long
       this.validateContentLength(narrative.content);
-      
+
       // Stocker le narrative dans DynamoDB
       const params = {
         TableName: this.tableName,
         Item: narrative
       };
-      
+
       await this.dynamoDb.send(new PutCommand(params));
-      
+
       return narrative;
     } catch (error) {
       console.error('Erreur lors du stockage du narrative:', error);
@@ -66,9 +66,9 @@ export class NarrativeStorageService {
             version
           }
         };
-        
+
         const result = await this.dynamoDb.send(new GetCommand(params));
-        
+
         return result.Item as Narrative || null;
       } else {
         // Récupérer la dernière version
@@ -81,9 +81,9 @@ export class NarrativeStorageService {
           ScanIndexForward: false, // Tri décroissant par version
           Limit: 1
         };
-        
+
         const result = await this.dynamoDb.send(new QueryCommand(params));
-        
+
         return result.Items?.[0] as Narrative || null;
       }
     } catch (error) {
@@ -107,9 +107,9 @@ export class NarrativeStorageService {
         },
         ScanIndexForward: false // Tri décroissant par version
       };
-      
+
       const result = await this.dynamoDb.send(new QueryCommand(params));
-      
+
       return (result.Items || []) as Narrative[];
     } catch (error) {
       console.error(`Erreur lors de la récupération des versions du narrative ${id}:`, error);
@@ -132,9 +132,9 @@ export class NarrativeStorageService {
           ':solutionMatrixId': solutionMatrixId
         }
       };
-      
+
       const result = await this.dynamoDb.send(new QueryCommand(params));
-      
+
       return (result.Items || []) as Narrative[];
     } catch (error) {
       console.error(`Erreur lors de la récupération des narratives pour la matrice ${solutionMatrixId}:`, error);
@@ -157,9 +157,9 @@ export class NarrativeStorageService {
           ':cvpId': cvpId
         }
       };
-      
+
       const result = await this.dynamoDb.send(new QueryCommand(params));
-      
+
       return (result.Items || []) as Narrative[];
     } catch (error) {
       console.error(`Erreur lors de la récupération des narratives pour le CVP ${cvpId}:`, error);
@@ -174,6 +174,9 @@ export class NarrativeStorageService {
    */
   public async getNarrativesByBusinessPlan(businessPlanId: string): Promise<Narrative[]> {
     try {
+      console.log('🔍 DEBUG - Recherche narratives pour businessPlanId:', businessPlanId);
+      console.log('🔍 DEBUG - Table:', this.tableName);
+
       const params = {
         TableName: this.tableName,
         IndexName: 'BusinessPlanIndex',
@@ -182,13 +185,57 @@ export class NarrativeStorageService {
           ':businessPlanId': businessPlanId
         }
       };
-      
+
+      console.log('🔍 DEBUG - Paramètres de requête DynamoDB:', JSON.stringify(params, null, 2));
+
       const result = await this.dynamoDb.send(new QueryCommand(params));
-      
+
+      console.log('🔍 DEBUG - Résultat DynamoDB:', {
+        Count: result.Count,
+        ScannedCount: result.ScannedCount,
+        ItemsLength: result.Items?.length || 0
+      });
+
+      if (result.Items && result.Items.length > 0) {
+        console.log('🔍 DEBUG - Premier item trouvé:', JSON.stringify(result.Items[0], null, 2));
+      }
+
       return (result.Items || []) as Narrative[];
     } catch (error) {
-      console.error(`Erreur lors de la récupération des narratives pour le Business Plan ${businessPlanId}:`, error);
+      console.error(`❌ ERREUR - Récupération des narratives pour le Business Plan ${businessPlanId}:`, error);
+
+      // Si l'erreur est liée à l'index, essayer une requête scan comme fallback
+      if (error instanceof Error && error.message.includes('ValidationException')) {
+        console.log('🔄 Tentative de fallback avec scan de la table...');
+        return await this.scanNarrativesByBusinessPlan(businessPlanId);
+      }
+
       throw new Error(`Impossible de récupérer les narratives: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
+    }
+  }
+
+  /**
+   * Fallback pour récupérer les narratives par scan si l'index n'existe pas
+   */
+  private async scanNarrativesByBusinessPlan(businessPlanId: string): Promise<Narrative[]> {
+    try {
+      console.log('🔍 DEBUG - Scan fallback pour businessPlanId:', businessPlanId);
+
+      const params = {
+        TableName: this.tableName,
+        FilterExpression: 'businessPlanId = :businessPlanId',
+        ExpressionAttributeValues: {
+          ':businessPlanId': businessPlanId
+        }
+      };
+
+      const result = await this.dynamoDb.send(new QueryCommand(params));
+      console.log('🔍 DEBUG - Résultat scan fallback:', result.Items?.length || 0, 'items');
+
+      return (result.Items || []) as Narrative[];
+    } catch (error) {
+      console.error('❌ ERREUR - Scan fallback échoué:', error);
+      return [];
     }
   }
 
@@ -203,14 +250,14 @@ export class NarrativeStorageService {
     try {
       // Récupérer la dernière version du narrative
       const latestVersion = await this.getNarrative(id);
-      
+
       if (!latestVersion) {
         throw new Error(`Narrative avec ID ${id} non trouvé`);
       }
-      
+
       // Vérifier que le contenu n'est pas trop long
       this.validateContentLength(content);
-      
+
       // Créer une nouvelle version
       const newVersion: Narrative = {
         ...latestVersion,
@@ -220,10 +267,10 @@ export class NarrativeStorageService {
         createdBy: userId,
         isGenerated: false // Mise à jour manuelle
       };
-      
+
       // Stocker la nouvelle version
       await this.storeNarrative(newVersion);
-      
+
       return newVersion;
     } catch (error) {
       console.error(`Erreur lors de la mise à jour du narrative ${id}:`, error);
@@ -239,7 +286,7 @@ export class NarrativeStorageService {
     try {
       // Récupérer toutes les versions
       const versions = await this.getNarrativeVersions(id);
-      
+
       // Supprimer chaque version
       for (const version of versions) {
         const params = {
@@ -249,7 +296,7 @@ export class NarrativeStorageService {
             version: version.version
           }
         };
-        
+
         await this.dynamoDb.send(new DeleteCommand(params));
       }
     } catch (error) {
@@ -266,15 +313,15 @@ export class NarrativeStorageService {
     if (!narrative.id) {
       throw new Error('Le narrative doit avoir un ID');
     }
-    
+
     if (!narrative.version || narrative.version < 1) {
       throw new Error('Le narrative doit avoir une version valide (>= 1)');
     }
-    
+
     if (!narrative.content) {
       throw new Error('Le narrative doit avoir un contenu');
     }
-    
+
     if (!narrative.solutionMatrixId && !narrative.cvpId) {
       throw new Error('Le narrative doit être associé à une matrice de solutions ou à un CVP');
     }
@@ -288,7 +335,7 @@ export class NarrativeStorageService {
     // Limite approximative pour une page Word avec marges étroites, police Calibri 11
     // Cette limite est approximative et peut nécessiter des ajustements
     const MAX_CONTENT_LENGTH = 5000; // Caractères
-    
+
     if (content.length > MAX_CONTENT_LENGTH) {
       throw new Error(`Le contenu du narrative est trop long (${content.length} caractères). La limite est de ${MAX_CONTENT_LENGTH} caractères.`);
     }

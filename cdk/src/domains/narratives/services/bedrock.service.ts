@@ -406,13 +406,17 @@ export class BedrockService {
     console.log('=== FIN DU PROMPT ===');
 
     try {
+      // Déterminer si le modèle nécessite un inference profile
+      const effectiveModelId = await this.resolveModelId(selectedModelId);
+      console.log('🔍 DEBUG - Model ID effectif:', effectiveModelId);
+
       // Préparer le payload selon le type de modèle
       const payload = this.preparePayload(selectedModelId, prompt, modelInfo);
       console.log('🔍 DEBUG - Payload préparé:', JSON.stringify(payload).substring(0, 500) + '...');
 
-      // Créer la commande d'invocation
+      // Créer la commande d'invocation avec le model ID effectif
       const command = new InvokeModelCommand({
-        modelId: selectedModelId,
+        modelId: effectiveModelId,
         contentType: 'application/json',
         accept: 'application/json',
         body: JSON.stringify(payload)
@@ -428,6 +432,7 @@ export class BedrockService {
 
       console.log('🔍 DEBUG - Texte généré avec succès:', {
         modelId: selectedModelId,
+        effectiveModelId: effectiveModelId,
         length: generatedText.length,
         excerpt: generatedText.substring(0, 200) + '...'
       });
@@ -436,9 +441,75 @@ export class BedrockService {
 
     } catch (error) {
       console.error('❌ ERREUR - Échec de l\'appel à Amazon Bedrock:', error);
+      
+      // Si l'erreur mentionne encore un inference profile, c'est un problème de configuration
+      if (error instanceof Error && error.message.includes('inference profile')) {
+        const detailedError = `Erreur d'inference profile pour le modèle ${selectedModelId}. 
+        
+Cela peut indiquer :
+1. Le modèle n'est pas disponible dans cette région (${process.env.AWS_REGION || 'us-east-1'})
+2. Les permissions Bedrock sont insuffisantes
+3. Le mapping des inference profiles doit être mis à jour
+
+Erreur originale: ${error.message}`;
+        
+        console.error('❌ ERREUR - Problème d\'inference profile:', detailedError);
+        throw new Error(detailedError);
+      }
+      
       throw new Error(`Erreur lors de la génération du texte avec ${modelInfo?.name || selectedModelId}: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
     }
   }
+
+  /**
+   * Résout l'ID du modèle en utilisant un inference profile si nécessaire
+   * 
+   * Certains modèles (comme Claude 4) nécessitent des inference profiles pour fonctionner.
+   * AWS crée automatiquement des inference profiles système pour ces modèles.
+   * Cette méthode fait le mapping entre l'ID du modèle et son inference profile système.
+   */
+  private async resolveModelId(modelId: string): Promise<string> {
+    const modelToProfileMapping = this.getInferenceProfileMapping();
+
+    // Vérifier si le modèle nécessite un inference profile
+    if (modelToProfileMapping[modelId]) {
+      const profileId = modelToProfileMapping[modelId];
+      console.log(`🔍 DEBUG - Modèle ${modelId} nécessite un inference profile`);
+      console.log(`✅ Utilisation du profile système: ${profileId}`);
+      return profileId;
+    }
+    
+    // Pour les modèles qui ne nécessitent pas d'inference profile
+    return modelId;
+  }
+
+  /**
+   * Vérifie si un modèle nécessite un inference profile
+   */
+  public requiresInferenceProfile(modelId: string): boolean {
+    // Utiliser le même mapping que resolveModelId pour la cohérence
+    return this.getInferenceProfileMapping()[modelId] !== undefined;
+  }
+
+  /**
+   * Retourne le mapping des modèles vers leurs inference profiles
+   * Centralisé pour éviter la duplication de code
+   */
+  private getInferenceProfileMapping(): { [key: string]: string } {
+    return {
+      'anthropic.claude-sonnet-4-20250514-v1:0': 'us.anthropic.claude-sonnet-4-20250514-v1:0',
+      'anthropic.claude-opus-4-20250514-v1:0': 'us.anthropic.claude-opus-4-20250514-v1:0',
+      'anthropic.claude-opus-4-1-20250805-v1:0': 'us.anthropic.claude-opus-4-1-20250805-v1:0'
+    };
+  }
+
+
+
+
+
+
+
+
 
   /**
    * Prépare le payload selon le type de modèle
