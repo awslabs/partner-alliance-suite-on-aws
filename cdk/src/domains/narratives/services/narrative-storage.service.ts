@@ -174,8 +174,6 @@ export class NarrativeStorageService {
    */
   public async getNarrativesByBusinessPlan(businessPlanId: string): Promise<Narrative[]> {
     try {
-      console.log('🔍 DEBUG - Recherche narratives pour businessPlanId:', businessPlanId);
-      console.log('🔍 DEBUG - Table:', this.tableName);
 
       const params = {
         TableName: this.tableName,
@@ -186,7 +184,6 @@ export class NarrativeStorageService {
         }
       };
 
-      console.log('🔍 DEBUG - Paramètres de requête DynamoDB:', JSON.stringify(params, null, 2));
 
       const result = await this.dynamoDb.send(new QueryCommand(params));
 
@@ -197,7 +194,6 @@ export class NarrativeStorageService {
       });
 
       if (result.Items && result.Items.length > 0) {
-        console.log('🔍 DEBUG - Premier item trouvé:', JSON.stringify(result.Items[0], null, 2));
       }
 
       return (result.Items || []) as Narrative[];
@@ -206,7 +202,6 @@ export class NarrativeStorageService {
 
       // Si l'erreur est liée à l'index, essayer une requête scan comme fallback
       if (error instanceof Error && error.message.includes('ValidationException')) {
-        console.log('🔄 Tentative de fallback avec scan de la table...');
         return await this.scanNarrativesByBusinessPlan(businessPlanId);
       }
 
@@ -219,7 +214,6 @@ export class NarrativeStorageService {
    */
   private async scanNarrativesByBusinessPlan(businessPlanId: string): Promise<Narrative[]> {
     try {
-      console.log('🔍 DEBUG - Scan fallback pour businessPlanId:', businessPlanId);
 
       const params = {
         TableName: this.tableName,
@@ -230,7 +224,6 @@ export class NarrativeStorageService {
       };
 
       const result = await this.dynamoDb.send(new QueryCommand(params));
-      console.log('🔍 DEBUG - Résultat scan fallback:', result.Items?.length || 0, 'items');
 
       return (result.Items || []) as Narrative[];
     } catch (error) {

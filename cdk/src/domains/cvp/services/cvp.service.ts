@@ -40,7 +40,6 @@ export class CVPService {
 
     try {
       await this.docClient.send(command);
-      console.log('✅ CVP créée:', cvp.id);
       return cvp;
     } catch (error) {
       console.error('❌ Erreur création CVP:', error);
@@ -128,7 +127,6 @@ export class CVPService {
 
     try {
       const result = await this.docClient.send(command);
-      console.log('✅ CVP mise à jour:', id);
       return result.Attributes as CVP;
     } catch (error) {
       console.error('❌ Erreur mise à jour CVP:', error);
@@ -151,7 +149,6 @@ export class CVPService {
 
     try {
       await this.docClient.send(command);
-      console.log('✅ CVP supprimée:', id);
     } catch (error) {
       console.error('❌ Erreur suppression CVP:', error);
       if ((error as any).name === 'ConditionalCheckFailedException') {

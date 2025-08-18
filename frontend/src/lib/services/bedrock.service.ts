@@ -34,16 +34,12 @@ export class BedrockService {
    * Récupère la liste des modèles disponibles
    */
   async getAvailableModels(): Promise<BedrockModel[]> {
-    console.log('🔍 DEBUG - Récupération des modèles depuis:', `${BedrockService.BASE_URL}/models`);
     const response = await apiService.get<ModelsResponse>(
       `${BedrockService.BASE_URL}/models`
     );
-    console.log('🔍 DEBUG - Réponse modèles reçue:', response.data);
-    console.log('🔍 DEBUG - Structure response.data:', Object.keys(response.data));
 
     // Correction : l'API retourne directement {models: [...]} pas {data: {models: [...]}}
     if (response.data && response.data.models) {
-      console.log('🔍 DEBUG - Modèles trouvés:', response.data.models.length);
       return response.data.models;
     }
 
@@ -95,9 +91,7 @@ export class BedrockService {
    * Endpoint temporaire pour analyser la structure des modèles
    */
   async getModelsDebugInfo(): Promise<any> {
-    console.log('🔍 DEBUG - Récupération des informations de debug des modèles...');
     const response = await apiService.get<any>(`${BedrockService.BASE_URL}/models/debug`);
-    console.log('🔍 DEBUG - Informations de debug reçues:', response.data);
     return response.data;
   }
 
@@ -210,14 +204,12 @@ export class BedrockService {
     for (const pattern of preferredModels) {
       const found = models.find(model => pattern.test(model.id));
       if (found) {
-        console.log('🎯 Modèle par défaut sélectionné:', found.name, '(' + found.id + ')');
         return found;
       }
     }
 
     // Si aucun Claude n'est trouvé, prendre le premier modèle disponible
     if (models.length > 0) {
-      console.log('🎯 Modèle par défaut (fallback):', models[0].name);
       return models[0];
     }
 

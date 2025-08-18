@@ -41,7 +41,6 @@ export const exportHandler = async (
     }
 
     // Générer le fichier PPTX
-    console.log('Creating PptxGeneratorService...');
     const generator = new PptxGeneratorService();
     
     console.log('Generating PPTX with options:', {
@@ -57,7 +56,6 @@ export const exportHandler = async (
       exportRequest.options
     );
     
-    console.log('PPTX generated successfully, buffer size:', pptxBuffer.length);
 
     // Vérifier la taille du fichier (limite API Gateway: 10MB)
     const fileSizeInMB = pptxBuffer.length / (1024 * 1024);
@@ -69,7 +67,6 @@ export const exportHandler = async (
     // Générer le nom du fichier
     const fileName = generateFileName(exportRequest.matrixData.name, exportRequest.options);
 
-    console.log(`Generated PPTX file: ${fileName}, size: ${fileSizeInMB.toFixed(2)}MB`);
 
     // Retourner le fichier directement
     return {

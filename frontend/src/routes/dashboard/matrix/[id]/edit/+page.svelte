@@ -27,7 +27,6 @@
     returnContext = NavigationContextService.parseReturnContext(currentUrl);
 
     if (returnContext) {
-      console.log('Navigation context detected:', returnContext);
       // Charger le nom du Business Plan
       loadBusinessPlanName(returnContext.businessPlanId);
     }
@@ -41,7 +40,6 @@
 
     try {
       const savedMatrix = await solutionMatrixStore.updateMatrix($currentMatrix.id, $currentMatrix);
-      console.log('Matrice sauvegardée:', savedMatrix);
 
       // If we have a return context, handle Business Plan association and redirect
       if (returnContext) {
@@ -51,7 +49,6 @@
             savedMatrix.id,
             returnContext.businessPlanId
           );
-          console.log('Matrix associated with Business Plan:', returnContext.businessPlanId);
 
           // Redirect back to Business Plan with the correct tab
           await NavigationContextService.handleReturn(returnContext);
@@ -87,9 +84,7 @@
 
   async function loadBusinessPlanName(businessPlanId: string) {
     try {
-      console.log('Loading business plan name for ID:', businessPlanId);
       const businessPlan = await BusinessPlanService.getById(businessPlanId);
-      console.log('Business plan loaded:', businessPlan);
       businessPlanName = businessPlan.title || 'Business Plan';
     } catch (err) {
       console.error('Erreur lors du chargement du Business Plan:', err);

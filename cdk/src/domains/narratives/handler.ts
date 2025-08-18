@@ -30,7 +30,6 @@ async function getAllVersionsForResponse(sourceType: string, sourceId: string) {
 }
 
 export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
-  console.log('Hybrid handler called with event:', JSON.stringify(event, null, 2));
 
   // Normaliser le chemin pour gérer à la fois /api/narratives et /narratives
   const normalizedPath = event.path.replace(/^\/api/, '');
@@ -58,13 +57,10 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
     // GET /narratives/business-plan/{businessPlanId}
     if (normalizedPath.match(/^\/narratives\/business-plan\/[\w-]+$/) && event.httpMethod === 'GET') {
       const businessPlanId = event.pathParameters?.businessPlanId || 'unknown';
-      console.log('🔍 DEBUG - Récupération narratives pour business plan:', businessPlanId);
 
       try {
         const narratives = await narrativeStorageService.getNarrativesByBusinessPlan(businessPlanId);
-        console.log('🔍 DEBUG - Narratives trouvés dans DynamoDB:', narratives.length);
 
-        console.log('📋 Narratives trouvés pour le Business Plan:', narratives.length);
 
         const narrativeMetadata = narratives.map(narrative => ({
           id: narrative.id,
@@ -106,7 +102,6 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
     if (normalizedPath.match(/^\/narratives\/[\w-]+\/latest$/) && event.httpMethod === 'GET') {
       const id = event.pathParameters?.id || 'unknown';
 
-      console.log('📖 Récupération de la dernière version du narrative:', { id });
 
       try {
         // Récupérer la dernière version (sans spécifier de version)
@@ -115,7 +110,6 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         if (narrative) {
           // Récupérer toutes les versions pour la liste déroulante
           const allVersions = await narrativeStorageService.getNarrativeVersions(id);
-          console.log('📋 Dernière version récupérée:', { version: narrative.version, totalVersions: allVersions.length });
 
           const versionMetadata = allVersions.map(v => ({
             id: v.id,
@@ -167,7 +161,6 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       // Si c'est "latest", ne pas spécifier de version pour récupérer la dernière
       const version = versionParam === 'latest' ? undefined : parseInt(versionParam);
 
-      console.log('📖 Récupération du narrative:', { id, versionParam, version });
 
       try {
         const narrative = await narrativeStorageService.getNarrative(id, version);
@@ -175,7 +168,6 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         if (narrative) {
           // Récupérer toutes les versions pour la liste déroulante
           const allVersions = await narrativeStorageService.getNarrativeVersions(id);
-          console.log('📋 Toutes les versions récupérées:', allVersions.length);
 
           const versionMetadata = allVersions.map(v => ({
             id: v.id,
@@ -200,7 +192,6 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             })
           };
         } else {
-          console.log('❌ Narrative non trouvé:', { id, version });
           return {
             statusCode: 404,
             headers: corsHeaders,
@@ -255,7 +246,6 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
               current.version > latest.version ? current : latest
             );
             contextualPrompt = latestVersion.content;
-            console.log('📝 Contexte automatique récupéré de la version', latestVersion.version);
           }
         } catch (error) {
           console.warn('⚠️ Impossible de récupérer le contexte existant:', error);
@@ -274,9 +264,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         }
 
         // Valider les données de la source
-        console.log('🔍 DEBUG - Validation des données de la source...');
         const validationResult = await validationService.validateSourceData(sourceType, sourceId);
-        console.log('🔍 DEBUG - Résultat de la validation:', validationResult);
 
         if (!validationResult.isValid) {
           console.error('❌ ERREUR - Validation échouée:', validationResult.errorMessage);
@@ -284,7 +272,6 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         }
 
         // Récupérer les données source pour construire le prompt
-        console.log('🔍 DEBUG - Récupération des données de la source...');
         const sourceData = await sourceDataService.getSourceData(sourceTypeEnum, sourceId);
         console.log('🔍 DEBUG - Données de la source récupérées:', {
           id: sourceData.id,
@@ -296,14 +283,12 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         let prompt = buildSimplePrompt(sourceData, sourceTypeEnum, userId);
 
         // Ajouter un timeout pour l'appel Bedrock
-        console.log('🤖 Tentative de génération avec Amazon Bedrock...', { modelId });
         const generatedContent = await Promise.race([
           bedrockService.generateText(prompt, modelId),
           new Promise<string>((_, reject) =>
             setTimeout(() => reject(new Error('Timeout Bedrock')), 25000) // 25 secondes
           )
         ]);
-        console.log('✅ Contenu généré avec succès par Amazon Bedrock');
 
         // Récupérer les narratives existants pour déterminer la prochaine version
         let nextVersion = 1;
@@ -347,7 +332,6 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         // Essayer de le stocker
         try {
           const storedNarrative = await narrativeStorageService.storeNarrative(narrative);
-          console.log('✅ Narrative stocké avec succès dans DynamoDB:', { id: storedNarrative.id, version: storedNarrative.version });
 
           // Utiliser le narrative stocké pour la réponse
           narrative.id = storedNarrative.id;
@@ -398,16 +382,13 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       const requestBody = event.body ? JSON.parse(event.body) : {};
       const userId = requestBody.userId || 'handler';
 
-      console.log('📝 Mise à jour du narrative:', { id, userId, contentLength: requestBody.content?.length });
 
       try {
         // Mettre à jour le narrative
         const updatedNarrative = await narrativeStorageService.updateNarrative(id, requestBody.content, userId);
-        console.log('✅ Narrative mis à jour avec succès:', { id: updatedNarrative.id, version: updatedNarrative.version });
 
         // Récupérer toutes les versions pour la réponse
         const allVersions = await narrativeStorageService.getNarrativeVersions(id);
-        console.log('📋 Versions récupérées:', allVersions.length);
 
         // Convertir en métadonnées pour la réponse
         const versionMetadata = allVersions.map(v => ({
@@ -542,10 +523,8 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
     // GET /narratives/models - Récupère la liste des modèles disponibles
     if (normalizedPath === '/narratives/models' && event.httpMethod === 'GET') {
-      console.log('🔍 DEBUG - Récupération des modèles Bedrock disponibles...');
       try {
         const models = await bedrockService.getAvailableModelsFromAWS();
-        console.log('🔍 DEBUG - Modèles récupérés:', models.length);
 
         return {
           statusCode: 200,
@@ -577,7 +556,6 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
     // GET /narratives/models/debug - Endpoint temporaire pour analyser la structure des modèles
     if (normalizedPath === '/narratives/models/debug' && event.httpMethod === 'GET') {
-      console.log('🔍 DEBUG - Analyse détaillée des modèles Bedrock...');
       try {
         // Appeler directement l'API AWS pour récupérer les modèles bruts
         const { BedrockClient, ListFoundationModelsCommand } = require('@aws-sdk/client-bedrock');
@@ -710,7 +688,6 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
 // Fonction helper pour construire le prompt simplifié
 function buildSimplePrompt(sourceData: any, sourceType: SourceType, userName: string): string {
-  console.log('🔍 DEBUG - Construction du prompt simplifié dans handler');
 
   // Extraire les données nettoyées et pertinentes
   const cleanData = extractCleanData(sourceData, sourceType);
@@ -763,7 +740,6 @@ IMPORTANT:
 
 // Fonction helper pour extraire les données nettoyées
 function extractCleanData(sourceData: any, sourceType: SourceType): string {
-  console.log('🔍 DEBUG - Extraction des données nettoyées dans handler');
 
   let dataText = '';
 
@@ -826,6 +802,5 @@ function extractCleanData(sourceData: any, sourceType: SourceType): string {
     }
   }
 
-  console.log('🔍 DEBUG - Données extraites, longueur:', dataText.length);
   return dataText;
 }

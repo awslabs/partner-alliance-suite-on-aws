@@ -49,7 +49,6 @@ function getUserId(event: APIGatewayProxyEvent): string | undefined {
  * Handler principal pour les analyses Working Backwards
  */
 export const workingBackwardsAnalysisHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
-  console.log('Working Backwards Analysis Handler - Event:', JSON.stringify(event, null, 2));
 
   try {
     const method = event.httpMethod;
@@ -133,7 +132,6 @@ export const workingBackwardsAnalysisHandler = async (event: APIGatewayProxyEven
  * Handler pour les post-its Working Backwards
  */
 export const workingBackwardsPostItHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
-  console.log('Working Backwards Post-it Handler - Event:', JSON.stringify(event, null, 2));
 
   try {
     const method = event.httpMethod;
@@ -176,32 +174,25 @@ export const workingBackwardsPostItHandler = async (event: APIGatewayProxyEvent)
 
       case 'PUT':
         // PUT /working-backwards-postit/{id}
-        console.log('🔄 PUT working-backwards-postit - pathParameters:', pathParameters);
-        console.log('🔄 PUT working-backwards-postit - body:', event.body);
         
         if (!pathParameters.id) {
-          console.log('❌ PUT working-backwards-postit - ID manquant');
           return createResponse(400, { error: 'ID requis' });
         }
 
         if (!event.body) {
-          console.log('❌ PUT working-backwards-postit - Corps de requête manquant');
           return createResponse(400, { error: 'Corps de requête requis' });
         }
 
         try {
           const bodyData = JSON.parse(event.body);
-          console.log('📋 PUT working-backwards-postit - Données parsées:', JSON.stringify(bodyData, null, 2));
           
           const updateRequest: UpdateWorkingBackwardsPostItRequest = {
             id: pathParameters.id,
             ...bodyData
           };
           
-          console.log('📤 PUT working-backwards-postit - Requête finale:', JSON.stringify(updateRequest, null, 2));
 
           const updatedPostIt = await workingBackwardsService.updatePostIt(updateRequest, userId);
-          console.log('✅ PUT working-backwards-postit - Mise à jour réussie:', updatedPostIt.id);
           return createResponse(200, updatedPostIt);
         } catch (parseError) {
           console.error('❌ PUT working-backwards-postit - Erreur parsing JSON:', parseError);
@@ -233,7 +224,6 @@ export const workingBackwardsPostItHandler = async (event: APIGatewayProxyEvent)
  * Handler pour les actions spéciales sur les post-its (vote/unvote)
  */
 export const workingBackwardsPostItActionHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
-  console.log('Working Backwards Post-it Action Handler - Event:', JSON.stringify(event, null, 2));
 
   try {
     const method = event.httpMethod;

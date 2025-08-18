@@ -24,10 +24,8 @@ export class WorkingBackwardsPptxService {
     if (this.pptx) return;
 
     try {
-      console.log('Initializing PptxGenJS for Working Backwards...');
       const PptxGenJS = require('pptxgenjs');
       this.pptx = new PptxGenJS();
-      console.log('PptxGenJS initialized successfully for Working Backwards');
     } catch (error: any) {
       console.error('Failed to load pptxgenjs:', {
         error: error.message,
@@ -46,7 +44,6 @@ export class WorkingBackwardsPptxService {
     options: WorkingBackwardsExportOptions = {}
   ): Promise<Buffer> {
     try {
-      console.log('Starting Working Backwards PPTX generation...');
 
       // Initialiser PptxGenJS
       await this.initializePptxGenJS();
@@ -73,9 +70,7 @@ export class WorkingBackwardsPptxService {
       this.addWorkingBackwardsColumns(slide, exportData);
 
       // Générer le buffer
-      console.log('Generating PPTX buffer...');
       const pptxBuffer = await this.pptx.write({ outputType: 'nodebuffer' });
-      console.log('PPTX buffer generated successfully, size:', pptxBuffer.length);
 
       return pptxBuffer;
 

@@ -61,14 +61,11 @@ export class NarrativeService {
    */
   async getNarrativesForBusinessPlan(businessPlanId: string): Promise<NarrativeListResponse> {
     const url = `${NarrativeService.BASE_URL}/business-plan/${businessPlanId}`;
-    console.log('🔍 DEBUG - Appel API pour récupérer les narratives:', url);
     
     try {
       const response = await apiService.get<NarrativeListResponse>(url);
-      console.log('🔍 DEBUG - Réponse API narratives:', response.data);
       
       if (response.data && response.data.narratives !== undefined) {
-        console.log('🔍 DEBUG - Narratives trouvés:', response.data.narratives.length);
         return response.data;
       }
       // Si la structure est différente, lancer une erreur explicite

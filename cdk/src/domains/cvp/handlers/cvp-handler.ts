@@ -15,7 +15,6 @@ import {
 const cvpService = new CVPService();
 
 export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
-  console.log('📥 CVP Handler - Event:', JSON.stringify(event, null, 2));
 
   try {
     // Gestion CORS pour les requêtes OPTIONS
@@ -28,7 +27,6 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
     const queryStringParameters = event.queryStringParameters || {};
     const userId = event.requestContext?.authorizer?.claims?.sub || 'anonymous';
 
-    console.log('🔍 Method:', method, 'Path:', pathParameters, 'Query:', queryStringParameters);
 
     switch (method) {
       case 'GET':
@@ -91,7 +89,6 @@ async function handleCreateCVP(body: string | null, userId?: string): Promise<AP
     }
 
     const data: CreateCVPRequest = JSON.parse(body);
-    console.log('📝 Création CVP:', data);
 
     const cvp = await cvpService.createCVP(data, userId);
 
@@ -109,7 +106,6 @@ async function handleCreateCVP(body: string | null, userId?: string): Promise<AP
  */
 async function handleGetCVP(id: string): Promise<APIGatewayProxyResult> {
   try {
-    console.log('🔍 Récupération CVP:', id);
 
     const cvp = await cvpService.getCVP(id);
 
@@ -136,7 +132,6 @@ async function handleUpdateCVP(id: string, body: string | null, userId?: string)
     }
 
     const data: UpdateCVPRequest = JSON.parse(body);
-    console.log('✏️ Mise à jour CVP:', id, data);
 
     const cvp = await cvpService.updateCVP(id, data, userId);
 
@@ -157,7 +152,6 @@ async function handleUpdateCVP(id: string, body: string | null, userId?: string)
  */
 async function handleDeleteCVP(id: string): Promise<APIGatewayProxyResult> {
   try {
-    console.log('🗑️ Suppression CVP:', id);
 
     await cvpService.deleteCVP(id);
 
@@ -183,7 +177,6 @@ async function handleListCVPs(queryParams: Record<string, string | undefined>): 
     const status = queryParams.status;
     const search = queryParams.search;
 
-    console.log('📋 Liste CVP:', { page, limit, status, search });
 
     const result = await cvpService.listCVPs({
       page,
@@ -206,7 +199,6 @@ async function handleListCVPs(queryParams: Record<string, string | undefined>): 
  */
 async function handleGetStats(): Promise<APIGatewayProxyResult> {
   try {
-    console.log('📊 Statistiques CVP');
 
     const stats = await cvpService.getCVPStats();
 

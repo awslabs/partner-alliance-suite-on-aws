@@ -22,13 +22,10 @@ export class PptxGeneratorService {
     if (this.pptx) return;
 
     try {
-      console.log('Initializing PptxGenJS...');
       // Import dynamique avec require pour éviter les erreurs TypeScript
       const PptxGenJS = require('pptxgenjs');
-      console.log('PptxGenJS loaded successfully');
       this.pptx = new PptxGenJS();
       this.initializePresentation();
-      console.log('PptxGenJS initialized successfully');
     } catch (error: any) {
       console.error('Failed to load pptxgenjs:', {
         error: error.message,
@@ -67,28 +64,22 @@ export class PptxGeneratorService {
     options: ExportOptions = { includeMatrix: true, includeRoadmap: false }
   ): Promise<Buffer> {
     try {
-      console.log('Starting PPTX generation...');
       
       // Initialiser PptxGenJS si nécessaire
       await this.initializePptxGenJS();
-      console.log('PptxGenJS initialized');
 
       // Générer directement les slides de matrice (pas de slide de titre séparé)
       if (options.includeMatrix) {
-        console.log('Adding matrix slides...');
         await this.addMatrixSlides(matrixData);
       }
 
       // Générer le slide de roadmap si demandé
       if (options.includeRoadmap && roadmapData) {
-        console.log('Adding roadmap slide...');
         await this.addRoadmapSlide(roadmapData);
       }
 
       // Générer le buffer
-      console.log('Generating PPTX buffer...');
       const pptxBuffer = await this.pptx.write({ outputType: 'nodebuffer' });
-      console.log('PPTX buffer generated successfully, size:', pptxBuffer.length);
       
       return pptxBuffer;
 
@@ -114,17 +105,14 @@ export class PptxGeneratorService {
     const totalCols = matrixData.verticals.length;
     const totalRows = matrixData.horizontals.length;
     
-    console.log(`Matrix size: ${totalRows} rows × ${totalCols} cols`);
     
     // Si la matrice est petite, un seul slide suffit
     if (totalCols <= maxCols - 1 && totalRows <= maxRows - 1) {
-      console.log('Matrix fits in single slide');
       await this.addMatrixSlide(matrixData);
       return;
     }
     
     // Diviser la matrice en plusieurs slides
-    console.log('Matrix too large, splitting into multiple slides');
     
     const colChunks = Math.ceil(totalCols / (maxCols - 1));
     const rowChunks = Math.ceil(totalRows / (maxRows - 1));
@@ -152,7 +140,6 @@ export class PptxGeneratorService {
           ? `${matrixData.name} - Partie ${slideNumber}/${colChunks * rowChunks}`
           : matrixData.name;
         
-        console.log(`Creating slide ${slideNumber}: rows ${startRow}-${endRow-1}, cols ${startCol}-${endCol-1}`);
         await this.addMatrixSlide(subMatrix, slideTitle);
         slideNumber++;
       }

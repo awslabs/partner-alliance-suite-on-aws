@@ -73,7 +73,6 @@ export class BedrockService {
   constructor() {
     // Initialiser les clients Bedrock
     const region = process.env.AWS_REGION || 'us-east-1';
-    console.log('🔍 DEBUG - Initialisation Bedrock dans la région:', region);
     this.client = new BedrockRuntimeClient({ region });
     this.bedrockClient = new BedrockClient({ region });
 
@@ -96,17 +95,13 @@ export class BedrockService {
    */
   public async getAvailableModelsFromAWS(): Promise<BedrockModel[]> {
     try {
-      console.log('🔍 DEBUG - Récupération des modèles disponibles depuis AWS Bedrock...');
 
       const command = new ListFoundationModelsCommand({
         byOutputModality: 'TEXT' // Filtrer uniquement les modèles orientés texte
       });
 
-      console.log('🔍 DEBUG - Envoi de la commande ListFoundationModels...');
       const response = await this.bedrockClient.send(command);
 
-      console.log('🔍 DEBUG - Réponse reçue de AWS Bedrock');
-      console.log('🔍 DEBUG - Nombre total de modèles retournés par AWS:', response.modelSummaries?.length || 0);
 
       if (!response.modelSummaries) {
         console.warn('⚠️ Aucun modèle trouvé dans la réponse AWS');
@@ -114,17 +109,7 @@ export class BedrockService {
       }
 
       // Log des premiers modèles pour debug avec structure complète
-      console.log('🔍 DEBUG - Premiers modèles retournés par AWS:');
       response.modelSummaries.slice(0, 10).forEach((model, index) => {
-        console.log(`  ${index + 1}. ID: ${model.modelId}`);
-        console.log(`      Name: ${model.modelName}`);
-        console.log(`      Provider: ${model.providerName}`);
-        console.log(`      Input Modalities: ${model.inputModalities?.join(', ')}`);
-        console.log(`      Output Modalities: ${model.outputModalities?.join(', ')}`);
-        console.log(`      Inference Types: ${model.inferenceTypesSupported?.join(', ')}`);
-        console.log(`      Customizations: ${model.customizationsSupported?.join(', ')}`);
-        console.log(`      Response Streaming: ${model.responseStreamingSupported}`);
-        console.log('      ---');
       });
 
       // Log spécial pour analyser les doublons Amazon Nova Lite
@@ -132,15 +117,7 @@ export class BedrockService {
         m.modelName?.toLowerCase().includes('nova') && m.modelName?.toLowerCase().includes('lite')
       );
       if (novaLiteModels.length > 1) {
-        console.log('🔍 DEBUG - Analyse des modèles Nova Lite en doublon:');
         novaLiteModels.forEach((model, index) => {
-          console.log(`  Nova Lite ${index + 1}:`);
-          console.log(`    ID: ${model.modelId}`);
-          console.log(`    Name: ${model.modelName}`);
-          console.log(`    Provider: ${model.providerName}`);
-          console.log(`    Input: ${model.inputModalities?.join(', ')}`);
-          console.log(`    Output: ${model.outputModalities?.join(', ')}`);
-          console.log('    ---');
         });
       }
 
@@ -152,7 +129,6 @@ export class BedrockService {
 
         // Filtrer les modèles non-texte (vidéo, image, etc.)
         if (this.isNonTextModel(model.modelId)) {
-          console.log(`🚫 Modèle exclu (non-texte): ${model.modelId} - ${model.modelName}`);
           continue;
         }
 
@@ -219,17 +195,13 @@ export class BedrockService {
         });
       }
 
-      console.log(`🔍 DEBUG - ${supportedModels.length} modèles supportés trouvés sur ${response.modelSummaries.length} modèles AWS`);
       
       // Log des modèles finalement retournés
-      console.log('🔍 DEBUG - Modèles finalement retournés:');
       supportedModels.forEach((model, index) => {
-        console.log(`  ${index + 1}. ${model.id} - ${model.name} (${model.provider})`);
       });
 
       // Dédupliquer les modèles avant de les retourner
       const deduplicatedModels = this.deduplicateModels(supportedModels);
-      console.log(`🔍 DEBUG - ${deduplicatedModels.length} modèles après déduplication sur ${supportedModels.length} modèles initiaux`);
 
       // Si aucun modèle supporté n'est trouvé, utiliser la liste statique
       return deduplicatedModels.length > 0 ? deduplicatedModels : this.availableModels;
@@ -267,7 +239,6 @@ export class BedrockService {
       } else {
         // Plusieurs versions, sélectionner la meilleure
         const bestModel = this.selectBestModel(groupModels);
-        console.log(`🔍 DEBUG - Déduplication ${baseKey}: ${groupModels.length} versions -> gardé ${bestModel.id}`);
         deduplicatedModels.push(bestModel);
       }
     });
@@ -400,19 +371,13 @@ export class BedrockService {
     this.lastPrompt = prompt;
 
     // Afficher le prompt complet pour le débogage
-    console.log('🔍 DEBUG - PROMPT COMPLET ENVOYÉ À BEDROCK:');
-    console.log('=== DÉBUT DU PROMPT ===');
-    console.log(prompt);
-    console.log('=== FIN DU PROMPT ===');
 
     try {
       // Déterminer si le modèle nécessite un inference profile
       const effectiveModelId = await this.resolveModelId(selectedModelId);
-      console.log('🔍 DEBUG - Model ID effectif:', effectiveModelId);
 
       // Préparer le payload selon le type de modèle
       const payload = this.preparePayload(selectedModelId, prompt, modelInfo);
-      console.log('🔍 DEBUG - Payload préparé:', JSON.stringify(payload).substring(0, 500) + '...');
 
       // Créer la commande d'invocation avec le model ID effectif
       const command = new InvokeModelCommand({
@@ -423,9 +388,7 @@ export class BedrockService {
       });
 
       // Invoquer le modèle
-      console.log('🔍 DEBUG - Envoi de la commande à Bedrock...');
       const response = await this.client.send(command);
-      console.log('🔍 DEBUG - Réponse reçue de Bedrock');
 
       // Décoder et extraire la réponse selon le type de modèle
       const generatedText = this.extractResponse(selectedModelId, response.body);
@@ -474,8 +437,6 @@ Erreur originale: ${error.message}`;
     // Vérifier si le modèle nécessite un inference profile
     if (modelToProfileMapping[modelId]) {
       const profileId = modelToProfileMapping[modelId];
-      console.log(`🔍 DEBUG - Modèle ${modelId} nécessite un inference profile`);
-      console.log(`✅ Utilisation du profile système: ${profileId}`);
       return profileId;
     }
     

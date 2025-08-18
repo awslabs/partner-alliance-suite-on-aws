@@ -56,8 +56,6 @@
       if (!selectedModel && availableModels.length > 0) {
         selectedModel = bedrockService.findDefaultModel(availableModels);
       }
-      console.log('🔍 DEBUG - Modèles chargés avec succès:', availableModels.length);
-      console.log('🔍 DEBUG - Modèles organisés par provider:', Object.keys(organizedModels));
     } catch (error) {
       logger.error("ERREUR CRITIQUE - Impossible de charger les modèles:", error);
       // Pas de fallback - laisser l'erreur visible
@@ -73,13 +71,6 @@
   async function analyzeModels() {
     try {
       const debugInfo = await bedrockService.getModelsDebugInfo();
-      console.log('=== ANALYSE DES MODÈLES ===');
-      console.log('Réponse complète:', debugInfo);
-      console.log('Total modèles:', debugInfo.totalModels);
-      console.log('Nova Lite en doublon:', debugInfo.novaLiteCount);
-      console.log('Modèles Nova Lite:', debugInfo.novaLiteModels);
-      console.log('Tous les modèles Nova:', debugInfo.allNovaModels);
-      console.log('Échantillon de modèles:', debugInfo.sampleModels);
       
       // Afficher dans une alerte pour faciliter la lecture
       alert(`Analyse des modèles:
@@ -94,17 +85,14 @@
 
   // Fonction pour charger les narratives
   async function loadNarratives() {
-    console.log('🔍 DEBUG - Chargement des narratives pour:', { sourceType, sourceId });
     loading = true;
     error = null;
     
     try {
       const response = await narrativeService.getNarrativesBySourceType(sourceType, sourceId);
-      console.log('🔍 DEBUG - Réponse reçue:', response);
       versions = response.narratives;
       
       if (versions.length > 0) {
-        console.log('🔍 DEBUG - Narratives trouvés:', versions.length);
         // Trier les versions par numéro décroissant pour s'assurer que la plus récente est en premier
         versions.sort((a, b) => b.version - a.version);
         
@@ -112,7 +100,6 @@
         await loadNarrativeVersion(versions[0].id, versions[0].version);
         selectedVersionIndex = 0;
       } else {
-        console.log('🔍 DEBUG - Aucun narrative trouvé');
         currentNarrative = null;
         narrativeResponse = null;
       }

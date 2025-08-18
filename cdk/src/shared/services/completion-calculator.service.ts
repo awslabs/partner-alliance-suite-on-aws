@@ -407,7 +407,6 @@ export class CompletionCalculatorService {
    */
   invalidateCompletionCache(businessPlanId: string): void {
     this.completionCache.delete(businessPlanId);
-    console.log(`Completion cache invalidated for Business Plan: ${businessPlanId}`);
   }
 
   /**
@@ -415,7 +414,6 @@ export class CompletionCalculatorService {
    */
   invalidateAllCompletionCache(): void {
     this.completionCache.clear();
-    console.log('All completion cache invalidated');
   }
 
   /**
@@ -434,7 +432,6 @@ export class CompletionCalculatorService {
     expiredKeys.forEach(key => this.completionCache.delete(key));
     
     if (expiredKeys.length > 0) {
-      console.log(`Cleaned ${expiredKeys.length} expired completion cache entries`);
     }
   }
 

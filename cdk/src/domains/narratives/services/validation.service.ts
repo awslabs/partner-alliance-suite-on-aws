@@ -75,7 +75,6 @@ export class ValidationService {
         if (sourceTypeEnum === SourceType.BUSINESS_PLAN) {
           const isSwotComplete = sourceDataService.isSwotAnalysisComplete(sourceData.swotAnalysis);
           if (!isSwotComplete) {
-            console.log('⚠️ DEBUG - Analyse SWOT incomplète pour le Business Plan, mais génération autorisée');
             // Ne pas faire échouer la validation, mais logger l'avertissement
           }
         }

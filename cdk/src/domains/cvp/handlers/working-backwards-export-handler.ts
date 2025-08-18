@@ -40,7 +40,6 @@ export const workingBackwardsExportHandler = async (
     }
 
     // Générer le fichier PPTX
-    console.log('Creating WorkingBackwardsPptxService...');
     const generator = new WorkingBackwardsPptxService();
     
     console.log('Generating Working Backwards PPTX with data:', {
@@ -55,7 +54,6 @@ export const workingBackwardsExportHandler = async (
       exportRequest.options
     );
     
-    console.log('Working Backwards PPTX generated successfully, buffer size:', pptxBuffer.length);
 
     // Vérifier la taille du fichier (limite API Gateway: 10MB)
     const fileSizeInMB = pptxBuffer.length / (1024 * 1024);
@@ -67,7 +65,6 @@ export const workingBackwardsExportHandler = async (
     // Générer le nom du fichier
     const fileName = generateFileName(exportRequest.analysisData.title);
 
-    console.log(`Generated Working Backwards PPTX file: ${fileName}, size: ${fileSizeInMB.toFixed(2)}MB`);
 
     // Retourner le fichier directement
     return {

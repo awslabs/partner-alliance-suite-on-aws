@@ -101,7 +101,6 @@ export class SourceDataService {
       const item = result.Item;
       
       // Debug: Log des données récupérées
-      console.log('🔍 DEBUG - Données brutes récupérées de DynamoDB:', JSON.stringify(item, null, 2));
       
       return {
         id: item.id,
@@ -185,7 +184,6 @@ export class SourceDataService {
       };
       
       // Debug: Log des données extraites
-      console.log('🔍 DEBUG - Données extraites pour solution matrix:', JSON.stringify(extractedData, null, 2));
       
       return extractedData;
     } else {
@@ -286,11 +284,9 @@ export class SourceDataService {
    * @returns true si les données sont complètes, false sinon
    */
   public isSourceDataComplete(sourceData: SourceData): boolean {
-    console.log('🔍 DEBUG - Validation des données source:', JSON.stringify(sourceData, null, 2));
     
     // Vérifier les données de base
     if (!sourceData.id || !sourceData.name) {
-      console.log('❌ DEBUG - Données de base manquantes: id ou name');
       return false;
     }
 
@@ -309,7 +305,6 @@ export class SourceDataService {
         
         if (!matrixData.verticalHeaders || !matrixData.horizontalHeaders || 
             matrixData.verticalHeaders.length === 0 || matrixData.horizontalHeaders.length === 0) {
-          console.log('❌ DEBUG - Headers manquants ou vides');
           return false;
         }
         
@@ -317,7 +312,6 @@ export class SourceDataService {
         const cells = matrixData.cells || {};
         const cellKeys = Object.keys(cells);
         if (cellKeys.length === 0) {
-          console.log('❌ DEBUG - Aucune cellule remplie');
           return false;
         }
       } else if ('problem' in sourceData.data) {
@@ -348,13 +342,11 @@ export class SourceDataService {
     });
     
     if (!roadmapData) {
-      console.log('❌ DEBUG - Pas de roadmap');
       return false;
     }
 
     // Vérifier qu'il y a au moins un workstream
     if (!roadmapData.workstreams || roadmapData.workstreams.length === 0) {
-      console.log('❌ DEBUG - Pas de workstreams');
       return false;
     }
 
@@ -364,12 +356,10 @@ export class SourceDataService {
     );
 
     if (!hasActivities) {
-      console.log('❌ DEBUG - Pas d\'activités dans les workstreams');
       return false;
     }
 
     // Les milestones sont optionnels - si on a des workstreams avec des activités, c'est suffisant
-    console.log('✅ DEBUG - Roadmap valide');
     return true;
   }
 
@@ -380,7 +370,6 @@ export class SourceDataService {
    */
   private async getSwotAnalysis(businessPlanId: string): Promise<SwotAnalysis> {
     try {
-      console.log('🔍 DEBUG - Récupération SWOT pour Business Plan:', businessPlanId);
 
       // Récupérer tous les éléments SWOT pour ce Business Plan
       const command = new GetCommand({
@@ -391,7 +380,6 @@ export class SourceDataService {
       const result = await this.dynamoDb.send(command);
       
       if (!result.Item || !result.Item.items) {
-        console.log('⚠️ DEBUG - Aucun élément SWOT trouvé pour le Business Plan:', businessPlanId);
         return {
           strengths: [],
           weaknesses: [],
@@ -436,7 +424,6 @@ export class SourceDataService {
    */
   private async getBusinessPlanRoadmap(businessPlanId: string): Promise<RoadmapData> {
     try {
-      console.log('🔍 DEBUG - Récupération roadmap pour Business Plan:', businessPlanId);
 
       // Chercher une roadmap avec businessPlanId dans les tables existantes
       // D'abord essayer dans la table des matrices de solutions
@@ -448,7 +435,6 @@ export class SourceDataService {
       let result = await this.dynamoDb.send(matrixCommand);
       
       if (result.Item && result.Item.roadmap) {
-        console.log('✅ DEBUG - Roadmap trouvée dans la matrice de solutions');
         return this.formatRoadmapData(result.Item.roadmap);
       }
 
@@ -461,11 +447,9 @@ export class SourceDataService {
       result = await this.dynamoDb.send(cvpCommand);
       
       if (result.Item && result.Item.roadmap) {
-        console.log('✅ DEBUG - Roadmap trouvée dans les CVPs');
         return this.formatRoadmapData(result.Item.roadmap);
       }
 
-      console.log('⚠️ DEBUG - Aucune roadmap trouvée pour le Business Plan:', businessPlanId);
       return {
         workstreams: [],
         milestones: []
@@ -494,7 +478,6 @@ export class SourceDataService {
     });
 
     if (!swotAnalysis) {
-      console.log('❌ DEBUG - Pas d\'analyse SWOT');
       return false;
     }
 
@@ -514,7 +497,6 @@ export class SourceDataService {
         hasThreats
       });
     } else {
-      console.log('✅ DEBUG - Analyse SWOT complète');
     }
 
     return isComplete;

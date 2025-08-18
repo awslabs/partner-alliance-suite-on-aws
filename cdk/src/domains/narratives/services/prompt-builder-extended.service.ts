@@ -12,44 +12,30 @@ export class PromptBuilderExtendedService {
      * @returns Prompt formaté pour Amazon Bedrock
      */
     public buildNarrativePrompt(sourceData: SourceData, sourceType: SourceType, userName: string = "Alliance Lead"): string {
-        console.log('🔍 DEBUG - Début de la construction du prompt narratif (version 1 restaurée)');
-        console.log('🔍 DEBUG - Type de source:', sourceType === SourceType.SOLUTION_MATRIX ? 'Business Plan' : 'CVP');
-        console.log('🔍 DEBUG - Nom d\'utilisateur:', userName);
 
         try {
             // Extraire les dates de la roadmap
-            console.log('🔍 DEBUG - Extraction des dates de la roadmap...');
             const roadmapStartDate = this.extractRoadmapStartDate(sourceData.roadmap);
             const roadmapEndDate = this.extractRoadmapEndDate(sourceData.roadmap);
-            console.log('🔍 DEBUG - Dates de la roadmap:', roadmapStartDate, '-', roadmapEndDate);
 
             // Construire les différentes parties du prompt
-            console.log('🔍 DEBUG - Construction de la persona...');
             const persona = this.buildPersonaIntroduction(sourceType);
 
-            console.log('🔍 DEBUG - Construction des règles...');
             const rules = this.buildRules();
 
-            console.log('🔍 DEBUG - Construction de la structure...');
             const structure = this.buildStructure();
 
-            console.log('🔍 DEBUG - Construction des contraintes...');
             const constraints = this.buildConstraints();
 
-            console.log('🔍 DEBUG - Construction des instructions de formatage strict...');
             const strictFormatting = this.buildStrictFormattingInstructions();
 
-            console.log('🔍 DEBUG - Construction du contexte de la source...');
             const sourceContext = this.buildSourceContext(sourceData, sourceType);
 
-            console.log('🔍 DEBUG - Construction du contexte de la roadmap...');
             const roadmapContext = this.buildRoadmapContext(sourceData.roadmap);
 
-            console.log('🔍 DEBUG - Construction des instructions de génération...');
             const generationInstructions = this.buildGenerationInstructions();
 
             // Assembler le prompt complet
-            console.log('🔍 DEBUG - Assemblage du prompt complet...');
             const prompt = `PERSONA ET CONTEXTE:
 ${persona}
 
@@ -90,15 +76,12 @@ IMPORTANT - FORMATAGE STRICT DU BUSINESS PLAN:
 9. PHRASES COURTES - Maximum 15-20 mots par phrase
 10. PERSPECTIVE ALLIANCE LEAD - Rédiger comme un Alliance Lead présentant un business plan aux exécutifs`;
 
-            console.log('🔍 DEBUG - Prompt construit avec succès, longueur:', prompt.length);
 
             // Valider le prompt généré
-            console.log('🔍 DEBUG - Validation du prompt généré...');
             const validation = this.validateGeneratedPrompt(prompt);
             if (!validation.isValid) {
                 console.warn('⚠️ ATTENTION - Violations détectées dans le prompt généré:', validation.violations);
             } else {
-                console.log('🔍 DEBUG - Prompt validé avec succès');
             }
 
             return prompt;

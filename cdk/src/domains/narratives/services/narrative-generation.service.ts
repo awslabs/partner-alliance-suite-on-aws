@@ -28,7 +28,6 @@ export class NarrativeGenerationService {
    * @returns Le narrative généré
    */
   public async generateNarrative(sourceType: string, sourceId: string, userId: string): Promise<Narrative> {
-    console.log('🔍 DEBUG - Génération du narrative avec support SWOT:', { sourceType, sourceId, userId });
 
     try {
       // Valider les données de la source
@@ -63,7 +62,6 @@ export class NarrativeGenerationService {
 
       // Construire le prompt avec le service étendu (version 1 restaurée)
       const prompt = promptBuilderExtendedService.buildNarrativePrompt(sourceData, sourceTypeEnum, userId);
-      console.log('🔍 DEBUG - Prompt étendu construit, longueur:', prompt.length);
 
       // Stocker le prompt pour le débogage
       NarrativeGenerationService.lastPrompt = prompt;
@@ -74,9 +72,7 @@ export class NarrativeGenerationService {
       }
 
       // Générer le contenu avec Bedrock
-      console.log('🔍 DEBUG - Génération avec Bedrock...');
       const rawContent = await bedrockService.generateText(prompt);
-      console.log('🔍 DEBUG - Contenu brut généré, longueur:', rawContent.length);
 
       // Traiter la réponse
       const processedContent = this.processBedrockResponse(rawContent);
@@ -120,7 +116,6 @@ export class NarrativeGenerationService {
    * @returns Contenu nettoyé
    */
   private processBedrockResponse(rawContent: string): string {
-    console.log('🔍 DEBUG - Traitement simplifié de la réponse de Bedrock');
     
     if (!rawContent || rawContent.trim() === '') {
       throw new Error('Le contenu généré est vide');
@@ -138,7 +133,6 @@ export class NarrativeGenerationService {
       cleanContent = cleanContent.substring(0, 3450) + '...';
     }
 
-    console.log('🔍 DEBUG - Contenu traité, longueur finale:', cleanContent.length);
     return cleanContent;
   }
 
@@ -150,7 +144,6 @@ export class NarrativeGenerationService {
    * @returns Prompt formaté avec intégration SWOT
    */
   private buildPromptWithSwotIntegration(sourceData: any, sourceType: SourceType, userName: string): string {
-    console.log('🔍 DEBUG - Construction du prompt avec intégration SWOT');
     
     // Extraire les données nettoyées et pertinentes
     const cleanData = this.extractCleanData(sourceData, sourceType);
@@ -226,7 +219,6 @@ ${swotData ? '- Intégrer naturellement les insights SWOT sans mentionner explic
    * @returns Données formatées pour le prompt
    */
   private extractCleanData(sourceData: any, sourceType: SourceType): string {
-    console.log('🔍 DEBUG - Extraction des données nettoyées');
     
     let dataText = '';
     
@@ -293,7 +285,6 @@ ${swotData ? '- Intégrer naturellement les insights SWOT sans mentionner explic
       }
     }
     
-    console.log('🔍 DEBUG - Données extraites, longueur:', dataText.length);
     return dataText;
   }
 
@@ -303,10 +294,8 @@ ${swotData ? '- Intégrer naturellement les insights SWOT sans mentionner explic
    * @returns Données SWOT formatées ou null si pas de SWOT
    */
   private extractSwotData(sourceData: any): string | null {
-    console.log('🔍 DEBUG - Extraction des données SWOT');
     
     if (!sourceData.swotAnalysis) {
-      console.log('⚠️ DEBUG - Pas d\'analyse SWOT disponible');
       return null;
     }
 
@@ -360,11 +349,9 @@ ${swotData ? '- Intégrer naturellement les insights SWOT sans mentionner explic
     }
 
     if (swotText === '') {
-      console.log('⚠️ DEBUG - Analyse SWOT vide');
       return null;
     }
 
-    console.log('🔍 DEBUG - Données SWOT extraites, longueur:', swotText.length);
     return swotText;
   }
 
@@ -420,7 +407,6 @@ ${swotData ? '- Intégrer naturellement les insights SWOT sans mentionner explic
    * @returns Narrative avec informations sur les éléments manquants
    */
   public async generateNarrativeWithMissingElementsDetection(sourceType: string, sourceId: string, userId: string): Promise<{ narrative: Narrative; missingElements: string[] }> {
-    console.log('🔍 DEBUG - Génération avec détection des éléments manquants');
 
     const narrative = await this.generateNarrative(sourceType, sourceId, userId);
     
