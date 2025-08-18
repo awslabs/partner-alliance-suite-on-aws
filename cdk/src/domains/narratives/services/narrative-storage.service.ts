@@ -315,8 +315,8 @@ export class NarrativeStorageService {
       throw new Error('Le narrative doit avoir un contenu');
     }
 
-    if (!narrative.solutionMatrixId && !narrative.cvpId) {
-      throw new Error('Le narrative doit être associé à une matrice de solutions ou à un CVP');
+    if (!narrative.solutionMatrixId && !narrative.cvpId && !narrative.businessPlanId) {
+      throw new Error('Le narrative doit être associé à une matrice de solutions, un CVP ou un Business Plan');
     }
   }
 
