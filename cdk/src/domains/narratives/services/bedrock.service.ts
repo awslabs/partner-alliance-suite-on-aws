@@ -125,6 +125,12 @@ export class BedrockService {
       for (const model of response.modelSummaries) {
         if (!model.modelId || !model.modelName) continue;
 
+        // Filtrer les modèles non-texte (vidéo, image, etc.)
+        if (this.isNonTextModel(model.modelId)) {
+          console.log(`🚫 Modèle exclu (non-texte): ${model.modelId} - ${model.modelName}`);
+          continue;
+        }
+
         // Mapper TOUS les modèles disponibles (pas seulement les connus)
         let provider = 'Unknown';
         let maxTokens = 4096;
@@ -203,6 +209,34 @@ export class BedrockService {
       console.error('❌ ERREUR - Impossible de récupérer les modèles depuis AWS:', error);
       throw error;
     }
+  }
+
+  /**
+   * Vérifie si un modèle est orienté non-texte (vidéo, image, etc.)
+   * @param modelId ID du modèle à vérifier
+   * @returns true si le modèle n'est pas orienté texte
+   */
+  private isNonTextModel(modelId: string): boolean {
+    const nonTextModels = [
+      // Modèles vidéo
+      'amazon.reel',
+      'amazon.nova-reel',
+      
+      // Modèles image
+      'amazon.titan-image',
+      'stability.stable-diffusion',
+      'amazon.nova-canvas',
+      
+      // Modèles multimodaux orientés image/vidéo
+      'anthropic.claude-3-5-sonnet-20241022-v2:0', // Version multimodale
+      
+      // Autres modèles non-texte
+      'ai21.j2-ultra-v1', // Modèle deprecated
+      'ai21.j2-mid-v1',   // Modèle deprecated
+    ];
+
+    // Vérifier si le modelId commence par un des préfixes non-texte
+    return nonTextModels.some(nonTextModel => modelId.startsWith(nonTextModel));
   }
 
   /**
