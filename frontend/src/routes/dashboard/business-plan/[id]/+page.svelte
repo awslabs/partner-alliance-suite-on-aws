@@ -181,30 +181,20 @@
         role="button"
         tabindex="0"
       >
-        <div class="card-body relative py-5">
-          <!-- Icône avec indicateur intégré - espacement uniforme -->
-          <div class="absolute top-4 left-4">
-            <div class="relative">
-              <Icon name="swot" size="2xl" className="text-primary w-16 h-16" />
-              {#if $currentBusinessPlan.hasSwot}
-                <div class="absolute -bottom-1 -right-1 w-7 h-7 bg-success rounded-full flex items-center justify-center border-2 border-white">
-                  <Icon name="check" size="sm" className="text-white w-4 h-4" />
-                </div>
-              {:else}
-                <div class="absolute -bottom-1 -right-1 w-7 h-7 bg-base-300 rounded-full flex items-center justify-center border-2 border-white">
-                  <Icon name="plus" size="sm" className="text-white w-4 h-4" />
-                </div>
-              {/if}
-            </div>
-          </div>
+        <div class="card-body py-6">
+          <!-- Titre avec icône et coche -->
+          <h3 class="card-title text-lg mb-3 flex items-center gap-2">
+            <Icon name="swot" size="sm" className="text-primary" />
+            SWOT
+            {#if $currentBusinessPlan.hasSwot}
+              <Icon name="check-circle-fill" size="sm" className="text-success" />
+            {/if}
+          </h3>
           
-          <!-- Contenu décalé et aligné verticalement -->
-          <div class="ml-24 flex flex-col justify-center min-h-[64px]">
-            <h3 class="card-title text-lg mb-1">SWOT</h3>
-            <p class="text-base-content/70 text-sm leading-tight">
-              Analyse des forces, faiblesses, opportunités et menaces
-            </p>
-          </div>
+          <!-- Description -->
+          <p class="text-base-content/70 text-sm leading-relaxed">
+            Analyse des forces, faiblesses, opportunités et menaces
+          </p>
         </div>
       </div>
 
@@ -216,30 +206,20 @@
         role="button"
         tabindex="0"
       >
-        <div class="card-body relative py-5">
-          <!-- Icône avec indicateur intégré - espacement uniforme -->
-          <div class="absolute top-4 left-4">
-            <div class="relative">
-              <Icon name="squares-2x2" size="2xl" className="text-secondary w-16 h-16" />
-              {#if $currentBusinessPlan.hasMatrix}
-                <div class="absolute -bottom-1 -right-1 w-7 h-7 bg-success rounded-full flex items-center justify-center border-2 border-white">
-                  <Icon name="check" size="sm" className="text-white w-4 h-4" />
-                </div>
-              {:else}
-                <div class="absolute -bottom-1 -right-1 w-7 h-7 bg-base-300 rounded-full flex items-center justify-center border-2 border-white">
-                  <Icon name="plus" size="sm" className="text-white w-4 h-4" />
-                </div>
-              {/if}
-            </div>
-          </div>
+        <div class="card-body py-6">
+          <!-- Titre avec icône et coche -->
+          <h3 class="card-title text-lg mb-3 flex items-center gap-2">
+            <Icon name="squares-2x2" size="sm" className="text-secondary" />
+            Matrice
+            {#if $currentBusinessPlan.hasMatrix}
+              <Icon name="check-circle-fill" size="sm" className="text-success" />
+            {/if}
+          </h3>
           
-          <!-- Contenu décalé et aligné verticalement -->
-          <div class="ml-24 flex flex-col justify-center min-h-[64px]">
-            <h3 class="card-title text-lg mb-1">Matrice</h3>
-            <p class="text-base-content/70 text-sm leading-tight">
-              Matrice des solutions croisant gammes et clients
-            </p>
-          </div>
+          <!-- Description -->
+          <p class="text-base-content/70 text-sm leading-relaxed">
+            Matrice des solutions croisant gammes et clients
+          </p>
         </div>
       </div>
 
@@ -251,30 +231,20 @@
         role="button"
         tabindex="0"
       >
-        <div class="card-body relative py-5">
-          <!-- Icône avec indicateur intégré - espacement uniforme -->
-          <div class="absolute top-4 left-4">
-            <div class="relative">
-              <Icon name="calendar" size="2xl" className="text-accent w-16 h-16" />
-              {#if $currentBusinessPlan.hasRoadmap}
-                <div class="absolute -bottom-1 -right-1 w-7 h-7 bg-success rounded-full flex items-center justify-center border-2 border-white">
-                  <Icon name="check" size="sm" className="text-white w-4 h-4" />
-                </div>
-              {:else}
-                <div class="absolute -bottom-1 -right-1 w-7 h-7 bg-base-300 rounded-full flex items-center justify-center border-2 border-white">
-                  <Icon name="plus" size="sm" className="text-white w-4 h-4" />
-                </div>
-              {/if}
-            </div>
-          </div>
+        <div class="card-body py-6">
+          <!-- Titre avec icône et coche -->
+          <h3 class="card-title text-lg mb-3 flex items-center gap-2">
+            <Icon name="calendar" size="sm" className="text-accent" />
+            Roadmap
+            {#if $currentBusinessPlan.hasRoadmap}
+              <Icon name="check-circle-fill" size="sm" className="text-success" />
+            {/if}
+          </h3>
           
-          <!-- Contenu décalé et aligné verticalement -->
-          <div class="ml-24 flex flex-col justify-center min-h-[64px]">
-            <h3 class="card-title text-lg mb-1">Roadmap</h3>
-            <p class="text-base-content/70 text-sm leading-tight">
-              Planification temporelle des initiatives
-            </p>
-          </div>
+          <!-- Description -->
+          <p class="text-base-content/70 text-sm leading-relaxed">
+            Planification temporelle des initiatives
+          </p>
         </div>
       </div>
     </div>

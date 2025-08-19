@@ -715,25 +715,11 @@
         </div>
       </div>
       
-      <div class="flex space-x-2">
-        <div class="tooltip tooltip-bottom" data-tip="Modifier le narrative">
-          <button 
-            class="btn btn-outline btn-sm shadow-none" 
-            on:click={navigateToEdit}
-            title="Modifier"
-            aria-label="Modifier le narrative"
-            data-test-id="edit-narrative-button"
-          >
-            <Icon name="edit" size="sm" className="h-4 w-4" />
-            <span class="hidden sm:inline">Modifier</span>
-          </button>
-        </div>
-        
+      <div class="join">
         <div class="tooltip tooltip-bottom" data-tip="Supprimer le narrative et toutes ses versions">
           <button 
-            class="btn btn-outline btn-sm btn-error shadow-none" 
+            class="btn btn-ghost btn-sm join-item hover:btn-error" 
             on:click={deleteNarrative}
-            title="Supprimer"
             aria-label="Supprimer le narrative"
             data-test-id="delete-narrative-button"
             disabled={deletingNarrative}
@@ -741,17 +727,31 @@
             {#if deletingNarrative}
               <span class="loading loading-spinner loading-xs"></span>
             {:else}
-              <Icon name="delete" size="sm" className="h-4 w-4" />
+              <Icon name="delete" size="sm" className="text-error hover:text-white" />
             {/if}
-            <span class="hidden sm:inline">{deletingNarrative ? 'Suppression...' : 'Supprimer'}</span>
+          </button>
+        </div>
+
+        <div class="tooltip tooltip-bottom" data-tip="Afficher/masquer le prompt utilisé pour la génération">
+          <button
+            class="btn btn-ghost btn-sm join-item hover:btn-info"
+            on:click={fetchAndShowPrompt}
+            disabled={loadingPrompt || !currentNarrative}
+            aria-label={showPrompt ? "Masquer le prompt" : "Afficher le prompt"}
+            data-test-id="view-prompt-button"
+          >
+            {#if loadingPrompt}
+              <span class="loading loading-spinner loading-xs"></span>
+            {:else}
+              <Icon name="information-circle" size="sm" className="text-info hover:text-white" />
+            {/if}
           </button>
         </div>
         
         <div class="tooltip tooltip-bottom" data-tip="Télécharger au format Word">
           <button
-            class="btn btn-outline btn-sm shadow-none"
+            class="btn btn-ghost btn-sm join-item hover:btn-neutral"
             on:click={downloadDocx}
-            title="Télécharger Word"
             aria-label="Télécharger le narrative au format Word"
             data-test-id="download-docx-button"
             disabled={downloadingDocx}
@@ -759,27 +759,19 @@
             {#if downloadingDocx}
               <span class="loading loading-spinner loading-xs"></span>
             {:else}
-              <Icon name="download-document" size="sm" className="h-4 w-4" />
+              <Icon name="download-document" size="sm" className="hover:text-white" />
             {/if}
-            <span class="hidden sm:inline">{downloadingDocx ? 'Téléchargement...' : 'Télécharger (Word)'}</span>
           </button>
         </div>
-
-        <div class="tooltip tooltip-bottom" data-tip="Afficher/masquer le prompt utilisé pour la génération">
-          <button
-            class="btn btn-outline btn-sm btn-info shadow-none"
-            on:click={fetchAndShowPrompt}
-            disabled={loadingPrompt || !currentNarrative}
-            title={showPrompt ? "Masquer le prompt" : "Afficher le prompt utilisé pour la génération"}
-            aria-label={showPrompt ? "Masquer le prompt" : "Afficher le prompt"}
-            data-test-id="view-prompt-button"
+        
+        <div class="tooltip tooltip-bottom" data-tip="Modifier le narrative">
+          <button 
+            class="btn btn-ghost btn-sm join-item hover:btn-neutral" 
+            on:click={navigateToEdit}
+            aria-label="Modifier le narrative"
+            data-test-id="edit-narrative-button"
           >
-            {#if loadingPrompt}
-              <span class="loading loading-spinner loading-xs"></span>
-            {:else}
-              <Icon name="information-circle" size="sm" className="mr-1" />
-            {/if}
-            <span class="hidden sm:inline">Prompt</span>
+            <Icon name="edit" size="sm" className="hover:text-white" />
           </button>
         </div>
       </div>

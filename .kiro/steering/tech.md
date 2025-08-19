@@ -14,6 +14,7 @@
 - **Deployment**: Static adapter for client-side rendering (CSR)
 
 ### Frontend Dependencies
+- **Icons**: Bootstrap Icons 1.x for consistent iconography
 - **AWS SDK**: Cognito Identity, credential providers
 - **HTTP Client**: Axios
 - **Authentication**: OIDC Client TS
