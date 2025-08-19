@@ -187,7 +187,7 @@ export class NarrativeService {
   async getLastPrompt(narrativeId: string): Promise<string> {
     try {
       const response = await apiService.get<{ prompt: string }>(
-        `${NarrativeService.BASE_URL}/${narrativeId}/prompt`
+        `${NarrativeService.BASE_URL}/prompt?narrativeId=${narrativeId}`
       );
       return response.data.prompt;
     } catch (error) {
