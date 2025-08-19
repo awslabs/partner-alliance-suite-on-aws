@@ -60,8 +60,8 @@ export class NarrativeGenerationService {
         hasRoadmap: !!sourceData.roadmap
       });
 
-      // Construire le prompt avec le service étendu (version 1 restaurée)
-      const prompt = promptBuilderExtendedService.buildNarrativePrompt(sourceData, sourceTypeEnum, userId);
+      // Construire le prompt avec intégration SWOT si disponible
+      const prompt = this.buildPromptWithSwotIntegration(sourceData, sourceTypeEnum, userId);
 
       // Stocker le prompt pour le débogage
       NarrativeGenerationService.lastPrompt = prompt;

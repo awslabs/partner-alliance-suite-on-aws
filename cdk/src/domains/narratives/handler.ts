@@ -85,6 +85,24 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         };
       } catch (error) {
         console.error('❌ ERREUR - Échec de la récupération des narratives pour Business Plan:', error);
+        
+        // Handle table not found errors gracefully
+        if (error instanceof Error && error.message.includes('ResourceNotFoundException')) {
+          return {
+            statusCode: 200,
+            headers: corsHeaders,
+            body: JSON.stringify({
+              success: true,
+              data: {
+                narratives: [],
+                sourceType: 'business-plan',
+                sourceName: `Business Plan ${businessPlanId}`
+              },
+              timestamp: new Date().toISOString()
+            })
+          };
+        }
+        
         return {
           statusCode: 500,
           headers: corsHeaders,
@@ -1086,14 +1104,12 @@ async function generateOptimizedNarrative(
   modelId?: string
 ): Promise<OptimizedNarrativeResult> {
 
-  console.log('🔄 Début génération optimisée du narrative');
 
   // Extraire et condenser les données
   const condensedData = extractCondensedData(sourceData, sourceType);
 
   // Estimer les tokens
   const estimatedTokens = estimateTokens(condensedData);
-  console.log(`📊 Tokens estimés pour données condensées: ${estimatedTokens}`);
 
   if (estimatedTokens > 2500) {
     throw new Error(`Données trop volumineuses: ${estimatedTokens} tokens estimés. Veuillez réduire le contenu de la matrice.`);
@@ -1103,7 +1119,6 @@ async function generateOptimizedNarrative(
   const prompt = buildOptimizedPrompt(condensedData, sourceData.name, userId);
 
   const finalTokens = estimateTokens(prompt);
-  console.log(`📊 Tokens finaux du prompt: ${finalTokens}`);
 
   // Générer le narrative
   const content = await callBedrockWithTimeout(prompt, modelId, 'Narrative optimisé');
@@ -1215,7 +1230,6 @@ async function generateStructuredNarrative(
   modelId?: string
 ): Promise<StructuredNarrativeResult> {
 
-  console.log('🔄 Début génération structurée du narrative');
 
   // Estimer les tokens avant génération
   const swotData = extractSwotData(sourceData);
@@ -1223,7 +1237,6 @@ async function generateStructuredNarrative(
   const roadmapData = extractRoadmapData(sourceData);
 
   const totalInputTokens = estimateTokens(swotData + matrixData + roadmapData);
-  console.log(`📊 Estimation tokens d'entrée totaux: ${totalInputTokens}`);
 
   if (totalInputTokens > 8000) {
     console.warn(`⚠️ ATTENTION - Données d'entrée très volumineuses: ${totalInputTokens} tokens`);
@@ -1255,7 +1268,6 @@ async function generateStructuredNarrative(
     modelId
   );
 
-  console.log('✅ Synthèse exécutive générée:', { synthesisLength: executiveSynthesis.length });
 
   // Retourner la synthèse ET les analyses intermédiaires
   return {
@@ -1422,7 +1434,6 @@ function estimateTokens(text: string): number {
  */
 async function callBedrockWithTimeout(prompt: string, modelId?: string, context?: string): Promise<string> {
   const estimatedTokens = estimateTokens(prompt);
-  console.log(`🔢 ${context || 'Appel Bedrock'} - Tokens estimés: ${estimatedTokens} (${prompt.length} caractères)`);
 
   if (estimatedTokens > 3000) {
     console.warn(`⚠️ ATTENTION - Prompt très long: ${estimatedTokens} tokens`);

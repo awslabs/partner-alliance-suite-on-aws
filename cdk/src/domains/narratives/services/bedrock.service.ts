@@ -113,7 +113,7 @@ export class BedrockService {
       });
 
       // Log spécial pour analyser les doublons Amazon Nova Lite
-      const novaLiteModels = response.modelSummaries.filter(m => 
+      const novaLiteModels = response.modelSummaries.filter(m =>
         m.modelName?.toLowerCase().includes('nova') && m.modelName?.toLowerCase().includes('lite')
       );
       if (novaLiteModels.length > 1) {
@@ -195,7 +195,7 @@ export class BedrockService {
         });
       }
 
-      
+
       // Log des modèles finalement retournés
       supportedModels.forEach((model, index) => {
       });
@@ -219,7 +219,7 @@ export class BedrockService {
    */
   private deduplicateModels(models: BedrockModel[]): BedrockModel[] {
     const modelGroups = new Map<string, BedrockModel[]>();
-    
+
     // Grouper les modèles par nom de base (sans les suffixes de contexte)
     models.forEach(model => {
       const baseKey = this.getBaseModelKey(model.id, model.name);
@@ -228,9 +228,9 @@ export class BedrockService {
       }
       modelGroups.get(baseKey)!.push(model);
     });
-    
+
     const deduplicatedModels: BedrockModel[] = [];
-    
+
     // Pour chaque groupe, sélectionner le meilleur modèle
     modelGroups.forEach((groupModels, baseKey) => {
       if (groupModels.length === 1) {
@@ -242,7 +242,7 @@ export class BedrockService {
         deduplicatedModels.push(bestModel);
       }
     });
-    
+
     return deduplicatedModels;
   }
 
@@ -262,7 +262,7 @@ export class BedrockService {
       .replace(/:8k$/, '')
       .replace(/:20k$/, '')
       .replace(/:mm$/, ''); // multimodal
-    
+
     // Utiliser le nom + provider pour une clé plus stable
     return `${modelName.toLowerCase().replace(/\s+/g, '-')}`;
   }
@@ -288,7 +288,7 @@ export class BedrockService {
    */
   private getModelScore(modelId: string): number {
     let score = 0;
-    
+
     // Privilégier les contextes plus larges
     if (modelId.includes(':1000k')) score += 1000;
     else if (modelId.includes(':300k')) score += 300;
@@ -297,13 +297,13 @@ export class BedrockService {
     else if (modelId.includes(':20k')) score += 20;
     else if (modelId.includes(':8k')) score += 8;
     else score += 1; // Version par défaut
-    
+
     // Bonus pour les versions multimodales
     if (modelId.includes(':mm')) score += 50;
-    
+
     // Bonus pour les versions plus récentes (v1:0 est standard)
     if (modelId.includes('v1:0')) score += 10;
-    
+
     return score;
   }
 
@@ -317,15 +317,15 @@ export class BedrockService {
       // Modèles vidéo
       'amazon.reel',
       'amazon.nova-reel',
-      
+
       // Modèles image
       'amazon.titan-image',
       'stability.stable-diffusion',
       'amazon.nova-canvas',
-      
+
       // Modèles multimodaux orientés image/vidéo
       'anthropic.claude-3-5-sonnet-20241022-v2:0', // Version multimodale
-      
+
       // Autres modèles non-texte
       'ai21.j2-ultra-v1', // Modèle deprecated
       'ai21.j2-mid-v1',   // Modèle deprecated
@@ -359,6 +359,11 @@ export class BedrockService {
   public async generateText(prompt: string, modelId?: string): Promise<string> {
     const selectedModelId = modelId || this.defaultModelId;
     const modelInfo = this.getModelInfo(selectedModelId);
+
+    // Vérifier si le modèle est supporté
+    if (!modelInfo && !this.isSupportedModel(selectedModelId)) {
+      throw new Error(`Modèle non supporté: ${selectedModelId}. Veuillez utiliser un modèle Claude 3, Titan ou Llama.`);
+    }
 
     console.log('🔍 DEBUG - Génération de texte avec Bedrock:', {
       modelId: selectedModelId,
@@ -404,7 +409,7 @@ export class BedrockService {
 
     } catch (error) {
       console.error('❌ ERREUR - Échec de l\'appel à Amazon Bedrock:', error);
-      
+
       // Si l'erreur mentionne encore un inference profile, c'est un problème de configuration
       if (error instanceof Error && error.message.includes('inference profile')) {
         const detailedError = `Erreur d'inference profile pour le modèle ${selectedModelId}. 
@@ -415,11 +420,11 @@ Cela peut indiquer :
 3. Le mapping des inference profiles doit être mis à jour
 
 Erreur originale: ${error.message}`;
-        
+
         console.error('❌ ERREUR - Problème d\'inference profile:', detailedError);
         throw new Error(detailedError);
       }
-      
+
       throw new Error(`Erreur lors de la génération du texte avec ${modelInfo?.name || selectedModelId}: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
     }
   }
@@ -439,7 +444,7 @@ Erreur originale: ${error.message}`;
       const profileId = modelToProfileMapping[modelId];
       return profileId;
     }
-    
+
     // Pour les modèles qui ne nécessitent pas d'inference profile
     return modelId;
   }
@@ -478,7 +483,7 @@ Erreur originale: ${error.message}`;
   private preparePayload(modelId: string, prompt: string, modelInfo?: BedrockModel): any {
     // Détecter le provider automatiquement
     const provider = this.detectProvider(modelId);
-    
+
     switch (provider) {
       case 'anthropic':
         // Format standard Anthropic (Claude 3, 4, Opus, Sonnet, Haiku, etc.)
@@ -494,7 +499,7 @@ Erreur originale: ${error.message}`;
             }
           ]
         };
-        
+
       case 'amazon-titan':
         // Format Amazon Titan
         return {
@@ -505,7 +510,7 @@ Erreur originale: ${error.message}`;
             topP: this.topP
           }
         };
-        
+
       case 'amazon-nova':
         // Format Amazon Nova (nouveau format)
         return {
@@ -525,7 +530,7 @@ Erreur originale: ${error.message}`;
             topP: this.topP
           }
         };
-        
+
       case 'meta':
         // Format Meta Llama
         return {
@@ -534,7 +539,7 @@ Erreur originale: ${error.message}`;
           temperature: this.temperature,
           top_p: this.topP
         };
-        
+
       case 'mistral':
         // Format Mistral
         return {
@@ -543,7 +548,7 @@ Erreur originale: ${error.message}`;
           temperature: this.temperature,
           top_p: this.topP
         };
-        
+
       case 'cohere':
         // Format Cohere
         return {
@@ -552,7 +557,7 @@ Erreur originale: ${error.message}`;
           temperature: this.temperature,
           p: this.topP
         };
-        
+
       default:
         // Fallback générique - essayer le format Anthropic qui est le plus commun
         console.warn(`⚠️ Provider non reconnu pour ${modelId}, utilisation du format Anthropic par défaut`);
@@ -583,7 +588,7 @@ Erreur originale: ${error.message}`;
     if (modelId.startsWith('cohere.')) return 'cohere';
     if (modelId.startsWith('ai21.')) return 'ai21';
     if (modelId.startsWith('stability.')) return 'stability';
-    
+
     // Fallback basé sur le nom du modèle
     const lowerModelId = modelId.toLowerCase();
     if (lowerModelId.includes('claude')) return 'anthropic';
@@ -592,7 +597,7 @@ Erreur originale: ${error.message}`;
     if (lowerModelId.includes('llama')) return 'meta';
     if (lowerModelId.includes('mistral')) return 'mistral';
     if (lowerModelId.includes('command')) return 'cohere';
-    
+
     return 'unknown';
   }
 
@@ -611,61 +616,61 @@ Erreur originale: ${error.message}`;
           return responseJson.content[0].text;
         }
         break;
-        
+
       case 'amazon-titan':
         // Format Amazon Titan
         if (responseJson.results && responseJson.results.length > 0) {
           return responseJson.results[0].outputText;
         }
         break;
-        
+
       case 'amazon-nova':
         // Format Amazon Nova
         if (responseJson.output && responseJson.output.message && responseJson.output.message.content) {
           return responseJson.output.message.content[0].text;
         }
         break;
-        
+
       case 'meta':
         // Format Meta Llama
         if (responseJson.generation) {
           return responseJson.generation;
         }
         break;
-        
+
       case 'mistral':
         // Format Mistral
         if (responseJson.outputs && responseJson.outputs.length > 0) {
           return responseJson.outputs[0].text;
         }
         break;
-        
+
       case 'cohere':
         // Format Cohere
         if (responseJson.text) {
           return responseJson.text;
         }
         break;
-        
+
       default:
         // Fallback générique - essayer plusieurs formats communs
         console.warn(`⚠️ Provider non reconnu pour ${modelId}, tentative d'extraction générique`);
-        
+
         // Essayer le format Anthropic
         if (responseJson.content && responseJson.content.length > 0 && responseJson.content[0].text) {
           return responseJson.content[0].text;
         }
-        
+
         // Essayer le format simple text
         if (responseJson.text) {
           return responseJson.text;
         }
-        
+
         // Essayer le format generation
         if (responseJson.generation) {
           return responseJson.generation;
         }
-        
+
         // Essayer le format results
         if (responseJson.results && responseJson.results.length > 0 && responseJson.results[0].outputText) {
           return responseJson.results[0].outputText;
@@ -678,6 +683,24 @@ Erreur originale: ${error.message}`;
     throw new Error(`Format de réponse non reconnu pour le modèle: ${modelId}. Voir les logs pour plus de détails.`);
   }
 
+
+  /**
+   * Vérifie si un modèle est supporté
+   * @param modelId ID du modèle à vérifier
+   * @returns true si le modèle est supporté
+   */
+  private isSupportedModel(modelId: string): boolean {
+    const supportedPrefixes = [
+      'anthropic.claude',
+      'amazon.titan',
+      'amazon.nova',
+      'meta.llama',
+      'mistral.',
+      'cohere.'
+    ];
+
+    return supportedPrefixes.some(prefix => modelId.startsWith(prefix));
+  }
 
   /**
    * Vérifie si le service Bedrock est correctement configuré
