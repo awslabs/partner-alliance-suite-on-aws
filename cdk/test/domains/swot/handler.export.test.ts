@@ -212,7 +212,6 @@ describe('SWOT Handler - PowerPoint Export', () => {
       } else {
         // If the test fails due to mocking issues, at least verify the route is handled
         expect([200, 400, 500]).toContain(result.statusCode);
-        console.log('Test failed due to mocking issues, but route is handled. Status:', result.statusCode);
       }
 
       // Verify repository calls were attempted

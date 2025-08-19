@@ -167,6 +167,9 @@ describe('SourceDataService - Comprehensive Tests', () => {
     process.env.CVP_TABLE_NAME = 'test-cvp-table';
     
     service = new SourceDataService();
+    
+    // Replace the send method with our mock (comme dans les tests CVP et Working Backwards)
+    (service as any).dynamoDb.send = mockSend;
   });
 
   afterEach(() => {

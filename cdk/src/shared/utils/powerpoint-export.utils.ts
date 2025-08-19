@@ -9,6 +9,26 @@ interface SwotExportConfig {
 }
 
 /**
+ * Interface pour les slides PptxGenJS
+ */
+interface PptxSlide {
+  addText(text: string, options: Record<string, unknown>): void;
+  addShape(shape: string, options: Record<string, unknown>): void;
+}
+
+/**
+ * Interface pour PptxGenJS
+ */
+interface PptxGenJSInstance {
+  author: string;
+  company: string;
+  title: string;
+  subject: string;
+  addSlide(): PptxSlide;
+  write(options: { outputType: string }): Promise<Buffer>;
+}
+
+/**
  * Couleurs pour les quadrants SWOT
  */
 const SWOT_COLORS = {
@@ -74,7 +94,7 @@ function organizeSwotByCategory(swotItems: SwotItem[]): Record<SwotCategory, Swo
  * Crée la slide principale avec la grille SWOT
  */
 async function createSwotGridSlide(
-  pptx: any, 
+  pptx: PptxGenJSInstance, 
   businessPlan: BusinessPlan, 
   swotByCategory: Record<SwotCategory, SwotItem[]>
 ): Promise<void> {
@@ -167,7 +187,7 @@ interface SwotQuadrantConfig {
 /**
  * Crée un quadrant SWOT avec ses post-its
  */
-async function createSwotQuadrant(slide: any, config: SwotQuadrantConfig): Promise<void> {
+async function createSwotQuadrant(slide: PptxSlide, config: SwotQuadrantConfig): Promise<void> {
   const { category, items, x, y, width, height } = config;
   
   // Couleur et label du quadrant
@@ -222,7 +242,7 @@ interface PostItConfig {
 /**
  * Ajoute les post-its dans un quadrant
  */
-async function addPostItsToQuadrant(slide: any, config: PostItConfig): Promise<void> {
+async function addPostItsToQuadrant(slide: PptxSlide, config: PostItConfig): Promise<void> {
   const { items, quadrantX, quadrantY, quadrantWidth, quadrantHeight, color } = config;
   
   if (items.length === 0) {
@@ -274,7 +294,7 @@ interface PostItItemConfig {
 /**
  * Crée un post-it individuel
  */
-function createPostIt(slide: any, config: PostItItemConfig): void {
+function createPostIt(slide: PptxSlide, config: PostItItemConfig): void {
   const { item, x, y, width, height, color } = config;
   
   // Fond du post-it avec ombre

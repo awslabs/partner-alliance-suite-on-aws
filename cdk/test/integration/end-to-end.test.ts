@@ -23,9 +23,7 @@ describe('Tests End-to-End - Cognito + API Gateway + Lambda + DynamoDB', () => {
   beforeAll(async () => {
     testHelper = new AWSTestHelper(testConfig);
     
-    console.log('🚀 Test end-to-end - Cognito + API Gateway + Lambda + DynamoDB');
-    console.log('==============================================================');
-    console.log(`Profil AWS: ${testConfig.profile}`);
+    // End-to-end test setup
     
     // Vérification de la disponibilité de l'infrastructure
     const isAvailable = await testHelper.isInfrastructureAvailable();

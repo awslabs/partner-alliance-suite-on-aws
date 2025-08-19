@@ -496,7 +496,7 @@ export interface ApiResponse<T> {
   error?: {
     code: string;
     message: string;
-    details?: any;
+    details?: unknown;
   };
   metadata?: {
     timestamp: string;
@@ -551,7 +551,7 @@ export class DomainError extends Error {
     message: string,
     public code: string,
     public statusCode: number = 400,
-    public details?: any
+    public details?: unknown
   ) {
     super(message);
     this.name = 'DomainError';
@@ -559,7 +559,7 @@ export class DomainError extends Error {
 }
 
 export class ValidationError extends DomainError {
-  constructor(message: string, details?: any) {
+  constructor(message: string, details?: unknown) {
     super(message, 'VALIDATION_ERROR', 400, details);
     this.name = 'ValidationError';
   }

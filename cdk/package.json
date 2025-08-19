@@ -30,10 +30,11 @@
   "devDependencies": {
     "@types/aws-lambda": "^8.10.149",
     "@types/jest": "^29.4.0",
-    "@types/node": "18.14.6",
+    "@types/node": "^18.14.6",
     "@types/uuid": "^9.0.8",
     "aws-cdk": "^2.1025.0",
     "cross-env": "^7.0.3",
+    "glob": "^11.0.3",
     "jest": "^30.0.4",
     "ts-jest": "^29.4.0",
     "ts-node": "^10.9.1",

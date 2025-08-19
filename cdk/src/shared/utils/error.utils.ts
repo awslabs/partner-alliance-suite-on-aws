@@ -1,4 +1,4 @@
-import { APIGatewayProxyResult } from 'aws-lambda';
+import { APIGatewayProxyResult, APIGatewayProxyEvent, Context } from 'aws-lambda';
 import { DomainError, ValidationError, NotFoundError, UnauthorizedError } from '../types';
 import { 
   errorResponse, 
@@ -8,11 +8,16 @@ import {
   internalServerErrorResponse 
 } from './response.utils';
 
+// Types d'aide pour une meilleure compatibilité
+type LambdaEvent = APIGatewayProxyEvent | any;
+type LambdaContext = Context | any;
+
 // Gestionnaire d'erreurs centralisé
-export function handleError(error: any, requestId?: string): APIGatewayProxyResult {
+export function handleError(error: unknown, requestId?: string): APIGatewayProxyResult {
+  const errorObj = error as Error;
   console.error('Error occurred:', {
-    error: error.message,
-    stack: error.stack,
+    error: errorObj?.message || 'Unknown error',
+    stack: errorObj?.stack,
     requestId,
     timestamp: new Date().toISOString(),
   });
@@ -35,19 +40,19 @@ export function handleError(error: any, requestId?: string): APIGatewayProxyResu
   }
 
   // Erreurs AWS SDK
-  if (error.name === 'ConditionalCheckFailedException') {
+  if (errorObj?.name === 'ConditionalCheckFailedException') {
     return errorResponse('CONDITIONAL_CHECK_FAILED', 'Resource has been modified by another request', 409, undefined, requestId);
   }
 
-  if (error.name === 'ResourceNotFoundException') {
+  if (errorObj?.name === 'ResourceNotFoundException') {
     return notFoundResponse('Resource', 'unknown', requestId);
   }
 
-  if (error.name === 'ValidationException') {
-    return validationErrorResponse(error.message, undefined, requestId);
+  if (errorObj?.name === 'ValidationException') {
+    return validationErrorResponse(errorObj.message, undefined, requestId);
   }
 
-  if (error.name === 'AccessDeniedException') {
+  if (errorObj?.name === 'AccessDeniedException') {
     return unauthorizedResponse('Access denied', requestId);
   }
 
@@ -62,13 +67,13 @@ export function handleError(error: any, requestId?: string): APIGatewayProxyResu
 
 // Wrapper pour les handlers Lambda avec gestion d'erreurs
 export function withErrorHandling(
-  handler: (event: any, context: any) => Promise<APIGatewayProxyResult>
+  handler: (event: LambdaEvent, context: LambdaContext) => Promise<APIGatewayProxyResult>
 ) {
-  return async (event: any, context: any): Promise<APIGatewayProxyResult> => {
+  return async (event: LambdaEvent, context: LambdaContext): Promise<APIGatewayProxyResult> => {
     try {
       return await handler(event, context);
     } catch (error) {
-      return handleError(error, context.awsRequestId);
+      return handleError(error, context?.awsRequestId);
     }
   };
 }
@@ -100,7 +105,7 @@ export function parseJsonBody<T>(body: string | null, isBase64Encoded?: boolean)
 }
 
 // Extraction des paramètres de chemin
-export function getPathParameter(event: any, paramName: string): string {
+export function getPathParameter(event: LambdaEvent, paramName: string): string {
   const value = event.pathParameters?.[paramName];
   if (!value) {
     throw new ValidationError(`Missing required path parameter: ${paramName}`);
@@ -109,12 +114,12 @@ export function getPathParameter(event: any, paramName: string): string {
 }
 
 // Extraction des paramètres de requête
-export function getQueryParameter(event: any, paramName: string, defaultValue?: string): string | undefined {
+export function getQueryParameter(event: LambdaEvent, paramName: string, defaultValue?: string): string | undefined {
   return event.queryStringParameters?.[paramName] || defaultValue;
 }
 
 // Extraction des paramètres de requête numériques
-export function getNumericQueryParameter(event: any, paramName: string, defaultValue?: number): number | undefined {
+export function getNumericQueryParameter(event: LambdaEvent, paramName: string, defaultValue?: number): number | undefined {
   const value = event.queryStringParameters?.[paramName];
   if (!value) {
     return defaultValue;
@@ -129,7 +134,7 @@ export function getNumericQueryParameter(event: any, paramName: string, defaultV
 }
 
 // Extraction des paramètres de pagination
-export function getPaginationParams(event: any): { page: number; limit: number } {
+export function getPaginationParams(event: LambdaEvent): { page: number; limit: number } {
   const page = getNumericQueryParameter(event, 'page', 1);
   const limit = getNumericQueryParameter(event, 'limit', 20);
   
@@ -145,7 +150,7 @@ export function getPaginationParams(event: any): { page: number; limit: number }
 }
 
 // Extraction de l'utilisateur depuis le contexte d'autorisation
-export function getUserFromEvent(event: any): { userId: string; email: string; username: string } {
+export function getUserFromEvent(event: LambdaEvent): { userId: string; email: string; username: string } {
   const claims = event.requestContext?.authorizer?.claims;
   if (!claims) {
     // Pour les tests directs, créer un utilisateur de test
@@ -167,7 +172,7 @@ export function getUserFromEvent(event: any): { userId: string; email: string; u
 }
 
 // Détection d'un événement de test
-function isTestEvent(event: any): boolean {
+function isTestEvent(event: LambdaEvent): boolean {
   // Vérifier si c'est un événement de test basé sur certains indicateurs
   const testIndicators = [
     event.requestContext?.requestId === 'c6af9ac6-7b61-11e6-9a41-93e8deadbeef', // ID de test par défaut
@@ -210,7 +215,7 @@ export function logInfo(message: string, data?: any, requestId?: string): void {
 }
 
 // Extraction de la méthode HTTP pour API Gateway REST API et HTTP API
-export function getHttpMethod(event: any): string | undefined {
+export function getHttpMethod(event: LambdaEvent): string | undefined {
   // API Gateway REST API (v1.0)
   if (event.httpMethod) {
     return event.httpMethod;
@@ -225,7 +230,7 @@ export function getHttpMethod(event: any): string | undefined {
 }
 
 // Extraction des paramètres de chemin pour les deux formats d'API Gateway
-export function getPathParameters(event: any): any {
+export function getPathParameters(event: LambdaEvent): any {
   return event.pathParameters || {};
 }
 

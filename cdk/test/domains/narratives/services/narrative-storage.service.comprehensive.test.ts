@@ -78,8 +78,7 @@ describe('NarrativeStorageService - Comprehensive Tests', () => {
       expect(result).toEqual(mockNarrative);
       expect(mockSend).toHaveBeenCalledWith(
         expect.objectContaining({
-          name: 'PutCommand',
-          params: {
+          input: {
             TableName: 'TestNarrativesTable',
             Item: mockNarrative
           }
@@ -151,8 +150,7 @@ describe('NarrativeStorageService - Comprehensive Tests', () => {
       expect(result).toEqual(mockNarrative);
       expect(mockSend).toHaveBeenCalledWith(
         expect.objectContaining({
-          name: 'GetCommand',
-          params: {
+          input: {
             TableName: 'TestNarrativesTable',
             Key: {
               id: 'narrative-123',
@@ -171,8 +169,7 @@ describe('NarrativeStorageService - Comprehensive Tests', () => {
       expect(result).toEqual(mockNarrative);
       expect(mockSend).toHaveBeenCalledWith(
         expect.objectContaining({
-          name: 'QueryCommand',
-          params: {
+          input: {
             TableName: 'TestNarrativesTable',
             KeyConditionExpression: 'id = :id',
             ExpressionAttributeValues: {
@@ -229,8 +226,7 @@ describe('NarrativeStorageService - Comprehensive Tests', () => {
       expect(result).toEqual(versions);
       expect(mockSend).toHaveBeenCalledWith(
         expect.objectContaining({
-          name: 'QueryCommand',
-          params: {
+          input: {
             TableName: 'TestNarrativesTable',
             KeyConditionExpression: 'id = :id',
             ExpressionAttributeValues: {
@@ -268,8 +264,7 @@ describe('NarrativeStorageService - Comprehensive Tests', () => {
       expect(result).toEqual(narratives);
       expect(mockSend).toHaveBeenCalledWith(
         expect.objectContaining({
-          name: 'QueryCommand',
-          params: {
+          input: {
             TableName: 'TestNarrativesTable',
             IndexName: 'SolutionMatrixIndex',
             KeyConditionExpression: 'solutionMatrixId = :solutionMatrixId',
@@ -308,8 +303,7 @@ describe('NarrativeStorageService - Comprehensive Tests', () => {
       expect(result).toEqual(narratives);
       expect(mockSend).toHaveBeenCalledWith(
         expect.objectContaining({
-          name: 'QueryCommand',
-          params: {
+          input: {
             TableName: 'TestNarrativesTable',
             IndexName: 'CvpIndex',
             KeyConditionExpression: 'cvpId = :cvpId',
@@ -409,8 +403,7 @@ describe('NarrativeStorageService - Comprehensive Tests', () => {
       // Verify delete commands
       expect(mockSend).toHaveBeenCalledWith(
         expect.objectContaining({
-          name: 'DeleteCommand',
-          params: {
+          input: {
             TableName: 'TestNarrativesTable',
             Key: {
               id: 'narrative-123',
@@ -422,8 +415,7 @@ describe('NarrativeStorageService - Comprehensive Tests', () => {
       
       expect(mockSend).toHaveBeenCalledWith(
         expect.objectContaining({
-          name: 'DeleteCommand',
-          params: {
+          input: {
             TableName: 'TestNarrativesTable',
             Key: {
               id: 'narrative-123',

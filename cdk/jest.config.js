@@ -4,6 +4,24 @@ module.exports = {
   roots: ['<rootDir>/test'],
   modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
   testMatch: ['**/*.test.ts'],
+  // Résolution des modules pour mocks
+  moduleNameMapper: {
+    '^pptxgenjs$': '<rootDir>/test/__mocks__/pptxgenjs.ts'
+  },
+  // Configuration pour les modules ES et PptxGenJS
+  extensionsToTreatAsEsm: [],
+  globals: {
+    'ts-jest': {
+      useESM: false,
+      isolatedModules: true
+    }
+  },
+  // Configuration pour PptxGenJS et les modules dynamiques
+  testEnvironmentOptions: {
+    node: {
+      experimentalVmModules: true
+    }
+  },
   transform: {
     '^.+\\.tsx?$': ['ts-jest', {
       tsconfig: 'tsconfig.test.json'
@@ -20,6 +38,7 @@ module.exports = {
     'lcov',
     'html'
   ],
+  setupFiles: ['<rootDir>/test/aws-sdk-polyfill.ts'],
   setupFilesAfterEnv: ['<rootDir>/test/setup.ts'],
   // Configuration pour gérer les handles ouverts
   forceExit: false,
@@ -52,12 +71,19 @@ module.exports = {
           tsconfig: 'tsconfig.test.json'
         }]
       },
-      // ← AJOUTER dans chaque projet aussi
       modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
       watchPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
       testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
-      // Module resolution for nested dependencies
-      modulePaths: ['<rootDir>/src/node_modules', '<rootDir>/node_modules']
+      modulePaths: ['<rootDir>/src/node_modules', '<rootDir>/node_modules'],
+      // Configuration pour PptxGenJS
+      testEnvironmentOptions: {
+        node: {
+          experimentalVmModules: true
+        }
+      },
+      moduleNameMapper: {
+        '^pptxgenjs$': '<rootDir>/test/__mocks__/pptxgenjs.ts'
+      }
     },
     {
       preset: 'ts-jest',
@@ -70,12 +96,19 @@ module.exports = {
           tsconfig: 'tsconfig.test.json'
         }]
       },
-      // ← AJOUTER dans chaque projet aussi
       modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
       watchPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
       testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
-      // Module resolution for nested dependencies
-      modulePaths: ['<rootDir>/src/node_modules', '<rootDir>/node_modules']
+      modulePaths: ['<rootDir>/src/node_modules', '<rootDir>/node_modules'],
+      // Configuration pour PptxGenJS
+      testEnvironmentOptions: {
+        node: {
+          experimentalVmModules: true
+        }
+      },
+      moduleNameMapper: {
+        '^pptxgenjs$': '<rootDir>/test/__mocks__/pptxgenjs.ts'
+      }
     },
     {
       preset: 'ts-jest',
@@ -91,7 +124,16 @@ module.exports = {
       modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
       watchPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
       testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
-      modulePaths: ['<rootDir>/src/node_modules', '<rootDir>/node_modules']
+      modulePaths: ['<rootDir>/src/node_modules', '<rootDir>/node_modules'],
+      // Configuration pour PptxGenJS
+      testEnvironmentOptions: {
+        node: {
+          experimentalVmModules: true
+        }
+      },
+      moduleNameMapper: {
+        '^pptxgenjs$': '<rootDir>/test/__mocks__/pptxgenjs.ts'
+      }
     }
   ]
 };

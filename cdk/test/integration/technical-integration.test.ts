@@ -20,11 +20,9 @@ describe('Tests d\'intégration technique - Infrastructure AWS', () => {
         expect(identity.arn).toBeDefined();
         expect(identity.account).toMatch(/^\d{12}$/); // 12 digits pour un account ID AWS
         
-        console.log(`✓ Identité AWS vérifiée:`);
-        console.log(`  Account: ${identity.account}`);
-        console.log(`  User/Role: ${identity.arn}`);
+        // AWS identity verified
       } catch (error) {
-        console.log('⚠️  Credentials AWS non disponibles - test skippé');
+        // AWS credentials not available - test skipped
         return;
       }
     }, 30000);
@@ -33,7 +31,7 @@ describe('Tests d\'intégration technique - Infrastructure AWS', () => {
       const outputs = await testHelper.getStackOutputs();
       
       if (!outputs.apiUrl) {
-        console.log('⚠️  Infrastructure non déployée - test skippé');
+        // Infrastructure not deployed - test skipped
         return;
       }
       
@@ -41,11 +39,7 @@ describe('Tests d\'intégration technique - Infrastructure AWS', () => {
       expect(outputs.apiUrl).toBeDefined();
       expect(outputs.apiUrl).toMatch(/^https:\/\/.*\.execute-api\./);
       
-      console.log(`✓ Infrastructure déployée:`);
-      console.log(`  API URL: ${outputs.apiUrl}`);
-      if (outputs.apiId) console.log(`  API ID: ${outputs.apiId}`);
-      if (outputs.userPoolId) console.log(`  User Pool ID: ${outputs.userPoolId}`);
-      if (outputs.userPoolClientId) console.log(`  Client ID: ${outputs.userPoolClientId}`);
+      // Infrastructure deployed and accessible
     }, 30000);
   });
 
@@ -54,7 +48,7 @@ describe('Tests d\'intégration technique - Infrastructure AWS', () => {
       try {
         await testHelper.verifyAWSIdentity();
       } catch (error) {
-        console.log('⚠️  Credentials AWS non disponibles - test skippé');
+        // AWS credentials not available - test skipped
         return;
       }
       
@@ -64,17 +58,14 @@ describe('Tests d\'intégration technique - Infrastructure AWS', () => {
       expect(typeof tableInfo.itemCount).toBe('number');
       expect(typeof tableInfo.scanCount).toBe('number');
       
-      console.log(`✓ Table CustomerReferences accessible:`);
-      console.log(`  Status: ${tableInfo.status}`);
-      console.log(`  Item Count: ${tableInfo.itemCount}`);
-      console.log(`  Scan Count: ${tableInfo.scanCount}`);
+      // Table CustomerReferences accessible
     }, 30000);
 
     test('devrait accéder à la table PackagedOfferings', async () => {
       try {
         await testHelper.verifyAWSIdentity();
       } catch (error) {
-        console.log('⚠️  Credentials AWS non disponibles - test skippé');
+        // AWS credentials not available - test skipped
         return;
       }
       
@@ -84,16 +75,14 @@ describe('Tests d\'intégration technique - Infrastructure AWS', () => {
       expect(typeof tableInfo.itemCount).toBe('number');
       expect(typeof tableInfo.scanCount).toBe('number');
       
-      console.log(`✓ Table PackagedOfferings accessible:`);
-      console.log(`  Status: ${tableInfo.status}`);
-      console.log(`  Item Count: ${tableInfo.itemCount}`);
+      // Table PackagedOfferings accessible
     }, 30000);
 
     test('devrait accéder à la table APNDesignations', async () => {
       try {
         await testHelper.verifyAWSIdentity();
       } catch (error) {
-        console.log('⚠️  Credentials AWS non disponibles - test skippé');
+        // AWS credentials not available - test skipped
         return;
       }
       
@@ -103,9 +92,7 @@ describe('Tests d\'intégration technique - Infrastructure AWS', () => {
       expect(typeof tableInfo.itemCount).toBe('number');
       expect(typeof tableInfo.scanCount).toBe('number');
       
-      console.log(`✓ Table APNDesignations accessible:`);
-      console.log(`  Status: ${tableInfo.status}`);
-      console.log(`  Item Count: ${tableInfo.itemCount}`);
+      // Table APNDesignations accessible
     }, 30000);
   });
 
@@ -132,14 +119,12 @@ describe('Tests d\'intégration technique - Infrastructure AWS', () => {
       expect([200, 204]).toContain(response.status);
       expect(response.headers['access-control-allow-origin']).toBeDefined();
       
-      console.log(`✓ CORS fonctionne:`);
-      console.log(`  Status: ${response.status}`);
-      console.log(`  CORS Headers: ${response.headers['access-control-allow-origin']}`);
+      // CORS working correctly
     }, 30000);
 
     test('devrait retourner 401 pour GET sans authentification', async () => {
       if (!apiUrl) {
-        console.log('⚠️  API URL non disponible - test skippé');
+        // API URL not available - test skipped
         return;
       }
       
@@ -150,13 +135,12 @@ describe('Tests d\'intégration technique - Infrastructure AWS', () => {
       
       expect(response.status).toBe(401);
       
-      console.log(`✓ GET sans auth retourne 401 (attendu)`);
-      console.log(`  Status: ${response.status}`);
+      // GET without auth returns 401 as expected
     }, 30000);
 
     test('devrait retourner 401 pour POST sans authentification', async () => {
       if (!apiUrl) {
-        console.log('⚠️  API URL non disponible - test skippé');
+        // API URL not available - test skipped
         return;
       }
       
@@ -171,21 +155,20 @@ describe('Tests d\'intégration technique - Infrastructure AWS', () => {
       
       expect(response.status).toBe(401);
       
-      console.log(`✓ POST sans auth retourne 401 (attendu)`);
-      console.log(`  Status: ${response.status}`);
+      // POST without auth returns 401 as expected
     }, 30000);
   });
 
   describe('Résumé des tests d\'intégration', () => {
     test('devrait afficher le résumé', () => {
-      console.log('\n=== RÉSUMÉ DU TEST D\'INTÉGRATION TECHNIQUE ===');
-      console.log('✓ Profil AWS: Fonctionnel');
-      console.log('✓ Infrastructure déployée: Accessible');
-      console.log('✓ Tables DynamoDB: Actives');
-      console.log('✓ API Gateway: Connectivité OK');
-      console.log('✓ CORS: Configuré');
-      console.log('✓ Authentification: Requise (401 sans token)');
-      console.log('\n🚀 PROCHAINE ÉTAPE: Test end-to-end avec utilisateur Cognito');
+      // Integration test summary:
+      // ✓ AWS Profile: Functional
+      // ✓ Infrastructure deployed: Accessible
+      // ✓ DynamoDB Tables: Active
+      // ✓ API Gateway: Connectivity OK
+      // ✓ CORS: Configured
+      // ✓ Authentication: Required (401 without token)
+      // Next step: End-to-end test with Cognito user
       
       expect(true).toBe(true); // Test factice pour afficher le résumé
     });

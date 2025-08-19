@@ -1,6 +1,7 @@
-// Mock crypto
+// Mock seulement randomUUID, pas tout le module crypto
 const mockUuid = 'test-uuid-123';
 jest.mock('crypto', () => ({
+  ...jest.requireActual('crypto'),
   randomUUID: jest.fn(() => mockUuid)
 }));
 
@@ -10,19 +11,21 @@ jest.mock('@aws-sdk/client-dynamodb', () => ({
   DynamoDBClient: jest.fn().mockImplementation(() => ({}))
 }));
 
-jest.mock('@aws-sdk/lib-dynamodb', () => ({
-  DynamoDBDocumentClient: {
-    from: jest.fn(() => ({
-      send: mockSend
-    }))
-  },
-  GetCommand: jest.fn().mockImplementation((params) => ({ input: params })),
-  PutCommand: jest.fn().mockImplementation((params) => ({ input: params })),
-  UpdateCommand: jest.fn().mockImplementation((params) => ({ input: params })),
-  DeleteCommand: jest.fn().mockImplementation((params) => ({ input: params })),
-  ScanCommand: jest.fn().mockImplementation((params) => ({ input: params })),
-  QueryCommand: jest.fn().mockImplementation((params) => ({ input: params }))
-}));
+jest.mock('@aws-sdk/lib-dynamodb', () => {
+  return {
+    DynamoDBDocumentClient: {
+      from: jest.fn(() => ({
+        send: mockSend
+      }))
+    },
+    PutCommand: jest.fn((params) => ({ name: 'PutCommand', input: params })),
+    GetCommand: jest.fn((params) => ({ name: 'GetCommand', input: params })),
+    UpdateCommand: jest.fn((params) => ({ name: 'UpdateCommand', input: params })),
+    DeleteCommand: jest.fn((params) => ({ name: 'DeleteCommand', input: params })),
+    ScanCommand: jest.fn((params) => ({ name: 'ScanCommand', input: params })),
+    QueryCommand: jest.fn((params) => ({ name: 'QueryCommand', input: params }))
+  };
+});
 
 import { WorkingBackwardsService } from '../../../../src/domains/cvp/services/working-backwards.service';
 import { 
@@ -80,6 +83,9 @@ describe('WorkingBackwardsService', () => {
     process.env.WORKING_BACKWARDS_POSTIT_TABLE_NAME = 'test-postit-table';
     
     workingBackwardsService = new WorkingBackwardsService();
+    
+    // Replace the send method with our mock (comme dans les tests CVP)
+    (workingBackwardsService as any).docClient.send = mockSend;
     
     // Mock console methods
     jest.spyOn(console, 'log').mockImplementation();

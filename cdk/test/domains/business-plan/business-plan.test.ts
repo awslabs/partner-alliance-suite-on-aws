@@ -172,7 +172,7 @@ describe('Business Plan Handler', () => {
       const result = await handler(event, mockContext);
 
       if (result.statusCode !== 200) {
-        console.log('Error response:', result.body);
+        // Error response logged for debugging
       }
       expect(result.statusCode).toBe(200);
       const responseBody = JSON.parse(result.body);

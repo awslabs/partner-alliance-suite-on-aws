@@ -268,6 +268,9 @@ describe('Business Plan and SWOT Integration Tests', () => {
     swotService = new MockSwotService(mockDynamoDb);
     completionCalculatorService = new CompletionCalculatorService();
     narrativeStorageService = new NarrativeStorageService();
+    
+    // Replace the send method with our mock (comme dans les autres tests)
+    (narrativeStorageService as any).dynamoDb.send = mockDynamoDb.send;
   });
 
   afterEach(() => {
@@ -280,7 +283,7 @@ describe('Business Plan and SWOT Integration Tests', () => {
 
   describe('Complete Business Plan → SWOT → Narrative Flow', () => {
     it('should handle the complete workflow from Business Plan creation to narrative generation', async () => {
-      console.log('🔄 Testing complete Business Plan → SWOT → Narrative workflow');
+      // Testing complete Business Plan → SWOT → Narrative workflow
 
       // Mock DynamoDB operations for the complete flow
       const storedItems: any[] = [];
@@ -330,7 +333,7 @@ describe('Business Plan and SWOT Integration Tests', () => {
       });
 
       // Step 1: Create Business Plan
-      console.log('  📋 Step 1: Creating Business Plan');
+      // Step 1: Creating Business Plan
       await businessPlanService.createBusinessPlan({
         title: testBusinessPlan.title,
         date: testBusinessPlan.date
@@ -338,7 +341,7 @@ describe('Business Plan and SWOT Integration Tests', () => {
       expect(mockDynamoDb.send).toHaveBeenCalledWith(expect.any(PutCommand));
 
       // Step 2: Create SWOT items
-      console.log('  🎯 Step 2: Creating SWOT items');
+      // Step 2: Creating SWOT items
       for (const swotItem of testSwotItems) {
         await swotService.createSwotItem({
           businessPlanId: swotItem.businessPlanId,
@@ -364,7 +367,7 @@ describe('Business Plan and SWOT Integration Tests', () => {
       expect(actualTitles).toEqual(expectedTitles);
 
       // Step 3: Calculate completion status
-      console.log('  📊 Step 3: Calculating completion status');
+      // Step 3: Calculating completion status
       const completionStatus = await completionCalculatorService.calculateCompletionStatus('bp-test-123');
 
       expect(completionStatus.swot.status).toBe('complete');
@@ -375,7 +378,7 @@ describe('Business Plan and SWOT Integration Tests', () => {
       expect(completionStatus.swot.details.threats).toBe(1);
 
       // Step 4: Generate narrative with SWOT context
-      console.log('  📝 Step 4: Generating narrative with SWOT context');
+      // Step 4: Generating narrative with SWOT context
       const { BedrockService } = require('../../src/domains/narratives/services/bedrock.service');
       BedrockService.generateNarrative.mockResolvedValue({
         content: `# Business Plan Narrative
@@ -450,11 +453,11 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
         })
       );
 
-      console.log('  ✅ Complete workflow executed successfully');
+      // Complete workflow executed successfully
     });
 
     it('should handle partial SWOT data in narrative generation', async () => {
-      console.log('🔄 Testing narrative generation with partial SWOT data');
+      // Testing narrative generation with partial SWOT data
 
       const partialSwotItems = testSwotItems.slice(0, 2); // Only strengths and weaknesses
 
@@ -486,13 +489,13 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       expect(completionStatus.swot.status).toBe('partial');
       expect(completionStatus.swot.count).toBe(2);
 
-      console.log('  ✅ Partial SWOT handling verified');
+      // Partial SWOT handling verified
     });
   });
 
   describe('Navigation Context Persistence', () => {
     it('should maintain context during edit and return workflow', async () => {
-      console.log('🧭 Testing navigation context persistence');
+      // Testing navigation context persistence
 
       // Mock navigation context data
       const navigationContext = {
@@ -533,13 +536,13 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       const isExpired = Date.now() - retrievedExpiredContext.timestamp > (30 * 60 * 1000);
       expect(isExpired).toBe(true);
 
-      console.log('  ✅ Navigation context persistence verified');
+      // Navigation context persistence verified
     });
   });
 
   describe('SWOT Data Persistence and Retrieval', () => {
     it('should persist and retrieve SWOT data correctly', async () => {
-      console.log('💾 Testing SWOT data persistence and retrieval');
+      // Testing SWOT data persistence and retrieval
 
       // Mock DynamoDB operations for SWOT persistence
       let storedItems: SwotItem[] = [];
@@ -615,11 +618,11 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       const remainingItems = await swotService.getSwotItemsByBusinessPlan('bp-test-123');
       expect(remainingItems).toHaveLength(3);
 
-      console.log('  ✅ SWOT data persistence and retrieval verified');
+      // SWOT data persistence and retrieval verified
     });
 
     it('should handle SWOT position updates correctly', async () => {
-      console.log('📍 Testing SWOT position updates');
+      // Testing SWOT position updates
 
       let storedItem: SwotItem | undefined = undefined;
 
@@ -658,13 +661,13 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       expect(storedItem).toBeDefined();
       expect(storedItem!.position).toEqual({ x: 50, y: 100 });
 
-      console.log('  ✅ SWOT position updates verified');
+      // SWOT position updates verified
     });
   });
 
   describe('PowerPoint Export Integration', () => {
     it('should handle PowerPoint export with different SWOT scenarios', async () => {
-      console.log('📊 Testing PowerPoint export with different SWOT scenarios');
+      // Testing PowerPoint export with different SWOT scenarios
 
       // Mock the PowerPoint export service
       const mockPowerpointService = {
@@ -723,13 +726,13 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       const emptySwotItems = await swotService.getSwotItemsByBusinessPlan('bp-test-123');
       expect(emptySwotItems).toHaveLength(0);
 
-      console.log('  ✅ PowerPoint export scenarios verified');
+      // PowerPoint export scenarios verified
     });
   });
 
   describe('Error Handling and Edge Cases', () => {
     it('should handle DynamoDB errors gracefully', async () => {
-      console.log('⚠️ Testing error handling');
+      // Testing error handling
 
       // Mock DynamoDB error
       mockDynamoDb.send.mockImplementation(() => {
@@ -752,11 +755,11 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
         position: { x: 0, y: 0 }
       })).rejects.toThrow('DynamoDB service unavailable');
 
-      console.log('  ✅ Error handling verified');
+      // Error handling verified
     });
 
     it('should handle missing Business Plan gracefully', async () => {
-      console.log('🔍 Testing missing Business Plan handling');
+      // Testing missing Business Plan handling
 
       mockDynamoDb.send.mockImplementation((command) => {
         if (command instanceof GetCommand) {
@@ -768,11 +771,11 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       const businessPlan = await businessPlanService.getBusinessPlanById('non-existent-id');
       expect(businessPlan).toBeUndefined();
 
-      console.log('  ✅ Missing Business Plan handling verified');
+      // Missing Business Plan handling verified
     });
 
     it('should handle concurrent SWOT operations', async () => {
-      console.log('🔄 Testing concurrent SWOT operations');
+      // Testing concurrent SWOT operations
 
       let operationCount = 0;
       const storedItems: SwotItem[] = [];
@@ -804,13 +807,13 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       expect(operationCount).toBe(4);
       expect(storedItems).toHaveLength(4);
 
-      console.log('  ✅ Concurrent operations handling verified');
+      // Concurrent operations handling verified
     });
   });
 
   describe('Performance and Scalability', () => {
     it('should handle large SWOT datasets efficiently', async () => {
-      console.log('📈 Testing performance with large SWOT datasets');
+      // Testing performance with large SWOT datasets
 
       // Generate large dataset
       const largeSwotDataset: SwotItem[] = [];
@@ -866,7 +869,7 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       expect(completionStatus.swot.status).toBe('complete');
       expect(completionEndTime - completionStartTime).toBeLessThan(500); // Should complete within 500ms
 
-      console.log('  ✅ Performance with large datasets verified');
+      // Performance with large datasets verified
     });
   });
 });

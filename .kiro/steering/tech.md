@@ -75,6 +75,13 @@ npm run test                   # Run Jest tests
 npm run test:coverage          # Coverage report
 npm run watch                  # Watch mode compilation
 
+# Testing with filters (use npx jest directly, not npm test)
+npx jest --testNamePattern="pattern"           # Filter by test name
+npx jest --testPathPattern="path"              # Filter by file path
+npx jest test/domains/shared                   # Run specific directory
+npx jest --verbose                             # Verbose output
+npx jest --silent=false                        # Show console logs
+
 # AWS Deployment
 npm run deploy                 # Deploy all stacks
 npm run deploy:hot             # Deploy with hotswap
@@ -106,3 +113,65 @@ npm run check-tables-status    # Check table status
 3. **Building**: Use `npm run build` to verify production builds
 4. **Deployment**: Use CDK deploy commands with appropriate AWS profiles
 5. **Console Management**: Regular cleanup of console logs using root scripts
+
+## File Management Best Practices
+
+### ❌ AVOID Creating Temporary/Simplified Versions
+- **Never create** files like `simple-test.test.ts`, `test-simple.ts`, or `*-temp.ts`
+- **Never create** simplified versions of existing files for debugging
+- **Always work directly** on the original files to avoid confusion
+
+### ✅ CORRECT Debugging Approach
+- **Isolate the problem** by commenting out parts of the original file
+- **Use focused test patterns** with Jest: `npx jest --testNamePattern="specific test"`
+- **Fix issues in place** rather than creating new files
+- **Clean up immediately** any temporary files if absolutely necessary
+
+### File Cleanup Rules
+- **Before finishing any task**: Remove ALL temporary files created during debugging
+- **Use descriptive names**: If temporary files are absolutely necessary, use clear prefixes like `DEBUG_` and delete them immediately
+- **One source of truth**: Each test suite should have exactly one file, no duplicates
+
+## Testing Guidelines
+
+### AWS SDK v3 Test Patterns
+When writing tests for AWS SDK v3 services, use the correct assertion patterns:
+
+```typescript
+// ✅ CORRECT - AWS SDK v3 structure
+expect(mockSend).toHaveBeenCalledWith(
+  expect.objectContaining({
+    input: {
+      TableName: 'TestTable',
+      Key: { id: 'test-id' }
+    }
+  })
+);
+
+// ❌ INCORRECT - Old AWS SDK v2 pattern
+expect(mockSend).toHaveBeenCalledWith(
+  expect.objectContaining({
+    name: 'GetCommand',
+    params: {
+      TableName: 'TestTable',
+      Key: { id: 'test-id' }
+    }
+  })
+);
+```
+
+### Jest Configuration
+- **Crypto Module**: Polyfills are configured for Node.js native modules
+- **AWS SDK Mocking**: Use proper command structure in test assertions
+- **PptxGenJS**: Requires `--experimental-vm-modules` for dynamic imports
+
+### Test Filtering Best Practices
+```bash
+# ❌ INCORRECT - npm test doesn't pass Jest parameters properly
+npm test -- --testNamePattern="pattern"
+
+# ✅ CORRECT - Use npx jest directly for filtering
+npx jest --testNamePattern="should put item successfully"
+npx jest --testPathPattern="dynamodb-client"
+npx jest test/domains/shared/infrastructure/
+```

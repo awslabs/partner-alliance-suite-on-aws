@@ -88,7 +88,7 @@ export function validateFieldTypes(obj: any, fieldTypes: Record<string, string>)
 
 // Validation des énumérations
 export function validateEnumField(value: any, allowedValues: string[], fieldName: string): void {
-  if (value !== undefined && !allowedValues.includes(value)) {
+  if (value !== undefined && value !== null && !allowedValues.includes(value)) {
     throw new ValidationError(
       `Invalid value for ${fieldName}. Allowed values: ${allowedValues.join(', ')}`,
       { field: fieldName, value, allowedValues }

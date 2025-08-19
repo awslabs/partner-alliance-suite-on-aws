@@ -11,7 +11,7 @@ const DEFAULT_HEADERS = {
 };
 
 // Métadonnées par défaut
-function getMetadata(requestId?: string): ApiResponse<any>['metadata'] {
+function getMetadata(requestId?: string): ApiResponse<unknown>['metadata'] {
   return {
     timestamp: new Date().toISOString(),
     requestId: requestId || 'unknown',
@@ -64,7 +64,7 @@ export function errorResponse(
   code: string,
   message: string,
   statusCode: number = 400,
-  details?: any,
+  details?: unknown,
   requestId?: string
 ): APIGatewayProxyResult {
   const response: ApiResponse<null> = {
@@ -87,7 +87,7 @@ export function errorResponse(
 // Réponse pour les erreurs de validation
 export function validationErrorResponse(
   message: string,
-  details?: any,
+  details?: unknown,
   requestId?: string
 ): APIGatewayProxyResult {
   return errorResponse('VALIDATION_ERROR', message, 400, details, requestId);
@@ -141,7 +141,7 @@ export function methodNotAllowedResponse(
 // Réponse pour les conflits (ressource déjà existante)
 export function conflictResponse(
   message: string,
-  details?: any,
+  details?: unknown,
   requestId?: string
 ): APIGatewayProxyResult {
   return errorResponse('CONFLICT', message, 409, details, requestId);

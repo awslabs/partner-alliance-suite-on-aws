@@ -128,7 +128,7 @@ const mockRoadmapData: RoadmapExportData = {
 describe('Solution Matrix Export Handler', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // Mock console.log pour éviter les logs pendant les tests
+    // Mock console methods to avoid logs during tests
     jest.spyOn(console, 'log').mockImplementation(() => {});
     jest.spyOn(console, 'error').mockImplementation(() => {});
   });
