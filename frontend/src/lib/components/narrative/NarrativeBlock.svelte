@@ -56,10 +56,10 @@
       if (!selectedModel && availableModels.length > 0) {
         selectedModel = bedrockService.findDefaultModel(availableModels);
       }
-    } catch (error) {
-      logger.error("ERREUR CRITIQUE - Impossible de charger les modèles:", error);
+    } catch (err) {
+      logger.error("ERREUR CRITIQUE - Impossible de charger les modèles:", err);
       // Pas de fallback - laisser l'erreur visible
-      error = `Impossible de charger les modèles: ${error.message}`;
+      error = `Impossible de charger les modèles: ${err instanceof Error ? err.message : 'Erreur inconnue'}`;
       availableModels = [];
       organizedModels = {};
     } finally {

@@ -1,5 +1,4 @@
 import { apiService } from './api.service';
-import { logger } from '$lib/utils/logger';
 
 /**
  * Interface pour un modèle Bedrock
@@ -18,9 +17,7 @@ export interface BedrockModel {
  */
 export interface ModelsResponse {
   success: boolean;
-  data: {
-    models: BedrockModel[];
-  };
+  models: BedrockModel[];
   timestamp: string;
 }
 
@@ -38,7 +35,7 @@ export class BedrockService {
       `${BedrockService.BASE_URL}/models`
     );
 
-    // Correction : l'API retourne directement {models: [...]} pas {data: {models: [...]}}
+    // L'API retourne directement {models: [...]}
     if (response.data && response.data.models) {
       return response.data.models;
     }
@@ -47,37 +44,7 @@ export class BedrockService {
     throw new Error(`Format de réponse inattendu: ${JSON.stringify(response.data)}`);
   }
 
-  /**
-   * Retourne une liste de modèles par défaut en cas d'erreur
-   */
-  private getFallbackModels(): BedrockModel[] {
-    return [
-      {
-        id: 'anthropic.claude-3-haiku-20240307-v1:0',
-        name: 'Claude 3 Haiku',
-        provider: 'Anthropic',
-        description: 'Modèle rapide et efficace pour les tâches courantes',
-        maxTokens: 4096,
-        supportsStreaming: true
-      },
-      {
-        id: 'anthropic.claude-3-sonnet-20240229-v1:0',
-        name: 'Claude 3 Sonnet',
-        provider: 'Anthropic',
-        description: 'Équilibre entre performance et vitesse',
-        maxTokens: 4096,
-        supportsStreaming: true
-      },
-      {
-        id: 'anthropic.claude-3-opus-20240229-v1:0',
-        name: 'Claude 3 Opus',
-        provider: 'Anthropic',
-        description: 'Modèle le plus puissant pour les tâches complexes',
-        maxTokens: 4096,
-        supportsStreaming: true
-      }
-    ];
-  }
+
 
   /**
    * Retourne les informations d'un modèle spécifique
