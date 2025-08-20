@@ -34,7 +34,7 @@
     {
       href: "/dashboard/customer-references",
       label: "Références Clients",
-      icon: "file-text",
+      icon: "document-text",
     },
     {
       href: "/dashboard/packaged-offerings",

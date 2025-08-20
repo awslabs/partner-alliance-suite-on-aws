@@ -190,7 +190,7 @@
               <th>Titre</th>
               <th>Date</th>
               {#if showCompletion}
-                <th>État de Completion</th>
+                <th>Completion</th>
               {:else}
                 <th>Éléments</th>
               {/if}
