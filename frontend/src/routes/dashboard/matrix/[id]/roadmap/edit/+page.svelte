@@ -1,31 +1,63 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { page } from '$app/stores';
-  import { goto } from '$app/navigation';
-  import { solutionMatrixStore, currentMatrix, isLoading, matrixError } from '$lib/stores/solution-matrix';
-  import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
-  import { BusinessPlanService } from '$lib/services/business-plan.service';
-  import PageHeader from '$lib/components/ui/PageHeader.svelte';
-  import { createRoadmapActions } from '$lib/components/ui/ActionBar/contexts.js';
-  import Icon from '$lib/components/ui/Icon.svelte';
-  import RoadmapView from '$lib/components/roadmap/RoadmapView.svelte';
-  import type { RoadmapConfig } from '$lib/types/solution-matrix';
+  import { onMount } from "svelte";
+  import { page } from "$app/stores";
+  import { goto } from "$app/navigation";
+  import {
+    solutionMatrixStore,
+    currentMatrix,
+    isLoading,
+    matrixError,
+  } from "$lib/stores/solution-matrix";
+  import { SolutionMatrixService } from "$lib/services/solution-matrix.service";
+  import { BusinessPlanService } from "$lib/services/business-plan.service";
+  import PageHeader from "$lib/components/ui/PageHeader.svelte";
+  import { createRoadmapActions } from "$lib/components/ui/ActionBar/contexts.js";
+  import Icon from "$lib/components/ui/Icon.svelte";
+  import RoadmapView from "$lib/components/roadmap/RoadmapView.svelte";
+  import type { RoadmapConfig } from "$lib/types/solution-matrix";
 
   $: matrixId = $page.params.id;
 
   // États de l'édition
   let roadmapData: RoadmapConfig | null = null;
-  let businessPlanName: string = 'Business Plan';
+  let businessPlanName: string = "Business Plan";
   let isModified = false;
   let isSaving = false;
   let saveError: string | null = null;
 
+  // États des modales
+  let showActivityModal = false;
+  let showMilestoneModal = false;
+  let currentWorkstreamId: string | null = null;
+  let editingActivity: any = null;
+  let editingMilestone: any = null;
+
+  // Formulaires des modales
+  let activityForm = {
+    name: "",
+    description: "",
+    startQuarter: "",
+    endQuarter: "",
+    status: "planned",
+  };
+
+  let milestoneForm = {
+    name: "",
+    description: "",
+    quarter: "",
+    status: "planned",
+  };
+
   // Réactif : charger le nom du BP quand les paramètres changent
   $: {
-    const returnTo = $page.url.searchParams.get('returnTo');
-    const businessPlanId = $page.url.searchParams.get('businessPlanId');
-    
-    if (returnTo === 'business-plan' && businessPlanId && businessPlanName === 'Business Plan') {
+    const returnTo = $page.url.searchParams.get("returnTo");
+    const businessPlanId = $page.url.searchParams.get("businessPlanId");
+
+    if (
+      returnTo === "business-plan" &&
+      businessPlanId &&
+      businessPlanName === "Business Plan"
+    ) {
       loadBusinessPlanName(businessPlanId);
     }
   }
@@ -44,13 +76,13 @@
     } else {
       // Nouvelle roadmap - créer une structure par défaut
       roadmapData = {
-        startQuarter: 'Q1 2024',
-        endQuarter: 'Q4 2024',
+        startQuarter: "Q1 2024",
+        endQuarter: "Q4 2024",
         workstreams: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        createdBy: 'current-user',
-        updatedBy: 'current-user'
+        createdBy: "current-user",
+        updatedBy: "current-user",
       };
       isModified = true;
     }
@@ -60,10 +92,12 @@
   function generateQuarterOptions(): string[] {
     if (!roadmapData) return [];
 
-    const startYear = parseInt(roadmapData.startQuarter.split(' ')[1]);
-    const startQ = parseInt(roadmapData.startQuarter.split(' ')[0].substring(1));
-    const endYear = parseInt(roadmapData.endQuarter.split(' ')[1]);
-    const endQ = parseInt(roadmapData.endQuarter.split(' ')[0].substring(1));
+    const startYear = parseInt(roadmapData.startQuarter.split(" ")[1]);
+    const startQ = parseInt(
+      roadmapData.startQuarter.split(" ")[0].substring(1),
+    );
+    const endYear = parseInt(roadmapData.endQuarter.split(" ")[1]);
+    const endQ = parseInt(roadmapData.endQuarter.split(" ")[0].substring(1));
 
     const quarters = [];
     for (let year = startYear; year <= endYear; year++) {
@@ -79,14 +113,17 @@
   }
 
   $: quarterOptions = roadmapData ? generateQuarterOptions() : [];
-  $: years = quarterOptions.length > 0 ? [...new Set(quarterOptions.map(q => q.split(' ')[1]))] : [];
-  
+  $: years =
+    quarterOptions.length > 0
+      ? [...new Set(quarterOptions.map((q) => q.split(" ")[1]))]
+      : [];
+
   // Grouper les trimestres par année pour l'affichage
   const getQuartersByYear = (quarters: string[]) => {
     if (!roadmapData || quarters.length === 0) return {};
     const result: { [year: string]: string[] } = {};
-    quarters.forEach(quarter => {
-      const year = quarter.split(' ')[1];
+    quarters.forEach((quarter) => {
+      const year = quarter.split(" ")[1];
       if (!result[year]) result[year] = [];
       result[year].push(quarter);
     });
@@ -99,51 +136,57 @@
   function generateAvailableQuarters(): string[] {
     const quarters = [];
     const currentYear = new Date().getFullYear();
-    
+
     // Générer 3 années : année courante - 1, courante, courante + 2
     for (let year = currentYear - 1; year <= currentYear + 2; year++) {
       for (let q = 1; q <= 4; q++) {
         quarters.push(`Q${q} ${year}`);
       }
     }
-    
+
     return quarters;
   }
 
   // Fonction pour comparer deux trimestres
   function isQuarterBefore(quarter1: string, quarter2: string): boolean {
-    const [q1, year1] = quarter1.split(' ');
-    const [q2, year2] = quarter2.split(' ');
-    
+    const [q1, year1] = quarter1.split(" ");
+    const [q2, year2] = quarter2.split(" ");
+
     const year1Num = parseInt(year1);
     const year2Num = parseInt(year2);
-    const q1Num = parseInt(q1.replace('Q', ''));
-    const q2Num = parseInt(q2.replace('Q', ''));
-    
+    const q1Num = parseInt(q1.replace("Q", ""));
+    const q2Num = parseInt(q2.replace("Q", ""));
+
     if (year1Num < year2Num) return true;
     if (year1Num > year2Num) return false;
     return q1Num < q2Num;
   }
 
   // Calculer la durée en trimestres
-  function getQuarterDuration(startQuarter: string, endQuarter: string): number {
-    const [startQ, startYear] = startQuarter.split(' ');
-    const [endQ, endYear] = endQuarter.split(' ');
-    
+  function getQuarterDuration(
+    startQuarter: string,
+    endQuarter: string,
+  ): number {
+    const [startQ, startYear] = startQuarter.split(" ");
+    const [endQ, endYear] = endQuarter.split(" ");
+
     const startYearNum = parseInt(startYear);
     const endYearNum = parseInt(endYear);
-    const startQNum = parseInt(startQ.replace('Q', ''));
-    const endQNum = parseInt(endQ.replace('Q', ''));
-    
+    const startQNum = parseInt(startQ.replace("Q", ""));
+    const endQNum = parseInt(endQ.replace("Q", ""));
+
     return (endYearNum - startYearNum) * 4 + (endQNum - startQNum) + 1;
   }
 
   // Options disponibles pour les sélecteurs
   $: allAvailableQuarters = generateAvailableQuarters();
   $: availableStartQuarters = allAvailableQuarters;
-  $: availableEndQuarters = roadmapData && roadmapData.startQuarter ? 
-    allAvailableQuarters.filter(quarter => !isQuarterBefore(quarter, roadmapData!.startQuarter)) : 
-    allAvailableQuarters;
+  $: availableEndQuarters =
+    roadmapData && roadmapData.startQuarter
+      ? allAvailableQuarters.filter(
+          (quarter) => !isQuarterBefore(quarter, roadmapData!.startQuarter),
+        )
+      : allAvailableQuarters;
 
   // Sauvegarde
   async function saveRoadmap() {
@@ -156,7 +199,7 @@
       const updateData = {
         startQuarter: roadmapData.startQuarter,
         endQuarter: roadmapData.endQuarter,
-        workstreams: roadmapData.workstreams as any // Cast temporaire pour compatibilité
+        workstreams: roadmapData.workstreams as any, // Cast temporaire pour compatibilité
       };
 
       if ($currentMatrix?.roadmap) {
@@ -166,32 +209,39 @@
         // Création d'une nouvelle roadmap
         await SolutionMatrixService.createRoadmap(matrixId, updateData);
       }
-      
+
       await solutionMatrixStore.loadMatrix(matrixId);
       isModified = false;
-      
+
       // Retourner au contexte précédent
       handleCancel();
     } catch (error) {
-      console.error('Erreur lors de la sauvegarde:', error);
-      saveError = 'Erreur lors de la sauvegarde de la roadmap';
+      console.error("Erreur lors de la sauvegarde:", error);
+      saveError = "Erreur lors de la sauvegarde de la roadmap";
     } finally {
       isSaving = false;
     }
   }
 
   function handleCancel() {
-    if (isModified && !confirm('Vous avez des modifications non sauvegardées. Êtes-vous sûr de vouloir quitter ?')) {
+    if (
+      isModified &&
+      !confirm(
+        "Vous avez des modifications non sauvegardées. Êtes-vous sûr de vouloir quitter ?",
+      )
+    ) {
       return;
     }
 
     // Vérifier les paramètres de retour
-    const returnTo = $page.url.searchParams.get('returnTo');
-    const businessPlanId = $page.url.searchParams.get('businessPlanId');
-    const tab = $page.url.searchParams.get('tab');
+    const returnTo = $page.url.searchParams.get("returnTo");
+    const businessPlanId = $page.url.searchParams.get("businessPlanId");
+    const tab = $page.url.searchParams.get("tab");
 
-    if (returnTo === 'business-plan' && businessPlanId) {
-      goto(`/dashboard/business-plan/${businessPlanId}?tab=${tab || 'roadmap'}`);
+    if (returnTo === "business-plan" && businessPlanId) {
+      goto(
+        `/dashboard/business-plan/${businessPlanId}?tab=${tab || "roadmap"}`,
+      );
     } else {
       goto(`/dashboard/matrix/${matrixId}`);
     }
@@ -200,42 +250,335 @@
   async function loadBusinessPlanName(businessPlanId: string) {
     try {
       const businessPlan = await BusinessPlanService.getById(businessPlanId);
-      businessPlanName = businessPlan.title || 'Business Plan';
+      businessPlanName = businessPlan.title || "Business Plan";
     } catch (err) {
-      console.error('Erreur lors du chargement du Business Plan pour roadmap:', err);
-      businessPlanName = 'Business Plan';
+      console.error(
+        "Erreur lors du chargement du Business Plan pour roadmap:",
+        err,
+      );
+      businessPlanName = "Business Plan";
     }
   }
 
+  // Gestionnaires d'événements pour RoadmapView
+  function handleUpdateWorkstream(event: CustomEvent) {
+    const { workstreamId, name } = event.detail;
+    console.log("Mise à jour du chantier:", { workstreamId, name });
+
+    if (!roadmapData) return;
+
+    roadmapData = {
+      ...roadmapData,
+      workstreams: roadmapData.workstreams.map((ws) =>
+        ws.id === workstreamId ? { ...ws, name } : ws,
+      ),
+      updatedAt: new Date().toISOString(),
+    };
+
+    isModified = true;
+  }
+
+  function handleAddWorkstream(event: CustomEvent) {
+    const { name } = event.detail;
+    console.log("Ajout d'un nouveau chantier:", name);
+
+    if (!roadmapData) return;
+
+    const newWorkstream = {
+      id: `ws-${Date.now()}`,
+      name,
+      color: "#10B981",
+      activities: [],
+      milestones: [],
+      order: roadmapData.workstreams.length + 1,
+    };
+
+    roadmapData = {
+      ...roadmapData,
+      workstreams: [...roadmapData.workstreams, newWorkstream],
+      updatedAt: new Date().toISOString(),
+    };
+
+    isModified = true;
+  }
+
+  function handleRemoveWorkstream(event: CustomEvent) {
+    const { workstreamId } = event.detail;
+    console.log("Suppression du chantier:", workstreamId);
+
+    if (!roadmapData) return;
+
+    roadmapData = {
+      ...roadmapData,
+      workstreams: roadmapData.workstreams.filter(
+        (ws) => ws.id !== workstreamId,
+      ),
+      updatedAt: new Date().toISOString(),
+    };
+
+    isModified = true;
+  }
+
+  function handleOpenActivityModal(event: CustomEvent) {
+    const { workstreamId, activity } = event.detail;
+    openActivityModal(workstreamId, activity);
+  }
+
+  function handleOpenMilestoneModal(event: CustomEvent) {
+    const { workstreamId, milestone } = event.detail;
+    openMilestoneModal(workstreamId, milestone);
+  }
+
+  function handleDeleteActivity(event: CustomEvent) {
+    const { workstreamId, activityId } = event.detail;
+    removeActivity(workstreamId, activityId);
+  }
+
+  // Gestion des activités
+  function openActivityModal(workstreamId: string, activity?: any) {
+    currentWorkstreamId = workstreamId;
+    editingActivity = activity || null;
+
+    if (activity) {
+      activityForm = {
+        name: activity.name,
+        description: activity.description || "",
+        startQuarter: activity.startQuarter,
+        endQuarter: activity.endQuarter,
+        status: activity.status,
+      };
+    } else {
+      activityForm = {
+        name: "",
+        description: "",
+        startQuarter: quarterOptions[0] || "",
+        endQuarter: quarterOptions[quarterOptions.length - 1] || "",
+        status: "planned",
+      };
+    }
+
+    showActivityModal = true;
+  }
+
+  function saveActivity() {
+    if (!roadmapData || !currentWorkstreamId || !activityForm.name.trim())
+      return;
+
+    const workstream = roadmapData.workstreams.find(
+      (w) => w.id === currentWorkstreamId,
+    );
+    if (!workstream) return;
+
+    if (editingActivity) {
+      // Modifier l'activité existante
+      const index = workstream.activities.findIndex(
+        (a) => a.id === editingActivity.id,
+      );
+      if (index !== -1) {
+        workstream.activities[index] = {
+          ...editingActivity,
+          ...activityForm,
+          startDate: quarterToDate(activityForm.startQuarter, true),
+          endDate: quarterToDate(activityForm.endQuarter, false),
+          createdAt: editingActivity.createdAt || new Date().toISOString(),
+          createdBy: editingActivity.createdBy || "current-user",
+        };
+      }
+    } else {
+      // Ajouter une nouvelle activité
+      const newActivity = {
+        id: `activity-${Date.now()}`,
+        ...activityForm,
+        startDate: quarterToDate(activityForm.startQuarter, true),
+        endDate: quarterToDate(activityForm.endQuarter, false),
+        createdAt: new Date().toISOString(),
+        createdBy: "current-user",
+      };
+      workstream.activities.push(newActivity);
+    }
+
+    isModified = true;
+    roadmapData = { ...roadmapData, updatedAt: new Date().toISOString() };
+    closeActivityModal();
+  }
+
+  function removeActivity(workstreamId: string, activityId: string) {
+    if (!roadmapData) return;
+
+    if (confirm("Êtes-vous sûr de vouloir supprimer cette activité ?")) {
+      const workstream = roadmapData.workstreams.find(
+        (w) => w.id === workstreamId,
+      );
+      if (workstream) {
+        workstream.activities = workstream.activities.filter(
+          (a) => a.id !== activityId,
+        );
+        isModified = true;
+        roadmapData = { ...roadmapData, updatedAt: new Date().toISOString() };
+      }
+    }
+  }
+
+  function closeActivityModal() {
+    showActivityModal = false;
+    currentWorkstreamId = null;
+    editingActivity = null;
+  }
+
+  // Gestion des milestones
+  function openMilestoneModal(workstreamId: string, milestone?: any) {
+    currentWorkstreamId = workstreamId;
+    editingMilestone = milestone || null;
+
+    if (milestone) {
+      milestoneForm = {
+        name: milestone.name,
+        description: milestone.description || "",
+        quarter: milestone.quarter,
+        status: milestone.status,
+      };
+    } else {
+      milestoneForm = {
+        name: "",
+        description: "",
+        quarter: quarterOptions[0] || "",
+        status: "planned",
+      };
+    }
+
+    showMilestoneModal = true;
+  }
+
+  function saveMilestone() {
+    if (!roadmapData || !currentWorkstreamId || !milestoneForm.name.trim())
+      return;
+
+    const workstream = roadmapData.workstreams.find(
+      (w) => w.id === currentWorkstreamId,
+    );
+    if (!workstream) return;
+
+    if (editingMilestone) {
+      // Modifier le milestone existant
+      const index = workstream.milestones.findIndex(
+        (m) => m.id === editingMilestone.id,
+      );
+      if (index !== -1) {
+        workstream.milestones[index] = {
+          ...editingMilestone,
+          ...milestoneForm,
+          date: quarterToDate(milestoneForm.quarter, true),
+          createdAt: editingMilestone.createdAt || new Date().toISOString(),
+          createdBy: editingMilestone.createdBy || "current-user",
+        };
+      }
+    } else {
+      // Ajouter un nouveau milestone
+      const newMilestone = {
+        id: `milestone-${Date.now()}`,
+        ...milestoneForm,
+        date: quarterToDate(milestoneForm.quarter, true),
+        createdAt: new Date().toISOString(),
+        createdBy: "current-user",
+      };
+      workstream.milestones.push(newMilestone);
+    }
+
+    isModified = true;
+    roadmapData = { ...roadmapData, updatedAt: new Date().toISOString() };
+    closeMilestoneModal();
+  }
+
+  function removeMilestone(workstreamId: string, milestoneId: string) {
+    if (!roadmapData) return;
+
+    if (confirm("Êtes-vous sûr de vouloir supprimer ce jalon ?")) {
+      const workstream = roadmapData.workstreams.find(
+        (w) => w.id === workstreamId,
+      );
+      if (workstream) {
+        workstream.milestones = workstream.milestones.filter(
+          (m) => m.id !== milestoneId,
+        );
+        isModified = true;
+        roadmapData = { ...roadmapData, updatedAt: new Date().toISOString() };
+      }
+    }
+  }
+
+  function closeMilestoneModal() {
+    showMilestoneModal = false;
+    currentWorkstreamId = null;
+    editingMilestone = null;
+  }
+
+  // Fonction pour convertir un trimestre en date
+  function quarterToDate(quarter: string, isStart: boolean = true): string {
+    const [q, year] = quarter.split(" ");
+    const quarterNum = parseInt(q.substring(1));
+    const yearNum = parseInt(year);
+
+    if (isStart) {
+      // Date de début du trimestre
+      const month = (quarterNum - 1) * 3 + 1;
+      return `${yearNum}-${month.toString().padStart(2, "0")}-01`;
+    } else {
+      // Date de fin du trimestre
+      const month = quarterNum * 3;
+      const lastDay = new Date(yearNum, month, 0).getDate();
+      return `${yearNum}-${month.toString().padStart(2, "0")}-${lastDay}`;
+    }
+  }
+
+  function handleShowHelp() {
+    console.log("Afficher aide roadmap");
+    alert(
+      "Aide sur la roadmap:\n\n• Cliquez sur un chantier pour voir ses actions\n• Survolez une activité pour la modifier/supprimer\n• Utilisez la barre d'actions globale pour ajouter des chantiers",
+    );
+  }
+
   // Actions pour la barre d'actions
-  $: actions = createRoadmapActions('edit', {
-    onCancel: handleCancel,
-    onSave: saveRoadmap
-  }, {
-    saveLoading: isSaving,
-    saveDisabled: !isModified
-  });
+  $: actions = createRoadmapActions(
+    "edit",
+    {
+      onCancel: handleCancel,
+      onSave: saveRoadmap,
+    },
+    {
+      saveLoading: isSaving,
+      saveDisabled: !isModified,
+    },
+  );
 
   // Breadcrumb items dynamiques selon le contexte
   $: breadcrumbItems = (() => {
-    const returnTo = $page.url.searchParams.get('returnTo');
-    const businessPlanId = $page.url.searchParams.get('businessPlanId');
-    
-    if (returnTo === 'business-plan' && businessPlanId) {
+    const returnTo = $page.url.searchParams.get("returnTo");
+    const businessPlanId = $page.url.searchParams.get("businessPlanId");
+
+    if (returnTo === "business-plan" && businessPlanId) {
       return [
-        { label: 'Dashboard', href: '/dashboard' },
-        { label: 'Business Plans', href: '/dashboard/business-plan' },
-        { label: businessPlanName, href: `/dashboard/business-plan/${businessPlanId}` },
-        { label: 'Roadmap', href: `/dashboard/business-plan/${businessPlanId}?tab=roadmap` },
-        { label: 'Édition' }
+        { label: "Dashboard", href: "/dashboard" },
+        { label: "Business Plans", href: "/dashboard/business-plan" },
+        {
+          label: businessPlanName,
+          href: `/dashboard/business-plan/${businessPlanId}`,
+        },
+        {
+          label: "Roadmap",
+          href: `/dashboard/business-plan/${businessPlanId}?tab=roadmap`,
+        },
+        { label: "Édition" },
       ];
     } else {
       return [
-        { label: 'Dashboard', href: '/dashboard' },
-        { label: 'Matrices de Solutions', href: '/dashboard/matrix' },
-        { label: $currentMatrix?.name || 'Matrice', href: `/dashboard/matrix/${matrixId}` },
-        { label: 'Roadmap', href: `/dashboard/matrix/${matrixId}/roadmap` },
-        { label: 'Édition' }
+        { label: "Dashboard", href: "/dashboard" },
+        { label: "Matrices de Solutions", href: "/dashboard/matrix" },
+        {
+          label: $currentMatrix?.name || "Matrice",
+          href: `/dashboard/matrix/${matrixId}`,
+        },
+        { label: "Roadmap", href: `/dashboard/matrix/${matrixId}/roadmap` },
+        { label: "Édition" },
       ];
     }
   })();
@@ -243,15 +586,13 @@
 
 <svelte:head>
   <title>
-    {$currentMatrix ? `Édition Roadmap - ${$currentMatrix.name}` : 'Édition Roadmap'} - Churros Machine
+    {$currentMatrix
+      ? `Édition Roadmap - ${$currentMatrix.name}`
+      : "Édition Roadmap"} - Churros Machine
   </title>
 </svelte:head>
 
-<PageHeader 
-  title="Édition de la roadmap"
-  {actions}
-  {breadcrumbItems}
-/>
+<PageHeader title="Édition de la roadmap" {actions} {breadcrumbItems} />
 
 <main>
   {#if $isLoading}
@@ -293,8 +634,15 @@
                 on:change={() => {
                   isModified = true;
                   // Vérifier que le trimestre de fin n'est pas avant le début
-                  if (roadmapData && roadmapData.endQuarter && roadmapData.startQuarter && 
-                      isQuarterBefore(roadmapData.endQuarter, roadmapData.startQuarter)) {
+                  if (
+                    roadmapData &&
+                    roadmapData.endQuarter &&
+                    roadmapData.startQuarter &&
+                    isQuarterBefore(
+                      roadmapData.endQuarter,
+                      roadmapData.startQuarter,
+                    )
+                  ) {
                     roadmapData.endQuarter = roadmapData.startQuarter;
                   }
                 }}
@@ -312,7 +660,7 @@
                 id="endQuarter"
                 class="select select-bordered w-full"
                 bind:value={roadmapData.endQuarter}
-                on:change={() => isModified = true}
+                on:change={() => (isModified = true)}
               >
                 {#each availableEndQuarters as quarter}
                   <option value={quarter}>{quarter}</option>
@@ -323,7 +671,10 @@
           {#if roadmapData.startQuarter && roadmapData.endQuarter}
             <div class="text-sm text-gray-500 mt-2">
               Période sélectionnée : {roadmapData.startQuarter} → {roadmapData.endQuarter}
-              ({getQuarterDuration(roadmapData.startQuarter, roadmapData.endQuarter)} trimestres)
+              ({getQuarterDuration(
+                roadmapData.startQuarter,
+                roadmapData.endQuarter,
+              )} trimestres)
             </div>
           {/if}
         </div>
@@ -338,9 +689,201 @@
             {quarterOptions}
             {years}
             {quartersByYear}
+            on:updateWorkstream={handleUpdateWorkstream}
+            on:addWorkstream={handleAddWorkstream}
+            on:removeWorkstream={handleRemoveWorkstream}
+            on:openActivityModal={handleOpenActivityModal}
+            on:openMilestoneModal={handleOpenMilestoneModal}
+            on:deleteActivity={handleDeleteActivity}
+            on:showHelp={handleShowHelp}
           />
         </div>
       </div>
     </div>
   {/if}
 </main>
+
+<!-- Modal Activité -->
+{#if showActivityModal}
+  <div class="modal modal-open">
+    <div class="modal-box">
+      <h3 class="font-bold text-lg mb-4">
+        {editingActivity ? "Modifier l'activité" : "Ajouter une activité"}
+      </h3>
+
+      <div class="space-y-6">
+        <div class="form-control w-full">
+          <label class="label pb-1" for="activity-name">
+            <span class="label-text font-medium">Nom de l'activité *</span>
+          </label>
+          <input
+            id="activity-name"
+            type="text"
+            class="input input-bordered w-full"
+            bind:value={activityForm.name}
+            placeholder="Ex: Analyse des besoins"
+          />
+        </div>
+
+        <div class="form-control w-full">
+          <label class="label pb-1" for="activity-description">
+            <span class="label-text font-medium">Description</span>
+          </label>
+          <textarea
+            id="activity-description"
+            class="textarea textarea-bordered w-full"
+            bind:value={activityForm.description}
+            placeholder="Description de l'activité..."
+            rows="3"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="form-control w-full">
+            <label class="label pb-1" for="activity-start-quarter">
+              <span class="label-text font-medium">Trimestre de début</span>
+            </label>
+            <select
+              id="activity-start-quarter"
+              class="select select-bordered w-full"
+              bind:value={activityForm.startQuarter}
+            >
+              {#each quarterOptions as quarter}
+                <option value={quarter}>{quarter}</option>
+              {/each}
+            </select>
+          </div>
+
+          <div class="form-control w-full">
+            <label class="label pb-1" for="activity-end-quarter">
+              <span class="label-text font-medium">Trimestre de fin</span>
+            </label>
+            <select
+              id="activity-end-quarter"
+              class="select select-bordered w-full"
+              bind:value={activityForm.endQuarter}
+            >
+              {#each quarterOptions as quarter}
+                <option value={quarter}>{quarter}</option>
+              {/each}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-control w-full">
+          <label class="label pb-1" for="activity-status">
+            <span class="label-text font-medium">Statut</span>
+          </label>
+          <select
+            id="activity-status"
+            class="select select-bordered w-full"
+            bind:value={activityForm.status}
+          >
+            <option value="planned">Planifié</option>
+            <option value="in-progress">En cours</option>
+            <option value="completed">Terminé</option>
+            <option value="blocked">Bloqué</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-action">
+        <button class="btn btn-outline" on:click={closeActivityModal}>
+          Annuler
+        </button>
+        <button
+          class="btn btn-primary"
+          on:click={saveActivity}
+          disabled={!activityForm.name.trim()}
+        >
+          {editingActivity ? "Modifier" : "Ajouter"}
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}
+
+<!-- Modal Milestone -->
+{#if showMilestoneModal}
+  <div class="modal modal-open">
+    <div class="modal-box">
+      <h3 class="font-bold text-lg mb-4">
+        {editingMilestone ? "Modifier le jalon" : "Ajouter un jalon"}
+      </h3>
+
+      <div class="space-y-6">
+        <div class="form-control w-full">
+          <label class="label pb-1" for="milestone-name">
+            <span class="label-text font-medium">Nom du jalon *</span>
+          </label>
+          <input
+            id="milestone-name"
+            type="text"
+            class="input input-bordered w-full"
+            bind:value={milestoneForm.name}
+            placeholder="Ex: Livraison de l'analyse"
+          />
+        </div>
+
+        <div class="form-control w-full">
+          <label class="label pb-1" for="milestone-description">
+            <span class="label-text font-medium">Description</span>
+          </label>
+          <textarea
+            id="milestone-description"
+            class="textarea textarea-bordered w-full"
+            bind:value={milestoneForm.description}
+            placeholder="Description du jalon..."
+            rows="3"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="form-control w-full">
+            <label class="label pb-1" for="milestone-quarter">
+              <span class="label-text font-medium">Trimestre</span>
+            </label>
+            <select
+              id="milestone-quarter"
+              class="select select-bordered w-full"
+              bind:value={milestoneForm.quarter}
+            >
+              {#each quarterOptions as quarter}
+                <option value={quarter}>{quarter}</option>
+              {/each}
+            </select>
+          </div>
+
+          <div class="form-control w-full">
+            <label class="label pb-1" for="milestone-status">
+              <span class="label-text font-medium">Statut</span>
+            </label>
+            <select
+              id="milestone-status"
+              class="select select-bordered w-full"
+              bind:value={milestoneForm.status}
+            >
+              <option value="planned">Planifié</option>
+              <option value="in-progress">En cours</option>
+              <option value="completed">Terminé</option>
+              <option value="blocked">Bloqué</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-action">
+        <button class="btn btn-outline" on:click={closeMilestoneModal}>
+          Annuler
+        </button>
+        <button
+          class="btn btn-primary"
+          on:click={saveMilestone}
+          disabled={!milestoneForm.name.trim()}
+        >
+          {editingMilestone ? "Modifier" : "Ajouter"}
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}

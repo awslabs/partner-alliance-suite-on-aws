@@ -1,6 +1,8 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import WorkstreamActions from './WorkstreamActions.svelte';
+  import ActivityActions from './ActivityActions.svelte';
   import type { RoadmapConfig, RoadmapWorkstream, RoadmapActivity, RoadmapMilestone } from '$lib/types/solution-matrix';
 
   export let roadmap: RoadmapConfig;
@@ -154,7 +156,11 @@
   }
 
   function saveWorkstreamName(workstreamId: string) {
-    if (readonly || !newWorkstreamName.trim()) return;
+    if (readonly) return;
+    if (!newWorkstreamName.trim()) {
+      cancelEditWorkstream();
+      return;
+    }
     dispatch('updateWorkstream', { workstreamId, name: newWorkstreamName.trim() });
     editingWorkstream = null;
     newWorkstreamName = '';
@@ -177,6 +183,45 @@
     if (confirm('Êtes-vous sûr de vouloir supprimer ce chantier ?')) {
       dispatch('removeWorkstream', { workstreamId });
     }
+  }
+
+  // Gestionnaires d'événements pour les activités
+  function handleEditActivity(event: CustomEvent) {
+    const { workstreamId, activity } = event.detail;
+    dispatch('openActivityModal', { workstreamId, activity });
+  }
+
+  function handleDeleteActivity(event: CustomEvent) {
+    const { workstreamId, activityId } = event.detail;
+    if (confirm('Êtes-vous sûr de vouloir supprimer cette activité ?')) {
+      dispatch('deleteActivity', { workstreamId, activityId });
+    }
+  }
+
+  // Gestionnaires d'événements pour les chantiers
+  function handleDeleteWorkstream(event: CustomEvent) {
+    removeWorkstream(event.detail.workstreamId);
+  }
+
+  function handleEditWorkstream(event: CustomEvent) {
+    startEditWorkstream(event.detail.workstreamId);
+  }
+
+  function handleAddActivity(event: CustomEvent) {
+    openActivityModal(event.detail.workstreamId);
+  }
+
+  function handleAddMilestone(event: CustomEvent) {
+    openMilestoneModal(event.detail.workstreamId);
+  }
+
+  // Gestionnaires d'événements globaux
+  function handleAddWorkstream() {
+    showAddWorkstream = true;
+  }
+
+  function handleShowHelp() {
+    dispatch('showHelp');
   }
 
   function openActivityModal(workstreamId: string, activity?: RoadmapActivity) {
@@ -276,7 +321,20 @@
       default: return status;
     }
   }
+
+  // Action pour focus automatique sur les inputs
+  function focusOnMount(node: HTMLElement) {
+    // Utiliser setTimeout pour s'assurer que l'élément est bien rendu
+    setTimeout(() => {
+      node.focus();
+      if (node instanceof HTMLInputElement) {
+        node.select();
+      }
+    }, 10);
+  }
 </script>
+
+
 
 <div class="overflow-x-auto max-h-[70vh]">
   <div class="roadmap-grid min-w-max">
@@ -334,14 +392,24 @@
                   type="text"
                   class="input input-bordered input-xs flex-1"
                   bind:value={newWorkstreamName}
-                  on:blur={() => saveWorkstreamName(workstream.id)}
+                  use:focusOnMount
+                  on:blur={(e) => {
+                    // Ne sauvegarder que si on est encore en mode édition
+                    // (évite le double appel après Enter)
+                    if (editingWorkstream === workstream.id) {
+                      saveWorkstreamName(workstream.id);
+                    }
+                  }}
                   on:keydown={(e) => {
                     if (e.key === 'Enter') {
+                      e.preventDefault();
                       saveWorkstreamName(workstream.id);
                     } else if (e.key === 'Escape') {
+                      e.preventDefault();
                       cancelEditWorkstream();
                     }
                   }}
+                  on:click={(e) => e.stopPropagation()}
                 />
               {:else}
                 {#if readonly}
@@ -350,11 +418,19 @@
                   </span>
                 {:else}
                   <span
-                    class="font-medium cursor-pointer flex-1"
+                    class="font-medium cursor-pointer flex-1 hover:bg-gray-100 px-1 py-0.5 rounded"
                     role="button"
                     tabindex="0"
-                    on:click={() => startEditWorkstream(workstream.id)}
-                    on:keydown={(e) => e.key === 'Enter' && startEditWorkstream(workstream.id)}
+                    on:click={(e) => {
+                      e.stopPropagation();
+                      startEditWorkstream(workstream.id);
+                    }}
+                    on:keydown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.stopPropagation();
+                        startEditWorkstream(workstream.id);
+                      }
+                    }}
                   >
                     {workstream.name}
                   </span>
@@ -362,38 +438,17 @@
               {/if}
             </div>
             
-            <!-- Boutons de contrôle sous le titre - visibles uniquement au survol et si pas readonly -->
+            <!-- Actions standardisées pour le chantier -->
             {#if !readonly}
-              <div class="flex flex-wrap gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button
-                  class="btn btn-ghost p-1 h-6 min-h-6 text-xs"
-                  on:click={() => startEditWorkstream(workstream.id)}
-                  title="Modifier le nom"
-                >
-                  <Icon name="edit" className="w-3 h-3" />
-                </button>
-                <button
-                  class="btn btn-ghost p-1 h-6 min-h-6 text-xs"
-                  on:click={() => openActivityModal(workstream.id)}
-                  title="Ajouter une activité"
-                >
-                  <Icon name="plus" className="w-3 h-3" />
-                </button>
-                <button
-                  class="btn btn-ghost p-1 h-6 min-h-6 text-xs"
-                  on:click={() => openMilestoneModal(workstream.id)}
-                  title="Ajouter un milestone"
-                >
-                  <Icon name="star" className="w-3 h-3" />
-                </button>
-                <button
-                  class="btn btn-ghost btn-error p-1 h-6 min-h-6 text-xs"
-                  on:click={() => removeWorkstream(workstream.id)}
-                  title="Supprimer le chantier"
-                >
-                  <Icon name="trash" className="w-3 h-3" />
-                </button>
-              </div>
+              <WorkstreamActions 
+                {workstream}
+                {readonly}
+                isEditing={editingWorkstream === workstream.id}
+                on:deleteWorkstream={handleDeleteWorkstream}
+                on:editWorkstream={handleEditWorkstream}
+                on:addActivity={handleAddActivity}
+                on:addMilestone={handleAddMilestone}
+              />
             {/if}
           </div>
           
@@ -431,7 +486,7 @@
                   </div>
                 {:else}
                   <div
-                    class="absolute h-8 rounded-l-md rounded-r-none flex items-center px-2 text-xs font-medium shadow-sm transition-all duration-200 cursor-pointer hover:shadow-md hover:-translate-y-0.5 {activityClasses.textClass} {activityClasses.opacityClass} {activityClasses.borderClass} {activityClasses.extraClasses} {activityClasses.bgClass || workstreamBgClass}"
+                    class="absolute h-8 rounded-l-md rounded-r-none flex items-center px-2 text-xs font-medium shadow-sm transition-all duration-200 cursor-pointer hover:shadow-md hover:-translate-y-0.5 group {activityClasses.textClass} {activityClasses.opacityClass} {activityClasses.borderClass} {activityClasses.extraClasses} {activityClasses.bgClass || workstreamBgClass}"
                     style="
                       left: calc({activityPos.startPos}% + 2px);
                       width: calc({activityPos.width}% - 4px);
@@ -446,6 +501,15 @@
                     on:keydown={(e) => e.key === 'Enter' && openActivityModal(workstream.id, convertActivity(activity))}
                   >
                     <span class="truncate">{activity.name}</span>
+                    
+                    <!-- Actions pour l'activité -->
+                    <ActivityActions 
+                      activity={convertActivity(activity)}
+                      workstreamId={workstream.id}
+                      {readonly}
+                      on:editActivity={handleEditActivity}
+                      on:deleteActivity={handleDeleteActivity}
+                    />
                   </div>
                 {/if}
               {/each}
@@ -501,6 +565,7 @@
                 class="input input-bordered input-xs flex-1"
                 placeholder="Nom du nouveau chantier"
                 bind:value={newWorkstreamName}
+                use:focusOnMount
                 on:keydown={(e) => {
                   if (e.key === 'Enter') {
                     addWorkstream();
