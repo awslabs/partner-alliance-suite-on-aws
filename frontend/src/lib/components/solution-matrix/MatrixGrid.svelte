@@ -187,7 +187,7 @@
             title="Ajouter un groupe de clients (colonne)"
           >
             <!-- Icône pour ajouter une colonne (grille verticale avec +) -->
-            <Icon name="add-column" size="md" />
+            <Icon name="add-row" size="md" />
           </button>
         </div>
 
@@ -230,7 +230,7 @@
                     title="Modifier"
                     aria-label="Modifier le groupe de clients"
                   >
-                    <Icon name="pencil" size="xs" />
+                    <Icon name="edit" size="xs" />
                   </button>
                   {#if matrix.verticals.length > 1}
                     <button
@@ -315,7 +315,7 @@
                     title="Modifier"
                     aria-label="Modifier la gamme de services"
                   >
-                    <Icon name="pencil" size="xs" />
+                    <Icon name="edit" size="xs" />
                   </button>
                   {#if matrix.horizontals.length > 1}
                     <button

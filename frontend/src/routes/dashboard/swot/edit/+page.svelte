@@ -169,7 +169,7 @@
               on:click={handleCancel}
               disabled={isSaving}
             >
-              <Icon name="arrow-left" size="sm" />
+              <Icon name="back" size="sm" />
               Annuler
             </button>
             
@@ -206,12 +206,12 @@
       </div>
     {:else if $businessPlanError}
       <div class="alert alert-error">
-        <Icon name="warning-triangle-1" size="sm" />
+        <Icon name="error" size="sm" />
         <span>Erreur lors du chargement: {$businessPlanError}</span>
       </div>
     {:else if swotError}
       <div class="alert alert-warning mb-4">
-        <Icon name="warning-triangle-1" size="sm" />
+        <Icon name="error" size="sm" />
         <span>{swotError}</span>
       </div>
       {#if swotData}
@@ -239,7 +239,7 @@
       </div>
     {:else}
       <div class="alert alert-warning">
-        <Icon name="warning-triangle-1" size="sm" />
+        <Icon name="error" size="sm" />
         <span>Business Plan non trouvé</span>
       </div>
     {/if}

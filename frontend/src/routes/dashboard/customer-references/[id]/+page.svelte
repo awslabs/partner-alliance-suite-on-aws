@@ -78,7 +78,7 @@
           href="/dashboard/customer-references/{$currentCustomerReference.id}/edit"
           class="btn btn-primary shadow-none"
         >
-          <Icon name="pencil" />
+          <Icon name="edit" />
           Modifier
         </a>
       {/if}

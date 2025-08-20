@@ -212,7 +212,7 @@
                     title="Modifier"
                     aria-label="Modifier le groupe de clients"
                   >
-                    <Icon name="pencil" size="xs" />
+                    <Icon name="edit" size="xs" />
                   </button>
                   {#if matrix.verticals.length > 1}
                     <button
@@ -283,7 +283,7 @@
                     title="Modifier"
                     aria-label="Modifier la gamme de services"
                   >
-                    <Icon name="pencil" size="xs" />
+                    <Icon name="edit" size="xs" />
                   </button>
                   {#if matrix.horizontals.length > 1}
                     <button

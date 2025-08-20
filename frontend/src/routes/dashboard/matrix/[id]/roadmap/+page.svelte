@@ -124,7 +124,7 @@
       </button>
       {#if $currentMatrix?.roadmap}
         <button class="btn btn-primary" on:click={handleEdit}>
-          <Icon name="pencil" />
+          <Icon name="edit" />
           Modifier
         </button>
       {/if}

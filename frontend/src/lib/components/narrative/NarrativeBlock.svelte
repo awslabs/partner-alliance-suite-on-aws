@@ -716,7 +716,7 @@
             {#if deletingNarrative}
               <span class="loading loading-spinner loading-xs"></span>
             {:else}
-              <Icon name="delete" size="sm" className="text-error hover:text-white" />
+              <Icon name="trash" size="sm" className="text-error hover:text-white" />
             {/if}
           </button>
         </div>
@@ -732,7 +732,7 @@
             {#if loadingPrompt}
               <span class="loading loading-spinner loading-xs"></span>
             {:else}
-              <Icon name="information-circle" size="sm" className="text-info hover:text-white" />
+              <Icon name="info" size="sm" className="text-info hover:text-white" />
             {/if}
           </button>
         </div>
@@ -832,7 +832,7 @@
             </div>
           {:else if promptContent.includes("Erreur")}
             <div class="alert alert-warning">
-              <Icon name="warning" size="lg" className="stroke-current shrink-0 h-6 w-6" />
+              <Icon name="error" size="lg" className="stroke-current shrink-0 h-6 w-6" />
               <span>Impossible de récupérer le prompt. Veuillez réessayer plus tard.</span>
             </div>
           {:else}

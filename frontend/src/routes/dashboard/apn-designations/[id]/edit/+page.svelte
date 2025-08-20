@@ -114,7 +114,7 @@
     {:else if error}
       <div class="error-container">
         <div class="alert alert-error">
-          <Icon name="warning-triangle-1" className="w-6 h-6" />
+          <Icon name="error" className="w-6 h-6" />
           <div>
             <h3>Erreur de chargement</h3>
             <p>{error}</p>

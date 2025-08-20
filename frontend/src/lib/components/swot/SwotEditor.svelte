@@ -208,7 +208,7 @@
       title: "Risques",
       subtitle: "Threats",
       description: "Facteurs externes négatifs",
-      icon: "warning-triangle-1",
+      icon: "error",
       color: "text-orange-700",
       bgColor: "bg-orange-50/50",
       borderColor: "border-orange-200",
@@ -258,7 +258,7 @@
           disabled={!canGenerateNarrative}
           title={canGenerateNarrative ? "Afficher/masquer les narratives" : "Complétez l'analyse SWOT pour générer des narratives"}
         >
-          <Icon name={showNarratives ? "eye-slash" : "document-text"} size="sm" />
+          <Icon name={showNarratives ? "eye-slash" : "document"} size="sm" />
           {showNarratives ? 'Masquer' : 'Narratives'}
           {#if canGenerateNarrative}
             <span class="badge badge-primary badge-sm ml-1">IA</span>
@@ -293,7 +293,7 @@
                       showHelp === category.key ? null : category.key)}
                   title="Voir les conseils"
                 >
-                  <Icon name="information-circle" size="sm" />
+                  <Icon name="info" size="sm" />
                 </button>
                 <button
                   class="btn btn-ghost btn-sm"

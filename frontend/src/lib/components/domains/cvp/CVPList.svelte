@@ -229,7 +229,7 @@
       </div>
     {:else if error}
       <div class="alert alert-error">
-        <Icon name="warning-triangle-1" size="lg" />
+        <Icon name="error" size="lg" />
         <div>
           <h3 class="font-bold">Erreur de chargement</h3>
           <div class="text-xs">{error}</div>
@@ -322,7 +322,7 @@
                       on:click={() => handleEdit(cvp)}
                       title="Modifier"
                     >
-                      <Icon name="pencil" size="sm" />
+                      <Icon name="edit" size="sm" />
                     </button>
                     <button
                       class="btn btn-ghost btn-xs text-error"

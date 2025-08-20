@@ -137,7 +137,7 @@
       </div>
       <div class="flex gap-2">
         <button class="btn btn-outline btn-sm" on:click={handleEdit}>
-          <Icon name="pencil" size="sm" />
+          <Icon name="edit" size="sm" />
           Modifier
         </button>
         <button class="btn btn-ghost btn-sm" on:click={handleRefresh}>

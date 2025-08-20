@@ -29,7 +29,7 @@
     <!-- Logo et titre -->
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 bg-primary text-primary-content rounded-lg flex items-center justify-center">
-        <Icon name="logo" />
+        <Icon name="home" />
       </div>
       <div class="brand-text">
         <h1>Churros Machine</h1>

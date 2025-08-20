@@ -155,7 +155,7 @@
           Supprimer
         </button>
         <button class="btn btn-outline btn-sm shadow-none" on:click={handleEdit}>
-          <Icon name="pencil" size="sm" />
+          <Icon name="edit" size="sm" />
           Modifier
         </button>
       </div>

@@ -384,7 +384,7 @@
 
       {#if formData.statut === 'passée' && !formData.dateObtention}
         <div class="alert alert-warning mt-4">
-          <Icon name="warning-triangle-1" size="lg" className="shrink-0" />
+          <Icon name="error" size="lg" className="shrink-0" />
           <span class="text-sm">
             <strong>Attention :</strong> Une date d'obtention est requise pour une désignation passée.
           </span>
@@ -497,7 +497,7 @@
         </div>
       {:else}
         <div class="alert alert-info">
-          <Icon name="information-circle" size="lg" className="shrink-0" />
+          <Icon name="info" size="lg" className="shrink-0" />
           <span>Vous avez atteint le maximum de 4 références clients.</span>
         </div>
       {/if}

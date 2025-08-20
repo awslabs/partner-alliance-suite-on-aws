@@ -867,7 +867,7 @@
           </div>
         {:else}
           <div class="alert alert-info">
-            <Icon name="information-circle" size="lg" className="shrink-0" />
+            <Icon name="info" size="lg" className="shrink-0" />
             <span>La durée sera définie lors de l'analyse du projet avec le client.</span>
           </div>
         {/if}
@@ -925,7 +925,7 @@
           </div>
         {:else}
           <div class="alert alert-info">
-            <Icon name="information-circle" size="lg" className="shrink-0" />
+            <Icon name="info" size="lg" className="shrink-0" />
             <span>Le tarif sera établi sur mesure selon les besoins spécifiques du client.</span>
           </div>
         {/if}
@@ -964,7 +964,7 @@
       <div class="mt-6">
         <h4 class="text-lg font-semibold mb-3">Field Ready Kit (FRK)</h4>
         <div class="alert alert-warning mb-4">
-          <Icon name="warning-triangle-1" size="lg" className="shrink-0" />
+          <Icon name="error" size="lg" className="shrink-0" />
           <span class="text-sm">
             <strong>Important :</strong> Ces URLs doivent être privées et accessibles uniquement aux équipes internes et aux partenaires AWS autorisés.
           </span>

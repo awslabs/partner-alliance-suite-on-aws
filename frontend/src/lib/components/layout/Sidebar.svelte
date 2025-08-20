@@ -21,13 +21,13 @@
     {
       title: "Customer References",
       href: "/dashboard/customer-references",
-      icon: "document-text",
+      icon: "document",
       description: "Références clients",
     },
     {
       title: "Packaged Offerings",
       href: "/dashboard/packaged-offerings",
-      icon: "package",
+      icon: "cube",
       description: "Offres packagées",
     },
     {

@@ -10,7 +10,7 @@
     md: "w-5 h-5",
     lg: "w-6 h-6",
     xl: "w-8 h-8",
-    "2xl": "w-12 h-12",
+    "2xl": "w-12 h-12"
   };
 
   // Tailles pour les icônes Bootstrap Icons (basées sur font-size)
@@ -34,7 +34,6 @@
     "menu": "list",
     "home": "house",
     "back": "arrow-left",
-    "arrow-left": "arrow-left",
     
     // Users & People
     "users": "people",
@@ -47,7 +46,6 @@
     
     // Actions
     "eye": "eye",
-    "pencil": "pencil",
     "edit": "pencil",
     "trash": "trash",
     "share": "share",
@@ -59,17 +57,13 @@
     "check": "check",
     "check-circle": "check-circle",
     "check-fill": "check-circle-fill",
-    "check-circle-fill": "check-circle-fill",
     "x-circle": "x-circle",
     "error": "exclamation-triangle",
-    "warning": "exclamation-triangle",
-    "warning-triangle-1": "exclamation-triangle",
-    "alert-triangle": "exclamation-triangle",
-    "information-circle": "info-circle",
+    "info": "info-circle",
+    "alert-circle": "exclamation-circle",
     
     // Documents & Files
     "document": "file-text",
-    "document-text": "file-text",
     "folder": "folder",
     "folder-open": "folder-open",
     "download": "download",
@@ -118,7 +112,6 @@
     "table": "table",
     
     // Connections & Layout
-    "squares-2x2": "grid",
     "archive-box-arrow-down": "archive",
     "x-mark": "x",
     "light-bulb": "lightbulb",
@@ -128,53 +121,18 @@
     "arrow-trending-up": "graph-up-arrow",
     "dropdown-arrow": "chevron-down",
     "new-item": "plus",
-    "arrow-down-tray": "download",
     
     // Matrix & Grid
     "add-row": "plus-square",
-    "add-column": "plus-square",
     
-    // Icônes spécifiques du projet (garder les noms existants)
+    // Icônes spécifiques du projet
     "swot": "border-all",
-    "info": "info-circle",
-    
-    // Icônes legacy avec numérotation
-    "chevron-left-1": "chevron-left",
-    "chevron-right-1": "chevron-right",
-    "plus-add": "plus",
-    "plus-add-1": "plus",
-    "plus-add-2": "plus",
-    "warning-triangle": "exclamation-triangle",
-    "warning-triangle-2": "exclamation-triangle",
-    "warning-triangle-3": "exclamation-triangle",
-    "warning-triangle-4": "exclamation-triangle",
-    "warning-triangle-5": "exclamation-triangle",
-    "check-circle-1": "check-circle",
-    "x-circle-1": "x-circle",
-    "error-circle-1": "exclamation-circle",
-    "pencil-edit": "pencil",
-    "trash-delete": "trash",
-    "download-document-1": "file-arrow-down",
-    "sign-out-1": "box-arrow-right",
-    "document-not-found-1": "file-x",
-    "document-not-found-2": "file-x",
-    "document-not-found-3": "file-x",
-    "document-not-found-4": "file-x",
-    "document-not-found-5": "file-x",
-    "document-not-found-6": "file-x",
-    "folder-open-1": "folder-open",
-    "header-icon": "house",
-    "header-icon-1": "house",
     
     // Icônes manquantes identifiées
     "category": "tag",
     "flag": "flag",
-    "package": "box",
     "shield-check": "shield-check",
-    "connection-line": "arrow-right",
-    "logo": "house",
-    "delete": "trash",
-    "alert-circle": "exclamation-circle",
+    "connection-line": "arrow-right"
   };
 
   $: bootstrapIconName = iconMapping[name] || name;

@@ -91,7 +91,7 @@
   </div>
 {:else if $businessPlanError}
   <div class="alert alert-error max-w-2xl mx-auto mt-8">
-    <Icon name="warning-triangle-1" size="lg" />
+    <Icon name="error" size="lg" />
     <div>
       <h3 class="font-bold">Erreur de chargement</h3>
       <div class="text-xs">{$businessPlanError}</div>
@@ -124,7 +124,7 @@
               <span class="text-sm">Créé le {formatDate($currentBusinessPlan.createdAt)}</span>
             </div>
             <div class="flex items-center text-base-content/70">
-              <Icon name="pencil" size="sm" className="mr-1" />
+              <Icon name="edit" size="sm" className="mr-1" />
               <span class="text-sm">Modifié le {formatDate($currentBusinessPlan.updatedAt)}</span>
             </div>
           </div>
@@ -207,7 +207,7 @@
   </main>
 {:else}
   <div class="alert alert-warning max-w-2xl mx-auto mt-8">
-    <Icon name="warning-triangle-1" size="lg" />
+    <Icon name="error" size="lg" />
     <div>
       <h3 class="font-bold">Business Plan non trouvé</h3>
       <div class="text-xs">Le Business Plan demandé n'existe pas ou a été supprimé.</div>

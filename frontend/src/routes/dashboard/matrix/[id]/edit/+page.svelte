@@ -132,7 +132,7 @@
         on:click={handleMatrixCancel}
         disabled={loading}
       >
-        <Icon name="arrow-left" className="w-4 h-4" />
+        <Icon name="back" className="w-4 h-4" />
         Annuler
       </button>
       {#if $currentMatrix}
@@ -163,7 +163,7 @@
     {:else if $matrixError}
       <div class="max-w-2xl mx-auto text-center">
         <div class="alert alert-error">
-          <Icon name="alert-triangle" className="w-6 h-6" />
+          <Icon name="error" className="w-6 h-6" />
           <div>
             <h3 class="font-bold">Erreur de chargement</h3>
             <p>{$matrixError}</p>
@@ -182,7 +182,7 @@
       <div class="space-y-6">
         {#if error}
           <div class="alert alert-error">
-            <Icon name="alert-triangle" className="w-6 h-6" />
+            <Icon name="error" className="w-6 h-6" />
             <div>
               <h3 class="font-bold">Erreur</h3>
               <p>{error}</p>

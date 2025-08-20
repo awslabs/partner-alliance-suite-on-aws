@@ -557,7 +557,7 @@
           {#if loadingPrompt}
             <span class="loading loading-spinner loading-xs mr-1"></span>
           {:else}
-            <Icon name="information-circle" size="sm" className="mr-1" />
+            <Icon name="info" size="sm" className="mr-1" />
           {/if}
           {showPrompt ? 'Masquer le prompt' : 'Voir le prompt'}
         </button>
@@ -643,7 +643,7 @@
             <div class="flex items-center gap-2">
               {#if hasUnsavedChanges}
                 <span class="badge badge-warning badge-sm animate-pulse">
-                  <Icon name="warning" size="xs" className="mr-1" />
+                  <Icon name="error" size="xs" className="mr-1" />
                   Non sauvegardé
                 </span>
               {:else}

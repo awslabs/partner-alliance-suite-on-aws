@@ -55,7 +55,7 @@
       <div class="bg-base-100 stats shadow mb-8 w-full">
         <div class="stat">
           <div class="stat-figure text-primary">
-            <Icon name="document-text" size="xl" />
+            <Icon name="document" size="xl" />
           </div>
           <div class="stat-title">Customer References</div>
           <div class="stat-value text-primary">

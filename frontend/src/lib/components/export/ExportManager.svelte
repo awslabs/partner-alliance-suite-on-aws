@@ -234,7 +234,7 @@
       {#if exportState.status === 'preparing' || exportState.status === 'generating'}
         <span class="loading loading-spinner loading-sm"></span>
       {:else}
-        <Icon name="arrow-down-tray" size="sm" />
+        <Icon name="download" size="sm" />
       {/if}
       
       <span>{getButtonText(exportState.status)}</span>

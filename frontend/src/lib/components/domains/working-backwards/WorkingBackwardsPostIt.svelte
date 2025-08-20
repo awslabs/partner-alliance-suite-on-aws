@@ -267,7 +267,7 @@
               on:click|stopPropagation={(e) => dispatch('managestack', { postIt, event: e })}
               title="Gérer la pile"
             >
-              <Icon name="squares-2x2" size="sm" />
+              <Icon name="grid" size="sm" />
             </button>
           {/if}
           <button
@@ -275,7 +275,7 @@
             on:click|stopPropagation={startEdit}
             title="Modifier"
           >
-            <Icon name="pencil" size="sm" />
+            <Icon name="edit" size="sm" />
           </button>
           <button
             class="btn btn-xs btn-ghost text-red-600 hover:bg-red-100"

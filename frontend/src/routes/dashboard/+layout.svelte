@@ -34,7 +34,7 @@
     {
       href: "/dashboard/customer-references",
       label: "Références Clients",
-      icon: "document-text",
+      icon: "document",
     },
     {
       href: "/dashboard/packaged-offerings",
@@ -53,7 +53,7 @@
     {
       href: "/dashboard/business-plan",
       label: "Business Plans",
-      icon: "document-text",
+      icon: "document",
     },
     {
       href: "/dashboard/cvp",

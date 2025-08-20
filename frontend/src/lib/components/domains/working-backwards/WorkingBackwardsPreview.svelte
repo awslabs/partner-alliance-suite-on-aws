@@ -108,7 +108,7 @@
             href="/dashboard/cvp/{cvpId}/working-backwards"
             class="btn btn-sm btn-outline"
           >
-            <Icon name="pencil" size="sm" />
+            <Icon name="edit" size="sm" />
             Modifier
           </a>
           <button

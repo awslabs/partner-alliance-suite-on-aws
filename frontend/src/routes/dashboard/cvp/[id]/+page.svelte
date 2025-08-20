@@ -131,7 +131,7 @@
           href="/dashboard/cvp/{$selectedCVP.id}/edit"
           class="btn btn-primary shadow-none"
         >
-          <Icon name="pencil" />
+          <Icon name="edit" />
           Modifier
         </a>
       {/if}

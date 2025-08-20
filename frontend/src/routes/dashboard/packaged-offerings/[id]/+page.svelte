@@ -85,7 +85,7 @@
           href="/dashboard/packaged-offerings/{$currentPackagedOffering.id}/edit"
           class="btn btn-primary shadow-none"
         >
-          <Icon name="pencil" />
+          <Icon name="edit" />
           Modifier
         </a>
       {/if}

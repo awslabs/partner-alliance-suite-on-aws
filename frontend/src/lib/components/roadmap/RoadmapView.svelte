@@ -370,7 +370,7 @@
                   on:click={() => startEditWorkstream(workstream.id)}
                   title="Modifier le nom"
                 >
-                  <Icon name="pencil" className="w-3 h-3" />
+                  <Icon name="edit" className="w-3 h-3" />
                 </button>
                 <button
                   class="btn btn-ghost p-1 h-6 min-h-6 text-xs"

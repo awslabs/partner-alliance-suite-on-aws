@@ -248,7 +248,7 @@
                   class="btn btn-ghost btn-sm"
                   title="Modifier la référence client"
                 >
-                  <Icon name="pencil" size="sm" />
+                  <Icon name="edit" size="sm" />
                 </a>
               </div>
             </div>
@@ -267,7 +267,7 @@
 <div class="card mt-8 mx-auto bg-base-100 shadow-sm w-1/3">
   <div class="card-body">
     <h3 class="card-title">
-      <Icon name="package" className="inline mr-2" />
+      <Icon name="cube" className="inline mr-2" />
       Offre packagée associée
     </h3>
     
@@ -312,7 +312,7 @@
               class="btn btn-ghost btn-sm"
               title="Modifier l'offre packagée"
             >
-              <Icon name="pencil" size="sm" />
+              <Icon name="edit" size="sm" />
             </a>
           </div>
         </div>
@@ -399,7 +399,7 @@
   <div class="mt-8 mx-auto w-1/3">
     <div class="flex justify-end gap-2">
       <button class="btn btn-sm btn-outline btn-primary" on:click={handleEdit}>
-        <Icon name="pencil" />
+        <Icon name="edit" />
         Modifier
       </button>
 

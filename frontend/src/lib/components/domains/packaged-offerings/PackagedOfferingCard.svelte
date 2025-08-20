@@ -237,7 +237,7 @@
         </div>
       {:else}
         <div class="text-sm text-base-content/50">
-          <Icon name="warning-triangle-1" size="sm" className="inline mr-2" />
+          <Icon name="error" size="sm" className="inline mr-2" />
           Référence client introuvable
         </div>
       {/if}
@@ -413,7 +413,7 @@
   <div class="mt-8 mx-auto w-1/3">
     <div class="flex justify-end gap-2">
       <button class="btn btn-sm btn-outline btn-primary" on:click={handleEdit}>
-        <Icon name="pencil" />
+        <Icon name="edit" />
         Modifier
       </button>
 

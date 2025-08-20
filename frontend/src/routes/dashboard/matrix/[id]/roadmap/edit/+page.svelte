@@ -236,7 +236,7 @@
       </h1>
       <div class="flex gap-2">
         <button class="btn btn-outline" on:click={handleCancel}>
-          <Icon name="arrow-left" className="w-4 h-4" />
+          <Icon name="back" className="w-4 h-4" />
           Annuler
         </button>
         <button
@@ -275,7 +275,7 @@
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       {#if saveError}
         <div class="alert alert-error mb-6">
-          <Icon name="alert-triangle" className="w-5 h-5" />
+          <Icon name="error" className="w-5 h-5" />
           <span>{saveError}</span>
         </div>
       {/if}

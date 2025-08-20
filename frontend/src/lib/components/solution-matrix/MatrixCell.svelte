@@ -402,7 +402,7 @@
             class="w-full px-3 py-2 text-sm rounded border border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors flex items-center gap-2"
             on:click|stopPropagation={() => startEditingText()}
           >
-            <Icon name="pencil" size="sm" />
+            <Icon name="edit" size="sm" />
             Description libre
           </button>
         </div>
@@ -572,7 +572,7 @@
                     title="Modifier"
                     aria-label="Modifier le texte"
                   >
-                    <Icon name="pencil" size="xs" />
+                    <Icon name="edit" size="xs" />
                   </button>
                   <button
                     class="p-1 text-yellow-700 hover:bg-yellow-200 rounded transition-colors"

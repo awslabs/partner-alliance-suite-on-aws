@@ -118,7 +118,7 @@
   </div>
 {:else if $businessPlanError}
   <div class="alert alert-error max-w-2xl mx-auto mt-8">
-    <Icon name="warning-triangle-1" size="lg" />
+    <Icon name="error" size="lg" />
     <div>
       <h3 class="font-bold">Erreur de chargement</h3>
       <div class="text-xs">{$businessPlanError}</div>
@@ -162,7 +162,7 @@
             href="/dashboard/business-plan/{$currentBusinessPlan.id}/edit"
             class="btn btn-outline shadow-none"
           >
-            <Icon name="pencil" size="sm" />
+            <Icon name="edit" size="sm" />
             Modifier
           </a>
         </div>
@@ -187,7 +187,7 @@
             <Icon name="swot" size="sm" className="text-primary" />
             SWOT
             {#if $currentBusinessPlan.hasSwot}
-              <Icon name="check-circle-fill" size="sm" className="text-success" />
+              <Icon name="check-fill" size="sm" className="text-success" />
             {/if}
           </h3>
           
@@ -209,10 +209,10 @@
         <div class="card-body py-6">
           <!-- Titre avec icône et coche -->
           <h3 class="card-title text-lg mb-3 flex items-center gap-2">
-            <Icon name="squares-2x2" size="sm" className="text-secondary" />
+            <Icon name="grid" size="sm" className="text-secondary" />
             Matrice
             {#if $currentBusinessPlan.hasMatrix}
-              <Icon name="check-circle-fill" size="sm" className="text-success" />
+              <Icon name="check-fill" size="sm" className="text-success" />
             {/if}
           </h3>
           
@@ -237,7 +237,7 @@
             <Icon name="calendar" size="sm" className="text-accent" />
             Roadmap
             {#if $currentBusinessPlan.hasRoadmap}
-              <Icon name="check-circle-fill" size="sm" className="text-success" />
+              <Icon name="check-fill" size="sm" className="text-success" />
             {/if}
           </h3>
           
@@ -285,7 +285,7 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h2 class="text-xl font-semibold flex items-center">
-                <Icon name="document-text" size="md" className="mr-2" />
+                <Icon name="document" size="md" className="mr-2" />
                 Narrative Stratégique
               </h2>
               <p class="text-base-content/70 text-sm mt-1">
@@ -297,7 +297,7 @@
           <div class="hero min-h-48">
             <div class="hero-content text-center">
               <div class="max-w-md">
-                <Icon name="document-text" size="xl" className="mx-auto text-base-content/30 mb-4" />
+                <Icon name="document" size="xl" className="mx-auto text-base-content/30 mb-4" />
                 <h4 class="text-lg font-bold">Narrative non disponible</h4>
                 <div class="alert bg-gray-50 border-gray-200 text-gray-700 mt-4 mb-4">
                   <Icon name="lightbulb" size="sm" />
@@ -322,7 +322,7 @@
   </main>
 {:else}
   <div class="alert alert-warning max-w-2xl mx-auto mt-8">
-    <Icon name="warning-triangle-1" size="lg" />
+    <Icon name="error" size="lg" />
     <div>
       <h3 class="font-bold">Business Plan non trouvé</h3>
       <div class="text-xs">Le Business Plan demandé n'existe pas ou a été supprimé.</div>

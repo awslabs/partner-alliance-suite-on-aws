@@ -156,7 +156,7 @@
       </div>
     {:else if error}
       <div class="alert alert-error">
-        <Icon name="warning-triangle-1" size="lg" />
+        <Icon name="error" size="lg" />
         <div>
           <h3 class="font-bold">Erreur de chargement</h3>
           <div class="text-xs">{error}</div>
@@ -169,7 +169,7 @@
       <div class="hero min-h-96">
         <div class="hero-content text-center">
           <div class="max-w-md">
-            <Icon name="document-text" size="xl" className="mx-auto text-base-content/30" />
+            <Icon name="document" size="xl" className="mx-auto text-base-content/30" />
             <h1 class="text-2xl font-bold">Aucun Business Plan</h1>
             <p class="py-6 text-base-content/70">
               Commencez par créer votre premier Business Plan pour organiser votre analyse stratégique.
@@ -249,7 +249,7 @@
                       class="btn btn-ghost btn-xs"
                       title="Modifier"
                     >
-                      <Icon name="pencil" size="sm" />
+                      <Icon name="edit" size="sm" />
                     </a>
                     <button
                       class="btn btn-ghost btn-xs text-error"

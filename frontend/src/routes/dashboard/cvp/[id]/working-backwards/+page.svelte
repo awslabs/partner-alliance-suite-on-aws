@@ -159,7 +159,7 @@
     <!-- État d'erreur -->
     <div class="flex flex-col items-center justify-center h-96">
       <div class="alert alert-error max-w-md">
-        <Icon name="warning-triangle-1" size="lg" />
+        <Icon name="error" size="lg" />
         <div>
           <h3 class="font-bold">Erreur de chargement</h3>
           <div class="text-xs">{error}</div>

@@ -111,7 +111,7 @@
     {
       id: "matrix" as const,
       label: "Matrice",
-      icon: "squares-2x2",
+      icon: "grid",
       hasContent: businessPlan.hasMatrix,
       description: "Matrice des solutions croisant gammes et clients",
     },
@@ -478,7 +478,7 @@
             class="btn btn-outline btn-sm shadow-none"
             on:click={handleSwotEdit}
           >
-            <Icon name="pencil" size="sm" />
+            <Icon name="edit" size="sm" />
             Modifier
           </button>
         </div>
