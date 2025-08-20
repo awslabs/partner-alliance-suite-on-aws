@@ -10,7 +10,7 @@
   import type { SolutionMatrix } from '$lib/types/solution-matrix';
   import Icon from '$lib/components/ui/Icon.svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
-  import { createMatrixActions } from '$lib/components/ui/ActionBar/contexts.js';
+  import type { ActionConfig } from '$lib/components/ui/ActionBar/types';
 
   $: matrixId = $page.params.id;
   $: currentUrl = $page.url.href;
@@ -19,6 +19,20 @@
   let error: string | null = null;
   let returnContext: NavigationContext | null = null;
   let businessPlanName: string = 'Business Plan'; // Valeur par défaut
+  
+  // Variables locales pour l'édition
+  let localName: string = '';
+  let localDescription: string = '';
+  let localStatus: 'draft' | 'published' | 'archived' = 'draft';
+  let isInitialized = false;
+
+  // Synchroniser les champs locaux avec le store une seule fois au chargement
+  $: if ($currentMatrix && !isInitialized) {
+    localName = $currentMatrix.name || '';
+    localDescription = $currentMatrix.description || '';
+    localStatus = ($currentMatrix.status as 'draft' | 'published' | 'archived') || 'draft';
+    isInitialized = true;
+  }
 
   onMount(() => {
     if (matrixId) {
@@ -41,7 +55,15 @@
     error = null;
 
     try {
-      const savedMatrix = await solutionMatrixStore.updateMatrix($currentMatrix.id, $currentMatrix);
+      // Mettre à jour tous les champs avec les valeurs locales
+      const matrixToSave = {
+        ...$currentMatrix,
+        name: localName,
+        description: localDescription,
+        status: localStatus
+      };
+      
+      const savedMatrix = await solutionMatrixStore.updateMatrix($currentMatrix.id, matrixToSave);
 
       // If we have a return context, handle Business Plan association and redirect
       if (returnContext) {
@@ -95,12 +117,26 @@
     }
   }
 
-  // Actions pour la barre d'actions (édition avancée avec sauvegarde automatique)
-  $: actions = createMatrixActions('advanced-edit', {
-    onBack: handleMatrixCancel
-  }, {
-    backDisabled: loading
-  });
+  // Actions pour la barre d'actions (édition avec bouton sauvegarder)
+  $: actions = [
+    {
+      type: 'cancel' as const,
+      tooltip: 'Annuler',
+      onClick: handleMatrixCancel,
+      disabled: loading,
+      ariaLabel: 'Annuler les modifications',
+      testId: 'matrix-cancel-action'
+    },
+    {
+      type: 'save' as const,
+      tooltip: 'Sauvegarder',
+      onClick: handleSave,
+      disabled: false,
+      loading: loading,
+      ariaLabel: 'Sauvegarder la matrice',
+      testId: 'matrix-save-action'
+    }
+  ] as ActionConfig[];
 </script>
 
 <svelte:head>
@@ -112,7 +148,7 @@
 {#if $currentMatrix}
   <PageHeader 
     title={returnContext ? 'Modifier la matrice du Business Plan' : `Modifier ${$currentMatrix.name}`}
-    subtitle={returnContext ? 'Modification dans le contexte du Business Plan' : 'Édition avancée avec sauvegarde automatique'}
+    subtitle={returnContext ? 'Modification dans le contexte du Business Plan' : 'Édition avec sauvegarde manuelle'}
     {actions}
     breadcrumbItems={returnContext ? [
       { label: 'Dashboard', href: '/dashboard' },
@@ -181,10 +217,12 @@
                 <input
                   id="matrix-name"
                   type="text"
-                  bind:value={$currentMatrix.name}
+                  bind:value={localName}
                   class="input input-bordered w-full"
                   placeholder="Nom de la matrice"
-                  on:input={() => solutionMatrixStore.markAsDirty()}
+                  on:input={() => {
+                    solutionMatrixStore.markAsDirty();
+                  }}
                 />
               </div>
 
@@ -194,11 +232,13 @@
                 </label>
                 <textarea
                   id="matrix-description"
-                  bind:value={$currentMatrix.description}
+                  bind:value={localDescription}
                   class="textarea textarea-bordered w-full"
                   placeholder="Description de la matrice"
                   rows="3"
-                  on:input={() => solutionMatrixStore.markAsDirty()}
+                  on:input={() => {
+                    solutionMatrixStore.markAsDirty();
+                  }}
                 ></textarea>
               </div>
 
@@ -208,9 +248,11 @@
                 </label>
                 <select
                   id="matrix-status"
-                  bind:value={$currentMatrix.status}
+                  bind:value={localStatus}
                   class="select select-bordered w-full"
-                  on:change={() => solutionMatrixStore.markAsDirty()}
+                  on:change={() => {
+                    solutionMatrixStore.markAsDirty();
+                  }}
                 >
                   <option value="draft">Brouillon</option>
                   <option value="published">Publié</option>
