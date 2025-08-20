@@ -11,10 +11,11 @@
     isLoading, 
     businessPlanError 
   } from '$lib/stores/business-plan';
-  import { NavigationService } from '$lib/services/navigation.service';
+
   import { useTabPersistence, useBreadcrumb } from '$lib/hooks/useNavigation';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createDetailActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from "$lib/utils/logger";
 
   // Get the business plan ID from the URL
@@ -26,6 +27,9 @@
   // Navigation hooks
   $: ({ updateActiveTab, navigateToEdit } = useTabPersistence(businessPlanId || ''));
   $: ({ breadcrumbItems } = useBreadcrumb($currentBusinessPlan?.title || '', activeTab));
+
+  // State for action loading
+  let deleteLoading = false;
 
 
 
@@ -89,20 +93,53 @@
   };
 
   const handleDelete = async () => {
-    if (!$currentBusinessPlan) return;
+    if (!$currentBusinessPlan || deleteLoading) return;
     
-    const confirmed = confirm(`Êtes-vous sûr de vouloir supprimer le Business Plan "${$currentBusinessPlan.title}" ?\n\nCette action supprimera également tous les éléments associés (SWOT, matrices, roadmaps, narratives).`);
+    // Enhanced confirmation dialog as per requirements
+    const confirmed = confirm(
+      `Êtes-vous sûr de vouloir supprimer le Business Plan "${$currentBusinessPlan.title}" ?\n\n` +
+      `Cette action est irréversible et supprimera :\n` +
+      `• Le Business Plan et toutes ses données\n` +
+      `• L'analyse SWOT associée\n` +
+      `• Les matrices de solutions\n` +
+      `• Les roadmaps\n` +
+      `• Tous les narratives générés\n\n` +
+      `Confirmez-vous cette suppression ?`
+    );
     
     if (confirmed) {
+      deleteLoading = true;
       try {
         await businessPlanStore.deleteBusinessPlan($currentBusinessPlan.id);
+        // Navigate back to list after successful deletion
         goto('/dashboard/business-plan');
       } catch (error) {
         logger.error("Erreur lors de la suppression:", error);
-        alert('Erreur lors de la suppression du Business Plan');
+        alert('Erreur lors de la suppression du Business Plan. Veuillez réessayer.');
+      } finally {
+        deleteLoading = false;
       }
     }
   };
+
+  // Action handlers for PageHeader
+  const handleBack = () => {
+    goto('/dashboard/business-plan');
+  };
+
+  const handleEdit = () => {
+    if ($currentBusinessPlan) {
+      goto(`/dashboard/business-plan/${$currentBusinessPlan.id}/edit`);
+    }
+  };
+
+  // Create actions for PageHeader
+  $: headerActions = $currentBusinessPlan ? createDetailActions(
+    handleBack,
+    handleEdit,
+    handleDelete,
+    { deleteLoading }
+  ) : [];
 </script>
 
 <svelte:head>
@@ -123,52 +160,21 @@
       <h3 class="font-bold">Erreur de chargement</h3>
       <div class="text-xs">{$businessPlanError}</div>
     </div>
-    <a href="/dashboard/business-plan" class="btn btn-sm btn-outline">
-      Retour à la liste
-    </a>
+    <div class="mt-4">
+      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
+        <Icon name="arrow-left" size="sm" />
+        Retour à la liste
+      </button>
+    </div>
   </div>
 {:else if $currentBusinessPlan}
-  <!-- Header -->
-  <header class="bg-white shadow-sm">
-    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <Breadcrumb items={$breadcrumbItems} />
-      
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-            {$currentBusinessPlan.title}
-          </h1>
-          <div class="flex items-center gap-4 mt-2">
-            <div class="flex items-center text-base-content/70">
-              <Icon name="calendar" size="sm" className="mr-1" />
-              <span class="text-sm">Date: {formatDate($currentBusinessPlan.date)}</span>
-            </div>
-            <div class="flex items-center text-base-content/70">
-              <Icon name="clock" size="sm" className="mr-1" />
-              <span class="text-sm">Créé le {formatDate($currentBusinessPlan.createdAt)}</span>
-            </div>
-          </div>
-        </div>
-        
-        <div class="flex gap-2">
-          <button
-            class="btn btn-error btn-outline shadow-none"
-            on:click={handleDelete}
-          >
-            <Icon name="trash" size="sm" />
-            Supprimer
-          </button>
-          <a
-            href="/dashboard/business-plan/{$currentBusinessPlan.id}/edit"
-            class="btn btn-outline shadow-none"
-          >
-            <Icon name="edit" size="sm" />
-            Modifier
-          </a>
-        </div>
-      </div>
-    </div>
-  </header>
+  <!-- Header with standardized ActionBar -->
+  <PageHeader
+    title={$currentBusinessPlan.title}
+    subtitle={`Date: ${formatDate($currentBusinessPlan.date)} • Créé le ${formatDate($currentBusinessPlan.createdAt)}`}
+    actions={headerActions}
+    breadcrumbItems={$breadcrumbItems}
+  />
 
   <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
     <!-- Tabs Section - Style Dashboard -->
@@ -327,8 +333,11 @@
       <h3 class="font-bold">Business Plan non trouvé</h3>
       <div class="text-xs">Le Business Plan demandé n'existe pas ou a été supprimé.</div>
     </div>
-    <a href="/dashboard/business-plan" class="btn btn-sm btn-outline">
-      Retour à la liste
-    </a>
+    <div class="mt-4">
+      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
+        <Icon name="arrow-left" size="sm" />
+        Retour à la liste
+      </button>
+    </div>
   </div>
 {/if}

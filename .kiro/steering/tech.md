@@ -115,6 +115,20 @@ npm run check-tables-status    # Check table status
 4. **Deployment**: Use CDK deploy commands with appropriate AWS profiles
 5. **Console Management**: Regular cleanup of console logs using root scripts
 
+## Development Server Restrictions
+
+### ❌ NEVER Execute Development Server Commands
+- **NEVER run** `npm run dev` or any development server commands automatically
+- **NEVER execute** `cd frontend && npm run dev` or similar commands
+- **User will start** development servers manually when needed
+- **Focus on code changes** and file modifications only
+
+### ✅ CORRECT Approach for Development
+- **Make code changes** and file modifications as requested
+- **Run tests** and build commands when appropriate
+- **Let the user** start and manage development servers manually
+- **Mention** when the user should start the dev server if relevant
+
 ## File Management Best Practices
 
 ### ❌ AVOID Creating Temporary/Simplified Versions

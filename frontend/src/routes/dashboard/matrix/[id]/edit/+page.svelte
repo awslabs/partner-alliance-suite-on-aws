@@ -9,6 +9,8 @@
   import { BusinessPlanService } from '$lib/services/business-plan.service';
   import type { SolutionMatrix } from '$lib/types/solution-matrix';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createMatrixActions } from '$lib/components/ui/ActionBar/contexts.js';
 
   $: matrixId = $page.params.id;
   $: currentUrl = $page.url.href;
@@ -92,6 +94,13 @@
       businessPlanName = 'Business Plan';
     }
   }
+
+  // Actions pour la barre d'actions (édition avancée avec sauvegarde automatique)
+  $: actions = createMatrixActions('advanced-edit', {
+    onBack: handleMatrixCancel
+  }, {
+    backDisabled: loading
+  });
 </script>
 
 <svelte:head>
@@ -100,58 +109,25 @@
   </title>
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
-        {#if returnContext}
-          <li><a href="/dashboard/business-plan">Business Plans</a></li>
-          <li><a href="/dashboard/business-plan/{returnContext.businessPlanId}">{businessPlanName}</a></li>
-          <li><a href="/dashboard/business-plan/{returnContext.businessPlanId}?tab=matrix">Matrice</a></li>
-        {:else}
-          <li><a href="/dashboard/matrix">Matrices de Solutions</a></li>
-          {#if $currentMatrix}
-            <li><a href="/dashboard/matrix/{$currentMatrix.id}">{$currentMatrix.name}</a></li>
-          {/if}
-        {/if}
-        <li>Modifier</li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      {returnContext ? 'Modifier la matrice du Business Plan' : 'Modifier la matrice de solutions'}
-    </h1>
-    {#if returnContext}
-      <p class="mt-2 text-sm text-gray-600">
-        Modification dans le contexte du Business Plan
-      </p>
-    {/if}
-    <div class="flex justify-end gap-2">
-      <button
-        class="btn btn-outline"
-        on:click={handleMatrixCancel}
-        disabled={loading}
-      >
-        <Icon name="back" className="w-4 h-4" />
-        Annuler
-      </button>
-      {#if $currentMatrix}
-        <button
-          class="btn btn-primary shadow-none"
-          on:click={handleSave}
-          disabled={loading}
-        >
-          {#if loading}
-            <span class="loading loading-spinner loading-sm"></span>
-          {:else}
-            <Icon name="check" className="w-4 h-4" />
-          {/if}
-          Sauvegarder
-        </button>
-      {/if}
-    </div>
-  </div>
-</header>
+{#if $currentMatrix}
+  <PageHeader 
+    title={returnContext ? 'Modifier la matrice du Business Plan' : `Modifier ${$currentMatrix.name}`}
+    subtitle={returnContext ? 'Modification dans le contexte du Business Plan' : 'Édition avancée avec sauvegarde automatique'}
+    {actions}
+    breadcrumbItems={returnContext ? [
+      { label: 'Dashboard', href: '/dashboard' },
+      { label: 'Business Plans', href: '/dashboard/business-plan' },
+      { label: businessPlanName, href: `/dashboard/business-plan/${returnContext.businessPlanId}` },
+      { label: 'Matrice', href: `/dashboard/business-plan/${returnContext.businessPlanId}?tab=matrix` },
+      { label: 'Modifier' }
+    ] : [
+      { label: 'Dashboard', href: '/dashboard' },
+      { label: 'Matrices de Solutions', href: '/dashboard/matrix' },
+      { label: $currentMatrix.name, href: `/dashboard/matrix/${$currentMatrix.id}` },
+      { label: 'Modifier' }
+    ]}
+  />
+{/if}
 
 <main>
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -163,7 +139,7 @@
     {:else if $matrixError}
       <div class="max-w-2xl mx-auto text-center">
         <div class="alert alert-error">
-          <Icon name="error" className="w-6 h-6" />
+          <Icon name="exclamation-triangle" size="md" />
           <div>
             <h3 class="font-bold">Erreur de chargement</h3>
             <p>{$matrixError}</p>
@@ -171,9 +147,11 @@
         </div>
         <div class="flex justify-center gap-4 mt-6">
           <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')}>
+            <Icon name="arrow-left" size="sm" />
             Retour à la liste
           </button>
-          <button class="btn btn-primary" on:click={() => solutionMatrixStore.loadMatrix(matrixId)}>
+          <button class="btn btn-outline" on:click={() => solutionMatrixStore.loadMatrix(matrixId)}>
+            <Icon name="arrow-clockwise" size="sm" />
             Réessayer
           </button>
         </div>
@@ -182,7 +160,7 @@
       <div class="space-y-6">
         {#if error}
           <div class="alert alert-error">
-            <Icon name="error" className="w-6 h-6" />
+            <Icon name="exclamation-triangle" size="md" />
             <div>
               <h3 class="font-bold">Erreur</h3>
               <p>{error}</p>
@@ -251,14 +229,15 @@
     {:else}
       <div class="flex items-center justify-center min-h-96">
         <div class="text-center max-w-md">
-          <div class="w-16 h-16 mx-auto mb-4 text-gray-400">
-            <Icon name="grid" className="w-16 h-16" />
-          </div>
+          <Icon name="grid" size="2xl" className="mx-auto text-gray-400 mb-4" />
           <h3 class="text-xl font-semibold text-gray-900 mb-2">Matrice non trouvée</h3>
           <p class="text-gray-600 mb-6">La matrice de solutions que vous tentez de modifier n'existe pas ou a été supprimée.</p>
-          <button class="btn btn-primary" on:click={() => goto('/dashboard/matrix')}>
-            Retour à la liste
-          </button>
+          <div class="mt-4">
+            <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')}>
+              <Icon name="arrow-left" size="sm" />
+              Retour à la liste
+            </button>
+          </div>
         </div>
       </div>
     {/if}

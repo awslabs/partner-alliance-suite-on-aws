@@ -8,6 +8,8 @@
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import ErrorMessage from '$lib/components/ui/ErrorMessage.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createMatrixActions } from '$lib/components/ui/ActionBar/contexts.js';
 
   // État
   let matrices: SolutionMatrix[] = [];
@@ -41,6 +43,17 @@
     goto('/dashboard/matrix/create');
   };
 
+  // Navigation de retour
+  const handleBack = () => {
+    goto('/dashboard');
+  };
+
+  // Actions pour la barre d'actions
+  $: actions = createMatrixActions('list', {
+    onBack: handleBack,
+    onCreate: handleCreate
+  });
+
   onMount(() => {
     loadMatrices();
   });
@@ -50,34 +63,38 @@
   <title>Matrices de Solution - Dashboard</title>
 </svelte:head>
 
+<PageHeader 
+  title="Matrices de Solution"
+  {actions}
+  breadcrumbItems={[
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'Matrices de Solution' }
+  ]}
+/>
+
 <div class="container mx-auto px-4 py-8">
-  <div class="flex justify-between items-center mb-6">
-    <h1 class="text-3xl font-bold text-gray-900">Matrices de Solution</h1>
-    <button
-      class="btn btn-primary"
-      on:click={handleCreate}
-    >
-      <Icon name="plus" className="w-4 h-4 mr-2" />
-      Nouvelle Matrice
-    </button>
-  </div>
 
   {#if isLoading}
     <LoadingSpinner size="lg" text="Chargement des matrices..." />
   {:else if error}
     <ErrorMessage message={error} />
-    <button class="btn btn-outline mt-4" on:click={loadMatrices}>
-      Réessayer
-    </button>
+    <div class="mt-4">
+      <button class="btn btn-outline" on:click={loadMatrices}>
+        <Icon name="arrow-clockwise" size="sm" />
+        Réessayer
+      </button>
+    </div>
   {:else if matrices.length === 0}
     <div class="text-center py-12">
       <Icon name="grid" className="w-16 h-16 mx-auto text-gray-400 mb-4" />
       <h3 class="text-lg font-medium text-gray-900 mb-2">Aucune matrice trouvée</h3>
       <p class="text-gray-500 mb-4">Créez votre première matrice de solution</p>
-      <button class="btn btn-primary" on:click={handleCreate}>
-        <Icon name="plus" className="w-4 h-4 mr-2" />
-        Créer une matrice
-      </button>
+      <div class="mt-4">
+        <button class="btn btn-primary" on:click={handleCreate}>
+          <Icon name="plus" size="sm" />
+          Créer une matrice
+        </button>
+      </div>
     </div>
   {:else}
     <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -97,7 +114,7 @@
                 class="btn btn-sm btn-outline"
                 on:click={() => handleEdit(matrix.id)}
               >
-                <Icon name="edit" className="w-4 h-4 mr-1" />
+                <Icon name="pencil" size="sm" />
                 Modifier
               </button>
             </div>

@@ -9,6 +9,8 @@
     businessPlanError 
   } from '$lib/stores/business-plan';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createEditActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from "$lib/utils/logger";
 
   // Get the business plan ID from the URL
@@ -76,6 +78,24 @@
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('fr-FR');
   };
+
+  // Actions pour la barre d'actions standardisée
+  $: actions = createEditActions(
+    handleCancel,
+    handleSubmit,
+    {
+      saveLoading: isSaving,
+      saveDisabled: !title.trim() || !date || isSaving
+    }
+  );
+
+  // Breadcrumb items
+  $: breadcrumbItems = $currentBusinessPlan ? [
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'Business Plans', href: '/dashboard/business-plan' },
+    { label: $currentBusinessPlan.title, href: `/dashboard/business-plan/${$currentBusinessPlan.id}` },
+    { label: 'Modifier' }
+  ] : [];
 </script>
 
 <svelte:head>
@@ -96,42 +116,21 @@
       <h3 class="font-bold">Erreur de chargement</h3>
       <div class="text-xs">{$businessPlanError}</div>
     </div>
-    <a href="/dashboard/business-plan" class="btn btn-sm btn-outline">
-      Retour à la liste
-    </a>
+    <div class="mt-4">
+      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
+        <Icon name="arrow-left" size="sm" />
+        Retour à la liste
+      </button>
+    </div>
   </div>
 {:else if $currentBusinessPlan}
-  <!-- Header -->
-  <header class="bg-white shadow-sm">
-    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <div class="breadcrumbs text-sm">
-        <ul>
-          <li><a href="/dashboard">Dashboard</a></li>
-          <li><a href="/dashboard/business-plan">Business Plans</a></li>
-          <li><a href="/dashboard/business-plan/{$currentBusinessPlan.id}">{$currentBusinessPlan.title}</a></li>
-          <li>Modifier</li>
-        </ul>
-      </div>
-      
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-            Modifier le Business Plan
-          </h1>
-          <div class="flex items-center gap-4 mt-2">
-            <div class="flex items-center text-base-content/70">
-              <Icon name="clock" size="sm" className="mr-1" />
-              <span class="text-sm">Créé le {formatDate($currentBusinessPlan.createdAt)}</span>
-            </div>
-            <div class="flex items-center text-base-content/70">
-              <Icon name="edit" size="sm" className="mr-1" />
-              <span class="text-sm">Modifié le {formatDate($currentBusinessPlan.updatedAt)}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
+  <!-- Header avec ActionBar standardisée -->
+  <PageHeader 
+    title="Modifier le Business Plan"
+    subtitle="Créé le {formatDate($currentBusinessPlan.createdAt)} • Modifié le {formatDate($currentBusinessPlan.updatedAt)}"
+    {actions}
+    {breadcrumbItems}
+  />
 
   <main class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
     <div class="card bg-base-100 shadow">
@@ -178,29 +177,7 @@
             {/if}
           </div>
 
-          <!-- Actions -->
-          <div class="flex justify-end gap-3">
-            <button 
-              type="button" 
-              class="btn btn-outline" 
-              on:click={handleCancel}
-              disabled={isSaving}
-            >
-              Annuler
-            </button>
-            <button 
-              type="submit" 
-              class="btn btn-primary"
-              disabled={isSaving}
-            >
-              {#if isSaving}
-                <span class="loading loading-spinner loading-sm"></span>
-              {:else}
-                <Icon name="check" size="sm" />
-              {/if}
-              Enregistrer
-            </button>
-          </div>
+
         </form>
       </div>
     </div>
@@ -212,8 +189,11 @@
       <h3 class="font-bold">Business Plan non trouvé</h3>
       <div class="text-xs">Le Business Plan demandé n'existe pas ou a été supprimé.</div>
     </div>
-    <a href="/dashboard/business-plan" class="btn btn-sm btn-outline">
-      Retour à la liste
-    </a>
+    <div class="mt-4">
+      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
+        <Icon name="arrow-left" size="sm" />
+        Retour à la liste
+      </button>
+    </div>
   </div>
 {/if}

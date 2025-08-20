@@ -3,6 +3,8 @@
   import { page } from "$app/stores";
   import { goto } from "$app/navigation";
   import PackagedOfferingCard from "$lib/components/domains/packaged-offerings/PackagedOfferingCard.svelte";
+  import PageHeader from "$lib/components/ui/PageHeader.svelte";
+  import { createPackagedOfferingActions } from "$lib/components/ui/ActionBar/contexts.js";
   import {
     currentPackagedOffering,
     packagedOfferingsLoading,
@@ -26,29 +28,41 @@
     packagedOfferingsActions.loadPackagedOffering(offeringId);
   }
 
-  const handleEdit = (event: CustomEvent<string>) => {
-    goto(`/dashboard/packaged-offerings/${event.detail}/edit`);
+  const handleBack = () => {
+    goto("/dashboard/packaged-offerings");
   };
 
-  const handleDelete = async (
-    event: CustomEvent<{ id: string; name: string }>,
-  ) => {
-    const { id, name } = event.detail;
+  const handleEdit = () => {
+    if ($currentPackagedOffering) {
+      goto(`/dashboard/packaged-offerings/${$currentPackagedOffering.id}/edit`);
+    }
+  };
 
-    if (
-      confirm(`Êtes-vous sûr de vouloir supprimer l'offre "${name}" ?`)
-    ) {
-      const success =
-        await packagedOfferingsActions.deletePackagedOffering(id);
+  const handleDelete = async () => {
+    if (!$currentPackagedOffering) return;
+    
+    const { id, name } = $currentPackagedOffering;
+    if (confirm(`Êtes-vous sûr de vouloir supprimer l'offre "${name}" ?`)) {
+      const success = await packagedOfferingsActions.deletePackagedOffering(id);
       if (success) {
         goto("/dashboard/packaged-offerings");
       }
     }
   };
 
-  const handleBack = () => {
-    goto("/dashboard/packaged-offerings");
-  };
+  // Configuration des actions pour le contexte détails
+  $: actions = $currentPackagedOffering ? createPackagedOfferingActions('detail', {
+    onBack: handleBack,
+    onEdit: handleEdit,
+    onDelete: handleDelete
+  }) : [];
+
+  // Configuration du breadcrumb dynamique
+  $: breadcrumbItems = [
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'Offres Packagées', href: '/dashboard/packaged-offerings' },
+    { label: $currentPackagedOffering?.name || 'Détail' }
+  ];
 </script>
 
 <svelte:head>
@@ -59,39 +73,11 @@
   </title>
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li><a href="/dashboard/packaged-offerings">Offres Packagées</a></li>
-        <li>
-          {$currentPackagedOffering
-            ? $currentPackagedOffering.name
-            : "Détail"}
-        </li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Détails de l'offre packagée
-    </h1>
-    <div class="flex justify-end gap-2">
-      <button class="btn btn-outline" on:click={handleBack}>
-        <Icon name="back" />
-        Retour à la liste
-      </button>
-      {#if $currentPackagedOffering}
-        <a
-          href="/dashboard/packaged-offerings/{$currentPackagedOffering.id}/edit"
-          class="btn btn-primary shadow-none"
-        >
-          <Icon name="edit" />
-          Modifier
-        </a>
-      {/if}
-    </div>
-  </div>
-</header>
+<PageHeader
+  title="Détails de l'offre packagée"
+  {actions}
+  breadcrumbItems={breadcrumbItems}
+/>
 <main>
   <!-- Main Content -->
   {#if $packagedOfferingsLoading}
@@ -100,46 +86,26 @@
       <p class="mt-4 text-base-content/70">Chargement de l'offre packagée...</p>
     </div>
   {:else if $packagedOfferingsError}
-    <div class="error-container">
-      <div class="alert alert-error">
-        <div>
-          <h3>Erreur de chargement</h3>
-          <p>{$packagedOfferingsError}</p>
-        </div>
-      </div>
-      <div class="error-actions">
-        <button class="btn btn-outline" on:click={handleBack}>
-          Retour à la liste
-        </button>
-        <button
-          class="btn btn-primary"
-          on:click={() =>
-            packagedOfferingsActions.loadPackagedOffering(offeringId)}
-        >
-          Réessayer
-        </button>
+    <div class="alert alert-error max-w-2xl mx-auto mt-8">
+      <Icon name="error" size="lg" />
+      <div>
+        <h3 class="font-bold">Erreur de chargement</h3>
+        <div class="text-xs">{$packagedOfferingsError}</div>
       </div>
     </div>
   {:else if $currentPackagedOffering}
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <PackagedOfferingCard
         offering={$currentPackagedOffering}
-        showActions={true}
-        on:edit={handleEdit}
-        on:delete={handleDelete}
+        showActions={false}
       />
     </div>
   {:else}
-    <div class="not-found-container">
-      <div class="not-found-content">
-        <div class="not-found-icon">
-          <Icon name="not-found" />
-        </div>
-        <h3>Offre packagée non trouvée</h3>
-        <p>L'offre packagée demandée n'existe pas ou a été supprimée.</p>
-        <button class="btn btn-primary" on:click={handleBack}>
-          Retour à la liste
-        </button>
+    <div class="alert alert-warning max-w-2xl mx-auto mt-8">
+      <Icon name="error" size="lg" />
+      <div>
+        <h3 class="font-bold">Offre packagée non trouvée</h3>
+        <div class="text-xs">L'offre packagée demandée n'existe pas ou a été supprimée.</div>
       </div>
     </div>
   {/if}

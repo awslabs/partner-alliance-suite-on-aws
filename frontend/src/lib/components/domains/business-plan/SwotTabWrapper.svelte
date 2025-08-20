@@ -5,6 +5,8 @@
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import EnhancedErrorAlert from '$lib/components/common/EnhancedErrorAlert.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import ActionBar from '$lib/components/ui/ActionBar/ActionBar.svelte';
+  import type { ActionConfig } from '$lib/components/ui/ActionBar/types';
 
   // Props
   export let businessPlanId: string;
@@ -43,6 +45,17 @@
   const handleRetry = () => {
     dispatch('retry');
   };
+
+  // Actions pour la barre d'actions standardisée
+  $: actions = swotItems.length > 0 ? [
+    {
+      type: 'edit',
+      tooltip: 'Modifier l\'analyse SWOT',
+      onClick: handleEdit,
+      ariaLabel: 'Modifier l\'analyse SWOT',
+      testId: 'swot-edit-action'
+    }
+  ] as ActionConfig[] : [];
 
   const handleErrorAction = (event: CustomEvent<{ actionType: string }>) => {
     const { actionType } = event.detail;
@@ -135,15 +148,9 @@
           {swotItems.length} élément{swotItems.length > 1 ? 's' : ''} identifié{swotItems.length > 1 ? 's' : ''}
         </p>
       </div>
-      <div class="flex gap-2">
-        <button class="btn btn-outline btn-sm" on:click={handleEdit}>
-          <Icon name="edit" size="sm" />
-          Modifier
-        </button>
-        <button class="btn btn-ghost btn-sm" on:click={handleRefresh}>
-          <Icon name="refresh" size="sm" />
-        </button>
-      </div>
+      {#if actions.length > 0}
+        <ActionBar {actions} />
+      {/if}
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

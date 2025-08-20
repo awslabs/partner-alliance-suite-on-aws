@@ -14,6 +14,8 @@
   import { tabDataManager } from "$lib/services/tab-data-manager.service";
   import { NavigationContextService } from "$lib/services/navigation-context.service";
   import { goto } from "$app/navigation";
+  import ActionBar from '$lib/components/ui/ActionBar/ActionBar.svelte';
+  import type { ActionConfig } from '$lib/components/ui/ActionBar/types';
 
   // Props
   export let businessPlan: BusinessPlanWithRelations;
@@ -335,6 +337,24 @@
     }
   };
 
+  // Actions pour la barre d'actions SWOT standardisée
+  $: swotActions = (swotData && (swotData.strengths?.length > 0 || swotData.weaknesses?.length > 0 || swotData.opportunities?.length > 0 || swotData.threats?.length > 0)) ? [
+    {
+      type: 'delete',
+      tooltip: 'Supprimer l\'analyse SWOT',
+      onClick: handleSwotDelete,
+      ariaLabel: 'Supprimer l\'analyse SWOT',
+      testId: 'swot-delete-action'
+    },
+    {
+      type: 'edit',
+      tooltip: 'Modifier l\'analyse SWOT',
+      onClick: handleSwotEdit,
+      ariaLabel: 'Modifier l\'analyse SWOT',
+      testId: 'swot-edit-action'
+    }
+  ] as ActionConfig[] : [];
+
 
 
   const handleMatrixDelete = async (
@@ -466,22 +486,9 @@
             Forces, Faiblesses, Opportunités et Menaces
           </p>
         </div>
-        <div class="flex gap-2">
-          <button
-            class="btn btn-error btn-outline btn-sm shadow-none"
-            on:click={handleSwotDelete}
-          >
-            <Icon name="trash" size="sm" />
-            Supprimer
-          </button>
-          <button
-            class="btn btn-outline btn-sm shadow-none"
-            on:click={handleSwotEdit}
-          >
-            <Icon name="edit" size="sm" />
-            Modifier
-          </button>
-        </div>
+        {#if swotActions.length > 0}
+          <ActionBar actions={swotActions} />
+        {/if}
       </div>
       <SwotEditor 
         swotData={swotData} 
@@ -503,7 +510,7 @@
             faiblesses, opportunités et menaces.
           </p>
           <button
-            class="btn btn-primary shadow-none"
+            class="btn btn-primary"
             on:click={() => dispatch("createSwot")}
           >
             <Icon name="plus" size="sm" />

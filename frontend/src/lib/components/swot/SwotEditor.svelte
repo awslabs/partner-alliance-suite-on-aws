@@ -9,7 +9,7 @@
   export let readonly = false;
   export let businessPlanId: string | null = null;
   export let showNarrativesButton = false;
-  export const businessPlanTitle: string = '';
+  export const businessPlanTitle: string = "";
 
   // Événement personnalisé pour la sauvegarde
   import { createEventDispatcher } from "svelte";
@@ -87,6 +87,8 @@
   $: if (!readonly) {
     swotData = swot;
   }
+
+  // Pas de sauvegarde automatique - sauvegarde manuelle uniquement
 
   const addItem = (category: SwotCategory) => {
     if (readonly) return;
@@ -220,7 +222,7 @@
 
   // Gestion des narratives
   let showNarratives = false;
-  
+
   // Fonction pour basculer l'affichage des narratives
   const toggleNarratives = () => {
     showNarratives = !showNarratives;
@@ -228,17 +230,19 @@
 
   // Callback quand un narrative est généré
   const handleNarrativeGenerated = (narrative: Narrative) => {
-    dispatch('narrativeGenerated', narrative);
+    dispatch("narrativeGenerated", narrative);
   };
 
   // Vérifier si le SWOT est suffisamment rempli pour générer un narrative
-  $: canGenerateNarrative = swot && Object.values(swot).some(category => 
-    category.some((item: any) => item.text.trim() !== '')
-  );
+  $: canGenerateNarrative =
+    swot &&
+    Object.values(swot).some((category) =>
+      category.some((item: any) => item.text.trim() !== ""),
+    );
 
   // Cleanup
   onDestroy(() => {
-    // Plus de cleanup nécessaire
+    // Pas de cleanup nécessaire
   });
 </script>
 
@@ -248,18 +252,22 @@
     <div class="flex justify-between items-center mb-6">
       <div>
         <h2 class="text-2xl font-bold text-gray-900">Analyse SWOT</h2>
-        <p class="text-gray-600 mt-1">Analysez les forces, faiblesses, opportunités et menaces</p>
+        <p class="text-gray-600 mt-1">
+          Analysez les forces, faiblesses, opportunités et menaces
+        </p>
       </div>
-      
+
       <div class="flex gap-3">
         <button
           class="btn btn-outline shadow-none"
           on:click={toggleNarratives}
           disabled={!canGenerateNarrative}
-          title={canGenerateNarrative ? "Afficher/masquer les narratives" : "Complétez l'analyse SWOT pour générer des narratives"}
+          title={canGenerateNarrative
+            ? "Afficher/masquer les narratives"
+            : "Complétez l'analyse SWOT pour générer des narratives"}
         >
           <Icon name={showNarratives ? "eye-slash" : "document"} size="sm" />
-          {showNarratives ? 'Masquer' : 'Narratives'}
+          {showNarratives ? "Masquer" : "Narratives"}
           {#if canGenerateNarrative}
             <span class="badge badge-primary badge-sm ml-1">IA</span>
           {/if}

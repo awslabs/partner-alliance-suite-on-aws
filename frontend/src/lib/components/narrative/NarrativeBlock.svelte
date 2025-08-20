@@ -13,6 +13,8 @@
   import { currentUser } from '../../stores/auth';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { logger } from "$lib/utils/logger";
+  import ActionBar from '$lib/components/ui/ActionBar/ActionBar.svelte';
+  import { createNarrativeActions } from '$lib/components/ui/ActionBar/contexts.js';
 
   // Variables pour le prompt
   let promptContent = '';
@@ -704,66 +706,22 @@
         </div>
       </div>
       
-      <div class="join">
-        <div class="tooltip tooltip-bottom" data-tip="Supprimer le narrative et toutes ses versions">
-          <button 
-            class="btn btn-ghost btn-sm join-item hover:btn-error" 
-            on:click={deleteNarrative}
-            aria-label="Supprimer le narrative"
-            data-test-id="delete-narrative-button"
-            disabled={deletingNarrative}
-          >
-            {#if deletingNarrative}
-              <span class="loading loading-spinner loading-xs"></span>
-            {:else}
-              <Icon name="trash" size="sm" className="text-error hover:text-white" />
-            {/if}
-          </button>
-        </div>
-
-        <div class="tooltip tooltip-bottom" data-tip="Afficher/masquer le prompt utilisé pour la génération">
-          <button
-            class="btn btn-ghost btn-sm join-item hover:btn-info"
-            on:click={fetchAndShowPrompt}
-            disabled={loadingPrompt || !currentNarrative}
-            aria-label={showPrompt ? "Masquer le prompt" : "Afficher le prompt"}
-            data-test-id="view-prompt-button"
-          >
-            {#if loadingPrompt}
-              <span class="loading loading-spinner loading-xs"></span>
-            {:else}
-              <Icon name="info" size="sm" className="text-info hover:text-white" />
-            {/if}
-          </button>
-        </div>
-        
-        <div class="tooltip tooltip-bottom" data-tip="Télécharger au format Word">
-          <button
-            class="btn btn-ghost btn-sm join-item hover:btn-neutral"
-            on:click={downloadDocx}
-            aria-label="Télécharger le narrative au format Word"
-            data-test-id="download-docx-button"
-            disabled={downloadingDocx}
-          >
-            {#if downloadingDocx}
-              <span class="loading loading-spinner loading-xs"></span>
-            {:else}
-              <Icon name="download-document" size="sm" className="hover:text-white" />
-            {/if}
-          </button>
-        </div>
-        
-        <div class="tooltip tooltip-bottom" data-tip="Modifier le narrative">
-          <button 
-            class="btn btn-ghost btn-sm join-item hover:btn-neutral" 
-            on:click={navigateToEdit}
-            aria-label="Modifier le narrative"
-            data-test-id="edit-narrative-button"
-          >
-            <Icon name="edit" size="sm" className="hover:text-white" />
-          </button>
-        </div>
-      </div>
+      <ActionBar 
+        actions={createNarrativeActions(
+          deleteNarrative,
+          fetchAndShowPrompt,
+          downloadDocx,
+          navigateToEdit,
+          {
+            deleting: deletingNarrative,
+            loadingPrompt: loadingPrompt,
+            downloading: downloadingDocx,
+            editDisabled: !currentNarrative,
+            deleteDisabled: !currentNarrative
+          }
+        )}
+        size="sm"
+      />
     </div>
     
     <!-- One-pager display with enhanced styling -->
@@ -923,15 +881,6 @@
   
   /* Note: Markdown content styling removed since we now generate plain text narratives */
   
-  /* Action buttons styling */
-  .btn-outline {
-    transition: all 0.2s ease-in-out;
-  }
-  
-
-
-
-
   /* Print-friendly styles */
   @media print {
     .narrative-one-pager {
@@ -939,10 +888,8 @@
       padding: 0;
     }
     
-    /* Hide action buttons when printing */
-    button[data-test-id="edit-narrative-button"],
-    button[data-test-id="delete-narrative-button"],
-    button[data-test-id="download-docx-button"] {
+    /* Hide action bar when printing */
+    :global([data-test-id="action-bar"]) {
       display: none;
     }
   }

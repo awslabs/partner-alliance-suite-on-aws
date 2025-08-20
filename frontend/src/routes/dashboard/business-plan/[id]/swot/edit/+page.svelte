@@ -5,7 +5,8 @@
   import { browser } from '$app/environment';
   import { SwotEditor } from '$lib/components/swot';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createSwotActions } from '$lib/components/ui/ActionBar/contexts';
   import { NavigationService } from '$lib/services/navigation.service';
   import { SwotService } from '$lib/services/swot.service';
   import type { SwotData } from '$lib/types/swot.types';
@@ -29,6 +30,17 @@
 
   // Breadcrumb hook
   $: ({ breadcrumbItems } = useBreadcrumb($currentBusinessPlan?.title || '', 'swot'));
+
+  // Actions pour l'édition avancée avec sauvegarde automatique
+  $: actions = createSwotActions(
+    'advanced-edit',
+    {
+      onBack: handleCancel
+    },
+    {
+      backDisabled: false
+    }
+  );
 
   // SWOT data
   let swotItems: SwotItem[] = [];
@@ -199,51 +211,21 @@
       <h3 class="font-bold">Erreur de chargement</h3>
       <div class="text-xs">{$businessPlanError}</div>
     </div>
-    <a href="/dashboard/business-plan" class="btn btn-sm btn-outline">
-      Retour à la liste
-    </a>
+    <div class="mt-4">
+      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
+        <Icon name="arrow-left" size="sm" />
+        Retour à la liste
+      </button>
+    </div>
   </div>
 {:else if $currentBusinessPlan}
-  <!-- Header -->
-  <header class="bg-white shadow-sm">
-    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <!-- Breadcrumb -->
-      <div class="mb-4">
-        <Breadcrumb items={$breadcrumbItems} />
-      </div>
-      
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-            Édition SWOT - {$currentBusinessPlan.title}
-          </h1>
-          <div class="flex items-center gap-4 mt-2">
-            <div class="flex items-center text-base-content/70">
-              <Icon name="calendar" size="sm" className="mr-1" />
-              <span class="text-sm">Date: {formatDate($currentBusinessPlan.date)}</span>
-            </div>
-          </div>
-        </div>
-        
-        <div class="flex gap-2">
-          <button
-            class="btn btn-outline"
-            on:click={handleCancel}
-          >
-            <Icon name="x-mark" size="sm" />
-            Annuler
-          </button>
-          <button
-            class="btn btn-primary"
-            on:click={handleSave}
-          >
-            <Icon name="check" size="sm" />
-            Sauvegarder
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
+  <!-- Header avec ActionBar standardisé -->
+  <PageHeader
+    title="Édition SWOT - {$currentBusinessPlan.title}"
+    subtitle="Date: {formatDate($currentBusinessPlan.date)} - Sauvegarde automatique"
+    breadcrumbItems={$breadcrumbItems}
+    {actions}
+  />
 
   <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
     {#if isLoadingSwot}
@@ -258,9 +240,12 @@
           <h3 class="font-bold">Erreur de chargement SWOT</h3>
           <div class="text-xs">{swotError}</div>
         </div>
-        <button class="btn btn-sm btn-outline" on:click={loadSwotItems}>
-          Réessayer
-        </button>
+        <div class="mt-4">
+          <button class="btn btn-sm btn-outline" on:click={loadSwotItems}>
+            <Icon name="arrow-clockwise" size="sm" />
+            Réessayer
+          </button>
+        </div>
       </div>
     {:else}
       <!-- SWOT Editor -->
@@ -304,8 +289,11 @@
       <h3 class="font-bold">Business Plan non trouvé</h3>
       <div class="text-xs">Le Business Plan demandé n'existe pas ou a été supprimé.</div>
     </div>
-    <a href="/dashboard/business-plan" class="btn btn-sm btn-outline">
-      Retour à la liste
-    </a>
+    <div class="mt-4">
+      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
+        <Icon name="arrow-left" size="sm" />
+        Retour à la liste
+      </button>
+    </div>
   </div>
 {/if}

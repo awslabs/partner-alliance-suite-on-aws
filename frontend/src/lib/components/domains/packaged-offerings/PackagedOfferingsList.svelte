@@ -181,32 +181,16 @@
 
 <div class="card bg-base-100 shadow">
   <div class="card-body">
-    <!-- Header avec actions -->
-    <div class="flex justify-between items-center mb-6">
-      <div>
-        <p class="text-sm text-base-content/70">
-          {pagination.total || 0} offre{(pagination.total || 0) !== 1 ? 's' : ''} au total
-          {#if packagedOfferings?.length > 0}
-            <span class="text-xs opacity-60">
-              ({packagedOfferings.length} affichée{packagedOfferings.length !== 1 ? 's' : ''})
-            </span>
-          {/if}
-        </p>
-      </div>
-      <div class="flex gap-3">
-        <button
-          class="btn btn-outline"
-          on:click={() => dispatch('refresh')}
-          disabled={loading}
-        >
-          <Icon name="refresh" size="sm" />
-          Actualiser
-        </button>
-        <a href="/dashboard/packaged-offerings/create" class="btn btn-primary">
-          <Icon name="plus" size="sm" />
-          Nouvelle offre
-        </a>
-      </div>
+    <!-- Header avec statistiques -->
+    <div class="mb-6">
+      <p class="text-sm text-base-content/70">
+        {pagination.total || 0} offre{(pagination.total || 0) !== 1 ? 's' : ''} au total
+        {#if packagedOfferings?.length > 0}
+          <span class="text-xs opacity-60">
+            ({packagedOfferings.length} affichée{packagedOfferings.length !== 1 ? 's' : ''})
+          </span>
+        {/if}
+      </p>
     </div>
 
     <!-- État de chargement -->

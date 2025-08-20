@@ -1,6 +1,9 @@
 <script lang="ts">
   import { onMount, onDestroy } from "svelte";
+  import { goto } from "$app/navigation";
   import PackagedOfferingsList from "$lib/components/domains/packaged-offerings/PackagedOfferingsList.svelte";
+  import PageHeader from "$lib/components/ui/PageHeader.svelte";
+  import { createPackagedOfferingActions } from "$lib/components/ui/ActionBar/contexts.js";
   import {
     packagedOfferings,
     packagedOfferingsLoading,
@@ -62,28 +65,39 @@
     const { limit } = event.detail;
     await packagedOfferingsActions.changeLimit(limit);
   };
+
+  // Actions pour la barre d'actions standardisée
+  const handleBack = () => {
+    goto('/dashboard');
+  };
+
+  const handleCreate = () => {
+    goto('/dashboard/packaged-offerings/create');
+  };
+
+  // Configuration des actions pour le contexte liste
+  $: actions = createPackagedOfferingActions('list', {
+    onBack: handleBack,
+    onCreate: handleCreate
+  });
+
+  // Configuration du breadcrumb
+  const breadcrumbItems = [
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'Offres Packagées' }
+  ];
 </script>
 
 <svelte:head>
   <title>Offres Packagées - Churros Machine</title>
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li>Offres Packagées</li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Offres Packagées
-    </h1>
-    <h2 class="text-lg text-base-content/70 mt-2">
-      Gérez vos offres de services standardisées et packages
-    </h2>
-  </div>
-</header>
+<PageHeader
+  title="Offres Packagées"
+  subtitle="Gérez vos offres de services standardisées et packages"
+  {actions}
+  breadcrumbItems={breadcrumbItems}
+/>
 <main>
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
     <div class="mt-2 w-full">

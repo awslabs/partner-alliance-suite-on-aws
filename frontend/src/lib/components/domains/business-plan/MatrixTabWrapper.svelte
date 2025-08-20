@@ -6,6 +6,8 @@
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import EnhancedErrorAlert from '$lib/components/common/EnhancedErrorAlert.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import ActionBar from '$lib/components/ui/ActionBar/ActionBar.svelte';
+  import type { ActionConfig } from '$lib/components/ui/ActionBar/types';
 
   // Props
   export let businessPlanId: string;
@@ -53,6 +55,24 @@
     }
   };
 
+  // Actions pour la barre d'actions standardisée
+  $: actions = matrix ? [
+    {
+      type: 'delete',
+      tooltip: 'Supprimer la matrice',
+      onClick: handleDelete,
+      ariaLabel: 'Supprimer la matrice',
+      testId: 'matrix-delete-action'
+    },
+    {
+      type: 'edit',
+      tooltip: 'Modifier la matrice',
+      onClick: handleEdit,
+      ariaLabel: 'Modifier la matrice',
+      testId: 'matrix-edit-action'
+    }
+  ] as ActionConfig[] : [];
+
   // Convertir l'erreur string en EnrichedError si nécessaire
   $: enrichedError = typeof error === 'string' 
     ? {
@@ -95,16 +115,9 @@
           <p class="text-sm text-base-content/70">{matrix.description}</p>
         {/if}
       </div>
-      <div class="flex gap-2">
-        <button class="btn btn-error btn-outline btn-sm shadow-none" on:click={handleDelete}>
-          <Icon name="trash" size="sm" />
-          Supprimer
-        </button>
-        <button class="btn btn-outline btn-sm shadow-none" on:click={handleEdit}>
-          <Icon name="edit" size="sm" />
-          Modifier
-        </button>
-      </div>
+      {#if actions.length > 0}
+        <ActionBar {actions} />
+      {/if}
     </div>
     
     <MatrixGrid
@@ -121,7 +134,7 @@
         <p class="py-4 text-base-content/70 text-sm">
           Créez votre matrice des solutions pour croiser vos gammes de services avec vos groupes de clients.
         </p>
-        <button class="btn btn-primary shadow-none" on:click={handleCreate}>
+        <button class="btn btn-primary" on:click={handleCreate}>
           <Icon name="plus" size="sm" />
           Créer une matrice
         </button>

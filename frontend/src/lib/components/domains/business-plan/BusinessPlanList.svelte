@@ -28,7 +28,6 @@
     delete: { id: string };
     pageChange: { page: number };
     limitChange: { limit: number };
-    create: void;
   }>();
 
   let selectedItems: Set<string> = new Set();
@@ -74,9 +73,7 @@
     itemToDelete = null;
   };
 
-  const handleCreateNew = () => {
-    dispatch("create");
-  };
+
 
   const handleCompletionClick = (event: CustomEvent<{ component: string; businessPlanId: string }>) => {
     const { component, businessPlanId } = event.detail;
@@ -139,10 +136,7 @@
           <Icon name="refresh" size="sm" />
           Actualiser
         </button>
-        <button class="btn btn-primary shadow-none" on:click={handleCreateNew}>
-          <Icon name="plus" size="sm" />
-          Nouveau Business Plan
-        </button>
+
       </div>
     </div>
 
@@ -174,10 +168,7 @@
             <p class="py-6 text-base-content/70">
               Commencez par créer votre premier Business Plan pour organiser votre analyse stratégique.
             </p>
-            <button class="btn btn-primary shadow-none" on:click={handleCreateNew}>
-              <Icon name="plus" size="sm" />
-              Créer un Business Plan
-            </button>
+
           </div>
         </div>
       </div>

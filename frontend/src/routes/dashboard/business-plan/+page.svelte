@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import BusinessPlanList from '$lib/components/domains/business-plan/BusinessPlanList.svelte';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createListActions } from '$lib/components/ui/ActionBar/contexts';
   import { 
     businessPlanStore, 
     businessPlans, 
@@ -62,28 +64,28 @@
   const handleCreate = () => {
     goto('/dashboard/business-plan/create');
   };
+
+  const handleBack = () => {
+    goto('/dashboard');
+  };
+
+  // Configuration des actions pour le contexte liste
+  $: actions = createListActions(handleBack, handleCreate);
 </script>
 
 <svelte:head>
   <title>Business Plans - Churros Machine</title>
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li>Business Plans</li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Business Plans
-    </h1>
-    <h2 class="text-lg text-base-content/70 mt-2">
-      Organisez vos analyses stratégiques par projet ou période avec des Business Plans structurés
-    </h2>
-  </div>
-</header>
+<PageHeader
+  title="Business Plans"
+  subtitle="Organisez vos analyses stratégiques par projet ou période avec des Business Plans structurés"
+  {actions}
+  breadcrumbItems={[
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'Business Plans' }
+  ]}
+/>
 
 <main>
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -100,7 +102,6 @@
         on:delete={handleDelete}
         on:pageChange={handlePageChange}
         on:limitChange={handleLimitChange}
-        on:create={handleCreate}
       />
     </div>
   </div>

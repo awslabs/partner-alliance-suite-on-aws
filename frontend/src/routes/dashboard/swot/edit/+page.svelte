@@ -1,125 +1,265 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { page } from '$app/stores';
-  import { goto } from '$app/navigation';
-  import { browser } from '$app/environment';
-  import { useBusinessPlanNavigation } from '$lib/hooks/useNavigation';
-  import Icon from '$lib/components/ui/Icon.svelte';
-  import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
-  import { SwotEditor } from '$lib/components/swot';
-  import type { SwotData } from '$lib/types/swot.types';
-  import { 
-    businessPlanStore, 
-    currentBusinessPlan, 
-    isLoading, 
-    businessPlanError 
-  } from '$lib/stores/business-plan';
-  import { SwotService } from '$lib/services/swot.service';
+  import { onMount } from "svelte";
+  import { page } from "$app/stores";
+  import { goto } from "$app/navigation";
+  import { browser } from "$app/environment";
+  import { useBusinessPlanNavigation } from "$lib/hooks/useNavigation";
+  import PageHeader from "$lib/components/ui/PageHeader.svelte";
+  import { createSwotActions } from "$lib/components/ui/ActionBar/contexts";
+  import Icon from "$lib/components/ui/Icon.svelte";
+  import { SwotEditor } from "$lib/components/swot";
+  import type { SwotData } from "$lib/types/swot.types";
+  import type { SwotCategory } from "$lib/types/domains.types";
+  import {
+    businessPlanStore,
+    currentBusinessPlan,
+    isLoading,
+    businessPlanError,
+  } from "$lib/stores/business-plan";
+  import { SwotService } from "$lib/services/swot.service";
   import { logger } from "$lib/utils/logger";
 
   // Navigation hooks
-  const { contextParams, handleSaveAndReturn, handleCancelAndReturn } = useBusinessPlanNavigation();
+  const { contextParams, handleSaveAndReturn, handleCancelAndReturn } =
+    useBusinessPlanNavigation();
 
   // Paramètres de l'URL
-  $: businessPlanId = $page.url.searchParams.get('businessPlanId') || '';
-  $: returnTab = ($page.url.searchParams.get('tab') as 'swot' | 'matrix' | 'roadmap') || 'swot';
-  $: returnTo = $page.url.searchParams.get('returnTo') || '';
+  $: businessPlanId = $page.url.searchParams.get("businessPlanId") || "";
+  $: returnTab =
+    ($page.url.searchParams.get("tab") as "swot" | "matrix" | "roadmap") ||
+    "swot";
+  $: returnTo = $page.url.searchParams.get("returnTo") || "";
 
   // Breadcrumb
   $: breadcrumbItems = [
-    { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Business Plans', href: '/dashboard/business-plan' },
-    { 
-      label: $currentBusinessPlan?.title || 'Business Plan', 
-      href: `/dashboard/business-plan/${businessPlanId}?tab=${returnTab}` 
+    { label: "Dashboard", href: "/dashboard" },
+    { label: "Business Plans", href: "/dashboard/business-plan" },
+    {
+      label: $currentBusinessPlan?.title || "Business Plan",
+      href: `/dashboard/business-plan/${businessPlanId}?tab=${returnTab}`,
     },
-    { label: 'Édition SWOT' }
+    { label: "Édition SWOT" },
   ];
 
+  // Actions pour l'édition simple avec bouton sauvegarder
+  $: actions = createSwotActions(
+    "edit",
+    {
+      onCancel: handleCancel,
+      onSave: handleFinalSave,
+    },
+    {
+      saveLoading: isSaving,
+      saveDisabled: false, // Toujours activé pour le moment
+    },
+  );
+
   let swotData: SwotData | null = null;
-  let isSaving = false;
   let isLoadingSwot = false;
   let swotError: string | null = null;
+  let isSaving = false;
 
   // Fonction pour charger les données SWOT
   const loadSwotData = async () => {
     if (!businessPlanId) return;
-    
+
     isLoadingSwot = true;
     swotError = null;
-    
+
     try {
-      const swotResponse = await SwotService.getByBusinessPlanId(businessPlanId);
-      
+      const swotResponse =
+        await SwotService.getByBusinessPlanId(businessPlanId);
+
       // Convertir les données de l'API vers le format attendu par SwotEditor
       swotData = {
-        strengths: swotResponse.itemsByCategory.strengths.map(item => ({
+        strengths: swotResponse.itemsByCategory.strengths.map((item) => ({
           text: item.title,
-          actionPlan: item.actionPlan || ''
+          actionPlan: item.actionPlan || "",
         })),
-        weaknesses: swotResponse.itemsByCategory.weaknesses.map(item => ({
+        weaknesses: swotResponse.itemsByCategory.weaknesses.map((item) => ({
           text: item.title,
-          actionPlan: item.actionPlan || ''
+          actionPlan: item.actionPlan || "",
         })),
-        opportunities: swotResponse.itemsByCategory.opportunities.map(item => ({
+        opportunities: swotResponse.itemsByCategory.opportunities.map(
+          (item) => ({
+            text: item.title,
+            actionPlan: item.actionPlan || "",
+          }),
+        ),
+        threats: swotResponse.itemsByCategory.threats.map((item) => ({
           text: item.title,
-          actionPlan: item.actionPlan || ''
+          actionPlan: item.actionPlan || "",
         })),
-        threats: swotResponse.itemsByCategory.threats.map(item => ({
-          text: item.title,
-          actionPlan: item.actionPlan || ''
-        }))
       };
-      
-      logger.info('Données SWOT chargées pour édition', { businessPlanId, itemCount: swotResponse.items.length });
+
+      logger.info("Données SWOT chargées pour édition", {
+        businessPlanId,
+        itemCount: swotResponse.items.length,
+      });
     } catch (error) {
-      logger.error('Erreur lors du chargement des données SWOT', error, { businessPlanId });
-      swotError = 'Impossible de charger les données SWOT';
+      logger.error("Erreur lors du chargement des données SWOT", error, {
+        businessPlanId,
+      });
+      swotError = "Impossible de charger les données SWOT";
       // Initialiser avec des données vides pour permettre la création
       swotData = {
-        strengths: [{ text: '', actionPlan: '' }],
-        weaknesses: [{ text: '', actionPlan: '' }],
-        opportunities: [{ text: '', actionPlan: '' }],
-        threats: [{ text: '', actionPlan: '' }]
+        strengths: [{ text: "", actionPlan: "" }],
+        weaknesses: [{ text: "", actionPlan: "" }],
+        opportunities: [{ text: "", actionPlan: "" }],
+        threats: [{ text: "", actionPlan: "" }],
       };
     } finally {
       isLoadingSwot = false;
     }
   };
 
+  // Fonction pour vérifier s'il y a du contenu valide
+  const hasValidContent = () => {
+    if (!swotData) {
+      logger.debug("hasValidContent: pas de swotData");
+      return false;
+    }
+    
+    const hasContent = Object.values(swotData).some(category => 
+      category.some((item: any) => item.text && item.text.trim().length > 0)
+    );
+    
+    logger.debug("hasValidContent:", { hasContent, swotData });
+    return hasContent;
+  };
+
   onMount(async () => {
     if (!businessPlanId) {
       logger.error("Business Plan ID manquant");
-      await goto('/dashboard/business-plan');
+      await goto("/dashboard/business-plan");
       return;
     }
 
     // Charger le business plan et les données SWOT en parallèle
     await Promise.all([
       // Charger le business plan si pas déjà chargé
-      (!$currentBusinessPlan || $currentBusinessPlan.id !== businessPlanId) 
+      !$currentBusinessPlan || $currentBusinessPlan.id !== businessPlanId
         ? businessPlanStore.loadBusinessPlan(businessPlanId)
         : Promise.resolve(),
       // Charger les données SWOT
-      loadSwotData()
+      loadSwotData(),
     ]);
   });
 
-  const handleSave = async (updatedSwotData: SwotData) => {
-    if (!businessPlanId) return;
+  const handleSave = async () => {
+    if (!businessPlanId || !swotData || isSaving) {
+      return;
+    }
+
+    logger.info("💾 Début sauvegarde SWOT", { businessPlanId });
 
     try {
       isSaving = true;
-      
-      // TODO: Implémenter la sauvegarde via l'API SWOT
-      // Pour l'instant, on met juste à jour les données locales
-      swotData = updatedSwotData;
-      
-      logger.info('Données SWOT sauvegardées localement', { businessPlanId });
-      
+      swotError = null;
+
+      // Charger les éléments SWOT existants pour récupérer les IDs
+      const existingSwotResponse = await SwotService.getByBusinessPlanId(businessPlanId);
+      const existingItems = existingSwotResponse.items || [];
+
+      // Convertir SwotData vers les appels API appropriés
+      const categories: Array<{
+        key: SwotCategory;
+        items: Array<{ text: string; actionPlan?: string }>;
+      }> = [
+        { key: "strengths", items: swotData.strengths },
+        { key: "weaknesses", items: swotData.weaknesses },
+        { key: "opportunities", items: swotData.opportunities },
+        { key: "threats", items: swotData.threats },
+      ];
+
+      // Traiter chaque catégorie
+      for (const category of categories) {
+        const existingCategoryItems = existingItems.filter(
+          (item) => item.category === category.key,
+        );
+
+        // Filtrer les éléments avec du contenu valide
+        const validItems = category.items.filter((item) => 
+          item.text && item.text.trim().length > 0
+        );
+
+        // Mettre à jour ou créer les éléments
+        for (let i = 0; i < validItems.length; i++) {
+          const item = validItems[i];
+          const existingItem = existingCategoryItems[i];
+
+          if (existingItem) {
+            // Mettre à jour l'élément existant
+            logger.info("🔄 Mise à jour élément SWOT", { 
+              id: existingItem.id, 
+              title: item.text,
+              url: `${window.location.origin}/api/swot/items/${existingItem.id}`
+            });
+            
+            try {
+              await SwotService.update(existingItem.id, {
+                title: item.text,
+                description: item.text,
+                actionPlan: item.actionPlan && item.actionPlan.trim() ? item.actionPlan : "À définir",
+                position: existingItem.position,
+              });
+              logger.info("✅ Élément SWOT mis à jour avec succès", { id: existingItem.id });
+            } catch (updateError) {
+              logger.error("❌ Erreur mise à jour élément SWOT", updateError);
+              throw updateError;
+            }
+          } else {
+            // Créer un nouvel élément
+            logger.info("🆕 Création élément SWOT", { 
+              businessPlanId, 
+              category: category.key, 
+              title: item.text,
+              url: `${window.location.origin}/api/swot/${businessPlanId}/items`
+            });
+            
+            try {
+              const newItem = await SwotService.create({
+                businessPlanId,
+                category: category.key,
+                title: item.text,
+                description: item.text,
+                actionPlan: item.actionPlan && item.actionPlan.trim() ? item.actionPlan : "À définir",
+                position: { x: i * 100, y: 50 },
+              });
+              logger.info("✅ Élément SWOT créé avec succès", { id: newItem.id });
+            } catch (createError) {
+              logger.error("❌ Erreur création élément SWOT", createError);
+              throw createError;
+            }
+          }
+        }
+
+        // Supprimer les éléments en trop
+        if (existingCategoryItems.length > validItems.length) {
+          const itemsToDelete = existingCategoryItems.slice(
+            validItems.length,
+          );
+          for (const itemToDelete of itemsToDelete) {
+            logger.info("🗑️ Suppression élément SWOT", { 
+              id: itemToDelete.id,
+              url: `${window.location.origin}/api/swot/items/${itemToDelete.id}`
+            });
+            
+            try {
+              await SwotService.delete(itemToDelete.id);
+              logger.info("✅ Élément SWOT supprimé avec succès", { id: itemToDelete.id });
+            } catch (deleteError) {
+              logger.error("❌ Erreur suppression élément SWOT", deleteError);
+              throw deleteError;
+            }
+          }
+        }
+      }
+
+      logger.info("💾 Sauvegarde SWOT réussie", { businessPlanId });
     } catch (error) {
-      logger.error("Erreur lors de la sauvegarde SWOT:", error);
-      // TODO: Afficher un message d'erreur à l'utilisateur
+      logger.error("❌ Erreur lors de la sauvegarde SWOT:", error);
+      swotError = "Erreur lors de la sauvegarde. Veuillez réessayer.";
     } finally {
       isSaving = false;
     }
@@ -127,9 +267,15 @@
 
   const handleFinalSave = async () => {
     if (!businessPlanId || !swotData) return;
-    
+
     try {
-      await handleSave(swotData);
+      await handleSave();
+      
+      // Invalider le cache des données SWOT pour forcer le rechargement
+      const { tabDataManager } = await import('$lib/services/tab-data-manager.service');
+      tabDataManager.invalidateCache(businessPlanId, 'swot');
+      logger.info("🔄 Cache SWOT invalidé", { businessPlanId });
+      
       // Retourner à la page du business plan après sauvegarde finale
       await handleSaveAndReturn();
     } catch (error) {
@@ -137,59 +283,26 @@
     }
   };
 
+
+
   const handleCancel = async () => {
     const fallbackUrl = `/dashboard/business-plan/${businessPlanId}?tab=${returnTab}`;
     await handleCancelAndReturn(fallbackUrl);
   };
-
-
 </script>
 
 <div class="min-h-screen bg-base-200">
-  <!-- Header -->
-  <div class="bg-base-100 shadow">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center py-6">
-        <div>
-          <Breadcrumb items={breadcrumbItems} />
-          <h1 class="text-2xl font-bold text-gray-900 mt-2">
-            Analyse SWOT
-          </h1>
-          {#if $currentBusinessPlan}
-            <p class="text-gray-600 mt-1">
-              Analysez les forces, faiblesses, opportunités et menaces de votre business plan
-            </p>
-          {/if}
-        </div>
-        
-        <div class="flex items-center gap-4">
-          <div class="flex gap-2">
-            <button
-              class="btn btn-outline"
-              on:click={handleCancel}
-              disabled={isSaving}
-            >
-              <Icon name="back" size="sm" />
-              Annuler
-            </button>
-            
-            <button
-              class="btn btn-primary"
-              on:click={handleFinalSave}
-              disabled={isSaving || !swotData || 
-                        !swotData.strengths?.some(s => s.text?.trim()) || 
-                        !swotData.weaknesses?.some(w => w.text?.trim()) || 
-                        !swotData.opportunities?.some(o => o.text?.trim()) || 
-                        !swotData.threats?.some(t => t.text?.trim())}
-            >
-              <Icon name="check" size="sm" />
-              Terminer
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Header avec ActionBar standardisé -->
+  <PageHeader
+    title="Analyse SWOT"
+    subtitle={$currentBusinessPlan
+      ? "Analysez les forces, faiblesses, opportunités et menaces de votre business plan"
+      : ""}
+    {breadcrumbItems}
+    {actions}
+  />
+
+
 
   <!-- Content -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -220,8 +333,8 @@
             <SwotEditor
               bind:swotData
               readonly={false}
-              businessPlanId={businessPlanId}
-              on:save={(e) => handleSave(e.detail)}
+              {businessPlanId}
+              on:save={handleSave}
             />
           </div>
         </div>
@@ -232,8 +345,8 @@
           <SwotEditor
             bind:swotData
             readonly={false}
-            businessPlanId={businessPlanId}
-            on:save={(e) => handleSave(e.detail)}
+            {businessPlanId}
+            on:save={handleSave}
           />
         </div>
       </div>

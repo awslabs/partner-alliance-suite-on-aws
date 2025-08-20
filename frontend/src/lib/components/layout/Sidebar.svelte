@@ -3,7 +3,7 @@
   import Icon from "../ui/Icon.svelte";
 
   // Types pour les icônes
-  type IconType = "dashboard" | "document-text" | "package" | "boxes";
+  type IconType = "dashboard" | "document-text" | "package" | "boxes" | "file-text" | "box";
 
   // Navigation items
   const navigationItems: Array<{
@@ -21,13 +21,13 @@
     {
       title: "Customer References",
       href: "/dashboard/customer-references",
-      icon: "document",
+      icon: "file-text",
       description: "Références clients",
     },
     {
       title: "Packaged Offerings",
       href: "/dashboard/packaged-offerings",
-      icon: "cube",
+      icon: "box",
       description: "Offres packagées",
     },
     {
@@ -50,7 +50,9 @@
   const icons = {
     dashboard: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5v4M16 5v4" />`,
     "document-text": `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />`,
+    "file-text": `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />`,
     package: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />`,
+    box: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />`,
     boxes: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4V2a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v2h4a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-4v4a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-4H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h4zM9 2v2h6V2H9zM3 6v3h4V6H3zm6 0v7h6V6H9zm8 0v3h4V6h-4z" />`,
   };
 </script>

@@ -4,7 +4,9 @@
   import { goto } from '$app/navigation';
   import { solutionMatrixStore, currentMatrix, isLoading, matrixError } from '$lib/stores/solution-matrix';
   import RoadmapView from '$lib/components/roadmap/RoadmapView.svelte';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { createRoadmapActions } from '$lib/components/ui/ActionBar/contexts.js';
 
   $: matrixId = $page.params.id;
 
@@ -25,6 +27,31 @@
   const handleCreate = () => {
     goto(`/dashboard/matrix/${matrixId}/roadmap/create`);
   };
+
+  // Actions pour la barre d'actions
+  $: actions = (() => {
+    if ($currentMatrix?.roadmap) {
+      // Contexte détail avec roadmap existante
+      return createRoadmapActions('detail', {
+        onBack: handleBack,
+        onEdit: handleEdit
+      });
+    } else {
+      // Contexte liste sans roadmap (possibilité de créer)
+      return createRoadmapActions('list', {
+        onBack: handleBack,
+        onCreate: handleCreate
+      });
+    }
+  })();
+
+  // Breadcrumb items
+  $: breadcrumbItems = [
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'Matrices de Solutions', href: '/dashboard/matrix' },
+    { label: $currentMatrix?.name || 'Matrice', href: `/dashboard/matrix/${matrixId}` },
+    { label: 'Roadmap' }
+  ];
 
   // Générer les options de trimestres et années pour le composant
   function generateQuarterOptions(roadmap: any): string[] {
@@ -104,33 +131,11 @@
   </title>
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li><a href="/dashboard/matrix">Matrices de Solutions</a></li>
-        <li><a href="/dashboard/matrix/{matrixId}">{$currentMatrix?.name || 'Matrice'}</a></li>
-        <li>Roadmap</li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Roadmap - {$currentMatrix?.name || ''}
-    </h1>
-    <div class="flex justify-end gap-2">
-      <button class="btn btn-outline" on:click={handleBack}>
-        <Icon name="back" />
-        Retour à la matrice
-      </button>
-      {#if $currentMatrix?.roadmap}
-        <button class="btn btn-primary" on:click={handleEdit}>
-          <Icon name="edit" />
-          Modifier
-        </button>
-      {/if}
-    </div>
-  </div>
-</header>
+<PageHeader 
+  title="Roadmap - {$currentMatrix?.name || ''}"
+  {actions}
+  {breadcrumbItems}
+/>
 
 <main>
   {#if $isLoading}
@@ -148,12 +153,11 @@
       </div>
       <div class="flex justify-center gap-4 mt-6">
         <button class="btn btn-outline" on:click={handleBack}>
+          <Icon name="arrow-left" size="sm" />
           Retour à la matrice
         </button>
-        <button
-          class="btn btn-primary"
-          on:click={() => solutionMatrixStore.loadMatrix(matrixId)}
-        >
+        <button class="btn btn-outline" on:click={() => solutionMatrixStore.loadMatrix(matrixId)}>
+          <Icon name="arrow-clockwise" size="sm" />
           Réessayer
         </button>
       </div>
@@ -218,10 +222,12 @@
         </div>
         <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucune roadmap</h3>
         <p class="text-gray-600 mb-6">Cette matrice n'a pas encore de roadmap associée.</p>
-        <a href="/dashboard/matrix/{matrixId}/roadmap/create" class="btn btn-primary">
-          <Icon name="plus" />
-          Créer une roadmap
-        </a>
+        <div class="mt-4">
+          <button class="btn btn-primary" on:click={handleCreate}>
+            <Icon name="plus" size="sm" />
+            Créer une roadmap
+          </button>
+        </div>
       </div>
     </div>
   {/if}

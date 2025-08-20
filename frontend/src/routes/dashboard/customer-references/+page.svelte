@@ -1,6 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { goto } from "$app/navigation";
   import CustomerReferencesList from "$lib/components/domains/customer-references/CustomerReferencesList.svelte";
+  import PageHeader from "$lib/components/ui/PageHeader.svelte";
+  import { createListActions } from "$lib/components/ui/ActionBar/contexts.js";
   import {
     customerReferences,
     customerReferencesLoading,
@@ -46,28 +49,36 @@
     logger.debug('Limit change requested', { limit });
     await customerReferencesActions.changeLimit(limit);
   };
+
+  // Actions pour la barre d'actions standardisée
+  const handleBack = () => {
+    goto('/dashboard');
+  };
+
+  const handleCreate = () => {
+    goto('/dashboard/customer-references/create');
+  };
+
+  // Configuration des actions pour le contexte liste
+  $: actions = createListActions(handleBack, handleCreate);
+
+  // Configuration du breadcrumb
+  const breadcrumbItems = [
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'Références Clients' }
+  ];
 </script>
 
 <svelte:head>
   <title>Références Clients - Churros Machine</title>
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li>Références Clients</li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Références clients
-    </h1>
-    <h2 class="text-lg text-base-content/70 mt-2">
-      Gérez vos références clients et témoignages de réussite
-    </h2>
-  </div>
-</header>
+<PageHeader 
+  title="Références clients"
+  subtitle="Gérez vos références clients et témoignages de réussite"
+  {actions}
+  {breadcrumbItems}
+/>
 <main>
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
     <!-- Page Content -->

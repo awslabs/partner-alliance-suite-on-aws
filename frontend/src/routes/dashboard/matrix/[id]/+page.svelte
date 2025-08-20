@@ -8,6 +8,8 @@
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import ErrorMessage from '$lib/components/ui/ErrorMessage.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createMatrixActions } from '$lib/components/ui/ActionBar/contexts.js';
 
   // Paramètres
   $: matrixId = $page.params.id;
@@ -45,6 +47,38 @@
     goto(`/dashboard/matrix/${matrixId}/roadmap`);
   };
 
+  // Navigation de retour
+  const handleBack = () => {
+    goto('/dashboard/matrix');
+  };
+
+  // Suppression de la matrice
+  let deleteLoading = false;
+  const handleDelete = async () => {
+    if (!matrix || !confirm('Êtes-vous sûr de vouloir supprimer cette matrice ?')) return;
+    
+    deleteLoading = true;
+    try {
+      await SolutionMatrixService.delete(matrix.id);
+      logger.info('Matrice supprimée', { matrixId: matrix.id });
+      goto('/dashboard/matrix');
+    } catch (err) {
+      logger.error('Erreur lors de la suppression de la matrice', err);
+      alert('Erreur lors de la suppression de la matrice');
+    } finally {
+      deleteLoading = false;
+    }
+  };
+
+  // Actions pour la barre d'actions
+  $: actions = createMatrixActions('detail', {
+    onBack: handleBack,
+    onEdit: handleEdit,
+    onDelete: handleDelete
+  }, {
+    deleteLoading
+  });
+
   onMount(() => {
     loadMatrix();
   });
@@ -54,33 +88,33 @@
   <title>{matrix?.name || 'Matrice'} - Dashboard</title>
 </svelte:head>
 
-<div class="container mx-auto px-4 py-8">
-  {#if isLoading}
+{#if isLoading}
+  <div class="container mx-auto px-4 py-8">
     <LoadingSpinner size="lg" text="Chargement de la matrice..." />
-  {:else if error}
+  </div>
+{:else if error}
+  <div class="container mx-auto px-4 py-8">
     <ErrorMessage message={error} />
-    <button class="btn btn-outline mt-4" on:click={loadMatrix}>
-      Réessayer
-    </button>
-  {:else if matrix}
-    <div class="flex justify-between items-center mb-6">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-900">{matrix.name}</h1>
-        <p class="text-gray-600 mt-2">{matrix.description}</p>
-      </div>
-      <div class="flex gap-2">
-        <button class="btn btn-outline" on:click={handleEdit}>
-          <Icon name="edit" className="w-4 h-4 mr-2" />
-          Modifier
-        </button>
-        {#if matrix.roadmap}
-          <button class="btn btn-primary" on:click={handleRoadmap}>
-            <Icon name="calendar" className="w-4 h-4 mr-2" />
-            Roadmap
-          </button>
-        {/if}
-      </div>
+    <div class="mt-4">
+      <button class="btn btn-outline" on:click={loadMatrix}>
+        <Icon name="arrow-clockwise" size="sm" />
+        Réessayer
+      </button>
     </div>
+  </div>
+{:else if matrix}
+  <PageHeader 
+    title={matrix.name}
+    subtitle={matrix.description}
+    {actions}
+    breadcrumbItems={[
+      { label: 'Dashboard', href: '/dashboard' },
+      { label: 'Matrices de Solution', href: '/dashboard/matrix' },
+      { label: matrix.name }
+    ]}
+  />
+
+  <div class="container mx-auto px-4 py-8">
 
     <div class="grid gap-6">
       <!-- Informations générales -->
@@ -154,22 +188,30 @@
             </p>
             <div class="mt-4">
               <p class="font-medium">{matrix.roadmap.workstreams.length} chantier(s) défini(s)</p>
-              <button class="btn btn-sm btn-outline mt-2" on:click={handleRoadmap}>
-                Voir la roadmap complète
-              </button>
+              <div class="mt-2">
+                <button class="btn btn-sm btn-outline" on:click={handleRoadmap}>
+                  <Icon name="calendar" size="sm" />
+                  Voir la roadmap complète
+                </button>
+              </div>
             </div>
           </div>
         </div>
       {/if}
     </div>
-  {:else}
+  </div>
+{:else}
+  <div class="container mx-auto px-4 py-8">
     <div class="text-center py-12">
-      <Icon name="grid" className="w-16 h-16 mx-auto text-gray-400 mb-4" />
+      <Icon name="grid" size="2xl" className="mx-auto text-gray-400 mb-4" />
       <h3 class="text-lg font-medium text-gray-900 mb-2">Matrice non trouvée</h3>
       <p class="text-gray-500 mb-4">La matrice demandée n'existe pas ou a été supprimée</p>
-      <button class="btn btn-primary" on:click={() => goto('/dashboard/matrix')}>
-        Retour aux matrices
-      </button>
+      <div class="mt-4">
+        <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')}>
+          <Icon name="arrow-left" size="sm" />
+          Retour aux matrices
+        </button>
+      </div>
     </div>
-  {/if}
-</div>
+  </div>
+{/if}

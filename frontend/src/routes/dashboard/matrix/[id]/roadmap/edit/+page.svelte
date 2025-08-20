@@ -5,6 +5,8 @@
   import { solutionMatrixStore, currentMatrix, isLoading, matrixError } from '$lib/stores/solution-matrix';
   import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
   import { BusinessPlanService } from '$lib/services/business-plan.service';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createRoadmapActions } from '$lib/components/ui/ActionBar/contexts.js';
   import Icon from '$lib/components/ui/Icon.svelte';
   import RoadmapView from '$lib/components/roadmap/RoadmapView.svelte';
   import type { RoadmapConfig } from '$lib/types/solution-matrix';
@@ -204,6 +206,39 @@
       businessPlanName = 'Business Plan';
     }
   }
+
+  // Actions pour la barre d'actions
+  $: actions = createRoadmapActions('edit', {
+    onCancel: handleCancel,
+    onSave: saveRoadmap
+  }, {
+    saveLoading: isSaving,
+    saveDisabled: !isModified
+  });
+
+  // Breadcrumb items dynamiques selon le contexte
+  $: breadcrumbItems = (() => {
+    const returnTo = $page.url.searchParams.get('returnTo');
+    const businessPlanId = $page.url.searchParams.get('businessPlanId');
+    
+    if (returnTo === 'business-plan' && businessPlanId) {
+      return [
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Business Plans', href: '/dashboard/business-plan' },
+        { label: businessPlanName, href: `/dashboard/business-plan/${businessPlanId}` },
+        { label: 'Roadmap', href: `/dashboard/business-plan/${businessPlanId}?tab=roadmap` },
+        { label: 'Édition' }
+      ];
+    } else {
+      return [
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Matrices de Solutions', href: '/dashboard/matrix' },
+        { label: $currentMatrix?.name || 'Matrice', href: `/dashboard/matrix/${matrixId}` },
+        { label: 'Roadmap', href: `/dashboard/matrix/${matrixId}/roadmap` },
+        { label: 'Édition' }
+      ];
+    }
+  })();
 </script>
 
 <svelte:head>
@@ -212,49 +247,11 @@
   </title>
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
-        {#if $page.url.searchParams.get('returnTo') === 'business-plan' && $page.url.searchParams.get('businessPlanId')}
-          <li><a href="/dashboard/business-plan">Business Plans</a></li>
-          <li><a href="/dashboard/business-plan/{$page.url.searchParams.get('businessPlanId')}">{businessPlanName}</a></li>
-          <li><a href="/dashboard/business-plan/{$page.url.searchParams.get('businessPlanId')}?tab=roadmap">Roadmap</a></li>
-        {:else}
-          <li><a href="/dashboard/matrix">Matrices de Solutions</a></li>
-          {#if $currentMatrix}
-            <li><a href="/dashboard/matrix/{$currentMatrix.id}">{$currentMatrix.name}</a></li>
-          {/if}
-        {/if}
-        <li>Édition</li>
-      </ul>
-    </div>
-    <div class="flex justify-between items-center">
-      <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-        Édition de la roadmap
-      </h1>
-      <div class="flex gap-2">
-        <button class="btn btn-outline" on:click={handleCancel}>
-          <Icon name="back" className="w-4 h-4" />
-          Annuler
-        </button>
-        <button
-          class="btn btn-primary"
-          on:click={saveRoadmap}
-          disabled={!isModified || isSaving}
-        >
-          {#if isSaving}
-            <span class="loading loading-spinner loading-sm"></span>
-          {:else}
-            <Icon name="save" className="w-4 h-4" />
-          {/if}
-          Sauvegarder
-        </button>
-      </div>
-    </div>
-  </div>
-</header>
+<PageHeader 
+  title="Édition de la roadmap"
+  {actions}
+  {breadcrumbItems}
+/>
 
 <main>
   {#if $isLoading}

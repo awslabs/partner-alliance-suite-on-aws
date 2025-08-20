@@ -37,7 +37,7 @@ export class SwotService {
    * Créer un nouvel élément SWOT
    */
   static async create(data: CreateSwotItemRequest): Promise<SwotItem> {
-    const response = await apiService.post(this.BASE_PATH, data);
+    const response = await apiService.post(`${this.BASE_PATH}/${data.businessPlanId}/items`, data);
     return response.data;
   }
 
@@ -45,7 +45,7 @@ export class SwotService {
    * Mettre à jour un élément SWOT
    */
   static async update(id: string, data: UpdateSwotItemRequest): Promise<SwotItem> {
-    const response = await apiService.put(`${this.BASE_PATH}/${id}`, data);
+    const response = await apiService.put(`${this.BASE_PATH}/items/${id}`, data);
     return response.data;
   }
 
@@ -53,7 +53,7 @@ export class SwotService {
    * Supprimer un élément SWOT
    */
   static async delete(id: string): Promise<void> {
-    await apiService.delete(`${this.BASE_PATH}/${id}`);
+    await apiService.delete(`${this.BASE_PATH}/items/${id}`);
   }
 
   /**

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import PackagedOfferingForm from "$lib/components/domains/packaged-offerings/PackagedOfferingForm.svelte";
+  import PageHeader from "$lib/components/ui/PageHeader.svelte";
+  import { createPackagedOfferingActions } from "$lib/components/ui/ActionBar/contexts.js";
   import { packagedOfferingsActions } from "$lib/stores/packaged-offerings";
   import type { CreatePackagedOfferingRequest } from "$lib/types/domains.types";
 
@@ -34,31 +36,37 @@
   const handleCancel = () => {
     goto("/dashboard/packaged-offerings");
   };
+
+  const handleSave = async (event: CustomEvent<CreatePackagedOfferingRequest>) => {
+    await handleCreate(event);
+  };
+
+  // Configuration des actions pour le contexte création (similaire à édition)
+  $: actions = createPackagedOfferingActions('edit', {
+    onCancel: handleCancel,
+    onSave: () => {} // La sauvegarde est gérée par le formulaire
+  }, {
+    saveLoading: loading
+  });
+
+  // Configuration du breadcrumb
+  const breadcrumbItems = [
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'Offres Packagées', href: '/dashboard/packaged-offerings' },
+    { label: 'Nouvelle offre' }
+  ];
 </script>
 
 <svelte:head>
   <title>Nouvelle offre packagée - Churros Machine</title>
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li>
-          <a href="/dashboard/packaged-offerings">Offres Packagées</a>
-        </li>
-        <li>Nouvelle offre</li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Nouvelle offre packagée
-    </h1>
-    <h2 class="text-lg text-base-content/70 mt-2">
-      Créez une nouvelle offre de services standardisée
-    </h2>
-  </div>
-</header>
+<PageHeader
+  title="Nouvelle offre packagée"
+  subtitle="Créez une nouvelle offre de services standardisée"
+  {actions}
+  breadcrumbItems={breadcrumbItems}
+/>
 <main>
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
 

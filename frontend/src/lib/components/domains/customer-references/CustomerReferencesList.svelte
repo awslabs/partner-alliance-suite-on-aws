@@ -3,6 +3,8 @@
   import { goto } from "$app/navigation";
   import type { CustomerReference } from "$lib/types/domains.types";
   import Icon from "$lib/components/ui/Icon.svelte";
+  import ActionBar from "$lib/components/ui/ActionBar/ActionBar.svelte";
+  import type { ActionConfig } from "$lib/components/ui/ActionBar/types.js";
   import Pagination from "$lib/components/ui/Pagination.svelte";
 
   // Props
@@ -72,36 +74,40 @@
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("fr-FR");
   };
+
+  // Crée les actions inline pour chaque référence client
+  const createReferenceActions = (reference: CustomerReference): ActionConfig[] => {
+    return [
+      {
+        type: 'edit',
+        tooltip: 'Modifier',
+        onClick: () => goto(`/dashboard/customer-references/${reference.id}/edit`),
+        ariaLabel: `Modifier la référence ${reference.clientName}`,
+        testId: `edit-reference-${reference.id}`
+      },
+      {
+        type: 'delete',
+        tooltip: 'Supprimer',
+        onClick: () => handleDelete(reference),
+        ariaLabel: `Supprimer la référence ${reference.clientName}`,
+        testId: `delete-reference-${reference.id}`
+      }
+    ];
+  };
 </script>
 
 <div class="card bg-base-100 shadow">
   <div class="card-body">
-    <!-- Header avec actions -->
-    <div class="flex justify-between items-center mb-6">
-      <div>
-        <p class="text-sm text-base-content/70">
-          {pagination.total || 0} référence{(pagination.total || 0) !== 1 ? "s" : ""} au total
-          {#if customerReferences?.length > 0}
-            <span class="text-xs opacity-60">
-              ({customerReferences.length} affichée{customerReferences.length !== 1 ? "s" : ""})
-            </span>
-          {/if}
-        </p>
-      </div>
-      <div class="flex gap-3">
-        <button
-          class="btn btn-outline"
-          on:click={() => dispatch("refresh")}
-          disabled={loading}
-        >
-          <Icon name="refresh" size="sm" />
-          Actualiser
-        </button>
-        <a href="/dashboard/customer-references/create" class="btn btn-primary">
-          <Icon name="plus" size="sm" />
-          Nouvelle référence
-        </a>
-      </div>
+    <!-- Header avec compteur -->
+    <div class="mb-6">
+      <p class="text-sm text-base-content/70">
+        {pagination.total || 0} référence{(pagination.total || 0) !== 1 ? "s" : ""} au total
+        {#if customerReferences?.length > 0}
+          <span class="text-xs opacity-60">
+            ({customerReferences.length} affichée{customerReferences.length !== 1 ? "s" : ""})
+          </span>
+        {/if}
+      </p>
     </div>
 
     <!-- État de chargement -->
@@ -118,6 +124,7 @@
           <div class="text-xs">{error}</div>
         </div>
         <button class="btn btn-sm btn-outline" on:click={() => dispatch("refresh")}>
+          <Icon name="refresh" size="sm" />
           Réessayer
         </button>
       </div>
@@ -130,10 +137,20 @@
             <p class="py-6 text-base-content/70">
               Commencez par créer votre première référence client.
             </p>
-            <a href="/dashboard/customer-references/create" class="btn btn-primary">
-              <Icon name="plus" size="sm" />
-              Créer une référence
-            </a>
+            <div class="flex gap-3 justify-center">
+              <button
+                class="btn btn-outline"
+                on:click={() => dispatch("refresh")}
+                disabled={loading}
+              >
+                <Icon name="refresh" size="sm" />
+                Actualiser
+              </button>
+              <a href="/dashboard/customer-references/create" class="btn btn-primary">
+                <Icon name="plus" size="sm" />
+                Créer une référence
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -228,22 +245,10 @@
                 </td>
                 <td class="text-sm opacity-70">{formatDate(reference.createdAt)}</td>
                 <td>
-                  <div class="flex gap-2">
-                    <a
-                      href="/dashboard/customer-references/{reference.id}/edit"
-                      class="btn btn-ghost btn-xs"
-                      title="Modifier"
-                    >
-                      <Icon name="edit" size="sm" />
-                    </a>
-                    <button
-                      class="btn btn-ghost btn-xs text-error"
-                      on:click={() => handleDelete(reference)}
-                      title="Supprimer"
-                    >
-                      <Icon name="trash" size="sm" />
-                    </button>
-                  </div>
+                  <ActionBar 
+                    actions={createReferenceActions(reference)} 
+                    size="sm"
+                  />
                 </td>
               </tr>
             {/each}

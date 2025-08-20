@@ -1,0 +1,448 @@
+import type { ActionConfig } from './types';
+
+/**
+ * Crée les actions pour le contexte de liste d'éléments
+ * @param onBack - Fonction de retour en arrière
+ * @param onCreate - Fonction de création d'un nouvel élément
+ * @returns Configuration des actions pour le contexte liste
+ */
+export function createListActions(
+	onBack: () => void,
+	onCreate: () => void
+): ActionConfig[] {
+	return [
+		{
+			type: 'back',
+			tooltip: 'Retour',
+			onClick: onBack,
+			ariaLabel: 'Retourner à la page précédente',
+			testId: 'list-back-action'
+		},
+		{
+			type: 'create',
+			tooltip: 'Créer',
+			onClick: onCreate,
+			ariaLabel: 'Créer un nouvel élément',
+			testId: 'list-create-action'
+		}
+	];
+}
+
+/**
+ * Crée les actions pour le contexte de détails d'un élément
+ * @param onBack - Fonction de retour en arrière
+ * @param onEdit - Fonction de modification
+ * @param onDelete - Fonction de suppression
+ * @param options - Options pour les états de chargement
+ * @returns Configuration des actions pour le contexte détails
+ */
+export function createDetailActions(
+	onBack: () => void,
+	onEdit: () => void,
+	onDelete: () => void,
+	options: {
+		deleteLoading?: boolean;
+		editDisabled?: boolean;
+		deleteDisabled?: boolean;
+	} = {}
+): ActionConfig[] {
+	const { deleteLoading = false, editDisabled = false, deleteDisabled = false } = options;
+
+	return [
+		{
+			type: 'delete',
+			tooltip: 'Supprimer',
+			onClick: onDelete,
+			loading: deleteLoading,
+			disabled: deleteDisabled,
+			ariaLabel: 'Supprimer cet élément',
+			testId: 'detail-delete-action'
+		},
+		{
+			type: 'edit',
+			tooltip: 'Modifier',
+			onClick: onEdit,
+			disabled: editDisabled,
+			ariaLabel: 'Modifier cet élément',
+			testId: 'detail-edit-action'
+		},
+		{
+			type: 'back',
+			tooltip: 'Retour',
+			onClick: onBack,
+			ariaLabel: 'Retourner à la page précédente',
+			testId: 'detail-back-action'
+		}
+	];
+}
+
+/**
+ * Crée les actions pour le contexte d'édition simple avec sauvegarde manuelle
+ * @param onCancel - Fonction d'annulation
+ * @param onSave - Fonction de sauvegarde
+ * @param options - Options pour les états de chargement
+ * @returns Configuration des actions pour le contexte édition simple
+ */
+export function createEditActions(
+	onCancel: () => void,
+	onSave: () => void,
+	options: {
+		saveLoading?: boolean;
+		saveDisabled?: boolean;
+		cancelDisabled?: boolean;
+	} = {}
+): ActionConfig[] {
+	const { saveLoading = false, saveDisabled = false, cancelDisabled = false } = options;
+
+	return [
+		{
+			type: 'cancel',
+			tooltip: 'Annuler',
+			onClick: onCancel,
+			disabled: cancelDisabled,
+			ariaLabel: 'Annuler les modifications',
+			testId: 'edit-cancel-action'
+		},
+		{
+			type: 'save',
+			tooltip: 'Sauvegarder',
+			onClick: onSave,
+			loading: saveLoading,
+			disabled: saveDisabled,
+			ariaLabel: 'Sauvegarder les modifications',
+			testId: 'edit-save-action'
+		}
+	];
+}
+
+/**
+ * Crée les actions pour le contexte d'édition avancée avec sauvegarde automatique
+ * @param onBack - Fonction de retour en arrière
+ * @param options - Options pour les états
+ * @returns Configuration des actions pour le contexte édition avancée
+ */
+export function createAdvancedEditActions(
+	onBack: () => void,
+	options: {
+		backDisabled?: boolean;
+	} = {}
+): ActionConfig[] {
+	const { backDisabled = false } = options;
+
+	return [
+		{
+			type: 'back',
+			tooltip: 'Retour',
+			onClick: onBack,
+			disabled: backDisabled,
+			ariaLabel: 'Retourner à la page précédente (sauvegarde automatique)',
+			testId: 'advanced-edit-back-action'
+		}
+	];
+}
+
+/**
+ * Crée les actions pour les sous-composants narratifs
+ * @param onDelete - Fonction de suppression du narrative
+ * @param onViewPrompt - Fonction d'affichage/masquage du prompt
+ * @param onDownload - Fonction de téléchargement
+ * @param onEdit - Fonction de modification
+ * @param states - États de chargement pour chaque action
+ * @returns Configuration des actions pour les composants narratifs
+ */
+export function createNarrativeActions(
+	onDelete: () => void,
+	onViewPrompt: () => void,
+	onDownload: () => void,
+	onEdit: () => void,
+	states: {
+		deleting?: boolean;
+		loadingPrompt?: boolean;
+		downloading?: boolean;
+		editDisabled?: boolean;
+		deleteDisabled?: boolean;
+	} = {}
+): ActionConfig[] {
+	const {
+		deleting = false,
+		loadingPrompt = false,
+		downloading = false,
+		editDisabled = false,
+		deleteDisabled = false
+	} = states;
+
+	return [
+		{
+			type: 'delete',
+			tooltip: 'Supprimer le narrative et toutes ses versions',
+			onClick: onDelete,
+			loading: deleting,
+			disabled: deleteDisabled,
+			ariaLabel: 'Supprimer définitivement ce narrative',
+			testId: 'narrative-delete-action'
+		},
+		{
+			type: 'info',
+			tooltip: 'Afficher/masquer le prompt utilisé pour la génération',
+			onClick: onViewPrompt,
+			loading: loadingPrompt,
+			ariaLabel: 'Voir le prompt de génération',
+			testId: 'narrative-prompt-action'
+		},
+		{
+			type: 'download',
+			tooltip: 'Télécharger au format Word',
+			onClick: onDownload,
+			loading: downloading,
+			ariaLabel: 'Télécharger le document Word',
+			testId: 'narrative-download-action'
+		},
+		{
+			type: 'edit',
+			tooltip: 'Modifier le narrative',
+			onClick: onEdit,
+			disabled: editDisabled,
+			ariaLabel: 'Modifier ce narrative',
+			testId: 'narrative-edit-action'
+		}
+	];
+}
+
+/**
+ * Crée les actions pour les contextes de références clients
+ * @param context - Type de contexte (list, detail, edit)
+ * @param handlers - Fonctions de gestion des actions
+ * @param states - États de chargement et désactivation
+ * @returns Configuration des actions appropriées au contexte
+ */
+export function createCustomerReferenceActions(
+	context: 'list' | 'detail' | 'edit',
+	handlers: {
+		onBack?: () => void;
+		onCreate?: () => void;
+		onEdit?: () => void;
+		onDelete?: () => void;
+		onSave?: () => void;
+		onCancel?: () => void;
+	},
+	states: {
+		saveLoading?: boolean;
+		deleteLoading?: boolean;
+		saveDisabled?: boolean;
+		editDisabled?: boolean;
+		deleteDisabled?: boolean;
+	} = {}
+): ActionConfig[] {
+	switch (context) {
+		case 'list':
+			return createListActions(
+				handlers.onBack || (() => {}),
+				handlers.onCreate || (() => {})
+			);
+
+		case 'detail':
+			return createDetailActions(
+				handlers.onBack || (() => {}),
+				handlers.onEdit || (() => {}),
+				handlers.onDelete || (() => {}),
+				{
+					deleteLoading: states.deleteLoading,
+					editDisabled: states.editDisabled,
+					deleteDisabled: states.deleteDisabled
+				}
+			);
+
+		case 'edit':
+			return createEditActions(
+				handlers.onCancel || (() => {}),
+				handlers.onSave || (() => {}),
+				{
+					saveLoading: states.saveLoading,
+					saveDisabled: states.saveDisabled
+				}
+			);
+
+		default:
+			return [];
+	}
+}
+
+/**
+ * Crée les actions pour les contextes d'offres packagées
+ * @param context - Type de contexte (list, detail, edit)
+ * @param handlers - Fonctions de gestion des actions
+ * @param states - États de chargement et désactivation
+ * @returns Configuration des actions appropriées au contexte
+ */
+export function createPackagedOfferingActions(
+	context: 'list' | 'detail' | 'edit',
+	handlers: {
+		onBack?: () => void;
+		onCreate?: () => void;
+		onEdit?: () => void;
+		onDelete?: () => void;
+		onSave?: () => void;
+		onCancel?: () => void;
+	},
+	states: {
+		saveLoading?: boolean;
+		deleteLoading?: boolean;
+		saveDisabled?: boolean;
+		editDisabled?: boolean;
+		deleteDisabled?: boolean;
+	} = {}
+): ActionConfig[] {
+	return createCustomerReferenceActions(context, handlers, states);
+}
+
+/**
+ * Crée les actions pour les contextes de matrices de solutions
+ * @param context - Type de contexte (list, detail, advanced-edit)
+ * @param handlers - Fonctions de gestion des actions
+ * @param states - États de chargement et désactivation
+ * @returns Configuration des actions appropriées au contexte
+ */
+export function createMatrixActions(
+	context: 'list' | 'detail' | 'advanced-edit',
+	handlers: {
+		onBack?: () => void;
+		onCreate?: () => void;
+		onEdit?: () => void;
+		onDelete?: () => void;
+	},
+	states: {
+		deleteLoading?: boolean;
+		editDisabled?: boolean;
+		deleteDisabled?: boolean;
+		backDisabled?: boolean;
+	} = {}
+): ActionConfig[] {
+	switch (context) {
+		case 'list':
+			return createListActions(
+				handlers.onBack || (() => {}),
+				handlers.onCreate || (() => {})
+			);
+
+		case 'detail':
+			return createDetailActions(
+				handlers.onBack || (() => {}),
+				handlers.onEdit || (() => {}),
+				handlers.onDelete || (() => {}),
+				{
+					deleteLoading: states.deleteLoading,
+					editDisabled: states.editDisabled,
+					deleteDisabled: states.deleteDisabled
+				}
+			);
+
+		case 'advanced-edit':
+			return createAdvancedEditActions(handlers.onBack || (() => {}), {
+				backDisabled: states.backDisabled
+			});
+
+		default:
+			return [];
+	}
+}
+
+/**
+ * Crée les actions pour les contextes de roadmaps
+ * @param context - Type de contexte (list, detail, edit, create)
+ * @param handlers - Fonctions de gestion des actions
+ * @param states - États de chargement et désactivation
+ * @returns Configuration des actions appropriées au contexte
+ */
+export function createRoadmapActions(
+	context: 'list' | 'detail' | 'edit' | 'create',
+	handlers: {
+		onBack?: () => void;
+		onCreate?: () => void;
+		onEdit?: () => void;
+		onDelete?: () => void;
+		onSave?: () => void;
+		onCancel?: () => void;
+	},
+	states: {
+		saveLoading?: boolean;
+		deleteLoading?: boolean;
+		saveDisabled?: boolean;
+		editDisabled?: boolean;
+		deleteDisabled?: boolean;
+	} = {}
+): ActionConfig[] {
+	switch (context) {
+		case 'list':
+			return createListActions(
+				handlers.onBack || (() => {}),
+				handlers.onCreate || (() => {})
+			);
+
+		case 'detail':
+			return createDetailActions(
+				handlers.onBack || (() => {}),
+				handlers.onEdit || (() => {}),
+				handlers.onDelete || (() => {}),
+				{
+					deleteLoading: states.deleteLoading,
+					editDisabled: states.editDisabled,
+					deleteDisabled: states.deleteDisabled
+				}
+			);
+
+		case 'edit':
+		case 'create':
+			return createEditActions(
+				handlers.onCancel || (() => {}),
+				handlers.onSave || (() => {}),
+				{
+					saveLoading: states.saveLoading,
+					saveDisabled: states.saveDisabled
+				}
+			);
+
+		default:
+			return [];
+	}
+}
+
+/**
+ * Crée les actions pour les contextes SWOT
+ * @param context - Type de contexte (edit, advanced-edit)
+ * @param handlers - Fonctions de gestion des actions
+ * @param states - États de chargement et désactivation
+ * @returns Configuration des actions appropriées au contexte
+ */
+export function createSwotActions(
+	context: 'edit' | 'advanced-edit',
+	handlers: {
+		onBack?: () => void;
+		onSave?: () => void;
+		onCancel?: () => void;
+	},
+	states: {
+		saveLoading?: boolean;
+		saveDisabled?: boolean;
+		backDisabled?: boolean;
+	} = {}
+): ActionConfig[] {
+	switch (context) {
+		case 'edit':
+			return createEditActions(
+				handlers.onCancel || (() => {}),
+				handlers.onSave || (() => {}),
+				{
+					saveLoading: states.saveLoading,
+					saveDisabled: states.saveDisabled
+				}
+			);
+
+		case 'advanced-edit':
+			return createAdvancedEditActions(handlers.onBack || (() => {}), {
+				backDisabled: states.backDisabled
+			});
+
+		default:
+			return [];
+	}
+}

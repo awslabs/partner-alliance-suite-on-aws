@@ -13,6 +13,7 @@
   export let reference: CustomerReference | null = null;
   export let loading = false;
   export let error: string | null = null;
+  export let showActions = true;
 
   // Form data
   let formData: CreateCustomerReferenceRequest = {
@@ -234,6 +235,11 @@
 
   const handleCancel = () => {
     dispatch("cancel");
+  };
+
+  // Expose a method to submit the form externally
+  export const submitForm = () => {
+    handleSubmit();
   };
 
   const addAwsService = () => {
@@ -665,21 +671,23 @@
     {/if}
   </div>
 
-  <!-- Actions -->
-  <div class="flex justify-end">
-    <button
-      type="button"
-      class="btn btn-outline mx-2"
-      on:click={handleCancel}
-      disabled={loading}
-    >
-      Annuler
-    </button>
-    <button type="submit" class="btn btn-primary" disabled={loading}>
-      {#if loading}
-        <span class="loading loading-spinner loading-sm"></span>
-      {/if}
-      {reference ? "Mettre à jour" : "Créer"} la référence
-    </button>
-  </div>
+  <!-- Actions (conditionally shown) -->
+  {#if showActions}
+    <div class="flex justify-end">
+      <button
+        type="button"
+        class="btn btn-outline mx-2"
+        on:click={handleCancel}
+        disabled={loading}
+      >
+        Annuler
+      </button>
+      <button type="submit" class="btn btn-primary" disabled={loading}>
+        {#if loading}
+          <span class="loading loading-spinner loading-sm"></span>
+        {/if}
+        {reference ? "Mettre à jour" : "Créer"} la référence
+      </button>
+    </div>
+  {/if}
 </form>

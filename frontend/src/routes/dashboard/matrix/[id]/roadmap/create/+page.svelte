@@ -7,6 +7,8 @@
   import type { SolutionMatrix } from '$lib/types/solution-matrix';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import ErrorMessage from '$lib/components/ui/ErrorMessage.svelte';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createRoadmapActions } from '$lib/components/ui/ActionBar/contexts.js';
   import Icon from '$lib/components/ui/Icon.svelte';
 
   // Paramètres
@@ -81,6 +83,23 @@
     }
   };
 
+  // Actions pour la barre d'actions
+  $: actions = createRoadmapActions('create', {
+    onCancel: handleCancel,
+    onSave: handleCreate
+  }, {
+    saveLoading: isCreating
+  });
+
+  // Breadcrumb items
+  $: breadcrumbItems = [
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'Matrices de Solutions', href: '/dashboard/matrix' },
+    { label: matrix?.name || 'Matrice', href: `/dashboard/matrix/${matrixId}` },
+    { label: 'Roadmap', href: `/dashboard/matrix/${matrixId}/roadmap` },
+    { label: 'Nouvelle' }
+  ];
+
   onMount(() => {
     loadMatrix();
   });
@@ -97,40 +116,21 @@
     <ErrorMessage message={error} />
     <div class="flex gap-2 mt-4">
       <button class="btn btn-outline" on:click={loadMatrix}>
+        <Icon name="arrow-clockwise" size="sm" />
         Réessayer
       </button>
       <button class="btn btn-ghost" on:click={handleCancel}>
+        <Icon name="arrow-left" size="sm" />
         Retour
       </button>
     </div>
   {:else if matrix}
-    <div class="flex justify-between items-center mb-6">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-900">Nouvelle roadmap</h1>
-        <p class="text-gray-600 mt-2">{matrix.name}</p>
-      </div>
-      <div class="flex gap-2">
-        <button 
-          class="btn btn-ghost" 
-          on:click={handleCancel}
-          disabled={isCreating}
-        >
-          Annuler
-        </button>
-        <button 
-          class="btn btn-primary" 
-          on:click={handleCreate}
-          disabled={isCreating}
-        >
-          {#if isCreating}
-            <span class="loading loading-spinner loading-sm mr-2"></span>
-          {:else}
-            <Icon name="plus" className="w-4 h-4 mr-2" />
-          {/if}
-          Créer
-        </button>
-      </div>
-    </div>
+    <PageHeader 
+      title="Nouvelle roadmap"
+      subtitle={matrix.name}
+      {actions}
+      {breadcrumbItems}
+    />
 
     <div class="card bg-base-100 shadow-xl">
       <div class="card-body">
@@ -175,9 +175,12 @@
       <Icon name="grid" className="w-16 h-16 mx-auto text-gray-400 mb-4" />
       <h3 class="text-lg font-medium text-gray-900 mb-2">Matrice non trouvée</h3>
       <p class="text-gray-500 mb-4">La matrice demandée n'existe pas ou a été supprimée</p>
-      <button class="btn btn-primary" on:click={() => goto('/dashboard/matrix')}>
-        Retour aux matrices
-      </button>
+      <div class="mt-4">
+        <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')}>
+          <Icon name="arrow-left" size="sm" />
+          Retour aux matrices
+        </button>
+      </div>
     </div>
   {/if}
 </div>

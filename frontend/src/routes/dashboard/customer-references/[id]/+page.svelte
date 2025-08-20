@@ -3,6 +3,8 @@
   import { page } from "$app/stores";
   import { goto } from "$app/navigation";
   import CustomerReferenceCard from "$lib/components/domains/customer-references/CustomerReferenceCard.svelte";
+  import PageHeader from "$lib/components/ui/PageHeader.svelte";
+  import { createDetailActions } from "$lib/components/ui/ActionBar/contexts.js";
   import {
     currentCustomerReference,
     customerReferencesLoading,
@@ -19,29 +21,59 @@
     }
   });
 
-  const handleEdit = (event: CustomEvent<string>) => {
-    goto(`/dashboard/customer-references/${event.detail}/edit`);
+  const handleBack = () => {
+    goto("/dashboard/customer-references");
   };
 
-  const handleDelete = async (
-    event: CustomEvent<{ id: string; name: string }>,
-  ) => {
-    const { id, name } = event.detail;
+  const handleEdit = () => {
+    if ($currentCustomerReference) {
+      goto(`/dashboard/customer-references/${$currentCustomerReference.id}/edit`);
+    }
+  };
 
-    if (
-      confirm(`Êtes-vous sûr de vouloir supprimer la référence "${name}" ?`)
-    ) {
-      const success =
-        await customerReferencesActions.deleteCustomerReference(id);
-      if (success) {
-        goto("/dashboard/customer-references");
+  // État de chargement pour la suppression
+  let deleteLoading = false;
+
+  const handleDelete = async () => {
+    if ($currentCustomerReference) {
+      const confirmed = confirm(
+        `Êtes-vous sûr de vouloir supprimer la référence "${$currentCustomerReference.clientName}" ?`
+      );
+      
+      if (confirmed) {
+        deleteLoading = true;
+        try {
+          const success = await customerReferencesActions.deleteCustomerReference(
+            $currentCustomerReference.id
+          );
+          if (success) {
+            goto("/dashboard/customer-references");
+          }
+        } finally {
+          deleteLoading = false;
+        }
       }
     }
   };
 
-  const handleBack = () => {
-    goto("/dashboard/customer-references");
-  };
+  // Configuration des actions pour le contexte détails
+  $: actions = createDetailActions(
+    handleBack,
+    handleEdit,
+    handleDelete,
+    { deleteLoading }
+  );
+
+  // Configuration du breadcrumb
+  $: breadcrumbItems = [
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'Références Clients', href: '/dashboard/customer-references' },
+    { 
+      label: $currentCustomerReference 
+        ? $currentCustomerReference.clientName 
+        : 'Détail' 
+    }
+  ];
 </script>
 
 <svelte:head>
@@ -52,39 +84,11 @@
   </title>
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li><a href="/dashboard/customer-references">Références clients</a></li>
-        <li>
-          {$currentCustomerReference
-            ? $currentCustomerReference.clientName
-            : "Détail"}
-        </li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Détails de la référence client
-    </h1>
-    <div class="flex justify-end gap-2">
-      <button class="btn btn-outline" on:click={handleBack}>
-        <Icon name="back" />
-        Retour à la liste
-      </button>
-      {#if $currentCustomerReference}
-        <a
-          href="/dashboard/customer-references/{$currentCustomerReference.id}/edit"
-          class="btn btn-primary shadow-none"
-        >
-          <Icon name="edit" />
-          Modifier
-        </a>
-      {/if}
-    </div>
-  </div>
-</header>
+<PageHeader 
+  title="Détails de la référence client"
+  {actions}
+  {breadcrumbItems}
+/>
 <main>
   <!-- Main Content -->
   {#if $customerReferencesLoading}
@@ -93,46 +97,26 @@
       <p class="mt-4 text-base-content/70">Chargement de la référence client...</p>
     </div>
   {:else if $customerReferencesError}
-    <div class="error-container">
-      <div class="alert alert-error">
-        <div>
-          <h3>Erreur de chargement</h3>
-          <p>{$customerReferencesError}</p>
-        </div>
-      </div>
-      <div class="error-actions">
-        <button class="btn btn-outline" on:click={handleBack}>
-          Retour à la liste
-        </button>
-        <button
-          class="btn btn-primary"
-          on:click={() =>
-            customerReferencesActions.loadCustomerReference(referenceId)}
-        >
-          Réessayer
-        </button>
+    <div class="alert alert-error max-w-2xl mx-auto mt-8">
+      <Icon name="error" size="lg" />
+      <div>
+        <h3 class="font-bold">Erreur de chargement</h3>
+        <div class="text-xs">{$customerReferencesError}</div>
       </div>
     </div>
   {:else if $currentCustomerReference}
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <CustomerReferenceCard
         reference={$currentCustomerReference}
-        showActions={true}
-        on:edit={handleEdit}
-        on:delete={handleDelete}
+        showActions={false}
       />
     </div>
   {:else}
-    <div class="not-found-container">
-      <div class="not-found-content">
-        <div class="not-found-icon">
-          <Icon name="not-found" />
-        </div>
-        <h3>Référence client non trouvée</h3>
-        <p>La référence client demandée n'existe pas ou a été supprimée.</p>
-        <button class="btn btn-primary" on:click={handleBack}>
-          Retour à la liste
-        </button>
+    <div class="alert alert-warning max-w-2xl mx-auto mt-8">
+      <Icon name="error" size="lg" />
+      <div>
+        <h3 class="font-bold">Référence client non trouvée</h3>
+        <div class="text-xs">La référence client demandée n'existe pas ou a été supprimée.</div>
       </div>
     </div>
   {/if}

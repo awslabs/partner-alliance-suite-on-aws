@@ -6,6 +6,8 @@
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import EnhancedErrorAlert from '$lib/components/common/EnhancedErrorAlert.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import ActionBar from '$lib/components/ui/ActionBar/ActionBar.svelte';
+  import type { ActionConfig } from '$lib/components/ui/ActionBar/types';
 
   // Props
   export let businessPlanId: string;
@@ -59,6 +61,24 @@
       handleCreate();
     }
   };
+
+  // Actions pour la barre d'actions standardisée
+  $: actions = roadmap ? [
+    {
+      type: 'delete',
+      tooltip: 'Supprimer la roadmap',
+      onClick: handleDelete,
+      ariaLabel: 'Supprimer la roadmap',
+      testId: 'roadmap-delete-action'
+    },
+    {
+      type: 'edit',
+      tooltip: 'Modifier la roadmap',
+      onClick: handleEdit,
+      ariaLabel: 'Modifier la roadmap',
+      testId: 'roadmap-edit-action'
+    }
+  ] as ActionConfig[] : [];
 
   // Convertir l'erreur string en EnrichedError si nécessaire
   $: enrichedError = typeof error === 'string' 
@@ -149,16 +169,9 @@
           Planification des initiatives • {roadmap.startQuarter} - {roadmap.endQuarter}
         </p>
       </div>
-      <div class="flex gap-2">
-        <button class="btn btn-error btn-outline btn-sm shadow-none" on:click={handleDelete}>
-          <Icon name="trash" size="sm" />
-          Supprimer
-        </button>
-        <button class="btn btn-outline btn-sm shadow-none" on:click={handleEdit}>
-          <Icon name="edit" size="sm" />
-          Modifier
-        </button>
-      </div>
+      {#if actions.length > 0}
+        <ActionBar {actions} />
+      {/if}
     </div>
     
     <RoadmapView
@@ -178,7 +191,7 @@
         <p class="py-4 text-base-content/70 text-sm">
           Créez votre roadmap pour planifier les initiatives dans le temps et organiser vos chantiers.
         </p>
-        <button class="btn btn-primary shadow-none" on:click={handleCreate}>
+        <button class="btn btn-primary" on:click={handleCreate}>
           <Icon name="plus" size="sm" />
           Créer une roadmap
         </button>
