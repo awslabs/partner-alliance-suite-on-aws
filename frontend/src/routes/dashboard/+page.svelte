@@ -55,7 +55,7 @@
       <div class="bg-base-100 stats shadow mb-8 w-full">
         <div class="stat">
           <div class="stat-figure text-primary">
-            <Icon name="users" size="xl" />
+            <Icon name="file-text" size="xl" />
           </div>
           <div class="stat-title">Customer References</div>
           <div class="stat-value text-primary">
@@ -81,7 +81,7 @@
 
         <div class="stat">
           <div class="stat-figure text-accent">
-            <Icon name="badge-check" size="xl" />
+            <Icon name="boxes" size="xl" />
           </div>
           <div class="stat-title">APN Designations</div>
           <div class="stat-value text-accent">

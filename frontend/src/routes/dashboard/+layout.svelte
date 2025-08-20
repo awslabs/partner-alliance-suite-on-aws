@@ -34,7 +34,7 @@
     {
       href: "/dashboard/customer-references",
       label: "Références Clients",
-      icon: "users",
+      icon: "file-text",
     },
     {
       href: "/dashboard/packaged-offerings",
@@ -44,7 +44,7 @@
     {
       href: "/dashboard/apn-designations",
       label: "Désignations APN",
-      icon: "badge-check",
+      icon: "boxes",
     },
   ];
 
