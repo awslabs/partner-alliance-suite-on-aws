@@ -682,8 +682,8 @@
             >
               {#each versions as version, i}
                 <option value={i}>
-                  v{version.version} - {new Date(version.createdAt).toLocaleDateString()} 
-                  {version.isGenerated ? '(IA)' : '(Manuel)'}
+                  v{version.version} - {new Date(version.createdAt).toLocaleDateString()} à {new Date(version.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                  {version.isGenerated ? ' (IA)' : ' (Manuel)'}
                 </option>
               {/each}
             </select>
@@ -701,17 +701,6 @@
           >
             <Icon name="chevron-right" size="sm" className="h-4 w-4" />
           </button>
-        </div>
-        
-        <div class="ml-2 text-xs text-gray-500 hidden sm:block">
-          {#if currentNarrative}
-            <span title="Date de création">
-              {new Date(currentNarrative.createdAt).toLocaleDateString()} à {new Date(currentNarrative.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
-            </span>
-            <span class="ml-1 px-1.5 py-0.5 rounded-full {currentNarrative.isGenerated ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'}">
-              {currentNarrative.isGenerated ? 'IA' : 'Manuel'}
-            </span>
-          {/if}
         </div>
       </div>
       
