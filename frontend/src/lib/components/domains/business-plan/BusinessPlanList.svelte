@@ -115,33 +115,6 @@
 
 <div class="card bg-base-100 shadow">
   <div class="card-body">
-    <!-- Header avec actions -->
-    <div class="flex justify-between items-center mb-6">
-      <div>
-        <p class="text-sm text-base-content/70">
-          {pagination.total || 0} Business Plan{(pagination.total || 0) !== 1 ? "s" : ""} au total
-          {#if displayBusinessPlans?.length > 0}
-            <span class="text-xs opacity-60">
-              ({displayBusinessPlans.length} affiché{displayBusinessPlans.length !== 1 ? "s" : ""})
-            </span>
-          {/if}
-        </p>
-      </div>
-      <div class="flex gap-3">
-        <button
-          class="btn btn-outline"
-          on:click={() => dispatch("refresh")}
-          disabled={loading}
-        >
-          <Icon name="refresh" size="sm" />
-          Actualiser
-        </button>
-
-      </div>
-    </div>
-
-
-
     <!-- État de chargement -->
     {#if loading}
       <div class="flex flex-col items-center justify-center py-12">

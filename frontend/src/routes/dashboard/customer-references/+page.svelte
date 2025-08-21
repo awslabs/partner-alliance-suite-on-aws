@@ -27,10 +27,7 @@
     customerReferencesActions.loadCustomerReferences();
   });
 
-  const handleRefresh = () => {
-    logger.debug('Refresh requested');
-    customerReferencesActions.loadCustomerReferences();
-  };
+
 
   const handleDelete = async (event: CustomEvent<{ id: string }>) => {
     const { id } = event.detail;
@@ -88,7 +85,6 @@
         loading={$customerReferencesLoading}
         error={$customerReferencesError}
         pagination={$customerReferencesPagination}
-        on:refresh={handleRefresh}
         on:delete={handleDelete}
         on:pageChange={handlePageChange}
         on:limitChange={handleLimitChange}

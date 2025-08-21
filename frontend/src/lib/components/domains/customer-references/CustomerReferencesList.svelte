@@ -98,17 +98,7 @@
 
 <div class="card bg-base-100 shadow">
   <div class="card-body">
-    <!-- Header avec compteur -->
-    <div class="mb-6">
-      <p class="text-sm text-base-content/70">
-        {pagination.total || 0} référence{(pagination.total || 0) !== 1 ? "s" : ""} au total
-        {#if customerReferences?.length > 0}
-          <span class="text-xs opacity-60">
-            ({customerReferences.length} affichée{customerReferences.length !== 1 ? "s" : ""})
-          </span>
-        {/if}
-      </p>
-    </div>
+
 
     <!-- État de chargement -->
     {#if loading}
@@ -137,20 +127,10 @@
             <p class="py-6 text-base-content/70">
               Commencez par créer votre première référence client.
             </p>
-            <div class="flex gap-3 justify-center">
-              <button
-                class="btn btn-outline"
-                on:click={() => dispatch("refresh")}
-                disabled={loading}
-              >
-                <Icon name="refresh" size="sm" />
-                Actualiser
-              </button>
-              <a href="/dashboard/customer-references/create" class="btn btn-primary">
-                <Icon name="plus" size="sm" />
-                Créer une référence
-              </a>
-            </div>
+            <a href="/dashboard/customer-references/create" class="btn btn-primary">
+              <Icon name="plus" size="sm" />
+              Créer une référence
+            </a>
           </div>
         </div>
       </div>

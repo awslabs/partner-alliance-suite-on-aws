@@ -19,16 +19,14 @@
     businessPlanStore.loadBusinessPlans({ page: 1, limit: 10, includeCompletion: true });
   });
 
-  const handleRefresh = () => {
-    businessPlanStore.loadBusinessPlans({ page: 1, limit: 10, includeCompletion: true });
-  };
+
 
   const handleDelete = async (event: CustomEvent<{ id: string }>) => {
     const { id } = event.detail;
     try {
       await businessPlanStore.deleteBusinessPlan(id);
       // Recharger la liste après suppression
-      handleRefresh();
+      businessPlanStore.loadBusinessPlans({ page: 1, limit: 10, includeCompletion: true });
     } catch (error) {
       logger.error("Erreur lors de la suppression:", error);
     }
@@ -98,7 +96,6 @@
         loading={$isLoading}
         error={$businessPlanError}
         pagination={$businessPlanPagination}
-        on:refresh={handleRefresh}
         on:delete={handleDelete}
         on:pageChange={handlePageChange}
         on:limitChange={handleLimitChange}

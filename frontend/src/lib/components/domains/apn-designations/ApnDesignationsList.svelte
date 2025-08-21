@@ -250,37 +250,7 @@
 
 <div class="card bg-base-100 shadow">
   <div class="card-body">
-    <!-- Header avec actions -->
-    <div class="flex justify-between items-center mb-6">
-      <div>
-        <p class="text-sm text-base-content/70">
-          {pagination.total || 0} désignation{(pagination.total || 0) !== 1 ? 's' : ''} au total
-          {#if designations?.length > 0}
-            <span class="text-xs opacity-60">
-              ({designations.length} affichée{designations.length !== 1 ? 's' : ''})
-            </span>
-          {/if}
-        </p>
-      </div>
-      <div class="flex gap-3">
-        <button
-          class="btn btn-outline"
-          on:click={() => {
-            relatedDataLoaded = false;
-            dispatch('refresh');
-            loadRelatedData();
-          }}
-          disabled={loading || loadingRelatedData}
-        >
-          <Icon name="refresh" size="sm" />
-          Actualiser
-        </button>
-        <a href="/dashboard/apn-designations/create" class="btn btn-primary">
-          <Icon name="plus" size="sm" />
-          Nouvelle désignation
-        </a>
-      </div>
-    </div>
+
 
     <!-- État de chargement -->
     {#if loading}

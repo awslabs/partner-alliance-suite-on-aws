@@ -181,17 +181,7 @@
 
 <div class="card bg-base-100 shadow">
   <div class="card-body">
-    <!-- Header avec statistiques -->
-    <div class="mb-6">
-      <p class="text-sm text-base-content/70">
-        {pagination.total || 0} offre{(pagination.total || 0) !== 1 ? 's' : ''} au total
-        {#if packagedOfferings?.length > 0}
-          <span class="text-xs opacity-60">
-            ({packagedOfferings.length} affichée{packagedOfferings.length !== 1 ? 's' : ''})
-          </span>
-        {/if}
-      </p>
-    </div>
+
 
     <!-- État de chargement -->
     {#if loading}

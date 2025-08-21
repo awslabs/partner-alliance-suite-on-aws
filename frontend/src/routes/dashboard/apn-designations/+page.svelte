@@ -3,6 +3,8 @@
   import { goto } from '$app/navigation';
   import type { APNDesignation } from '$lib/types/domains.types';
   import ApnDesignationsList from "$lib/components/domains/apn-designations/ApnDesignationsList.svelte";
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createListActions } from '$lib/components/ui/ActionBar/contexts';
   import {
     apnDesignationsStore,
     apnDesignationsActions
@@ -27,13 +29,18 @@
     goto(`/dashboard/apn-designations/${designation.id}`);
   }
 
-  function handleRefresh() {
-    apnDesignationsActions.loadApnDesignations();
-  }
 
-  function handleCreate() {
+
+  const handleCreate = () => {
     goto('/dashboard/apn-designations/create');
-  }
+  };
+
+  const handleBack = () => {
+    goto('/dashboard');
+  };
+
+  // Configuration des actions pour le contexte liste
+  $: actions = createListActions(handleBack, handleCreate);
 
   const handlePageChange = async (event: CustomEvent<{ page: number }>) => {
     const { page } = event.detail;
@@ -53,22 +60,15 @@
   <meta name="description" content="Gérez vos désignations AWS Partner Network et certifications" />
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li>Désignations APN</li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Désignations APN
-    </h1>
-    <h2 class="text-lg text-base-content/70 mt-2">
-      Gérez vos certifications et désignations AWS Partner Network
-    </h2>
-  </div>
-</header>
+<PageHeader
+  title="Désignations APN"
+  subtitle="Gérez vos certifications et désignations AWS Partner Network"
+  {actions}
+  breadcrumbItems={[
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'Désignations APN' }
+  ]}
+/>
 <main>
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
 
@@ -85,7 +85,6 @@
       }}
       on:edit={handleEdit}
       on:view={handleView}
-      on:refresh={handleRefresh}
       on:pageChange={handlePageChange}
       on:limitChange={handleLimitChange}
     />
