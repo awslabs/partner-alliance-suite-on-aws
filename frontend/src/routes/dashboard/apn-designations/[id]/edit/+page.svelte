@@ -9,37 +9,68 @@
     apnDesignationsOperations 
   } from '$lib/stores/apn-designations';
   import ApnDesignationForm from '$lib/components/domains/apn-designations/ApnDesignationForm.svelte';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createEditActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from "$lib/utils/logger";
-  import Icon from '../../../../../lib/components/ui/Icon.svelte';
+  import Icon from '$lib/components/ui/Icon.svelte';
 
   // ID de la désignation depuis l'URL
   $: designationId = $page.params.id;
 
+  let saveLoading = false;
   let loading = false;
   let error: string | null = null;
+  let formRef: ApnDesignationForm;
 
   onMount(() => {
     if (designationId) {
-      apnDesignationsActions.loadApnDesignation(designationId);
+      loadDesignation(designationId);
     }
   });
 
   // Recharger les données quand l'ID change (navigation)
   $: if (designationId) {
     logger.debug("Rechargement de la désignation", { designationId });
-    apnDesignationsActions.loadApnDesignation(designationId);
+    loadDesignation(designationId);
   }
+
+  // Fonction pour charger une désignation avec gestion des états
+  const loadDesignation = async (id: string) => {
+    try {
+      loading = true;
+      error = null;
+      await apnDesignationsActions.loadApnDesignation(id);
+    } catch (err: any) {
+      logger.error("Erreur chargement désignation:", err);
+      error = err.message || 'Erreur lors du chargement de la désignation';
+    } finally {
+      loading = false;
+    }
+  };
 
   // Nettoyer au démontage
   onDestroy(() => {
     selectedApnDesignation.set(null);
   });
 
+  const handleSave = async () => {
+    if (formRef) {
+      formRef.submitForm();
+    }
+  };
+
+  const handleCancel = () => {
+    if ($selectedApnDesignation) {
+      goto(`/dashboard/apn-designations/${$selectedApnDesignation.id}`);
+    } else {
+      goto('/dashboard/apn-designations');
+    }
+  };
+
   const handleUpdate = async (event: CustomEvent<{ data: CreateAPNDesignationRequest | UpdateAPNDesignationRequest }>) => {
     if (!designationId) return;
 
-    loading = true;
-    error = null;
+    saveLoading = true;
 
     try {
       logger.debug("Mise à jour de la désignation", { designationId, data: event.detail.data });
@@ -56,24 +87,34 @@
         
         // Rediriger vers la page de détail
         goto(`/dashboard/apn-designations/${updatedDesignation.id}`);
-      } else {
-        error = 'Erreur lors de la mise à jour de la désignation APN';
       }
     } catch (err: any) {
       logger.error("Erreur mise à jour:", err);
-      error = err.message || 'Erreur lors de la mise à jour de la désignation APN';
+      // L'erreur sera gérée par le store
     } finally {
-      loading = false;
+      saveLoading = false;
     }
   };
 
-  const handleCancel = () => {
-    if ($selectedApnDesignation) {
-      goto(`/dashboard/apn-designations/${$selectedApnDesignation.id}`);
-    } else {
-      goto('/dashboard/apn-designations');
-    }
-  };
+  // Configuration des actions pour le contexte édition
+  $: actions = createEditActions(
+    handleCancel,
+    handleSave,
+    { saveLoading }
+  );
+
+  // Configuration du breadcrumb
+  $: breadcrumbItems = [
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'Désignations APN', href: '/dashboard/apn-designations' },
+    ...$selectedApnDesignation ? [
+      { 
+        label: $selectedApnDesignation.nom, 
+        href: `/dashboard/apn-designations/${$selectedApnDesignation.id}` 
+      }
+    ] : [],
+    { label: 'Modifier' }
+  ];
 </script>
 
 <svelte:head>
@@ -83,76 +124,79 @@
   <meta name="description" content="Modifier une désignation APN existante" />
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li><a href="/dashboard/apn-designations">Désignations APN</a></li>
-        {#if $selectedApnDesignation}
-          <li><a href="/dashboard/apn-designations/{$selectedApnDesignation.id}">{$selectedApnDesignation.nom}</a></li>
-        {/if}
-        <li>Modifier</li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      {$selectedApnDesignation ? `Modifier ${$selectedApnDesignation.nom}` : 'Modifier la désignation APN'}
-    </h1>
-    <h2 class="text-lg text-base-content/70 mt-2">
-      Modifiez les informations de la désignation APN
-    </h2>
-  </div>
-</header>
+<PageHeader 
+  title={$selectedApnDesignation ? `Modifier ${$selectedApnDesignation.nom}` : 'Modifier la désignation APN'}
+  subtitle="Modifiez les informations de la désignation APN"
+  {actions}
+  {breadcrumbItems}
+/>
 
-<main>
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    {#if $apnDesignationsOperations.loadingMetadata && !$selectedApnDesignation}
-      <div class="flex flex-col items-center justify-center py-12">
-        <span class="loading loading-spinner loading-lg"></span>
-        <p class="mt-4 text-base-content/70">Chargement de la désignation APN...</p>
-      </div>
-    {:else if error}
-      <div class="error-container">
-        <div class="alert alert-error">
-          <Icon name="error" className="w-6 h-6" />
+<div class="page-container">
+  <!-- Main Content -->
+  <div class="page-content">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {#if loading && !$selectedApnDesignation}
+        <div class="flex flex-col items-center justify-center py-12">
+          <span class="loading loading-spinner loading-lg"></span>
+          <p class="mt-4 text-base-content/70">Chargement de la désignation APN...</p>
+        </div>
+      {:else if error}
+        <div class="alert alert-error max-w-2xl mx-auto mt-8">
+          <Icon name="error" size="lg" />
           <div>
-            <h3>Erreur de chargement</h3>
-            <p>{error}</p>
+            <h3 class="font-bold">Erreur de chargement</h3>
+            <div class="text-xs">{error}</div>
           </div>
         </div>
-        <div class="error-actions">
-          <button class="btn btn-outline" on:click={() => goto('/dashboard/apn-designations')}>
-            Retour à la liste
-          </button>
-          <button class="btn btn-primary" on:click={() => apnDesignationsActions.loadApnDesignation(designationId)}>
-            Réessayer
-          </button>
+      {:else if $selectedApnDesignation}
+        <div class="form-container">
+          <ApnDesignationForm
+            bind:this={formRef}
+            designation={$selectedApnDesignation}
+            loading={saveLoading}
+            showActions={false}
+            on:submit={handleUpdate}
+            on:cancel={handleCancel}
+          />
         </div>
-      </div>
-    {:else if $selectedApnDesignation}
-      <div class="form-container">
-        <ApnDesignationForm
-          designation={$selectedApnDesignation}
-          loading={loading}
-          on:submit={handleUpdate}
-          on:cancel={handleCancel}
-        />
-      </div>
-    {:else}
-      <div class="not-found-container">
-        <div class="not-found-content">
-          <div class="not-found-icon">
-            <Icon name="not-found" />
+      {:else}
+        <div class="alert alert-warning max-w-2xl mx-auto mt-8">
+          <Icon name="error" size="lg" />
+          <div>
+            <h3 class="font-bold">Désignation APN non trouvée</h3>
+            <div class="text-xs">La désignation APN que vous tentez de modifier n'existe pas ou a été supprimée.</div>
           </div>
-          <h3>Désignation APN non trouvée</h3>
-          <p>La désignation APN que vous tentez de modifier n'existe pas ou a été supprimée.</p>
-          <button class="btn btn-primary" on:click={() => goto('/dashboard/apn-designations')}>
-            Retour à la liste
-          </button>
         </div>
-      </div>
-    {/if}
+      {/if}
+    </div>
   </div>
-</main>
+</div>
+
+<style>
+  .page-container {
+    min-height: 100vh;
+    background: #f9fafb;
+  }
+
+  .page-content {
+    padding: 2rem 0;
+  }
+
+  .form-container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .page-content {
+      padding: 1rem 0;
+    }
+
+    .form-container {
+      padding: 0 1rem;
+    }
+  }
+</style>
 
 <!-- Tous les styles sont maintenant remplacés par les classes Tailwind dans le template -->

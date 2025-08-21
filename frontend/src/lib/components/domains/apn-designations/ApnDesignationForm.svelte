@@ -22,6 +22,7 @@
   export let designation: APNDesignation | null = null;
   export let loading = false;
   export let error: string | null = null;
+  export let showActions = true;
 
   // Dispatcher pour les événements
   const dispatch = createEventDispatcher<{
@@ -227,6 +228,11 @@
 
   const removeCustomerReference = (referenceId: string) => {
     formData.customerReferenceIds = formData.customerReferenceIds.filter(id => id !== referenceId);
+  };
+
+  // Méthode publique pour soumettre le formulaire depuis l'extérieur
+  export const submitForm = () => {
+    handleSubmit();
   };
 </script>
 
@@ -591,20 +597,22 @@
   {/if}
 
   <!-- Actions -->
-  <div class="flex justify-end">
-    <button
-      type="button"
-      class="btn btn-outline mx-2"
-      on:click={handleCancel}
-      disabled={loading}
-    >
-      Annuler
-    </button>
-    <button type="submit" class="btn btn-primary" disabled={loading}>
-      {#if loading}
-        <span class="loading loading-spinner loading-sm"></span>
-      {/if}
-      {designation ? "Mettre à jour" : "Créer"} la désignation
-    </button>
-  </div>
+  {#if showActions}
+    <div class="flex justify-end">
+      <button
+        type="button"
+        class="btn btn-outline mx-2"
+        on:click={handleCancel}
+        disabled={loading}
+      >
+        Annuler
+      </button>
+      <button type="submit" class="btn btn-primary" disabled={loading}>
+        {#if loading}
+          <span class="loading loading-spinner loading-sm"></span>
+        {/if}
+        {designation ? "Mettre à jour" : "Créer"} la désignation
+      </button>
+    </div>
+  {/if}
 </form>
