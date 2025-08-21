@@ -4,6 +4,10 @@
   import { goto } from "$app/navigation";
   import CVPCard from "$lib/components/domains/cvp/CVPCard.svelte";
   import WorkingBackwards from "$lib/components/domains/working-backwards/WorkingBackwards.svelte";
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createDetailActions } from '$lib/components/ui/ActionBar/contexts';
+  import type { ExtraActionConfig } from '$lib/components/ui/ActionBar/types';
+  import { WorkingBackwardsExportService } from '$lib/services/working-backwards-export.service';
   import {
     selectedCVP,
     cvpOperations,
@@ -19,6 +23,7 @@
   let packagedOffering: PackagedOffering | null = null;
   let loadingOffering = false;
   let loadedOfferingId: string | null = null;
+  let exportLoading = false;
 
   onMount(() => {
     if (cvpId) {
@@ -71,30 +76,87 @@
     }
   }
 
-  const handleEdit = (event: CustomEvent<string>) => {
-    goto(`/dashboard/cvp/${event.detail}/edit`);
+  const handleBack = () => {
+    goto("/dashboard/cvp");
   };
 
-  const handleDelete = async (
-    event: CustomEvent<{ id: string; name: string }>,
-  ) => {
-    const { id, name } = event.detail;
+  const handleEdit = () => {
+    if ($selectedCVP) {
+      goto(`/dashboard/cvp/${$selectedCVP.id}/edit`);
+    }
+  };
 
-    if (
-      confirm(`Êtes-vous sûr de vouloir supprimer la CVP "${name}" ?`)
-    ) {
+  // État de chargement pour la suppression
+  let deleteLoading = false;
+
+  const handleDelete = async () => {
+    if (!$selectedCVP) return;
+
+    const confirmed = confirm(
+      `Êtes-vous sûr de vouloir supprimer la CVP "${$selectedCVP.title}" ?`
+    );
+    
+    if (confirmed) {
+      deleteLoading = true;
       try {
-        await cvpActions.deleteCVP(id);
+        await cvpActions.deleteCVP($selectedCVP.id);
         goto("/dashboard/cvp");
       } catch (error) {
         logger.error('Erreur lors de la suppression CVP', error, { cvpId });
+      } finally {
+        deleteLoading = false;
       }
     }
   };
 
-  const handleBack = () => {
-    goto("/dashboard/cvp");
+  // Fonction d'export PPTX
+  const handleExportPPTX = async () => {
+    if (!$selectedCVP || !cvpId) return;
+
+    try {
+      exportLoading = true;
+      await WorkingBackwardsExportService.exportToPptx(cvpId, {
+        customTitle: $selectedCVP.title,
+        includeConnections: true,
+      });
+    } catch (error: any) {
+      logger.error("Erreur lors de l'export PPTX:", error);
+      alert('Erreur lors de l\'export PPTX: ' + error.message);
+    } finally {
+      exportLoading = false;
+    }
   };
+
+  // Configuration des actions pour le contexte détails
+  $: actions = createDetailActions(
+    handleBack,
+    handleEdit,
+    handleDelete,
+    { deleteLoading }
+  );
+
+  // Configuration des actions supplémentaires
+  $: extraActions = $selectedCVP ? [
+    {
+      icon: 'download',
+      tooltip: 'Exporter PPTX',
+      onClick: handleExportPPTX,
+      loading: exportLoading,
+      colorClass: 'text-blue-500',
+      hoverClass: 'hover:bg-blue-50 hover:text-blue-600'
+    }
+  ] : [];
+
+  // Configuration du breadcrumb
+  $: breadcrumbItems = [
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'CVP', href: '/dashboard/cvp' },
+    { 
+      label: $selectedCVP 
+        ? $selectedCVP.title 
+        : 'Détail' 
+    }
+  ];
 </script>
 
 <svelte:head>
@@ -105,64 +167,25 @@
   </title>
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li><a href="/dashboard/cvp">CVP</a></li>
-        <li>
-          {$selectedCVP
-            ? $selectedCVP.title
-            : "Détail"}
-        </li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Détails de la CVP
-    </h1>
-    <div class="flex justify-end gap-2">
-      <button class="btn btn-outline" on:click={handleBack}>
-        <Icon name="back" />
-        Retour à la liste
-      </button>
-      {#if $selectedCVP}
-        <a
-          href="/dashboard/cvp/{$selectedCVP.id}/edit"
-          class="btn btn-primary shadow-none"
-        >
-          <Icon name="edit" />
-          Modifier
-        </a>
-      {/if}
-    </div>
-  </div>
-</header>
+<PageHeader 
+  title="Détails de la CVP"
+  {actions}
+  {extraActions}
+  {breadcrumbItems}
+/>
 <main>
   <!-- Main Content -->
-  {#if $cvpOperations.loadingMetadata}
+  {#if $cvpOperations.loadingMetadata && !$selectedCVP}
     <div class="flex flex-col items-center justify-center py-12">
       <span class="loading loading-spinner loading-lg"></span>
       <p class="mt-4 text-base-content/70">Chargement de la CVP...</p>
     </div>
   {:else if $cvpStore.error}
-    <div class="error-container">
-      <div class="alert alert-error">
-        <div>
-          <h3>Erreur de chargement</h3>
-          <p>{$cvpStore.error}</p>
-        </div>
-      </div>
-      <div class="error-actions">
-        <button class="btn btn-outline" on:click={handleBack}>
-          Retour à la liste
-        </button>
-        <button
-          class="btn btn-primary"
-          on:click={() => cvpActions.loadCVP(cvpId)}
-        >
-          Réessayer
-        </button>
+    <div class="alert alert-error max-w-2xl mx-auto mt-8">
+      <Icon name="error" size="lg" />
+      <div>
+        <h3 class="font-bold">Erreur de chargement</h3>
+        <div class="text-xs">{$cvpStore.error}</div>
       </div>
     </div>
   {:else if $selectedCVP}
@@ -171,25 +194,22 @@
       <CVPCard
         cvp={$selectedCVP}
         packagedOffering={packagedOffering}
-        showActions={true}
-        on:edit={handleEdit}
-        on:delete={handleDelete}
+        showActions={false}
       />
 
       <!-- Section Working Backwards -->
-      <WorkingBackwards cvpId={$selectedCVP.id} readonly={true} />
+      {#if $selectedCVP?.id}
+        {#key $selectedCVP.id}
+          <WorkingBackwards cvpId={$selectedCVP.id} readonly={true} showTitle={true} showActions={false} />
+        {/key}
+      {/if}
     </div>
   {:else}
-    <div class="not-found-container">
-      <div class="not-found-content">
-        <div class="not-found-icon">
-          <Icon name="not-found" />
-        </div>
-        <h3>CVP non trouvée</h3>
-        <p>La CVP demandée n'existe pas ou a été supprimée.</p>
-        <button class="btn btn-primary" on:click={handleBack}>
-          Retour à la liste
-        </button>
+    <div class="alert alert-warning max-w-2xl mx-auto mt-8">
+      <Icon name="error" size="lg" />
+      <div>
+        <h3 class="font-bold">CVP non trouvée</h3>
+        <div class="text-xs">La CVP demandée n'existe pas ou a été supprimée.</div>
       </div>
     </div>
   {/if}

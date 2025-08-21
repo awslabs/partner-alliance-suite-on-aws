@@ -34,7 +34,6 @@
     edit: { cvp: CVP };
     view: { cvp: CVP };
     delete: { cvp: CVP };
-    refresh: void;
     pageChange: { page: number };
     limitChange: { limit: number };
   }>();
@@ -193,33 +192,7 @@
 
 <div class="card bg-base-100 shadow">
   <div class="card-body">
-    <!-- Header avec actions -->
-    <div class="flex justify-between items-center mb-6">
-      <div>
-        <p class="text-sm text-base-content/70">
-          {pagination.total || 0} CVP{(pagination.total || 0) !== 1 ? 's' : ''} au total
-          {#if cvps?.length > 0}
-            <span class="text-xs opacity-60">
-              ({cvps.length} affichée{cvps.length !== 1 ? 's' : ''})
-            </span>
-          {/if}
-        </p>
-      </div>
-      <div class="flex gap-3">
-        <button
-          class="btn btn-outline"
-          on:click={() => dispatch('refresh')}
-          disabled={loading}
-        >
-          <Icon name="refresh" size="sm" />
-          Actualiser
-        </button>
-        <a href="/dashboard/cvp/create" class="btn btn-primary">
-          <Icon name="plus" size="sm" />
-          Nouvelle CVP
-        </a>
-      </div>
-    </div>
+
 
     <!-- État de chargement -->
     {#if loading}
@@ -234,9 +207,6 @@
           <h3 class="font-bold">Erreur de chargement</h3>
           <div class="text-xs">{error}</div>
         </div>
-        <button class="btn btn-sm btn-outline" on:click={() => dispatch('refresh')}>
-          Réessayer
-        </button>
       </div>
     {:else if !cvps || cvps.length === 0}
       <div class="hero min-h-96">

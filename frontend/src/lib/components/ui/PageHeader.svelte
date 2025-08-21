@@ -5,7 +5,7 @@
   avec titre, sous-titre optionnel, breadcrumb et actions standardisées.
 -->
 <script lang="ts">
-  import type { ActionConfig } from './ActionBar/types.js';
+  import type { ActionConfig, ExtraActionConfig } from './ActionBar/types.js';
   import ActionBar from './ActionBar/ActionBar.svelte';
   import Breadcrumb from './Breadcrumb.svelte';
   
@@ -13,6 +13,7 @@
   export let title: string;
   export let subtitle: string = '';
   export let actions: ActionConfig[] = [];
+  export let extraActions: ExtraActionConfig[] = [];
   export let breadcrumbItems: Array<{ label: string; href?: string }> = [];
   export let className: string = '';
 </script>
@@ -55,8 +56,8 @@
         </div>
         
         <!-- Zone actions conditionnelle -->
-        {#if actions.length > 0}
-          <ActionBar {actions} />
+        {#if actions.length > 0 || extraActions.length > 0}
+          <ActionBar {actions} {extraActions} />
         {/if}
       </div>
     </div>

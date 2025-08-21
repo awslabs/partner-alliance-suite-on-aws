@@ -82,33 +82,43 @@
     logger.debug("Debug info");
   }
 
+
+
   // Obtenir les questions visibles selon l'étape actuelle
   function getVisibleQuestions(step: WorkingBackwardsQuestion, isNew: boolean): typeof WORKING_BACKWARDS_QUESTIONS[number][] {
     // En mode lecture seule, afficher toutes les questions qui ont des post-its
     if (readonly) {
-      const questionsWithPostIts = new Set<string>();
-      postIts.forEach(postIt => {
-        questionsWithPostIts.add(postIt.question);
-        // Ajouter aussi les questions des post-its connectés
-        if (postIt.connectionsRight && postIt.connectionsRight.length > 0) {
-          postIt.connectionsRight.forEach(targetId => {
-            const targetPostIt = postIts.find(p => p.id === targetId);
-            if (targetPostIt) {
-              questionsWithPostIts.add(targetPostIt.question);
-            }
-          });
-        }
-        if (postIt.connectionsLeft && postIt.connectionsLeft.length > 0) {
-          postIt.connectionsLeft.forEach(sourceId => {
-            const sourcePostIt = postIts.find(p => p.id === sourceId);
-            if (sourcePostIt) {
-              questionsWithPostIts.add(sourcePostIt.question);
-            }
-          });
-        }
-      });
-      
-      return WORKING_BACKWARDS_QUESTIONS.filter(q => questionsWithPostIts.has(q.value));
+      // Si on a des post-its, essayer de filtrer par questions avec contenu
+      if (postIts && postIts.length > 0) {
+        const questionsWithPostIts = new Set<string>();
+        postIts.forEach(postIt => {
+          questionsWithPostIts.add(postIt.question);
+          // Ajouter aussi les questions des post-its connectés
+          if (postIt.connectionsRight && postIt.connectionsRight.length > 0) {
+            postIt.connectionsRight.forEach(targetId => {
+              const targetPostIt = postIts.find(p => p.id === targetId);
+              if (targetPostIt) {
+                questionsWithPostIts.add(targetPostIt.question);
+              }
+            });
+          }
+          if (postIt.connectionsLeft && postIt.connectionsLeft.length > 0) {
+            postIt.connectionsLeft.forEach(sourceId => {
+              const sourcePostIt = postIts.find(p => p.id === sourceId);
+              if (sourcePostIt) {
+                questionsWithPostIts.add(sourcePostIt.question);
+              }
+            });
+          }
+        });
+        
+        const questionsWithContent = WORKING_BACKWARDS_QUESTIONS.filter(q => questionsWithPostIts.has(q.value));
+        // Si on trouve des questions avec du contenu, les retourner, sinon retourner toutes les questions
+        return questionsWithContent.length > 0 ? questionsWithContent : WORKING_BACKWARDS_QUESTIONS;
+      } else {
+        // Si pas de post-its, afficher toutes les questions
+        return WORKING_BACKWARDS_QUESTIONS;
+      }
     }
     
     // Si c'est une nouvelle analyse, afficher seulement la première colonne
@@ -204,7 +214,7 @@
           // Charger les post-its de l'analyse
           await workingBackwardsActions.loadPostItsByAnalysisId(loadedAnalysis.id);
         } else {
-          logger.info("Information");
+          logger.info("Aucune analyse trouvée pour cette CVP");
         }
       }
     } catch (error) {
@@ -786,6 +796,8 @@
 
 <!-- BOARD LAYOUT - Design basé sur WorkingBackwardsBoard -->
 <div class="w-full h-full bg-gray-50 p-6 min-h-[600px]">
+
+
   {#if isLoading}
     <!-- État de chargement -->
     <div class="flex flex-col items-center justify-center h-96">

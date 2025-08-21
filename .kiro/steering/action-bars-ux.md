@@ -130,6 +130,7 @@ Les actions sont ordonnées selon leur portée, de gauche à droite :
 <!-- ActionBar.svelte -->
 <script lang="ts">
   export let actions: ActionConfig[] = [];
+  export let extraActions: ExtraActionConfig[] = [];
   
   interface ActionConfig {
     type: 'back' | 'create' | 'edit' | 'delete' | 'save' | 'cancel' | 'info';
@@ -138,9 +139,41 @@ Les actions sont ordonnées selon leur portée, de gauche à droite :
     disabled?: boolean;
     loading?: boolean;
   }
+
+  interface ExtraActionConfig {
+    icon: string;
+    tooltip: string;
+    onClick: () => void;
+    disabled?: boolean;
+    loading?: boolean;
+    colorClass?: string; // Classes CSS personnalisées pour la couleur
+    hoverClass?: string; // Classes CSS personnalisées pour le hover
+  }
 </script>
 
 <div class="join">
+  <!-- Actions supplémentaires personnalisées (à gauche) -->
+  {#each extraActions as action}
+    <div class="tooltip tooltip-bottom" data-tip={action.tooltip}>
+      <button 
+        class="btn btn-ghost join-item shadow-none transition-all duration-200 {action.hoverClass || 'hover:bg-blue-50 hover:text-blue-600'}"
+        on:click={action.onClick}
+        disabled={action.disabled || action.loading}
+      >
+        {#if action.loading}
+          <span class="loading loading-spinner loading-xs"></span>
+        {:else}
+          <Icon 
+            name={action.icon} 
+            size="sm" 
+            className="{action.colorClass || 'text-blue-500'} hover:text-white" 
+          />
+        {/if}
+      </button>
+    </div>
+  {/each}
+
+  <!-- Actions standardisées (à droite) -->
   {#each actions as action}
     <div class="tooltip tooltip-bottom" data-tip={action.tooltip}>
       <button 
@@ -161,6 +194,54 @@ Les actions sont ordonnées selon leur portée, de gauche à droite :
     </div>
   {/each}
 </div>
+```
+
+### Actions Supplémentaires (Extra Actions)
+
+Les **actions supplémentaires** permettent d'ajouter des boutons personnalisés spécifiques à certaines pages tout en conservant la cohérence visuelle de la barre d'actions.
+
+#### Caractéristiques
+- **Position** : Placées à gauche des actions standardisées
+- **Style** : Même apparence que les actions standardisées (btn-ghost, tooltips, hover)
+- **Flexibilité** : Icône, couleurs et comportements personnalisables
+- **Cohérence** : Respectent les mêmes règles UX que les actions standardisées
+
+#### Cas d'Usage
+- **Export/Download** : Boutons d'export PPTX, PDF, CSV, etc.
+- **Actions métier** : Boutons spécifiques à un domaine (publier, archiver, etc.)
+- **Intégrations** : Boutons vers des services externes
+- **Outils** : Actions d'aide, prévisualisation, etc.
+
+#### Exemple d'Utilisation
+```svelte
+<script>
+  const extraActions = [
+    {
+      icon: 'download',
+      tooltip: 'Exporter PPTX',
+      onClick: handleExportPPTX,
+      loading: exportLoading,
+      colorClass: 'text-blue-500',
+      hoverClass: 'hover:bg-blue-50 hover:text-blue-600'
+    },
+    {
+      icon: 'share',
+      tooltip: 'Partager',
+      onClick: handleShare,
+      colorClass: 'text-green-500',
+      hoverClass: 'hover:bg-green-50 hover:text-green-600'
+    }
+  ];
+
+  const actions = createDetailActions(handleBack, handleEdit, handleDelete);
+</script>
+
+<PageHeader 
+  title="Détails de l'élément"
+  {actions}
+  {extraActions}
+  {breadcrumbItems}
+/>
 ```
 
 ## Couleurs par Type d'Action

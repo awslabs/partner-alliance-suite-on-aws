@@ -37,11 +37,37 @@ export interface ActionConfig {
 }
 
 /**
+ * Configuration d'une action supplémentaire personnalisée
+ */
+export interface ExtraActionConfig {
+  /** Nom de l'icône Bootstrap */
+  icon: string;
+  /** Texte affiché dans le tooltip */
+  tooltip: string;
+  /** Fonction appelée lors du clic */
+  onClick: () => void | Promise<void>;
+  /** État désactivé du bouton */
+  disabled?: boolean;
+  /** État de chargement avec spinner */
+  loading?: boolean;
+  /** Classes CSS personnalisées pour la couleur par défaut */
+  colorClass?: string;
+  /** Classes CSS personnalisées pour l'état hover */
+  hoverClass?: string;
+  /** ID de test pour les tests automatisés */
+  testId?: string;
+  /** Label ARIA pour l'accessibilité */
+  ariaLabel?: string;
+}
+
+/**
  * Props du composant ActionBar
  */
 export interface ActionBarProps {
   /** Liste des actions à afficher */
   actions: ActionConfig[];
+  /** Liste des actions supplémentaires personnalisées */
+  extraActions?: ExtraActionConfig[];
   /** Taille des boutons */
   size?: 'sm' | 'md' | 'lg';
   /** Classes CSS additionnelles */

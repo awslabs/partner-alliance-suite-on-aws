@@ -3,12 +3,13 @@
   import { goto } from '$app/navigation';
   import type { CVP } from '$lib/types/domains.types';
   import CVPList from "$lib/components/domains/cvp/CVPList.svelte";
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createListActions } from '$lib/components/ui/ActionBar/contexts';
   import {
     cvpStore,
     cvpActions
   } from "$lib/stores/cvp";
   import { logger } from "$lib/utils/logger";
-  import Icon from "$lib/components/ui/Icon.svelte";
 
   // Debug pour voir l'état du store
   $: logger.debug("CVP Store state:", {
@@ -24,9 +25,8 @@
     cvpActions.loadCVPs();
   });
 
-  const handleRefresh = () => {
-    logger.debug('CVP Refresh requested');
-    cvpActions.loadCVPs();
+  const handleBack = () => {
+    goto('/dashboard');
   };
 
   const handleEdit = (event: CustomEvent<{ cvp: CVP }>) => {
@@ -60,29 +60,24 @@
     logger.debug('CVP Limit change requested', { limit });
     await cvpActions.changeLimit(limit);
   };
+
+  // Configuration des actions pour le contexte liste
+  $: actions = createListActions(handleBack, handleCreate);
 </script>
 
 <svelte:head>
   <title>CVP - Churros Machine</title>
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li><span class="text-gray-500">Plan</span></li>
-        <li>CVP</li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Customer Value Propositions
-    </h1>
-    <h2 class="text-lg text-base-content/70 mt-2">
-      Gérez vos propositions de valeur client et leur impact
-    </h2>
-  </div>
-</header>
+<PageHeader
+  title="Customer Value Propositions"
+  subtitle="Gérez vos propositions de valeur client et leur impact"
+  {actions}
+  breadcrumbItems={[
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'CVP' }
+  ]}
+/>
 
 <main>
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -100,7 +95,7 @@
         on:edit={handleEdit}
         on:view={handleView}
         on:delete={handleDelete}
-        on:refresh={handleRefresh}
+
         on:pageChange={handlePageChange}
         on:limitChange={handleLimitChange}
       />

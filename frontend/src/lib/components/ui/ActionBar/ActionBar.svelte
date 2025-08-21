@@ -5,13 +5,16 @@
   avec tri automatique, mapping des icônes/couleurs, et gestion des états.
 -->
 <script lang="ts">
-  import type { ActionConfig, ActionType, ActionMapping } from './types.js';
+  import type { ActionConfig, ExtraActionConfig, ActionType, ActionMapping } from './types.js';
   import Icon from '$lib/components/ui/Icon.svelte';
 
   // Props du composant
   export let actions: ActionConfig[] = [];
+  export let extraActions: ExtraActionConfig[] = [];
   export let size: 'sm' | 'md' | 'lg' = 'md';
   export let className: string = '';
+
+
 
   /**
    * Mapping des types d'actions vers leurs configurations visuelles
@@ -191,6 +194,39 @@
   aria-label="Actions disponibles"
   data-test-id="action-bar"
 >
+  <!-- Actions supplémentaires personnalisées (à gauche) -->
+  {#each extraActions as extraAction}
+    <!-- Tooltip wrapper avec positionnement en bas -->
+    <div class="tooltip tooltip-bottom" data-tip={extraAction.tooltip}>
+      <button
+        class="btn btn-ghost join-item {sizeClasses[size]} {extraAction.hoverClass || 'hover:bg-blue-50 hover:text-blue-600'} shadow-none transition-all duration-200"
+        on:click={extraAction.onClick}
+        disabled={extraAction.disabled || extraAction.loading}
+        aria-label={extraAction.ariaLabel || extraAction.tooltip}
+        data-test-id={extraAction.testId || `extra-action-${extraAction.icon}`}
+        type="button"
+      >
+        {#if extraAction.loading}
+          <!-- Indicateur de chargement accessible -->
+          <span 
+            class="loading loading-spinner loading-xs"
+            aria-label="Chargement en cours pour {extraAction.tooltip}"
+            role="status"
+            aria-live="polite"
+          ></span>
+        {:else}
+          <!-- Icône avec couleurs personnalisables -->
+          <Icon 
+            name={extraAction.icon} 
+            size="sm" 
+            className="{extraAction.colorClass || 'text-blue-500'}" 
+          />
+        {/if}
+      </button>
+    </div>
+  {/each}
+
+  <!-- Actions standardisées (à droite) -->
   {#each sortedActions as action (action.type)}
     {@const mapping = getMapping(action.type)}
     {@const ariaAttrs = getAriaAttributes(action)}
