@@ -13,6 +13,8 @@
     APN_DESIGNATION_STATUSES
   } from '$lib/types/domains.types';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createDetailActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from "$lib/utils/logger";
 
   // État local
@@ -60,29 +62,56 @@
   }
 
   // Actions
-  function handleEdit() {
+  const handleBack = () => {
+    goto('/dashboard/apn-designations');
+  };
+
+  const handleEdit = () => {
     if (designation) {
       goto(`/dashboard/apn-designations/${designation.id}/edit`);
     }
-  }
+  };
 
-  async function handleDelete() {
+  // État de chargement pour la suppression
+  let deleteLoading = false;
+
+  const handleDelete = async () => {
     if (!designation) return;
     
-    if (confirm(`Êtes-vous sûr de vouloir supprimer la désignation "${designation.nom}" ?`)) {
+    const confirmed = confirm(`Êtes-vous sûr de vouloir supprimer la désignation "${designation.nom}" ?`);
+    
+    if (confirmed) {
+      deleteLoading = true;
       try {
         await apnDesignationsActions.deleteApnDesignation(designation.id);
         goto('/dashboard/apn-designations');
       } catch (err) {
         logger.error("Erreur suppression:", err);
         error = err instanceof Error ? err.message : 'Erreur lors de la suppression';
+      } finally {
+        deleteLoading = false;
       }
     }
-  }
+  };
 
-  function handleBack() {
-    goto('/dashboard/apn-designations');
-  }
+  // Configuration des actions pour le contexte détails
+  $: actions = createDetailActions(
+    handleBack,
+    handleEdit,
+    handleDelete,
+    { deleteLoading }
+  );
+
+  // Configuration du breadcrumb
+  $: breadcrumbItems = [
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'Désignations APN', href: '/dashboard/apn-designations' },
+    { 
+      label: designation 
+        ? designation.nom 
+        : 'Détail' 
+    }
+  ];
 
   // Utilitaires d'affichage
   function getStatusLabel(status: string): string {
@@ -132,37 +161,11 @@
   <meta name="description" content="Détails d'une désignation AWS Partner Network" />
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li><a href="/dashboard/apn-designations">Désignations APN</a></li>
-        <li>
-          {designation ? designation.nom : 'Détail'}
-        </li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Détails de la désignation APN
-    </h1>
-    <div class="flex justify-end gap-2">
-      <button class="btn btn-outline" on:click={handleBack}>
-        <Icon name="back" />
-        Retour à la liste
-      </button>
-      {#if designation}
-        <a
-          href="/dashboard/apn-designations/{designation.id}/edit"
-          class="btn btn-primary shadow-none"
-        >
-          <Icon name="edit" />
-          Modifier
-        </a>
-      {/if}
-    </div>
-  </div>
-</header>
+<PageHeader 
+  title="Détails de la désignation APN"
+  {actions}
+  {breadcrumbItems}
+/>
 
 <main>
   <!-- Main Content -->
@@ -327,28 +330,7 @@
         </div>
       </div>
 
-      <!-- Actions -->
-      <div class="mt-8 mx-auto w-1/3">
-        <div class="flex justify-end gap-2">
-          <button class="btn btn-sm btn-outline btn-primary" on:click={handleEdit}>
-            <Icon name="edit" />
-            Modifier
-          </button>
 
-          <button 
-            class="btn btn-sm btn-outline btn-error" 
-            on:click={handleDelete}
-            disabled={deleting}
-          >
-            {#if deleting}
-              <span class="loading loading-spinner loading-sm"></span>
-            {:else}
-              <Icon name="trash" />
-            {/if}
-            Supprimer
-          </button>
-        </div>
-      </div>
     </div>
   {:else}
     <div class="not-found-container">
