@@ -4,9 +4,11 @@
   import { goto } from "$app/navigation";
   import CVPCard from "$lib/components/domains/cvp/CVPCard.svelte";
   import WorkingBackwards from "$lib/components/domains/working-backwards/WorkingBackwards.svelte";
-  import PageHeader from '$lib/components/ui/PageHeader.svelte';
-  import { createDetailActions } from '$lib/components/ui/ActionBar/contexts';
-  import { WorkingBackwardsExportService } from '$lib/services/working-backwards-export.service';
+  import PageHeader from "$lib/components/ui/PageHeader.svelte";
+  import { createDetailActions } from "$lib/components/ui/ActionBar/contexts";
+  import ActionBar from "$lib/components/ui/ActionBar/ActionBar.svelte";
+  import type { ActionConfig } from "$lib/components/ui/ActionBar/types";
+  import { WorkingBackwardsExportService } from "$lib/services/working-backwards-export.service";
   import {
     selectedCVP,
     cvpOperations,
@@ -14,7 +16,10 @@
     cvpActions,
   } from "$lib/stores/cvp";
   import { packagedOfferingsService } from "$lib/services/packaged-offerings.service";
-  import { workingBackwardsActions, workingBackwardsStore } from "$lib/stores/working-backwards";
+  import {
+    workingBackwardsActions,
+    workingBackwardsStore,
+  } from "$lib/stores/working-backwards";
   import type { PackagedOffering } from "$lib/types/domains.types";
   import { logger } from "$lib/utils/logger";
   import Icon from "$lib/components/ui/Icon.svelte";
@@ -41,35 +46,45 @@
   }
 
   // Charger l'offre packagée quand la CVP change (éviter les appels multiples)
-  $: if ($selectedCVP?.packagedOfferingId &&
-         !loadingOffering &&
-         $selectedCVP.packagedOfferingId !== loadedOfferingId) {
+  $: if (
+    $selectedCVP?.packagedOfferingId &&
+    !loadingOffering &&
+    $selectedCVP.packagedOfferingId !== loadedOfferingId
+  ) {
     loadPackagedOffering($selectedCVP.packagedOfferingId);
   }
 
   async function loadPackagedOffering(offeringId: string) {
     if (loadingOffering || loadedOfferingId === offeringId) {
-      logger.debug('Chargement déjà en cours ou déjà chargé pour offering', { offeringId });
+      logger.debug("Chargement déjà en cours ou déjà chargé pour offering", {
+        offeringId,
+      });
       return;
     }
-    
+
     try {
       loadingOffering = true;
-      logger.debug('Chargement de l\'offre packagée', { offeringId });
-      
-      const response = await packagedOfferingsService.getPackagedOffering(offeringId);
-      
+      logger.debug("Chargement de l'offre packagée", { offeringId });
+
+      const response =
+        await packagedOfferingsService.getPackagedOffering(offeringId);
+
       if (response.success && response.data) {
         packagedOffering = response.data;
         loadedOfferingId = offeringId;
-        logger.info('Offre packagée chargée', { offeringId, offeringName: response.data.name });
+        logger.info("Offre packagée chargée", {
+          offeringId,
+          offeringName: response.data.name,
+        });
       } else {
         packagedOffering = null;
         loadedOfferingId = offeringId; // Marquer comme tenté même en cas d'échec
-        logger.debug('Aucune offre packagée trouvée', { offeringId });
+        logger.debug("Aucune offre packagée trouvée", { offeringId });
       }
     } catch (error) {
-      logger.error('Erreur lors du chargement de l\'offre packagée', error, { offeringId });
+      logger.error("Erreur lors du chargement de l'offre packagée", error, {
+        offeringId,
+      });
       packagedOffering = null;
       loadedOfferingId = offeringId; // Marquer comme tenté même en cas d'erreur
     } finally {
@@ -94,16 +109,16 @@
     if (!$selectedCVP) return;
 
     const confirmed = confirm(
-      `Êtes-vous sûr de vouloir supprimer la CVP "${$selectedCVP.title}" ?`
+      `Êtes-vous sûr de vouloir supprimer la CVP "${$selectedCVP.title}" ?`,
     );
-    
+
     if (confirmed) {
       deleteLoading = true;
       try {
         await cvpActions.deleteCVP($selectedCVP.id);
         goto("/dashboard/cvp");
       } catch (error) {
-        logger.error('Erreur lors de la suppression CVP', error, { cvpId });
+        logger.error("Erreur lors de la suppression CVP", error, { cvpId });
       } finally {
         deleteLoading = false;
       }
@@ -122,9 +137,16 @@
       });
     } catch (error: any) {
       logger.error("Erreur lors de l'export PPTX:", error);
-      alert('Erreur lors de l\'export PPTX: ' + error.message);
+      alert("Erreur lors de l'export PPTX: " + error.message);
     } finally {
       exportLoading = false;
+    }
+  };
+
+  // Fonction d'édition de l'analyse Working Backwards
+  const handleEditAnalysis = () => {
+    if ($selectedCVP) {
+      goto(`/dashboard/cvp/${$selectedCVP.id}/working-backwards`);
     }
   };
 
@@ -135,26 +157,33 @@
     // Charger l'analyse pour obtenir son ID
     await workingBackwardsActions.loadAnalysisByCvpId(cvpId);
     const analysis = $workingBackwardsStore.currentAnalysis;
-    
+
     if (!analysis) {
-      logger.debug('Aucune analyse Working Backwards à supprimer', { cvpId });
+      logger.debug("Aucune analyse Working Backwards à supprimer", { cvpId });
       return;
     }
 
     const confirmed = confirm(
-      `Êtes-vous sûr de vouloir supprimer l'analyse Working Backwards "${analysis.title}" ?`
+      `Êtes-vous sûr de vouloir supprimer l'analyse Working Backwards "${analysis.title}" ?`,
     );
-    
+
     if (confirmed) {
       deleteAnalysisLoading = true;
       try {
         await workingBackwardsActions.deleteAnalysis(analysis.id);
-        logger.info('Analyse Working Backwards supprimée', { analysisId: analysis.id, cvpId });
+        logger.info("Analyse Working Backwards supprimée", {
+          analysisId: analysis.id,
+          cvpId,
+        });
         // Recharger la page pour mettre à jour l'affichage
         window.location.reload();
       } catch (error) {
-        logger.error('Erreur lors de la suppression de l\'analyse Working Backwards', error, { analysisId: analysis.id, cvpId });
-        alert('Erreur lors de la suppression de l\'analyse');
+        logger.error(
+          "Erreur lors de la suppression de l'analyse Working Backwards",
+          error,
+          { analysisId: analysis.id, cvpId },
+        );
+        alert("Erreur lors de la suppression de l'analyse");
       } finally {
         deleteAnalysisLoading = false;
       }
@@ -162,46 +191,57 @@
   };
 
   // Configuration des actions pour le contexte détails
-  $: actions = createDetailActions(
-    handleBack,
-    handleEdit,
-    handleDelete,
-    { deleteLoading }
-  );
+  $: actions = createDetailActions(handleBack, handleEdit, handleDelete, {
+    deleteLoading,
+  });
 
-  // Configuration des actions supplémentaires
-  $: extraActions = $selectedCVP ? [
+  // Configuration des actions supplémentaires - bouton télécharger déplacé vers la section Working Backwards
+  $: extraActions = [];
+
+  // Configuration des actions pour l'analyse Working Backwards
+  $: analysisActions = [
     {
-      icon: 'download',
-      tooltip: 'Exporter PPTX',
+      type: "delete",
+      tooltip: "Supprimer l'analyse Working Backwards",
+      onClick: handleDeleteAnalysis,
+      loading: deleteAnalysisLoading,
+      ariaLabel: "Supprimer l'analyse Working Backwards",
+      testId: "analysis-delete-action",
+    },
+    {
+      type: "download",
+      tooltip: "Exporter l'analyse en PPTX",
       onClick: handleExportPPTX,
       loading: exportLoading,
-      colorClass: 'text-blue-500',
-      hoverClass: 'hover:bg-blue-50 hover:text-blue-600'
-    }
-  ] : [];
+      ariaLabel: "Exporter l'analyse Working Backwards en PPTX",
+      testId: "analysis-export-action",
+    },
+    {
+      type: "edit",
+      tooltip: "Éditer l'analyse Working Backwards",
+      onClick: handleEditAnalysis,
+      ariaLabel: "Éditer l'analyse Working Backwards",
+      testId: "analysis-edit-action",
+    },
+  ];
 
   // Configuration du breadcrumb
   $: breadcrumbItems = [
-    { label: 'Dashboard', href: '/dashboard' },
-    { label: 'CVP', href: '/dashboard/cvp' },
-    { 
-      label: $selectedCVP 
-        ? $selectedCVP.title 
-        : 'Détail' 
-    }
+    { label: "Dashboard", href: "/dashboard" },
+    { label: "CVP", href: "/dashboard/cvp" },
+    {
+      label: $selectedCVP ? $selectedCVP.title : "Détail",
+    },
   ];
 </script>
 
 <svelte:head>
   <title>
-    {$selectedCVP
-      ? `${$selectedCVP.title} - CVP`
-      : "CVP"} - Churros Machine
+    {$selectedCVP ? `${$selectedCVP.title} - CVP` : "CVP"} - Churros Machine
   </title>
 </svelte:head>
 
-<PageHeader 
+<PageHeader
   title="Détails de la CVP"
   {actions}
   {extraActions}
@@ -227,8 +267,8 @@
       <!-- Détails de la CVP -->
       <CVPCard
         cvp={$selectedCVP}
-        packagedOffering={packagedOffering}
-        loadingOffering={loadingOffering}
+        {packagedOffering}
+        {loadingOffering}
         showActions={false}
       />
 
@@ -241,39 +281,22 @@
                 Analyse Working Backwards
               </h2>
               <p class="text-gray-600 text-sm">
-                Structurez votre réflexion avec la méthodologie Working Backwards
+                Structurez votre réflexion avec la méthodologie Working
+                Backwards
               </p>
             </div>
-            
+
             <!-- Actions pour l'analyse -->
-            <div class="flex items-center gap-2">
-              <div class="tooltip tooltip-bottom" data-tip="Supprimer l'analyse Working Backwards">
-                <button
-                  class="btn btn-ghost btn-sm hover:bg-red-50 hover:text-red-600 shadow-none transition-all duration-200"
-                  on:click={handleDeleteAnalysis}
-                  disabled={deleteAnalysisLoading}
-                >
-                  {#if deleteAnalysisLoading}
-                    <span class="loading loading-spinner loading-xs"></span>
-                  {:else}
-                    <Icon name="trash" size="sm" className="text-red-500" />
-                  {/if}
-                </button>
-              </div>
-              <div class="tooltip tooltip-bottom" data-tip="Éditer l'analyse Working Backwards">
-                <a
-                  href="/dashboard/cvp/{$selectedCVP.id}/working-backwards"
-                  class="btn btn-primary btn-sm"
-                >
-                  <Icon name="pencil" size="sm" />
-                  Éditer
-                </a>
-              </div>
-            </div>
+            <ActionBar actions={analysisActions} />
           </div>
-          
+
           {#key $selectedCVP.id}
-            <WorkingBackwards cvpId={$selectedCVP.id} readonly={true} showTitle={false} showActions={false} />
+            <WorkingBackwards
+              cvpId={$selectedCVP.id}
+              readonly={true}
+              showTitle={false}
+              showActions={false}
+            />
           {/key}
         </div>
       {/if}
@@ -283,7 +306,9 @@
       <Icon name="error" size="lg" />
       <div>
         <h3 class="font-bold">CVP non trouvée</h3>
-        <div class="text-xs">La CVP demandée n'existe pas ou a été supprimée.</div>
+        <div class="text-xs">
+          La CVP demandée n'existe pas ou a été supprimée.
+        </div>
       </div>
     </div>
   {/if}
