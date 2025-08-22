@@ -874,6 +874,7 @@
       bind:this={connectionLinesComponent}
       postIts={postIts}
       containerElement={boardElement}
+      {readonly}
       on:removeConnection={handleRemoveConnection}
     />
   </div>

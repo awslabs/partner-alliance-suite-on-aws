@@ -6,6 +6,7 @@
   // Props
   export let postIts: WorkingBackwardsPostIt[] = [];
   export let containerElement: HTMLElement | null = null;
+  export let readonly = false;
 
   // Events
   const dispatch = createEventDispatcher<{
@@ -220,28 +221,30 @@
           class:hovered={hoveredConnection === connection.id}
         />
         
-        <!-- Bouton de suppression au milieu -->
-        <circle
-          cx={connection.midpoint.x}
-          cy={connection.midpoint.y}
-          r="8"
-          fill="white"
-          stroke="#ef4444"
-          stroke-width="2"
-          class="connection-remove-btn pointer-events-auto cursor-pointer"
-          on:click={() => removeConnection(connection.sourceId, connection.targetId)}
-          on:mouseenter={() => handleConnectionHover(connection.id)}
-          on:mouseleave={() => handleConnectionLeave()}
-        />
-        <text
-          x={connection.midpoint.x}
-          y={connection.midpoint.y + 1}
-          text-anchor="middle"
-          class="connection-remove-text pointer-events-auto cursor-pointer text-xs fill-red-500"
-          on:click={() => removeConnection(connection.sourceId, connection.targetId)}
-          on:mouseenter={() => handleConnectionHover(connection.id)}
-          on:mouseleave={() => handleConnectionLeave()}
-        >×</text>
+        <!-- Bouton de suppression au milieu (seulement en mode édition) -->
+        {#if !readonly}
+          <circle
+            cx={connection.midpoint.x}
+            cy={connection.midpoint.y}
+            r="8"
+            fill="white"
+            stroke="#ef4444"
+            stroke-width="2"
+            class="connection-remove-btn pointer-events-auto cursor-pointer"
+            on:click={() => removeConnection(connection.sourceId, connection.targetId)}
+            on:mouseenter={() => handleConnectionHover(connection.id)}
+            on:mouseleave={() => handleConnectionLeave()}
+          />
+          <text
+            x={connection.midpoint.x}
+            y={connection.midpoint.y + 1}
+            text-anchor="middle"
+            class="connection-remove-text pointer-events-auto cursor-pointer text-xs fill-red-500"
+            on:click={() => removeConnection(connection.sourceId, connection.targetId)}
+            on:mouseenter={() => handleConnectionHover(connection.id)}
+            on:mouseleave={() => handleConnectionLeave()}
+          >×</text>
+        {/if}
       </g>
     {/each}
   </svg>
