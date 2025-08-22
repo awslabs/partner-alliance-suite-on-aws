@@ -961,7 +961,47 @@ export class ApiStack extends cdk.Stack {
         ],
       }
     });
-    // Routes solution-matrix et cvp supprimées - migration vers business-plan
+    // Route CVP pour les narratives
+    const narrativesCvpResource = narrativesResource.addResource('cvp', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent',
+          'Access-Control-Request-Method',
+          'Access-Control-Request-Headers'
+        ],
+      }
+    });
+    const narrativesCvpIdResource = narrativesCvpResource.addResource('{cvpId}', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent',
+          'Access-Control-Request-Method',
+          'Access-Control-Request-Headers'
+        ],
+      }
+    });
+
+    // Route Business Plan pour les narratives
     const narrativesBusinessPlanResource = narrativesResource.addResource('business-plan', {
       defaultCorsPreflightOptions: {
         allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
@@ -1102,7 +1142,12 @@ export class ApiStack extends cdk.Stack {
     });
 
     // Méthodes Narratives
-    // Routes solution-matrix et cvp supprimées - migration vers business-plan
+    // GET /narratives/cvp/{cvpId} - Récupère toutes les versions pour un CVP
+    narrativesCvpIdResource.addMethod('GET', narrativesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
 
     // GET /narratives/business-plan/{businessPlanId} - Récupère toutes les versions pour un Business Plan
     narrativesBusinessPlanIdResource.addMethod('GET', narrativesIntegration, {

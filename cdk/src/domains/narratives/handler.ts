@@ -52,7 +52,45 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
   }
 
   try {
-    // Routes solution-matrix et cvp supprimées - migration vers business-plan terminée
+    // GET /narratives/cvp/{cvpId}
+    if (normalizedPath.match(/^\/narratives\/cvp\/[\w-]+$/) && event.httpMethod === 'GET') {
+      const cvpId = event.pathParameters?.cvpId || 'unknown';
+
+      try {
+        const narratives = await narrativeStorageService.getNarrativesByCvp(cvpId);
+
+        const narrativeMetadata = narratives.map(narrative => ({
+          id: narrative.id,
+          version: narrative.version,
+          createdAt: narrative.createdAt,
+          createdBy: narrative.createdBy,
+          isGenerated: narrative.isGenerated
+        }));
+
+        return {
+          statusCode: 200,
+          headers: corsHeaders,
+          body: JSON.stringify({
+            success: true,
+            data: {
+              narratives: narrativeMetadata,
+              sourceType: 'cvp',
+              sourceName: `CVP ${cvpId}`
+            }
+          })
+        };
+      } catch (error) {
+        console.error('Erreur lors de la récupération des narratives pour le CVP:', error);
+        return {
+          statusCode: 500,
+          headers: corsHeaders,
+          body: JSON.stringify({
+            success: false,
+            error: 'Erreur serveur lors de la récupération des narratives'
+          })
+        };
+      }
+    }
 
     // GET /narratives/business-plan/{businessPlanId}
     if (normalizedPath.match(/^\/narratives\/business-plan\/[\w-]+$/) && event.httpMethod === 'GET') {

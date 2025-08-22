@@ -31,6 +31,7 @@
   export let onNarrativeGenerated: ((narrative: Narrative) => void) | undefined = undefined;
   export const onNarrativeUpdated: ((narrative: Narrative) => void) | undefined = undefined;
   export let onNarrativeDeleted: (() => void) | undefined = undefined;
+  export let onError: ((error: string) => void) | undefined = undefined;
 
   // État local
   let loading = false;
@@ -71,12 +72,15 @@
 
 
 
-  // Fonction pour charger les narratives
+  // Fonction pour charger les narratives avec optimisations de performance
   async function loadNarratives() {
+    const startTime = performance.now();
     loading = true;
     error = null;
     
     try {
+      logger.debug("🔄 Début chargement narratives", { sourceType, sourceId });
+      
       const response = await narrativeService.getNarrativesBySourceType(sourceType, sourceId);
       versions = response.narratives;
       
@@ -87,48 +91,102 @@
         // Charger la version la plus récente (index 0 après tri)
         await loadNarrativeVersion(versions[0].id, versions[0].version);
         selectedVersionIndex = 0;
+        
+        const loadTime = performance.now() - startTime;
+        logger.debug("✅ Narratives chargés avec succès", { 
+          sourceType, 
+          sourceId, 
+          versionsCount: versions.length,
+          loadTime: `${loadTime.toFixed(2)}ms`
+        });
       } else {
         currentNarrative = null;
         narrativeResponse = null;
+        logger.debug("📭 Aucun narrative trouvé", { sourceType, sourceId });
       }
     } catch (err) {
-      logger.error("Erreur lors du chargement des narratives:", err);
-      error = 'Impossible de charger les narratives. Veuillez réessayer.';
+      const loadTime = performance.now() - startTime;
+      logger.error("❌ Erreur lors du chargement des narratives:", err, {
+        sourceType,
+        sourceId,
+        loadTime: `${loadTime.toFixed(2)}ms`
+      });
+      
+      const errorMessage = 'Impossible de charger les narratives. Veuillez réessayer.';
+      error = errorMessage;
       currentNarrative = null;
       narrativeResponse = null;
+      
+      // Notifier le parent de l'erreur
+      if (onError) {
+        onError(errorMessage);
+      }
     } finally {
       loading = false;
     }
   }
 
-  // Fonction pour charger une version spécifique d'un narrative
+  // Fonction pour charger une version spécifique d'un narrative avec optimisations
   async function loadNarrativeVersion(id: string, version: number) {
+    const startTime = performance.now();
     loading = true;
     error = null;
     
     try {
+      logger.debug("🔄 Chargement version narrative", { id, version });
+      
       narrativeResponse = await narrativeService.getNarrativeVersion(id, version);
       currentNarrative = narrativeResponse.narrative;
       versions = narrativeResponse.versions;
+      
+      const loadTime = performance.now() - startTime;
+      logger.debug("✅ Version narrative chargée", { 
+        id, 
+        version,
+        contentLength: currentNarrative?.content?.length || 0,
+        loadTime: `${loadTime.toFixed(2)}ms`
+      });
     } catch (err) {
-      logger.error("Erreur lors du chargement de la version du narrative:", err);
-      error = 'Impossible de charger cette version du narrative. Veuillez réessayer.';
+      const loadTime = performance.now() - startTime;
+      logger.error("❌ Erreur lors du chargement de la version du narrative:", err, {
+        id,
+        version,
+        loadTime: `${loadTime.toFixed(2)}ms`
+      });
+      
+      const errorMessage = 'Impossible de charger cette version du narrative. Veuillez réessayer.';
+      error = errorMessage;
+      
+      // Notifier le parent de l'erreur
+      if (onError) {
+        onError(errorMessage);
+      }
     } finally {
       loading = false;
     }
   }
 
-  // Fonction pour générer un nouveau narrative
+  // Fonction pour générer un nouveau narrative avec optimisations et monitoring
   async function generateNarrative() {
     if (!selectedModel) {
-      error = 'Veuillez sélectionner un modèle IA avant de générer.';
+      const errorMessage = 'Veuillez sélectionner un modèle IA avant de générer.';
+      error = errorMessage;
+      if (onError) onError(errorMessage);
       return;
     }
 
+    const startTime = performance.now();
     generating = true;
     error = null;
     
     try {
+      logger.debug("🚀 Début génération narrative", { 
+        sourceType, 
+        sourceId, 
+        modelId: selectedModel.id,
+        modelName: selectedModel.name
+      });
+      
       const request = {
         userId: 'current-user', // À remplacer par l'ID de l'utilisateur actuel
         modelId: selectedModel.id,
@@ -150,14 +208,38 @@
         versions.sort((a, b) => b.version - a.version);
         selectedVersionIndex = 0; // La nouvelle version est maintenant en première position
         
+        const generationTime = performance.now() - startTime;
+        logger.info("✅ Narrative généré avec succès", {
+          sourceType,
+          sourceId,
+          narrativeId: currentNarrative.id,
+          version: currentNarrative.version,
+          modelUsed: selectedModel.name,
+          contentLength: currentNarrative.content?.length || 0,
+          generationTime: `${generationTime.toFixed(2)}ms`,
+          totalVersions: versions.length
+        });
         
         if (onNarrativeGenerated && currentNarrative) {
           onNarrativeGenerated(currentNarrative);
         }
       }
     } catch (err) {
-      logger.error("Erreur lors de la génération du narrative:", err);
-      error = `Impossible de générer le narrative avec ${selectedModel.name}. Veuillez vérifier que toutes les données requises sont complètes.`;
+      const generationTime = performance.now() - startTime;
+      logger.error("❌ Erreur lors de la génération du narrative:", err, {
+        sourceType,
+        sourceId,
+        modelUsed: selectedModel.name,
+        generationTime: `${generationTime.toFixed(2)}ms`
+      });
+      
+      const errorMessage = `Impossible de générer le narrative avec ${selectedModel.name}. Veuillez vérifier que toutes les données requises sont complètes.`;
+      error = errorMessage;
+      
+      // Notifier le parent de l'erreur
+      if (onError) {
+        onError(errorMessage);
+      }
     } finally {
       generating = false;
     }
@@ -166,7 +248,7 @@
   // État pour la suppression
   let deletingNarrative = false;
   
-  // Fonction pour supprimer un narrative
+  // Fonction pour supprimer un narrative avec gestion d'erreur améliorée
   async function deleteNarrative() {
     if (!currentNarrative) return;
     
@@ -175,11 +257,24 @@
       return;
     }
     
+    const startTime = performance.now();
     deletingNarrative = true;
     error = null;
     
     try {
+      logger.debug("🗑️ Début suppression narrative", { 
+        narrativeId: currentNarrative.id,
+        version: currentNarrative.version
+      });
+      
       await narrativeService.deleteNarrative(currentNarrative.id);
+      
+      const deleteTime = performance.now() - startTime;
+      logger.info("✅ Narrative supprimé avec succès", {
+        narrativeId: currentNarrative.id,
+        deleteTime: `${deleteTime.toFixed(2)}ms`
+      });
+      
       currentNarrative = null;
       narrativeResponse = null;
       versions = [];
@@ -188,8 +283,19 @@
         onNarrativeDeleted();
       }
     } catch (err) {
-      logger.error("Erreur lors de la suppression du narrative:", err);
-      error = 'Impossible de supprimer le narrative. Veuillez réessayer.';
+      const deleteTime = performance.now() - startTime;
+      logger.error("❌ Erreur lors de la suppression du narrative:", err, {
+        narrativeId: currentNarrative?.id,
+        deleteTime: `${deleteTime.toFixed(2)}ms`
+      });
+      
+      const errorMessage = 'Impossible de supprimer le narrative. Veuillez réessayer.';
+      error = errorMessage;
+      
+      // Notifier le parent de l'erreur
+      if (onError) {
+        onError(errorMessage);
+      }
     } finally {
       deletingNarrative = false;
     }
@@ -198,18 +304,42 @@
   // État pour le téléchargement DOCX
   let downloadingDocx = false;
   
-  // Fonction pour télécharger le narrative au format DOCX
+  // Fonction pour télécharger le narrative au format DOCX avec monitoring
   async function downloadDocx() {
     if (!currentNarrative) return;
     
+    const startTime = performance.now();
     downloadingDocx = true;
     error = null;
     
     try {
+      logger.debug("📥 Début téléchargement DOCX", { 
+        narrativeId: currentNarrative.id,
+        contentLength: currentNarrative.content?.length || 0
+      });
+      
       await narrativeService.downloadDocx(currentNarrative, sourceName);
+      
+      const downloadTime = performance.now() - startTime;
+      logger.info("✅ DOCX téléchargé avec succès", {
+        narrativeId: currentNarrative.id,
+        sourceName,
+        downloadTime: `${downloadTime.toFixed(2)}ms`
+      });
     } catch (err) {
-      logger.error("Erreur lors du téléchargement du DOCX:", err);
-      error = 'Impossible de télécharger le document DOCX. Veuillez réessayer.';
+      const downloadTime = performance.now() - startTime;
+      logger.error("❌ Erreur lors du téléchargement du DOCX:", err, {
+        narrativeId: currentNarrative?.id,
+        downloadTime: `${downloadTime.toFixed(2)}ms`
+      });
+      
+      const errorMessage = 'Impossible de télécharger le document DOCX. Veuillez réessayer.';
+      error = errorMessage;
+      
+      // Notifier le parent de l'erreur
+      if (onError) {
+        onError(errorMessage);
+      }
     } finally {
       downloadingDocx = false;
     }
@@ -486,11 +616,23 @@
     return lines;
   }
 
-  // Réactif : recalculer les lignes quand le contenu change
+  // Réactif : recalculer les lignes quand le contenu change avec optimisation
   $: if (currentNarrative?.content && pageContainer) {
-    // Utiliser un timeout pour s'assurer que le DOM est rendu
-    setTimeout(() => {
+    // Utiliser un timeout pour s'assurer que le DOM est rendu et debouncer les recalculs
+    if (recalculateTimeout) {
+      clearTimeout(recalculateTimeout);
+    }
+    
+    recalculateTimeout = setTimeout(() => {
+      const startTime = performance.now();
       narrativeLines = calculateWordLines(currentNarrative!.content);
+      const calcTime = performance.now() - startTime;
+      logger.debug("📏 Lignes calculées (contenu changé)", { 
+        linesCount: narrativeLines.length,
+        contentLength: currentNarrative!.content.length,
+        calcTime: `${calcTime.toFixed(2)}ms`
+      });
+      recalculateTimeout = null;
     }, 100);
   }
 
@@ -536,15 +678,33 @@
     }
   }
   
-  // Fonction pour recalculer les lignes (utile lors du redimensionnement)
+  // Fonction pour recalculer les lignes avec debouncing pour optimiser les performances
+  let recalculateTimeout: number | null = null;
+  
   function recalculateLines() {
-    if (currentNarrative?.content && pageContainer) {
-      narrativeLines = calculateWordLines(currentNarrative!.content);
+    // Debouncer les recalculs pour éviter les appels trop fréquents
+    if (recalculateTimeout) {
+      clearTimeout(recalculateTimeout);
     }
+    
+    recalculateTimeout = setTimeout(() => {
+      if (currentNarrative?.content && pageContainer) {
+        const startTime = performance.now();
+        narrativeLines = calculateWordLines(currentNarrative!.content);
+        const calcTime = performance.now() - startTime;
+        logger.debug("📏 Lignes recalculées", { 
+          linesCount: narrativeLines.length,
+          calcTime: `${calcTime.toFixed(2)}ms`
+        });
+      }
+      recalculateTimeout = null;
+    }, 150); // Attendre 150ms après le dernier événement
   }
 
   // Charger les narratives au montage du composant
   onMount(() => {
+    logger.debug("🔧 Montage du composant NarrativeBlock", { sourceType, sourceId });
+    
     loadNarratives();
     loadAvailableModels();
     
@@ -562,8 +722,17 @@
     // Écouter les changements d'URL (navigation)
     window.addEventListener('hashchange', scrollToLineFromUrl);
     
-    // Nettoyer les écouteurs lors du démontage
+    // Nettoyer les écouteurs et timeouts lors du démontage
     return () => {
+      logger.debug("🧹 Démontage du composant NarrativeBlock", { sourceType, sourceId });
+      
+      // Nettoyer les timeouts
+      if (recalculateTimeout) {
+        clearTimeout(recalculateTimeout);
+        recalculateTimeout = null;
+      }
+      
+      // Nettoyer les écouteurs d'événements
       window.removeEventListener('keydown', handleKeydown);
       window.removeEventListener('resize', recalculateLines);
       window.removeEventListener('hashchange', scrollToLineFromUrl);

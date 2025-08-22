@@ -151,7 +151,7 @@ export class NarrativeStorageService {
     try {
       const params = {
         TableName: this.tableName,
-        IndexName: 'CvpIndex',
+        IndexName: 'CVPIndex',
         KeyConditionExpression: 'cvpId = :cvpId',
         ExpressionAttributeValues: {
           ':cvpId': cvpId

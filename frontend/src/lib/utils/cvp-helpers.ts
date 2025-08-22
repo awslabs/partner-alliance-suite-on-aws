@@ -1,4 +1,4 @@
-import type { CVPStatus } from '$lib/types/domains.types';
+import type { CVPStatus, CVP, WorkingBackwardsAnalysis, PackagedOffering } from '$lib/types/domains.types';
 import { CVP_STATUSES } from '$lib/types/domains.types';
 
 /**
@@ -60,4 +60,81 @@ export function validateCVPTitle(title: string): string | null {
  */
 export function sanitizeCVPTitle(title: string): string {
   return title.trim().replace(/\s+/g, ' ');
+}
+
+// ============================================================================
+// WORKING BACKWARDS VALIDATION FUNCTIONS
+// ============================================================================
+
+/**
+ * Interface pour le résultat de validation
+ */
+export interface ValidationResult {
+  isValid: boolean;
+  errors: string[];
+}
+
+/**
+ * Vérifie si l'analyse Working Backwards contient des données
+ * pour générer un narrative CVP (version simplifiée sans restrictions)
+ * 
+ * @param analysis - L'analyse Working Backwards à valider
+ * @returns boolean - true si l'analyse existe avec au moins un post-it
+ */
+export function checkWorkingBackwardsCompleteness(analysis: WorkingBackwardsAnalysis | null | undefined): boolean {
+  if (!analysis) return false;
+  
+  // Vérifier que l'analyse existe et contient au moins un post-it avec du contenu
+  if (!analysis.postIts || analysis.postIts.length === 0) {
+    return false;
+  }
+  
+  // Vérifier qu'il y a au moins un post-it avec du contenu (même minimal)
+  const hasAnyContent = analysis.postIts.some(postIt => 
+    postIt.content && postIt.content.trim().length > 0
+  );
+  
+  return hasAnyContent;
+}
+
+/**
+ * Valide les prérequis pour générer un narrative CVP (version simplifiée)
+ * Vérifie seulement les données essentielles
+ * 
+ * @param cvp - La CVP pour laquelle générer le narrative
+ * @param workingBackwards - L'analyse Working Backwards associée
+ * @param packagedOffering - L'offre packagée associée (optionnelle)
+ * @returns ValidationResult - Résultat de la validation avec erreurs détaillées
+ */
+export function validateCVPNarrativePrerequisites(
+  cvp: CVP | null | undefined,
+  workingBackwards: WorkingBackwardsAnalysis | null | undefined,
+  packagedOffering?: PackagedOffering | null | undefined
+): ValidationResult {
+  const errors: string[] = [];
+  
+  // Validation de la CVP (essentielle)
+  if (!cvp) {
+    errors.push("CVP manquante");
+    return { isValid: false, errors };
+  }
+  
+  if (!cvp.title || cvp.title.trim().length === 0) {
+    errors.push("Le titre de la CVP est requis");
+  }
+  
+  // Validation de l'analyse Working Backwards (simplifiée)
+  if (!workingBackwards) {
+    errors.push("Analyse Working Backwards manquante");
+  } else if (workingBackwards.cvpId !== cvp.id) {
+    errors.push("L'analyse Working Backwards n'est pas associée à cette CVP");
+  }
+  
+  // Note: Toutes les autres validations sont supprimées pour permettre la génération
+  // même avec des données partielles
+  
+  return {
+    isValid: errors.length === 0,
+    errors
+  };
 }

@@ -4,6 +4,26 @@
   import { goto } from "$app/navigation";
   import CVPCard from "$lib/components/domains/cvp/CVPCard.svelte";
   import WorkingBackwards from "$lib/components/domains/working-backwards/WorkingBackwards.svelte";
+  // Lazy loading du composant NarrativeBlock pour optimiser les performances
+  let NarrativeBlock: any = null;
+  let narrativeBlockLoading = false;
+
+  async function loadNarrativeBlock() {
+    if (NarrativeBlock || narrativeBlockLoading) return;
+
+    narrativeBlockLoading = true;
+    try {
+      const module = await import(
+        "$lib/components/narrative/NarrativeBlock.svelte"
+      );
+      NarrativeBlock = module.default;
+      logger.debug("NarrativeBlock chargé avec succès");
+    } catch (error) {
+      logger.error("Erreur lors du chargement du NarrativeBlock", error);
+    } finally {
+      narrativeBlockLoading = false;
+    }
+  }
   import PageHeader from "$lib/components/ui/PageHeader.svelte";
   import { createDetailActions } from "$lib/components/ui/ActionBar/contexts";
   import ActionBar from "$lib/components/ui/ActionBar/ActionBar.svelte";
@@ -21,7 +41,9 @@
     workingBackwardsStore,
   } from "$lib/stores/working-backwards";
   import type { PackagedOffering } from "$lib/types/domains.types";
+  import type { Narrative } from "$lib/types";
   import { logger } from "$lib/utils/logger";
+
   import Icon from "$lib/components/ui/Icon.svelte";
 
   $: cvpId = $page.params.id;
@@ -33,6 +55,7 @@
 
   onMount(() => {
     if (cvpId) {
+      logger.debug("Chargement de la page CVP", { cvpId });
       cvpActions.loadCVP(cvpId);
     }
   });
@@ -52,6 +75,18 @@
     $selectedCVP.packagedOfferingId !== loadedOfferingId
   ) {
     loadPackagedOffering($selectedCVP.packagedOfferingId);
+  }
+
+  // Charger l'analyse Working Backwards quand la CVP est chargée
+  $: if (
+    $selectedCVP?.id &&
+    $workingBackwardsStore.loadedCvpId !== $selectedCVP.id
+  ) {
+    logger.debug("Chargement de l'analyse Working Backwards pour la CVP", {
+      cvpId: $selectedCVP.id,
+      currentLoadedCvpId: $workingBackwardsStore.loadedCvpId,
+    });
+    workingBackwardsActions.loadAnalysisByCvpId($selectedCVP.id);
   }
 
   async function loadPackagedOffering(offeringId: string) {
@@ -201,7 +236,7 @@
   // Configuration des actions pour l'analyse Working Backwards
   $: analysisActions = [
     {
-      type: "delete",
+      type: "delete" as const,
       tooltip: "Supprimer l'analyse Working Backwards",
       onClick: handleDeleteAnalysis,
       loading: deleteAnalysisLoading,
@@ -209,7 +244,7 @@
       testId: "analysis-delete-action",
     },
     {
-      type: "download",
+      type: "download" as const,
       tooltip: "Exporter l'analyse en PPTX",
       onClick: handleExportPPTX,
       loading: exportLoading,
@@ -217,13 +252,64 @@
       testId: "analysis-export-action",
     },
     {
-      type: "edit",
+      type: "edit" as const,
       tooltip: "Éditer l'analyse Working Backwards",
       onClick: handleEditAnalysis,
       ariaLabel: "Éditer l'analyse Working Backwards",
       testId: "analysis-edit-action",
     },
   ];
+
+  // Vérifier si on peut générer un narrative (version simplifiée comme Business Plan)
+  $: canGenerateNarrative =
+    $selectedCVP && $workingBackwardsStore.currentAnalysis;
+
+  // Charger le composant NarrativeBlock dès que possible
+  $: if ($selectedCVP?.id && !NarrativeBlock && !narrativeBlockLoading) {
+    loadNarrativeBlock();
+  }
+
+  // Callback pour la génération de narrative CVP (simplifié)
+  const handleNarrativeGenerated = (narrative: Narrative) => {
+    logger.info("Narrative CVP généré avec succès", {
+      narrativeId: narrative.id,
+      narrativeVersion: narrative.version,
+      cvpId: $selectedCVP?.id,
+      cvpTitle: $selectedCVP?.title,
+      isGenerated: narrative.isGenerated,
+      contentLength: narrative.content?.length || 0,
+    });
+  };
+
+  // Callback pour la suppression de narrative CVP (simplifié)
+  const handleNarrativeDeleted = () => {
+    logger.info("Narrative CVP supprimé avec succès", {
+      cvpId: $selectedCVP?.id,
+      cvpTitle: $selectedCVP?.title,
+    });
+  };
+
+  // Callback pour gérer les erreurs du composant NarrativeBlock
+  const handleNarrativeError = (error: string) => {
+    logger.error("Erreur dans le composant NarrativeBlock", {
+      error,
+      cvpId: $selectedCVP?.id,
+    });
+  };
+
+  // Logging des données disponibles pour le debugging (simplifié)
+  $: if ($selectedCVP?.id && $workingBackwardsStore.currentAnalysis) {
+    logger.debug("Données CVP et Working Backwards chargées", {
+      cvpId: $selectedCVP.id,
+      cvpTitle: $selectedCVP.title,
+      hasWorkingBackwards: !!$workingBackwardsStore.currentAnalysis,
+      workingBackwardsId: $workingBackwardsStore.currentAnalysis?.id,
+      postItsCount:
+        $workingBackwardsStore.currentAnalysis?.postIts?.length || 0,
+      hasPackagedOffering: !!packagedOffering,
+      canGenerateNarrative,
+    });
+  }
 
   // Configuration du breadcrumb
   $: breadcrumbItems = [
@@ -274,7 +360,10 @@
 
       <!-- Section Working Backwards -->
       {#if $selectedCVP?.id}
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div
+          id="working-backwards-section"
+          class="bg-white rounded-lg shadow-sm border border-gray-200 p-6"
+        >
           <div class="flex items-center justify-between mb-4">
             <div>
               <h2 class="text-xl font-semibold text-gray-900">
@@ -298,6 +387,117 @@
               showActions={false}
             />
           {/key}
+        </div>
+      {/if}
+
+      <!-- Section Narrative CVP - Intégration complète du NarrativeBlock comme Business Plan -->
+      {#if canGenerateNarrative}
+        {#if narrativeBlockLoading}
+          <div class="flex flex-col items-center justify-center py-12">
+            <span class="loading loading-spinner loading-lg"></span>
+            <p class="mt-4 text-base-content/70">
+              Chargement du composant narrative...
+            </p>
+          </div>
+        {:else if NarrativeBlock}
+          <svelte:component
+            this={NarrativeBlock}
+            sourceType="cvp"
+            sourceId={$selectedCVP.id}
+            sourceName={$selectedCVP.title}
+            onNarrativeGenerated={handleNarrativeGenerated}
+            onNarrativeDeleted={handleNarrativeDeleted}
+            onError={handleNarrativeError}
+          />
+        {:else}
+          <div class="card bg-base-100 shadow">
+            <div class="card-body">
+              <div class="alert alert-info">
+                <Icon name="info-circle" size="sm" />
+                <span
+                  >Le composant narrative sera chargé automatiquement...</span
+                >
+              </div>
+            </div>
+          </div>
+        {/if}
+      {:else}
+        <div class="card bg-base-100 shadow">
+          <div class="card-body">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-xl font-semibold flex items-center">
+                  <Icon name="document" size="md" className="mr-2" />
+                  Narrative CVP
+                </h2>
+                <p class="text-base-content/70 text-sm mt-1">
+                  Document de synthèse généré à partir de votre analyse Working
+                  Backwards
+                </p>
+              </div>
+            </div>
+
+            <div class="hero min-h-48">
+              <div class="hero-content text-center">
+                <div class="max-w-md">
+                  <Icon
+                    name="document"
+                    size="xl"
+                    className="mx-auto text-base-content/30 mb-4"
+                  />
+                  <h4 class="text-lg font-bold">Narrative non disponible</h4>
+                  <div
+                    class="alert bg-gray-50 border-gray-200 text-gray-700 mt-4 mb-4"
+                  >
+                    <Icon name="lightbulb" size="sm" />
+                    <div class="text-sm">
+                      <strong
+                        >J'ai besoin de plus de données pour générer un
+                        narrative de qualité !</strong
+                      >
+                      <ul class="list-disc list-inside mt-2">
+                        {#if !$selectedCVP}<li>CVP</li>{/if}
+                        {#if !$workingBackwardsStore.currentAnalysis}<li>
+                            Analyse Working Backwards
+                          </li>{/if}
+                      </ul>
+                    </div>
+                  </div>
+                  <p class="py-4 text-base-content/70 text-sm">
+                    Créez d'abord une analyse Working Backwards pour accéder aux
+                    fonctionnalités de narrative.
+                  </p>
+                  <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <a
+                      href="/dashboard/cvp/{$selectedCVP?.id}/working-backwards"
+                      class="btn btn-primary btn-sm shadow-none"
+                    >
+                      <Icon name="pencil" size="sm" />
+                      Créer l'analyse
+                    </a>
+                    <button
+                      class="btn btn-outline btn-sm shadow-none"
+                      on:click={() => {
+                        // Scroll vers la section Working Backwards
+                        const wbSection = document.getElementById(
+                          "working-backwards-section",
+                        );
+                        if (wbSection) {
+                          wbSection.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start",
+                          });
+                        }
+                      }}
+                    >
+                      <Icon name="arrow-up" size="sm" />
+                      Voir l'analyse ci-dessus
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       {/if}
     </div>
