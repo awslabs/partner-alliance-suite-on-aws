@@ -79,8 +79,8 @@ export class ValidationService {
           }
         }
 
-        // Vérifier que la roadmap est complète (optionnelle pour les business plans)
-        const isRoadmapRequired = sourceTypeEnum !== SourceType.BUSINESS_PLAN;
+        // Vérifier que la roadmap est complète (optionnelle pour les business plans et CVP)
+        const isRoadmapRequired = sourceTypeEnum !== SourceType.BUSINESS_PLAN && sourceTypeEnum !== SourceType.CVP;
         if (isRoadmapRequired && !sourceDataService.isRoadmapComplete(sourceData.roadmap)) {
           return {
             isValid: false,

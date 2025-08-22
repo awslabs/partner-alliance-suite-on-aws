@@ -101,10 +101,25 @@ export class SourceDataService {
       const item = result.Item;
       
       // Debug: Log des données récupérées
+      console.log(`🔍 DEBUG - Données récupérées pour ${sourceType}/${sourceId}:`, {
+        id: item.id,
+        title: item.title,
+        name: item.name,
+        hasTitle: !!item.title,
+        hasName: !!item.name
+      });
+      
+      // Utiliser le bon champ pour le nom selon le type de source
+      let name: string;
+      if (sourceType === SourceType.CVP) {
+        name = item.title || 'Sans titre';
+      } else {
+        name = item.name || 'Sans titre';
+      }
       
       return {
         id: item.id,
-        name: item.name || 'Sans titre',
+        name: name,
         description: item.description || '',
         data: this.extractSourceSpecificData(sourceType, item)
       };
@@ -189,9 +204,8 @@ export class SourceDataService {
     } else {
       // Extraire les données spécifiques au CVP
       return {
-        problem: item.problem || '',
-        solution: item.solution || '',
-        benefits: item.benefits || '',
+        title: item.title || '',
+        packagedOfferingId: item.packagedOfferingId || '',
         status: item.status,
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
@@ -231,7 +245,20 @@ export class SourceDataService {
 
       const result = await this.dynamoDb.send(command);
       
-      if (!result.Item || !result.Item.roadmap) {
+      if (!result.Item) {
+        throw new Error(`Source ${sourceType} avec ID ${sourceId} non trouvée pour récupération de roadmap`);
+      }
+      
+      // Pour les CVP, la roadmap est optionnelle - retourner une roadmap vide si elle n'existe pas
+      if (sourceType === SourceType.CVP && !result.Item.roadmap) {
+        console.log(`ℹ️ INFO - Aucune roadmap trouvée pour le CVP ${sourceId}, retour d'une roadmap vide`);
+        return {
+          workstreams: [],
+          milestones: []
+        };
+      }
+      
+      if (!result.Item.roadmap) {
         throw new Error(`Roadmap non trouvée pour la source ${sourceType} avec ID ${sourceId}`);
       }
 
@@ -314,10 +341,10 @@ export class SourceDataService {
         if (cellKeys.length === 0) {
           return false;
         }
-      } else if ('problem' in sourceData.data) {
+      } else if ('title' in sourceData.data) {
         // Vérification pour CVP
         const cvpData = sourceData.data;
-        if (!cvpData.problem || !cvpData.solution || !cvpData.benefits) {
+        if (!cvpData.title) {
           return false;
         }
       }
