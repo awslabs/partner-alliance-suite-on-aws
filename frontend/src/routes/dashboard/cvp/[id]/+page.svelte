@@ -6,7 +6,6 @@
   import WorkingBackwards from "$lib/components/domains/working-backwards/WorkingBackwards.svelte";
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { createDetailActions } from '$lib/components/ui/ActionBar/contexts';
-  import type { ExtraActionConfig } from '$lib/components/ui/ActionBar/types';
   import { WorkingBackwardsExportService } from '$lib/services/working-backwards-export.service';
   import {
     selectedCVP,
@@ -15,6 +14,7 @@
     cvpActions,
   } from "$lib/stores/cvp";
   import { packagedOfferingsService } from "$lib/services/packaged-offerings.service";
+  import { workingBackwardsActions, workingBackwardsStore } from "$lib/stores/working-backwards";
   import type { PackagedOffering } from "$lib/types/domains.types";
   import { logger } from "$lib/utils/logger";
   import Icon from "$lib/components/ui/Icon.svelte";
@@ -24,6 +24,7 @@
   let loadingOffering = false;
   let loadedOfferingId: string | null = null;
   let exportLoading = false;
+  let deleteAnalysisLoading = false;
 
   onMount(() => {
     if (cvpId) {
@@ -127,6 +128,39 @@
     }
   };
 
+  // Fonction de suppression de l'analyse Working Backwards
+  const handleDeleteAnalysis = async () => {
+    if (!$selectedCVP || !cvpId) return;
+
+    // Charger l'analyse pour obtenir son ID
+    await workingBackwardsActions.loadAnalysisByCvpId(cvpId);
+    const analysis = $workingBackwardsStore.currentAnalysis;
+    
+    if (!analysis) {
+      logger.debug('Aucune analyse Working Backwards à supprimer', { cvpId });
+      return;
+    }
+
+    const confirmed = confirm(
+      `Êtes-vous sûr de vouloir supprimer l'analyse Working Backwards "${analysis.title}" ?`
+    );
+    
+    if (confirmed) {
+      deleteAnalysisLoading = true;
+      try {
+        await workingBackwardsActions.deleteAnalysis(analysis.id);
+        logger.info('Analyse Working Backwards supprimée', { analysisId: analysis.id, cvpId });
+        // Recharger la page pour mettre à jour l'affichage
+        window.location.reload();
+      } catch (error) {
+        logger.error('Erreur lors de la suppression de l\'analyse Working Backwards', error, { analysisId: analysis.id, cvpId });
+        alert('Erreur lors de la suppression de l\'analyse');
+      } finally {
+        deleteAnalysisLoading = false;
+      }
+    }
+  };
+
   // Configuration des actions pour le contexte détails
   $: actions = createDetailActions(
     handleBack,
@@ -194,14 +228,54 @@
       <CVPCard
         cvp={$selectedCVP}
         packagedOffering={packagedOffering}
+        loadingOffering={loadingOffering}
         showActions={false}
       />
 
       <!-- Section Working Backwards -->
       {#if $selectedCVP?.id}
-        {#key $selectedCVP.id}
-          <WorkingBackwards cvpId={$selectedCVP.id} readonly={true} showTitle={true} showActions={false} />
-        {/key}
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-xl font-semibold text-gray-900">
+                Analyse Working Backwards
+              </h2>
+              <p class="text-gray-600 text-sm">
+                Structurez votre réflexion avec la méthodologie Working Backwards
+              </p>
+            </div>
+            
+            <!-- Actions pour l'analyse -->
+            <div class="flex items-center gap-2">
+              <div class="tooltip tooltip-bottom" data-tip="Supprimer l'analyse Working Backwards">
+                <button
+                  class="btn btn-ghost btn-sm hover:bg-red-50 hover:text-red-600 shadow-none transition-all duration-200"
+                  on:click={handleDeleteAnalysis}
+                  disabled={deleteAnalysisLoading}
+                >
+                  {#if deleteAnalysisLoading}
+                    <span class="loading loading-spinner loading-xs"></span>
+                  {:else}
+                    <Icon name="trash" size="sm" className="text-red-500" />
+                  {/if}
+                </button>
+              </div>
+              <div class="tooltip tooltip-bottom" data-tip="Éditer l'analyse Working Backwards">
+                <a
+                  href="/dashboard/cvp/{$selectedCVP.id}/working-backwards"
+                  class="btn btn-primary btn-sm"
+                >
+                  <Icon name="pencil" size="sm" />
+                  Éditer
+                </a>
+              </div>
+            </div>
+          </div>
+          
+          {#key $selectedCVP.id}
+            <WorkingBackwards cvpId={$selectedCVP.id} readonly={true} showTitle={false} showActions={false} />
+          {/key}
+        </div>
       {/if}
     </div>
   {:else}

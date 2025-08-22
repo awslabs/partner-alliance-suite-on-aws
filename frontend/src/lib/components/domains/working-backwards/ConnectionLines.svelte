@@ -27,9 +27,8 @@
 
   // Calculer les positions des connexions de manière simplifiée
   function calculateConnections() {
-    console.log("🚀 DEBUT calculateConnections");
     if (!containerElement) {
-      console.log("❌ Pas de containerElement");
+      console.log("⏳ ConnectionLines: En attente du containerElement");
       return;
     }
 
@@ -39,13 +38,7 @@
     
     const newConnections: typeof connections = [];
     
-    console.log("🔍 DEBUG: Analyse des connexions dans les post-its");
     postIts.forEach(postIt => {
-      console.log(`📝 PostIt ${postIt.id} (question: ${postIt.question}):`, {
-        content: postIt.content?.substring(0, 30) + "...",
-        connectionsRight: postIt.connectionsRight,
-        connectionsLeft: postIt.connectionsLeft
-      });
       
       if (postIt.connectionsRight && postIt.connectionsRight.length > 0) {
         const sourceElement = containerElement.querySelector(`[data-postit-id="${postIt.id}"]`) as HTMLElement;
@@ -67,15 +60,11 @@
           
           // Ne garder que les connexions vers la colonne suivante
           if (targetIndex !== sourceIndex + 1) {
-            console.log(`  ❌ Connexion invalide ignorée: ${postIt.question} → ${targetPostIt?.question} (index ${sourceIndex} → ${targetIndex})`);
             return;
           }
           
-          console.log(`  ✅ Connexion valide: ${postIt.question} → ${targetPostIt?.question}`);
-          
           const targetElement = containerElement.querySelector(`[data-postit-id="${targetId}"]`) as HTMLElement;
           if (!targetElement) {
-            console.log(`  ❌ Element DOM non trouvé pour ${targetId}`);
             return;
           }
 
@@ -84,14 +73,18 @@
           const targetRect = targetElement.getBoundingClientRect();
           const containerRect = containerElement.getBoundingClientRect();
           
-          // Positions relatives au conteneur (sans scroll car le SVG suit le conteneur)
-          const fromX = sourceRect.right - containerRect.left;
-          const fromY = sourceRect.top + sourceRect.height / 2 - containerRect.top;
+          // Positions relatives au conteneur avec ajustement pour le scroll
+          const scrollLeft = containerElement.scrollLeft || 0;
+          const scrollTop = containerElement.scrollTop || 0;
           
-          const toX = targetRect.left - containerRect.left;
-          const toY = targetRect.top + targetRect.height / 2 - containerRect.top;
+          // Point de départ : port de sortie à droite du post-it source
+          const fromX = sourceRect.right - containerRect.left + scrollLeft + 8;
+          const fromY = sourceRect.top + sourceRect.height / 2 - containerRect.top + scrollTop;
           
-
+          // Point d'arrivée : port d'entrée à gauche du post-it cible
+          const toX = targetRect.left - containerRect.left + scrollLeft - 8;
+          const toY = targetRect.top + targetRect.height / 2 - containerRect.top + scrollTop;
+          // Connexion calculée avec succès
           
           // Point milieu pour le bouton de suppression
           const midX = (fromX + toX) / 2;
@@ -112,13 +105,9 @@
     });
 
     connections = newConnections;
-    console.log("✅ FIN calculateConnections - Connexions créées:", newConnections.length);
-    console.log("📋 RÉSUMÉ DES CONNEXIONS:");
-    newConnections.forEach(conn => {
-      const sourcePostIt = postIts.find(p => p.id === conn.sourceId);
-      const targetPostIt = postIts.find(p => p.id === conn.targetId);
-      console.log(`  ${sourcePostIt?.question} → ${targetPostIt?.question} (${conn.sourceId.substring(0,8)} → ${conn.targetId.substring(0,8)})`);
-    });
+    if (newConnections.length > 0) {
+      console.log(`✅ ConnectionLines: ${newConnections.length} connexion(s) calculée(s)`);
+    }
   }
 
   // Supprimer une connexion
@@ -156,8 +145,15 @@
         svgWidth = 0; // Reset les dimensions du SVG
         svgHeight = 0;
         calculateConnections();
-      }, 50);
+      }, 100); // Augmenté le délai pour s'assurer que le DOM est prêt
     }
+  }
+
+  // Recalculer aussi quand containerElement devient disponible
+  $: if (containerElement && postIts.length > 0) {
+    setTimeout(() => {
+      calculateConnections();
+    }, 150);
   }
 
   // Fonction pour forcer un refresh complet
@@ -207,9 +203,9 @@
 {#if containerElement && connections.length > 0}
   <svg
     bind:this={svgElement}
-    class="absolute top-0 left-0 pointer-events-none z-0"
-    width={svgWidth}
-    height={svgHeight}
+    class="absolute inset-0 pointer-events-none z-10"
+    width="100%"
+    height="100%"
     style="overflow: visible;"
   >
     {#each connections as connection (connection.id)}
@@ -222,13 +218,6 @@
           fill="none"
           class="connection-line"
           class:hovered={hoveredConnection === connection.id}
-        />
-        
-        <!-- Flèche à la fin -->
-        <polygon
-          points="{connection.to.x - 8},{connection.to.y - 4} {connection.to.x},{connection.to.y} {connection.to.x - 8},{connection.to.y + 4}"
-          fill="#6366f1"
-          class="connection-arrow"
         />
         
         <!-- Bouton de suppression au milieu -->

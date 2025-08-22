@@ -6,6 +6,8 @@
   import { cvpActions } from '$lib/stores/cvp';
   import { workingBackwardsActions, workingBackwardsStore } from '$lib/stores/working-backwards';
   import WorkingBackwards from '$lib/components/domains/working-backwards/WorkingBackwards.svelte';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createAdvancedEditActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from '$lib/utils/logger';
   import Icon from '$lib/components/ui/Icon.svelte';
 
@@ -108,6 +110,17 @@
   function goBackToCVP() {
     goto(`/dashboard/cvp/${cvpId}`);
   }
+
+  // Configuration des actions pour l'ActionBar - contexte édition avancée (sauvegarde automatique)
+  $: actions = createAdvancedEditActions(goBackToCVP);
+
+  // Configuration du breadcrumb
+  $: breadcrumbItems = [
+    { label: 'Dashboard', href: '/dashboard' },
+    { label: 'CVP', href: '/dashboard/cvp' },
+    { label: cvp?.title || 'CVP', href: `/dashboard/cvp/${cvpId}` },
+    { label: 'Working Backwards' }
+  ];
 </script>
 
 <svelte:head>
@@ -115,37 +128,12 @@
 </svelte:head>
 
 <!-- Header -->
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between">
-      <div>
-        <div class="breadcrumbs text-sm">
-          <ul>
-            <li><a href="/dashboard">Dashboard</a></li>
-            <li><a href="/dashboard/cvp">CVP</a></li>
-            <li><a href="/dashboard/cvp/{cvpId}">{cvp?.title || 'CVP'}</a></li>
-            <li>Working Backwards</li>
-          </ul>
-        </div>
-        <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-          Analyse Working Backwards
-        </h1>
-        {#if cvp}
-          <p class="text-lg text-gray-600 mt-1">
-            {cvp.title}
-          </p>
-        {/if}
-      </div>
-
-      <div class="flex items-center gap-3">
-        <button class="btn btn-outline" on:click={goBackToCVP}>
-          <Icon name="back" size="sm" />
-          Retour à la CVP
-        </button>
-      </div>
-    </div>
-  </div>
-</header>
+<PageHeader 
+  title="Analyse Working Backwards"
+  subtitle={cvp?.title}
+  {actions}
+  {breadcrumbItems}
+/>
 
 <!-- Contenu principal -->
 <main class="flex-1 overflow-hidden">
@@ -189,6 +177,8 @@
       />
     </div>
   {/if}
+  
+
 </main>
 
 

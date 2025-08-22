@@ -26,8 +26,7 @@
     save: { analysis: WorkingBackwardsAnalysis };
   }>();
 
-  // État local
-  let currentStep: WorkingBackwardsQuestion = isNewAnalysis ? 'customer' : analysis.currentStep;
+  // État local - currentStep supprimé car toutes les colonnes sont maintenant visibles
   let selectedPostIt: WorkingBackwardsPostIt | null = null;
   let draggedPostIt: WorkingBackwardsPostIt | null = null;
   let dropTargetPostIt: WorkingBackwardsPostIt | null = null;
@@ -58,63 +57,12 @@
   // Réactivité
   $: store = $workingBackwardsStore;
   $: postIts = store.postIts;
-  $: visibleQuestions = getVisibleQuestions(currentStep, localIsNewAnalysis);
+  $: visibleQuestions = getVisibleQuestions();
 
   // Obtenir les questions visibles selon l'étape actuelle
-  function getVisibleQuestions(step: WorkingBackwardsQuestion, isNew: boolean): typeof WORKING_BACKWARDS_QUESTIONS[number][] {
-    // Si c'est une nouvelle analyse, afficher seulement la première colonne
-    if (isNew) {
-      return WORKING_BACKWARDS_QUESTIONS.slice(0, 1);
-    }
-    
-    // Afficher toutes les colonnes jusqu'à l'étape actuelle
-    const stepIndex = WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === step);
-    let visibleQuestions = WORKING_BACKWARDS_QUESTIONS.slice(0, stepIndex + 1);
-    
-    // S'assurer que toutes les colonnes avec des connexions sont visibles
-    // Parcourir tous les post-its pour trouver les connexions
-    const allConnectedQuestions = new Set<string>();
-    
-    postIts.forEach(postIt => {
-      // Ajouter la question du post-it actuel
-      allConnectedQuestions.add(postIt.question);
-      
-      // Si le post-it a des connexions vers la droite, ajouter les questions des post-its connectés
-      if (postIt.connectionsRight && postIt.connectionsRight.length > 0) {
-        postIt.connectionsRight.forEach(targetId => {
-          const targetPostIt = postIts.find(p => p.id === targetId);
-          if (targetPostIt) {
-            allConnectedQuestions.add(targetPostIt.question);
-          }
-        });
-      }
-      
-      // Si le post-it a des connexions vers la gauche, ajouter les questions des post-its connectés
-      if (postIt.connectionsLeft && postIt.connectionsLeft.length > 0) {
-        postIt.connectionsLeft.forEach(sourceId => {
-          const sourcePostIt = postIts.find(p => p.id === sourceId);
-          if (sourcePostIt) {
-            allConnectedQuestions.add(sourcePostIt.question);
-          }
-        });
-      }
-    });
-    
-    // Ajouter toutes les questions connectées à la liste des questions visibles
-    WORKING_BACKWARDS_QUESTIONS.forEach(question => {
-      if (allConnectedQuestions.has(question.value) && !visibleQuestions.some(vq => vq.value === question.value)) {
-        visibleQuestions.push(question);
-      }
-    });
-    
-    // Trier les questions visibles selon leur ordre original
-    visibleQuestions.sort((a, b) => {
-      const indexA = WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === a.value);
-      const indexB = WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === b.value);
-      return indexA - indexB;
-    });
-    
-    return visibleQuestions;
+  function getVisibleQuestions(): typeof WORKING_BACKWARDS_QUESTIONS[number][] {
+    // Toujours afficher toutes les colonnes
+    return WORKING_BACKWARDS_QUESTIONS;
   }
 
   // Obtenir les post-its d'une question (seulement les post-its de niveau racine)
@@ -144,41 +92,9 @@
     return getNextQuestion(question) !== null;
   }
 
-  // Navigation entre les étapes
-  function goToNextStep() {
-    const currentIndex = WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === currentStep);
-    if (currentIndex < WORKING_BACKWARDS_QUESTIONS.length - 1) {
-      currentStep = WORKING_BACKWARDS_QUESTIONS[currentIndex + 1].value as WorkingBackwardsQuestion;
-      updateAnalysisStep();
-    }
-  }
+  // Navigation supprimée - toutes les colonnes sont maintenant toujours visibles
 
-  function goToPreviousStep() {
-    const currentIndex = WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === currentStep);
-    if (currentIndex > 0) {
-      currentStep = WORKING_BACKWARDS_QUESTIONS[currentIndex - 1].value as WorkingBackwardsQuestion;
-      updateAnalysisStep();
-    }
-  }
-
-  function goToStep(step: WorkingBackwardsQuestion) {
-    currentStep = step;
-    updateAnalysisStep();
-  }
-
-  // Mettre à jour l'étape de l'analyse
-  async function updateAnalysisStep() {
-    if (readonly) return;
-    
-    try {
-      await workingBackwardsActions.updateAnalysis({
-        id: analysis.id,
-        currentStep: currentStep
-      });
-    } catch (error) {
-      logger.error("Error occurred");
-    }
-  }
+  // Fonction updateAnalysisStep supprimée - plus nécessaire
 
   // Gestion des post-its
   function openAddPostItModal(question: WorkingBackwardsQuestion) {
@@ -860,20 +776,7 @@
       
       <div class="flex items-center gap-3">
         {#if !readonly}
-          <!-- Navigation des étapes -->
-          <div class="flex items-center gap-2">
-            <!-- Afficher le bouton "Question suivante" seulement si toutes les colonnes ne sont pas encore affichées -->
-            {#if WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === currentStep) < WORKING_BACKWARDS_QUESTIONS.length - 1}
-              <button
-                class="btn btn-sm btn-outline"
-                on:click={goToNextStep}
-              >
-                Question suivante
-                <Icon name="chevron-right" size="sm" />
-              </button>
-            {/if}
-          </div>
-
+          <!-- Espace réservé pour d'autres actions futures si nécessaire -->
         {/if}
 
 

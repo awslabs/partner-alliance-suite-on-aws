@@ -224,24 +224,7 @@
     }
   });
 
-  // Navigation entre les étapes (mode édition uniquement)
-  function goToNextStep() {
-    if (readonly) return;
-    const currentIndex = WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === currentStep);
-    if (currentIndex < WORKING_BACKWARDS_QUESTIONS.length - 1) {
-      currentStep = WORKING_BACKWARDS_QUESTIONS[currentIndex + 1].value as WorkingBackwardsQuestion;
-      updateAnalysisStep();
-    }
-  }
-
-  function goToPreviousStep() {
-    if (readonly) return;
-    const currentIndex = WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === currentStep);
-    if (currentIndex > 0) {
-      currentStep = WORKING_BACKWARDS_QUESTIONS[currentIndex - 1].value as WorkingBackwardsQuestion;
-      updateAnalysisStep();
-    }
-  }
+  // Navigation par étapes supprimée - toutes les colonnes sont maintenant visibles
 
   function goToStep(step: WorkingBackwardsQuestion) {
     if (readonly) return;
@@ -890,19 +873,7 @@
           </div>
           
           <div class="flex items-center gap-3">
-            <!-- Navigation des étapes -->
-            <div class="flex items-center gap-2">
-              <!-- Afficher le bouton "Question suivante" seulement si toutes les colonnes ne sont pas encore affichées -->
-              {#if WORKING_BACKWARDS_QUESTIONS.findIndex(q => q.value === currentStep) < WORKING_BACKWARDS_QUESTIONS.length - 1}
-                <button
-                  class="btn btn-sm btn-outline"
-                  on:click={goToNextStep}
-                >
-                  Question suivante
-                  <Icon name="chevron-right" size="sm" />
-                </button>
-              {/if}
-            </div>
+            <!-- Navigation supprimée - toutes les colonnes sont maintenant visibles -->
           </div>
         </div>
       </div>

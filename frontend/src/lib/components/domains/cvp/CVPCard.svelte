@@ -9,6 +9,7 @@
   // Props
   export let cvp: CVP;
   export let packagedOffering: PackagedOffering | null = null;
+  export let loadingOffering = false;
   export let showActions = true;
 
   const handleEdit = () => {
@@ -76,7 +77,12 @@
             <tr>
               <td class="w-1/3">Offre Packagée</td>
               <td>
-                {#if packagedOffering}
+                {#if loadingOffering}
+                  <div class="flex items-center gap-2">
+                    <span class="loading loading-spinner loading-xs"></span>
+                    <span class="text-sm opacity-70">Chargement...</span>
+                  </div>
+                {:else if packagedOffering}
                   <div>
                     <div class="font-medium">{packagedOffering.name}</div>
                     <div class="text-sm opacity-70">{packagedOffering.category}</div>
