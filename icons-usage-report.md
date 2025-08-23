@@ -121,7 +121,7 @@ Total: 80 icônes uniques trouvées
 
 **Utilisé dans 1 fichier:**
 
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -192,7 +192,7 @@ Total: 80 icônes uniques trouvées
 
 - `frontend/src/lib/components/roadmap/RoadmapEditor.svelte`
 - `frontend/src/lib/components/roadmap/RoadmapView.svelte`
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -212,7 +212,7 @@ Total: 80 icônes uniques trouvées
 
 **Utilisé dans 1 fichier:**
 
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -258,7 +258,7 @@ Total: 80 icônes uniques trouvées
 
 **Utilisé dans 1 fichier:**
 
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -268,7 +268,7 @@ Total: 80 icônes uniques trouvées
 
 **Utilisé dans 1 fichier:**
 
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -454,7 +454,7 @@ Total: 80 icônes uniques trouvées
 
 **Utilisé dans 1 fichier:**
 
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -478,7 +478,7 @@ Total: 80 icônes uniques trouvées
 - `frontend/src/lib/components/domains/packaged-offerings/PackagedOfferingForm.svelte`
 - `frontend/src/lib/components/narrative/NarrativeBlock.svelte`
 - `frontend/src/lib/components/swot/SwotEditor.svelte`
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -488,7 +488,7 @@ Total: 80 icônes uniques trouvées
 
 **Utilisé dans 1 fichier:**
 
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -511,7 +511,7 @@ Total: 80 icônes uniques trouvées
 
 **Utilisé dans 1 fichier:**
 
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -521,7 +521,7 @@ Total: 80 icônes uniques trouvées
 
 **Utilisé dans 1 fichier:**
 
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -531,7 +531,7 @@ Total: 80 icônes uniques trouvées
 
 **Utilisé dans 1 fichier:**
 
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -705,7 +705,7 @@ Total: 80 icônes uniques trouvées
 
 **Utilisé dans 1 fichier:**
 
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -721,7 +721,7 @@ Total: 80 icônes uniques trouvées
 - `frontend/src/lib/components/domains/customer-references/CustomerReferencesList.svelte`
 - `frontend/src/lib/components/domains/cvp/CVPList.svelte`
 - `frontend/src/lib/components/domains/packaged-offerings/PackagedOfferingsList.svelte`
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -732,7 +732,7 @@ Total: 80 icônes uniques trouvées
 **Utilisé dans 2 fichiers:**
 
 - `frontend/src/routes/dashboard/matrix/[id]/roadmap/edit/+page.svelte`
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -802,7 +802,6 @@ Total: 80 icônes uniques trouvées
 - `frontend/src/lib/components/domains/cvp/CVPList.svelte`
 - `frontend/src/lib/components/roadmap/RoadmapEditor.svelte`
 - `frontend/src/lib/components/roadmap/RoadmapView.svelte`
-- `frontend/src/routes/test-icons/+page.svelte`
 
 ---
 
@@ -823,7 +822,7 @@ Total: 80 icônes uniques trouvées
 
 **Utilisé dans 1 fichier:**
 
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -913,7 +912,7 @@ Total: 80 icônes uniques trouvées
 **Utilisé dans 2 fichiers:**
 
 - `frontend/src/lib/components/narrative/NarrativeBlock.svelte`
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -957,7 +956,7 @@ Total: 80 icônes uniques trouvées
 - `frontend/src/lib/components/solution-matrix/MatrixGrid.svelte`
 - `frontend/src/lib/components/solution-matrix/MatrixGridSimple.svelte`
 - `frontend/src/lib/components/ui/SearchAndFilter.svelte`
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 
@@ -969,7 +968,7 @@ Total: 80 icônes uniques trouvées
 
 - `frontend/src/lib/components/narrative/NarrativeBlock.svelte`
 - `frontend/src/routes/dashboard/apn-designations/create/+page.svelte`
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 

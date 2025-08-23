@@ -376,7 +376,7 @@
     
     // Utiliser la navigation SvelteKit pour aller à la page d'édition
     // Cette implémentation dépendra de la structure de routage de l'application
-    const editUrl = `/narrative/edit/${currentNarrative.id}`;
+    const editUrl = `/dashboard/narrative/edit/${currentNarrative.id}`;
     window.location.href = editUrl;
   }
 

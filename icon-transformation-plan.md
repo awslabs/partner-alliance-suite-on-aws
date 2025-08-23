@@ -213,7 +213,7 @@ Généré le 20/08/2025 à 10:44:32
 - `warning` → `error`
   - **Fichiers affectés** (2):
     - `frontend/src/lib/components/narrative/NarrativeBlock.svelte`
-    - `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+    - `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 - `warning-triangle-1` → `error`
   - **Fichiers affectés** (19):
     - `frontend/src/lib/components/domains/apn-designations/ApnDesignationForm.svelte`
@@ -263,7 +263,7 @@ Généré le 20/08/2025 à 10:44:32
     - `frontend/src/lib/components/domains/packaged-offerings/PackagedOfferingForm.svelte`
     - `frontend/src/lib/components/narrative/NarrativeBlock.svelte`
     - `frontend/src/lib/components/swot/SwotEditor.svelte`
-    - `frontend/src/routes/narrative/edit/[id]/+page.svelte`
+    - `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte`
 
 ---
 

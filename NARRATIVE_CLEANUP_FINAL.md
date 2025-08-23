@@ -23,7 +23,7 @@
 - `frontend/src/lib/components/solution-matrix/MatrixEditor.svelte` - Structure CustomTextItem
 - `frontend/src/lib/components/ui/ErrorMessage.svelte` - Propriété className
 - `frontend/src/routes/dashboard/matrix/**/*.svelte` - Corrections multiples
-- `frontend/src/routes/narrative/edit/[id]/+page.svelte` - Type sourceType étendu
+- `frontend/src/routes/dashboard/narrative/edit/[id]/+page.svelte` - Type sourceType étendu
 
 ## ✅ Nettoyage Terminé avec Succès
 
