@@ -28,6 +28,13 @@ jest.mock('../../../src/domains/narratives/services/narrative-generation.service
   }
 }));
 
+jest.mock('../../../src/domains/narratives/services/narrative-title.service', () => ({
+  NarrativeTitleService: {
+    generateDisplayTitle: jest.fn(),
+    generateDisplayTitleFromNarrative: jest.fn()
+  }
+}));
+
 jest.mock('../../../src/domains/narratives/services/source-data.service', () => ({
   sourceDataService: {
     getSourceData: jest.fn()
@@ -131,7 +138,10 @@ describe('Narratives Handler - Unified Tests', () => {
       ];
 
       const { narrativeStorageService } = require('../../../src/domains/narratives/services/narrative-storage.service');
+      const { NarrativeTitleService } = require('../../../src/domains/narratives/services/narrative-title.service');
+      
       narrativeStorageService.getNarrativesByBusinessPlan.mockResolvedValue(mockNarratives);
+      NarrativeTitleService.generateDisplayTitle.mockResolvedValue('Business Plan test-id');
 
       const event = createEvent('GET', '/narratives/business-plan/test-id', { businessPlanId: 'test-id' });
       const response = await handler(event);

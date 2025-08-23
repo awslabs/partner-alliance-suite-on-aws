@@ -263,7 +263,6 @@
   // Gestionnaires d'événements pour RoadmapView
   function handleUpdateWorkstream(event: CustomEvent) {
     const { workstreamId, name } = event.detail;
-    console.log("Mise à jour du chantier:", { workstreamId, name });
 
     if (!roadmapData) return;
 
@@ -280,7 +279,6 @@
 
   function handleAddWorkstream(event: CustomEvent) {
     const { name } = event.detail;
-    console.log("Ajout d'un nouveau chantier:", name);
 
     if (!roadmapData) return;
 
@@ -304,7 +302,6 @@
 
   function handleRemoveWorkstream(event: CustomEvent) {
     const { workstreamId } = event.detail;
-    console.log("Suppression du chantier:", workstreamId);
 
     if (!roadmapData) return;
 
@@ -389,6 +386,7 @@
       const newActivity = {
         id: `activity-${Date.now()}`,
         ...activityForm,
+        status: activityForm.status as any,
         startDate: quarterToDate(activityForm.startQuarter, true),
         endDate: quarterToDate(activityForm.endQuarter, false),
         createdAt: new Date().toISOString(),
@@ -477,6 +475,7 @@
       const newMilestone = {
         id: `milestone-${Date.now()}`,
         ...milestoneForm,
+        status: milestoneForm.status as any,
         date: quarterToDate(milestoneForm.quarter, true),
         createdAt: new Date().toISOString(),
         createdBy: "current-user",
@@ -531,7 +530,6 @@
   }
 
   function handleShowHelp() {
-    console.log("Afficher aide roadmap");
     alert(
       "Aide sur la roadmap:\n\n• Cliquez sur un chantier pour voir ses actions\n• Survolez une activité pour la modifier/supprimer\n• Utilisez la barre d'actions globale pour ajouter des chantiers",
     );

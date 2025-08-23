@@ -62,7 +62,7 @@
   // Obtenir les questions visibles selon l'étape actuelle
   function getVisibleQuestions(): typeof WORKING_BACKWARDS_QUESTIONS[number][] {
     // Toujours afficher toutes les colonnes
-    return WORKING_BACKWARDS_QUESTIONS;
+    return WORKING_BACKWARDS_QUESTIONS as any;
   }
 
   // Obtenir les post-its d'une question (seulement les post-its de niveau racine)

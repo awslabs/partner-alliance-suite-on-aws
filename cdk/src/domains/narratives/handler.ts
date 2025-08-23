@@ -435,22 +435,11 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         }
 
         // 🔍 DEBUG: Tracer le flux de génération
-        console.log('🔍 DEBUG GENERATION - Début génération narrative');
-        console.log('🔍 DEBUG GENERATION - sourceType:', sourceType);
-        console.log('🔍 DEBUG GENERATION - sourceId:', sourceId);
-        console.log('🔍 DEBUG GENERATION - userId:', userId);
 
         // ✅ NOUVEAU: Utiliser le service de génération avec différenciation CVP
         const narrative = await narrativeGenerationService.generateNarrative(sourceType, sourceId, userId);
 
         // 🔍 DEBUG: Vérifier le narrative généré
-        console.log('🔍 DEBUG GENERATION - Narrative généré:');
-        console.log('🔍 DEBUG GENERATION - narrative.id:', narrative.id);
-        console.log('🔍 DEBUG GENERATION - narrative.title:', narrative.title);
-        console.log('🔍 DEBUG GENERATION - narrative.content (100 premiers chars):', narrative.content.substring(0, 100));
-        console.log('🔍 DEBUG GENERATION - narrative.cvpId:', narrative.cvpId);
-        console.log('🔍 DEBUG GENERATION - narrative.solutionMatrixId:', narrative.solutionMatrixId);
-        console.log('🔍 DEBUG GENERATION - narrative.businessPlanId:', narrative.businessPlanId);
 
         const generatedContent = narrative.content;
         const actualPrompt = narrative.prompt || '';

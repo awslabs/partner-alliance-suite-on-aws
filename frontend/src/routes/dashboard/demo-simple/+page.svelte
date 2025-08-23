@@ -176,19 +176,16 @@
 
   // Actions
   function startConnection(postItId: string) {
-    console.log('🔗 Démarrage connexion depuis:', postItId);
     isConnecting = true;
     connectingFrom = postItId;
   }
 
   function cancelConnection() {
-    console.log('❌ Annulation connexion');
     isConnecting = false;
     connectingFrom = null;
   }
 
   function connectTo(targetId: string) {
-    console.log('🎯 Tentative connexion vers:', targetId, 'depuis:', connectingFrom);
     if (!connectingFrom) return;
     
     const newConnection: Connection = {
@@ -197,13 +194,11 @@
       to: targetId
     };
     
-    console.log('✅ Connexion créée:', newConnection);
     connections = [...connections, newConnection];
     cancelConnection();
   }
 
   function removeConnection(connectionId: string) {
-    console.log('🗑️ Suppression connexion:', connectionId);
     connections = connections.filter(c => c.id !== connectionId);
   }
 
@@ -251,12 +246,9 @@
 
   // Gestion des clics
   function handlePostItClick(postIt: PostIt) {
-    console.log('👆 Clic sur post-it:', postIt.id, 'Mode connexion:', isConnecting);
     if (isValidTarget(postIt)) {
-      console.log('✅ Cible valide, création connexion');
       connectTo(postIt.id);
     } else if (isConnecting) {
-      console.log('❌ Cible invalide');
     }
   }
 
@@ -394,6 +386,7 @@
         {#each connections as connection}
           {#if getConnectionPath(connection)}
             {@const path = getConnectionPath(connection)}
+            {#if path}
             <g>
               <!-- Ligne de connexion -->
               <path
@@ -412,16 +405,25 @@
                 stroke="#ef4444"
                 stroke-width="2"
                 class="cursor-pointer pointer-events-auto"
+                role="button"
+                tabindex="0"
+                aria-label="Supprimer la connexion"
                 on:click={() => removeConnection(connection.id)}
+                on:keydown={(e) => e.key === 'Enter' || e.key === ' ' ? removeConnection(connection.id) : null}
               />
               <text
                 x={path.midX}
                 y={path.midY + 1}
                 text-anchor="middle"
                 class="text-xs fill-red-500 cursor-pointer pointer-events-auto"
+                role="button"
+                tabindex="0"
+                aria-label="Supprimer la connexion"
                 on:click={() => removeConnection(connection.id)}
+                on:keydown={(e) => e.key === 'Enter' || e.key === ' ' ? removeConnection(connection.id) : null}
               >×</text>
             </g>
+            {/if}
           {/if}
         {/each}
         
@@ -599,7 +601,9 @@
           </li>
           <li class="flex items-start gap-2">
             <Icon name="x" size="sm" className="text-blue-600 mt-0.5" />
-            <span><strong>Annuler :</strong> Cliquez sur le port rouge o
+            <span><strong>Annuler :</strong> Cliquez sur le port rouge ou échap</span>
+          </li>
+        </ul>
       </div>
 
       <!-- Règles de connexion -->

@@ -18,13 +18,9 @@ export class CVPGenerator extends BaseNarrativeGenerator {
     swotData: string | null, 
     userName: string
   ): string {
-    console.log('🔍 DEBUG CVP GENERATOR - buildPrompt appelé');
-    console.log('🔍 DEBUG CVP GENERATOR - sourceData.name:', sourceData.name);
-    console.log('🔍 DEBUG CVP GENERATOR - sourceData.packagedOffering?.name:', sourceData.packagedOffering?.name);
     
     // Extraire le nom de l'offre pour le titre
     const offeringName = sourceData.packagedOffering?.name || sourceData.name || 'Offre';
-    console.log('🔍 DEBUG CVP GENERATOR - offeringName utilisé:', offeringName);
     
     const prompt = 'TACHE: Rediger un narrative CVP pour convaincre la direction partenaire d\'investir sur un Go-To-Market (3500 caracteres max)\n\n' +
       '🚨 INSTRUCTIONS CRITIQUES:\n' +
@@ -90,9 +86,6 @@ export class CVPGenerator extends BaseNarrativeGenerator {
       '- Integrer naturellement les insights Working Backwards sans mentionner explicitement "Working Backwards"\n' +
       '- Demontrer pourquoi cette offre merite un investissement maintenant';
 
-    console.log('🔍 DEBUG CVP GENERATOR - Prompt généré (500 premiers chars):', prompt.substring(0, 500));
-    console.log('🔍 DEBUG CVP GENERATOR - Prompt contient "Business plan":', prompt.includes('Business plan'));
-    console.log('🔍 DEBUG CVP GENERATOR - Prompt contient "août 2025":', prompt.includes('août 2025'));
     
     return prompt;
   }

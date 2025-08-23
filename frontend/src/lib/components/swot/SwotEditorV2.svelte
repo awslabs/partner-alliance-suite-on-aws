@@ -144,12 +144,12 @@
     if (!connectingFrom || readonly) return;
     
     // Vérifier que la connexion n'existe pas déjà
-    const existingConnection = connections.find(c => 
+    const existingConnection = connectingFrom ? connections.find(c => 
       c.sourceCategory === connectingFrom.category &&
       c.sourceIndex === connectingFrom.index &&
       c.targetCategory === targetCategory &&
       c.targetIndex === targetIndex
-    );
+    ) : null;
     
     if (existingConnection) {
       alert('Cette connexion existe déjà');
@@ -368,7 +368,7 @@
       <div class="stat">
         <div class="stat-title">Éléments SWOT</div>
         <div class="stat-value text-primary">
-          {Object.values(swot).reduce((acc, items) => acc + items.filter(item => item.text.trim() !== '').length, 0)}
+          {Object.values(swot).reduce((acc, items) => acc + items.filter((item: any) => item.text.trim() !== '').length, 0)}
         </div>
         <div class="stat-desc">Éléments définis</div>
       </div>
@@ -476,6 +476,7 @@
                           hover:scale-110 hover:shadow-md"
                         on:click|stopPropagation={() => startConnection(category.key, index)}
                         title="Créer une connexion"
+                        aria-label="Créer une connexion"
                       >
                       </button>
                     {/if}
@@ -486,6 +487,7 @@
                         class="absolute -left-2 top-1/2 transform -translate-y-1/2 w-4 h-4 bg-green-500 border-2 border-white rounded-full shadow-sm hover:scale-110 transition-all duration-200 z-30 animate-pulse"
                         on:click|stopPropagation={() => createConnection(category.key, index)}
                         title="Connecter ici"
+                        aria-label="Connecter ici"
                       >
                       </button>
                     {/if}

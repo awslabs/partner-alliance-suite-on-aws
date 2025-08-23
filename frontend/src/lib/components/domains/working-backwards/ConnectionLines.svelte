@@ -29,7 +29,6 @@
   // Calculer les positions des connexions de manière simplifiée
   function calculateConnections() {
     if (!containerElement) {
-      console.log("⏳ ConnectionLines: En attente du containerElement");
       return;
     }
 
@@ -107,7 +106,6 @@
 
     connections = newConnections;
     if (newConnections.length > 0) {
-      console.log(`✅ ConnectionLines: ${newConnections.length} connexion(s) calculée(s)`);
     }
   }
 
@@ -231,7 +229,11 @@
             stroke="#ef4444"
             stroke-width="2"
             class="connection-remove-btn pointer-events-auto cursor-pointer"
+            role="button"
+            tabindex="0"
+            aria-label="Supprimer la connexion"
             on:click={() => removeConnection(connection.sourceId, connection.targetId)}
+            on:keydown={(e) => e.key === 'Enter' || e.key === ' ' ? removeConnection(connection.sourceId, connection.targetId) : null}
             on:mouseenter={() => handleConnectionHover(connection.id)}
             on:mouseleave={() => handleConnectionLeave()}
           />
@@ -240,7 +242,11 @@
             y={connection.midpoint.y + 1}
             text-anchor="middle"
             class="connection-remove-text pointer-events-auto cursor-pointer text-xs fill-red-500"
+            role="button"
+            tabindex="0"
+            aria-label="Supprimer la connexion"
             on:click={() => removeConnection(connection.sourceId, connection.targetId)}
+            on:keydown={(e) => e.key === 'Enter' || e.key === ' ' ? removeConnection(connection.sourceId, connection.targetId) : null}
             on:mouseenter={() => handleConnectionHover(connection.id)}
             on:mouseleave={() => handleConnectionLeave()}
           >×</text>

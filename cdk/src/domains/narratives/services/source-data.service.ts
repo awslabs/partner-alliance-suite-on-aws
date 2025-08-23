@@ -257,7 +257,6 @@ export class SourceDataService {
       
       // Pour les CVP, la roadmap est optionnelle - retourner une roadmap vide si elle n'existe pas
       if (sourceType === SourceType.CVP && !result.Item.roadmap) {
-        console.log(`ℹ️ INFO - Aucune roadmap trouvée pour le CVP ${sourceId}, retour d'une roadmap vide`);
         return {
           workstreams: [],
           milestones: []

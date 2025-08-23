@@ -28,6 +28,7 @@
   <div 
     class="activity-actions absolute top-0.5 right-1 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
     role="toolbar"
+    tabindex="0"
     aria-label="Actions pour l'activité {activity.name}"
     on:click|stopPropagation
     on:keydown|stopPropagation

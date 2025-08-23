@@ -84,24 +84,14 @@
     try {
       logger.debug("🔄 Début chargement narratives", { sourceType, sourceId });
       
-      console.log('🔍 DEBUG FRONTEND COMPONENT - loadNarratives appelé');
-      console.log('🔍 DEBUG FRONTEND COMPONENT - sourceType:', sourceType);
-      console.log('🔍 DEBUG FRONTEND COMPONENT - sourceId:', sourceId);
-      console.log('🔍 DEBUG FRONTEND COMPONENT - sourceName prop reçu:', sourceName);
       
       const response = await narrativeService.getNarrativesBySourceType(sourceType, sourceId);
       
-      console.log('🔍 DEBUG FRONTEND COMPONENT - Réponse service reçue:');
-      console.log('🔍 DEBUG FRONTEND COMPONENT - response.sourceName:', response.sourceName);
-      console.log('🔍 DEBUG FRONTEND COMPONENT - response.sourceType:', response.sourceType);
-      console.log('🔍 DEBUG FRONTEND COMPONENT - response.narratives.length:', response.narratives.length);
       
       // Mettre à jour le titre avec la valeur du service
       if (response.sourceName) {
-        console.log('🔍 DEBUG FRONTEND COMPONENT - Mise à jour displaySourceName de', displaySourceName, 'vers', response.sourceName);
         displaySourceName = response.sourceName;
       } else {
-        console.log('🔍 DEBUG FRONTEND COMPONENT - Aucun titre disponible depuis le service, conservation du titre initial');
         // Ne pas changer displaySourceName si le service ne peut pas fournir de titre
       }
       
@@ -164,10 +154,8 @@
       
       // Mettre à jour le titre avec la valeur retournée par le service
       if (narrativeResponse.sourceName) {
-        console.log('🔍 DEBUG FRONTEND COMPONENT - Mise à jour displaySourceName après chargement version de', displaySourceName, 'vers', narrativeResponse.sourceName);
         displaySourceName = narrativeResponse.sourceName;
       } else {
-        console.log('🔍 DEBUG FRONTEND COMPONENT - Aucun titre disponible pour la version, conservation du titre actuel');
         // Ne pas changer displaySourceName si le service ne peut pas fournir de titre
       }
       
@@ -236,7 +224,6 @@
         
         // Mettre à jour le titre avec la valeur retournée par la génération
         if (narrativeResponse.sourceName) {
-          console.log('🔍 DEBUG FRONTEND COMPONENT - Mise à jour displaySourceName après génération de', displaySourceName, 'vers', narrativeResponse.sourceName);
           displaySourceName = narrativeResponse.sourceName;
         }
         

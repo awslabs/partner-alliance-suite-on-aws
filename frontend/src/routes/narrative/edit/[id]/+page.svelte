@@ -65,13 +65,8 @@
         ? (narrative?.businessPlanId || 'unknown')
         : (narrative?.cvpId || 'unknown');
       
-      console.log('🔍 DEBUG FRONTEND COMPONENT - Données reçues du service:');
-      console.log('🔍 DEBUG FRONTEND COMPONENT - response.sourceName:', response.sourceName);
-      console.log('🔍 DEBUG FRONTEND COMPONENT - response.sourceType:', response.sourceType);
-      console.log('🔍 DEBUG FRONTEND COMPONENT - sourceId calculé:', sourceId);
       
-      sourceName = response.sourceName;
-      console.log('🔍 DEBUG FRONTEND COMPONENT - sourceName assigné:', sourceName);
+      sourceName = response.sourceName || 'Source inconnue';
     } catch (err) {
       logger.error('Erreur lors du chargement du narrative', err, { narrativeId });
       error = 'Impossible de charger le narrative. Veuillez réessayer.';

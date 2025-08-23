@@ -542,8 +542,8 @@ describe('NarrativeGenerationService - Version simplifiée', () => {
         expect(promptUsed).toContain('Working Backwards Analysis → GTM Investment Decision');
         expect(promptUsed).toContain('investissement');
         expect(promptUsed).toContain('support AWS requis');
-        expect(promptUsed).toContain('TITRE OBLIGATOIRE DU DOCUMENT:');
-        expect(promptUsed).toContain('Proposition de valeur et plan de mise sur marche - Digital Transformation Accelerator');
+        expect(promptUsed).toContain('INTERDICTION ABSOLUE: Ne JAMAIS ecrire de titre ou en-tete dans le document');
+        expect(promptUsed).toContain('Digital Transformation Accelerator');
         expect(promptUsed).not.toContain('business plan AWS Partnership');
         expect(promptUsed).not.toContain('Cloud Migration (maturite 3/5)');
       });

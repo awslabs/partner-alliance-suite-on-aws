@@ -93,11 +93,10 @@ describe('CVPGenerator', () => {
 
       const result = generator.generatePrompt(mockSourceData, 'testuser');
 
-      expect(result.prompt).toContain('TITRE OBLIGATOIRE DU DOCUMENT:');
-      expect(result.prompt).toContain('Le titre du document DOIT etre exactement: "Proposition de valeur et plan de mise sur marche - Digital Transformation Accelerator"');
-      expect(result.prompt).toContain('INTERDICTION ABSOLUE: Ne JAMAIS utiliser "Business plan" dans le titre');
-      expect(result.prompt).toContain('TITRE: Utiliser exactement "Proposition de valeur et plan de mise sur marche - Digital Transformation Accelerator"');
-      expect(result.title).toBe('Plan de mise sur marché - Digital Transformation Accelerator');
+      expect(result.prompt).toContain('INTERDICTION ABSOLUE: Ne JAMAIS ecrire de titre ou en-tete dans le document');
+      expect(result.prompt).toContain('INTERDICTION ABSOLUE: Ne JAMAIS ecrire "Business plan" NULLE PART dans le document');
+      expect(result.prompt).toContain('COMMENCER DIRECTEMENT par l\'analyse du marche sans titre ni introduction');
+      // Title is no longer part of GenerationResult - handled by title service
     });
 
     it('should use CVP name as fallback for title when no packaged offering', () => {
@@ -109,10 +108,9 @@ describe('CVPGenerator', () => {
 
       const result = generator.generatePrompt(mockSourceData, 'testuser');
 
-      expect(result.prompt).toContain('TITRE OBLIGATOIRE DU DOCUMENT:');
-      expect(result.prompt).toContain('Le titre du document DOIT etre exactement: "Proposition de valeur et plan de mise sur marche - Test CVP Digital Transformation"');
-      expect(result.prompt).toContain('TITRE: Utiliser exactement "Proposition de valeur et plan de mise sur marche - Test CVP Digital Transformation"');
-      expect(result.title).toBe('Plan de mise sur marché - Test CVP Digital Transformation');
+      expect(result.prompt).toContain('INTERDICTION ABSOLUE: Ne JAMAIS ecrire de titre ou en-tete dans le document');
+      expect(result.prompt).toContain('INTERDICTION ABSOLUE: Ne JAMAIS ecrire "Business plan" NULLE PART dans le document');
+      // Title is no longer part of GenerationResult - handled by title service
     });
 
     it('should include SWOT data when provided', () => {

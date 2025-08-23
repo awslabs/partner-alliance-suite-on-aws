@@ -36,14 +36,9 @@ export class NarrativeGenerationService {
       }
 
       // 🔍 DEBUG: Tracer le flux dans le service de génération
-      console.log('🔍 DEBUG SERVICE - Début generateNarrative');
-      console.log('🔍 DEBUG SERVICE - sourceType (string):', sourceType);
-      console.log('🔍 DEBUG SERVICE - sourceId:', sourceId);
-      console.log('🔍 DEBUG SERVICE - userId:', userId);
 
       // Convertir le type de source en enum
       const sourceTypeEnum = this.convertSourceType(sourceType);
-      console.log('🔍 DEBUG SERVICE - sourceTypeEnum:', sourceTypeEnum);
 
       // Récupérer les données de la source
       const sourceData = await sourceDataService.getSourceData(sourceTypeEnum, sourceId);
@@ -56,7 +51,6 @@ export class NarrativeGenerationService {
 
       // Obtenir le générateur approprié
       const generator = NarrativeGeneratorFactory.getGenerator(sourceTypeEnum);
-      console.log('🔍 DEBUG SERVICE - Générateur obtenu:', generator.constructor.name);
 
       // Générer le prompt avec le générateur spécialisé
       const generationResult = generator.generatePrompt(sourceData, userId);
