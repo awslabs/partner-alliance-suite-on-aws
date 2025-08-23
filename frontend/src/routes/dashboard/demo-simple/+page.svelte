@@ -294,12 +294,6 @@
     };
   }
 
-  // Supprimer une connexion
-  function removeConnection(connectionId: string) {
-    console.log('🗑️ Suppression connexion:', connectionId);
-    connections = connections.filter(c => c.id !== connectionId);
-  }
-
   // Forcer le recalcul des connexions
   function refreshConnections() {
     // Force la réactivité en recréant le tableau

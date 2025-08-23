@@ -404,7 +404,7 @@
             this={NarrativeBlock}
             sourceType="cvp"
             sourceId={$selectedCVP.id}
-            sourceName={$selectedCVP.title}
+            sourceName={packagedOffering ? `Proposition de valeur et mise en marché de l'offre ${packagedOffering.name}` : `Proposition de valeur et mise en marché - ${$selectedCVP.title}`}
             onNarrativeGenerated={handleNarrativeGenerated}
             onNarrativeDeleted={handleNarrativeDeleted}
             onError={handleNarrativeError}

@@ -1,14 +1,38 @@
 import type {
-  WorkingBackwardsAnalysisV2,
-  WorkingBackwardsPostItV2,
-  PostItConnection,
-  CreatePostItV2Request,
-  UpdatePostItV2Request,
-  CreateConnectionRequest,
-  DeleteConnectionRequest
-} from '$lib/types/working-backwards-v2.types';
-import { ConnectionUtils } from '$lib/types/working-backwards-v2.types';
-import { apiClient } from './api-client';
+  WorkingBackwardsAnalysis as WorkingBackwardsAnalysisV2,
+  WorkingBackwardsPostIt as WorkingBackwardsPostItV2,
+  CreateWorkingBackwardsAnalysisRequest as CreatePostItV2Request,
+  UpdateWorkingBackwardsAnalysisRequest as UpdatePostItV2Request
+} from '$lib/types/domains.types';
+
+// Types temporaires pour les connexions (à définir plus tard)
+interface PostItConnection {
+  id: string;
+  fromPostItId: string;
+  toPostItId: string;
+  analysisId: string;
+}
+
+interface CreateConnectionRequest {
+  fromPostItId: string;
+  toPostItId: string;
+  analysisId: string;
+}
+
+interface DeleteConnectionRequest {
+  connectionId: string;
+}
+
+// Utilitaires temporaires pour les connexions
+class ConnectionUtils {
+  static calculateMidpoint(from: any, to: any) {
+    return {
+      x: (from.x + to.x) / 2,
+      y: (from.y + to.y) / 2
+    };
+  }
+}
+import { apiService } from './api.service';
 import { logger } from '$lib/utils/logger';
 
 // Flag pour utiliser le service mock en développement
@@ -62,7 +86,7 @@ export class WorkingBackwardsV2Service {
     }
 
     try {
-      const response = await apiClient.get(`${this.baseUrl}/analysis/cvp/${cvpId}`);
+      const response = await apiService.get(`${this.baseUrl}/analysis/cvp/${cvpId}`);
       return response.data || null;
     } catch (error: any) {
       if (error.status === 404) {
@@ -86,7 +110,7 @@ export class WorkingBackwardsV2Service {
     }
 
     try {
-      const response = await apiClient.post(`${this.baseUrl}/analysis`, request);
+      const response = await apiService.post(`${this.baseUrl}/analysis`, request);
       return response.data;
     } catch (error) {
       logger.error('Erreur lors de la création de l\'analyse', error);
@@ -117,7 +141,7 @@ export class WorkingBackwardsV2Service {
     }
 
     try {
-      const response = await apiClient.put(`${this.baseUrl}/analysis/${analysisId}`, updates);
+      const response = await apiService.put(`${this.baseUrl}/analysis/${analysisId}`, updates);
       return response.data;
     } catch (error) {
       logger.error('Erreur lors de la mise à jour de l\'analyse', error);
@@ -143,7 +167,7 @@ export class WorkingBackwardsV2Service {
     }
 
     try {
-      await apiClient.delete(`${this.baseUrl}/analysis/${analysisId}`);
+      await apiService.delete(`${this.baseUrl}/analysis/${analysisId}`);
       return { success: true };
     } catch (error) {
       logger.error('Erreur lors de la suppression de l\'analyse', error);
@@ -164,7 +188,7 @@ export class WorkingBackwardsV2Service {
     }
 
     try {
-      const response = await apiClient.get(`${this.baseUrl}/analysis/${analysisId}/postits`);
+      const response = await apiService.get(`${this.baseUrl}/analysis/${analysisId}/postits`);
       return response.data || [];
     } catch (error) {
       logger.error('Erreur lors de la récupération des post-its', error);
@@ -193,7 +217,7 @@ export class WorkingBackwardsV2Service {
     }
 
     try {
-      const response = await apiClient.post(`${this.baseUrl}/postit`, request);
+      const response = await apiService.post(`${this.baseUrl}/postit`, request);
       return response.data;
     } catch (error) {
       logger.error('Erreur lors de la création du post-it', error);
@@ -221,7 +245,7 @@ export class WorkingBackwardsV2Service {
     }
 
     try {
-      const response = await apiClient.put(`${this.baseUrl}/postit/${request.id}`, request);
+      const response = await apiService.put(`${this.baseUrl}/postit/${request.id}`, request);
       return response.data;
     } catch (error) {
       logger.error('Erreur lors de la mise à jour du post-it', error);
@@ -248,7 +272,7 @@ export class WorkingBackwardsV2Service {
     }
 
     try {
-      await apiClient.delete(`${this.baseUrl}/postit/${postItId}`);
+      await apiService.delete(`${this.baseUrl}/postit/${postItId}`);
       return { success: true };
     } catch (error) {
       logger.error('Erreur lors de la suppression du post-it', error);
@@ -276,7 +300,7 @@ export class WorkingBackwardsV2Service {
     }
 
     try {
-      const response = await apiClient.post(`${this.baseUrl}/postit/${postItId}/vote`);
+      const response = await apiService.post(`${this.baseUrl}/postit/${postItId}/vote`);
       return response.data;
     } catch (error) {
       logger.error('Erreur lors du vote', error);
@@ -304,7 +328,7 @@ export class WorkingBackwardsV2Service {
     }
 
     try {
-      const response = await apiClient.delete(`${this.baseUrl}/postit/${postItId}/vote`);
+      const response = await apiService.delete(`${this.baseUrl}/postit/${postItId}/vote`);
       return response.data;
     } catch (error) {
       logger.error('Erreur lors du retrait de vote', error);
@@ -325,7 +349,7 @@ export class WorkingBackwardsV2Service {
     }
 
     try {
-      const response = await apiClient.get(`${this.baseUrl}/analysis/${analysisId}/connections`);
+      const response = await apiService.get(`${this.baseUrl}/analysis/${analysisId}/connections`);
       return response.data || [];
     } catch (error) {
       logger.error('Erreur lors de la récupération des connexions', error);
@@ -351,7 +375,7 @@ export class WorkingBackwardsV2Service {
     }
 
     try {
-      const response = await apiClient.post(`${this.baseUrl}/connection`, request);
+      const response = await apiService.post(`${this.baseUrl}/connection`, request);
       return response.data;
     } catch (error) {
       logger.error('Erreur lors de la création de la connexion', error);
@@ -374,7 +398,7 @@ export class WorkingBackwardsV2Service {
     }
 
     try {
-      await apiClient.delete(`${this.baseUrl}/connection/${connectionId}`);
+      await apiService.delete(`${this.baseUrl}/connection/${connectionId}`);
       return { success: true };
     } catch (error) {
       logger.error('Erreur lors de la suppression de la connexion', error);

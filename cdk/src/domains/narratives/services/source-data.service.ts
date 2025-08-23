@@ -112,9 +112,15 @@ export class SourceDataService {
       // Utiliser le bon champ pour le nom selon le type de source
       let name: string;
       if (sourceType === SourceType.CVP) {
-        name = item.title || 'Sans titre';
+        if (!item.title) {
+          throw new Error(`CVP ${sourceId} n'a pas de titre`);
+        }
+        name = item.title;
       } else {
-        name = item.name || 'Sans titre';
+        if (!item.name) {
+          throw new Error(`${sourceType} ${sourceId} n'a pas de nom`);
+        }
+        name = item.name;
       }
       
       return {

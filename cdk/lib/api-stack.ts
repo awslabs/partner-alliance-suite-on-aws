@@ -1040,6 +1040,47 @@ export class ApiStack extends cdk.Stack {
         ],
       }
     });
+
+    // Route Solution Matrix pour les narratives
+    const narrativesSolutionMatrixResource = narrativesResource.addResource('solution-matrix', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent',
+          'Access-Control-Request-Method',
+          'Access-Control-Request-Headers'
+        ],
+      }
+    });
+    const narrativesSolutionMatrixIdResource = narrativesSolutionMatrixResource.addResource('{solutionMatrixId}', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'X-Amz-Date',
+          'Authorization',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+          'Accept',
+          'Origin',
+          'Referer',
+          'User-Agent',
+          'Access-Control-Request-Method',
+          'Access-Control-Request-Headers'
+        ],
+      }
+    });
+
     const narrativesItemResource = narrativesResource.addResource('{id}', {
       defaultCorsPreflightOptions: {
         allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
@@ -1151,6 +1192,13 @@ export class ApiStack extends cdk.Stack {
 
     // GET /narratives/business-plan/{businessPlanId} - Récupère toutes les versions pour un Business Plan
     narrativesBusinessPlanIdResource.addMethod('GET', narrativesIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsMethodOptions,
+    });
+
+    // GET /narratives/solution-matrix/{solutionMatrixId} - Récupère toutes les versions pour une Solution Matrix
+    narrativesSolutionMatrixIdResource.addMethod('GET', narrativesIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
       ...corsMethodOptions,

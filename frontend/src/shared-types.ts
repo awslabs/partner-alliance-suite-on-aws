@@ -494,7 +494,7 @@ export interface UpdateNarrativeRequest {
 export interface NarrativeResponse {
   narrative: Narrative;
   sourceType: NarrativeSource;
-  sourceName: string;        // Nom de la source (nom de la matrice de solutions ou du CVP)
+  sourceName: string | null;        // Nom de la source (nom de la matrice de solutions ou du CVP)
   versions: NarrativeMetadata[]; // Liste des versions disponibles
   version?: number;          // Version du narrative (pour compatibilité)
   id?: string;              // ID du narrative (pour compatibilité)
@@ -507,7 +507,7 @@ export interface NarrativeResponse {
 export interface NarrativeListResponse {
   narratives: NarrativeMetadata[];
   sourceType: NarrativeSource;
-  sourceName: string;
+  sourceName: string | null;
 }
 
 /**

@@ -4,6 +4,28 @@
 
 **Monorepo Structure**: Full-stack application with separate frontend and backend (CDK) packages managed from a unified root.
 
+### Narrative Generation Architecture (Modular)
+
+**Pattern**: Factory + Strategy pattern pour la génération de narratives
+**Structure**:
+```
+cdk/src/domains/narratives/services/
+├── generators/                          # Générateurs spécialisés
+│   ├── base-narrative-generator.ts      # Classe abstraite de base
+│   ├── business-plan-generator.ts       # Générateur Business Plan
+│   ├── cvp-generator.ts                 # Générateur CVP
+│   ├── solution-matrix-generator.ts     # Générateur Solution Matrix
+│   └── index.ts                         # Exports centralisés
+├── narrative-generator-factory.ts       # Factory pour créer les générateurs
+└── narrative-generation-refactored.service.ts  # Service principal refactorisé
+```
+
+**Avantages**:
+- **Extensibilité**: Ajout facile de nouveaux types de narratives
+- **Maintenabilité**: Code modulaire, chaque générateur est indépendant
+- **Testabilité**: Tests isolés par type de narrative
+- **Réutilisabilité**: Logique commune dans la classe de base
+
 ## Frontend Stack
 
 - **Framework**: SvelteKit 2.x with Svelte 5.x
@@ -190,3 +212,217 @@ npx jest --testNamePattern="should put item successfully"
 npx jest --testPathPattern="dynamodb-client"
 npx jest test/domains/shared/infrastructure/
 ```
+
+## Narrative Generators Development Guidelines
+
+### Adding New Narrative Types
+
+1. **Create Specialized Generator**:
+```typescript
+// cdk/src/domains/narratives/services/generators/new-type-generator.ts
+import { SourceType } from '../../types/narrative.types';
+import { BaseNarrativeGenerator, SourceData } from './base-narrative-generator';
+
+export class NewTypeGenerator extends BaseNarrativeGenerator {
+  constructor() {
+    super(SourceType.NEW_TYPE);
+  }
+
+  protected buildPrompt(sourceData: SourceData, extractedData: string, swotData: string | null, userName: string): string {
+    // Implement specialized prompt logic
+  }
+
+  protected extractSourceData(sourceData: SourceData): string {
+    // Implement specialized data extraction
+  }
+}
+```
+
+2. **Update Factory**:
+```typescript
+// Add case in narrative-generator-factory.ts
+case SourceType.NEW_TYPE:
+  generator = new NewTypeGenerator();
+  break;
+```
+
+3. **Update Exports**:
+```typescript
+// Add to generators/index.ts
+export { NewTypeGenerator } from './new-type-generator';
+```
+
+### Generator Best Practices
+
+#### ✅ DO
+- **Extend BaseNarrativeGenerator** for all new generators
+- **Use string concatenation** instead of template literals to avoid encoding issues
+- **Implement both buildPrompt() and extractSourceData()** methods
+- **Reuse extractSwotData() and extractRoadmapData()** from base class
+- **Add comprehensive tests** for each new generator
+- **Document prompt structure** and expected data format
+
+#### ❌ DON'T
+- **Use template literals with French characters** (causes compilation errors)
+- **Duplicate SWOT or roadmap extraction logic** (use base class methods)
+- **Hardcode prompts** without parameterization
+- **Skip error handling** in data extraction
+- **Forget to update the factory** when adding new generators
+
+### Testing Strategy
+
+```typescript
+// Test structure for each generator
+describe('NewTypeGenerator', () => {
+  let generator: NewTypeGenerator;
+
+  beforeEach(() => {
+    generator = new NewTypeGenerator();
+  });
+
+  describe('extractSourceData', () => {
+    it('should extract specific data correctly', () => {
+      // Test data extraction logic
+    });
+  });
+
+  describe('buildPrompt', () => {
+    it('should build specialized prompt', () => {
+      // Test prompt generation
+    });
+  });
+});
+```
+
+### Migration Strategy
+
+When migrating from monolithic to modular architecture:
+
+1. **Create new generators** following the pattern
+2. **Update service to use factory** pattern
+3. **Run comprehensive tests** to ensure no regression
+4. **Update documentation** and steering guides
+5. **Remove old monolithic code** after validation
+
+## Title Management and Fallback Rules
+
+### ❌ FORBIDDEN: Hardcoded Title Fallbacks
+
+**NEVER use hardcoded title fallbacks** in API responses. All titles must be dynamically generated using the centralized title service.
+
+#### ❌ INCORRECT Examples
+```typescript
+// ❌ NEVER DO THIS - Hardcoded fallbacks
+let sourceName = `CVP ${cvpId}`;
+let sourceName = `Business Plan ${businessPlanId}`;
+let sourceName = `Solution Matrix ${solutionMatrixId}`;
+let sourceName = `Generated for ${sourceId}`;
+let sourceName = `Updated ${id}`;
+
+// ❌ NEVER DO THIS - Conditional hardcoded fallbacks
+if (narratives.length > 0) {
+  sourceName = await getSourceNameForDisplay(narratives[0]);
+} else {
+  sourceName = `CVP ${cvpId}`; // FORBIDDEN
+}
+```
+
+#### ✅ CORRECT Approach
+```typescript
+// ✅ ALWAYS DO THIS - Use centralized title service
+let sourceName = 'Source inconnue'; // Generic fallback only
+try {
+  sourceName = await NarrativeTitleService.generateDisplayTitle(SourceType.CVP, cvpId);
+} catch (error) {
+  console.error('Impossible de récupérer le titre:', error);
+  // Keep generic fallback, never hardcode specific format
+}
+
+// ✅ DOUBLE FALLBACK STRATEGY
+try {
+  // Try with existing narrative first
+  sourceName = await getSourceNameForDisplay(narrative);
+} catch (error) {
+  try {
+    // Try with direct service call
+    sourceName = await NarrativeTitleService.generateDisplayTitle(sourceType, sourceId);
+  } catch (titleError) {
+    console.error('Tous les services de titre ont échoué:', titleError);
+    // Only generic fallback allowed
+    sourceName = 'Source inconnue';
+  }
+}
+```
+
+### Title Service Architecture
+
+#### ✅ Centralized Title Generation
+- **Service**: `NarrativeTitleService.generateDisplayTitle()`
+- **Formats**: 
+  - CVP: `"Plan de mise sur marché - ${sourceData.name}"`
+  - Business Plan: `"Business Plan - ${sourceData.name}"`
+  - Solution Matrix: `"Matrice de solutions - ${sourceData.name}"`
+
+#### ✅ Acceptable Fallbacks
+1. **Service-generated titles**: Always preferred
+2. **Generic fallbacks**: `"Source inconnue"`, `"Titre indisponible"`
+3. **Test contexts**: Hardcoded titles allowed only in test files
+
+#### ❌ Forbidden Fallbacks
+1. **Hardcoded formats**: `"CVP ${id}"`, `"Business Plan ${id}"`
+2. **Generated patterns**: `"Generated for ${id}"`, `"Updated ${id}"`
+3. **Type-specific hardcoded**: Any hardcoded title that includes the source type
+
+### Implementation Rules
+
+#### ✅ Required Pattern for All Endpoints
+```typescript
+// 1. Initialize with generic fallback
+let sourceName = 'Source inconnue';
+
+// 2. Try primary service
+try {
+  sourceName = await NarrativeTitleService.generateDisplayTitle(sourceType, sourceId);
+} catch (error) {
+  console.error('Service de titre principal échoué:', error);
+  
+  // 3. Try secondary approach if applicable
+  try {
+    if (narrative) {
+      sourceName = await getSourceNameForDisplay(narrative);
+    }
+  } catch (secondaryError) {
+    console.error('Service de titre secondaire échoué:', secondaryError);
+    // Keep generic fallback
+  }
+}
+```
+
+#### ✅ Error Handling
+- **Log all title service failures** with appropriate error levels
+- **Never fail silently** - always log when falling back to generic titles
+- **Monitor title service health** - frequent fallbacks indicate service issues
+
+#### ✅ Testing Requirements
+- **Test title service integration** in all endpoints
+- **Test fallback scenarios** with mocked service failures
+- **Verify no hardcoded titles** in production code (except tests)
+- **Validate title formats** match service specifications
+
+### Code Review Checklist
+
+Before merging any code that handles titles:
+
+- [ ] No hardcoded title patterns (CVP ${id}, Business Plan ${id}, etc.)
+- [ ] Uses NarrativeTitleService.generateDisplayTitle() as primary method
+- [ ] Has proper error handling with generic fallbacks only
+- [ ] Logs title service failures appropriately
+- [ ] Includes tests for both success and failure scenarios
+- [ ] No conditional hardcoded fallbacks based on data availability
+
+### Monitoring and Maintenance
+
+- **Track title service success rates** in production logs
+- **Alert on high fallback rates** - indicates service degradation
+- **Regular audits** of codebase for hardcoded title patterns
+- **Update service when new source types** are added to the system

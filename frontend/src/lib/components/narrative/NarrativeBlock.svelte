@@ -24,8 +24,11 @@
   // Props du composant
   export let sourceType: 'solution-matrix' | 'cvp' | 'swot' | 'business-plan'; // Type de source
   export let sourceId: string;            // ID de la source
-  export let sourceName: string;          // Nom de la source pour l'affichage
+  export let sourceName: string;          // Nom de la source pour l'affichage (sera mis à jour par le service)
   export let roadmapData: any = null;     // Données de la roadmap pour calculer les dates
+  
+  // Variable locale pour le titre dynamique (remplace la prop sourceName)
+  let displaySourceName: string = sourceName;
   
   // Callbacks optionnels
   export let onNarrativeGenerated: ((narrative: Narrative) => void) | undefined = undefined;
@@ -81,7 +84,27 @@
     try {
       logger.debug("🔄 Début chargement narratives", { sourceType, sourceId });
       
+      console.log('🔍 DEBUG FRONTEND COMPONENT - loadNarratives appelé');
+      console.log('🔍 DEBUG FRONTEND COMPONENT - sourceType:', sourceType);
+      console.log('🔍 DEBUG FRONTEND COMPONENT - sourceId:', sourceId);
+      console.log('🔍 DEBUG FRONTEND COMPONENT - sourceName prop reçu:', sourceName);
+      
       const response = await narrativeService.getNarrativesBySourceType(sourceType, sourceId);
+      
+      console.log('🔍 DEBUG FRONTEND COMPONENT - Réponse service reçue:');
+      console.log('🔍 DEBUG FRONTEND COMPONENT - response.sourceName:', response.sourceName);
+      console.log('🔍 DEBUG FRONTEND COMPONENT - response.sourceType:', response.sourceType);
+      console.log('🔍 DEBUG FRONTEND COMPONENT - response.narratives.length:', response.narratives.length);
+      
+      // Mettre à jour le titre avec la valeur du service
+      if (response.sourceName) {
+        console.log('🔍 DEBUG FRONTEND COMPONENT - Mise à jour displaySourceName de', displaySourceName, 'vers', response.sourceName);
+        displaySourceName = response.sourceName;
+      } else {
+        console.log('🔍 DEBUG FRONTEND COMPONENT - Aucun titre disponible depuis le service, conservation du titre initial');
+        // Ne pas changer displaySourceName si le service ne peut pas fournir de titre
+      }
+      
       versions = response.narratives;
       
       if (versions.length > 0) {
@@ -138,6 +161,15 @@
       narrativeResponse = await narrativeService.getNarrativeVersion(id, version);
       currentNarrative = narrativeResponse.narrative;
       versions = narrativeResponse.versions;
+      
+      // Mettre à jour le titre avec la valeur retournée par le service
+      if (narrativeResponse.sourceName) {
+        console.log('🔍 DEBUG FRONTEND COMPONENT - Mise à jour displaySourceName après chargement version de', displaySourceName, 'vers', narrativeResponse.sourceName);
+        displaySourceName = narrativeResponse.sourceName;
+      } else {
+        console.log('🔍 DEBUG FRONTEND COMPONENT - Aucun titre disponible pour la version, conservation du titre actuel');
+        // Ne pas changer displaySourceName si le service ne peut pas fournir de titre
+      }
       
       const loadTime = performance.now() - startTime;
       logger.debug("✅ Version narrative chargée", { 
@@ -201,6 +233,12 @@
       if (narrativeResponse.narrative) {
         currentNarrative = narrativeResponse.narrative;
         versions = narrativeResponse.versions || [];
+        
+        // Mettre à jour le titre avec la valeur retournée par la génération
+        if (narrativeResponse.sourceName) {
+          console.log('🔍 DEBUG FRONTEND COMPONENT - Mise à jour displaySourceName après génération de', displaySourceName, 'vers', narrativeResponse.sourceName);
+          displaySourceName = narrativeResponse.sourceName;
+        }
         
         logger.debug('Versions avant tri', { versionsCount: versions.length, versions: versions.map(v => v.version) });
         
@@ -318,12 +356,12 @@
         contentLength: currentNarrative.content?.length || 0
       });
       
-      await narrativeService.downloadDocx(currentNarrative, sourceName);
+      await narrativeService.downloadDocx(currentNarrative, displaySourceName);
       
       const downloadTime = performance.now() - startTime;
       logger.info("✅ DOCX téléchargé avec succès", {
         narrativeId: currentNarrative.id,
-        sourceName,
+        sourceName: displaySourceName,
         downloadTime: `${downloadTime.toFixed(2)}ms`
       });
     } catch (err) {
@@ -510,7 +548,7 @@
     let lineNumber = 1;
     
     // 1. Ajouter le titre (centré, en gras)
-    const title = `Business plan ${businessPlanStartDate} - ${businessPlanEndDate}`;
+    const title = displaySourceName;
     lines.push({
       id: lineNumber++,
       content: title,
@@ -977,7 +1015,7 @@
     </div>
   {:else}
     <div class="py-8 text-center text-gray-500">
-      <p class="mb-4">Aucun narrative n'a encore été généré pour {sourceName}.</p>
+      <p class="mb-4">Aucun narrative n'a encore été généré pour {displaySourceName}.</p>
       <p>Cliquez sur "Générer" pour créer un narrative basé sur les données actuelles.</p>
     </div>
   {/if}

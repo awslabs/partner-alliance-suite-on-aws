@@ -72,12 +72,25 @@ export class NarrativeService {
   }
   
   private async fetchNarrativesForSolutionMatrix(solutionMatrixId: string, cacheKey: string): Promise<NarrativeListResponse> {
+    console.log('🔍 DEBUG FRONTEND - fetchNarrativesForSolutionMatrix appelé');
+    console.log('🔍 DEBUG FRONTEND - solutionMatrixId:', solutionMatrixId);
+    
     try {
       const response = await apiService.get<NarrativeListResponse>(
         `${NarrativeService.BASE_URL}/solution-matrix/${solutionMatrixId}`
       );
       
+      console.log('🔍 DEBUG FRONTEND - Réponse API reçue:', {
+        status: response.status,
+        hasData: !!response.data,
+        sourceName: response.data?.sourceName,
+        sourceType: response.data?.sourceType,
+        narrativesCount: response.data?.narratives?.length || 0
+      });
+      
       if (response.data && response.data.narratives !== undefined) {
+        console.log('🔍 DEBUG FRONTEND - Titre reçu du backend:', response.data.sourceName);
+        
         // Mettre en cache le résultat
         this.narrativeCache.set(cacheKey, {
           data: response.data,
@@ -88,13 +101,18 @@ export class NarrativeService {
       // Si la structure est différente, lancer une erreur explicite
       throw new Error('Structure de réponse invalide: narratives manquants');
     } catch (error: any) {
+      console.log('🔍 DEBUG FRONTEND - Erreur dans fetchNarrativesForSolutionMatrix:', error);
+      
       // 404 est normal - aucun narrative n'existe encore
       if (error?.response?.status === 404 || error?.statusCode === 404) {
+        console.log('🔍 DEBUG FRONTEND - 404 détecté, création réponse vide avec fallback');
         const emptyResponse: NarrativeListResponse = {
           narratives: [],
           sourceType: 'solution-matrix',
-          sourceName: `Solution Matrix ${solutionMatrixId}`
+          sourceName: null
         };
+        console.log('🔍 DEBUG FRONTEND - Titre fallback utilisé:', emptyResponse.sourceName);
+        
         // Mettre en cache la réponse vide
         this.narrativeCache.set(cacheKey, {
           data: emptyResponse,
@@ -140,12 +158,25 @@ export class NarrativeService {
   }
   
   private async fetchNarrativesForCVP(cvpId: string, cacheKey: string): Promise<NarrativeListResponse> {
+    console.log('🔍 DEBUG FRONTEND - fetchNarrativesForCVP appelé');
+    console.log('🔍 DEBUG FRONTEND - cvpId:', cvpId);
+    
     try {
       const response = await apiService.get<NarrativeListResponse>(
         `${NarrativeService.BASE_URL}/cvp/${cvpId}`
       );
       
+      console.log('🔍 DEBUG FRONTEND - Réponse API CVP reçue:', {
+        status: response.status,
+        hasData: !!response.data,
+        sourceName: response.data?.sourceName,
+        sourceType: response.data?.sourceType,
+        narrativesCount: response.data?.narratives?.length || 0
+      });
+      
       if (response.data && response.data.narratives !== undefined) {
+        console.log('🔍 DEBUG FRONTEND - Titre CVP reçu du backend:', response.data.sourceName);
+        
         // Mettre en cache le résultat
         this.narrativeCache.set(cacheKey, {
           data: response.data,
@@ -156,13 +187,18 @@ export class NarrativeService {
       // Si la structure est différente, lancer une erreur explicite
       throw new Error('Structure de réponse invalide: narratives manquants');
     } catch (error: any) {
+      console.log('🔍 DEBUG FRONTEND - Erreur dans fetchNarrativesForCVP:', error);
+      
       // 404 est normal - aucun narrative n'existe encore
       if (error?.response?.status === 404 || error?.statusCode === 404) {
+        console.log('🔍 DEBUG FRONTEND - 404 CVP détecté, création réponse vide avec fallback');
         const emptyResponse: NarrativeListResponse = {
           narratives: [],
           sourceType: 'cvp',
-          sourceName: `CVP ${cvpId}`
+          sourceName: null
         };
+        console.log('🔍 DEBUG FRONTEND - Titre CVP fallback utilisé:', emptyResponse.sourceName);
+        
         // Mettre en cache la réponse vide
         this.narrativeCache.set(cacheKey, {
           data: emptyResponse,
@@ -181,24 +217,40 @@ export class NarrativeService {
    * Récupère toutes les versions de narrative pour un Business Plan
    */
   async getNarrativesForBusinessPlan(businessPlanId: string): Promise<NarrativeListResponse> {
+    console.log('🔍 DEBUG FRONTEND - getNarrativesForBusinessPlan appelé');
+    console.log('🔍 DEBUG FRONTEND - businessPlanId:', businessPlanId);
+    
     const url = `${NarrativeService.BASE_URL}/business-plan/${businessPlanId}`;
     
     try {
       const response = await apiService.get<NarrativeListResponse>(url);
       
+      console.log('🔍 DEBUG FRONTEND - Réponse API Business Plan reçue:', {
+        status: response.status,
+        hasData: !!response.data,
+        sourceName: response.data?.sourceName,
+        sourceType: response.data?.sourceType,
+        narrativesCount: response.data?.narratives?.length || 0
+      });
+      
       if (response.data && response.data.narratives !== undefined) {
+        console.log('🔍 DEBUG FRONTEND - Titre Business Plan reçu du backend:', response.data.sourceName);
         return response.data;
       }
       // Si la structure est différente, lancer une erreur explicite
       throw new Error('Structure de réponse invalide: narratives manquants');
     } catch (error: any) {
+      console.log('🔍 DEBUG FRONTEND - Erreur dans getNarrativesForBusinessPlan:', error);
+      
       // 404 est normal - aucun narrative n'existe encore
       if (error?.response?.status === 404 || error?.statusCode === 404) {
+        console.log('🔍 DEBUG FRONTEND - 404 Business Plan détecté, création réponse vide avec fallback générique');
         const emptyResponse: NarrativeListResponse = {
           narratives: [],
           sourceType: 'business-plan',
-          sourceName: `Business Plan ${businessPlanId}`
+          sourceName: null
         };
+        console.log('🔍 DEBUG FRONTEND - Titre Business Plan fallback générique utilisé:', emptyResponse.sourceName);
         return emptyResponse;
       }
       
@@ -239,10 +291,26 @@ export class NarrativeService {
   }
   
   private async fetchNarrativeVersion(id: string, version: number, cacheKey: string): Promise<NarrativeResponse> {
+    console.log('🔍 DEBUG FRONTEND - fetchNarrativeVersion appelé');
+    console.log('🔍 DEBUG FRONTEND - id:', id, 'version:', version);
+    
     try {
       const response = await apiService.get<NarrativeResponse>(
         `${NarrativeService.BASE_URL}/${id}/${version}`
       );
+      
+      console.log('🔍 DEBUG FRONTEND - Réponse version narrative reçue:', {
+        status: response.status,
+        hasData: !!response.data,
+        sourceName: response.data?.sourceName,
+        sourceType: response.data?.sourceType,
+        narrativeId: response.data?.narrative?.id,
+        narrativeTitle: response.data?.narrative?.title
+      });
+      
+      if (response.data?.sourceName) {
+        console.log('🔍 DEBUG FRONTEND - Titre version narrative reçu du backend:', response.data.sourceName);
+      }
       
       // Mettre en cache le résultat
       this.versionCache.set(cacheKey, {
@@ -261,11 +329,32 @@ export class NarrativeService {
    * Génère un nouveau narrative pour une matrice de solutions, un CVP ou un Business Plan
    */
   async generateNarrative(request: GenerateNarrativeRequest): Promise<NarrativeResponse> {
+    console.log('🔍 DEBUG FRONTEND - generateNarrative appelé');
+    console.log('🔍 DEBUG FRONTEND - request:', {
+      cvpId: request.cvpId,
+      businessPlanId: request.businessPlanId,
+      solutionMatrixId: request.solutionMatrixId,
+      userId: request.userId
+    });
+    
     try {
       const response = await apiService.post<NarrativeResponse>(
         `${NarrativeService.BASE_URL}/generate`,
         request
       );
+      
+      console.log('🔍 DEBUG FRONTEND - Réponse génération narrative reçue:', {
+        status: response.status,
+        hasData: !!response.data,
+        sourceName: response.data?.sourceName,
+        sourceType: response.data?.sourceType,
+        narrativeId: response.data?.narrative?.id,
+        narrativeTitle: response.data?.narrative?.title
+      });
+      
+      if (response.data?.sourceName) {
+        console.log('🔍 DEBUG FRONTEND - Titre génération narrative reçu du backend:', response.data.sourceName);
+      }
       
       // Invalider le cache après génération
       this.invalidateCacheForSource(request);
@@ -313,15 +402,28 @@ export class NarrativeService {
    * Récupère les narratives en fonction du type de source
    */
   async getNarrativesBySourceType(sourceType: string, sourceId: string): Promise<NarrativeListResponse> {
+    console.log('🔍 DEBUG FRONTEND SERVICE - getNarrativesBySourceType appelé');
+    console.log('🔍 DEBUG FRONTEND SERVICE - sourceType:', sourceType);
+    console.log('🔍 DEBUG FRONTEND SERVICE - sourceId:', sourceId);
+    
+    let result: NarrativeListResponse;
+    
     if (sourceType === 'solution-matrix') {
-      return this.getNarrativesForSolutionMatrix(sourceId);
+      result = await this.getNarrativesForSolutionMatrix(sourceId);
     } else if (sourceType === 'cvp') {
-      return this.getNarrativesForCVP(sourceId);
+      result = await this.getNarrativesForCVP(sourceId);
     } else if (sourceType === 'business-plan') {
-      return this.getNarrativesForBusinessPlan(sourceId);
+      result = await this.getNarrativesForBusinessPlan(sourceId);
     } else {
       throw new Error(`Type de source non supporté: ${sourceType}`);
     }
+    
+    console.log('🔍 DEBUG FRONTEND SERVICE - Résultat final:');
+    console.log('🔍 DEBUG FRONTEND SERVICE - result.sourceName:', result.sourceName);
+    console.log('🔍 DEBUG FRONTEND SERVICE - result.sourceType:', result.sourceType);
+    console.log('🔍 DEBUG FRONTEND SERVICE - result.narratives.length:', result.narratives.length);
+    
+    return result;
   }
 
   /**

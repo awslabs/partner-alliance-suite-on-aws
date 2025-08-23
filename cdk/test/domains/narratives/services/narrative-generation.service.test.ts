@@ -138,7 +138,7 @@ describe('NarrativeGenerationService - Version simplifiée', () => {
 
       // Act & Assert
       await expect(service.generateNarrative(sourceType, sourceId, userId))
-        .rejects.toThrow('Validation échouée: Données invalides');
+        .rejects.toThrow('Impossible de generer le narrative: Validation echouee: Données invalides');
     });
 
     it('devrait échouer si Bedrock n\'est pas configuré', async () => {
@@ -151,7 +151,7 @@ describe('NarrativeGenerationService - Version simplifiée', () => {
 
       // Act & Assert
       await expect(service.generateNarrative(sourceType, sourceId, userId))
-        .rejects.toThrow('Le service Amazon Bedrock n\'est pas correctement configuré');
+        .rejects.toThrow('Impossible de generer le narrative: Le service Amazon Bedrock n\'est pas correctement configure');
     });
 
     it('devrait construire un prompt simplifié avec les bonnes données', async () => {
@@ -165,15 +165,15 @@ describe('NarrativeGenerationService - Version simplifiée', () => {
 
       // Assert
       const promptUsed = mockBedrockService.generateText.mock.calls[0][0];
-      expect(promptUsed).toContain('TÂCHE: Rédiger un business plan AWS Partnership');
+      expect(promptUsed).toContain('TACHE: Rediger un business plan AWS Partnership');
       expect(promptUsed).toContain('CONTEXTE:');
-      expect(promptUsed).toContain('- Rôle: Alliance Lead AWS');
-      expect(promptUsed).toContain('DONNÉES:');
-      expect(promptUsed).toContain('Secteurs clients (défis business): Service 1, Service 2');
+      expect(promptUsed).toContain('- Role: Alliance Lead AWS');
+      expect(promptUsed).toContain('DONNEES:');
+      expect(promptUsed).toContain('Secteurs clients (defis business): Service 1, Service 2');
       expect(promptUsed).toContain('Gammes de services (solutions AWS): Critère 1, Critère 2');
       expect(promptUsed).toContain('FORMAT: 7 paragraphes fluides');
       expect(promptUsed).toContain('STYLE:');
-      expect(promptUsed).toContain('- Français professionnel');
+      expect(promptUsed).toContain('- Francais professionnel');
       expect(promptUsed).toContain('- Phrases courtes (15-20 mots)');
     });
   });
@@ -191,7 +191,7 @@ describe('NarrativeGenerationService - Version simplifiée', () => {
 
       // Assert
       expect(lastPrompt).toBeDefined();
-      expect(lastPrompt).toContain('TÂCHE: Rédiger un business plan AWS Partnership');
+      expect(lastPrompt).toContain('TACHE: Rediger un business plan AWS Partnership');
     });
 
     it('devrait retourner le prompt précédent (variable statique partagée)', () => {
@@ -306,17 +306,17 @@ describe('NarrativeGenerationService - Version simplifiée', () => {
         
         // Vérifier que le prompt contient les données SWOT
         const lastPrompt = service.getLastPrompt();
-        expect(lastPrompt).toContain('ANALYSE SWOT INTÉGRÉE');
+        expect(lastPrompt).toContain('ANALYSE SWOT INTEGREE');
         expect(lastPrompt).toContain('FORCES (facteurs internes positifs)');
         expect(lastPrompt).toContain('Expertise technique');
         expect(lastPrompt).toContain('Plan d\'amplification: Développer des centres d\'excellence');
-        expect(lastPrompt).toContain('FAIBLESSES (facteurs internes négatifs)');
+        expect(lastPrompt).toContain('FAIBLESSES (facteurs internes negatifs)');
         expect(lastPrompt).toContain('Budget limité');
         expect(lastPrompt).toContain('Plan de mitigation: Optimiser les coûts');
-        expect(lastPrompt).toContain('OPPORTUNITÉS (facteurs externes positifs)');
+        expect(lastPrompt).toContain('OPPORTUNITES (facteurs externes positifs)');
         expect(lastPrompt).toContain('Marché en croissance');
-        expect(lastPrompt).toContain('Plan d\'accélération: Accélérer la commercialisation');
-        expect(lastPrompt).toContain('RISQUES (facteurs externes négatifs)');
+        expect(lastPrompt).toContain('Plan d\'acceleration: Accélérer la commercialisation');
+        expect(lastPrompt).toContain('RISQUES (facteurs externes negatifs)');
         expect(lastPrompt).toContain('Concurrence');
         expect(lastPrompt).toContain('Plan d\'adressage: Différenciation par la valeur ajoutée');
       });
@@ -363,11 +363,11 @@ describe('NarrativeGenerationService - Version simplifiée', () => {
         
         // Vérifier que le prompt contient les données SWOT disponibles
         const lastPrompt = service.getLastPrompt();
-        expect(lastPrompt).toContain('ANALYSE SWOT INTÉGRÉE');
+        expect(lastPrompt).toContain('ANALYSE SWOT INTEGREE');
         expect(lastPrompt).toContain('FORCES (facteurs internes positifs)');
-        expect(lastPrompt).toContain('OPPORTUNITÉS (facteurs externes positifs)');
-        expect(lastPrompt).not.toContain('FAIBLESSES (facteurs internes négatifs)');
-        expect(lastPrompt).not.toContain('RISQUES (facteurs externes négatifs)');
+        expect(lastPrompt).toContain('OPPORTUNITES (facteurs externes positifs)');
+        expect(lastPrompt).not.toContain('FAIBLESSES (facteurs internes negatifs)');
+        expect(lastPrompt).not.toContain('RISQUES (facteurs externes negatifs)');
       });
     });
 
@@ -414,7 +414,7 @@ describe('NarrativeGenerationService - Version simplifiée', () => {
         expect(result.narrative).toBeDefined();
         expect(result.missingElements).toContain('Faiblesses (Weaknesses)');
         expect(result.missingElements).toContain('Risques (Threats)');
-        expect(result.missingElements).toContain('1 éléments sans plan d\'action');
+        expect(result.missingElements).toContain('1 elements sans plan d\'action');
       });
 
       it('devrait retourner une liste vide si SWOT complet', async () => {
@@ -441,7 +441,7 @@ describe('NarrativeGenerationService - Version simplifiée', () => {
         // Act & Assert
         await expect(
           service.generateNarrative('business-plan', 'bp-invalid', 'user-123')
-        ).rejects.toThrow('Validation échouée: Business Plan non trouvé');
+        ).rejects.toThrow('Impossible de generer le narrative: Validation echouee: Business Plan non trouvé');
       });
 
       it('devrait gérer les types de source invalides', async () => {
@@ -454,7 +454,233 @@ describe('NarrativeGenerationService - Version simplifiée', () => {
         // Act & Assert
         await expect(
           service.generateNarrative('invalid-type', 'id-123', 'user-123')
-        ).rejects.toThrow('Validation échouée: Type de source invalide: invalid-type');
+        ).rejects.toThrow('Impossible de generer le narrative: Validation echouee: Type de source invalide: invalid-type');
+      });
+    });
+
+    // ✅ NOUVEAUX TESTS: Validation du prompt CVP spécialisé
+    describe('CVP Narratives - Prompt Spécialisé', () => {
+      const mockCVPData = {
+        id: 'cvp-test',
+        name: 'Test CVP Digital Transformation',
+        description: 'CVP pour transformation digitale',
+        data: {
+          workingBackwards: {
+            questions: [
+              {
+                question: 'Qui est le client cible ?',
+                postIts: [
+                  { content: 'Entreprises moyennes en transformation digitale' },
+                  { content: 'DSI cherchant à moderniser leur infrastructure' }
+                ]
+              },
+              {
+                question: 'Quel est le problème principal ?',
+                postIts: [
+                  { content: 'Manque de visibilité sur les coûts cloud' },
+                  { content: 'Difficultés de migration des applications legacy' }
+                ]
+              }
+            ]
+          }
+        },
+        packagedOffering: {
+          name: 'Digital Transformation Accelerator',
+          description: 'Offre complète de transformation digitale',
+          targetMarket: 'Entreprises moyennes',
+          valueProposition: 'Accélération de la transformation digitale avec AWS'
+        },
+        roadmap: {
+          workstreams: [
+            {
+              id: 'ws1',
+              name: 'Assessment & Planning',
+              description: 'Évaluation et planification de la transformation',
+              activities: [
+                {
+                  id: 'act1',
+                  name: 'Cloud Readiness Assessment',
+                  description: 'Évaluation de la maturité cloud',
+                  startDate: '2024-01-01',
+                  endDate: '2024-02-01'
+                }
+              ]
+            }
+          ],
+          milestones: [
+            {
+              id: 'ms1',
+              name: 'Go-Live Production',
+              description: 'Mise en production des premières applications',
+              targetDate: '2024-06-01',
+              workstreamId: 'ws1'
+            }
+          ]
+        }
+      };
+
+      beforeEach(() => {
+        mockSourceDataService.getSourceData.mockResolvedValue(mockCVPData);
+        mockValidationService.validateSourceData.mockResolvedValue({
+          isValid: true,
+          errorMessage: undefined
+        });
+      });
+
+      it('should generate CVP narrative with specialized GTM prompt format', async () => {
+        // Act
+        const narrative = await service.generateNarrative('cvp', 'cvp-test', 'user-123');
+        
+        // Assert
+        expect(narrative).toBeDefined();
+        expect(narrative.cvpId).toBe('cvp-test');
+        
+        const promptUsed = mockBedrockService.generateText.mock.calls[0][0];
+        expect(promptUsed).toContain('TACHE: Rediger un narrative CVP pour convaincre la direction partenaire');
+        expect(promptUsed).toContain('Go-To-Market');
+        expect(promptUsed).toContain('Direction entreprise partenaire d\'AWS + Leadership AWS');
+        expect(promptUsed).toContain('Working Backwards Analysis → GTM Investment Decision');
+        expect(promptUsed).toContain('investissement');
+        expect(promptUsed).toContain('support AWS requis');
+        expect(promptUsed).toContain('TITRE OBLIGATOIRE DU DOCUMENT:');
+        expect(promptUsed).toContain('Proposition de valeur et plan de mise sur marche - Digital Transformation Accelerator');
+        expect(promptUsed).not.toContain('business plan AWS Partnership');
+        expect(promptUsed).not.toContain('Cloud Migration (maturite 3/5)');
+      });
+
+      it('should extract CVP Working Backwards data correctly', async () => {
+        // Act
+        await service.generateNarrative('cvp', 'cvp-test', 'user-123');
+        
+        // Assert
+        const promptUsed = mockBedrockService.generateText.mock.calls[0][0];
+        expect(promptUsed).toContain('ANALYSE WORKING BACKWARDS:');
+        expect(promptUsed).toContain('Question 1: Qui est le client cible ?');
+        expect(promptUsed).toContain('- Entreprises moyennes en transformation digitale');
+        expect(promptUsed).toContain('- DSI cherchant à moderniser leur infrastructure');
+        expect(promptUsed).toContain('Question 2: Quel est le problème principal ?');
+        expect(promptUsed).toContain('- Manque de visibilité sur les coûts cloud');
+        expect(promptUsed).toContain('- Difficultés de migration des applications legacy');
+      });
+
+      it('should include packaged offering data in CVP prompt', async () => {
+        // Act
+        await service.generateNarrative('cvp', 'cvp-test', 'user-123');
+        
+        // Assert
+        const promptUsed = mockBedrockService.generateText.mock.calls[0][0];
+        expect(promptUsed).toContain('OFFRE PACKAGEE ASSOCIEE:');
+        expect(promptUsed).toContain('Nom: Digital Transformation Accelerator');
+        expect(promptUsed).toContain('Description: Offre complète de transformation digitale');
+        expect(promptUsed).toContain('Marche Cible: Entreprises moyennes');
+        expect(promptUsed).toContain('Proposition de Valeur: Accélération de la transformation digitale avec AWS');
+      });
+
+      it('should include GTM execution plan in CVP prompt', async () => {
+        // Act
+        await service.generateNarrative('cvp', 'cvp-test', 'user-123');
+        
+        // Assert
+        const promptUsed = mockBedrockService.generateText.mock.calls[0][0];
+        expect(promptUsed).toContain('PLAN D\'EXECUTION GTM:');
+        expect(promptUsed).toContain('Workstream: Assessment & Planning');
+        expect(promptUsed).toContain('Objectif: Évaluation et planification de la transformation');
+        expect(promptUsed).toContain('- Cloud Readiness Assessment (2024-01-01 - 2024-02-01)');
+        expect(promptUsed).toContain('JALONS CRITIQUES GTM:');
+        expect(promptUsed).toContain('- Go-Live Production (2024-06-01)');
+        expect(promptUsed).toContain('Impact: Mise en production des premières applications');
+      });
+    });
+
+    // ✅ TESTS DE NON-RÉGRESSION: Business Plan et Solution Matrix inchangés
+    describe('Business Plan Narratives - Non-Regression Tests', () => {
+      const mockBusinessPlanData = {
+        id: 'bp-test',
+        name: 'Test Business Plan',
+        description: 'Test business plan description',
+        data: { 
+          title: 'Test BP', 
+          date: '2024-01-01' 
+        },
+        roadmap: {
+          workstreams: [],
+          milestones: []
+        }
+      };
+
+      beforeEach(() => {
+        mockSourceDataService.getSourceData.mockResolvedValue(mockBusinessPlanData);
+        mockValidationService.validateSourceData.mockResolvedValue({
+          isValid: true,
+          errorMessage: undefined
+        });
+      });
+
+      it('should generate business plan narrative with existing prompt format (unchanged)', async () => {
+        // Act
+        const narrative = await service.generateNarrative('business-plan', 'bp-test', 'user-123');
+        
+        // Assert
+        expect(narrative).toBeDefined();
+        expect(narrative.businessPlanId).toBe('bp-test');
+        
+        const promptUsed = mockBedrockService.generateText.mock.calls[0][0];
+        expect(promptUsed).toContain('TACHE: Rediger un business plan AWS Partnership');
+        expect(promptUsed).toContain('Alliance Lead AWS');
+        expect(promptUsed).toContain('Executifs partenaire + Leadership AWS');
+        expect(promptUsed).toContain('Cloud Migration (maturite 3/5)');
+        expect(promptUsed).toContain('Vision strategique du partenariat');
+        expect(promptUsed).not.toContain('Go-To-Market');
+        expect(promptUsed).not.toContain('convaincre la direction partenaire');
+        expect(promptUsed).not.toContain('Working Backwards Analysis');
+        expect(promptUsed).not.toContain('investissement');
+      });
+    });
+
+    describe('Solution Matrix Narratives - Non-Regression Tests', () => {
+      const mockMatrixData = {
+        id: 'matrix-test',
+        name: 'Test Solution Matrix',
+        description: 'Test matrix description',
+        data: {
+          verticalHeaders: ['Secteur 1', 'Secteur 2'],
+          horizontalHeaders: ['Service A', 'Service B'],
+          cells: {
+            '0-0': 'Contenu cellule importante',
+            '0-1': 'Autre contenu pertinent'
+          }
+        },
+        roadmap: {
+          workstreams: [],
+          milestones: []
+        }
+      };
+
+      beforeEach(() => {
+        mockSourceDataService.getSourceData.mockResolvedValue(mockMatrixData);
+        mockValidationService.validateSourceData.mockResolvedValue({
+          isValid: true,
+          errorMessage: undefined
+        });
+      });
+
+      it('should generate solution matrix narrative with existing prompt format (unchanged)', async () => {
+        // Act
+        const narrative = await service.generateNarrative('solution-matrix', 'matrix-test', 'user-123');
+        
+        // Assert
+        expect(narrative).toBeDefined();
+        expect(narrative.solutionMatrixId).toBe('matrix-test');
+        
+        const promptUsed = mockBedrockService.generateText.mock.calls[0][0];
+        expect(promptUsed).toContain('TACHE: Rediger un business plan AWS Partnership');
+        expect(promptUsed).toContain('Executifs partenaire + Leadership AWS');
+        expect(promptUsed).toContain('Cloud Migration (maturite 3/5)');
+        expect(promptUsed).toContain('Secteurs clients (defis business): Secteur 1, Secteur 2');
+        expect(promptUsed).toContain('Gammes de services (solutions AWS): Service A, Service B');
+        expect(promptUsed).not.toContain('Go-To-Market');
+        expect(promptUsed).not.toContain('Working Backwards Analysis');
+        expect(promptUsed).not.toContain('investissement');
       });
     });
   });

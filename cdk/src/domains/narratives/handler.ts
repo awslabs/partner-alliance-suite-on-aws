@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { bedrockService } from './services/bedrock.service';
 import { narrativeStorageService } from './services/narrative-storage.service';
 import { narrativeGenerationService } from './services/narrative-generation.service';
+import { NarrativeTitleService } from './services/narrative-title.service';
 
 import { sourceDataService } from './services/source-data.service';
 import { validationService } from './services/validation.service';
@@ -27,6 +28,11 @@ async function getAllVersionsForResponse(sourceType: string, sourceId: string) {
     createdBy: n.createdBy,
     isGenerated: n.isGenerated
   }));
+}
+
+// Helper function to get the correct source name for display using centralized service
+async function getSourceNameForDisplay(narrative: any): Promise<string> {
+  return await NarrativeTitleService.generateDisplayTitleFromNarrative(narrative);
 }
 
 export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
@@ -67,6 +73,15 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           isGenerated: narrative.isGenerated
         }));
 
+        // Utiliser le service de titre pour obtenir le nom correct
+        let sourceName: string | null = null;
+        try {
+          sourceName = await NarrativeTitleService.generateDisplayTitle(SourceType.CVP, cvpId);
+        } catch (error) {
+          console.warn('⚠️ Impossible de récupérer le titre du CVP:', error);
+          // Pas de fallback - laisser sourceName à null
+        }
+
         return {
           statusCode: 200,
           headers: corsHeaders,
@@ -75,7 +90,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             data: {
               narratives: narrativeMetadata,
               sourceType: 'cvp',
-              sourceName: `CVP ${cvpId}`
+              sourceName: sourceName
             }
           })
         };
@@ -108,6 +123,15 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           isGenerated: narrative.isGenerated
         }));
 
+        // Utiliser le service de titre pour obtenir le nom correct
+        let sourceName: string | null = null;
+        try {
+          sourceName = await NarrativeTitleService.generateDisplayTitle(SourceType.BUSINESS_PLAN, businessPlanId);
+        } catch (error) {
+          console.warn('⚠️ Impossible de récupérer le titre du Business Plan:', error);
+          // Pas de fallback - laisser sourceName à null
+        }
+
         return {
           statusCode: 200,
           headers: corsHeaders,
@@ -116,16 +140,25 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             data: {
               narratives: narrativeMetadata,
               sourceType: 'business-plan',
-              sourceName: `Business Plan ${businessPlanId}`
+              sourceName: sourceName
             },
             timestamp: new Date().toISOString()
           })
         };
       } catch (error) {
         console.error('❌ ERREUR - Échec de la récupération des narratives pour Business Plan:', error);
-        
+
         // Handle table not found errors gracefully
         if (error instanceof Error && error.message.includes('ResourceNotFoundException')) {
+          // Essayer de récupérer le vrai titre même en cas d'erreur
+          let sourceName: string | null = null;
+          try {
+            sourceName = await NarrativeTitleService.generateDisplayTitle(SourceType.BUSINESS_PLAN, businessPlanId);
+          } catch (titleError) {
+            console.warn('⚠️ Impossible de récupérer le titre du Business Plan en cas d\'erreur:', titleError);
+            // Pas de fallback - laisser sourceName à null
+          }
+
           return {
             statusCode: 200,
             headers: corsHeaders,
@@ -134,13 +167,13 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
               data: {
                 narratives: [],
                 sourceType: 'business-plan',
-                sourceName: `Business Plan ${businessPlanId}`
+                sourceName: sourceName
               },
               timestamp: new Date().toISOString()
             })
           };
         }
-        
+
         return {
           statusCode: 500,
           headers: corsHeaders,
@@ -149,6 +182,55 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             error: 'Erreur lors de la récupération des narratives',
             message: error instanceof Error ? error.message : 'Erreur technique inconnue',
             timestamp: new Date().toISOString()
+          })
+        };
+      }
+    }
+
+    // GET /narratives/solution-matrix/{solutionMatrixId}
+    if (normalizedPath.match(/^\/narratives\/solution-matrix\/[\w-]+$/) && event.httpMethod === 'GET') {
+      const solutionMatrixId = event.pathParameters?.solutionMatrixId || 'unknown';
+
+      try {
+        const narratives = await narrativeStorageService.getNarrativesBySolutionMatrix(solutionMatrixId);
+
+        const narrativeMetadata = narratives.map(narrative => ({
+          id: narrative.id,
+          version: narrative.version,
+          createdAt: narrative.createdAt,
+          createdBy: narrative.createdBy,
+          isGenerated: narrative.isGenerated
+        }));
+
+        // Utiliser le service de titre pour obtenir le nom correct
+        let sourceName: string | null = null;
+        try {
+          sourceName = await NarrativeTitleService.generateDisplayTitle(SourceType.SOLUTION_MATRIX, solutionMatrixId);
+        } catch (error) {
+          console.warn('⚠️ Impossible de récupérer le titre de la Solution Matrix:', error);
+          // Pas de fallback - laisser sourceName à null
+        }
+
+        return {
+          statusCode: 200,
+          headers: corsHeaders,
+          body: JSON.stringify({
+            success: true,
+            data: {
+              narratives: narrativeMetadata,
+              sourceType: 'solution-matrix',
+              sourceName: sourceName
+            }
+          })
+        };
+      } catch (error) {
+        console.error('Erreur lors de la récupération des narratives pour la Solution Matrix:', error);
+        return {
+          statusCode: 500,
+          headers: corsHeaders,
+          body: JSON.stringify({
+            success: false,
+            error: 'Erreur serveur lors de la récupération des narratives'
           })
         };
       }
@@ -183,7 +265,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
               data: {
                 narrative: narrative,
                 sourceType: narrative.businessPlanId ? 'business-plan' : narrative.solutionMatrixId ? 'solution-matrix' : 'cvp',
-                sourceName: `Source ${narrative.businessPlanId || narrative.solutionMatrixId || narrative.cvpId}`,
+                sourceName: await getSourceNameForDisplay(narrative),
                 versions: versionMetadata
               },
               timestamp: new Date().toISOString()
@@ -241,7 +323,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
               data: {
                 narrative: narrative,
                 sourceType: narrative.businessPlanId ? 'business-plan' : narrative.solutionMatrixId ? 'solution-matrix' : 'cvp',
-                sourceName: `Source ${narrative.businessPlanId || narrative.solutionMatrixId || narrative.cvpId}`,
+                sourceName: await getSourceNameForDisplay(narrative),
                 versions: versionMetadata
               },
               timestamp: new Date().toISOString()
@@ -352,14 +434,30 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           };
         }
 
-        // Approche optimisée pour réduire les tokens
-        const narrativeResult = await generateOptimizedNarrative(sourceData, sourceTypeEnum, userId, modelId);
-        const generatedContent = narrativeResult.content;
-        const actualPrompt = narrativeResult.prompt;
+        // 🔍 DEBUG: Tracer le flux de génération
+        console.log('🔍 DEBUG GENERATION - Début génération narrative');
+        console.log('🔍 DEBUG GENERATION - sourceType:', sourceType);
+        console.log('🔍 DEBUG GENERATION - sourceId:', sourceId);
+        console.log('🔍 DEBUG GENERATION - userId:', userId);
+
+        // ✅ NOUVEAU: Utiliser le service de génération avec différenciation CVP
+        const narrative = await narrativeGenerationService.generateNarrative(sourceType, sourceId, userId);
+
+        // 🔍 DEBUG: Vérifier le narrative généré
+        console.log('🔍 DEBUG GENERATION - Narrative généré:');
+        console.log('🔍 DEBUG GENERATION - narrative.id:', narrative.id);
+        console.log('🔍 DEBUG GENERATION - narrative.title:', narrative.title);
+        console.log('🔍 DEBUG GENERATION - narrative.content (100 premiers chars):', narrative.content.substring(0, 100));
+        console.log('🔍 DEBUG GENERATION - narrative.cvpId:', narrative.cvpId);
+        console.log('🔍 DEBUG GENERATION - narrative.solutionMatrixId:', narrative.solutionMatrixId);
+        console.log('🔍 DEBUG GENERATION - narrative.businessPlanId:', narrative.businessPlanId);
+
+        const generatedContent = narrative.content;
+        const actualPrompt = narrative.prompt || '';
 
         // Récupérer les narratives existants pour déterminer la prochaine version
         let nextVersion = 1;
-        let narrativeId = randomUUID();
+        let narrativeId = narrative.id; // Utiliser l'ID généré par le service
 
         try {
           let existingNarratives;
@@ -381,20 +479,9 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           console.warn('⚠️ Impossible de récupérer les narratives existants, création d\'un nouveau:', storageError);
         }
 
-        // Créer le narrative avec la version correcte
-        const narrative = {
-          id: narrativeId,
-          version: nextVersion,
-          content: generatedContent,
-          prompt: actualPrompt, // Prompt réel utilisé
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          createdBy: userId,
-          isGenerated: true,
-          businessPlanId: requestBody.businessPlanId,
-          solutionMatrixId: requestBody.solutionMatrixId,
-          cvpId: requestBody.cvpId
-        };
+        // Ajuster le narrative avec l'ID et version corrects
+        narrative.id = narrativeId;
+        narrative.version = nextVersion;
 
         // Essayer de le stocker
         try {
@@ -411,6 +498,27 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
         const allVersions = await getAllVersionsForResponse(sourceType, sourceId);
 
+        // Utiliser le service de titre pour obtenir le nom correct
+        let sourceName: string | null = null;
+        try {
+          sourceName = await getSourceNameForDisplay(narrative);
+        } catch (error) {
+          console.warn('⚠️ Impossible de récupérer le titre après génération:', error);
+          // Essayer avec le service de titre direct
+          try {
+            if (sourceType === 'business-plan') {
+              sourceName = await NarrativeTitleService.generateDisplayTitle(SourceType.BUSINESS_PLAN, sourceId);
+            } else if (sourceType === 'solution-matrix') {
+              sourceName = await NarrativeTitleService.generateDisplayTitle(SourceType.SOLUTION_MATRIX, sourceId);
+            } else {
+              sourceName = await NarrativeTitleService.generateDisplayTitle(SourceType.CVP, sourceId);
+            }
+          } catch (titleError) {
+            console.warn('⚠️ Impossible de récupérer le titre avec le service direct:', titleError);
+            // Pas de fallback - laisser sourceName à null
+          }
+        }
+
         return {
           statusCode: 201,
           headers: corsHeaders,
@@ -419,7 +527,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             data: {
               narrative: narrative,
               sourceType: sourceType,
-              sourceName: `Generated for ${sourceId}`,
+              sourceName: sourceName,
               versions: allVersions
             },
             timestamp: new Date().toISOString()
@@ -466,6 +574,27 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
           isGenerated: v.isGenerated
         }));
 
+        // Utiliser le service de titre pour obtenir le nom correct
+        let sourceName: string | null = null;
+        try {
+          sourceName = await getSourceNameForDisplay(updatedNarrative);
+        } catch (error) {
+          console.warn('⚠️ Impossible de récupérer le titre après mise à jour:', error);
+          // Essayer avec le service de titre direct
+          try {
+            if (updatedNarrative.businessPlanId) {
+              sourceName = await NarrativeTitleService.generateDisplayTitle(SourceType.BUSINESS_PLAN, updatedNarrative.businessPlanId);
+            } else if (updatedNarrative.solutionMatrixId) {
+              sourceName = await NarrativeTitleService.generateDisplayTitle(SourceType.SOLUTION_MATRIX, updatedNarrative.solutionMatrixId);
+            } else if (updatedNarrative.cvpId) {
+              sourceName = await NarrativeTitleService.generateDisplayTitle(SourceType.CVP, updatedNarrative.cvpId);
+            }
+          } catch (titleError) {
+            console.warn('⚠️ Impossible de récupérer le titre avec le service direct:', titleError);
+            // Pas de fallback - laisser sourceName à null
+          }
+        }
+
         return {
           statusCode: 200,
           headers: corsHeaders,
@@ -474,7 +603,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             data: {
               narrative: updatedNarrative,
               sourceType: updatedNarrative.businessPlanId ? 'business-plan' : updatedNarrative.solutionMatrixId ? 'solution-matrix' : 'cvp',
-              sourceName: `Updated ${id}`,
+              sourceName: sourceName,
               versions: versionMetadata
             },
             timestamp: new Date().toISOString()
@@ -753,281 +882,15 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
   }
 };
 
-// Fonction helper pour construire le prompt simplifié
-function buildSimplePrompt(sourceData: any, sourceType: SourceType, userName: string): string {
+// ============================================================================
+// CODE LEGACY SUPPRIMÉ - Utilisation du nouveau système modulaire
+// ============================================================================
 
-  // Extraire les données nettoyées et pertinentes
-  const cleanData = extractCleanData(sourceData, sourceType);
+// ANCIEN CODE SUPPRIMÉ: buildSimplePrompt() avec dates "Décembre 2023 - Août 2027"
+// REMPLACÉ PAR: Architecture modulaire avec générateurs spécialisés
 
-  const prompt = `TÂCHE: Rédiger un business plan AWS Partnership (3500 caractères max)
-
-CONTEXTE:
-- Rôle: Alliance Lead AWS
-- Audience: Exécutifs partenaire + Leadership AWS
-- Période: Décembre 2023 - Août 2027
-- Focus: Cloud Migration (maturité 3/5)
-
-DONNÉES:
-${cleanData}
-
-DIRECTIVE STRATÉGIQUE BASÉE SUR L'EXPÉRIENCE TERRAIN:
-Les votes reflètent l'expérience business concrète de l'équipe. IMPÉRATIVEMENT:
-- Justifier chaque priorité par les DATA POINTS concrets (références clients = business existant, offres packagées = go-to-market mature, insights = potentiel identifié)
-- Présenter les secteurs/services votés comme des choix éclairés par l'expérience client réelle
-- Différencier clairement: BUSINESS EXISTANT (références) vs GO-TO-MARKET MATURE (offres) vs POTENTIEL IDENTIFIÉ (analyses)
-- Concentrer 80% du narrative sur les éléments votés avec leurs justifications business
-
-FORMAT: 7 paragraphes fluides couvrant (SANS TITRES DE SECTIONS):
-1. Vision stratégique du partenariat basée sur les priorités identifiées (ne pas écrire ce titre)
-2. Défis business actuels dans les secteurs prioritaires (ne pas écrire ce titre)
-3. Solutions AWS proposées alignées sur les gammes prioritaires (ne pas écrire ce titre)
-4. Bénéfices et risques des choix stratégiques priorisés (ne pas écrire ce titre)
-5. Recommandations basées sur la priorisation consensuelle (ne pas écrire ce titre)
-6. Roadmap (workstreams) orientée priorités stratégiques (ne pas écrire ce titre)
-7. Appel à l'action sur les axes prioritaires (ne pas écrire ce titre)
-
-STYLE:
-- Français professionnel
-- Phrases courtes (15-20 mots)
-- INTERDICTION ABSOLUE: pas de titres, sous-titres, listes, gras, formatage
-- INTERDICTION ABSOLUE: ne pas écrire "Vision stratégique", "Défis business", etc.
-- Ton: données factuelles, humble, orienté consensus d'équipe
-- Style dissertation: flux narratif continu
-- Vocabulaire de priorisation: "priorité stratégique", "consensus d'équipe", "choix orientés"
-
-IMPORTANT: 
-- Commencer directement par le contenu, sans introduction ni titre
-- Chaque paragraphe doit commencer directement par son contenu substantiel
-- Flux narratif continu comme une dissertation
-- Intégrer naturellement les notions de priorisation et consensus dans le texte`;
-
-  return prompt;
-}
-
-// Fonction helper pour extraire les données nettoyées
-function extractCleanData(sourceData: any, sourceType: SourceType): string {
-
-  let dataText = '';
-
-  // Informations de base
-  dataText += `Source: ${sourceData.name}\n`;
-  if (sourceData.description) {
-    dataText += `Description: ${sourceData.description}\n`;
-  }
-
-  // Données spécifiques selon le type
-  if (sourceType === SourceType.SOLUTION_MATRIX) {
-    const matrixData = sourceData.data;
-
-    if (matrixData.verticalHeaders && matrixData.horizontalHeaders) {
-      dataText += `\nSecteurs clients: ${matrixData.verticalHeaders.join(', ')}\n`;
-      dataText += `Gammes de services: ${matrixData.horizontalHeaders.join(', ')}\n`;
-
-      // Analyser les votes avec les données business concrètes qui les justifient
-      if (matrixData.voting && matrixData.cells) {
-        const { verticalVotes, horizontalVotes } = matrixData.voting;
-        const cells = matrixData.cells;
-
-        // Analyser les secteurs clients votés avec leurs data points
-        const votedVerticals = matrixData.verticalHeaders
-          .map((header: string, index: number) => ({
-            name: header,
-            votes: verticalVotes[index] || 0,
-            index
-          }))
-          .filter((item: any) => item.votes > 0)
-          .sort((a: any, b: any) => b.votes - a.votes);
-
-        // Analyser les gammes de services votées avec leurs data points
-        const votedHorizontals = matrixData.horizontalHeaders
-          .map((header: string, index: number) => ({
-            name: header,
-            votes: horizontalVotes[index] || 0,
-            index
-          }))
-          .filter((item: any) => item.votes > 0)
-          .sort((a: any, b: any) => b.votes - a.votes);
-
-
-
-        // Analyser les secteurs clients prioritaires avec leurs justifications business
-        if (votedVerticals.length > 0) {
-          dataText += `\nSECTEURS CLIENTS PRIORISÉS (avec justifications business):\n`;
-
-          votedVerticals.forEach((vertical: any) => {
-            dataText += `\n${vertical.name} (${vertical.votes} votes):\n`;
-
-            // Analyser toutes les cellules de ce secteur pour extraire les data points
-            const sectorDataPoints = {
-              customerReferences: [] as string[],
-              packagedOfferings: [] as string[],
-              businessInsights: [] as string[]
-            };
-
-            matrixData.horizontalHeaders.forEach((_header: string, hIndex: number) => {
-              const cell = cells[`${hIndex}-${vertical.index}`];
-              if (cell && cell.content) {
-                // Extraire les références clients
-                if (cell.content.linkedReferences) {
-                  cell.content.linkedReferences.forEach((ref: any) => {
-                    sectorDataPoints.customerReferences.push(ref.displayName);
-                  });
-                }
-
-                // Extraire les offres packagées
-                if (cell.content.linkedOfferings) {
-                  cell.content.linkedOfferings.forEach((offering: any) => {
-                    sectorDataPoints.packagedOfferings.push(offering.displayName);
-                  });
-                }
-
-                // Extraire les insights business (textes libres)
-                if (cell.content.customTexts) {
-                  cell.content.customTexts.forEach((text: any) => {
-                    if (text.text && text.text.length > 20) {
-                      sectorDataPoints.businessInsights.push(text.text);
-                    }
-                  });
-                }
-              }
-            });
-
-            // Présenter les data points qui justifient la priorisation
-            if (sectorDataPoints.customerReferences.length > 0) {
-              dataText += `  BUSINESS EXISTANT: ${sectorDataPoints.customerReferences.join(', ')}\n`;
-            }
-            if (sectorDataPoints.packagedOfferings.length > 0) {
-              dataText += `  GO-TO-MARKET MATURE: ${sectorDataPoints.packagedOfferings.join(', ')}\n`;
-            }
-            if (sectorDataPoints.businessInsights.length > 0) {
-              dataText += `  POTENTIEL IDENTIFIÉ: ${sectorDataPoints.businessInsights.slice(0, 2).join(' | ')}\n`;
-            }
-
-
-          });
-        }
-
-        // Analyser les gammes de services prioritaires avec leurs justifications
-        if (votedHorizontals.length > 0) {
-          dataText += `\nGAMMES DE SERVICES PRIORISÉES (avec justifications business):\n`;
-
-          votedHorizontals.forEach((horizontal: any) => {
-            dataText += `\n${horizontal.name} (${horizontal.votes} votes):\n`;
-
-            // Analyser toutes les cellules de cette gamme pour extraire les data points
-            const serviceDataPoints = {
-              customerReferences: [] as string[],
-              packagedOfferings: [] as string[],
-              businessInsights: [] as string[]
-            };
-
-            matrixData.verticalHeaders.forEach((_header: string, vIndex: number) => {
-              const cell = cells[`${horizontal.index}-${vIndex}`];
-              if (cell && cell.content) {
-                // Extraire les références clients
-                if (cell.content.linkedReferences) {
-                  cell.content.linkedReferences.forEach((ref: any) => {
-                    serviceDataPoints.customerReferences.push(ref.displayName);
-                  });
-                }
-
-                // Extraire les offres packagées
-                if (cell.content.linkedOfferings) {
-                  cell.content.linkedOfferings.forEach((offering: any) => {
-                    serviceDataPoints.packagedOfferings.push(offering.displayName);
-                  });
-                }
-
-                // Extraire les insights business
-                if (cell.content.customTexts) {
-                  cell.content.customTexts.forEach((text: any) => {
-                    if (text.text && text.text.length > 20) {
-                      serviceDataPoints.businessInsights.push(text.text);
-                    }
-                  });
-                }
-              }
-            });
-
-            // Présenter les data points qui justifient la priorisation
-            if (serviceDataPoints.customerReferences.length > 0) {
-              dataText += `  BUSINESS EXISTANT: ${serviceDataPoints.customerReferences.join(', ')}\n`;
-            }
-            if (serviceDataPoints.packagedOfferings.length > 0) {
-              dataText += `  GO-TO-MARKET MATURE: ${serviceDataPoints.packagedOfferings.join(', ')}\n`;
-            }
-            if (serviceDataPoints.businessInsights.length > 0) {
-              dataText += `  POTENTIEL IDENTIFIÉ: ${serviceDataPoints.businessInsights.slice(0, 2).join(' | ')}\n`;
-            }
-
-
-          });
-        }
-
-        // Identifier les intersections stratégiques les plus riches en data points
-        const strategicIntersections: string[] = [];
-        votedVerticals.slice(0, 2).forEach((vertical: any) => {
-          votedHorizontals.slice(0, 2).forEach((horizontal: any) => {
-            const cell = cells[`${horizontal.index}-${vertical.index}`];
-            if (cell && cell.content) {
-              const refCount = cell.content.linkedReferences?.length || 0;
-              const offeringCount = cell.content.linkedOfferings?.length || 0;
-              const textCount = cell.content.customTexts?.length || 0;
-
-              if (refCount > 0 || offeringCount > 0 || textCount > 0) {
-                let intersectionDesc = `[${vertical.name} × ${horizontal.name}]: `;
-                if (refCount > 0) intersectionDesc += `${refCount} références clients, `;
-                if (offeringCount > 0) intersectionDesc += `${offeringCount} offres packagées, `;
-                if (textCount > 0) intersectionDesc += `${textCount} analyses business`;
-
-                strategicIntersections.push(intersectionDesc);
-              }
-            }
-          });
-        });
-
-        if (strategicIntersections.length > 0) {
-          dataText += `\nINTERSECTIONS STRATÉGIQUES (zones à fort potentiel business):\n${strategicIntersections.join('\n')}\n`;
-        }
-      }
-    }
-  } else {
-    // CVP
-    const cvpData = sourceData.data;
-    if (cvpData.problem) dataText += `\nProblème: ${cvpData.problem}\n`;
-    if (cvpData.solution) dataText += `Solution: ${cvpData.solution}\n`;
-    if (cvpData.benefits) dataText += `Bénéfices: ${cvpData.benefits}\n`;
-  }
-
-  // Données de la roadmap
-  if (sourceData.roadmap) {
-    const roadmap = sourceData.roadmap;
-
-    if (roadmap.workstreams && roadmap.workstreams.length > 0) {
-      dataText += `\nWorkstreams détaillés:\n`;
-      roadmap.workstreams.forEach((ws: any) => {
-        dataText += `- ${ws.name}: ${ws.description || 'Workstream stratégique'}\n`;
-
-        // Ajouter les activités si elles existent
-        if (ws.activities && ws.activities.length > 0) {
-          const activitiesText = ws.activities
-            .map((act: any) => `${act.name}${act.startDate && act.endDate ? ` (${act.startDate} - ${act.endDate})` : ''}`)
-            .join(', ');
-          dataText += `  Activités: ${activitiesText}\n`;
-        }
-      });
-    }
-
-    if (roadmap.milestones && roadmap.milestones.length > 0) {
-      dataText += `\nJalons critiques:\n`;
-      roadmap.milestones.forEach((ms: any) => {
-        dataText += `- ${ms.name} (${ms.targetDate || 'Date à définir'}): ${ms.description || 'Jalon stratégique'}\n`;
-      });
-    }
-  }
-
-  return dataText;
-}
+// ANCIEN CODE SUPPRIMÉ: extractCleanData() - logique d'extraction legacy
+// REMPLACÉ PAR: Générateurs spécialisés avec extraction dédiée par type
 
 // Interface pour le résultat de validation de matrice
 interface MatrixValidationResult {

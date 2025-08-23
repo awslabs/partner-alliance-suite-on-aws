@@ -9,6 +9,7 @@ export interface Narrative {
   cvpId?: string;
   businessPlanId?: string;     // ID du Business Plan associé (nouveau)
   content: string;
+  title?: string;  // Titre personnalisé du narrative (pour CVP notamment)
   prompt?: string;  // Prompt utilisé pour générer le narrative
   createdAt: string;
   updatedAt: string;
