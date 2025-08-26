@@ -93,7 +93,7 @@ describe('SwotService', () => {
 
       const result = await SwotService.create(createRequest);
 
-      expect(apiService.post).toHaveBeenCalledWith('/swot', createRequest);
+      expect(apiService.post).toHaveBeenCalledWith('/swot/bp-123/items', createRequest);
       expect(result).toEqual(mockSwotItem);
     });
   });
@@ -115,7 +115,7 @@ describe('SwotService', () => {
 
       const result = await SwotService.update('swot-1', updateRequest);
 
-      expect(apiService.put).toHaveBeenCalledWith('/swot/swot-1', updateRequest);
+      expect(apiService.put).toHaveBeenCalledWith('/swot/items/swot-1', updateRequest);
       expect(result).toEqual(updatedItem);
     });
   });
@@ -130,7 +130,7 @@ describe('SwotService', () => {
 
       await SwotService.delete('swot-1');
 
-      expect(apiService.delete).toHaveBeenCalledWith('/swot/swot-1');
+      expect(apiService.delete).toHaveBeenCalledWith('/swot/items/swot-1');
     });
   });
 

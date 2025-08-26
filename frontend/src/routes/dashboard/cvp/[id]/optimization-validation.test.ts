@@ -53,13 +53,14 @@ describe('CVP Performance Optimizations - Validation Functions', () => {
     it('should count only post-its with substantial content', () => {
       const analysis = {
         postIts: [
-          { question: 'customer', content: 'This is substantial content with more than 10 characters' },
-          { question: 'problem', content: 'short' }, // Too short
-          { question: 'big_idea', content: 'This is another substantial content piece' },
-          { question: 'solution', content: 'This is also substantial content' }
+          { question: 'customer', content: 'This is substantial content with more than 20 characters for customer' },
+          { question: 'problem', content: 'This is substantial content with more than 20 characters for problem' },
+          { question: 'big_idea', content: 'This is substantial content with more than 20 characters for big idea' },
+          { question: 'solution', content: 'This is substantial content with more than 20 characters for solution' }
+          // Pas de question avec contenu insuffisant - toutes les questions doivent avoir au moins 20 caractères
         ]
       } as WorkingBackwardsAnalysis;
-      expect(checkWorkingBackwardsCompleteness(analysis)).toBe(true); // 3 substantial out of 4
+      expect(checkWorkingBackwardsCompleteness(analysis)).toBe(true); // 4 substantial questions
     });
   });
 

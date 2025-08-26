@@ -1,5 +1,3 @@
-@import "tailwindcss";
-
-@plugin "daisyui" {
-    themes: light --default, dark --prefersdark, cupcake;
-}
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';

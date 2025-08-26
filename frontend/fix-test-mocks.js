@@ -36,7 +36,6 @@ function fixNarrativeListResponseMocks(filePath) {
 
   if (modified) {
     fs.writeFileSync(filePath, content, 'utf8');
-    console.log(`✅ Fixed: ${filePath}`);
   }
 }
 
@@ -61,7 +60,6 @@ function findTestFiles(dir) {
 
 // Exécuter les corrections
 const testFiles = findTestFiles('./src');
-console.log(`🔍 Found ${testFiles.length} test files`);
 
 for (const file of testFiles) {
   try {
@@ -70,5 +68,4 @@ for (const file of testFiles) {
     console.error(`❌ Error processing ${file}:`, error.message);
   }
 }
-
-console.log('🎉 Test mock fixes completed!');
+

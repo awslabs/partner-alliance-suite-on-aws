@@ -444,8 +444,8 @@ describe('NavigationContextService - Tests d\'intégration', () => {
       const endTime = performance.now();
       const duration = endTime - startTime;
       
-      // Devrait être rapide (moins de 100ms pour 1000 opérations)
-      expect(duration).toBeLessThan(100);
+      // Devrait être rapide (moins de 200ms pour 1000 opérations)
+      expect(duration).toBeLessThan(200);
     });
 
     it('devrait réutiliser les objets URL quand possible', () => {

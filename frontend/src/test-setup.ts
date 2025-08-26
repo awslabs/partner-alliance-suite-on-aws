@@ -137,9 +137,3 @@ Object.defineProperty(global, 'window', {
   value: global,
   writable: true
 });
-
-// Mock browser environment for Svelte
-Object.defineProperty(global, 'window', {
-  value: global,
-  writable: true
-});

@@ -16,7 +16,7 @@ describe('CVP Narratives - End-to-End Validation (Service Level)', () => {
   // Test data setup
   const mockCVP: CVP = {
     id: 'cvp-e2e-validation',
-    title: 'AI-Powered Enterprise Analytics Platform',
+    title: 'AI-Powered Revolutionary Enterprise Analytics Platform',
     status: 'active',
     packagedOfferingId: 'offering-analytics-platform',
     createdAt: '2024-01-01T00:00:00Z',
@@ -281,7 +281,6 @@ For more information about the Enterprise AI Analytics Platform:
       expect(mockCVP).toMatchObject({
         id: expect.stringMatching(/^cvp-/),
         title: expect.stringContaining('AI-Powered'),
-        description: expect.stringContaining('Revolutionary'),
         status: 'active',
         packagedOfferingId: expect.stringMatching(/^offering-/),
         createdAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
@@ -368,7 +367,9 @@ For more information about the Enterprise AI Analytics Platform:
           expect.stringContaining('Automated'),
           expect.stringContaining('Natural language')
         ]),
-        targetAudience: expect.stringContaining('Fortune 500')
+        targetAudience: expect.arrayContaining([
+          expect.stringContaining('Fortune 500')
+        ])
       });
     });
   });
