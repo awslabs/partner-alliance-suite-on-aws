@@ -1,17 +1,10 @@
 import { defineConfig } from 'vitest/config';
-import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { sveltekit } from '@sveltejs/kit/vite';
 import path from 'path';
 
 export default defineConfig({
   plugins: [
-    svelte({
-      hot: !process.env.VITEST,
-      compilerOptions: {
-        // Enable client-side compilation for tests
-        hydratable: true,
-        css: 'external'
-      }
-    })
+    sveltekit()
   ],
   resolve: {
     alias: {

@@ -1,5 +1,24 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 
+// Mock des dépendances potentiellement circulaires AVANT tout
+vi.mock('$lib/stores/auth', () => ({
+  authActions: {
+    signOut: vi.fn(),
+    refreshTokens: vi.fn(),
+    getAccessToken: vi.fn().mockResolvedValue('mock-token'),
+    handleAuthError: vi.fn()
+  }
+}));
+
+vi.mock('$lib/services/api.service', () => ({
+  apiService: {
+    get: vi.fn(),
+    post: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn()
+  }
+}));
+
 // Mock SvelteKit modules
 vi.mock('$app/navigation', () => ({
   goto: vi.fn()

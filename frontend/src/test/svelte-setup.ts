@@ -1,6 +1,17 @@
 // Configuration spécifique pour les tests Svelte
 import { vi } from 'vitest';
 
+// Force browser environment
+Object.defineProperty(globalThis, 'window', {
+  value: globalThis,
+  writable: true
+});
+
+Object.defineProperty(globalThis, 'document', {
+  value: globalThis.document || {},
+  writable: true
+});
+
 // Mock du module $app/environment pour forcer browser = true
 vi.mock('$app/environment', () => ({
   browser: true,

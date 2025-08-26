@@ -2,6 +2,25 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount } from 'svelte';
 import type { ActionConfig, ActionType } from './types.js';
 
+// Mock des dépendances potentiellement circulaires AVANT tout
+vi.mock('$lib/stores/auth', () => ({
+  authActions: {
+    signOut: vi.fn(),
+    refreshTokens: vi.fn(),
+    getAccessToken: vi.fn().mockResolvedValue('mock-token'),
+    handleAuthError: vi.fn()
+  }
+}));
+
+vi.mock('$lib/services/api.service', () => ({
+  apiService: {
+    get: vi.fn(),
+    post: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn()
+  }
+}));
+
 // Mock du composant Icon pour les tests
 vi.mock('$lib/components/ui/Icon.svelte', () => ({
   default: class MockIcon {
