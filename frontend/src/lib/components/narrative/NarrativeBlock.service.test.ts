@@ -72,7 +72,6 @@ describe('NarrativeBlock - Service Integration Tests', () => {
                 version: 1,
                 isGenerated: true,
                 createdAt: '2024-01-01T00:00:00Z',
-                updatedAt: '2024-01-01T00:00:00Z',
                 createdBy: 'test-user'
             }
         ],
@@ -166,7 +165,7 @@ describe('NarrativeBlock - Service Integration Tests', () => {
         });
 
         it('should handle DOCX download', async () => {
-            const mockNarrative: Narrative = mockNarrativeResponse.narrative;
+            const mockNarrative: Narrative = mockNarrativeResponse.narrative!;
             vi.mocked(narrativeService.downloadDocx).mockResolvedValue(undefined);
 
             await narrativeService.downloadDocx(mockNarrative, 'Test CVP');
