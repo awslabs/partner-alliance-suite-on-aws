@@ -85,7 +85,16 @@ npm run preview                # Preview production build
 npm run test                   # Run tests
 npm run test:watch             # Watch mode testing
 npm run test:coverage          # Coverage report
-npm run check                  # Type checking
+
+# TypeScript Verification (Enhanced System)
+npm run check                  # Full project type checking (182+ errors)
+npm run check:filter -- [path] # Filtered type checking (recommended)
+npm run check:types            # Check types only (0 errors ✅)
+npm run check:services         # Check services only (32 errors)
+npm run check:components       # Check components only
+npm run check:stores           # Check stores only
+npm run check:utils            # Check utils only
+npm run check:cvp              # Check CVP routes only
 ```
 
 ### Backend/CDK Development
@@ -212,6 +221,171 @@ npx jest --testNamePattern="should put item successfully"
 npx jest --testPathPattern="dynamodb-client"
 npx jest test/domains/shared/infrastructure/
 ```
+
+## TypeScript Verification System (Enhanced)
+
+### ❌ Problem with Standard Approach
+The standard `npm run check` command verifies the entire project (182+ errors), making it difficult to:
+- Focus on specific areas
+- Fix errors incrementally
+- Get quick feedback on changes
+- Maintain development velocity
+
+### ✅ Enhanced Filtering System
+
+**Core Script**: `frontend/scripts/check-filtered.js`
+- Creates temporary `tsconfig.json` with only target files
+- Provides real filtering (not just workspace-based)
+- Shows exact error count per scope
+- Enables incremental error fixing
+
+### Available Commands
+
+#### Flexible Filtering
+```bash
+# Target specific files or directories
+npm run check:filter -- src/shared-types.ts           # Single file
+npm run check:filter -- src/lib/types                 # Directory
+npm run check:filter -- src/routes/dashboard/cvp      # Specific route
+npm run check:filter -- src/lib/components/swot       # Component subset
+```
+
+#### Predefined Scopes
+```bash
+npm run check:types        # Type definitions (0 errors ✅)
+npm run check:services     # Service layer (32 errors)
+npm run check:components   # UI components
+npm run check:stores       # Svelte stores
+npm run check:utils        # Utility functions
+npm run check:cvp          # CVP-specific code
+```
+
+### Error Reduction Results
+
+| Scope | Errors | Files | Status |
+|-------|--------|-------|--------|
+| **Full Project** | 182+ | 15+ | ❌ Unmanageable |
+| **Types Directory** | 0 | 8 | ✅ Clean |
+| **Services Directory** | 32 | 9 | ✅ Manageable |
+| **Single Test File** | 91 | 7 | ✅ Focused |
+
+### Recommended Workflow
+
+#### 1. Identify Clean Areas First
+```bash
+npm run check:types        # Should show 0 errors
+npm run check:utils        # Check utility functions
+```
+
+#### 2. Fix Manageable Scopes
+```bash
+npm run check:services     # 32 errors - tackle in batches of 5-10
+npm run check:stores       # Check store implementations
+```
+
+#### 3. Address Complex Areas Last
+```bash
+npm run check:cvp          # Large test files with many errors
+npm run check:components   # Complex component interactions
+```
+
+#### 4. Incremental Fixing Strategy
+```bash
+# Fix 5-10 errors at a time
+npm run check:filter -- src/lib/services/narrative.service.ts
+# Make fixes
+npm run check:filter -- src/lib/services/narrative.service.ts
+# Verify fixes, repeat
+```
+
+### Common Error Patterns & Solutions
+
+#### Missing Properties in Types
+```typescript
+// ❌ Error: Property 'createdBy' missing in NarrativeMetadata
+{ id: 'test', version: 1, createdAt: '2024-01-01', isGenerated: true }
+
+// ✅ Solution: Add missing property
+{ id: 'test', version: 1, createdAt: '2024-01-01', isGenerated: true, createdBy: 'user' }
+```
+
+#### Incomplete API Response Types
+```typescript
+// ❌ Error: Missing 'sourceType', 'sourceName' in NarrativeListResponse
+{ narratives: [] }
+
+// ✅ Solution: Complete the response structure
+{ narratives: [], sourceType: 'cvp', sourceName: 'Test CVP' }
+```
+
+#### Missing Type Exports
+```typescript
+// ❌ Error: Module has no exported member 'CVP'
+import type { CVP } from '$lib/types';
+
+// ✅ Solution: Add export to types/index.ts or use correct import path
+import type { CVP } from '$lib/types/cvp';
+```
+
+### Integration with Development Workflow
+
+#### Before Making Changes
+```bash
+# Check current state of area you're working on
+npm run check:filter -- src/lib/components/narrative
+```
+
+#### During Development
+```bash
+# Quick verification of changes
+npm run check:filter -- src/lib/services/narrative.service.ts
+```
+
+#### Before Committing
+```bash
+# Verify no new errors introduced
+npm run check:filter -- [modified-directory]
+# Full check periodically
+npm run check
+```
+
+### Performance Benefits
+
+- **Faster feedback**: 2-5 seconds vs 10-15 seconds for full check
+- **Focused errors**: Only relevant errors shown
+- **Incremental progress**: Track improvements per area
+- **Reduced cognitive load**: Manageable error counts
+
+### Best Practices for Error Fixing
+
+#### ✅ DO
+- **Fix errors in batches of 5-10** to maintain focus
+- **Start with 0-error directories** to build confidence
+- **Use filtered checks** for rapid iteration
+- **Verify fixes immediately** with targeted checks
+- **Document complex fixes** for future reference
+
+#### ❌ DON'T
+- **Try to fix all errors at once** (overwhelming)
+- **Ignore type errors** in favor of runtime testing only
+- **Create temporary files** for debugging (use filtering instead)
+- **Skip verification** after making changes
+- **Mix error fixing with feature development**
+
+### Monitoring Progress
+
+#### Track Improvements
+```bash
+# Before fixing
+npm run check:services 2>&1 | grep "found.*errors" 
+# After fixing batch
+npm run check:services 2>&1 | grep "found.*errors"
+```
+
+#### Set Goals
+- **Short-term**: Reduce service errors from 32 to <20
+- **Medium-term**: Achieve 0 errors in all type definitions
+- **Long-term**: <50 total errors across entire project
 
 ## Narrative Generators Development Guidelines
 
