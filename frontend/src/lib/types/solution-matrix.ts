@@ -167,8 +167,8 @@ export interface WorkstreamConfig {
   description?: string;
   activities: ActivityConfig[];
   milestones: MilestoneConfig[];
-  color?: string;     // Optionnel pour compatibilité
-  order?: number;     // Optionnel pour compatibilité
+  color: string;      // Requis pour compatibilité avec RoadmapWorkstream
+  order: number;      // Requis pour compatibilité avec RoadmapWorkstream
 }
 
 export interface RoadmapConfig {

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
+import '@testing-library/jest-dom';
 import CVPPage from './+page.svelte';
 import { selectedCVP, cvpActions, cvpStore } from '$lib/stores/cvp';
 import { workingBackwardsActions, workingBackwardsStore } from '$lib/stores/working-backwards';
@@ -7,7 +8,8 @@ import { packagedOfferingsService } from '$lib/services/packaged-offerings.servi
 import { narrativeService } from '$lib/services/narrative.service';
 import { bedrockService } from '$lib/services/bedrock.service';
 import { checkWorkingBackwardsCompleteness, validateCVPNarrativePrerequisites } from '$lib/utils/cvp-helpers';
-import type { CVP, WorkingBackwardsAnalysis, PackagedOffering, Narrative, NarrativeResponse, BedrockModel } from '$lib/types';
+import type { CVP, WorkingBackwardsAnalysis, PackagedOffering } from '$lib/types/domains.types';
+import type { Narrative, NarrativeResponse, BedrockModel } from '$lib/types';
 
 // Mock all dependencies
 vi.mock('$app/navigation');
@@ -23,7 +25,6 @@ describe('CVP Page - End-to-End Integration Tests', () => {
   const mockCVP: CVP = {
     id: 'cvp-123',
     title: 'Enterprise Cloud Migration Solution',
-    description: 'Comprehensive solution for enterprise cloud migration',
     status: 'active',
     packagedOfferingId: 'offering-123',
     createdAt: '2024-01-01T00:00:00Z',
@@ -38,35 +39,88 @@ describe('CVP Page - End-to-End Integration Tests', () => {
     postIts: [
       { 
         id: '1', 
-        question: 'customer', 
+        analysisId: 'wb-123',
+        question: 'customer' as any, 
         content: 'Large enterprises (1000+ employees) with complex on-premises infrastructure looking to migrate to AWS for cost optimization, scalability, and innovation acceleration',
-        position: { x: 100, y: 100 }
+        votes: 0,
+        position: { x: 100, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       },
       { 
         id: '2', 
-        question: 'problem', 
+        analysisId: 'wb-123',
+        question: 'problem' as any, 
         content: 'Current migration processes are taking 12-18 months, causing significant business disruption, high costs, and delayed time-to-value. Manual processes are error-prone and require extensive specialized expertise.',
-        position: { x: 200, y: 100 }
+        votes: 0,
+        position: { x: 200, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       },
       { 
         id: '3', 
-        question: 'big_idea', 
+        analysisId: 'wb-123',
+        question: 'big_idea' as any, 
         content: 'AI-powered automated migration platform that reduces migration time by 70% while ensuring zero downtime and automatic optimization for cloud-native architectures.',
-        position: { x: 300, y: 100 }
+        votes: 0,
+        position: { x: 300, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       },
       { 
         id: '4', 
-        question: 'solution', 
+        analysisId: 'wb-123',
+        question: 'validation' as any, 
         content: 'Integrated platform combining AWS Migration Hub, Database Migration Service, and proprietary AI algorithms for automated discovery, assessment, migration planning, and execution with continuous monitoring.',
-        position: { x: 400, y: 100 }
+        votes: 0,
+        position: { x: 400, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       },
       { 
         id: '5', 
-        question: 'benefits', 
+        analysisId: 'wb-123',
+        question: 'experience' as any, 
         content: '70% faster migration, 50% cost reduction, zero downtime, automatic rightsizing, built-in security compliance, and 24/7 monitoring with predictive issue resolution.',
-        position: { x: 500, y: 100 }
+        votes: 0,
+        position: { x: 500, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       }
     ],
+    connections: [],
+    currentStep: 'customer',
+    isCompleted: true,
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'user-123'
@@ -91,7 +145,16 @@ describe('CVP Page - End-to-End Integration Tests', () => {
       'Zero downtime migration',
       'Automated compliance validation'
     ],
-    targetAudience: 'Enterprise customers with complex on-premises infrastructure',
+    targetAudience: ['Enterprise customers with complex on-premises infrastructure'],
+    version: '1.0',
+    category: 'Migration',
+    features: ['AI-powered automation', 'Zero downtime', 'Compliance validation'],
+    prerequisites: ['AWS Account', 'On-premises infrastructure assessment'],
+    tags: ['migration', 'ai', 'enterprise'],
+    customerReferenceIds: ['ref-1', 'ref-2'],
+    deliverables: ['Migration Plan', 'Automated Scripts', 'Documentation'],
+    duration: { min: 3, max: 6, unit: 'months' },
+    pricing: { model: 'custom', description: 'Contact for pricing' },
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'user-123'
@@ -102,8 +165,9 @@ describe('CVP Page - End-to-End Integration Tests', () => {
       id: 'anthropic.claude-3-5-sonnet-20241022-v2:0',
       name: 'Claude 3.5 Sonnet v2',
       provider: 'Anthropic',
-      inputTokenLimit: 200000,
-      outputTokenLimit: 8192
+      description: 'Advanced AI model for text generation',
+      maxTokens: 200000,
+      supportsStreaming: true
     }
   ];
 
@@ -177,9 +241,12 @@ For more information about the Cloud Migration Accelerator:
         id: 'narrative-123',
         version: 1,
         createdAt: '2024-01-01T10:00:00Z',
-        isGenerated: true
+        isGenerated: true,
+        createdBy: 'test-user'
       }
-    ]
+    ],
+    sourceType: 'cvp',
+    sourceName: 'Test CVP'
   };
 
   beforeEach(() => {
@@ -198,7 +265,13 @@ For more information about the Cloud Migration Accelerator:
     });
     
     vi.mocked(cvpStore).subscribe = vi.fn((callback) => {
-      callback({ error: null, loading: false });
+      callback({ 
+        items: [mockCVP], 
+        pagination: { page: 1, limit: 10, total: 1, totalPages: 1 },
+        filters: { search: '', status: '' },
+        error: null, 
+        loading: false 
+      });
       return () => {};
     });
     
@@ -207,6 +280,10 @@ For more information about the Cloud Migration Accelerator:
       callback({ 
         currentAnalysis: mockWorkingBackwards,
         loadedCvpId: 'cvp-123',
+        postIts: mockWorkingBackwards.postIts,
+        editMode: false,
+        currentStep: 'customer',
+        selectedPostIt: null,
         loading: false,
         error: null
       });
@@ -220,7 +297,8 @@ For more information about the Cloud Migration Accelerator:
     // Mock services
     vi.mocked(packagedOfferingsService.getPackagedOffering).mockResolvedValue({
       success: true,
-      data: mockPackagedOffering
+      data: mockPackagedOffering,
+      timestamp: '2024-01-01T00:00:00Z'
     });
     
     vi.mocked(bedrockService.getAvailableModels).mockResolvedValue(mockBedrockModels);
@@ -230,7 +308,9 @@ For more information about the Cloud Migration Accelerator:
     vi.mocked(bedrockService.findDefaultModel).mockReturnValue(mockBedrockModels[0]);
     
     vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-      narratives: []
+      narratives: [],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
     });
     vi.mocked(narrativeService.generateNarrative).mockResolvedValue(mockNarrativeResponse);
     vi.mocked(narrativeService.downloadDocx).mockResolvedValue(undefined);
@@ -284,8 +364,10 @@ For more information about the Cloud Migration Accelerator:
 
       // 7. Simuler la réponse de génération
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [mockNarrativeResponse.versions[0]]
-      });
+      narratives: [mockNarrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(mockNarrativeResponse);
 
       // 8. Vérifier que le contenu généré est affiché
@@ -346,8 +428,10 @@ For more information about the Cloud Migration Accelerator:
     it('should handle narrative actions workflow', async () => {
       // Simuler un narrative existant
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [mockNarrativeResponse.versions[0]]
-      });
+      narratives: [mockNarrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(mockNarrativeResponse);
 
       render(CVPPage);
@@ -389,23 +473,29 @@ For more information about the Cloud Migration Accelerator:
         narrative: mockGeneratedNarrative,
         versions: [
           {
-            id: 'narrative-123',
-            version: 2,
-            createdAt: '2024-01-02T10:00:00Z',
-            isGenerated: true
-          },
+        id: 'narrative-123',
+        version: 2,
+        createdAt: '2024-01-02T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      },
           {
-            id: 'narrative-123',
-            version: 1,
-            createdAt: '2024-01-01T10:00:00Z',
-            isGenerated: true
-          }
-        ]
+        id: 'narrative-123',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }
+        ],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: multiVersionResponse.versions
-      });
+      narratives: multiVersionResponse.versions,
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(multiVersionResponse);
 
       render(CVPPage);

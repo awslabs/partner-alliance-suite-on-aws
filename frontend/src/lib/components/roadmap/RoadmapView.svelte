@@ -44,6 +44,16 @@
     createdBy: milestone.createdBy || 'system'
   });
 
+  // Convertir WorkstreamConfig vers RoadmapWorkstream
+  const convertWorkstream = (workstream: any): RoadmapWorkstream => ({
+    id: workstream.id,
+    name: workstream.name,
+    color: workstream.color,
+    order: workstream.order,
+    activities: workstream.activities.map(convertActivity),
+    milestones: workstream.milestones.map(convertMilestone)
+  });
+
   // Calculer la largeur d'une activité en pourcentage
   const getActivityWidth = (activity: RoadmapActivity | any): { startPos: number; width: number } => {
     if (quarterOptions.length === 0) {
@@ -441,7 +451,7 @@
             <!-- Actions standardisées pour le chantier -->
             {#if !readonly}
               <WorkstreamActions 
-                {workstream}
+                workstream={convertWorkstream(workstream)}
                 {readonly}
                 isEditing={editingWorkstream === workstream.id}
                 on:deleteWorkstream={handleDeleteWorkstream}

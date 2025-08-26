@@ -75,31 +75,51 @@ export interface ValidationResult {
 }
 
 /**
- * Vérifie si l'analyse Working Backwards contient des données
- * pour générer un narrative CVP (version simplifiée sans restrictions)
+ * Vérifie si l'analyse Working Backwards est suffisamment complète
+ * pour générer un narrative CVP de qualité
  * 
  * @param analysis - L'analyse Working Backwards à valider
- * @returns boolean - true si l'analyse existe avec au moins un post-it
+ * @returns boolean - true si l'analyse contient au moins 3 questions avec du contenu substantiel
  */
 export function checkWorkingBackwardsCompleteness(analysis: WorkingBackwardsAnalysis | null | undefined): boolean {
   if (!analysis) return false;
   
-  // Vérifier que l'analyse existe et contient au moins un post-it avec du contenu
+  // Vérifier que l'analyse existe et contient des post-its
   if (!analysis.postIts || analysis.postIts.length === 0) {
     return false;
   }
   
-  // Vérifier qu'il y a au moins un post-it avec du contenu (même minimal)
-  const hasAnyContent = analysis.postIts.some(postIt => 
-    postIt.content && postIt.content.trim().length > 0
-  );
+  // Grouper les post-its par question
+  const questionGroups = new Map<string, string[]>();
   
-  return hasAnyContent;
+  analysis.postIts.forEach(postIt => {
+    if (postIt.content && postIt.content.trim().length > 0) {
+      const question = postIt.question;
+      if (!questionGroups.has(question)) {
+        questionGroups.set(question, []);
+      }
+      questionGroups.get(question)!.push(postIt.content.trim());
+    }
+  });
+  
+  // Vérifier qu'il y a au moins 3 questions différentes
+  if (questionGroups.size < 3) {
+    return false;
+  }
+  
+  // Vérifier que chaque question a du contenu substantiel (au moins 20 caractères)
+  for (const [question, contents] of questionGroups) {
+    const totalContent = contents.join(' ');
+    if (totalContent.length < 20) {
+      return false;
+    }
+  }
+  
+  return true;
 }
 
 /**
- * Valide les prérequis pour générer un narrative CVP (version simplifiée)
- * Vérifie seulement les données essentielles
+ * Valide les prérequis pour générer un narrative CVP
  * 
  * @param cvp - La CVP pour laquelle générer le narrative
  * @param workingBackwards - L'analyse Working Backwards associée
@@ -113,7 +133,7 @@ export function validateCVPNarrativePrerequisites(
 ): ValidationResult {
   const errors: string[] = [];
   
-  // Validation de la CVP (essentielle)
+  // Validation de la CVP
   if (!cvp) {
     errors.push("CVP manquante");
     return { isValid: false, errors };
@@ -123,15 +143,36 @@ export function validateCVPNarrativePrerequisites(
     errors.push("Le titre de la CVP est requis");
   }
   
-  // Validation de l'analyse Working Backwards (simplifiée)
-  if (!workingBackwards) {
-    errors.push("Analyse Working Backwards manquante");
-  } else if (workingBackwards.cvpId !== cvp.id) {
-    errors.push("L'analyse Working Backwards n'est pas associée à cette CVP");
+  // Vérifier que la CVP est dans un état valide
+  if (cvp.status !== 'active' && cvp.status !== 'draft') {
+    errors.push("La CVP doit être active ou en brouillon pour générer un narrative");
   }
   
-  // Note: Toutes les autres validations sont supprimées pour permettre la génération
-  // même avec des données partielles
+  // Validation de l'analyse Working Backwards
+  if (!workingBackwards) {
+    errors.push("Analyse Working Backwards manquante");
+  } else {
+    if (workingBackwards.cvpId !== cvp.id) {
+      errors.push("L'analyse Working Backwards n'est pas associée à cette CVP");
+    }
+    
+    if (!checkWorkingBackwardsCompleteness(workingBackwards)) {
+      errors.push("L'analyse Working Backwards doit contenir au moins 3 questions avec du contenu substantiel");
+    }
+    
+    // Recommandations pour améliorer la qualité
+    const questionTypes = new Set(workingBackwards.postIts?.map(p => p.question) || []);
+    if (!questionTypes.has('customer')) {
+      errors.push("Il est recommandé de définir le client cible pour un narrative de qualité");
+    }
+  }
+  
+  // Validation de l'offre packagée (si référencée)
+  if (cvp.packagedOfferingId && !packagedOffering) {
+    errors.push("L'offre packagée associée à la CVP est introuvable");
+  } else if (packagedOffering && packagedOffering.status !== 'active') {
+    errors.push("L'offre packagée doit être active pour être incluse dans le narrative");
+  }
   
   return {
     isValid: errors.length === 0,

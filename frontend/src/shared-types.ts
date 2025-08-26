@@ -445,6 +445,7 @@ export interface Narrative {
   solutionMatrixId?: string; // ID de la matrice de solutions associée (optionnel)
   cvpId?: string;            // ID du CVP associé (optionnel)
   content: string;           // Contenu du narrative au format Markdown
+  title?: string;            // Titre du narrative (optionnel)
   createdAt: string;         // Date de création (format ISO)
   updatedAt: string;         // Date de dernière modification (format ISO)
   createdBy: string;         // Identifiant de l'utilisateur créateur
@@ -492,7 +493,7 @@ export interface UpdateNarrativeRequest {
  * Narrative Response - Réponse API pour un narrative complet
  */
 export interface NarrativeResponse {
-  narrative: Narrative;
+  narrative: Narrative | null;      // Peut être null si pas de narrative
   sourceType: NarrativeSource;
   sourceName: string | null;        // Nom de la source (nom de la matrice de solutions ou du CVP)
   versions: NarrativeMetadata[]; // Liste des versions disponibles

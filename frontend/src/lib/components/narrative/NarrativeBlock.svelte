@@ -704,7 +704,7 @@
   }
   
   // Fonction pour recalculer les lignes avec debouncing pour optimiser les performances
-  let recalculateTimeout: number | null = null;
+  let recalculateTimeout: ReturnType<typeof setTimeout> | null = null;
   
   function recalculateLines() {
     // Debouncer les recalculs pour éviter les appels trop fréquents

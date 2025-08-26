@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
+import '@testing-library/jest-dom';
 import { goto } from '$app/navigation';
 import { page } from '$app/stores';
 import { get } from 'svelte/store';
@@ -31,7 +32,6 @@ describe('CVP Page - Narrative Integration Tests', () => {
   const mockCVP: CVP = {
     id: 'cvp-123',
     title: 'Test CVP',
-    description: 'Test CVP Description',
     status: 'active',
     packagedOfferingId: 'offering-123',
     createdAt: '2024-01-01T00:00:00Z',
@@ -44,12 +44,90 @@ describe('CVP Page - Narrative Integration Tests', () => {
     cvpId: 'cvp-123',
     title: 'Test Working Backwards',
     postIts: [
-      { id: '1', question: 'customer', content: 'Enterprise customers with cloud migration needs', position: { x: 0, y: 0 } },
-      { id: '2', question: 'problem', content: 'Complex migration processes taking too long', position: { x: 0, y: 0 } },
-      { id: '3', question: 'big_idea', content: 'Automated migration platform with AI assistance', position: { x: 0, y: 0 } },
-      { id: '4', question: 'solution', content: 'AWS Migration Hub with custom automation', position: { x: 0, y: 0 } },
-      { id: '5', question: 'benefits', content: 'Reduce migration time by 70%', position: { x: 0, y: 0 } }
+      { 
+        id: '1', 
+        analysisId: 'wb-complete',
+        question: 'customer' as any, 
+        content: 'Enterprise customers with cloud migration needs', 
+        votes: 0,
+        position: { x: 0, y: 0 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
+      },
+      { 
+        id: '2', 
+        analysisId: 'wb-complete',
+        question: 'problem' as any, 
+        content: 'Complex migration processes taking too long', 
+        votes: 0,
+        position: { x: 0, y: 0 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
+      },
+      { 
+        id: '3', 
+        analysisId: 'wb-complete',
+        question: 'big_idea' as any, 
+        content: 'Automated migration platform with AI assistance', 
+        votes: 0,
+        position: { x: 0, y: 0 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
+      },
+      { 
+        id: '4', 
+        analysisId: 'wb-complete',
+        question: 'validation' as any, 
+        content: 'AWS Migration Hub with custom automation', 
+        votes: 0,
+        position: { x: 0, y: 0 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
+      },
+      { 
+        id: '5', 
+        analysisId: 'wb-complete',
+        question: 'experience' as any, 
+        content: 'Reduce migration time by 70%', 
+        votes: 0,
+        position: { x: 0, y: 0 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
+      }
     ],
+    connections: [],
+    currentStep: 'customer',
+    isCompleted: true,
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'user-123'
@@ -60,8 +138,26 @@ describe('CVP Page - Narrative Integration Tests', () => {
     cvpId: 'cvp-123',
     title: 'Incomplete Working Backwards',
     postIts: [
-      { id: '1', question: 'customer', content: 'Test', position: { x: 0, y: 0 } }
+      { 
+        id: '1', 
+        analysisId: 'wb-incomplete',
+        question: 'customer' as any, 
+        content: 'Test', 
+        votes: 0,
+        position: { x: 0, y: 0 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
+      }
     ],
+    connections: [],
+    currentStep: 'customer',
+    isCompleted: false,
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'user-123'
@@ -74,6 +170,16 @@ describe('CVP Page - Narrative Integration Tests', () => {
     status: 'active',
     services: ['AWS Migration Hub', 'Database Migration Service'],
     benefits: ['Faster migration', 'Reduced risk'],
+    version: '1.0',
+    category: 'Migration',
+    features: ['AI-powered automation', 'Zero downtime'],
+    prerequisites: ['AWS Account'],
+    targetAudience: ['Enterprise customers'],
+    tags: ['migration', 'ai'],
+    customerReferenceIds: ['ref-1'],
+    deliverables: ['Migration Plan'],
+    duration: { min: 3, max: 6, unit: 'months' },
+    pricing: { model: 'custom', description: 'Contact for pricing' },
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'user-123'
@@ -96,7 +202,13 @@ describe('CVP Page - Narrative Integration Tests', () => {
     });
     
     vi.mocked(cvpStore).subscribe = vi.fn((callback) => {
-      callback({ error: null, loading: false });
+      callback({ 
+        items: [mockCVP], 
+        pagination: { page: 1, limit: 10, total: 1, totalPages: 1 },
+        filters: { search: '', status: '' },
+        error: null, 
+        loading: false 
+      });
       return () => {};
     });
     
@@ -104,6 +216,10 @@ describe('CVP Page - Narrative Integration Tests', () => {
       callback({ 
         currentAnalysis: mockWorkingBackwardsComplete,
         loadedCvpId: 'cvp-123',
+        postIts: mockWorkingBackwardsComplete.postIts,
+        editMode: false,
+        currentStep: 'customer',
+        selectedPostIt: null,
         loading: false,
         error: null
       });
@@ -117,7 +233,8 @@ describe('CVP Page - Narrative Integration Tests', () => {
     // Mock services
     vi.mocked(packagedOfferingsService.getPackagedOffering).mockResolvedValue({
       success: true,
-      data: mockPackagedOffering
+      data: mockPackagedOffering,
+      timestamp: '2024-01-01T00:00:00Z'
     });
     
     // Mock helper functions
@@ -171,6 +288,10 @@ describe('CVP Page - Narrative Integration Tests', () => {
         callback({ 
           currentAnalysis: null,
           loadedCvpId: null,
+          postIts: [],
+          editMode: false,
+          currentStep: 'customer',
+          selectedPostIt: null,
           loading: false,
           error: null
         });
@@ -197,7 +318,8 @@ describe('CVP Page - Narrative Integration Tests', () => {
       // Test sans offre packagée
       vi.mocked(packagedOfferingsService.getPackagedOffering).mockResolvedValue({
         success: false,
-        data: null
+        data: null as any,
+        timestamp: '2024-01-01T00:00:00Z'
       });
       
       const { rerender } = render(CVPPage);
@@ -424,7 +546,13 @@ describe('CVP Page - Narrative Integration Tests', () => {
   describe('Error Handling Tests', () => {
     it('should display error when CVP loading fails', async () => {
       vi.mocked(cvpStore).subscribe = vi.fn((callback) => {
-        callback({ error: 'Failed to load CVP', loading: false });
+        callback({ 
+          items: [], 
+          pagination: { page: 1, limit: 10, total: 0, totalPages: 0 },
+          filters: { search: '', status: '' },
+          error: 'Failed to load CVP', 
+          loading: false 
+        });
         return () => {};
       });
       

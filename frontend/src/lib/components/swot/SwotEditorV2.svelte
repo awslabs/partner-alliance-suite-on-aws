@@ -145,8 +145,8 @@
     
     // Vérifier que la connexion n'existe pas déjà
     const existingConnection = connectingFrom ? connections.find(c => 
-      c.sourceCategory === connectingFrom.category &&
-      c.sourceIndex === connectingFrom.index &&
+      c.sourceCategory === connectingFrom!.category &&
+      c.sourceIndex === connectingFrom!.index &&
       c.targetCategory === targetCategory &&
       c.targetIndex === targetIndex
     ) : null;

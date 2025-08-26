@@ -1,12 +1,12 @@
 import { writable } from 'svelte/store';
 import type {
-  WorkingBackwardsAnalysisV2,
-  WorkingBackwardsPostItV2,
+  WorkingBackwardsAnalysis,
+  WorkingBackwardsPostIt,
   PostItConnection,
-  CreatePostItV2Request,
-  UpdatePostItV2Request,
+  CreateWorkingBackwardsPostItRequest,
+  UpdateWorkingBackwardsPostItRequest,
   CreateConnectionRequest
-} from '$lib/types/working-backwards-v2.types';
+} from '$lib/types/domains.types';
 import { workingBackwardsV2Service } from '$lib/services/working-backwards-v2.service';
 import { logger } from '$lib/utils/logger';
 
@@ -16,10 +16,10 @@ import { logger } from '$lib/utils/logger';
 
 interface WorkingBackwardsV2State {
   // Analyse courante
-  currentAnalysis: WorkingBackwardsAnalysisV2 | null;
+  currentAnalysis: WorkingBackwardsAnalysis | null;
   
   // Données
-  postIts: WorkingBackwardsPostItV2[];
+  postIts: WorkingBackwardsPostIt[];
   connections: PostItConnection[];
   
   // États de chargement
@@ -81,7 +81,7 @@ export const workingBackwardsV2Actions = {
   // ANALYSES
   // --------------------------------------------------------------------------
 
-  async loadAnalysisByCvpId(cvpId: string): Promise<WorkingBackwardsAnalysisV2 | null> {
+  async loadAnalysisByCvpId(cvpId: string): Promise<WorkingBackwardsAnalysis | null> {
     try {
       workingBackwardsV2Store.update(state => ({
         ...state,
@@ -118,7 +118,7 @@ export const workingBackwardsV2Actions = {
     cvpId: string;
     title: string;
     description?: string;
-  }): Promise<WorkingBackwardsAnalysisV2 | null> {
+  }): Promise<WorkingBackwardsAnalysis | null> {
     try {
       workingBackwardsV2Store.update(state => ({
         ...state,
@@ -145,9 +145,9 @@ export const workingBackwardsV2Actions = {
     }
   },
 
-  async updateAnalysis(updates: Partial<WorkingBackwardsAnalysisV2>): Promise<WorkingBackwardsAnalysisV2 | null> {
+  async updateAnalysis(updates: Partial<WorkingBackwardsAnalysis>): Promise<WorkingBackwardsAnalysis | null> {
     try {
-      let currentAnalysis: WorkingBackwardsAnalysisV2 | null = null;
+      let currentAnalysis: WorkingBackwardsAnalysis | null = null;
       
       workingBackwardsV2Store.update(state => {
         currentAnalysis = state.currentAnalysis;
@@ -158,7 +158,7 @@ export const workingBackwardsV2Actions = {
         throw new Error('Aucune analyse courante');
       }
 
-      const updatedAnalysis = await workingBackwardsV2Service.updateAnalysis(currentAnalysis.id, updates);
+      const updatedAnalysis = await workingBackwardsV2Service.updateAnalysis((currentAnalysis as WorkingBackwardsAnalysis).id, updates);
       
       workingBackwardsV2Store.update(state => ({
         ...state,
@@ -176,7 +176,7 @@ export const workingBackwardsV2Actions = {
 
   async deleteAnalysis(): Promise<boolean> {
     try {
-      let currentAnalysis: WorkingBackwardsAnalysisV2 | null = null;
+      let currentAnalysis: WorkingBackwardsAnalysis | null = null;
       
       workingBackwardsV2Store.update(state => {
         currentAnalysis = state.currentAnalysis;
@@ -187,7 +187,7 @@ export const workingBackwardsV2Actions = {
         throw new Error('Aucune analyse courante');
       }
 
-      await workingBackwardsV2Service.deleteAnalysis(currentAnalysis.id);
+      await workingBackwardsV2Service.deleteAnalysis((currentAnalysis as WorkingBackwardsAnalysis).id);
       
       // Reset du store
       workingBackwardsV2Store.set(initialState);
@@ -204,7 +204,7 @@ export const workingBackwardsV2Actions = {
   // POST-ITS
   // --------------------------------------------------------------------------
 
-  async loadPostItsByAnalysisId(analysisId: string): Promise<WorkingBackwardsPostItV2[]> {
+  async loadPostItsByAnalysisId(analysisId: string): Promise<WorkingBackwardsPostIt[]> {
     try {
       workingBackwardsV2Store.update(state => ({
         ...state,
@@ -229,7 +229,7 @@ export const workingBackwardsV2Actions = {
     }
   },
 
-  async createPostIt(request: CreatePostItV2Request): Promise<WorkingBackwardsPostItV2 | null> {
+  async createPostIt(request: CreateWorkingBackwardsPostItRequest): Promise<WorkingBackwardsPostIt | null> {
     try {
       const postIt = await workingBackwardsV2Service.createPostIt(request);
       
@@ -247,7 +247,7 @@ export const workingBackwardsV2Actions = {
     }
   },
 
-  async updatePostIt(request: UpdatePostItV2Request): Promise<WorkingBackwardsPostItV2 | null> {
+  async updatePostIt(request: UpdateWorkingBackwardsPostItRequest): Promise<WorkingBackwardsPostIt | null> {
     try {
       const updatedPostIt = await workingBackwardsV2Service.updatePostIt(request);
       
@@ -287,7 +287,7 @@ export const workingBackwardsV2Actions = {
     }
   },
 
-  async voteForPostIt(postItId: string): Promise<WorkingBackwardsPostItV2 | null> {
+  async voteForPostIt(postItId: string): Promise<WorkingBackwardsPostIt | null> {
     try {
       const updatedPostIt = await workingBackwardsV2Service.voteForPostIt(postItId);
       
@@ -305,7 +305,7 @@ export const workingBackwardsV2Actions = {
     }
   },
 
-  async unvoteForPostIt(postItId: string): Promise<WorkingBackwardsPostItV2 | null> {
+  async unvoteForPostIt(postItId: string): Promise<WorkingBackwardsPostIt | null> {
     try {
       const updatedPostIt = await workingBackwardsV2Service.unvoteForPostIt(postItId);
       
@@ -355,7 +355,7 @@ export const workingBackwardsV2Actions = {
   async createConnection(request: CreateConnectionRequest): Promise<PostItConnection | null> {
     try {
       // Validation côté client avant envoi
-      let postIts: WorkingBackwardsPostItV2[] = [];
+      let postIts: WorkingBackwardsPostIt[] = [];
       let connections: PostItConnection[] = [];
       
       workingBackwardsV2Store.update(state => {

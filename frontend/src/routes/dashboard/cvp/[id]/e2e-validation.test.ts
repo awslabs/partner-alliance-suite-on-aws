@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import '@testing-library/jest-dom';
 import { narrativeService } from '$lib/services/narrative.service';
 import { bedrockService } from '$lib/services/bedrock.service';
 import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
 import { checkWorkingBackwardsCompleteness, validateCVPNarrativePrerequisites } from '$lib/utils/cvp-helpers';
-import type { CVP, WorkingBackwardsAnalysis, PackagedOffering, Narrative, NarrativeResponse, BedrockModel } from '$lib/types';
+import type { CVP, WorkingBackwardsAnalysis, PackagedOffering } from '$lib/types/domains.types';
+import type { Narrative, NarrativeResponse, BedrockModel } from '$lib/types';
 
 // Mock services
 vi.mock('$lib/services/narrative.service');
@@ -15,7 +17,6 @@ describe('CVP Narratives - End-to-End Validation (Service Level)', () => {
   const mockCVP: CVP = {
     id: 'cvp-e2e-validation',
     title: 'AI-Powered Enterprise Analytics Platform',
-    description: 'Revolutionary analytics platform leveraging AWS AI/ML services for enterprise insights',
     status: 'active',
     packagedOfferingId: 'offering-analytics-platform',
     createdAt: '2024-01-01T00:00:00Z',
@@ -28,43 +29,106 @@ describe('CVP Narratives - End-to-End Validation (Service Level)', () => {
     cvpId: 'cvp-e2e-validation',
     title: 'AI Analytics Platform Working Backwards',
     postIts: [
-      { 
-        id: '1', 
-        question: 'customer', 
+      {
+        id: '1',
+        analysisId: 'wb-e2e-test',
         content: 'Fortune 500 enterprises with complex data landscapes seeking real-time insights across multiple business units. These organizations have 10,000+ employees, generate petabytes of data monthly, and require advanced analytics to drive strategic decision-making and operational efficiency.',
-        position: { x: 100, y: 100 }
+        question: 'customer',
+        votes: 0,
+        position: { x: 100, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       },
-      { 
-        id: '2', 
-        question: 'problem', 
+      {
+        id: '2',
+        analysisId: 'wb-e2e-test',
         content: 'Current analytics solutions are fragmented across departments, creating data silos that prevent holistic business insights. Manual reporting processes take weeks, real-time decision-making is impossible, and data scientists spend 80% of their time on data preparation rather than analysis.',
-        position: { x: 200, y: 100 }
+        question: 'problem',
+        votes: 0,
+        position: { x: 200, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       },
-      { 
-        id: '3', 
-        question: 'big_idea', 
+      {
+        id: '3',
+        analysisId: 'wb-e2e-test',
         content: 'Unified AI-powered analytics platform that automatically ingests, processes, and analyzes enterprise data in real-time, providing intelligent insights and predictive analytics through natural language interfaces.',
-        position: { x: 300, y: 100 }
+        question: 'big_idea',
+        votes: 0,
+        position: { x: 300, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       },
-      { 
-        id: '4', 
-        question: 'solution', 
+      {
+        id: '4',
+        analysisId: 'wb-e2e-test',
         content: 'Cloud-native platform built on AWS services including SageMaker, QuickSight, Glue, Lake Formation, and Bedrock. Features automated data pipeline creation, ML model deployment, natural language query interface, real-time dashboards, and predictive analytics.',
-        position: { x: 400, y: 100 }
+        question: 'validation',
+        votes: 0,
+        position: { x: 400, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       },
-      { 
-        id: '5', 
-        question: 'benefits', 
+      {
+        id: '5',
+        analysisId: 'wb-e2e-test',
         content: '90% reduction in time-to-insight, 60% cost savings on analytics infrastructure, 10x faster report generation, democratized data access for business users, improved decision-making speed, and enhanced competitive advantage through predictive capabilities.',
-        position: { x: 500, y: 100 }
+        question: 'experience',
+        votes: 0,
+        position: { x: 500, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       },
-      { 
-        id: '6', 
-        question: 'risks', 
+      {
+        id: '6',
+        analysisId: 'wb-e2e-test',
         content: 'Data privacy and security concerns, potential resistance to change from existing analytics teams, integration complexity with legacy systems, and need for comprehensive change management and training programs.',
-        position: { x: 600, y: 100 }
+        question: 'customer',
+        votes: 0,
+        position: { x: 600, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       }
     ],
+    connections: [],
+    currentStep: 'customer',
+    isCompleted: true,
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'user-e2e-validation'
@@ -75,6 +139,10 @@ describe('CVP Narratives - End-to-End Validation (Service Level)', () => {
     name: 'Enterprise AI Analytics Platform',
     description: 'Comprehensive AI-powered analytics solution for enterprise data insights',
     status: 'active',
+    version: '1.0',
+    category: 'Analytics',
+    features: ['Real-time analytics', 'Machine learning', 'Data visualization'],
+    prerequisites: ['AWS Account', 'Data sources'],
     services: [
       'Amazon SageMaker',
       'Amazon QuickSight',
@@ -93,7 +161,12 @@ describe('CVP Narratives - End-to-End Validation (Service Level)', () => {
       'Scalable data lake architecture',
       'Cost-optimized analytics infrastructure'
     ],
-    targetAudience: 'Fortune 500 enterprises with complex data analytics requirements',
+    targetAudience: ['Fortune 500 enterprises with complex data analytics requirements'],
+    tags: ['analytics', 'ai', 'enterprise'],
+    customerReferenceIds: ['ref-1', 'ref-2'],
+    deliverables: ['Analytics Dashboard', 'ML Models', 'Documentation'],
+    duration: { min: 3, max: 6, unit: 'months' },
+    pricing: { model: 'custom', description: 'Contact for pricing' },
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'user-e2e-validation'
@@ -104,22 +177,25 @@ describe('CVP Narratives - End-to-End Validation (Service Level)', () => {
       id: 'anthropic.claude-3-5-sonnet-20241022-v2:0',
       name: 'Claude 3.5 Sonnet v2',
       provider: 'Anthropic',
-      inputTokenLimit: 200000,
-      outputTokenLimit: 8192
+      maxTokens: 8192,
+      supportsStreaming: true,
+      description: 'AI model for text generation'
     },
     {
       id: 'anthropic.claude-3-opus-20240229-v1:0',
       name: 'Claude 3 Opus',
       provider: 'Anthropic',
-      inputTokenLimit: 200000,
-      outputTokenLimit: 4096
+      maxTokens: 4096,
+      supportsStreaming: true,
+      description: 'AI model for text generation'
     },
     {
       id: 'amazon.titan-text-premier-v1:0',
       name: 'Titan Text Premier',
       provider: 'Amazon',
-      inputTokenLimit: 32000,
-      outputTokenLimit: 3000
+      maxTokens: 3000,
+      supportsStreaming: false,
+      description: 'AI model for text generation'
     }
   ];
 
@@ -176,7 +252,8 @@ For more information about the Enterprise AI Analytics Platform:
     // Mock services with default successful responses
     vi.mocked(packagedOfferingsService.getPackagedOffering).mockResolvedValue({
       success: true,
-      data: mockPackagedOffering
+      data: mockPackagedOffering,
+      timestamp: new Date().toISOString()
     });
     
     vi.mocked(bedrockService.getAvailableModels).mockResolvedValue(mockBedrockModels);
@@ -187,7 +264,9 @@ For more information about the Enterprise AI Analytics Platform:
     vi.mocked(bedrockService.findDefaultModel).mockReturnValue(mockBedrockModels[0]);
     
     vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-      narratives: []
+      narratives: [],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
     });
     vi.mocked(narrativeService.downloadDocx).mockResolvedValue(undefined);
   });
@@ -230,11 +309,11 @@ For more information about the Enterprise AI Analytics Platform:
             content: expect.stringMatching(/.{100,}/)
           }),
           expect.objectContaining({
-            question: 'solution',
+            question: 'validation',
             content: expect.stringMatching(/.{100,}/)
           }),
           expect.objectContaining({
-            question: 'benefits',
+            question: 'experience',
             content: expect.stringMatching(/.{100,}/)
           })
         ])
@@ -298,7 +377,15 @@ For more information about the Enterprise AI Analytics Platform:
     it('should generate narrative with Claude 3.5 Sonnet v2', async () => {
       const narrativeResponse: NarrativeResponse = {
         narrative: { ...mockPressReleaseNarrative, id: 'narrative-claude-sonnet' },
-        versions: [{ id: 'narrative-claude-sonnet', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }]
+        versions: [{
+        id: 'narrative-claude-sonnet',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue(narrativeResponse);
@@ -320,7 +407,15 @@ For more information about the Enterprise AI Analytics Platform:
     it('should generate narrative with Claude 3 Opus', async () => {
       const narrativeResponse: NarrativeResponse = {
         narrative: { ...mockPressReleaseNarrative, id: 'narrative-claude-opus' },
-        versions: [{ id: 'narrative-claude-opus', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }]
+        versions: [{
+        id: 'narrative-claude-opus',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue(narrativeResponse);
@@ -342,7 +437,15 @@ For more information about the Enterprise AI Analytics Platform:
     it('should generate narrative with Amazon Titan', async () => {
       const narrativeResponse: NarrativeResponse = {
         narrative: { ...mockPressReleaseNarrative, id: 'narrative-titan' },
-        versions: [{ id: 'narrative-titan', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }]
+        versions: [{
+        id: 'narrative-titan',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue(narrativeResponse);
@@ -472,30 +575,37 @@ For more information about the Enterprise AI Analytics Platform:
       narrative: mockPressReleaseNarrative,
       versions: [
         {
-          id: 'narrative-e2e-validation',
-          version: 3,
-          createdAt: '2024-01-03T10:00:00Z',
-          isGenerated: true
-        },
+        id: 'narrative-e2e-validation',
+        version: 3,
+        createdAt: '2024-01-03T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      },
         {
-          id: 'narrative-e2e-validation',
-          version: 2,
-          createdAt: '2024-01-02T10:00:00Z',
-          isGenerated: true
-        },
+        id: 'narrative-e2e-validation',
+        version: 2,
+        createdAt: '2024-01-02T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      },
         {
-          id: 'narrative-e2e-validation',
-          version: 1,
-          createdAt: '2024-01-01T10:00:00Z',
-          isGenerated: true
-        }
-      ]
+        id: 'narrative-e2e-validation',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }
+      ],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
     };
 
     it('should retrieve multiple narrative versions', async () => {
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: multiVersionResponse.versions
-      });
+      narratives: multiVersionResponse.versions,
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
 
       const result = await narrativeService.getNarrativesBySourceType('cvp', 'cvp-e2e-validation');
       
@@ -539,13 +649,16 @@ For more information about the Enterprise AI Analytics Platform:
         narrative: { ...mockPressReleaseNarrative, version: 4 },
         versions: [
           {
-            id: 'narrative-e2e-validation',
-            version: 4,
-            createdAt: '2024-01-04T10:00:00Z',
-            isGenerated: true
-          },
+        id: 'narrative-e2e-validation',
+        version: 4,
+        createdAt: '2024-01-04T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      },
           ...multiVersionResponse.versions
-        ]
+        ],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue(newVersionResponse);
@@ -556,7 +669,7 @@ For more information about the Enterprise AI Analytics Platform:
         cvpId: 'cvp-e2e-validation'
       });
 
-      expect(result.narrative.version).toBe(4);
+      expect(result.narrative?.version).toBe(4);
       expect(result.versions).toHaveLength(4);
       expect(result.versions[0].version).toBe(4); // Newest version first
     });
@@ -596,8 +709,16 @@ For more information about the Enterprise AI Analytics Platform:
       // Simuler l'état avant suppression
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
         narratives: [
-          { id: 'narrative-e2e-validation', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }
-        ]
+          {
+        id: 'narrative-e2e-validation',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }
+        ],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       });
 
       let result = await narrativeService.getNarrativesBySourceType('cvp', 'cvp-e2e-validation');
@@ -608,8 +729,10 @@ For more information about the Enterprise AI Analytics Platform:
 
       // Simuler l'état après suppression
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: []
-      });
+      narratives: [],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
 
       result = await narrativeService.getNarrativesBySourceType('cvp', 'cvp-e2e-validation');
       expect(result.narratives).toHaveLength(0);
@@ -637,7 +760,15 @@ For more information about the Enterprise AI Analytics Platform:
       // Phase 2: Generate first narrative
       const firstNarrativeResponse: NarrativeResponse = {
         narrative: { ...mockPressReleaseNarrative, version: 1 },
-        versions: [{ id: 'narrative-e2e-validation', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }]
+        versions: [{
+        id: 'narrative-e2e-validation',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue(firstNarrativeResponse);
@@ -648,16 +779,30 @@ For more information about the Enterprise AI Analytics Platform:
         cvpId: 'cvp-e2e-validation'
       });
 
-      expect(result.narrative.version).toBe(1);
+      expect(result.narrative?.version).toBe(1);
       expect(result.versions).toHaveLength(1);
 
       // Phase 3: Generate second version
       const secondNarrativeResponse: NarrativeResponse = {
         narrative: { ...mockPressReleaseNarrative, version: 2 },
         versions: [
-          { id: 'narrative-e2e-validation', version: 2, createdAt: '2024-01-02T10:00:00Z', isGenerated: true },
-          { id: 'narrative-e2e-validation', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }
-        ]
+          {
+        id: 'narrative-e2e-validation',
+        version: 2,
+        createdAt: '2024-01-02T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      },
+          {
+        id: 'narrative-e2e-validation',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }
+        ],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue(secondNarrativeResponse);
@@ -668,7 +813,7 @@ For more information about the Enterprise AI Analytics Platform:
         cvpId: 'cvp-e2e-validation'
       });
 
-      expect(result.narrative.version).toBe(2);
+      expect(result.narrative?.version).toBe(2);
       expect(result.versions).toHaveLength(2);
 
       // Phase 4: Navigate between versions
@@ -678,11 +823,13 @@ For more information about the Enterprise AI Analytics Platform:
       expect(versionResult).toEqual(secondNarrativeResponse);
 
       // Phase 5: Download DOCX
-      await narrativeService.downloadDocx(result.narrative, 'AI-Powered Enterprise Analytics Platform');
-      expect(vi.mocked(narrativeService.downloadDocx)).toHaveBeenCalledWith(
-        result.narrative,
-        'AI-Powered Enterprise Analytics Platform'
-      );
+      if (result.narrative) {
+        await narrativeService.downloadDocx(result.narrative, 'AI-Powered Enterprise Analytics Platform');
+        expect(vi.mocked(narrativeService.downloadDocx)).toHaveBeenCalledWith(
+          result.narrative,
+          'AI-Powered Enterprise Analytics Platform'
+        );
+      }
 
       // Phase 6: Delete narrative
       await narrativeService.deleteNarrative('narrative-e2e-validation');
@@ -771,8 +918,38 @@ For more information about the Enterprise AI Analytics Platform:
       const incompleteAnalysis = {
         ...mockCompleteWorkingBackwards,
         postIts: [
-          { id: '1', question: 'customer', content: 'Short content', position: { x: 0, y: 0 } },
-          { id: '2', question: 'problem', content: 'Another short content', position: { x: 0, y: 0 } }
+          {
+        id: '1',
+        analysisId: 'wb-e2e-test',
+        content: 'Short content',
+        question: 'customer' as any,
+        votes: 0,
+        position: { x: 100, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
+      },
+          {
+        id: '2',
+        analysisId: 'wb-e2e-test',
+        content: 'Another short content',
+        question: 'problem' as any,
+        votes: 0,
+        position: { x: 200, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
+      }
         ]
       };
       

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
+import '@testing-library/jest-dom';
 import CVPPage from './+page.svelte';
 import { selectedCVP, cvpActions, cvpStore } from '$lib/stores/cvp';
 import { workingBackwardsActions, workingBackwardsStore } from '$lib/stores/working-backwards';
@@ -7,7 +8,8 @@ import { packagedOfferingsService } from '$lib/services/packaged-offerings.servi
 import { narrativeService } from '$lib/services/narrative.service';
 import { bedrockService } from '$lib/services/bedrock.service';
 import { checkWorkingBackwardsCompleteness, validateCVPNarrativePrerequisites } from '$lib/utils/cvp-helpers';
-import type { CVP, WorkingBackwardsAnalysis, PackagedOffering, Narrative, NarrativeResponse, BedrockModel } from '$lib/types';
+import type { CVP, WorkingBackwardsAnalysis, PackagedOffering } from '$lib/types/domains.types';
+import type { Narrative, NarrativeResponse, BedrockModel } from '$lib/types';
 
 // Mock all dependencies
 vi.mock('$app/navigation');
@@ -24,7 +26,6 @@ describe('CVP Narratives - End-to-End Validation Tests', () => {
   const mockCVP: CVP = {
     id: 'cvp-e2e-test',
     title: 'AI-Powered Enterprise Analytics Platform',
-    description: 'Revolutionary analytics platform leveraging AWS AI/ML services for enterprise insights',
     status: 'active',
     packagedOfferingId: 'offering-analytics-platform',
     createdAt: '2024-01-01T00:00:00Z',
@@ -37,43 +38,106 @@ describe('CVP Narratives - End-to-End Validation Tests', () => {
     cvpId: 'cvp-e2e-test',
     title: 'AI Analytics Platform Working Backwards',
     postIts: [
-      { 
-        id: '1', 
-        question: 'customer', 
+      {
+        id: '1',
+        analysisId: 'wb-e2e-test',
         content: 'Fortune 500 enterprises with complex data landscapes seeking real-time insights across multiple business units. These organizations have 10,000+ employees, generate petabytes of data monthly, and require advanced analytics to drive strategic decision-making and operational efficiency.',
-        position: { x: 100, y: 100 }
+        question: 'customer',
+        votes: 0,
+        position: { x: 100, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       },
-      { 
-        id: '2', 
-        question: 'problem', 
+      {
+        id: '2',
+        analysisId: 'wb-e2e-test',
         content: 'Current analytics solutions are fragmented across departments, creating data silos that prevent holistic business insights. Manual reporting processes take weeks, real-time decision-making is impossible, and data scientists spend 80% of their time on data preparation rather than analysis. Existing tools cannot scale to handle enterprise data volumes while maintaining performance.',
-        position: { x: 200, y: 100 }
+        question: 'problem',
+        votes: 0,
+        position: { x: 200, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       },
-      { 
-        id: '3', 
-        question: 'big_idea', 
+      {
+        id: '3',
+        analysisId: 'wb-e2e-test',
         content: 'Unified AI-powered analytics platform that automatically ingests, processes, and analyzes enterprise data in real-time, providing intelligent insights and predictive analytics through natural language interfaces. The platform democratizes data science capabilities across the organization while maintaining enterprise-grade security and governance.',
-        position: { x: 300, y: 100 }
+        question: 'big_idea',
+        votes: 0,
+        position: { x: 300, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       },
-      { 
-        id: '4', 
-        question: 'solution', 
+      {
+        id: '4',
+        analysisId: 'wb-e2e-test',
         content: 'Cloud-native platform built on AWS services including SageMaker, QuickSight, Glue, Lake Formation, and Bedrock. Features automated data pipeline creation, ML model deployment, natural language query interface, real-time dashboards, and predictive analytics with explainable AI capabilities.',
-        position: { x: 400, y: 100 }
+        question: 'validation',
+        votes: 0,
+        position: { x: 400, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       },
-      { 
-        id: '5', 
-        question: 'benefits', 
+      {
+        id: '5',
+        analysisId: 'wb-e2e-test',
         content: '90% reduction in time-to-insight, 60% cost savings on analytics infrastructure, 10x faster report generation, democratized data access for business users, improved decision-making speed, and enhanced competitive advantage through predictive capabilities.',
-        position: { x: 500, y: 100 }
+        question: 'experience',
+        votes: 0,
+        position: { x: 500, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       },
-      { 
-        id: '6', 
-        question: 'risks', 
+      {
+        id: '6',
+        analysisId: 'wb-e2e-test',
         content: 'Data privacy and security concerns, potential resistance to change from existing analytics teams, integration complexity with legacy systems, and need for comprehensive change management and training programs.',
-        position: { x: 600, y: 100 }
+        question: 'customer',
+        votes: 0,
+        position: { x: 600, y: 100 },
+        connections: [],
+        connectionsRight: [],
+        connectionsLeft: [],
+        stackChildren: [],
+        stackOrder: 0,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user'
       }
     ],
+    connections: [],
+    currentStep: 'customer',
+    isCompleted: true,
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'user-e2e-test'
@@ -102,7 +166,16 @@ describe('CVP Narratives - End-to-End Validation Tests', () => {
       'Scalable data lake architecture',
       'Cost-optimized analytics infrastructure'
     ],
-    targetAudience: 'Fortune 500 enterprises with complex data analytics requirements',
+    targetAudience: ['Fortune 500 enterprises with complex data analytics requirements'],
+    version: '1.0',
+    category: 'analytics',
+    features: ['Real-time analytics', 'AI-powered insights'],
+    prerequisites: ['AWS Account', 'Data sources'],
+    deliverables: ['Analytics platform', 'Training materials'],
+    duration: { min: 4, max: 8, unit: 'weeks' },
+    pricing: { model: 'fixed', amount: 100000, currency: 'USD' },
+    tags: ['analytics', 'ai', 'enterprise'],
+    customerReferenceIds: [],
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'user-e2e-test'
@@ -113,22 +186,25 @@ describe('CVP Narratives - End-to-End Validation Tests', () => {
       id: 'anthropic.claude-3-5-sonnet-20241022-v2:0',
       name: 'Claude 3.5 Sonnet v2',
       provider: 'Anthropic',
-      inputTokenLimit: 200000,
-      outputTokenLimit: 8192
+      maxTokens: 8192,
+      supportsStreaming: true,
+      description: 'AI model for text generation'
     },
     {
       id: 'anthropic.claude-3-opus-20240229-v1:0',
       name: 'Claude 3 Opus',
       provider: 'Anthropic',
-      inputTokenLimit: 200000,
-      outputTokenLimit: 4096
+      maxTokens: 4096,
+      supportsStreaming: true,
+      description: 'AI model for text generation'
     },
     {
       id: 'amazon.titan-text-premier-v1:0',
       name: 'Titan Text Premier',
       provider: 'Amazon',
-      inputTokenLimit: 32000,
-      outputTokenLimit: 3000
+      maxTokens: 3000,
+      supportsStreaming: false,
+      description: 'AI model for text generation'
     }
   ];
 
@@ -249,15 +325,25 @@ Email: [Email Address]
     });
     
     vi.mocked(cvpStore).subscribe = vi.fn((callback) => {
-      callback({ error: null, loading: false });
+      callback({ 
+        items: [], 
+        pagination: { page: 1, limit: 10, total: 0, totalPages: 0 }, 
+        filters: { search: "", status: "" }, 
+        error: null, 
+        loading: false 
+      });
       return () => {};
     });
     
     // Mock Working Backwards store
     vi.mocked(workingBackwardsStore).subscribe = vi.fn((callback) => {
-      callback({ 
+      callback({
         currentAnalysis: mockCompleteWorkingBackwards,
         loadedCvpId: 'cvp-e2e-test',
+        postIts: mockCompleteWorkingBackwards.postIts,
+        editMode: false,
+        currentStep: 'customer',
+        selectedPostIt: null,
         loading: false,
         error: null
       });
@@ -271,7 +357,8 @@ Email: [Email Address]
     // Mock services
     vi.mocked(packagedOfferingsService.getPackagedOffering).mockResolvedValue({
       success: true,
-      data: mockPackagedOffering
+      data: mockPackagedOffering,
+      timestamp: new Date().toISOString()
     });
     
     vi.mocked(bedrockService.getAvailableModels).mockResolvedValue(mockBedrockModels);
@@ -282,7 +369,9 @@ Email: [Email Address]
     vi.mocked(bedrockService.findDefaultModel).mockReturnValue(mockBedrockModels[0]);
     
     vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-      narratives: []
+      narratives: [],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
     });
     
     // Mock helper functions
@@ -366,7 +455,15 @@ Email: [Email Address]
     it('should generate narrative with Claude 3.5 Sonnet v2', async () => {
       const narrativeResponse: NarrativeResponse = {
         narrative: { ...mockPressReleaseNarrative, id: 'narrative-claude-sonnet' },
-        versions: [{ id: 'narrative-claude-sonnet', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }]
+        versions: [{
+        id: 'narrative-claude-sonnet',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue(narrativeResponse);
@@ -393,7 +490,15 @@ Email: [Email Address]
     it('should generate narrative with Claude 3 Opus', async () => {
       const narrativeResponse: NarrativeResponse = {
         narrative: { ...mockPressReleaseNarrative, id: 'narrative-claude-opus' },
-        versions: [{ id: 'narrative-claude-opus', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }]
+        versions: [{
+        id: 'narrative-claude-opus',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue(narrativeResponse);
@@ -422,7 +527,15 @@ Email: [Email Address]
     it('should generate narrative with Amazon Titan', async () => {
       const narrativeResponse: NarrativeResponse = {
         narrative: { ...mockPressReleaseNarrative, id: 'narrative-titan' },
-        versions: [{ id: 'narrative-titan', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }]
+        versions: [{
+        id: 'narrative-titan',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue(narrativeResponse);
@@ -454,13 +567,23 @@ Email: [Email Address]
           ...mockPressReleaseNarrative, 
           content: mockPressReleaseNarrative.content + '\n\n*Generated with Claude 3.5 Sonnet v2*'
         },
-        versions: [{ id: 'narrative-claude', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }]
+        versions: [{
+        id: 'narrative-claude',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue(claudeResponse);
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [claudeResponse.versions[0]]
-      });
+      narratives: [claudeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(claudeResponse);
 
       render(CVPPage);
@@ -483,12 +606,16 @@ Email: [Email Address]
     beforeEach(() => {
       const narrativeResponse: NarrativeResponse = {
         narrative: mockPressReleaseNarrative,
-        versions: [{ id: 'narrative-e2e-test', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }]
+        sourceType: 'cvp',
+        sourceName: 'Test CVP',
+        versions: [{ id: 'narrative-e2e-test', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true, createdBy: 'test-user' }]
       };
 
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [narrativeResponse.versions[0]]
-      });
+      narratives: [narrativeResponse.versions[0]],
+        sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(narrativeResponse);
       vi.mocked(narrativeService.downloadDocx).mockResolvedValue(undefined);
     });
@@ -567,32 +694,39 @@ Email: [Email Address]
   describe('Sub-task 4: Tester la gestion des versions et la navigation entre versions', () => {
     const multiVersionResponse: NarrativeResponse = {
       narrative: mockPressReleaseNarrative,
+      sourceType: 'cvp',
+      sourceName: 'Test CVP',
       versions: [
         {
           id: 'narrative-e2e-test',
           version: 3,
           createdAt: '2024-01-03T10:00:00Z',
-          isGenerated: true
+          isGenerated: true,
+          createdBy: 'test-user'
         },
         {
           id: 'narrative-e2e-test',
           version: 2,
           createdAt: '2024-01-02T10:00:00Z',
-          isGenerated: true
+          isGenerated: true,
+          createdBy: 'test-user'
         },
         {
           id: 'narrative-e2e-test',
           version: 1,
           createdAt: '2024-01-01T10:00:00Z',
-          isGenerated: true
+          isGenerated: true,
+          createdBy: 'test-user'
         }
       ]
     };
 
     beforeEach(() => {
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: multiVersionResponse.versions
-      });
+      narratives: multiVersionResponse.versions,
+        sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(multiVersionResponse);
     });
 
@@ -663,12 +797,15 @@ Email: [Email Address]
     it('should generate new version and update version list', async () => {
       const newVersionResponse: NarrativeResponse = {
         narrative: { ...mockPressReleaseNarrative, version: 4 },
+        sourceType: 'cvp',
+        sourceName: 'Test CVP',
         versions: [
           {
             id: 'narrative-e2e-test',
             version: 4,
             createdAt: '2024-01-04T10:00:00Z',
-            isGenerated: true
+            isGenerated: true,
+            createdBy: 'test-user'
           },
           ...multiVersionResponse.versions
         ]
@@ -686,8 +823,10 @@ Email: [Email Address]
 
       // Simuler la mise à jour de la liste des versions
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: newVersionResponse.versions
-      });
+      narratives: newVersionResponse.versions,
+        sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(newVersionResponse);
 
       await waitFor(() => {
@@ -700,12 +839,22 @@ Email: [Email Address]
     beforeEach(() => {
       const narrativeResponse: NarrativeResponse = {
         narrative: mockPressReleaseNarrative,
-        versions: [{ id: 'narrative-e2e-test', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }]
+        versions: [{
+        id: 'narrative-e2e-test',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [narrativeResponse.versions[0]]
-      });
+      narratives: [narrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(narrativeResponse);
       vi.mocked(narrativeService.deleteNarrative).mockResolvedValue(undefined);
     });
@@ -772,8 +921,10 @@ Email: [Email Address]
 
       // Simuler la mise à jour après suppression
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: []
-      });
+      narratives: [],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
 
       await waitFor(() => {
         expect(vi.mocked(narrativeService.deleteNarrative)).toHaveBeenCalled();
@@ -786,14 +937,30 @@ Email: [Email Address]
       const multiVersionResponse: NarrativeResponse = {
         narrative: mockPressReleaseNarrative,
         versions: [
-          { id: 'narrative-e2e-test', version: 2, createdAt: '2024-01-02T10:00:00Z', isGenerated: true },
-          { id: 'narrative-e2e-test', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }
-        ]
+          {
+        id: 'narrative-e2e-test',
+        version: 2,
+        createdAt: '2024-01-02T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      },
+          {
+        id: 'narrative-e2e-test',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }
+        ],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: multiVersionResponse.versions
-      });
+      narratives: multiVersionResponse.versions,
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(multiVersionResponse);
 
       window.confirm = vi.fn(() => true);
@@ -832,13 +999,23 @@ Email: [Email Address]
       // Phase 2: Generate first narrative
       const firstNarrativeResponse: NarrativeResponse = {
         narrative: { ...mockPressReleaseNarrative, version: 1 },
-        versions: [{ id: 'narrative-e2e-test', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }]
+        versions: [{
+        id: 'narrative-e2e-test',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue(firstNarrativeResponse);
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [firstNarrativeResponse.versions[0]]
-      });
+      narratives: [firstNarrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(firstNarrativeResponse);
 
       const generateButton = screen.getByText('Générer');
@@ -853,15 +1030,31 @@ Email: [Email Address]
       const secondNarrativeResponse: NarrativeResponse = {
         narrative: { ...mockPressReleaseNarrative, version: 2 },
         versions: [
-          { id: 'narrative-e2e-test', version: 2, createdAt: '2024-01-02T10:00:00Z', isGenerated: true },
-          { id: 'narrative-e2e-test', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }
-        ]
+          {
+        id: 'narrative-e2e-test',
+        version: 2,
+        createdAt: '2024-01-02T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      },
+          {
+        id: 'narrative-e2e-test',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }
+        ],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue(secondNarrativeResponse);
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: secondNarrativeResponse.versions
-      });
+      narratives: secondNarrativeResponse.versions,
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(secondNarrativeResponse);
 
       fireEvent.click(generateButton);
@@ -914,13 +1107,23 @@ Email: [Email Address]
       // Setup successful generation for further testing
       const narrativeResponse: NarrativeResponse = {
         narrative: mockPressReleaseNarrative,
-        versions: [{ id: 'narrative-e2e-test', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }]
+        versions: [{
+        id: 'narrative-e2e-test',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue(narrativeResponse);
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [narrativeResponse.versions[0]]
-      });
+      narratives: [narrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(narrativeResponse);
 
       // Test download error
@@ -953,14 +1156,30 @@ Email: [Email Address]
       const multiVersionResponse: NarrativeResponse = {
         narrative: mockPressReleaseNarrative,
         versions: [
-          { id: 'narrative-e2e-test', version: 2, createdAt: '2024-01-02T10:00:00Z', isGenerated: true },
-          { id: 'narrative-e2e-test', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }
-        ]
+          {
+        id: 'narrative-e2e-test',
+        version: 2,
+        createdAt: '2024-01-02T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      },
+          {
+        id: 'narrative-e2e-test',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }
+        ],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: multiVersionResponse.versions
-      });
+      narratives: multiVersionResponse.versions,
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(multiVersionResponse);
 
       render(CVPPage);
@@ -978,12 +1197,22 @@ Email: [Email Address]
     it('should validate Requirement 3.2: DOCX download with Press Release format', async () => {
       const narrativeResponse: NarrativeResponse = {
         narrative: mockPressReleaseNarrative,
-        versions: [{ id: 'narrative-e2e-test', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }]
+        versions: [{
+        id: 'narrative-e2e-test',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [narrativeResponse.versions[0]]
-      });
+      narratives: [narrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(narrativeResponse);
 
       render(CVPPage);
@@ -1005,12 +1234,22 @@ Email: [Email Address]
     it('should validate Requirement 3.3: Complete narrative deletion', async () => {
       const narrativeResponse: NarrativeResponse = {
         narrative: mockPressReleaseNarrative,
-        versions: [{ id: 'narrative-e2e-test', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }]
+        versions: [{
+        id: 'narrative-e2e-test',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [narrativeResponse.versions[0]]
-      });
+      narratives: [narrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(narrativeResponse);
 
       window.confirm = vi.fn(() => true);
@@ -1033,15 +1272,37 @@ Email: [Email Address]
       const multiVersionResponse: NarrativeResponse = {
         narrative: mockPressReleaseNarrative,
         versions: [
-          { id: 'narrative-e2e-test', version: 3, createdAt: '2024-01-03T10:00:00Z', isGenerated: true },
-          { id: 'narrative-e2e-test', version: 2, createdAt: '2024-01-02T10:00:00Z', isGenerated: true },
-          { id: 'narrative-e2e-test', version: 1, createdAt: '2024-01-01T10:00:00Z', isGenerated: true }
-        ]
+          {
+        id: 'narrative-e2e-test',
+        version: 3,
+        createdAt: '2024-01-03T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      },
+          {
+        id: 'narrative-e2e-test',
+        version: 2,
+        createdAt: '2024-01-02T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      },
+          {
+        id: 'narrative-e2e-test',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }
+        ],
+        sourceType: 'cvp',
+        sourceName: 'Test CVP'
       };
 
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: multiVersionResponse.versions
-      });
+      narratives: multiVersionResponse.versions,
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(multiVersionResponse);
 
       render(CVPPage);

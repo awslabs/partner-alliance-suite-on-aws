@@ -8,13 +8,12 @@ import {
   validateCVPTitle,
   sanitizeCVPTitle
 } from './cvp-helpers';
-import type { CVP, WorkingBackwardsAnalysis, PackagedOffering } from '$lib/types/domains.types';
+import type { CVP, WorkingBackwardsAnalysis, WorkingBackwardsPostIt, WorkingBackwardsQuestion, PackagedOffering } from '$lib/types/domains.types';
 
 describe('CVP Helpers - Narrative Integration Tests', () => {
   const mockCVP: CVP = {
     id: 'cvp-123',
     title: 'Test CVP',
-    description: 'Test CVP Description',
     status: 'active',
     packagedOfferingId: 'offering-123',
     createdAt: '2024-01-01T00:00:00Z',
@@ -25,14 +24,74 @@ describe('CVP Helpers - Narrative Integration Tests', () => {
   const mockPackagedOffering: PackagedOffering = {
     id: 'offering-123',
     name: 'Test Offering',
+    version: '1.0',
     description: 'Test offering description',
-    status: 'active',
+    category: 'Migration',
     services: ['Service 1', 'Service 2'],
+    features: ['Feature 1', 'Feature 2'],
     benefits: ['Benefit 1', 'Benefit 2'],
+    targetAudience: ['Enterprise'],
+    prerequisites: ['AWS Account'],
+    deliverables: ['Migration Plan'],
+    duration: {
+      min: 4,
+      max: 8,
+      unit: 'weeks'
+    },
+    pricing: {
+      model: 'fixed',
+      amount: 50000,
+      currency: 'USD'
+    },
+    status: 'active',
+    tags: [],
+    customerReferenceIds: [],
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'user-123'
   };
+
+  // Helper function to create complete WorkingBackwardsPostIt objects
+  const createMockPostIt = (
+    id: string, 
+    question: WorkingBackwardsQuestion, 
+    content: string, 
+    analysisId: string = 'wb-123'
+  ): WorkingBackwardsPostIt => ({
+    id,
+    analysisId,
+    content,
+    question,
+    votes: 0,
+    position: { x: 0, y: 0 },
+    connections: [],
+    stackChildren: [],
+    stackOrder: 0,
+    connectionsRight: [],
+    connectionsLeft: [],
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+    createdBy: 'user-123'
+  });
+
+  // Helper function to create complete WorkingBackwardsAnalysis objects
+  const createMockAnalysis = (
+    id: string,
+    cvpId: string,
+    title: string,
+    postIts: WorkingBackwardsPostIt[] = []
+  ): WorkingBackwardsAnalysis => ({
+    id,
+    cvpId,
+    title,
+    postIts,
+    connections: [],
+    currentStep: 'customer',
+    isCompleted: false,
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+    createdBy: 'user-123'
+  });
 
   describe('checkWorkingBackwardsCompleteness', () => {
     it('should return false for null or undefined analysis', () => {
@@ -41,106 +100,63 @@ describe('CVP Helpers - Narrative Integration Tests', () => {
     });
 
     it('should return false for analysis without post-its', () => {
-      const analysis: WorkingBackwardsAnalysis = {
-        id: 'wb-123',
-        cvpId: 'cvp-123',
-        title: 'Test Analysis',
-        postIts: [],
-        createdAt: '2024-01-01T00:00:00Z',
-        updatedAt: '2024-01-01T00:00:00Z',
-        createdBy: 'user-123'
-      };
+      const analysis = createMockAnalysis('wb-123', 'cvp-123', 'Test Analysis', []);
 
       expect(checkWorkingBackwardsCompleteness(analysis)).toBe(false);
     });
 
     it('should return false for analysis with insufficient content', () => {
-      const analysis: WorkingBackwardsAnalysis = {
-        id: 'wb-123',
-        cvpId: 'cvp-123',
-        title: 'Test Analysis',
-        postIts: [
-          { id: '1', question: 'customer', content: 'Short', position: { x: 0, y: 0 } },
-          { id: '2', question: 'problem', content: 'Too short', position: { x: 0, y: 0 } }
-        ],
-        createdAt: '2024-01-01T00:00:00Z',
-        updatedAt: '2024-01-01T00:00:00Z',
-        createdBy: 'user-123'
-      };
+      const postIts = [
+        createMockPostIt('1', 'customer', 'Short'),
+        createMockPostIt('2', 'problem', 'Too short')
+      ];
+      const analysis = createMockAnalysis('wb-123', 'cvp-123', 'Test Analysis', postIts);
 
       expect(checkWorkingBackwardsCompleteness(analysis)).toBe(false);
     });
 
     it('should return false for analysis with less than 3 questions', () => {
-      const analysis: WorkingBackwardsAnalysis = {
-        id: 'wb-123',
-        cvpId: 'cvp-123',
-        title: 'Test Analysis',
-        postIts: [
-          { id: '1', question: 'customer', content: 'This is substantial content for customer question', position: { x: 0, y: 0 } },
-          { id: '2', question: 'problem', content: 'This is substantial content for problem question', position: { x: 0, y: 0 } }
-        ],
-        createdAt: '2024-01-01T00:00:00Z',
-        updatedAt: '2024-01-01T00:00:00Z',
-        createdBy: 'user-123'
-      };
+      const postIts = [
+        createMockPostIt('1', 'customer', 'This is substantial content for customer question'),
+        createMockPostIt('2', 'problem', 'This is substantial content for problem question')
+      ];
+      const analysis = createMockAnalysis('wb-123', 'cvp-123', 'Test Analysis', postIts);
 
       expect(checkWorkingBackwardsCompleteness(analysis)).toBe(false);
     });
 
     it('should return true for analysis with sufficient content in 3+ questions', () => {
-      const analysis: WorkingBackwardsAnalysis = {
-        id: 'wb-123',
-        cvpId: 'cvp-123',
-        title: 'Test Analysis',
-        postIts: [
-          { id: '1', question: 'customer', content: 'Large enterprises with complex infrastructure needs', position: { x: 0, y: 0 } },
-          { id: '2', question: 'problem', content: 'Current migration processes are slow and error-prone', position: { x: 0, y: 0 } },
-          { id: '3', question: 'big_idea', content: 'AI-powered automated migration platform', position: { x: 0, y: 0 } }
-        ],
-        createdAt: '2024-01-01T00:00:00Z',
-        updatedAt: '2024-01-01T00:00:00Z',
-        createdBy: 'user-123'
-      };
+      const postIts = [
+        createMockPostIt('1', 'customer', 'Large enterprises with complex infrastructure needs'),
+        createMockPostIt('2', 'problem', 'Current migration processes are slow and error-prone'),
+        createMockPostIt('3', 'big_idea', 'AI-powered automated migration platform')
+      ];
+      const analysis = createMockAnalysis('wb-123', 'cvp-123', 'Test Analysis', postIts);
 
       expect(checkWorkingBackwardsCompleteness(analysis)).toBe(true);
     });
 
     it('should return true for analysis with 5 complete questions', () => {
-      const analysis: WorkingBackwardsAnalysis = {
-        id: 'wb-123',
-        cvpId: 'cvp-123',
-        title: 'Test Analysis',
-        postIts: [
-          { id: '1', question: 'customer', content: 'Enterprise customers with cloud migration needs', position: { x: 0, y: 0 } },
-          { id: '2', question: 'problem', content: 'Complex migration processes taking too long', position: { x: 0, y: 0 } },
-          { id: '3', question: 'big_idea', content: 'Automated migration platform with AI assistance', position: { x: 0, y: 0 } },
-          { id: '4', question: 'solution', content: 'AWS Migration Hub with custom automation', position: { x: 0, y: 0 } },
-          { id: '5', question: 'benefits', content: 'Reduce migration time by 70%', position: { x: 0, y: 0 } }
-        ],
-        createdAt: '2024-01-01T00:00:00Z',
-        updatedAt: '2024-01-01T00:00:00Z',
-        createdBy: 'user-123'
-      };
+      const postIts = [
+        createMockPostIt('1', 'customer', 'Enterprise customers with cloud migration needs'),
+        createMockPostIt('2', 'problem', 'Complex migration processes taking too long'),
+        createMockPostIt('3', 'big_idea', 'Automated migration platform with AI assistance'),
+        createMockPostIt('4', 'validation', 'AWS Migration Hub with custom automation'),
+        createMockPostIt('5', 'experience', 'Reduce migration time by 70%')
+      ];
+      const analysis = createMockAnalysis('wb-123', 'cvp-123', 'Test Analysis', postIts);
 
       expect(checkWorkingBackwardsCompleteness(analysis)).toBe(true);
     });
   });
 
   describe('validateCVPNarrativePrerequisites', () => {
-    const completeWorkingBackwards: WorkingBackwardsAnalysis = {
-      id: 'wb-123',
-      cvpId: 'cvp-123',
-      title: 'Complete Analysis',
-      postIts: [
-        { id: '1', question: 'customer', content: 'Enterprise customers with cloud migration needs', position: { x: 0, y: 0 } },
-        { id: '2', question: 'problem', content: 'Complex migration processes taking too long', position: { x: 0, y: 0 } },
-        { id: '3', question: 'big_idea', content: 'Automated migration platform with AI assistance', position: { x: 0, y: 0 } }
-      ],
-      createdAt: '2024-01-01T00:00:00Z',
-      updatedAt: '2024-01-01T00:00:00Z',
-      createdBy: 'user-123'
-    };
+    const completePostIts = [
+      createMockPostIt('1', 'customer', 'Enterprise customers with cloud migration needs'),
+      createMockPostIt('2', 'problem', 'Complex migration processes taking too long'),
+      createMockPostIt('3', 'big_idea', 'Automated migration platform with AI assistance')
+    ];
+    const completeWorkingBackwards = createMockAnalysis('wb-123', 'cvp-123', 'Complete Analysis', completePostIts);
 
     it('should return invalid for missing CVP', () => {
       const result = validateCVPNarrativePrerequisites(null, completeWorkingBackwards, mockPackagedOffering);
@@ -173,17 +189,8 @@ describe('CVP Helpers - Narrative Integration Tests', () => {
     });
 
     it('should return invalid for incomplete Working Backwards', () => {
-      const incompleteWorkingBackwards: WorkingBackwardsAnalysis = {
-        id: 'wb-123',
-        cvpId: 'cvp-123',
-        title: 'Incomplete Analysis',
-        postIts: [
-          { id: '1', question: 'customer', content: 'Short', position: { x: 0, y: 0 } }
-        ],
-        createdAt: '2024-01-01T00:00:00Z',
-        updatedAt: '2024-01-01T00:00:00Z',
-        createdBy: 'user-123'
-      };
+      const incompletePostIts = [createMockPostIt('1', 'customer', 'Short')];
+      const incompleteWorkingBackwards = createMockAnalysis('wb-123', 'cvp-123', 'Incomplete Analysis', incompletePostIts);
 
       const result = validateCVPNarrativePrerequisites(mockCVP, incompleteWorkingBackwards, mockPackagedOffering);
       
@@ -215,19 +222,12 @@ describe('CVP Helpers - Narrative Integration Tests', () => {
     });
 
     it('should provide recommendations for missing content', () => {
-      const workingBackwardsWithoutCustomer: WorkingBackwardsAnalysis = {
-        id: 'wb-123',
-        cvpId: 'cvp-123',
-        title: 'Analysis without customer',
-        postIts: [
-          { id: '2', question: 'problem', content: 'Complex migration processes taking too long', position: { x: 0, y: 0 } },
-          { id: '3', question: 'big_idea', content: 'Automated migration platform with AI assistance', position: { x: 0, y: 0 } },
-          { id: '4', question: 'solution', content: 'AWS Migration Hub with custom automation', position: { x: 0, y: 0 } }
-        ],
-        createdAt: '2024-01-01T00:00:00Z',
-        updatedAt: '2024-01-01T00:00:00Z',
-        createdBy: 'user-123'
-      };
+      const postItsWithoutCustomer = [
+        createMockPostIt('2', 'problem', 'Complex migration processes taking too long'),
+        createMockPostIt('3', 'big_idea', 'Automated migration platform with AI assistance'),
+        createMockPostIt('4', 'validation', 'AWS Migration Hub with custom automation')
+      ];
+      const workingBackwardsWithoutCustomer = createMockAnalysis('wb-123', 'cvp-123', 'Analysis without customer', postItsWithoutCustomer);
 
       const result = validateCVPNarrativePrerequisites(mockCVP, workingBackwardsWithoutCustomer, mockPackagedOffering);
       

@@ -594,9 +594,19 @@ export type WorkingBackwardsQuestion =
   | 'experience';   // 5. A quoi ressemble l'expérience client ?
 
 /**
+ * Post-it Connection - Connexion entre deux post-its
+ */
+export interface PostItConnection extends BaseEntity {
+  analysisId: string;                             // ID de l'analyse
+  sourceId: string;                               // ID du post-it source
+  targetId: string;                               // ID du post-it cible
+}
+
+/**
  * Working Backwards Post-it - Un post-it dans l'analyse
  */
 export interface WorkingBackwardsPostIt extends BaseEntity {
+  analysisId: string;                             // ID de l'analyse associée
   content: string;                    // Contenu libre du post-it
   question: WorkingBackwardsQuestion; // Question associée
   votes: number;                      // Nombre de votes (pour la couleur)
@@ -624,6 +634,7 @@ export interface WorkingBackwardsAnalysis extends BaseEntity {
   title: string;                                    // Titre de l'analyse
   description?: string;                             // Description optionnelle
   postIts: WorkingBackwardsPostIt[];               // Liste des post-its
+  connections: PostItConnection[];                  // Liste des connexions entre post-its
   currentStep: WorkingBackwardsQuestion;           // Étape actuelle (pour l'affichage séquentiel)
   isCompleted: boolean;                            // Analyse terminée ou non
 }
@@ -694,6 +705,15 @@ export interface CreateWorkingBackwardsPostItRequest {
     x: number;
     y: number;
   };
+}
+
+/**
+ * Create Connection Request
+ */
+export interface CreateConnectionRequest {
+  analysisId: string;
+  sourceId: string;
+  targetId: string;
 }
 
 /**

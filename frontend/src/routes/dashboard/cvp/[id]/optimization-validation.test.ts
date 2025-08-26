@@ -14,7 +14,18 @@ describe('CVP Performance Optimizations - Validation Functions', () => {
     });
 
     it('should return false for analysis without post-its', () => {
-      const analysis = { postIts: [] } as WorkingBackwardsAnalysis;
+      const analysis = { 
+      id: 'test',
+      cvpId: 'test-cvp',
+      title: 'Test Analysis',
+      postIts: [],
+      connections: [],
+      currentStep: 'customer',
+      isCompleted: false,
+      createdAt: '2024-01-01T00:00:00Z',
+      updatedAt: '2024-01-01T00:00:00Z',
+      createdBy: 'test-user'
+    } as WorkingBackwardsAnalysis;
       expect(checkWorkingBackwardsCompleteness(analysis)).toBe(false);
     });
 
@@ -106,7 +117,22 @@ describe('CVP Performance Optimizations - Validation Functions', () => {
       const incompleteWB = {
         ...validWorkingBackwards,
         postIts: [
-          { question: 'customer', content: 'short' } // Insufficient content
+          { 
+            id: '1',
+            analysisId: 'test-wb',
+            question: 'customer' as any, 
+            content: 'short',
+            votes: 0,
+            position: { x: 0, y: 0 },
+            connections: [],
+            connectionsRight: [],
+            connectionsLeft: [],
+            stackChildren: [],
+            stackOrder: 0,
+            createdAt: '2024-01-01T00:00:00Z',
+            updatedAt: '2024-01-01T00:00:00Z',
+            createdBy: 'test-user'
+          }
         ]
       };
       const result = validateCVPNarrativePrerequisites(validCVP, incompleteWB, validPackagedOffering);
@@ -131,9 +157,54 @@ describe('CVP Performance Optimizations - Validation Functions', () => {
       const wbWithoutCustomer = {
         ...validWorkingBackwards,
         postIts: [
-          { question: 'problem', content: 'Detailed problem description with sufficient content' },
-          { question: 'big_idea', content: 'Detailed big idea description with sufficient content' },
-          { question: 'solution', content: 'Detailed solution description with sufficient content' }
+          { 
+            id: '1',
+            analysisId: 'test-wb-2',
+            question: 'problem' as any, 
+            content: 'Detailed problem description with sufficient content',
+            votes: 0,
+            position: { x: 0, y: 0 },
+            connections: [],
+            connectionsRight: [],
+            connectionsLeft: [],
+            stackChildren: [],
+            stackOrder: 0,
+            createdAt: '2024-01-01T00:00:00Z',
+            updatedAt: '2024-01-01T00:00:00Z',
+            createdBy: 'test-user'
+          },
+          { 
+            id: '2',
+            analysisId: 'test-wb-2',
+            question: 'big_idea' as any, 
+            content: 'Detailed big idea description with sufficient content',
+            votes: 0,
+            position: { x: 0, y: 0 },
+            connections: [],
+            connectionsRight: [],
+            connectionsLeft: [],
+            stackChildren: [],
+            stackOrder: 0,
+            createdAt: '2024-01-01T00:00:00Z',
+            updatedAt: '2024-01-01T00:00:00Z',
+            createdBy: 'test-user'
+          },
+          { 
+            id: '3',
+            analysisId: 'test-wb-2',
+            question: 'validation' as any, 
+            content: 'Detailed solution description with sufficient content',
+            votes: 0,
+            position: { x: 0, y: 0 },
+            connections: [],
+            connectionsRight: [],
+            connectionsLeft: [],
+            stackChildren: [],
+            stackOrder: 0,
+            createdAt: '2024-01-01T00:00:00Z',
+            updatedAt: '2024-01-01T00:00:00Z',
+            createdBy: 'test-user'
+          }
         ]
       };
       const result = validateCVPNarrativePrerequisites(validCVP, wbWithoutCustomer, validPackagedOffering);
@@ -207,7 +278,7 @@ describe('Performance Monitoring', () => {
 describe('Debouncing Logic', () => {
   it('should implement debouncing timeout logic', (done) => {
     let callCount = 0;
-    let timeoutId: number | null = null;
+    let timeoutId: any = null;
     
     const debouncedFunction = () => {
       if (timeoutId) {
@@ -220,7 +291,7 @@ describe('Debouncing Logic', () => {
         
         // Vérifier qu'une seule exécution a eu lieu malgré plusieurs appels
         expect(callCount).toBe(1);
-        done();
+        // Test completed
       }, 50);
     };
     

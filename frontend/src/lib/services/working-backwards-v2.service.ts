@@ -1,23 +1,13 @@
 import type {
-  WorkingBackwardsAnalysis as WorkingBackwardsAnalysisV2,
-  WorkingBackwardsPostIt as WorkingBackwardsPostItV2,
-  CreateWorkingBackwardsAnalysisRequest as CreatePostItV2Request,
-  UpdateWorkingBackwardsAnalysisRequest as UpdatePostItV2Request
+  WorkingBackwardsAnalysis,
+  WorkingBackwardsPostIt,
+  CreateWorkingBackwardsAnalysisRequest,
+  UpdateWorkingBackwardsAnalysisRequest,
+  CreateWorkingBackwardsPostItRequest,
+  UpdateWorkingBackwardsPostItRequest,
+  CreateConnectionRequest,
+  PostItConnection
 } from '$lib/types/domains.types';
-
-// Types temporaires pour les connexions (à définir plus tard)
-interface PostItConnection {
-  id: string;
-  fromPostItId: string;
-  toPostItId: string;
-  analysisId: string;
-}
-
-interface CreateConnectionRequest {
-  fromPostItId: string;
-  toPostItId: string;
-  analysisId: string;
-}
 
 interface DeleteConnectionRequest {
   connectionId: string;
@@ -31,6 +21,12 @@ class ConnectionUtils {
       y: (from.y + to.y) / 2
     };
   }
+
+  static isValidConnection(sourceQuestion: string, targetQuestion: string): boolean {
+    // Logique de validation des connexions entre questions
+    // Pour l'instant, on autorise toutes les connexions
+    return true;
+  }
 }
 import { apiService } from './api.service';
 import { logger } from '$lib/utils/logger';
@@ -39,8 +35,8 @@ import { logger } from '$lib/utils/logger';
 const USE_MOCK_SERVICE = true; // Changer à false quand le backend sera prêt
 
 // Mock data simple pour le développement
-let mockAnalyses: WorkingBackwardsAnalysisV2[] = [];
-let mockPostIts: WorkingBackwardsPostItV2[] = [];
+let mockAnalyses: WorkingBackwardsAnalysis[] = [];
+let mockPostIts: WorkingBackwardsPostIt[] = [];
 let mockConnections: PostItConnection[] = [];
 
 // Utilitaires mock
@@ -48,12 +44,12 @@ function generateId(): string {
   return Math.random().toString(36).substr(2, 9);
 }
 
-function getMockAnalysisByCvpId(cvpId: string): WorkingBackwardsAnalysisV2 | null {
+function getMockAnalysisByCvpId(cvpId: string): WorkingBackwardsAnalysis | null {
   return mockAnalyses.find(a => a.cvpId === cvpId) || null;
 }
 
-function createMockAnalysis(request: { cvpId: string; title: string; description?: string }): WorkingBackwardsAnalysisV2 {
-  const analysis: WorkingBackwardsAnalysisV2 = {
+function createMockAnalysis(request: { cvpId: string; title: string; description?: string }): WorkingBackwardsAnalysis {
+  const analysis: WorkingBackwardsAnalysis = {
     id: generateId(),
     cvpId: request.cvpId,
     title: request.title,
@@ -61,7 +57,9 @@ function createMockAnalysis(request: { cvpId: string; title: string; description
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     postIts: [],
-    connections: []
+    connections: [],
+    currentStep: 'customer',
+    isCompleted: false
   };
   mockAnalyses.push(analysis);
   return analysis;
@@ -80,7 +78,7 @@ export class WorkingBackwardsV2Service {
   /**
    * Obtenir une analyse par ID de CVP
    */
-  async getAnalysisByCvpId(cvpId: string): Promise<WorkingBackwardsAnalysisV2 | null> {
+  async getAnalysisByCvpId(cvpId: string): Promise<WorkingBackwardsAnalysis | null> {
     if (USE_MOCK_SERVICE) {
       return getMockAnalysisByCvpId(cvpId);
     }
@@ -104,7 +102,7 @@ export class WorkingBackwardsV2Service {
     cvpId: string;
     title: string;
     description?: string;
-  }): Promise<WorkingBackwardsAnalysisV2> {
+  }): Promise<WorkingBackwardsAnalysis> {
     if (USE_MOCK_SERVICE) {
       return createMockAnalysis(request);
     }
@@ -123,8 +121,8 @@ export class WorkingBackwardsV2Service {
    */
   async updateAnalysis(
     analysisId: string,
-    updates: Partial<WorkingBackwardsAnalysisV2>
-  ): Promise<WorkingBackwardsAnalysisV2> {
+    updates: Partial<WorkingBackwardsAnalysis>
+  ): Promise<WorkingBackwardsAnalysis> {
     if (USE_MOCK_SERVICE) {
       const analysisIndex = mockAnalyses.findIndex(a => a.id === analysisId);
       if (analysisIndex === -1) {
@@ -182,7 +180,7 @@ export class WorkingBackwardsV2Service {
   /**
    * Obtenir tous les post-its d'une analyse
    */
-  async getPostItsByAnalysisId(analysisId: string): Promise<WorkingBackwardsPostItV2[]> {
+  async getPostItsByAnalysisId(analysisId: string): Promise<WorkingBackwardsPostIt[]> {
     if (USE_MOCK_SERVICE) {
       return mockPostIts.filter(p => p.analysisId === analysisId);
     }
@@ -199,15 +197,20 @@ export class WorkingBackwardsV2Service {
   /**
    * Créer un nouveau post-it
    */
-  async createPostIt(request: CreatePostItV2Request): Promise<WorkingBackwardsPostItV2> {
+  async createPostIt(request: CreateWorkingBackwardsPostItRequest): Promise<WorkingBackwardsPostIt> {
     if (USE_MOCK_SERVICE) {
-      const postIt: WorkingBackwardsPostItV2 = {
+      const postIt: WorkingBackwardsPostIt = {
         id: generateId(),
         analysisId: request.analysisId,
         content: request.content,
         question: request.question,
         position: request.position,
         votes: 0,
+        connections: [],
+        stackChildren: [],
+        stackOrder: 0,
+        connectionsRight: [],
+        connectionsLeft: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };
@@ -228,7 +231,7 @@ export class WorkingBackwardsV2Service {
   /**
    * Mettre à jour un post-it
    */
-  async updatePostIt(request: UpdatePostItV2Request): Promise<WorkingBackwardsPostItV2> {
+  async updatePostIt(request: UpdateWorkingBackwardsPostItRequest): Promise<WorkingBackwardsPostIt> {
     if (USE_MOCK_SERVICE) {
       const postItIndex = mockPostIts.findIndex(p => p.id === request.id);
       if (postItIndex === -1) {
@@ -283,7 +286,7 @@ export class WorkingBackwardsV2Service {
   /**
    * Voter pour un post-it
    */
-  async voteForPostIt(postItId: string): Promise<WorkingBackwardsPostItV2> {
+  async voteForPostIt(postItId: string): Promise<WorkingBackwardsPostIt> {
     if (USE_MOCK_SERVICE) {
       const postItIndex = mockPostIts.findIndex(p => p.id === postItId);
       if (postItIndex === -1) {
@@ -311,7 +314,7 @@ export class WorkingBackwardsV2Service {
   /**
    * Retirer un vote d'un post-it
    */
-  async unvoteForPostIt(postItId: string): Promise<WorkingBackwardsPostItV2> {
+  async unvoteForPostIt(postItId: string): Promise<WorkingBackwardsPostIt> {
     if (USE_MOCK_SERVICE) {
       const postItIndex = mockPostIts.findIndex(p => p.id === postItId);
       if (postItIndex === -1) {
@@ -367,7 +370,8 @@ export class WorkingBackwardsV2Service {
         analysisId: request.analysisId,
         sourceId: request.sourceId,
         targetId: request.targetId,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
       };
 
       mockConnections.push(connection);
@@ -414,8 +418,8 @@ export class WorkingBackwardsV2Service {
    * Valider une connexion avant création
    */
   validateConnection(
-    sourcePostIt: WorkingBackwardsPostItV2,
-    targetPostIt: WorkingBackwardsPostItV2,
+    sourcePostIt: WorkingBackwardsPostIt,
+    targetPostIt: WorkingBackwardsPostIt,
     existingConnections: PostItConnection[]
   ): { valid: boolean; reason?: string } {
     // Vérifier que les post-its sont différents

@@ -5,6 +5,7 @@ export interface ApiResponse<T = any> {
   message?: string;
   success: boolean;
   timestamp: string;
+  status?: number;
 }
 
 export interface ApiError {

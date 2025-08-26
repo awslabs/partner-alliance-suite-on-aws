@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
+import '@testing-library/jest-dom';
 import NarrativeBlock from './NarrativeBlock.svelte';
 import { narrativeService } from '../../services/narrative.service';
 import { bedrockService } from '../../services/bedrock.service';
@@ -23,15 +24,17 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
       id: 'anthropic.claude-3-5-sonnet-20241022-v2:0',
       name: 'Claude 3.5 Sonnet v2',
       provider: 'Anthropic',
-      inputTokenLimit: 200000,
-      outputTokenLimit: 8192
+      description: 'Advanced language model',
+      maxTokens: 200000,
+      supportsStreaming: true
     },
     {
       id: 'anthropic.claude-3-opus-20240229-v1:0',
       name: 'Claude 3 Opus',
       provider: 'Anthropic',
-      inputTokenLimit: 200000,
-      outputTokenLimit: 4096
+      description: 'High-performance language model',
+      maxTokens: 200000,
+      supportsStreaming: true
     }
   ];
 
@@ -46,18 +49,23 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
       createdBy: 'user-123',
       isGenerated: true
     },
+    sourceType: 'cvp',
+    sourceName: 'Test CVP',
     versions: [
       {
         id: 'narrative-123',
         version: 1,
         createdAt: '2024-01-01T10:00:00Z',
-        isGenerated: true
+        isGenerated: true,
+        createdBy: 'test-user'
       }
     ]
   };
 
   const mockEmptyResponse: NarrativeResponse = {
     narrative: null,
+    sourceType: 'cvp',
+    sourceName: 'Test CVP',
     versions: []
   };
 
@@ -73,7 +81,9 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
     
     // Mock narrative service
     vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-      narratives: []
+      narratives: [],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
     });
     vi.mocked(narrativeService.generateNarrative).mockResolvedValue(mockNarrativeResponse);
     vi.mocked(narrativeService.deleteNarrative).mockResolvedValue(undefined);
@@ -113,8 +123,10 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
 
     it('should display generated Press Release content correctly', async () => {
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [mockNarrativeResponse.versions[0]]
-      });
+      narratives: [mockNarrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(mockNarrativeResponse);
 
       render(NarrativeBlock, {
@@ -158,8 +170,10 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
       const onNarrativeDeleted = vi.fn();
       
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [mockNarrativeResponse.versions[0]]
-      });
+      narratives: [mockNarrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(mockNarrativeResponse);
 
       render(NarrativeBlock, {
@@ -189,8 +203,10 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
   describe('ActionBar Integration', () => {
     beforeEach(async () => {
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [mockNarrativeResponse.versions[0]]
-      });
+      narratives: [mockNarrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(mockNarrativeResponse);
     });
 
@@ -265,26 +281,32 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
   describe('Version Management', () => {
     const multiVersionResponse: NarrativeResponse = {
       narrative: mockNarrativeResponse.narrative,
+      sourceType: 'cvp',
+      sourceName: 'Test CVP',
       versions: [
         {
-          id: 'narrative-123',
-          version: 2,
-          createdAt: '2024-01-02T10:00:00Z',
-          isGenerated: true
-        },
+        id: 'narrative-123',
+        version: 2,
+        createdAt: '2024-01-02T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      },
         {
-          id: 'narrative-123',
-          version: 1,
-          createdAt: '2024-01-01T10:00:00Z',
-          isGenerated: true
-        }
+        id: 'narrative-123',
+        version: 1,
+        createdAt: '2024-01-01T10:00:00Z',
+        isGenerated: true,
+        createdBy: 'test-user'
+      }
       ]
     };
 
     it('should display version selector with multiple versions', async () => {
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: multiVersionResponse.versions
-      });
+      narratives: multiVersionResponse.versions,
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(multiVersionResponse);
 
       render(NarrativeBlock, {
@@ -302,8 +324,10 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
 
     it('should navigate between versions', async () => {
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: multiVersionResponse.versions
-      });
+      narratives: multiVersionResponse.versions,
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(multiVersionResponse);
 
       render(NarrativeBlock, {
@@ -322,8 +346,10 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
 
     it('should handle version selection from dropdown', async () => {
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: multiVersionResponse.versions
-      });
+      narratives: multiVersionResponse.versions,
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(multiVersionResponse);
 
       render(NarrativeBlock, {
@@ -344,8 +370,10 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
   describe('Press Release Formatting', () => {
     it('should display Press Release with proper formatting', async () => {
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [mockNarrativeResponse.versions[0]]
-      });
+      narratives: [mockNarrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(mockNarrativeResponse);
 
       render(NarrativeBlock, {
@@ -366,8 +394,10 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
 
     it('should calculate and display line numbers correctly', async () => {
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [mockNarrativeResponse.versions[0]]
-      });
+      narratives: [mockNarrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(mockNarrativeResponse);
 
       render(NarrativeBlock, {
@@ -386,8 +416,10 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
 
     it('should handle line link copying', async () => {
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [mockNarrativeResponse.versions[0]]
-      });
+      narratives: [mockNarrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(mockNarrativeResponse);
 
       // Mock clipboard API
@@ -454,8 +486,10 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
 
     it('should handle deletion errors', async () => {
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [mockNarrativeResponse.versions[0]]
-      });
+      narratives: [mockNarrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(mockNarrativeResponse);
       vi.mocked(narrativeService.deleteNarrative).mockRejectedValue(
         new Error('Deletion failed')
@@ -481,8 +515,10 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
 
     it('should handle download errors', async () => {
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [mockNarrativeResponse.versions[0]]
-      });
+      narratives: [mockNarrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(mockNarrativeResponse);
       vi.mocked(narrativeService.downloadDocx).mockRejectedValue(
         new Error('Download failed')
@@ -508,8 +544,10 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
   describe('Accessibility', () => {
     it('should have proper ARIA labels for actions', async () => {
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [mockNarrativeResponse.versions[0]]
-      });
+      narratives: [mockNarrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(mockNarrativeResponse);
 
       render(NarrativeBlock, {
@@ -527,8 +565,10 @@ describe('NarrativeBlock - CVP Integration Tests', () => {
 
     it('should handle keyboard navigation', async () => {
       vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
-        narratives: [mockNarrativeResponse.versions[0]]
-      });
+      narratives: [mockNarrativeResponse.versions[0]],
+      sourceType: 'cvp',
+      sourceName: 'Test CVP'
+    });
       vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(mockNarrativeResponse);
 
       render(NarrativeBlock, {

@@ -114,10 +114,10 @@
         
         const questionsWithContent = WORKING_BACKWARDS_QUESTIONS.filter(q => questionsWithPostIts.has(q.value));
         // Si on trouve des questions avec du contenu, les retourner, sinon retourner toutes les questions
-        return questionsWithContent.length > 0 ? questionsWithContent : WORKING_BACKWARDS_QUESTIONS;
+        return questionsWithContent.length > 0 ? questionsWithContent : [...WORKING_BACKWARDS_QUESTIONS];
       } else {
         // Si pas de post-its, afficher toutes les questions
-        return WORKING_BACKWARDS_QUESTIONS;
+        return [...WORKING_BACKWARDS_QUESTIONS];
       }
     }
     

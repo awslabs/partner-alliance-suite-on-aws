@@ -12,7 +12,9 @@ describe('RoadmapTabWrapper', () => {
         name: 'Test Workstream',
         description: 'Test workstream description',
         activities: [],
-        milestones: []
+        milestones: [],
+        color: '#3B82F6',
+        order: 1
       }
     ],
     createdAt: '2024-01-01T00:00:00Z',
@@ -218,7 +220,9 @@ describe('RoadmapTabWrapper', () => {
               quarter: 'Q2 2024',
               status: 'planned'
             }
-          ]
+          ],
+          color: '#10B981',
+          order: 1
         }
       ]
     };

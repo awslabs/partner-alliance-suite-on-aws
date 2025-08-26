@@ -385,7 +385,7 @@
   </TabTransition>
 
   <!-- Métriques de performance (en mode développement) -->
-  {#if import.meta.env.DEV}
+  {#if (import.meta as any).env?.DEV}
     <div class="mt-8 p-4 bg-base-200 rounded-lg text-xs">
       <h4 class="font-semibold mb-2">Métriques de performance</h4>
       <div class="grid grid-cols-2 gap-2">
