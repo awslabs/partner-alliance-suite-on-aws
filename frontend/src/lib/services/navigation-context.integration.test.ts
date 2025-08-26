@@ -8,7 +8,7 @@ vi.mock('$app/navigation');
 
 const mockGoto = vi.mocked(goto);
 
-describe.skip('NavigationContextService - Tests d\'intégration', () => {
+describe('NavigationContextService - Tests d\'intégration', () => {
   let service: NavigationContextService;
 
   beforeEach(() => {
