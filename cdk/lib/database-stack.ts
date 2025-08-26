@@ -33,6 +33,7 @@ export class DatabaseStack extends cdk.Stack {
       pointInTimeRecoverySpecification: {
         pointInTimeRecoveryEnabled: true,
       },
+      deletionProtection: true, // Protection contre la suppression accidentelle
       removalPolicy: cdk.RemovalPolicy.RETAIN, // Préserver les données
     });
 
@@ -61,6 +62,7 @@ export class DatabaseStack extends cdk.Stack {
       pointInTimeRecoverySpecification: {
         pointInTimeRecoveryEnabled: true,
       },
+      deletionProtection: true, // Protection contre la suppression accidentelle
       removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
 
@@ -89,6 +91,7 @@ export class DatabaseStack extends cdk.Stack {
       pointInTimeRecoverySpecification: {
         pointInTimeRecoveryEnabled: true,
       },
+      deletionProtection: true, // Protection contre la suppression accidentelle
       removalPolicy: cdk.RemovalPolicy.DESTROY, // Permettre la suppression pour recréation
     });
 
@@ -117,6 +120,7 @@ export class DatabaseStack extends cdk.Stack {
       pointInTimeRecoverySpecification: {
         pointInTimeRecoveryEnabled: true,
       },
+      deletionProtection: true, // Protection contre la suppression accidentelle
       removalPolicy: cdk.RemovalPolicy.RETAIN, // Préserver les données
     });
 
@@ -158,6 +162,7 @@ export class DatabaseStack extends cdk.Stack {
       pointInTimeRecoverySpecification: {
         pointInTimeRecoveryEnabled: true,
       },
+      deletionProtection: true, // Protection contre la suppression accidentelle
       removalPolicy: cdk.RemovalPolicy.RETAIN, // Préserver les données
     });
 
@@ -199,6 +204,7 @@ export class DatabaseStack extends cdk.Stack {
       pointInTimeRecoverySpecification: {
         pointInTimeRecoveryEnabled: true,
       },
+      deletionProtection: true, // Protection contre la suppression accidentelle
       removalPolicy: cdk.RemovalPolicy.DESTROY, // Permettre la suppression pour recréation
     });
 
@@ -227,6 +233,7 @@ export class DatabaseStack extends cdk.Stack {
       pointInTimeRecoverySpecification: {
         pointInTimeRecoveryEnabled: true,
       },
+      deletionProtection: true, // Protection contre la suppression accidentelle
       removalPolicy: cdk.RemovalPolicy.DESTROY, // Permettre la suppression pour recréation
     });
 
@@ -272,6 +279,7 @@ export class DatabaseStack extends cdk.Stack {
       pointInTimeRecoverySpecification: {
         pointInTimeRecoveryEnabled: true,
       },
+      deletionProtection: true, // Protection contre la suppression accidentelle
       removalPolicy: cdk.RemovalPolicy.RETAIN, // Préserver les données
     });
 
@@ -388,6 +396,7 @@ export class DatabaseStack extends cdk.Stack {
       pointInTimeRecoverySpecification: {
         pointInTimeRecoveryEnabled: true,
       },
+      deletionProtection: true, // Protection contre la suppression accidentelle
       removalPolicy: cdk.RemovalPolicy.RETAIN, // Préserver les données
     });
 
@@ -416,6 +425,7 @@ export class DatabaseStack extends cdk.Stack {
       pointInTimeRecoverySpecification: {
         pointInTimeRecoveryEnabled: true,
       },
+      deletionProtection: true, // Protection contre la suppression accidentelle
       removalPolicy: cdk.RemovalPolicy.RETAIN, // Préserver les données
     });
 
