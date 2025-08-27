@@ -1,9 +1,9 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
-import { 
-  SourceData, 
-  SourceType, 
-  RoadmapData, 
+import {
+  SourceData,
+  SourceType,
+  RoadmapData,
   Workstream,
   Milestone,
   SwotAnalysis,
@@ -41,16 +41,16 @@ export class SourceDataService {
     try {
       // Récupérer les données de base de la source
       const sourceData = await this.getBasicSourceData(sourceType, sourceId);
-      
+
       // Récupérer la roadmap associée
       const roadmap = await this.getRoadmapData(sourceType, sourceId);
-      
+
       // Pour les business plans, récupérer aussi l'analyse SWOT
       let swotAnalysis: SwotAnalysis | undefined;
       if (sourceType === SourceType.BUSINESS_PLAN) {
         swotAnalysis = await this.getSwotAnalysis(sourceId);
       }
-      
+
       // Combiner les données
       return {
         ...sourceData,
@@ -92,14 +92,14 @@ export class SourceDataService {
       });
 
       const result = await this.dynamoDb.send(command);
-      
+
       if (!result.Item) {
         throw new Error(`Source ${sourceType} avec ID ${sourceId} non trouvée`);
       }
 
       // Extraire les données pertinentes selon le type de source
       const item = result.Item;
-      
+
       // Debug: Log des données récupérées
       console.log(`🔍 DEBUG - Données récupérées pour ${sourceType}/${sourceId}:`, {
         id: item.id,
@@ -108,7 +108,7 @@ export class SourceDataService {
         hasTitle: !!item.title,
         hasName: !!item.name
       });
-      
+
       // Utiliser le bon champ pour le nom selon le type de source
       let name: string;
       if (sourceType === SourceType.CVP) {
@@ -122,7 +122,7 @@ export class SourceDataService {
         }
         name = item.name;
       }
-      
+
       return {
         id: item.id,
         name: name,
@@ -156,28 +156,28 @@ export class SourceDataService {
       let verticalHeaders = item.verticalHeaders || [];
       let horizontalHeaders = item.horizontalHeaders || [];
       let cells = item.cells || {};
-      
+
       // Si les headers sont vides mais qu'on a des cellules, essayer de les extraire depuis les cellules
       if (Array.isArray(item.cells) && item.cells.length > 0) {
         // Structure: cells = [[row0], [row1], ...] où chaque row contient des cellules
         // Convertir en format attendu: cells = { "0-0": content, "0-1": content, ... }
         const convertedCells: any = {};
-        
+
         // Extraire les dimensions depuis les cellules
         const numRows = item.cells.length;
         const numCols = item.cells[0]?.length || 0;
-        
+
         // Générer des headers par défaut si ils sont manquants
         if (verticalHeaders.length === 0 && numRows > 0) {
           // Essayer d'extraire les noms depuis les cellules ou générer des noms par défaut
           verticalHeaders = Array.from({ length: numRows }, (_, i) => `Service ${i + 1}`);
         }
-        
+
         if (horizontalHeaders.length === 0 && numCols > 0) {
           // Essayer d'extraire les noms depuis les cellules ou générer des noms par défaut
           horizontalHeaders = Array.from({ length: numCols }, (_, i) => `Secteur ${i + 1}`);
         }
-        
+
         // Convertir les cellules au format attendu
         for (let rowIndex = 0; rowIndex < item.cells.length; rowIndex++) {
           const row = item.cells[rowIndex];
@@ -190,10 +190,10 @@ export class SourceDataService {
             }
           }
         }
-        
+
         cells = convertedCells;
       }
-      
+
       const extractedData = {
         verticalHeaders,
         horizontalHeaders,
@@ -203,14 +203,17 @@ export class SourceDataService {
         updatedAt: item.updatedAt,
         createdBy: item.createdBy
       };
-      
+
       // Debug: Log des données extraites
-      
+
       return extractedData;
     } else {
       // Extraire les données spécifiques au CVP
       return {
         title: item.title || '',
+        problem: item.problem || '',
+        solution: item.solution || '',
+        benefits: item.benefits || [],
         packagedOfferingId: item.packagedOfferingId || '',
         status: item.status,
         createdAt: item.createdAt,
@@ -250,11 +253,11 @@ export class SourceDataService {
       });
 
       const result = await this.dynamoDb.send(command);
-      
+
       if (!result.Item) {
         throw new Error(`Source ${sourceType} avec ID ${sourceId} non trouvée pour récupération de roadmap`);
       }
-      
+
       // Pour les CVP, la roadmap est optionnelle - retourner une roadmap vide si elle n'existe pas
       if (sourceType === SourceType.CVP && !result.Item.roadmap) {
         return {
@@ -262,7 +265,7 @@ export class SourceDataService {
           milestones: []
         };
       }
-      
+
       if (!result.Item.roadmap) {
         throw new Error(`Roadmap non trouvée pour la source ${sourceType} avec ID ${sourceId}`);
       }
@@ -316,7 +319,7 @@ export class SourceDataService {
    * @returns true si les données sont complètes, false sinon
    */
   public isSourceDataComplete(sourceData: SourceData): boolean {
-    
+
     // Vérifier les données de base
     if (!sourceData.id || !sourceData.name) {
       return false;
@@ -334,12 +337,12 @@ export class SourceDataService {
           horizontalHeadersLength: matrixData.horizontalHeaders?.length || 0,
           cellsCount: Object.keys(matrixData.cells || {}).length
         });
-        
-        if (!matrixData.verticalHeaders || !matrixData.horizontalHeaders || 
-            matrixData.verticalHeaders.length === 0 || matrixData.horizontalHeaders.length === 0) {
+
+        if (!matrixData.verticalHeaders || !matrixData.horizontalHeaders ||
+          matrixData.verticalHeaders.length === 0 || matrixData.horizontalHeaders.length === 0) {
           return false;
         }
-        
+
         // Vérifier qu'il y a au moins quelques cellules remplies
         const cells = matrixData.cells || {};
         const cellKeys = Object.keys(cells);
@@ -372,7 +375,7 @@ export class SourceDataService {
       milestonesCount: roadmapData?.milestones?.length || 0,
       hasActivities: roadmapData?.workstreams?.some(ws => ws.activities && ws.activities.length > 0) || false
     });
-    
+
     if (!roadmapData) {
       return false;
     }
@@ -383,7 +386,7 @@ export class SourceDataService {
     }
 
     // Vérifier que chaque workstream a au moins une activité
-    const hasActivities = roadmapData.workstreams.some(ws => 
+    const hasActivities = roadmapData.workstreams.some(ws =>
       ws.activities && ws.activities.length > 0
     );
 
@@ -410,7 +413,7 @@ export class SourceDataService {
       });
 
       const result = await this.dynamoDb.send(command);
-      
+
       if (!result.Item || !result.Item.items) {
         return {
           strengths: [],
@@ -465,7 +468,7 @@ export class SourceDataService {
       });
 
       let result = await this.dynamoDb.send(matrixCommand);
-      
+
       if (result.Item && result.Item.roadmap) {
         return this.formatRoadmapData(result.Item.roadmap);
       }
@@ -477,7 +480,7 @@ export class SourceDataService {
       });
 
       result = await this.dynamoDb.send(cvpCommand);
-      
+
       if (result.Item && result.Item.roadmap) {
         return this.formatRoadmapData(result.Item.roadmap);
       }
@@ -520,7 +523,7 @@ export class SourceDataService {
     const hasThreats = swotAnalysis.threats && swotAnalysis.threats.length > 0;
 
     const isComplete = hasStrengths && hasWeaknesses && hasOpportunities && hasThreats;
-    
+
     if (!isComplete) {
       console.log('⚠️ DEBUG - Analyse SWOT incomplète:', {
         hasStrengths,

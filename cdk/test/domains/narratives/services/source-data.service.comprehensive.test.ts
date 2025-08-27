@@ -96,6 +96,7 @@ const mockSolutionMatrixData = {
 
 const mockCVPData = {
   id: 'cvp-456',
+  title: 'Test CVP', // CVP utilise 'title' au lieu de 'name'
   name: 'Test CVP',
   description: 'Test CVP description',
   problem: 'Customer problem statement',

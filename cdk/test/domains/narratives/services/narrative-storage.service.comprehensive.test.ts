@@ -305,7 +305,7 @@ describe('NarrativeStorageService - Comprehensive Tests', () => {
         expect.objectContaining({
           input: {
             TableName: 'TestNarrativesTable',
-            IndexName: 'CvpIndex',
+            IndexName: 'CVPIndex',
             KeyConditionExpression: 'cvpId = :cvpId',
             ExpressionAttributeValues: {
               ':cvpId': 'cvp-789'
