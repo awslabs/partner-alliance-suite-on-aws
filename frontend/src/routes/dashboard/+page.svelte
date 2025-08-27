@@ -45,7 +45,7 @@
   $: planningCards = [
     {
       title: "Business Plans",
-      description: `${$dashboardMetrics.businessPlans.total} plans créés • ${$dashboardMetrics.narrativesBP.total} narratives générées`,
+      description: "Créez et gérez vos plans d'affaires stratégiques",
       icon: "briefcase",
       href: "/dashboard/business-plan",
       value: $dashboardMetrics.businessPlans.total,
@@ -54,7 +54,7 @@
     },
     {
       title: "CVP",
-      description: `${$dashboardMetrics.cvp.total} propositions créées • ${$dashboardMetrics.narrativesCVP.total} narratives générées`,
+      description: "Développez vos propositions de valeur client",
       icon: "bullseye",
       href: "/dashboard/cvp",
       value: $dashboardMetrics.cvp.total,

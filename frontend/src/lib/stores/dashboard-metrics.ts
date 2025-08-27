@@ -1,4 +1,10 @@
 import { writable } from 'svelte/store';
+import { CustomerReferencesService } from '$lib/services/customer-references.service';
+import { PackagedOfferingsService } from '$lib/services/packaged-offerings.service';
+import { ApnDesignationsService } from '$lib/services/apn-designations.service';
+import { BusinessPlanService } from '$lib/services/business-plan.service';
+import { CVPService } from '$lib/services/cvp.service';
+import { logger } from '$lib/utils/logger';
 
 // Types pour les métriques du dashboard
 export interface DashboardMetrics {
@@ -67,15 +73,38 @@ export const dashboardActions = {
             apnDesignations: { ...metrics.apnDesignations, loading: true },
         }));
 
-        // TODO: Remplacer par de vrais appels API
-        setTimeout(() => {
+        try {
+            // Charger les vraies données depuis les APIs
+            const [customerRefsResponse, packagedOfferingsResponse, apnDesignationsResponse] = await Promise.all([
+                new CustomerReferencesService().getCustomerReferences({ limit: 1 }),
+                new PackagedOfferingsService().getPackagedOfferings({ limit: 1 }),
+                new ApnDesignationsService().getApnDesignations({ limit: 1 })
+            ]);
+
             dashboardMetrics.update(metrics => ({
                 ...metrics,
-                customerReferences: { total: 113, loading: false },
-                packagedOfferings: { total: 45, loading: false },
-                apnDesignations: { total: 12, loading: false },
+                customerReferences: { 
+                    total: customerRefsResponse.pagination?.total || 0, 
+                    loading: false 
+                },
+                packagedOfferings: { 
+                    total: packagedOfferingsResponse.pagination?.total || 0, 
+                    loading: false 
+                },
+                apnDesignations: { 
+                    total: apnDesignationsResponse.pagination?.total || 0, 
+                    loading: false 
+                },
             }));
-        }, 800);
+        } catch (error) {
+            logger.error('Erreur lors du chargement des métriques portfolio:', error);
+            dashboardMetrics.update(metrics => ({
+                ...metrics,
+                customerReferences: { total: 0, loading: false },
+                packagedOfferings: { total: 0, loading: false },
+                apnDesignations: { total: 0, loading: false },
+            }));
+        }
     },
 
     async loadPlanningMetrics() {
@@ -85,13 +114,32 @@ export const dashboardActions = {
             cvp: { ...metrics.cvp, loading: true },
         }));
 
-        setTimeout(() => {
+        try {
+            // Charger les vraies données depuis les APIs
+            const [businessPlansResponse, cvpResponse] = await Promise.all([
+                BusinessPlanService.list({ limit: 1 }),
+                CVPService.getCVPs({ limit: 1 })
+            ]);
+
             dashboardMetrics.update(metrics => ({
                 ...metrics,
-                businessPlans: { total: 34, loading: false },
-                cvp: { total: 56, loading: false },
+                businessPlans: { 
+                    total: businessPlansResponse.pagination?.total || 0, 
+                    loading: false 
+                },
+                cvp: { 
+                    total: cvpResponse.pagination?.total || 0, 
+                    loading: false 
+                },
             }));
-        }, 600);
+        } catch (error) {
+            logger.error('Erreur lors du chargement des métriques planning:', error);
+            dashboardMetrics.update(metrics => ({
+                ...metrics,
+                businessPlans: { total: 0, loading: false },
+                cvp: { total: 0, loading: false },
+            }));
+        }
     },
 
     async loadNarrativeMetrics() {
@@ -101,12 +149,22 @@ export const dashboardActions = {
             narrativesCVP: { ...metrics.narrativesCVP, loading: true },
         }));
 
-        setTimeout(() => {
+        try {
+            // Pour les narratives, nous devons faire des appels spécifiques
+            // car il n'y a pas d'endpoint global pour compter toutes les narratives par type
+            // Pour l'instant, on met 0 en attendant un endpoint dédié
             dashboardMetrics.update(metrics => ({
                 ...metrics,
-                narrativesBP: { total: 128, loading: false },
-                narrativesCVP: { total: 156, loading: false },
+                narrativesBP: { total: 0, loading: false },
+                narrativesCVP: { total: 0, loading: false },
             }));
-        }, 900);
+        } catch (error) {
+            logger.error('Erreur lors du chargement des métriques narratives:', error);
+            dashboardMetrics.update(metrics => ({
+                ...metrics,
+                narrativesBP: { total: 0, loading: false },
+                narrativesCVP: { total: 0, loading: false },
+            }));
+        }
     },
 };
