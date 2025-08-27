@@ -1,8 +1,54 @@
-# Scripts de Génération de Contenu de Démonstration
+# Scripts AWS Partner Alliance Suite
 
 ## Vue d'ensemble
 
-Ce répertoire contient les scripts pour générer du contenu de démonstration pour l'application AWS Partner Alliance Suite, incluant les nouvelles fonctionnalités Business Plans et SWOT.
+Ce répertoire contient tous les scripts utilitaires pour l'application AWS Partner Alliance Suite :
+
+- **Scripts de génération de contenu** : Création de données de démonstration
+- **Scripts d'infrastructure** : Configuration et gestion AWS
+- **Scripts TypeScript** : Outils de développement modernes
+
+## 📋 Index des Scripts
+
+### 🚀 Scripts TypeScript
+- [`generate-frontend-config.ts`](./README_TYPESCRIPT_SCRIPTS.md#1-generate-frontend-configts) - Génération de configuration frontend
+- [`create-test-user.ts`](./README_TYPESCRIPT_SCRIPTS.md#2-create-test-userts) - Création d'utilisateurs de test Cognito
+- [`test-scripts.ts`](./README_TYPESCRIPT_SCRIPTS.md#3-test-scriptsts) - Validation de l'environnement
+- [`clean-retained-resources.ts`](./clean-retained-resources.ts) - Nettoyage des ressources AWS
+
+### 📊 Scripts de Génération de Données
+- [`generate-demo-content-unified.ts`](./generate-demo-content-unified.ts) - Génération complète de données de démonstration
+- [`clean-tables-content.ts`](./clean-tables-content.ts) - Nettoyage du contenu des tables
+
+## 🎯 Scripts Recommandés pour le Développement
+
+### Configuration Initiale
+```bash
+# 1. Tester l'environnement
+npm run test-scripts
+
+# 2. Générer la configuration frontend
+npm run generate-frontend-config
+
+# 2. Créer un utilisateur de test
+npm run create-test-user
+
+# 3. Générer des données de démonstration
+npm run generate-demo-content
+```
+
+### Nettoyage et Maintenance
+```bash
+# Nettoyer les ressources AWS retenues
+npm run clean-retained-resources
+
+# Nettoyer le contenu des tables
+npm run clean-tables-content
+```
+
+---
+
+## 📊 Scripts de Génération de Contenu de Démonstration
 
 ## Script Principal : `generate-demo-content.ts`
 

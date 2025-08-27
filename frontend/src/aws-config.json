@@ -1,37 +1,37 @@
 {
-    "aws":  {
-                "region":  "us-east-1",
-                "apiUrl":  "https://vh65iv8f69.execute-api.us-east-1.amazonaws.com/prod/",
-                "userPoolId":  "us-east-1_bPOsuyrmO",
-                "userPoolWebClientId":  "68fi52s9bss2g61i9os43el5e2",
-                "identityPoolId":  "us-east-1:58545dfc-897e-4739-b9a2-3f6905c63fca"
-            },
-    "database":  {
-                     "tableName":  null
-                 },
-    "app":  {
-                "environment":  "dev",
-                "name":  "AWS Partner Alliance Suite Frontend",
-                "version":  "1.0.0"
-            },
-    "metadata":  {
-                     "awsAccountId":  "461835864922",
-                     "environment":  "dev",
-                     "awsRegion":  "us-east-1",
-                     "generatedAt":  "2025-07-17T19:36:43.367Z",
-                     "awsProfile":  "dev"
-                 },
-    "cognito":  {
-                    "domainURL":  "http://localhost:5173",
-                    "authority":  "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_bPOsuyrmO",
-                    "domainName":  null
-                },
-    "api":  {
-                "endpoints":  {
-                                  "packagedOfferings":  "/packaged-offerings",
-                                  "apnDesignations":  "/apn-designations",
-                                  "customerReferences":  "/customer-references"
-                              },
-                "baseUrl":  "https://vh65iv8f69.execute-api.us-east-1.amazonaws.com/prod/"
-            }
+  "metadata": {
+    "generatedAt": "2025-08-27T16:22:27.690Z",
+    "environment": "dev",
+    "awsProfile": "dev",
+    "awsAccountId": "461835864922",
+    "awsRegion": "us-east-1"
+  },
+  "aws": {
+    "region": "us-east-1",
+    "userPoolId": "us-east-1_XqSI95KNz",
+    "userPoolWebClientId": "446vvvps4ju0tgg9p02q4dnqug",
+    "identityPoolId": "us-east-1:ea11f68a-d0ed-42ea-a5ca-8ca7dc22876d",
+    "apiUrl": "https://nuvirfg38e.execute-api.us-east-1.amazonaws.com/prod/"
+  },
+  "cognito": {
+    "authority": "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_XqSI95KNz",
+    "domainName": "apas-dev-35864922",
+    "domainURL": "https://apas-dev-35864922.auth.us-east-1.amazoncognito.com"
+  },
+  "api": {
+    "baseUrl": "https://nuvirfg38e.execute-api.us-east-1.amazonaws.com/prod/",
+    "endpoints": {
+      "customerReferences": "/customer-references",
+      "packagedOfferings": "/packaged-offerings",
+      "apnDesignations": "/apn-designations"
+    }
+  },
+  "database": {
+    "tableName": "CustomerReferences"
+  },
+  "app": {
+    "name": "AWS Partner Alliance Suite Frontend",
+    "version": "1.0.0",
+    "environment": "dev"
+  }
 }
