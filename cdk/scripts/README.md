@@ -13,8 +13,8 @@ Ce répertoire contient tous les scripts utilitaires pour l'application AWS Part
 ### 🚀 Scripts TypeScript
 - [`generate-frontend-config.ts`](./README_TYPESCRIPT_SCRIPTS.md#1-generate-frontend-configts) - Génération de configuration frontend
 - [`create-test-user.ts`](./README_TYPESCRIPT_SCRIPTS.md#2-create-test-userts) - Création d'utilisateurs de test Cognito
-- [`test-scripts.ts`](./README_TYPESCRIPT_SCRIPTS.md#3-test-scriptsts) - Validation de l'environnement
 - [`clean-retained-resources.ts`](./clean-retained-resources.ts) - Nettoyage des ressources AWS
+- [`reload.ts`](./reload.ts) - Rechargement complet de l'infrastructure
 
 ### 📊 Scripts de Génération de Données
 - [`generate-demo-content-unified.ts`](./generate-demo-content-unified.ts) - Génération complète de données de démonstration
@@ -24,13 +24,15 @@ Ce répertoire contient tous les scripts utilitaires pour l'application AWS Part
 
 ### Configuration Initiale
 ```bash
-# 1. Tester l'environnement
-npm run test-scripts
+# 1. Rechargement complet (recommandé pour démarrer)
+npm run reload
+
+# OU étape par étape :
 
 # 2. Générer la configuration frontend
 npm run generate-frontend-config
 
-# 2. Créer un utilisateur de test
+# 3. Créer un utilisateur de test
 npm run create-test-user
 
 # 3. Générer des données de démonstration

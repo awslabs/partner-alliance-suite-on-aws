@@ -21,8 +21,8 @@
     "generate-demo-content:dry-run": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-demo-content-unified.ts --dry-run",
     "generate-frontend-config": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-frontend-config.ts",
     "create-test-user": "cross-env AWS_PROFILE=dev npx ts-node scripts/create-test-user.ts",
-    "test-scripts": "cross-env AWS_PROFILE=dev npx ts-node scripts/test-scripts.ts",
-    "clean-retained-resources": "cross-env AWS_PROFILE=dev npx ts-node scripts/clean-retained-resources.ts"
+    "clean-retained-resources": "cross-env AWS_PROFILE=dev npx ts-node scripts/clean-retained-resources.ts",
+    "reload": "cross-env AWS_PROFILE=dev npx ts-node scripts/reload.ts"
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.149",
