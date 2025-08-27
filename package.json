@@ -1,7 +1,7 @@
 {
-  "name": "aws-churros-machine",
+  "name": "aws-partner-alliance-suite",
   "version": "1.0.0",
-  "description": "AWS Churros Machine - Unified project scripts",
+  "description": "AWS Partner Alliance Suite - Unified project scripts",
   "type": "module",
   "scripts": {
     "console:check": "node scripts/console-logs.js check all",
@@ -12,6 +12,6 @@
     "console:clean:backend": "node scripts/console-logs.js clean cdk"
   },
   "keywords": ["aws", "cdk", "svelte", "typescript"],
-  "author": "AWS Churros Machine Team",
+  "author": "AWS Partner Alliance Suite Team",
   "license": "MIT"
 }

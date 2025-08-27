@@ -80,7 +80,7 @@
   <title>
     {$currentCustomerReference
       ? `${$currentCustomerReference.clientName} - Customer References`
-      : "Customer Reference"} - Churros Machine
+      : "Customer Reference"} - AWS Partner Alliance Suite
   </title>
 </svelte:head>
 

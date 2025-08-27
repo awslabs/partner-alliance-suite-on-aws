@@ -61,7 +61,7 @@ export async function generateSwotPowerPoint(config: SwotExportConfig): Promise<
   const pptx = new PptxGenJS();
   
   // Configuration de la présentation
-  pptx.author = 'Churros Machine';
+  pptx.author = 'AWS Partner Alliance Suite';
   pptx.company = 'AWS Partner';
   pptx.title = `Analyse SWOT - ${businessPlan.title}`;
   pptx.subject = 'Analyse SWOT';

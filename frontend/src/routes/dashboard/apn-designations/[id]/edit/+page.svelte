@@ -119,7 +119,7 @@
 
 <svelte:head>
   <title>
-    {$selectedApnDesignation ? `Modifier ${$selectedApnDesignation.nom}` : 'Modifier désignation'} - Churros Machine
+    {$selectedApnDesignation ? `Modifier ${$selectedApnDesignation.nom}` : 'Modifier désignation'} - AWS Partner Alliance Suite
   </title>
   <meta name="description" content="Modifier une désignation APN existante" />
 </svelte:head>

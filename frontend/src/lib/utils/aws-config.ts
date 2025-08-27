@@ -71,7 +71,7 @@ export const IDENTITY_POOL_CONFIG = {
 
 // Configuration de l'authentification
 export const AUTH_CONFIG = {
-  tokenStorageKey: 'churros-machine-tokens',
+  tokenStorageKey: 'aws-partner-alliance-suite-tokens',
   refreshThreshold: 5 * 60 * 1000, // 5 minutes avant expiration
   maxRetries: 3
 };

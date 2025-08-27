@@ -410,18 +410,37 @@ export class BedrockService {
     } catch (error) {
       console.error('❌ ERREUR - Échec de l\'appel à Amazon Bedrock:', error);
 
-      // Si l'erreur mentionne encore un inference profile, c'est un problème de configuration
+      // Gestion d'erreur spécifique aux profils d'inférence
       if (error instanceof Error && error.message.includes('inference profile')) {
-        const detailedError = `Erreur d'inference profile pour le modèle ${selectedModelId}. 
+        const detailedError = `Erreur de profil d'inférence pour le modèle ${selectedModelId}. 
+        
+Cela peut indiquer :
+1. Le modèle nécessite un profil d'inférence mais le mapping est manquant
+2. Le profil d'inférence système AWS n'est pas disponible dans cette région
+3. Les permissions Bedrock sont insuffisantes pour les profils d'inférence
+
+Modèle demandé: ${selectedModelId}
+Profil requis: ${this.requiresInferenceProfile(selectedModelId) ? 'Oui' : 'Non'}
+Région: ${process.env.AWS_REGION || 'us-east-1'}
+
+Erreur originale: ${error.message}`;
+
+        console.error('❌ ERREUR - Problème de profil d\'inférence:', detailedError);
+        throw new Error(detailedError);
+      }
+
+      // Autres erreurs Bedrock
+      if (error instanceof Error) {
+        const detailedError = `Erreur Bedrock pour le modèle ${selectedModelId}. 
         
 Cela peut indiquer :
 1. Le modèle n'est pas disponible dans cette région (${process.env.AWS_REGION || 'us-east-1'})
 2. Les permissions Bedrock sont insuffisantes
-3. Le mapping des inference profiles doit être mis à jour
+3. Le modèle n'est pas activé dans votre compte AWS
 
 Erreur originale: ${error.message}`;
 
-        console.error('❌ ERREUR - Problème d\'inference profile:', detailedError);
+        console.error('❌ ERREUR - Problème Bedrock:', detailedError);
         throw new Error(detailedError);
       }
 
@@ -430,36 +449,37 @@ Erreur originale: ${error.message}`;
   }
 
   /**
-   * Résout l'ID du modèle en utilisant un inference profile si nécessaire
+   * Résout l'ID du modèle en utilisant un profil d'inférence système si nécessaire
    * 
-   * Certains modèles (comme Claude 4) nécessitent des inference profiles pour fonctionner.
-   * AWS crée automatiquement des inference profiles système pour ces modèles.
-   * Cette méthode fait le mapping entre l'ID du modèle et son inference profile système.
+   * Certains modèles (comme Claude 4) nécessitent des profils d'inférence pour fonctionner.
+   * AWS fournit des profils système automatiquement pour ces modèles.
+   * Cette méthode fait le mapping entre l'ID du modèle et son profil système AWS.
    */
   private async resolveModelId(modelId: string): Promise<string> {
     const modelToProfileMapping = this.getInferenceProfileMapping();
 
-    // Vérifier si le modèle nécessite un inference profile
+    // Vérifier si le modèle nécessite un profil d'inférence
     if (modelToProfileMapping[modelId]) {
       const profileId = modelToProfileMapping[modelId];
       return profileId;
     }
 
-    // Pour les modèles qui ne nécessitent pas d'inference profile
+    // Pour les modèles qui ne nécessitent pas de profil d'inférence
     return modelId;
   }
 
   /**
-   * Vérifie si un modèle nécessite un inference profile
+   * Vérifie si un modèle nécessite un profil d'inférence
    */
   public requiresInferenceProfile(modelId: string): boolean {
-    // Utiliser le même mapping que resolveModelId pour la cohérence
     return this.getInferenceProfileMapping()[modelId] !== undefined;
   }
 
   /**
-   * Retourne le mapping des modèles vers leurs inference profiles
-   * Centralisé pour éviter la duplication de code
+   * Retourne le mapping des modèles vers leurs profils d'inférence système AWS
+   * 
+   * Ces profils sont créés et maintenus par AWS (SYSTEM_DEFINED).
+   * Ils permettent le routage automatique vers plusieurs régions.
    */
   private getInferenceProfileMapping(): { [key: string]: string } {
     return {

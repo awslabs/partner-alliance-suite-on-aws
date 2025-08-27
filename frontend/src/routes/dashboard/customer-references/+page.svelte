@@ -67,7 +67,7 @@
 </script>
 
 <svelte:head>
-  <title>Références Clients - Churros Machine</title>
+  <title>Références Clients - AWS Partner Alliance Suite</title>
 </svelte:head>
 
 <PageHeader 

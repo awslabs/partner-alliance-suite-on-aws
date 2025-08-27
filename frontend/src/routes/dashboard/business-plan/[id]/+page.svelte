@@ -144,7 +144,7 @@
 
 <svelte:head>
   <title>
-    {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - Churros Machine
+    {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - AWS Partner Alliance Suite
   </title>
 </svelte:head>
 

@@ -22,7 +22,7 @@ const authStack = new AuthStack(app, 'AuthStack', {
 // Stack de base de données
 const databaseStack = new DatabaseStack(app, 'DatabaseStack', {
   env,
-  description: 'Churros Machine - DynamoDB tables for all domains',
+  description: 'AWS Partner Alliance Suite - DynamoDB tables for all domains',
 });
 
 // Stack API principal
@@ -51,5 +51,5 @@ apiStack.addDependency(authStack);
 apiStack.addDependency(databaseStack);
 
 // Tags globaux
-cdk.Tags.of(app).add('Project', 'Churros-Machine');
+cdk.Tags.of(app).add('Project', 'AWS-Partner-Alliance-Suite');
 cdk.Tags.of(app).add('Environment', process.env.NODE_ENV || 'development');

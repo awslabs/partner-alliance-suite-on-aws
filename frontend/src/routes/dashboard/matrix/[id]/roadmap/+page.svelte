@@ -127,7 +127,7 @@
 
 <svelte:head>
   <title>
-    Roadmap - {$currentMatrix?.name || 'Matrice'} - Churros Machine
+    Roadmap - {$currentMatrix?.name || 'Matrice'} - AWS Partner Alliance Suite
   </title>
 </svelte:head>
 

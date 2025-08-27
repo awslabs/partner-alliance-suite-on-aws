@@ -1,5 +1,5 @@
 {
-  "IdentityPoolName": "churros-machine-identity-pool",
+  "IdentityPoolName": "aws-partner-alliance-suite-identity-pool",
   "AllowUnauthenticatedIdentities": false,
   "CognitoIdentityProviders": [
     {

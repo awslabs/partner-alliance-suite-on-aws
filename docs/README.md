@@ -212,7 +212,7 @@ Ce projet est sous licence propriétaire. Tous droits réservés.
 
 **Dernière mise à jour :** Janvier 2025  
 **Version de la documentation :** 1.0.0  
-**Équipe :** AWS Churros Machine Development Team
+**Équipe :** AWS Partner Alliance Suite Development Team
 ##
  🎉 Documentation Terminée avec Succès !
 

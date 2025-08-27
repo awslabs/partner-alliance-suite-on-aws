@@ -143,33 +143,15 @@ async function cleanTable(tableName: string, partitionKey: string, sortKey: stri
  * Fonction principale
  */
 async function main(): Promise<void> {
-  const isBusinessPlanOnly = process.argv.includes('--business-plan-only') || process.argv.includes('--bp-only');
-  
-  if (isBusinessPlanOnly) {
-    console.log('🚀 Démarrage du nettoyage des tables Business Plans et SWOT...\n');
-  } else {
-    console.log('🚀 Démarrage du nettoyage des tables DynamoDB...\n');
-  }
+  console.log('🚀 Démarrage du nettoyage des tables DynamoDB...\n');
   
   const startTime = Date.now();
   
   try {
-    let tablesToClean: Record<string, any>;
+    // Nettoyer toutes les tables (y compris BusinessPlans, Swot, Narratives)
+    const tablesToClean = TABLES_CONFIG;
     
-    if (isBusinessPlanOnly) {
-      // Nettoyer seulement les tables Business Plans et SWOT
-      tablesToClean = {
-        BusinessPlans: TABLES_CONFIG.BusinessPlans,
-        Swot: TABLES_CONFIG.Swot,
-        Narratives: TABLES_CONFIG.Narratives
-      };
-      console.log('🎯 Mode spécialisé: nettoyage des tables Business Plans, SWOT et Narratives uniquement\n');
-    } else {
-      // Nettoyer toutes les tables
-      tablesToClean = TABLES_CONFIG;
-    }
-    
-    // Nettoyer chaque table sélectionnée
+    // Nettoyer chaque table
     for (const [tableName, config] of Object.entries(tablesToClean)) {
       await cleanTable(config.name, config.partitionKey, config.sortKey);
       console.log(''); // Ligne vide pour la lisibilité
@@ -198,11 +180,7 @@ async function confirmAction(): Promise<boolean> {
     output: process.stdout
   });
   
-  const isBusinessPlanOnly = process.argv.includes('--business-plan-only') || process.argv.includes('--bp-only');
-  
-  const message = isBusinessPlanOnly 
-    ? '⚠️  ATTENTION: Cette action va supprimer TOUT le contenu des tables Business Plans, SWOT et Narratives.\nÊtes-vous sûr de vouloir continuer ? (oui/non): '
-    : '⚠️  ATTENTION: Cette action va supprimer TOUT le contenu des tables DynamoDB.\nÊtes-vous sûr de vouloir continuer ? (oui/non): ';
+  const message = '⚠️  ATTENTION: Cette action va supprimer TOUT le contenu des tables DynamoDB.\nÊtes-vous sûr de vouloir continuer ? (oui/non): ';
   
   return new Promise((resolve) => {
     rl.question(message, (answer: string) => {

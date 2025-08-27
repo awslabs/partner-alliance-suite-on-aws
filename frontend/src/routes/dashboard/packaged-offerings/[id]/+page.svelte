@@ -69,7 +69,7 @@
   <title>
     {$currentPackagedOffering
       ? `${$currentPackagedOffering.name} - Offres Packagées`
-      : "Offre Packagée"} - Churros Machine
+      : "Offre Packagée"} - AWS Partner Alliance Suite
   </title>
 </svelte:head>
 

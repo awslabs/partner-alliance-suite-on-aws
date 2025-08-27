@@ -1,6 +1,6 @@
 # Product Overview
 
-## AWS Churros Machine
+## AWS Partner Alliance Suite
 
 A comprehensive business planning and analysis platform built on AWS infrastructure. The application provides integrated tools for creating and managing business plans with advanced features including:
 

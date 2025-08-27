@@ -50,7 +50,7 @@ export class PptxGeneratorService {
     this.pptx.layout = 'MATRIX_LAYOUT';
 
     // Métadonnées de la présentation
-    this.pptx.author = 'Churros Machine';
+    this.pptx.author = 'AWS Partner Alliance Suite';
     this.pptx.company = 'AWS Solutions';
     this.pptx.subject = 'Matrice de Solutions - Export';
   }

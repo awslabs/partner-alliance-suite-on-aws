@@ -23,7 +23,7 @@
 </script>
 
 <svelte:head>
-  <title>Churros Machine</title>
+  <title>AWS Partner Alliance Suite</title>
 </svelte:head>
 
 

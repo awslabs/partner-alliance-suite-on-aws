@@ -1,4 +1,4 @@
-# Scripts Unifiés - AWS Churros Machine
+# Scripts Unifiés - AWS Partner Alliance Suite
 
 Ce répertoire contient les scripts unifiés pour gérer l'ensemble du projet.
 

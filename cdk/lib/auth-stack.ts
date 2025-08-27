@@ -14,8 +14,8 @@ export class AuthStack extends cdk.Stack {
     super(scope, id, props);
 
     // Cognito User Pool (persistant) - utilise un ID fixe pour éviter la duplication
-    this.userPool = new cognito.UserPool(this, 'ChurrosMachineUserPool', {
-      userPoolName: 'churros-machine-users',
+    this.userPool = new cognito.UserPool(this, 'AWSPartnerAllianceSuiteUserPool', {
+      userPoolName: 'aws-partner-alliance-suite-users',
       selfSignUpEnabled: true,
       signInAliases: {
         email: true,
@@ -51,12 +51,16 @@ export class AuthStack extends cdk.Stack {
     });
 
     // Ajout de tags pour identifier les ressources
-    cdk.Tags.of(this.userPool).add('Project', 'churros-machine');
+    cdk.Tags.of(this.userPool).add('Project', 'aws-partner-alliance-suite');
     cdk.Tags.of(this.userPool).add('Environment', 'production');
 
-    // Génération d'un hash unique pour le domaine
-    const domainHash = cdk.Fn.select(0, cdk.Fn.split('-', cdk.Fn.select(2, cdk.Fn.split('/', this.stackId))));
-    const domainPrefix = `churros-machine-${domainHash}`;
+    // Génération d'un nom de domaine unique et stable
+    // Utilise les initiales du projet (APAS) + environment + account ID
+    // Note: AWS interdit l'utilisation du mot "aws" dans les préfixes de domaine
+    const environment = process.env.NODE_ENV || 'dev';
+    const accountId = this.account || 'unknown';
+    const accountSuffix = accountId.slice(-8); // 8 derniers chiffres de l'account ID
+    const domainPrefix = `apas-${environment}-${accountSuffix}`;
 
     // Domaine Cognito pour l'authentification OIDC
     const userPoolDomain = new cognito.UserPoolDomain(this, 'UserPoolDomain', {
@@ -73,15 +77,15 @@ export class AuthStack extends cdk.Stack {
 
     const resourceServer = new cognito.UserPoolResourceServer(this, 'ApiResourceServer', {
       userPool: this.userPool,
-      identifier: 'churros-machine-api',
-      userPoolResourceServerName: 'Churros Machine API',
+      identifier: 'aws-partner-alliance-suite-api',
+      userPoolResourceServerName: 'AWS Partner Alliance Suite API',
       scopes: [readScope, writeScope, adminScope],
     });
 
     // User Pool Client avec configuration pour API Gateway
     this.userPoolClient = new cognito.UserPoolClient(this, 'UserPoolClient', {
       userPool: this.userPool,
-      userPoolClientName: 'Churros Machine - Application de gestion',
+      userPoolClientName: 'AWS Partner Alliance Suite - Application de gestion',
       generateSecret: false, // Pour les applications frontend
       authFlows: {
         userSrp: true,
@@ -137,8 +141,8 @@ export class AuthStack extends cdk.Stack {
     uiCustomization.addDependency(userPoolDomain.node.defaultChild as cdk.CfnResource);
 
     // Création de l'Identity Pool pour permettre l'accès aux ressources AWS
-    this.identityPool = new cognito.CfnIdentityPool(this, 'ChurrosMachineIdentityPool', {
-      identityPoolName: 'churros-machine-identity-pool',
+    this.identityPool = new cognito.CfnIdentityPool(this, 'AWSPartnerAllianceSuiteIdentityPool', {
+      identityPoolName: 'aws-partner-alliance-suite-identity-pool',
       allowUnauthenticatedIdentities: false,
       cognitoIdentityProviders: [{
         clientId: this.userPoolClient.userPoolClientId,
@@ -148,8 +152,8 @@ export class AuthStack extends cdk.Stack {
     });
 
     // Rôle IAM pour les utilisateurs authentifiés
-    this.authenticatedRole = new iam.Role(this, 'ChurrosMachineAuthenticatedRole', {
-      roleName: 'churros-machine-authenticated-role',
+    this.authenticatedRole = new iam.Role(this, 'AWSPartnerAllianceSuiteAuthenticatedRole', {
+      roleName: 'aws-partner-alliance-suite-authenticated-role',
       assumedBy: new iam.FederatedPrincipal('cognito-identity.amazonaws.com', {
         'StringEquals': {
           'cognito-identity.amazonaws.com:aud': this.identityPool.ref,
@@ -162,8 +166,8 @@ export class AuthStack extends cdk.Stack {
     });
 
     // Rôle IAM pour les utilisateurs non authentifiés (minimal)
-    this.unauthenticatedRole = new iam.Role(this, 'ChurrosMachineUnauthenticatedRole', {
-      roleName: 'churros-machine-unauthenticated-role',
+    this.unauthenticatedRole = new iam.Role(this, 'AWSPartnerAllianceSuiteUnauthenticatedRole', {
+      roleName: 'aws-partner-alliance-suite-unauthenticated-role',
       assumedBy: new iam.FederatedPrincipal('cognito-identity.amazonaws.com', {
         'StringEquals': {
           'cognito-identity.amazonaws.com:aud': this.identityPool.ref,
@@ -219,7 +223,7 @@ export class AuthStack extends cdk.Stack {
     });
 
     new cdk.CfnOutput(this, 'UserPoolClientName', {
-      value: this.userPoolClient.userPoolClientName || 'Churros Machine - Application de gestion',
+      value: this.userPoolClient.userPoolClientName || 'AWS Partner Alliance Suite - Application de gestion',
       description: 'Cognito User Pool Client Name',
       exportName: 'UserPoolClientName',
     });
@@ -244,13 +248,13 @@ export class AuthStack extends cdk.Stack {
 
     // Outputs supplémentaires pour l'identification des ressources
     new cdk.CfnOutput(this, 'UserPoolName', {
-      value: 'churros-machine-users',
+      value: 'aws-partner-alliance-suite-users',
       description: 'Cognito User Pool Name',
       exportName: 'UserPoolName',
     });
 
     new cdk.CfnOutput(this, 'IdentityPoolName', {
-      value: 'churros-machine-identity-pool',
+      value: 'aws-partner-alliance-suite-identity-pool',
       description: 'Cognito Identity Pool Name',
       exportName: 'IdentityPoolName',
     });

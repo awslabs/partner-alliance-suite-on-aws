@@ -156,7 +156,7 @@
 
 <svelte:head>
   <title>
-    {designation ? `${designation.nom} - Désignations APN` : 'Désignation APN'} - Churros Machine
+    {designation ? `${designation.nom} - Désignations APN` : 'Désignation APN'} - AWS Partner Alliance Suite
   </title>
   <meta name="description" content="Détails d'une désignation AWS Partner Network" />
 </svelte:head>

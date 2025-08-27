@@ -32,9 +32,9 @@ export const IDENTITY_POOL_CONFIG = {
 
 // Informations sur la personnalisation Cognito appliquée
 export const COGNITO_CUSTOMIZATION = {
-  domainName: 'churros-machine-4c235790',
-  domainURL: 'https://churros-machine-4c235790.auth.us-east-1.amazoncognito.com',
-  clientName: 'Churros Machine - Application de gestion',
+  domainName: 'aws-partner-alliance-suite-dev-123456', // Will be updated by deployment script
+  domainURL: 'https://aws-partner-alliance-suite-dev-123456.auth.us-east-1.amazoncognito.com', // Will be updated by deployment script
+  clientName: 'AWS Partner Alliance Suite - Application de gestion',
   uiCustomized: true,
   features: {
     customBanner: true,
@@ -46,7 +46,7 @@ export const COGNITO_CUSTOMIZATION = {
 
 // Configuration de l'environnement
 export const APP_CONFIG = {
-  name: 'Churros Machine Frontend',
+  name: 'AWS Partner Alliance Suite Frontend',
   version: '1.0.0',
   environment: 'development', // development | production
   debug: true
@@ -122,7 +122,7 @@ export const API_ENDPOINTS = {
 
 // Configuration de l'authentification
 export const AUTH_CONFIG = {
-  tokenStorageKey: 'churros-machine-tokens',
+  tokenStorageKey: 'aws-partner-alliance-suite-tokens',
   refreshThreshold: 5 * 60 * 1000, // 5 minutes avant expiration
   maxRetries: 3
 };

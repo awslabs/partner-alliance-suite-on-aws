@@ -225,7 +225,7 @@ describe('PptxGeneratorService', () => {
     it('should set presentation metadata correctly', async () => {
       await service.generatePptx(mockMatrixData);
       
-      expect(mockPptxInstance.author).toBe('Churros Machine');
+      expect(mockPptxInstance.author).toBe('AWS Partner Alliance Suite');
       expect(mockPptxInstance.company).toBe('AWS Solutions');
       expect(mockPptxInstance.subject).toBe('Matrice de Solutions - Export');
       expect(mockPptxInstance.layout).toBe('MATRIX_LAYOUT');

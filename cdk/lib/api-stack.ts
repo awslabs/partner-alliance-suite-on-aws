@@ -44,9 +44,9 @@ export class ApiStack extends cdk.Stack {
     super(scope, id, props);
 
     // Création de l'API Gateway
-    this.api = new apigateway.RestApi(this, 'ChurrosMachineApi', {
-      restApiName: 'Churros Machine API',
-      description: 'Churros Machine API with Cognito Authentication',
+    this.api = new apigateway.RestApi(this, 'AWSPartnerAllianceSuiteApi', {
+      restApiName: 'AWS Partner Alliance Suite API',
+      description: 'AWS Partner Alliance Suite API with Cognito Authentication',
       defaultCorsPreflightOptions: {
         allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
         allowMethods: apigateway.Cors.ALL_METHODS,

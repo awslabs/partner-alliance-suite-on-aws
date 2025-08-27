@@ -27,7 +27,7 @@
 </script>
 
 <svelte:head>
-  <title>Connexion - Churros Machine</title>
+  <title>Connexion - AWS Partner Alliance Suite</title>
 </svelte:head>
 
 <div class="bg-gray-800 min-h-screen flex items-center justify-center">

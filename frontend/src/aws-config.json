@@ -11,7 +11,7 @@
                  },
     "app":  {
                 "environment":  "dev",
-                "name":  "Churros Machine Frontend",
+                "name":  "AWS Partner Alliance Suite Frontend",
                 "version":  "1.0.0"
             },
     "metadata":  {

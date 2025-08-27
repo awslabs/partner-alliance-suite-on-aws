@@ -100,7 +100,7 @@
 
 <svelte:head>
   <title>
-    Modifier {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - Churros Machine
+    Modifier {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - AWS Partner Alliance Suite
   </title>
 </svelte:head>
 

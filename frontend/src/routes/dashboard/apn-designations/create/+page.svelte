@@ -35,7 +35,7 @@
 </script>
 
 <svelte:head>
-  <title>Nouvelle désignation APN - Churros Machine</title>
+  <title>Nouvelle désignation APN - AWS Partner Alliance Suite</title>
   <meta name="description" content="Créer une nouvelle désignation AWS Partner Network" />
 </svelte:head>
 

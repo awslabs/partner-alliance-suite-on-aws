@@ -323,7 +323,7 @@
 
 <svelte:head>
   <title>
-    {$selectedCVP ? `${$selectedCVP.title} - CVP` : "CVP"} - Churros Machine
+    {$selectedCVP ? `${$selectedCVP.title} - CVP` : "CVP"} - AWS Partner Alliance Suite
   </title>
 </svelte:head>
 

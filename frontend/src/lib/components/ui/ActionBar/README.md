@@ -1,6 +1,6 @@
 # ActionBar System
 
-Le système ActionBar fournit une interface standardisée et cohérente pour toutes les actions de page dans l'application AWS Churros Machine.
+Le système ActionBar fournit une interface standardisée et cohérente pour toutes les actions de page dans l'application AWS Partner Alliance Suite.
 
 ## Vue d'ensemble
 

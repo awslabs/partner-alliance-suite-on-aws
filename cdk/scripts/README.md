@@ -2,7 +2,7 @@
 
 ## Vue d'ensemble
 
-Ce répertoire contient les scripts pour générer du contenu de démonstration pour l'application AWS Churros Machine, incluant les nouvelles fonctionnalités Business Plans et SWOT.
+Ce répertoire contient les scripts pour générer du contenu de démonstration pour l'application AWS Partner Alliance Suite, incluant les nouvelles fonctionnalités Business Plans et SWOT.
 
 ## Script Principal : `generate-demo-content.ts`
 
@@ -289,6 +289,6 @@ aws configure list --profile dev
 
 ---
 
-**Auteur** : Équipe AWS Churros Machine  
+**Auteur** : Équipe AWS Partner Alliance Suite  
 **Version** : 1.0  
 **Dernière mise à jour** : Décembre 2024

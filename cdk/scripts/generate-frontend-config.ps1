@@ -141,7 +141,7 @@ $config = @{
         tableName = $dynamoTableName
     }
     app = @{
-        name = "Churros Machine Frontend"
+        name = "AWS Partner Alliance Suite Frontend"
         version = "1.0.0"
         environment = $Environment
     }

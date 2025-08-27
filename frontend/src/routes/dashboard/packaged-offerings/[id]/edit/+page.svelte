@@ -90,7 +90,7 @@
 
 <svelte:head>
   <title>
-    {$currentPackagedOffering ? `Modifier ${$currentPackagedOffering.name}` : 'Modifier offre'} - Churros Machine
+    {$currentPackagedOffering ? `Modifier ${$currentPackagedOffering.name}` : 'Modifier offre'} - AWS Partner Alliance Suite
   </title>
 </svelte:head>
 

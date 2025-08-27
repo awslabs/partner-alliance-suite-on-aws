@@ -66,7 +66,7 @@
 </script>
 
 <svelte:head>
-  <title>CVP - Churros Machine</title>
+  <title>CVP - AWS Partner Alliance Suite</title>
 </svelte:head>
 
 <PageHeader

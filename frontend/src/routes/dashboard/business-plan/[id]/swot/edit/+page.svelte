@@ -195,7 +195,7 @@
 
 <svelte:head>
   <title>
-    Édition SWOT - {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - Churros Machine
+    Édition SWOT - {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - AWS Partner Alliance Suite
   </title>
 </svelte:head>
 

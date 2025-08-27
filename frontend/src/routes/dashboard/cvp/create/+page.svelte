@@ -35,7 +35,7 @@
 </script>
 
 <svelte:head>
-  <title>Nouvelle CVP - Churros Machine</title>
+  <title>Nouvelle CVP - AWS Partner Alliance Suite</title>
 </svelte:head>
 
 <header class="bg-white shadow-sm">

@@ -1,7 +1,7 @@
 {
   "name": "lambda-functions",
   "version": "1.0.0",
-  "description": "Lambda functions for Churros Machine API",
+  "description": "Lambda functions for AWS Partner Alliance Suite API",
   "main": "index.js",
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.363.0",

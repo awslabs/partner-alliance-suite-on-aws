@@ -124,7 +124,7 @@
 </script>
 
 <svelte:head>
-  <title>Working Backwards - {cvp?.title || 'CVP'} - Churros Machine</title>
+  <title>Working Backwards - {cvp?.title || 'CVP'} - AWS Partner Alliance Suite</title>
 </svelte:head>
 
 <!-- Header -->

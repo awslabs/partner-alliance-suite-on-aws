@@ -115,14 +115,16 @@ npx jest --verbose                             # Verbose output
 npx jest --silent=false                        # Show console logs
 
 # AWS Deployment
-npm run deploy                 # Deploy all stacks
+npm run deploy                 # Deploy all stacks (normal deployment)
+npm run deploy:clean           # Deploy with pre-cleanup (use only when needed)
 npm run deploy:hot             # Deploy with hotswap
-npm run destroy                # Destroy all stacks
+npm run destroy                # Destroy all stacks (automatically removes DynamoDB protection first)
+npm run remove-dynamodb-protection    # Manually remove DynamoDB deletion protection if needed
 
 # Data Management
-npm run clean-tables-content   # Clean DynamoDB tables
-npm run generate-demo-content  # Generate demo data
-npm run check-tables-status    # Check table status
+npm run clean-tables-content      # Clean DynamoDB table contents (all tables including BusinessPlans)
+npm run generate-demo-content     # Generate demo data
+npm run clean-retained-resources  # Clean all AWS retained resources (tables, cognito, etc.)
 ```
 
 ## Build Configuration
@@ -145,6 +147,72 @@ npm run check-tables-status    # Check table status
 3. **Building**: Use `npm run build` to verify production builds
 4. **Deployment**: Use CDK deploy commands with appropriate AWS profiles
 5. **Console Management**: Regular cleanup of console logs using root scripts
+
+## Infrastructure Destruction
+
+### Automatic Resource Cleanup
+
+**Important**: The `npm run destroy` command automatically cleans up all retained AWS resources before destroying the infrastructure. This includes DynamoDB tables, Cognito User Pools, and other retained resources.
+
+### Destruction Workflow
+
+```bash
+cd cdk
+npm run destroy  # Automatically cleans retained resources, then destroys all stacks
+```
+
+This command performs:
+1. **Clean Retained Resources**: Calls `clean-retained-resources` script to remove all AWS resources
+2. **Destroy Infrastructure**: Executes `cdk destroy --all` to remove remaining CloudFormation resources
+
+### Protected Resources
+
+The following AWS resources are automatically cleaned up:
+- **DynamoDB Tables**: `CustomerReferences`, `PackagedOfferings`, `SolutionMatrix`, `CVP`, `Narratives`, `BusinessPlans`, `Swot`, `APNDesignations`, `WorkingBackwardsAnalysis`, `WorkingBackwardsPostIt`
+- **Cognito Resources**: User Pools and orphaned domain detection (reporting only)
+
+### Manual Resource Cleanup
+
+If you need to clean retained resources manually:
+```bash
+npm run clean-retained-resources
+```
+
+This unified script handles:
+- DynamoDB protection removal
+- Cognito domain cleanup (detection and reporting)
+- User Pool deletion
+- Table deletion
+
+### Troubleshooting
+
+**Credentials Error**: Ensure AWS profile is configured (`aws configure list`)
+**Permission Denied**: Verify appropriate AWS permissions for all services
+**Resource Not Found**: Normal if infrastructure partially destroyed (script handles gracefully)
+
+### Deployment Issues Resolution
+
+If deployment fails with AWS resource conflicts:
+
+```bash
+cd cdk
+npm run clean-retained-resources  # Clean all problematic resources
+npm run deploy                    # Retry deployment
+```
+
+**Common Deployment Errors**:
+- `Invalid request provided: AWS::Cognito::UserPoolDomain` (Cognito)
+- `UserPoolDomain CREATE_FAILED` (Cognito)
+- DynamoDB deletion protection conflicts
+
+**Unified Cleanup Approach**:
+The `clean-retained-resources` script handles common deployment conflicts:
+- Removes DynamoDB deletion protection
+- Detects and reports orphaned Cognito domains (cannot be deleted via API)
+- Deletes existing User Pools and tables
+- Provides comprehensive logging and error handling
+
+**Note**: Bedrock inference profiles are AWS-managed resources and cannot be deleted. Deployment errors related to Bedrock profiles typically resolve automatically on retry.
 
 ## Development Server Restrictions
 

@@ -86,7 +86,7 @@
 
 <svelte:head>
   <title>
-    {$currentCustomerReference ? `Modifier ${$currentCustomerReference.clientName}` : 'Modifier référence'} - Churros Machine
+    {$currentCustomerReference ? `Modifier ${$currentCustomerReference.clientName}` : 'Modifier référence'} - AWS Partner Alliance Suite
   </title>
 </svelte:head>
 

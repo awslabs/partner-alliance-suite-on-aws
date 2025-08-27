@@ -3,7 +3,7 @@
 ## Root Directory Organization
 
 ```
-aws-churros-machine/
+aws-partner-alliance-suite/
 ├── frontend/           # SvelteKit frontend application
 ├── cdk/               # AWS CDK backend infrastructure
 ├── docs/              # Project documentation

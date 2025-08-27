@@ -72,7 +72,7 @@
 </script>
 
 <svelte:head>
-  <title>Business Plans - Churros Machine</title>
+  <title>Business Plans - AWS Partner Alliance Suite</title>
 </svelte:head>
 
 <PageHeader

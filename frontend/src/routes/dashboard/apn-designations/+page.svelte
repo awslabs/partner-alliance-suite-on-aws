@@ -56,7 +56,7 @@
 </script>
 
 <svelte:head>
-  <title>Désignations APN - Churros Machine</title>
+  <title>Désignations APN - AWS Partner Alliance Suite</title>
   <meta name="description" content="Gérez vos désignations AWS Partner Network et certifications" />
 </svelte:head>
 

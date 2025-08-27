@@ -89,7 +89,7 @@
 </script>
 
 <svelte:head>
-  <title>Offres Packagées - Churros Machine</title>
+  <title>Offres Packagées - AWS Partner Alliance Suite</title>
 </svelte:head>
 
 <PageHeader
