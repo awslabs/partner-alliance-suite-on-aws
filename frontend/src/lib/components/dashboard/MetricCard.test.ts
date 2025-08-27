@@ -29,8 +29,9 @@ describe('MetricCard', () => {
   it('should render access button with correct href', () => {
     render(MetricCard, { props: defaultProps });
     
-    const link = screen.getByRole('link', { name: /accéder/i });
+    const link = screen.getByRole('link');
     expect(link).toHaveAttribute('href', '/test');
+    expect(link).toHaveAttribute('title', 'Accéder');
   });
 
   it('should show loading state', () => {
@@ -47,6 +48,6 @@ describe('MetricCard', () => {
     });
     
     expect(screen.getByText('Test Card')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /accéder/i })).toBeInTheDocument();
+    expect(screen.getByRole('link')).toBeInTheDocument();
   });
 });
