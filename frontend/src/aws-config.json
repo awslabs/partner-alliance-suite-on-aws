@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generatedAt": "2025-08-27T17:36:43.744Z",
+    "generatedAt": "2025-08-28T07:07:48.030Z",
     "environment": "dev",
     "awsProfile": "dev",
     "awsAccountId": "461835864922",
@@ -8,18 +8,18 @@
   },
   "aws": {
     "region": "us-east-1",
-    "userPoolId": "us-east-1_pa2FTBQb3",
-    "userPoolWebClientId": "3jrr3c55t373nt1boj2j9n6m7n",
-    "identityPoolId": "us-east-1:65dde10a-9c12-4739-b1b9-eef9aa37a0d2",
-    "apiUrl": "https://tgz4fs4i5f.execute-api.us-east-1.amazonaws.com/prod/"
+    "userPoolId": "us-east-1_VVLy0Vnjp",
+    "userPoolWebClientId": "1ktiii7k8gedmu4unot2g1v15a",
+    "identityPoolId": "us-east-1:3c4ed5f4-c4a5-43a4-b28b-df517671dbcb",
+    "apiUrl": "https://xwui4kvrqd.execute-api.us-east-1.amazonaws.com/prod/"
   },
   "cognito": {
-    "authority": "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_pa2FTBQb3",
+    "authority": "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_VVLy0Vnjp",
     "domainName": "apas-dev-35864922",
     "domainURL": "https://apas-dev-35864922.auth.us-east-1.amazoncognito.com"
   },
   "api": {
-    "baseUrl": "https://tgz4fs4i5f.execute-api.us-east-1.amazonaws.com/prod/",
+    "baseUrl": "https://xwui4kvrqd.execute-api.us-east-1.amazonaws.com/prod/",
     "endpoints": {
       "customerReferences": "/customer-references",
       "packagedOfferings": "/packaged-offerings",

@@ -16,7 +16,7 @@
  * TROISIÈME VAGUE (contenus dépendants des BP) :
  * - Éléments SWOT (liés aux business plans)
  * - Matrices de solution (liées aux business plans)
- * - Narratives (liés aux business plans et SWOT)
+ * - Narratives (génération désactivée)
  * 
  * QUATRIÈME VAGUE (CVP) :
  * - CVP (Customer Value Propositions)
@@ -87,7 +87,7 @@ async function main(): Promise<void> {
     console.log(`   ✅ ${solutionMatrices.length} matrices de solution générées`);
 
     const narratives = generateNarratives(businessPlans, swotItems);
-    console.log(`   ✅ ${narratives.length} narratives avec intégration SWOT générés\n`);
+    console.log(`   ✅ ${narratives.length} narratives générés (génération automatique désactivée)\n`);
 
     // QUATRIÈME VAGUE : Génération des CVP et Working Backwards
     console.log('🎯 QUATRIÈME VAGUE : Génération des CVP et analyses Working Backwards...');
@@ -166,7 +166,7 @@ async function main(): Promise<void> {
     console.log(`   • ${workingBackwardsPostIts.length} post-its Working Backwards`);
     console.log(`   • ${businessPlans.length} Business Plans`);
     console.log(`   • ${swotItems.length} éléments SWOT`);
-    console.log(`   • ${narratives.length} narratives avec intégration SWOT`);
+    console.log(`   • ${narratives.length} narratives (génération automatique désactivée)`);
 
     console.log('\n🔗 Relations créées:');
     console.log(`   • Package offerings → Customer references: ${packagedOfferings.reduce((sum, po) => sum + po.customerReferenceIds.length, 0)} liens`);
@@ -175,7 +175,7 @@ async function main(): Promise<void> {
     console.log(`   • CVP → Package offerings: ${cvps.filter(cvp => cvp.packagedOfferingId).length} liens`);
     console.log(`   • Working Backwards analyses → CVP: ${workingBackwardsAnalyses.length} liens`);
     console.log(`   • SWOT items → Business Plans: ${swotItems.length} liens`);
-    console.log(`   • Narratives → Business Plans: ${narratives.length} liens`);
+    console.log(`   • Narratives → Business Plans: ${narratives.length} liens (génération désactivée)`);
     console.log(`   • Solution Matrices → Business Plans: ${solutionMatrices.filter(matrix => matrix.businessPlanId).length} liens`);
 
     // Statistiques des Working Backwards
@@ -234,9 +234,13 @@ async function main(): Promise<void> {
     ).length;
 
     console.log(`   • Business Plans → Avec analyse SWOT: ${businessPlansWithSwot}/${businessPlans.length}`);
-    console.log(`   • Business Plans → Avec narrative: ${businessPlansWithNarratives}/${businessPlans.length}`);
+    console.log(`   • Business Plans → Avec narrative: ${businessPlansWithNarratives}/${businessPlans.length} (génération désactivée)`);
     console.log(`   • SWOT → Forces: ${swotByCategory.strengths || 0}, Faiblesses: ${swotByCategory.weaknesses || 0}, Opportunités: ${swotByCategory.opportunities || 0}, Menaces: ${swotByCategory.threats || 0}`);
-    console.log(`   • Narratives → Longueur moyenne: ${Math.round(narratives.reduce((sum, n) => sum + n.content.length, 0) / narratives.length)} caractères`);
+    if (narratives.length > 0) {
+      console.log(`   • Narratives → Longueur moyenne: ${Math.round(narratives.reduce((sum, n) => sum + n.content.length, 0) / narratives.length)} caractères`);
+    } else {
+      console.log(`   • Narratives → Aucune narrative générée automatiquement`);
+    }
 
     console.log('\n✅ Toutes les données sont garanties cohérentes !');
 

@@ -4,7 +4,7 @@
 
 | Script | Commande | Description |
 |--------|----------|-------------|
-| **Génération Complète** | `npm run generate-demo-content` | Génère toutes les données de démonstration (113 clients, 14 offres, 8 Business Plans, ~98 SWOT, etc.) |
+| **Génération Complète** | `npm run generate-demo-content` | Génère toutes les données de démonstration (113 clients, 14 offres, 8 Business Plans, ~98 SWOT, etc.) - Narratives exclues |
 | **Génération Complète (Test)** | `npm run generate-demo-content:dry-run` | Mode test sans insertion en base |
 
 
@@ -116,7 +116,7 @@ npm run check-tables-status
 - **2** CVP + analyses Working Backwards
 - **8** Business Plans
 - **~98** éléments SWOT
-- **4** narratives
+- **0** narratives (génération désactivée)
 
 
 

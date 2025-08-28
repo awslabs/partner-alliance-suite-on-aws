@@ -207,7 +207,6 @@ export class NarrativeStorageService {
         error.message.includes('ResourceNotFoundException') ||
         error.message.includes('Index')
       )) {
-        console.log('🔄 Tentative de fallback avec scan pour Business Plan:', businessPlanId);
         return await this.scanNarrativesByBusinessPlan(businessPlanId);
       }
 
@@ -220,7 +219,6 @@ export class NarrativeStorageService {
    */
   private async scanNarrativesByBusinessPlan(businessPlanId: string): Promise<Narrative[]> {
     try {
-      console.log('🔍 DEBUG - Utilisation du scan fallback pour Business Plan:', businessPlanId);
 
       const params = {
         TableName: this.tableName,
