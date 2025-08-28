@@ -94,6 +94,7 @@ export class SourceDataService {
       const result = await this.dynamoDb.send(command);
 
       if (!result.Item) {
+        console.error(`❌ ERREUR - Source ${sourceType} avec ID ${sourceId} non trouvée dans la table ${tableName}`);
         throw new Error(`Source ${sourceType} avec ID ${sourceId} non trouvée`);
       }
 
@@ -106,17 +107,20 @@ export class SourceDataService {
         title: item.title,
         name: item.name,
         hasTitle: !!item.title,
-        hasName: !!item.name
+        hasName: !!item.name,
+        keys: Object.keys(item)
       });
 
       // Utiliser le bon champ pour le nom selon le type de source
       let name: string;
-      if (sourceType === SourceType.CVP) {
+      if (sourceType === SourceType.CVP || sourceType === SourceType.BUSINESS_PLAN) {
+        // CVP et Business Plans utilisent le champ 'title'
         if (!item.title) {
-          throw new Error(`CVP ${sourceId} n'a pas de titre`);
+          throw new Error(`${sourceType} ${sourceId} n'a pas de titre`);
         }
         name = item.title;
       } else {
+        // Solution Matrix utilise le champ 'name'
         if (!item.name) {
           throw new Error(`${sourceType} ${sourceId} n'a pas de nom`);
         }
