@@ -9,11 +9,6 @@ import { ExportError, ExportErrorCodes } from '../types/export.types';
 export const exportHandler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
-  console.log('Export handler called:', {
-    httpMethod: event.httpMethod,
-    path: event.path,
-    pathParameters: event.pathParameters
-  });
 
   // Vérifier la méthode HTTP
   if (event.httpMethod !== 'POST') {
@@ -43,12 +38,6 @@ export const exportHandler = async (
     // Générer le fichier PPTX
     const generator = new PptxGeneratorService();
     
-    console.log('Generating PPTX with options:', {
-      includeMatrix: exportRequest.options.includeMatrix,
-      includeRoadmap: exportRequest.options.includeRoadmap,
-      matrixName: exportRequest.matrixData.name,
-      hasRoadmap: !!exportRequest.roadmapData
-    });
     
     const pptxBuffer = await generator.generatePptx(
       exportRequest.matrixData,
@@ -218,12 +207,4 @@ function logExportMetrics(
   fileSizeInMB: number,
   duration: number
 ): void {
-  console.log('Export metrics:', {
-    matrixId,
-    includeMatrix: options.includeMatrix,
-    includeRoadmap: options.includeRoadmap,
-    fileSizeInMB: fileSizeInMB.toFixed(2),
-    durationMs: duration,
-    timestamp: new Date().toISOString()
-  });
 }

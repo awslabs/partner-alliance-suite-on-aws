@@ -188,11 +188,6 @@ export class NarrativeStorageService {
 
       const result = await this.dynamoDb.send(new QueryCommand(params));
 
-      console.log('🔍 DEBUG - Résultat DynamoDB:', {
-        Count: result.Count,
-        ScannedCount: result.ScannedCount,
-        ItemsLength: result.Items?.length || 0
-      });
 
       if (result.Items && result.Items.length > 0) {
       }
@@ -230,11 +225,6 @@ export class NarrativeStorageService {
 
       const result = await this.dynamoDb.send(new ScanCommand(params));
 
-      console.log('🔍 DEBUG - Résultat scan fallback:', {
-        Count: result.Count,
-        ScannedCount: result.ScannedCount,
-        ItemsLength: result.Items?.length || 0
-      });
 
       return (result.Items || []) as Narrative[];
     } catch (error) {

@@ -411,11 +411,6 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
         // Récupérer les données source pour construire le prompt
         const sourceData = await sourceDataService.getSourceData(sourceTypeEnum, sourceId);
-        console.log('🔍 DEBUG - Données de la source récupérées:', {
-          id: sourceData.id,
-          name: sourceData.name,
-          hasRoadmap: !!sourceData.roadmap
-        });
 
         // Valider que la matrice a suffisamment de données pour générer un narrative
         const matrixValidation = validateMatrixForNarrative(sourceData, sourceTypeEnum);
@@ -1067,11 +1062,6 @@ async function generateStructuredNarrative(
 
   const [swotAnalysis, matrixAnalysis, roadmapAnalysis] = analyses;
 
-  console.log('✅ Analyses intermédiaires générées:', {
-    swotLength: swotAnalysis.length,
-    matrixLength: matrixAnalysis.length,
-    roadmapLength: roadmapAnalysis.length
-  });
 
   // Phase 2 : Générer la synthèse exécutive
   const executiveSynthesis = await generateExecutiveSynthesis(

@@ -258,12 +258,6 @@ export class WorkingBackwardsService {
    * Mettre à jour un post-it
    */
   async updatePostIt(request: UpdateWorkingBackwardsPostItRequest, userId?: string): Promise<WorkingBackwardsPostIt> {
-    console.log('🔄 Mise à jour post-it - Début:', {
-      id: request.id,
-      userId,
-      requestKeys: Object.keys(request),
-      requestData: JSON.stringify(request, null, 2)
-    });
     
     const now = new Date().toISOString();
     
@@ -362,13 +356,6 @@ export class WorkingBackwardsService {
       ReturnValues: 'ALL_NEW'
     });
 
-    console.log('📋 Commande complète:', JSON.stringify({
-      TableName: this.postItTableName,
-      Key: { id: request.id },
-      UpdateExpression: updateExpression,
-      ExpressionAttributeValues: expressionAttributeValues,
-      ReturnValues: 'ALL_NEW'
-    }, null, 2));
 
     try {
       const result = await this.docClient.send(command);

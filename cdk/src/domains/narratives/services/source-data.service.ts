@@ -102,14 +102,6 @@ export class SourceDataService {
       const item = result.Item;
 
       // Debug: Log des données récupérées
-      console.log(`🔍 DEBUG - Données récupérées pour ${sourceType}/${sourceId}:`, {
-        id: item.id,
-        title: item.title,
-        name: item.name,
-        hasTitle: !!item.title,
-        hasName: !!item.name,
-        keys: Object.keys(item)
-      });
 
       // Utiliser le bon champ pour le nom selon le type de source
       let name: string;
@@ -334,13 +326,6 @@ export class SourceDataService {
       if ('verticalHeaders' in sourceData.data) {
         // Vérification pour matrice de solutions
         const matrixData = sourceData.data;
-        console.log('🔍 DEBUG - Validation matrice:', {
-          hasVerticalHeaders: !!matrixData.verticalHeaders,
-          verticalHeadersLength: matrixData.verticalHeaders?.length || 0,
-          hasHorizontalHeaders: !!matrixData.horizontalHeaders,
-          horizontalHeadersLength: matrixData.horizontalHeaders?.length || 0,
-          cellsCount: Object.keys(matrixData.cells || {}).length
-        });
 
         if (!matrixData.verticalHeaders || !matrixData.horizontalHeaders ||
           matrixData.verticalHeaders.length === 0 || matrixData.horizontalHeaders.length === 0) {
@@ -373,12 +358,6 @@ export class SourceDataService {
    * @returns true si la roadmap est complète, false sinon
    */
   public isRoadmapComplete(roadmapData?: RoadmapData): boolean {
-    console.log('🔍 DEBUG - Validation roadmap:', {
-      hasRoadmap: !!roadmapData,
-      workstreamsCount: roadmapData?.workstreams?.length || 0,
-      milestonesCount: roadmapData?.milestones?.length || 0,
-      hasActivities: roadmapData?.workstreams?.some(ws => ws.activities && ws.activities.length > 0) || false
-    });
 
     if (!roadmapData) {
       return false;
@@ -436,12 +415,6 @@ export class SourceDataService {
         threats: items.filter(item => item.category === 'threats')
       };
 
-      console.log('🔍 DEBUG - Analyse SWOT récupérée:', {
-        strengths: analysis.strengths.length,
-        weaknesses: analysis.weaknesses.length,
-        opportunities: analysis.opportunities.length,
-        threats: analysis.threats.length
-      });
 
       return analysis;
     } catch (error) {
@@ -508,13 +481,6 @@ export class SourceDataService {
    * @returns true si l'analyse est complète, false sinon
    */
   public isSwotAnalysisComplete(swotAnalysis?: SwotAnalysis): boolean {
-    console.log('🔍 DEBUG - Validation analyse SWOT:', {
-      hasSwot: !!swotAnalysis,
-      strengths: swotAnalysis?.strengths?.length || 0,
-      weaknesses: swotAnalysis?.weaknesses?.length || 0,
-      opportunities: swotAnalysis?.opportunities?.length || 0,
-      threats: swotAnalysis?.threats?.length || 0
-    });
 
     if (!swotAnalysis) {
       return false;
@@ -529,12 +495,6 @@ export class SourceDataService {
     const isComplete = hasStrengths && hasWeaknesses && hasOpportunities && hasThreats;
 
     if (!isComplete) {
-      console.log('⚠️ DEBUG - Analyse SWOT incomplète:', {
-        hasStrengths,
-        hasWeaknesses,
-        hasOpportunities,
-        hasThreats
-      });
     } else {
     }
 

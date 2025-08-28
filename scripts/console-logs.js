@@ -17,10 +17,13 @@ const __dirname = path.dirname(__filename);
 // Configuration
 const TARGET_EXTENSIONS = ['.ts', '.svelte', '.js'];
 // Pattern spécifique pour console.log uniquement (pas console.error, console.warn, etc.)
-const CONSOLE_LOG_PATTERN = /^\s*console\.log\s*\(/;
+const CONSOLE_LOG_PATTERN = /console\.log\s*\(/;
 
 // Répertoires à exclure
 const EXCLUDE_DIRS = ['node_modules', 'dist', 'build', '.svelte-kit', 'cdk.out', 'test', 'tests', '__tests__', 'scripts'];
+
+// Fichiers à exclure (patterns)
+const EXCLUDE_FILE_PATTERNS = ['.example.', '.test.', '.spec.', '__mocks__'];
 
 // Configuration des cibles
 const TARGETS = {
@@ -56,7 +59,14 @@ function findTargetFiles(dir, files = []) {
             // Vérifier l'extension
             const ext = path.extname(entry.name);
             if (TARGET_EXTENSIONS.includes(ext)) {
-                files.push(fullPath);
+                // Vérifier si le fichier doit être exclu
+                const shouldExclude = EXCLUDE_FILE_PATTERNS.some(pattern =>
+                    entry.name.includes(pattern)
+                );
+
+                if (!shouldExclude) {
+                    files.push(fullPath);
+                }
             }
         }
     }
@@ -70,18 +80,25 @@ function findTargetFiles(dir, files = []) {
 function isConsoleLogLine(line) {
     const trimmed = line.trim();
 
-    // Doit commencer par console.log
+    // Doit contenir console.log
     if (!CONSOLE_LOG_PATTERN.test(line)) {
         return false;
     }
 
-    // Ne doit pas être dans un objet (pas de : après)
-    if (trimmed.includes(':') && trimmed.indexOf(':') < trimmed.indexOf('console.log')) {
+    // Ne doit pas être dans un objet (pas de : avant console.log)
+    const colonIndex = trimmed.indexOf(':');
+    const consoleIndex = trimmed.indexOf('console.log');
+
+    if (colonIndex !== -1 && colonIndex < consoleIndex) {
         return false;
     }
 
-    // Doit se terminer par un point-virgule ou être une ligne complète
-    return trimmed.endsWith(';') || trimmed.endsWith(')');
+    // Ne doit pas être un commentaire
+    if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) {
+        return false;
+    }
+
+    return true;
 }
 
 /**
@@ -110,27 +127,65 @@ function checkConsoleLogLines(filePath) {
 }
 
 /**
- * Supprime les lignes console.log d'un fichier
+ * Supprime les lignes console.log d'un fichier (gère les console.log multi-lignes)
  */
 function removeConsoleLogLines(filePath) {
     try {
         const content = fs.readFileSync(filePath, 'utf8');
         const lines = content.split('\n');
-        const originalLineCount = lines.length;
+        const filteredLines = [];
+        let removedCount = 0;
+        let inConsoleLog = false;
+        let braceCount = 0;
+        let parenCount = 0;
 
-        // Filtrer les lignes qui ne contiennent pas de console.log
-        const filteredLines = lines.filter(line => !isConsoleLogLine(line));
-        const removedCount = originalLineCount - filteredLines.length;
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+
+            if (isConsoleLogLine(line)) {
+                // Début d'un console.log
+                inConsoleLog = true;
+                removedCount++;
+
+                // Compter les parenthèses et accolades pour détecter la fin
+                parenCount = (line.match(/\(/g) || []).length - (line.match(/\)/g) || []).length;
+                braceCount = (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length;
+
+                // Si la ligne se termine par ; ou si les parenthèses sont équilibrées, c'est fini
+                if (line.trim().endsWith(';') || (parenCount <= 0 && braceCount <= 0)) {
+                    inConsoleLog = false;
+                }
+                continue;
+            }
+
+            if (inConsoleLog) {
+                // On est dans un console.log multi-ligne
+                removedCount++;
+
+                // Mettre à jour les compteurs
+                parenCount += (line.match(/\(/g) || []).length - (line.match(/\)/g) || []).length;
+                braceCount += (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length;
+
+                // Vérifier si c'est la fin du console.log
+                if (line.trim().endsWith(';') ||
+                    (line.includes(');') && parenCount <= 0) ||
+                    (parenCount <= 0 && braceCount <= 0 && line.trim().endsWith('}'))) {
+                    inConsoleLog = false;
+                }
+                continue;
+            }
+
+            // Ligne normale, on la garde
+            filteredLines.push(line);
+        }
 
         if (removedCount > 0) {
             // Réécrire le fichier sans les lignes console.log
             const newContent = filteredLines.join('\n');
             fs.writeFileSync(filePath, newContent, 'utf8');
-
-            return removedCount;
-        } else {
-            return 0;
         }
+
+        return removedCount;
     } catch (error) {
         console.error(`Erreur lors du traitement du fichier ${filePath}:`, error.message);
         return 0;

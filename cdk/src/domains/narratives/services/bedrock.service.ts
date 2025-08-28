@@ -365,12 +365,6 @@ export class BedrockService {
       throw new Error(`Modèle non supporté: ${selectedModelId}. Veuillez utiliser un modèle Claude 3, Titan ou Llama.`);
     }
 
-    console.log('🔍 DEBUG - Génération de texte avec Bedrock:', {
-      modelId: selectedModelId,
-      modelName: modelInfo?.name || 'Unknown',
-      promptLength: prompt.length,
-      environment: process.env.NODE_ENV
-    });
 
     // Stocker le prompt pour le débogage et l'affichage dans le frontend
     this.lastPrompt = prompt;
@@ -398,12 +392,6 @@ export class BedrockService {
       // Décoder et extraire la réponse selon le type de modèle
       const generatedText = this.extractResponse(selectedModelId, response.body);
 
-      console.log('🔍 DEBUG - Texte généré avec succès:', {
-        modelId: selectedModelId,
-        effectiveModelId: effectiveModelId,
-        length: generatedText.length,
-        excerpt: generatedText.substring(0, 200) + '...'
-      });
 
       return generatedText;
 

@@ -78,13 +78,6 @@ export class NarrativeService {
         `${NarrativeService.BASE_URL}/solution-matrix/${solutionMatrixId}`
       );
       
-      console.log('🔍 DEBUG FRONTEND - Réponse API reçue:', {
-        status: response.status,
-        hasData: !!response.data,
-        sourceName: response.data?.sourceName,
-        sourceType: response.data?.sourceType,
-        narrativesCount: response.data?.narratives?.length || 0
-      });
       
       if (response.data && response.data.narratives !== undefined) {
         
@@ -158,13 +151,6 @@ export class NarrativeService {
         `${NarrativeService.BASE_URL}/cvp/${cvpId}`
       );
       
-      console.log('🔍 DEBUG FRONTEND - Réponse API CVP reçue:', {
-        status: response.status,
-        hasData: !!response.data,
-        sourceName: response.data?.sourceName,
-        sourceType: response.data?.sourceType,
-        narrativesCount: response.data?.narratives?.length || 0
-      });
       
       if (response.data && response.data.narratives !== undefined) {
         
@@ -211,13 +197,6 @@ export class NarrativeService {
     try {
       const response = await apiService.get<NarrativeListResponse>(url);
       
-      console.log('🔍 DEBUG FRONTEND - Réponse API Business Plan reçue:', {
-        status: response.status,
-        hasData: !!response.data,
-        sourceName: response.data?.sourceName,
-        sourceType: response.data?.sourceType,
-        narrativesCount: response.data?.narratives?.length || 0
-      });
       
       if (response.data && response.data.narratives !== undefined) {
         return response.data;
@@ -279,14 +258,6 @@ export class NarrativeService {
         `${NarrativeService.BASE_URL}/${id}/${version}`
       );
       
-      console.log('🔍 DEBUG FRONTEND - Réponse version narrative reçue:', {
-        status: response.status,
-        hasData: !!response.data,
-        sourceName: response.data?.sourceName,
-        sourceType: response.data?.sourceType,
-        narrativeId: response.data?.narrative?.id,
-        narrativeTitle: response.data?.narrative?.title
-      });
       
       if (response.data?.sourceName) {
       }
@@ -308,12 +279,6 @@ export class NarrativeService {
    * Génère un nouveau narrative pour une matrice de solutions, un CVP ou un Business Plan
    */
   async generateNarrative(request: GenerateNarrativeRequest): Promise<NarrativeResponse> {
-    console.log('🔍 DEBUG FRONTEND - request:', {
-      cvpId: request.cvpId,
-      businessPlanId: request.businessPlanId,
-      solutionMatrixId: request.solutionMatrixId,
-      userId: request.userId
-    });
     
     try {
       const response = await apiService.post<NarrativeResponse>(
@@ -321,14 +286,6 @@ export class NarrativeService {
         request
       );
       
-      console.log('🔍 DEBUG FRONTEND - Réponse génération narrative reçue:', {
-        status: response.status,
-        hasData: !!response.data,
-        sourceName: response.data?.sourceName,
-        sourceType: response.data?.sourceType,
-        narrativeId: response.data?.narrative?.id,
-        narrativeTitle: response.data?.narrative?.title
-      });
       
       if (response.data?.sourceName) {
       }

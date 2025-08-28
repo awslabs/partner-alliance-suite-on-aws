@@ -8,11 +8,6 @@ import type { WorkingBackwardsExportRequest, WorkingBackwardsExportResponse } fr
 export const workingBackwardsExportHandler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
-  console.log('Working Backwards export handler called:', {
-    httpMethod: event.httpMethod,
-    path: event.path,
-    pathParameters: event.pathParameters
-  });
 
   // Vérifier la méthode HTTP
   if (event.httpMethod !== 'POST') {
@@ -42,11 +37,6 @@ export const workingBackwardsExportHandler = async (
     // Générer le fichier PPTX
     const generator = new WorkingBackwardsPptxService();
     
-    console.log('Generating Working Backwards PPTX with data:', {
-      analysisTitle: exportRequest.analysisData.title,
-      postItsCount: exportRequest.postItsData.length,
-      cvpId
-    });
     
     const pptxBuffer = await generator.generatePptx(
       exportRequest.analysisData,

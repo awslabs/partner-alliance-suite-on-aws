@@ -205,13 +205,6 @@ export function checkPermission(user: any, resource: string, action: string): vo
 
 // Logging structuré
 export function logInfo(message: string, data?: any, requestId?: string): void {
-  console.log(JSON.stringify({
-    level: 'INFO',
-    message,
-    data,
-    requestId,
-    timestamp: new Date().toISOString(),
-  }));
 }
 
 // Extraction de la méthode HTTP pour API Gateway REST API et HTTP API

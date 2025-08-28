@@ -42,12 +42,6 @@ export class NarrativeGenerationService {
 
       // Récupérer les données de la source
       const sourceData = await sourceDataService.getSourceData(sourceTypeEnum, sourceId);
-      console.log('🔍 DEBUG SERVICE - Donnees recuperees:', {
-        id: sourceData.id,
-        name: sourceData.name,
-        hasRoadmap: !!sourceData.roadmap,
-        hasPackagedOffering: !!(sourceData as any).packagedOffering
-      });
 
       // Obtenir le générateur approprié
       const generator = NarrativeGeneratorFactory.getGenerator(sourceTypeEnum);
@@ -85,10 +79,6 @@ export class NarrativeGenerationService {
       // Ajouter l'ID de la source selon le type
       this.assignSourceId(narrative, sourceTypeEnum, sourceId);
 
-      console.log('🔍 DEBUG - Narrative genere avec succes:', {
-        id: narrative.id,
-        contentLength: narrative.content.length
-      });
 
       return narrative;
     } catch (error) {
