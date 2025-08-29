@@ -7,7 +7,7 @@
   "scripts": {
     "build": "npm run build:lambda && npm run build:cdk",
     "build:cdk": "tsc",
-    "build:lambda": "tsc -p tsconfig.lambda.json",
+    "build:lambda": "node scripts/build-lambdas.js",
     "test": "jest --verbose false --silent true",
     "test:coverage": "jest --coverage --verbose false --silent true",
     "watch": "tsc -w",
@@ -31,6 +31,7 @@
     "@types/uuid": "^9.0.8",
     "aws-cdk": "^2.1025.0",
     "cross-env": "^7.0.3",
+    "esbuild": "^0.25.9",
     "glob": "^11.0.3",
     "jest": "^30.0.4",
     "ts-jest": "^29.4.0",

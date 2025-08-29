@@ -4,10 +4,13 @@
   "description": "Lambda functions for AWS Partner Alliance Suite API",
   "main": "index.js",
   "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.363.0",
     "@aws-sdk/client-dynamodb": "^3.363.0",
     "@aws-sdk/lib-dynamodb": "^3.363.0",
-    "@aws-sdk/client-bedrock-runtime": "^3.363.0",
+    "axios": "^1.11.0",
     "jszip": "^3.10.1",
+    "node-fetch": "^3.3.2",
+    "pptxgenjs": "^4.0.1",
     "uuid": "^9.0.1"
   },
   "scripts": {
