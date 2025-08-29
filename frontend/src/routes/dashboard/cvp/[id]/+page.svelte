@@ -29,6 +29,7 @@
   import ActionBar from "$lib/components/ui/ActionBar/ActionBar.svelte";
   import type { ActionConfig } from "$lib/components/ui/ActionBar/types";
   import { WorkingBackwardsExportService } from "$lib/services/working-backwards-export.service";
+
   import {
     selectedCVP,
     cvpOperations,
@@ -48,6 +49,7 @@
 
   $: cvpId = $page.params.id;
   let packagedOffering: PackagedOffering | null = null;
+
   let loadingOffering = false;
   let loadedOfferingId: string | null = null;
   let exportLoading = false;
@@ -160,7 +162,7 @@
     }
   };
 
-  // Fonction d'export PPTX
+  // Fonction d'export PPTX - export direct
   const handleExportPPTX = async () => {
     if (!$selectedCVP || !cvpId) return;
 
@@ -169,6 +171,7 @@
       await WorkingBackwardsExportService.exportToPptx(cvpId, {
         customTitle: $selectedCVP.title,
         includeConnections: true,
+        includeVotes: true
       });
     } catch (error: any) {
       logger.error("Erreur lors de l'export PPTX:", error);
@@ -513,5 +516,7 @@
     </div>
   {/if}
 </main>
+
+
 
 <!-- Tous les styles sont maintenant remplacés par les classes Tailwind dans le template -->

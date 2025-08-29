@@ -8,6 +8,16 @@ import type { WorkingBackwardsExportRequest, WorkingBackwardsExportResponse } fr
 export const workingBackwardsExportHandler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
+  console.log('Working Backwards export handler called:', {
+    httpMethod: event.httpMethod,
+    path: event.path,
+    pathParameters: event.pathParameters
+  });
+
+  // Gérer les requêtes OPTIONS pour CORS
+  if (event.httpMethod === 'OPTIONS') {
+    return workingBackwardsExportOptionsHandler(event);
+  }
 
   // Vérifier la méthode HTTP
   if (event.httpMethod !== 'POST') {
@@ -27,10 +37,17 @@ export const workingBackwardsExportHandler = async (
     }
 
     const exportRequest: WorkingBackwardsExportRequest = JSON.parse(event.body);
+    
+    console.log('Parsed export request:', {
+      analysisData: exportRequest.analysisData,
+      postItsCount: exportRequest.postItsData?.length || 0,
+      options: exportRequest.options
+    });
 
     // Valider la requête
     const validationError = validateExportRequest(exportRequest);
     if (validationError) {
+      console.error('Validation error:', validationError);
       return createErrorResponse(400, validationError);
     }
 
@@ -56,7 +73,7 @@ export const workingBackwardsExportHandler = async (
     const fileName = generateFileName(exportRequest.analysisData.title);
 
 
-    // Retourner le fichier directement
+    // Retourner le fichier PPTX
     return {
       statusCode: 200,
       headers: {

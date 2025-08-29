@@ -406,6 +406,21 @@ export class ApiStack extends cdk.Stack {
       }],
     };
 
+    // Configuration CORS spéciale pour les exports de fichiers binaires (PPTX, etc.)
+    const corsFileExportOptions = {
+      methodResponses: [{
+        statusCode: '200',
+        responseHeaders: {
+          'Access-Control-Allow-Origin': true,
+          'Access-Control-Allow-Headers': true,
+          'Access-Control-Allow-Methods': true,
+          'Content-Type': true,
+          'Content-Disposition': true,
+          'Content-Length': true,
+        },
+      }],
+    };
+
     // Méthodes Customer References avec configuration d'authorizer corrigée
     customerReferencesResource.addMethod('GET', customerReferencesIntegration, {
       authorizer: cognitoAuthorizer,
@@ -571,7 +586,7 @@ export class ApiStack extends cdk.Stack {
     const solutionMatrixLinkedDataResource = solutionMatrixItemResource.addResource('linked-data');
     const solutionMatrixValidateLinksResource = solutionMatrixItemResource.addResource('validate-links');
     const solutionMatrixCellResource = solutionMatrixItemResource.addResource('cell').addResource('{vertical}').addResource('{horizontal}');
-    
+
     // Routes pour les votes
     const solutionMatrixVoteResource = solutionMatrixItemResource.addResource('vote');
     const solutionMatrixVoteVerticalResource = solutionMatrixVoteResource.addResource('vertical').addResource('{index}');
@@ -647,13 +662,13 @@ export class ApiStack extends cdk.Stack {
       authorizationType: apigateway.AuthorizationType.COGNITO,
       ...corsMethodOptions,
     });
-    
+
     solutionMatrixVoteHorizontalResource.addMethod('POST', solutionMatrixVotingIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
       ...corsMethodOptions,
     });
-    
+
     solutionMatrixVotesResource.addMethod('DELETE', solutionMatrixVotingIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
@@ -750,17 +765,7 @@ export class ApiStack extends cdk.Stack {
     solutionMatrixExportPptxResource.addMethod('POST', solutionMatrixIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
-      methodResponses: [{
-        statusCode: '200',
-        responseParameters: {
-          'method.response.header.Access-Control-Allow-Origin': true,
-          'method.response.header.Access-Control-Allow-Headers': true,
-          'method.response.header.Access-Control-Allow-Methods': true,
-          'method.response.header.Content-Type': true,
-          'method.response.header.Content-Disposition': true,
-          'method.response.header.Content-Length': true,
-        },
-      }],
+      ...corsFileExportOptions,
       requestParameters: {
         'method.request.header.Authorization': true
       },
@@ -823,17 +828,7 @@ export class ApiStack extends cdk.Stack {
     cvpWorkingBackwardsExportPptxResource.addMethod('POST', workingBackwardsExportIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
-      methodResponses: [{
-        statusCode: '200',
-        responseParameters: {
-          'method.response.header.Access-Control-Allow-Origin': true,
-          'method.response.header.Access-Control-Allow-Headers': true,
-          'method.response.header.Access-Control-Allow-Methods': true,
-          'method.response.header.Content-Type': true,
-          'method.response.header.Content-Disposition': true,
-          'method.response.header.Content-Length': true,
-        },
-      }],
+      ...corsFileExportOptions,
       requestParameters: {
         'method.request.header.Authorization': true
       },
@@ -942,240 +937,24 @@ export class ApiStack extends cdk.Stack {
     });
 
     // Routes Narratives
-    const narrativesResource = this.api.root.addResource('narratives', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'Accept',
-          'Origin',
-          'Referer',
-          'User-Agent',
-          'Access-Control-Request-Method',
-          'Access-Control-Request-Headers'
-        ],
-      }
-    });
+    const narrativesResource = this.api.root.addResource('narratives');
     // Route CVP pour les narratives
-    const narrativesCvpResource = narrativesResource.addResource('cvp', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'Accept',
-          'Origin',
-          'Referer',
-          'User-Agent',
-          'Access-Control-Request-Method',
-          'Access-Control-Request-Headers'
-        ],
-      }
-    });
-    const narrativesCvpIdResource = narrativesCvpResource.addResource('{cvpId}', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'Accept',
-          'Origin',
-          'Referer',
-          'User-Agent',
-          'Access-Control-Request-Method',
-          'Access-Control-Request-Headers'
-        ],
-      }
-    });
+    const narrativesCvpResource = narrativesResource.addResource('cvp');
+    const narrativesCvpIdResource = narrativesCvpResource.addResource('{cvpId}');
 
     // Route Business Plan pour les narratives
-    const narrativesBusinessPlanResource = narrativesResource.addResource('business-plan', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'Accept',
-          'Origin',
-          'Referer',
-          'User-Agent',
-          'Access-Control-Request-Method',
-          'Access-Control-Request-Headers'
-        ],
-      }
-    });
-    const narrativesBusinessPlanIdResource = narrativesBusinessPlanResource.addResource('{businessPlanId}', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'Accept',
-          'Origin',
-          'Referer',
-          'User-Agent',
-          'Access-Control-Request-Method',
-          'Access-Control-Request-Headers'
-        ],
-      }
-    });
+    const narrativesBusinessPlanResource = narrativesResource.addResource('business-plan');
+    const narrativesBusinessPlanIdResource = narrativesBusinessPlanResource.addResource('{businessPlanId}');
 
     // Route Solution Matrix pour les narratives
-    const narrativesSolutionMatrixResource = narrativesResource.addResource('solution-matrix', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'Accept',
-          'Origin',
-          'Referer',
-          'User-Agent',
-          'Access-Control-Request-Method',
-          'Access-Control-Request-Headers'
-        ],
-      }
-    });
-    const narrativesSolutionMatrixIdResource = narrativesSolutionMatrixResource.addResource('{solutionMatrixId}', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'Accept',
-          'Origin',
-          'Referer',
-          'User-Agent',
-          'Access-Control-Request-Method',
-          'Access-Control-Request-Headers'
-        ],
-      }
-    });
+    const narrativesSolutionMatrixResource = narrativesResource.addResource('solution-matrix');
+    const narrativesSolutionMatrixIdResource = narrativesSolutionMatrixResource.addResource('{solutionMatrixId}');
 
-    const narrativesItemResource = narrativesResource.addResource('{id}', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'Accept',
-          'Origin',
-          'Referer',
-          'User-Agent',
-          'Access-Control-Request-Method',
-          'Access-Control-Request-Headers'
-        ],
-      }
-    });
-    const narrativesItemPromptResource = narrativesItemResource.addResource('prompt', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'Accept',
-          'Origin',
-          'Referer',
-          'User-Agent',
-          'Access-Control-Request-Method',
-          'Access-Control-Request-Headers'
-        ],
-      }
-    });
-    const narrativesVersionResource = narrativesItemResource.addResource('{version}', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'Accept',
-          'Origin',
-          'Referer',
-          'User-Agent',
-          'Access-Control-Request-Method',
-          'Access-Control-Request-Headers'
-        ],
-      }
-    });
-    const narrativesGenerateResource = narrativesResource.addResource('generate', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'Accept',
-          'Origin',
-          'Referer',
-          'User-Agent',
-          'Access-Control-Request-Method',
-          'Access-Control-Request-Headers'
-        ],
-      }
-    });
-    const narrativesTestResource = narrativesResource.addResource('test', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'Accept',
-          'Origin',
-          'Referer',
-          'User-Agent',
-          'Access-Control-Request-Method',
-          'Access-Control-Request-Headers'
-        ],
-      }
-    });
+    const narrativesItemResource = narrativesResource.addResource('{id}');
+    const narrativesItemPromptResource = narrativesItemResource.addResource('prompt');
+    const narrativesVersionResource = narrativesItemResource.addResource('{version}');
+    const narrativesGenerateResource = narrativesResource.addResource('generate');
+    const narrativesTestResource = narrativesResource.addResource('test');
 
     // Intégrations Lambda pour Narratives
     const narrativesIntegration = new apigateway.LambdaIntegration(this.narrativesFunction, {
@@ -1225,22 +1004,7 @@ export class ApiStack extends cdk.Stack {
     });
 
     // Route pour les modèles Bedrock
-    const narrativesModelsResource = narrativesResource.addResource('models', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'X-Amz-User-Agent',
-          'X-Amzn-Trace-Id',
-        ],
-        allowCredentials: true,
-      }
-    });
+    const narrativesModelsResource = narrativesResource.addResource('models');
 
     // GET /narratives/models - Récupère la liste des modèles Bedrock disponibles
     narrativesModelsResource.addMethod('GET', narrativesIntegration, {
@@ -1250,24 +1014,7 @@ export class ApiStack extends cdk.Stack {
     });
 
     // Route pour récupérer le prompt utilisé pour la génération
-    const narrativesPromptResource = narrativesResource.addResource('prompt', {
-      defaultCorsPreflightOptions: {
-        allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
-        allowMethods: apigateway.Cors.ALL_METHODS,
-        allowHeaders: [
-          'Content-Type',
-          'X-Amz-Date',
-          'Authorization',
-          'X-Api-Key',
-          'X-Amz-Security-Token',
-          'Accept',
-          'Origin',
-          'Referer',
-          'User-Agent'
-        ],
-        allowCredentials: false
-      }
-    });
+    const narrativesPromptResource = narrativesResource.addResource('prompt');
 
     // GET /narratives/prompt - Récupère le prompt utilisé pour générer un narrative
     narrativesPromptResource.addMethod('GET', narrativesIntegration, {
@@ -1388,17 +1135,7 @@ export class ApiStack extends cdk.Stack {
     swotExportPptxResource.addMethod('GET', swotIntegration, {
       authorizer: cognitoAuthorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
-      methodResponses: [{
-        statusCode: '200',
-        responseParameters: {
-          'method.response.header.Access-Control-Allow-Origin': true,
-          'method.response.header.Access-Control-Allow-Headers': true,
-          'method.response.header.Access-Control-Allow-Methods': true,
-          'method.response.header.Content-Type': true,
-          'method.response.header.Content-Disposition': true,
-          'method.response.header.Content-Length': true,
-        },
-      }],
+      ...corsFileExportOptions,
       requestParameters: {
         'method.request.header.Authorization': true
       },

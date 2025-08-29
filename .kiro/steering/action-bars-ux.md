@@ -2,6 +2,12 @@
 
 ## Principes Généraux
 
+### ❌ Interdiction des Modales
+- **INTERDIT** : L'utilisation de modales pour les actions est strictement interdite
+- **Raison** : Les modales interrompent le flux utilisateur et créent une mauvaise UX
+- **Alternative** : Utiliser des actions directes ou des pages dédiées pour les configurations complexes
+- **Exception** : Seules les confirmations de suppression (confirm()) sont autorisées
+
 ### Positionnement
 - **Localisation** : Les actions disponibles dans une page sont positionnées en haut à droite, en face du titre de la page
 - **Alignement** : Utiliser `flex items-center justify-between` pour aligner le titre à gauche et les actions à droite

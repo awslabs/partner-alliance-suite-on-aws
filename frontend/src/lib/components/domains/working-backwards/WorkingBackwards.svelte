@@ -14,6 +14,7 @@
   import PostItComponent from './WorkingBackwardsPostIt.svelte';
   import StackMenu from './StackMenu.svelte';
   import ConnectionLines from './ConnectionLines.svelte';
+  import WorkingBackwardsExportModal from './WorkingBackwardsExportModal.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { logger } from "$lib/utils/logger";
 
@@ -64,6 +65,7 @@
   
   // États d'export
   let isExporting = false;
+  let showExportModal = false;
 
   // Réactivité
   $: store = $workingBackwardsStore;
@@ -758,22 +760,39 @@
   }
 
   // Export PPTX
-  async function handleExportPptx() {
+  function handleExportPptx() {
     if (!currentAnalysis) return;
+    showExportModal = true;
+  }
+
+  // Gérer la fermeture du modal d'export
+  function handleExportModalClose() {
+    showExportModal = false;
+  }
+
+  // Gérer la confirmation d'export
+  function handleExportSuccess(event: CustomEvent<{ fileName: string }>) {
+    const { fileName } = event.detail;
+    logger.info('Export PPTX réussi', { fileName });
     
-    try {
-      isExporting = true;
-      await WorkingBackwardsExportService.exportToPptx(cvpId, {
-        customTitle: currentAnalysis.title,
-        includeConnections: true,
-        includeVotes: true
-      });
-    } catch (error: any) {
-      logger.error("Error occurred");
-      alert('Erreur lors de l\'export PPTX: ' + error.message);
-    } finally {
-      isExporting = false;
-    }
+    // Optionnel: afficher une notification de succès
+    const notification = document.createElement('div');
+    notification.className = 'fixed top-4 right-4 z-50 bg-success text-success-content px-4 py-3 rounded-lg shadow-lg';
+    notification.innerHTML = `
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+        </svg>
+        <span>Fichier PPTX téléchargé avec succès</span>
+      </div>
+    `;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+      if (notification.parentNode) {
+        notification.parentNode.removeChild(notification);
+      }
+    }, 5000);
   }
 </script>
 
@@ -817,16 +836,11 @@
               <button
                 class="btn btn-sm btn-primary"
                 on:click={handleExportPptx}
-                disabled={isExporting}
+                disabled={!currentAnalysis}
                 title="Exporter en PowerPoint"
               >
-                {#if isExporting}
-                  <span class="loading loading-spinner loading-xs"></span>
-                  Export...
-                {:else}
-                  <Icon name="download" size="sm" />
-                  Exporter PPTX
-                {/if}
+                <Icon name="download" size="sm" />
+                Exporter PPTX
               </button>
               <a
                 href="/dashboard/cvp/{cvpId}/working-backwards"
@@ -1090,3 +1104,13 @@
     on:reorder={reorderStackFromMenu}
   />
 {/if}
+
+<!-- Modal d'export PPTX -->
+<WorkingBackwardsExportModal
+  isOpen={showExportModal}
+  analysis={currentAnalysis}
+  postIts={postIts}
+  {cvpId}
+  on:close={handleExportModalClose}
+  on:exported={handleExportSuccess}
+/>

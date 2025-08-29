@@ -60,7 +60,7 @@ export class AuthStack extends cdk.Stack {
     const environment = process.env.NODE_ENV || 'dev';
     const accountId = this.account || 'unknown';
     const accountSuffix = accountId.slice(-8); // 8 derniers chiffres de l'account ID
-    const domainPrefix = `apas-${environment}-${accountSuffix}`;
+    const domainPrefix = `apas-${environment}-${accountSuffix}`.toLowerCase().replace(/[^a-z0-9-]/g, '-');
 
     // Domaine Cognito pour l'authentification OIDC
     const userPoolDomain = new cognito.UserPoolDomain(this, 'UserPoolDomain', {

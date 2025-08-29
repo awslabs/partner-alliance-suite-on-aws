@@ -3,7 +3,8 @@ import { apiService } from './api.service';
 import { workingBackwardsStore } from '$lib/stores/working-backwards';
 import type { 
   WorkingBackwardsAnalysis, 
-  WorkingBackwardsPostIt 
+  WorkingBackwardsPostIt,
+  WorkingBackwardsQuestion
 } from '$lib/types/domains.types';
 import { logger } from '$lib/utils/logger';
 
@@ -13,8 +14,22 @@ export interface WorkingBackwardsExportOptions {
   includeVotes?: boolean;
 }
 
+// Interface pour l'export (alignée avec le backend)
+export interface WorkingBackwardsAnalysisForExport {
+  id: string;
+  cvpId: string;
+  title: string;
+  description?: string;
+  currentStep: WorkingBackwardsQuestion;
+  status: 'draft' | 'completed' | 'archived';
+  createdAt: string;
+  updatedAt: string;
+  createdBy?: string;
+  updatedBy?: string;
+}
+
 export interface WorkingBackwardsExportRequest {
-  analysisData: WorkingBackwardsAnalysis;
+  analysisData: WorkingBackwardsAnalysisForExport;
   postItsData: WorkingBackwardsPostIt[];
   options: WorkingBackwardsExportOptions;
 }
@@ -32,9 +47,28 @@ export class WorkingBackwardsExportService {
       throw new Error('Aucune analyse Working Backwards chargée pour l\'export');
     }
 
+    // Validation des champs requis
+    if (!analysisData.id || !analysisData.title) {
+      throw new Error('Données d\'analyse incomplètes (id ou title manquant)');
+    }
+
+    // Nettoyer les données d'analyse pour correspondre au backend
+    const cleanAnalysisData: WorkingBackwardsAnalysisForExport = {
+      id: analysisData.id,
+      cvpId: analysisData.cvpId || cvpId,
+      title: analysisData.title,
+      description: analysisData.description || '',
+      currentStep: analysisData.currentStep || 'customer',
+      status: (analysisData as any).status || (analysisData.isCompleted ? 'completed' : 'draft'),
+      createdAt: analysisData.createdAt || new Date().toISOString(),
+      updatedAt: analysisData.updatedAt || new Date().toISOString(),
+      createdBy: analysisData.createdBy,
+      updatedBy: analysisData.updatedBy
+    };
+
     // Préparer les données d'export
     const exportRequest: WorkingBackwardsExportRequest = {
-      analysisData,
+      analysisData: cleanAnalysisData,
       postItsData,
       options: {
         includeConnections: true,
@@ -47,10 +81,11 @@ export class WorkingBackwardsExportService {
       logger.debug("Starting Working Backwards export...", {
         analysisId: analysisData.id,
         postItsCount: postItsData.length,
-        cvpId
+        cvpId,
+        exportRequest: JSON.stringify(exportRequest, null, 2)
       });
 
-      // Appel API pour générer le PPTX
+      // Appel API pour générer le PPTX (endpoint backend)
       const response = await apiService.postDownloadFile(
         `/cvp/${cvpId}/working-backwards-export/pptx`,
         exportRequest

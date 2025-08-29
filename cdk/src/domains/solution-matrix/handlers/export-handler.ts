@@ -1,7 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { PptxGeneratorService } from '../services/pptx-generator.service';
 import type { ExportRequest, ExportResponse } from '../types/export.types';
-import { ExportError, ExportErrorCodes } from '../types/export.types';
 
 /**
  * Handler pour l'export PPTX des matrices de solutions
@@ -35,42 +33,9 @@ export const exportHandler = async (
       return createErrorResponse(400, validationError);
     }
 
-    // Générer le fichier PPTX
-    const generator = new PptxGeneratorService();
-    
-    
-    const pptxBuffer = await generator.generatePptx(
-      exportRequest.matrixData,
-      exportRequest.roadmapData,
-      exportRequest.options
-    );
-    
+    // TODO: Implémenter l'export PPTX avec JSZip comme pour Working Backwards
+    return createErrorResponse(501, 'PPTX export for Solution Matrix not yet implemented with new JSZip solution');
 
-    // Vérifier la taille du fichier (limite API Gateway: 10MB)
-    const fileSizeInMB = pptxBuffer.length / (1024 * 1024);
-    if (fileSizeInMB > 10) {
-      console.error(`File too large: ${fileSizeInMB}MB`);
-      return createErrorResponse(413, 'Generated file is too large (>10MB)');
-    }
-
-    // Générer le nom du fichier
-    const fileName = generateFileName(exportRequest.matrixData.name, exportRequest.options);
-
-
-    // Retourner le fichier directement
-    return {
-      statusCode: 200,
-      headers: {
-        'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-        'Content-Disposition': `attachment; filename="${fileName}"`,
-        'Content-Length': pptxBuffer.length.toString(),
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
-        'Access-Control-Allow-Methods': 'POST,OPTIONS'
-      },
-      body: pptxBuffer.toString('base64'),
-      isBase64Encoded: true
-    };
 
   } catch (error: any) {
     console.error('Error in export handler:', {
@@ -80,9 +45,7 @@ export const exportHandler = async (
       requestBody: event.body ? JSON.parse(event.body) : null
     });
 
-    if (error instanceof ExportError) {
-      return createErrorResponse(400, error.message, error.code);
-    }
+    // Gestion d'erreur simplifiée
 
     // Erreur générique avec plus de détails
     const errorMessage = error.message || 'Unknown error during export generation';
