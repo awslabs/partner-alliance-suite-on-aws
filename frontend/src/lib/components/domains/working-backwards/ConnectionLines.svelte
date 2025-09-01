@@ -28,6 +28,7 @@
 
   // Calculer les positions des connexions de manière simplifiée
   function calculateConnections() {
+    
     if (!containerElement) {
       return;
     }
@@ -52,14 +53,19 @@
         uniqueTargets.forEach(targetId => {
           const targetPostIt = postIts.find(p => p.id === targetId);
           
-          // VALIDATION : Vérifier que la connexion est logique (colonnes consécutives de gauche à droite)
-          // Inclure toutes les questions possibles dans l'ordre logique
+          // VALIDATION : Vérifier que la connexion est logique
+          // Accepter toutes les connexions entre colonnes différentes (pas de connexions vers soi-même)
           const questionOrder = ['customer', 'problem', 'big_idea', 'experience', 'validation'];
           const sourceIndex = questionOrder.indexOf(postIt.question);
           const targetIndex = targetPostIt ? questionOrder.indexOf(targetPostIt.question) : -1;
           
-          // Ne garder que les connexions vers la colonne suivante
-          if (targetIndex !== sourceIndex + 1) {
+          // Rejeter seulement les connexions invalides
+          if (targetIndex === -1) {
+            return;
+          }
+          
+          // Rejeter les connexions vers la même colonne (sauf si c'est un post-it différent dans la même colonne)
+          if (sourceIndex === targetIndex && postIt.id === targetId) {
             return;
           }
           
@@ -84,7 +90,6 @@
           // Point d'arrivée : port d'entrée à gauche du post-it cible
           const toX = targetRect.left - containerRect.left + scrollLeft - 8;
           const toY = targetRect.top + targetRect.height / 2 - containerRect.top + scrollTop;
-          // Connexion calculée avec succès
           
           // Point milieu pour le bouton de suppression
           const midX = (fromX + toX) / 2;
@@ -105,8 +110,6 @@
     });
 
     connections = newConnections;
-    if (newConnections.length > 0) {
-    }
   }
 
   // Supprimer une connexion

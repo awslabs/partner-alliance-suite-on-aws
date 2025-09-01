@@ -38,44 +38,11 @@ export const workingBackwardsExportHandler = async (
 
     const exportRequest: WorkingBackwardsExportRequest = JSON.parse(event.body);
     
-    console.log('🔗 HANDLER: ===== DONNÉES REÇUES DU FRONTEND =====');
-    console.log('🔗 HANDLER: Analysis Data:', {
-      id: exportRequest.analysisData?.id,
-      title: exportRequest.analysisData?.title,
-      cvpId: exportRequest.analysisData?.cvpId
+    console.log('Working Backwards export request received:', {
+      analysisId: exportRequest.analysisData?.id,
+      postItsCount: exportRequest.postItsData?.length || 0,
+      includeConnections: exportRequest.options?.includeConnections
     });
-    console.log(`🔗 HANDLER: Nombre de post-its reçus: ${exportRequest.postItsData?.length || 0}`);
-    console.log('🔗 HANDLER: Options:', exportRequest.options);
-    
-    // Log détaillé de tous les post-its reçus
-    if (exportRequest.postItsData) {
-      exportRequest.postItsData.forEach((postIt, index) => {
-        console.log(`🔗 HANDLER: Post-it ${index + 1}:`);
-        console.log(`  - ID: ${postIt.id}`);
-        console.log(`  - Content: "${postIt.content}"`);
-        console.log(`  - Question: ${postIt.question}`);
-        console.log(`  - Votes: ${postIt.votes}`);
-        console.log(`  - connectionsRight: ${JSON.stringify(postIt.connectionsRight || [])}`);
-        console.log(`  - connectionsLeft: ${JSON.stringify(postIt.connectionsLeft || [])}`);
-        console.log('  ---');
-      });
-    }
-    
-    // Compter les connexions reçues
-    let totalRightConnections = 0;
-    let totalLeftConnections = 0;
-    
-    if (exportRequest.postItsData) {
-      exportRequest.postItsData.forEach(postIt => {
-        totalRightConnections += (postIt.connectionsRight || []).length;
-        totalLeftConnections += (postIt.connectionsLeft || []).length;
-      });
-    }
-    
-    console.log(`🔗 HANDLER: Total connectionsRight reçues: ${totalRightConnections}`);
-    console.log(`🔗 HANDLER: Total connectionsLeft reçues: ${totalLeftConnections}`);
-    console.log(`🔗 HANDLER: Total connexions brutes reçues: ${totalRightConnections + totalLeftConnections}`);
-    console.log('🔗 HANDLER: ===== FIN DONNÉES FRONTEND =====');
 
     // Valider la requête
     const validationError = validateExportRequest(exportRequest);

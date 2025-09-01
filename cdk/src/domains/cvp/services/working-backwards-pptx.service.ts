@@ -366,8 +366,6 @@ export class WorkingBackwardsPptxService {
     postItsData: WorkingBackwardsPostIt[],
     options: WorkingBackwardsExportOptions
   ): string {
-    console.log(`🔗 DEBUG: Entrée dans createPostItShapes avec ${postItsData.length} post-its`);
-    console.log(`🔗 DEBUG: Options reçues:`, options);
     
     let shapeId = 1000; // Commencer avec un ID élevé pour éviter les conflits
     
@@ -427,16 +425,9 @@ export class WorkingBackwardsPptxService {
     });
     
     // Ajouter les connexions si activées
-    console.log(`🔗 DEBUG: includeConnections = ${options.includeConnections}`);
-    console.log(`🔗 DEBUG: Condition includeConnections !== false = ${options.includeConnections !== false}`);
-    
     if (options.includeConnections !== false) {
-      console.log(`🔗 DEBUG: Création des connexions activée`);
       const connectionShapes = this.createConnectionShapes(postItsData, postItPositions, shapeId);
       shapes.push(connectionShapes);
-      console.log(`🔗 DEBUG: Connexions ajoutées aux shapes`);
-    } else {
-      console.log(`🔗 DEBUG: Création des connexions désactivée`);
     }
     
     return shapes.join('');
@@ -535,35 +526,7 @@ export class WorkingBackwardsPptxService {
     startShapeId: number
   ): string {
     const connections: string[] = [];
-    let shapeId = startShapeId + 1000; // Commencer avec un ID encore plus élevé
-    
-    console.log('🔗 DEBUG: ===== ANALYSE DÉTAILLÉE DES CONNEXIONS =====');
-    console.log(`🔗 DEBUG: Nombre total de post-its reçus: ${postItsData.length}`);
-    
-    // Log détaillé de tous les post-its avec leurs connexions
-    postItsData.forEach((postIt, index) => {
-      console.log(`🔗 DEBUG: Post-it ${index + 1}:`);
-      console.log(`  - ID: ${postIt.id}`);
-      console.log(`  - Content: "${postIt.content}"`);
-      console.log(`  - Question: ${postIt.question}`);
-      console.log(`  - connectionsRight: ${JSON.stringify(postIt.connectionsRight || [])}`);
-      console.log(`  - connectionsLeft: ${JSON.stringify(postIt.connectionsLeft || [])}`);
-      console.log(`  - Position: x=${postIt.position?.x || 'N/A'}, y=${postIt.position?.y || 'N/A'}`);
-      console.log('  ---');
-    });
-    
-    // Compter toutes les connexions (right + left) pour diagnostic
-    let totalRightConnections = 0;
-    let totalLeftConnections = 0;
-    
-    postItsData.forEach(postIt => {
-      totalRightConnections += (postIt.connectionsRight || []).length;
-      totalLeftConnections += (postIt.connectionsLeft || []).length;
-    });
-    
-    console.log(`🔗 DEBUG: Total connectionsRight dans tous les post-its: ${totalRightConnections}`);
-    console.log(`🔗 DEBUG: Total connectionsLeft dans tous les post-its: ${totalLeftConnections}`);
-    console.log(`🔗 DEBUG: Total connexions brutes (right + left): ${totalRightConnections + totalLeftConnections}`);
+    let shapeId = startShapeId + 1000;
     
     // Extraire toutes les connexions uniques
     const processedConnections = new Set<string>();
@@ -582,37 +545,21 @@ export class WorkingBackwardsPptxService {
         processedConnections.add(connectionKey);
         uniqueConnections.push({source: postIt.id, target: targetId});
         
-        console.log(`🔗 DEBUG: Connexion unique ajoutée: ${postIt.id} -> ${targetId}`);
-        
         const sourcePos = postItPositions.get(postIt.id);
         const targetPos = postItPositions.get(targetId);
         
         if (sourcePos && targetPos) {
-          console.log(`🔗 DEBUG: Positions trouvées pour ${postIt.id} -> ${targetId}`);
-          console.log(`  - Source: x=${sourcePos.x}, y=${sourcePos.y}, w=${sourcePos.width}, h=${sourcePos.height}`);
-          console.log(`  - Target: x=${targetPos.x}, y=${targetPos.y}, w=${targetPos.width}, h=${targetPos.height}`);
-          
           shapeId++;
           connections.push(this.createArrowShape(
             sourcePos,
             targetPos,
             shapeId
           ));
-        } else {
-          console.log(`🔗 DEBUG: ERREUR - Position manquante pour connexion ${postIt.id} -> ${targetId}`);
-          console.log(`  - Source position: ${sourcePos ? 'TROUVÉE' : 'MANQUANTE'}`);
-          console.log(`  - Target position: ${targetPos ? 'TROUVÉE' : 'MANQUANTE'}`);
         }
       });
     });
     
-    console.log(`🔗 DEBUG: ===== RÉSUMÉ DES CONNEXIONS =====`);
-    console.log(`🔗 DEBUG: Connexions uniques identifiées: ${uniqueConnections.length}`);
-    uniqueConnections.forEach((conn, index) => {
-      console.log(`🔗 DEBUG: Connexion ${index + 1}: ${conn.source} -> ${conn.target}`);
-    });
-    console.log(`🔗 DEBUG: Formes de flèches créées: ${connections.length}`);
-    console.log(`🔗 DEBUG: ===== FIN ANALYSE CONNEXIONS =====`);
+
     
     return connections.join('');
   }
@@ -634,7 +581,7 @@ export class WorkingBackwardsPptxService {
     const endX = targetPos.x;
     const endY = targetPos.y + (targetPos.height / 2);
     
-    console.log(`🔗 DEBUG: Flèche ${id}: (${startX}, ${startY}) -> (${endX}, ${endY})`);
+
     
     // Créer une ligne avec une pointe de flèche
     return `
