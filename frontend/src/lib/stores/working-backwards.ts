@@ -9,6 +9,7 @@ import type {
   UpdateWorkingBackwardsPostItRequest
 } from '$lib/types/domains.types';
 import { workingBackwardsService } from '$lib/services/working-backwards.service';
+import { WorkingBackwardsPostItSortingService } from '$lib/services/working-backwards-postit-sorting.service';
 import { log } from '$lib/utils/logger';
 
 // ============================================================================
@@ -278,10 +279,12 @@ export const workingBackwardsActions = {
       const response = await workingBackwardsService.getPostItsByAnalysisId(analysisId);
       
       if (response.success && response.data) {
+        // IMPORTANT: Les données sont déjà triées par le backend
+        // Pas besoin de re-trier pour éviter les incohérences
         
         workingBackwardsStore.update(state => ({
           ...state,
-          postIts: response.data
+          postIts: response.data // Utiliser directement les données du backend
         }));
       } else {
         log.debug('Aucun post-it trouvé pour cette analyse', { analysisId });
@@ -321,10 +324,14 @@ export const workingBackwardsActions = {
       if (postItData) {
         log.info('Post-it créé', { postItId: postItData.id, analysisId: request.analysisId });
         
-        workingBackwardsStore.update(state => ({
-          ...state,
-          postIts: [...state.postIts, postItData!]
-        }));
+        workingBackwardsStore.update(state => {
+          // Ajouter le nouveau post-it à la fin (il sera le plus récent)
+          // Le backend maintient l'ordre chronologique
+          return {
+            ...state,
+            postIts: [...state.postIts, postItData!]
+          };
+        });
         
         return postItData;
       } else {

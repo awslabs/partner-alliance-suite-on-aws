@@ -10,6 +10,7 @@ import {
   UpdateWorkingBackwardsPostItRequest,
   WorkingBackwardsAnalysisQueryParams
 } from '../types';
+import { WorkingBackwardsPostItSortingService } from './working-backwards-postit-sorting.service';
 
 export class WorkingBackwardsService {
   private docClient: DynamoDBDocumentClient;
@@ -222,6 +223,7 @@ export class WorkingBackwardsService {
 
   /**
    * Récupérer tous les post-its d'une analyse
+   * IMPORTANT: Utilise le service de tri centralisé pour garantir un ordre cohérent
    */
   async getPostItsByAnalysisId(analysisId: string): Promise<WorkingBackwardsPostIt[]> {
     
@@ -237,17 +239,24 @@ export class WorkingBackwardsService {
       const result = await this.docClient.send(command);
       const rawPostIts = result.Items || [];
       
-      // Normaliser les post-its pour s'assurer que toutes les propriétés de stacking existent
-      const normalizedPostIts: WorkingBackwardsPostIt[] = rawPostIts.map(item => ({
-        ...item,
-        stackChildren: item.stackChildren || [],
-        stackOrder: item.stackOrder || 0,
-        connectionsRight: item.connectionsRight || [],
-        connectionsLeft: item.connectionsLeft || [],
-        connections: item.connections || []
-      })) as WorkingBackwardsPostIt[];
+      console.log('🔍 Post-its récupérés de DynamoDB:', rawPostIts.length);
       
-      return normalizedPostIts;
+      // IMPORTANT: Utiliser le service de tri centralisé
+      // Cela garantit un ordre cohérent dans tous les contextes (édition, lecture, export)
+      const sortedPostIts = WorkingBackwardsPostItSortingService.getNormalizedSortedPostIts(
+        rawPostIts as WorkingBackwardsPostIt[]
+      );
+      
+      // DEBUG: Afficher l'ordre final pour une colonne exemple
+      const problemPostIts = sortedPostIts.filter(p => p.question === 'problem');
+      if (problemPostIts.length > 0) {
+        console.log('🔍 Post-its colonne "problem" (ordre final centralisé):');
+        problemPostIts.forEach((postIt, index) => {
+          console.log(`  ${index + 1}. "${postIt.content}" - créé: ${postIt.createdAt}, votes: ${postIt.votes}`);
+        });
+      }
+      
+      return sortedPostIts;
     } catch (error) {
       console.error('❌ Erreur récupération post-its:', error);
       throw error;

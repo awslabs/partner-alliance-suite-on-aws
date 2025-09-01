@@ -6,6 +6,7 @@ import type {
   WorkingBackwardsPostIt
 } from '../../../shared/types/index';
 import { WORKING_BACKWARDS_QUESTIONS } from '../../../shared/types/index';
+import { WorkingBackwardsPostItSortingService } from './working-backwards-postit-sorting.service';
 import JSZip from 'jszip';
 
 /**
@@ -49,9 +50,27 @@ export class WorkingBackwardsPptxService {
     if (options.includeConnections === undefined) {
       options.includeConnections = true;
     }
+
+    // IMPORTANT: Utiliser le MÊME tri que le frontend pour garantir un ordre identique
+    // Les données viennent déjà du frontend, on doit préserver leur ordre
+    const sortedPostIts = WorkingBackwardsPostItSortingService.getNormalizedSortedPostIts(postItsData);
+
+    console.log('🔍 DEBUG: Tri des post-its pour PPTX (MÊME TRI QUE FRONTEND)');
+    console.log('🔍 DEBUG: Post-its avant tri:', postItsData.length);
+    console.log('🔍 DEBUG: Post-its après tri:', sortedPostIts.length);
+
+    // DEBUG: Afficher l'ordre des post-its pour la colonne "customer"
+    const customerPostIts = sortedPostIts.filter(p => p.question === 'customer');
+    if (customerPostIts.length > 0) {
+      console.log('🔍 Post-its colonne "customer" (ordre IDENTIQUE au frontend):');
+      customerPostIts.forEach((postIt, index) => {
+        console.log(`  ${index + 1}. "${postIt.content}" - créé: ${postIt.createdAt}`);
+      });
+    }
+
     try {
       // Validation des données d'entrée
-      this.validateInputData(analysisData, postItsData);
+      this.validateInputData(analysisData, sortedPostIts);
 
 
       // Utiliser le titre personnalisé si fourni
@@ -59,7 +78,7 @@ export class WorkingBackwardsPptxService {
 
 
       // Créer le fichier PPTX avec JSZip
-      const pptxBuffer = await this.createPptxFile(title, analysisData, postItsData, options);
+      const pptxBuffer = await this.createPptxFile(title, analysisData, sortedPostIts, options);
 
 
       return pptxBuffer;
@@ -211,19 +230,11 @@ export class WorkingBackwardsPptxService {
     postItsData: WorkingBackwardsPostIt[],
     options: WorkingBackwardsExportOptions
   ): string {
-    // Grouper les post-its par question et trier par votes si demandé
-    const postItsByQuestion = new Map<string, WorkingBackwardsPostIt[]>();
-    postItsData.forEach(postIt => {
-      if (!postItsByQuestion.has(postIt.question)) {
-        postItsByQuestion.set(postIt.question, []);
-      }
-      postItsByQuestion.get(postIt.question)!.push(postIt);
-    });
+    // Grouper les post-its par question en utilisant le service centralisé
+    const postItsByQuestion = WorkingBackwardsPostItSortingService.sortPostItsByQuestion(postItsData);
 
-    // Trier les post-its par votes décroissants dans chaque question
-    postItsByQuestion.forEach((postIts) => {
-      postIts.sort((a, b) => (b.votes || 0) - (a.votes || 0));
-    });
+    // IMPORTANT: L'ordre est maintenant IDENTIQUE au frontend
+    // Les post-its sont triés par date de création uniquement
 
     // Calculer les dimensions des colonnes
     const numColumns = WORKING_BACKWARDS_QUESTIONS.length;
@@ -384,8 +395,8 @@ export class WorkingBackwardsPptxService {
       const postIts = postItsByQuestion.get(question.value) || [];
       const columnX = LAYOUT_CONFIG.marginSide + (columnIndex * (columnWidth + LAYOUT_CONFIG.columnSpacing));
 
-      // Trier les post-its par votes décroissants dans chaque colonne
-      postIts.sort((a, b) => (b.votes || 0) - (a.votes || 0));
+      // IMPORTANT: Le tri est déjà effectué par le service centralisé
+      // Les post-its sont dans l'ordre IDENTIQUE au frontend (date de création)
 
       // Positionner les post-its dans la colonne
       postIts.forEach((postIt, postItIndex) => {
@@ -406,6 +417,8 @@ export class WorkingBackwardsPptxService {
           height: postItHeight
         });
 
+
+
         shapes.push(this.createColumnPositionedPostItShape(
           postIt,
           shapeId,
@@ -417,9 +430,9 @@ export class WorkingBackwardsPptxService {
       });
     });
 
-    // Ajouter les connexions si activées
+    // ÉTAPE 3: Créer les connexions en utilisant les positions mémorisées
     if (options.includeConnections !== false) {
-      const connectionShapes = this.createConnectionShapes(postItsData, postItPositions, shapeId);
+      const connectionShapes = this.createConnectionsFromPositions(postItsData, postItPositions, shapeId);
       shapes.push(connectionShapes);
     }
 
@@ -511,9 +524,10 @@ export class WorkingBackwardsPptxService {
   }
 
   /**
-   * Crée les formes de connexions entre les post-its
+   * Crée les connexions entre post-its en utilisant les positions mémorisées
+   * Implémentation systématique : pour chaque post-it, vérifier s'il a des connexions
    */
-  private createConnectionShapes(
+  private createConnectionsFromPositions(
     postItsData: WorkingBackwardsPostIt[],
     postItPositions: Map<string, { x: number; y: number; width: number; height: number }>,
     startShapeId: number
@@ -521,88 +535,109 @@ export class WorkingBackwardsPptxService {
     const connections: string[] = [];
     let shapeId = startShapeId + 1000;
 
-    // Extraire toutes les connexions uniques
-    const processedConnections = new Set<string>();
-    const uniqueConnections: Array<{ source: string, target: string }> = [];
+    // ÉTAPE 3.1: Pour chaque post-it, vérifier s'il a des connexions
+    postItsData.forEach(sourcePostIt => {
+      const connectionsRight = sourcePostIt.connectionsRight || [];
 
-    postItsData.forEach(postIt => {
-      const connectionsRight = postIt.connectionsRight || [];
+      if (connectionsRight.length === 0) {
+        // Pas de connexions pour ce post-it
+        return;
+      }
 
-      connectionsRight.forEach(targetId => {
-        // Trouver le post-it cible pour valider la connexion
-        const targetPostIt = postItsData.find(p => p.id === targetId);
+      // ÉTAPE 3.2: Pour chaque connexion, identifier le post-it de destination
+      connectionsRight.forEach(targetPostItId => {
+        const targetPostIt = postItsData.find(p => p.id === targetPostItId);
+
         if (!targetPostIt) {
+          console.warn(`Post-it cible non trouvé: ${targetPostItId}`);
           return;
         }
 
-        // Validation des règles de connexion strictes
-        // Seules les connexions vers la colonne suivante sont autorisées :
-        // customer (0) → problem (1) et problem (1) → big_idea (2)
-        const questionOrder = ['customer', 'problem', 'big_idea', 'experience', 'validation'];
-        const sourceIndex = questionOrder.indexOf(postIt.question);
-        const targetIndex = questionOrder.indexOf(targetPostIt.question);
-
-        // Rejeter les connexions invalides ou vers soi-même
-        if (sourceIndex === -1 || targetIndex === -1 || postIt.id === targetId) {
+        // ÉTAPE 3.3: Valider que la connexion est autorisée (règles métier)
+        if (!this.isValidConnection(sourcePostIt, targetPostIt)) {
           return;
         }
 
-        // Seules les connexions vers la colonne suivante sont autorisées
-        if (targetIndex !== sourceIndex + 1 || sourceIndex > 1) {
+        // ÉTAPE 3.4: Récupérer les positions exactes des deux post-its
+        const sourcePosition = postItPositions.get(sourcePostIt.id);
+        const targetPosition = postItPositions.get(targetPostIt.id);
+
+        if (!sourcePosition || !targetPosition) {
           return;
         }
 
-        // Éviter les connexions en double (A->B et B->A)
-        const connectionKey = [postIt.id, targetId].sort().join('-');
-        if (processedConnections.has(connectionKey)) {
-          return;
-        }
-        processedConnections.add(connectionKey);
-        uniqueConnections.push({ source: postIt.id, target: targetId });
-
-        const sourcePos = postItPositions.get(postIt.id);
-        const targetPos = postItPositions.get(targetId);
-
-        if (sourcePos && targetPos) {
-          shapeId++;
-          connections.push(this.createArrowShape(
-            sourcePos,
-            targetPos,
-            shapeId
-          ));
-        }
+        // ÉTAPE 3.5: Créer la connexion du bord droit vers le bord gauche
+        shapeId++;
+        connections.push(this.createConnectionLine(
+          sourcePosition,
+          targetPosition,
+          shapeId,
+          sourcePostIt,
+          targetPostIt
+        ));
       });
     });
-
-
 
     return connections.join('');
   }
 
   /**
-   * Crée une ligne de connexion entre deux post-its
+   * Valide qu'une connexion est autorisée selon les règles métier
    */
-  private createArrowShape(
-    sourcePos: { x: number; y: number; width: number; height: number },
-    targetPos: { x: number; y: number; width: number; height: number },
-    id: number
+  private isValidConnection(sourcePostIt: WorkingBackwardsPostIt, targetPostIt: WorkingBackwardsPostIt): boolean {
+    // Règles de connexion strictes : seules les connexions vers la colonne suivante
+    const questionOrder = ['customer', 'problem', 'big_idea', 'experience', 'validation'];
+    const sourceIndex = questionOrder.indexOf(sourcePostIt.question);
+    const targetIndex = questionOrder.indexOf(targetPostIt.question);
+
+    // Vérifications de base
+    if (sourceIndex === -1 || targetIndex === -1) {
+      return false;
+    }
+
+    if (sourcePostIt.id === targetPostIt.id) {
+      return false; // Pas de connexion vers soi-même
+    }
+
+    // Seules les connexions customer → problem et problem → big_idea sont autorisées
+    if (targetIndex !== sourceIndex + 1 || sourceIndex > 1) {
+      return false;
+    }
+
+    return true;
+  }
+
+  /**
+   * Crée une ligne de connexion du bord droit du post-it source vers le bord gauche du post-it cible
+   */
+  private createConnectionLine(
+    sourcePosition: { x: number; y: number; width: number; height: number },
+    targetPosition: { x: number; y: number; width: number; height: number },
+    id: number,
+    sourcePostIt: WorkingBackwardsPostIt,
+    targetPostIt: WorkingBackwardsPostIt
   ): string {
-    // Calculer les points de connexion
-    // Source: bord droit du post-it source
-    const startX = sourcePos.x + sourcePos.width;
-    const startY = sourcePos.y + (sourcePos.height / 2);
+    // ÉTAPE 4: Calculer les points de connexion précis
 
-    // Target: bord gauche du post-it cible
-    const endX = targetPos.x;
-    const endY = targetPos.y + (targetPos.height / 2);
+    // Point de départ : centre du bord droit du post-it source
+    const startX = sourcePosition.x + sourcePosition.width;
+    const startY = sourcePosition.y + (sourcePosition.height / 2);
 
+    // Point d'arrivée : centre du bord gauche du post-it cible
+    const endX = targetPosition.x;
+    const endY = targetPosition.y + (targetPosition.height / 2);
 
+    // Calculer les dimensions de la ligne
+    const lineWidth = Math.abs(endX - startX);
+    const lineHeight = Math.abs(endY - startY);
+    const lineX = Math.min(startX, endX);
+    const lineY = Math.min(startY, endY);
 
-    // Créer une ligne de connexion simple
+    // Créer une ligne de connexion simple (sans pointe de flèche)
     return `
       <p:cxnSp>
         <p:nvCxnSpPr>
-          <p:cNvPr id="${id}" name="Connection_${id}"/>
+          <p:cNvPr id="${id}" name="Connection_${sourcePostIt.question}_to_${targetPostIt.question}_${id}"/>
           <p:cNvCxnSpPr>
             <a:cxnSpLocks/>
           </p:cNvCxnSpPr>
@@ -610,8 +645,8 @@ export class WorkingBackwardsPptxService {
         </p:nvCxnSpPr>
         <p:spPr>
           <a:xfrm>
-            <a:off x="${Math.min(startX, endX)}" y="${Math.min(startY, endY)}"/>
-            <a:ext cx="${Math.abs(endX - startX)}" cy="${Math.abs(endY - startY)}"/>
+            <a:off x="${lineX}" y="${lineY}"/>
+            <a:ext cx="${lineWidth}" cy="${lineHeight}"/>
           </a:xfrm>
           <a:prstGeom prst="line">
             <a:avLst/>
