@@ -45,6 +45,10 @@ export class WorkingBackwardsPptxService {
     postItsData: WorkingBackwardsPostIt[],
     options: WorkingBackwardsExportOptions = {}
   ): Promise<Buffer> {
+    // Activer les connexions par défaut
+    if (options.includeConnections === undefined) {
+      options.includeConnections = true;
+    }
     try {
       // Validation des données d'entrée
       this.validateInputData(analysisData, postItsData);
@@ -362,6 +366,9 @@ export class WorkingBackwardsPptxService {
     postItsData: WorkingBackwardsPostIt[],
     options: WorkingBackwardsExportOptions
   ): string {
+    console.log(`🔗 DEBUG: Entrée dans createPostItShapes avec ${postItsData.length} post-its`);
+    console.log(`🔗 DEBUG: Options reçues:`, options);
+    
     let shapeId = 1000; // Commencer avec un ID élevé pour éviter les conflits
     
     // Grouper les post-its par question
@@ -379,8 +386,9 @@ export class WorkingBackwardsPptxService {
     const columnWidth = Math.floor((availableWidth - ((numColumns - 1) * LAYOUT_CONFIG.columnSpacing)) / numColumns);
 
     const shapes: string[] = [];
+    const postItPositions = new Map<string, { x: number; y: number; width: number; height: number }>();
 
-    // Créer les post-its pour chaque colonne
+    // Créer les post-its pour chaque colonne et stocker leurs positions
     WORKING_BACKWARDS_QUESTIONS.forEach((question, columnIndex) => {
       const postIts = postItsByQuestion.get(question.value) || [];
       const columnX = LAYOUT_CONFIG.marginSide + (columnIndex * (columnWidth + LAYOUT_CONFIG.columnSpacing));
@@ -391,6 +399,22 @@ export class WorkingBackwardsPptxService {
       // Positionner les post-its dans la colonne
       postIts.forEach((postIt, postItIndex) => {
         shapeId++;
+        
+        // Calculer la position du post-it
+        const postItWidth = Math.min(columnWidth * 0.9, 1905000);
+        const postItHeight = 571500;
+        const postItX = columnX + (columnWidth - postItWidth) / 2;
+        const headerOffset = 457200;
+        const postItY = LAYOUT_CONFIG.marginTop + headerOffset + (postItIndex * (postItHeight + 76200));
+        
+        // Stocker la position pour les connexions
+        postItPositions.set(postIt.id, {
+          x: postItX,
+          y: postItY,
+          width: postItWidth,
+          height: postItHeight
+        });
+        
         shapes.push(this.createColumnPositionedPostItShape(
           postIt, 
           shapeId, 
@@ -401,6 +425,19 @@ export class WorkingBackwardsPptxService {
         ));
       });
     });
+    
+    // Ajouter les connexions si activées
+    console.log(`🔗 DEBUG: includeConnections = ${options.includeConnections}`);
+    console.log(`🔗 DEBUG: Condition includeConnections !== false = ${options.includeConnections !== false}`);
+    
+    if (options.includeConnections !== false) {
+      console.log(`🔗 DEBUG: Création des connexions activée`);
+      const connectionShapes = this.createConnectionShapes(postItsData, postItPositions, shapeId);
+      shapes.push(connectionShapes);
+      console.log(`🔗 DEBUG: Connexions ajoutées aux shapes`);
+    } else {
+      console.log(`🔗 DEBUG: Création des connexions désactivée`);
+    }
     
     return shapes.join('');
   }
@@ -487,6 +524,144 @@ export class WorkingBackwardsPptxService {
       // Post-it sans votes - Bleu clair (comme dans le frontend)
       return { bg: '64B5F6', border: '2196F3', text: '000000' };
     }
+  }
+
+  /**
+   * Crée les formes de connexions entre les post-its
+   */
+  private createConnectionShapes(
+    postItsData: WorkingBackwardsPostIt[],
+    postItPositions: Map<string, { x: number; y: number; width: number; height: number }>,
+    startShapeId: number
+  ): string {
+    const connections: string[] = [];
+    let shapeId = startShapeId + 1000; // Commencer avec un ID encore plus élevé
+    
+    console.log('🔗 DEBUG: ===== ANALYSE DÉTAILLÉE DES CONNEXIONS =====');
+    console.log(`🔗 DEBUG: Nombre total de post-its reçus: ${postItsData.length}`);
+    
+    // Log détaillé de tous les post-its avec leurs connexions
+    postItsData.forEach((postIt, index) => {
+      console.log(`🔗 DEBUG: Post-it ${index + 1}:`);
+      console.log(`  - ID: ${postIt.id}`);
+      console.log(`  - Content: "${postIt.content}"`);
+      console.log(`  - Question: ${postIt.question}`);
+      console.log(`  - connectionsRight: ${JSON.stringify(postIt.connectionsRight || [])}`);
+      console.log(`  - connectionsLeft: ${JSON.stringify(postIt.connectionsLeft || [])}`);
+      console.log(`  - Position: x=${postIt.position?.x || 'N/A'}, y=${postIt.position?.y || 'N/A'}`);
+      console.log('  ---');
+    });
+    
+    // Compter toutes les connexions (right + left) pour diagnostic
+    let totalRightConnections = 0;
+    let totalLeftConnections = 0;
+    
+    postItsData.forEach(postIt => {
+      totalRightConnections += (postIt.connectionsRight || []).length;
+      totalLeftConnections += (postIt.connectionsLeft || []).length;
+    });
+    
+    console.log(`🔗 DEBUG: Total connectionsRight dans tous les post-its: ${totalRightConnections}`);
+    console.log(`🔗 DEBUG: Total connectionsLeft dans tous les post-its: ${totalLeftConnections}`);
+    console.log(`🔗 DEBUG: Total connexions brutes (right + left): ${totalRightConnections + totalLeftConnections}`);
+    
+    // Extraire toutes les connexions uniques
+    const processedConnections = new Set<string>();
+    const uniqueConnections: Array<{source: string, target: string}> = [];
+    
+    postItsData.forEach(postIt => {
+      const connectionsRight = postIt.connectionsRight || [];
+      
+      connectionsRight.forEach(targetId => {
+        // Éviter les connexions en double (A->B et B->A)
+        const connectionKey = [postIt.id, targetId].sort().join('-');
+        if (processedConnections.has(connectionKey)) {
+          console.log(`🔗 DEBUG: Connexion en double ignorée: ${postIt.id} <-> ${targetId}`);
+          return;
+        }
+        processedConnections.add(connectionKey);
+        uniqueConnections.push({source: postIt.id, target: targetId});
+        
+        console.log(`🔗 DEBUG: Connexion unique ajoutée: ${postIt.id} -> ${targetId}`);
+        
+        const sourcePos = postItPositions.get(postIt.id);
+        const targetPos = postItPositions.get(targetId);
+        
+        if (sourcePos && targetPos) {
+          console.log(`🔗 DEBUG: Positions trouvées pour ${postIt.id} -> ${targetId}`);
+          console.log(`  - Source: x=${sourcePos.x}, y=${sourcePos.y}, w=${sourcePos.width}, h=${sourcePos.height}`);
+          console.log(`  - Target: x=${targetPos.x}, y=${targetPos.y}, w=${targetPos.width}, h=${targetPos.height}`);
+          
+          shapeId++;
+          connections.push(this.createArrowShape(
+            sourcePos,
+            targetPos,
+            shapeId
+          ));
+        } else {
+          console.log(`🔗 DEBUG: ERREUR - Position manquante pour connexion ${postIt.id} -> ${targetId}`);
+          console.log(`  - Source position: ${sourcePos ? 'TROUVÉE' : 'MANQUANTE'}`);
+          console.log(`  - Target position: ${targetPos ? 'TROUVÉE' : 'MANQUANTE'}`);
+        }
+      });
+    });
+    
+    console.log(`🔗 DEBUG: ===== RÉSUMÉ DES CONNEXIONS =====`);
+    console.log(`🔗 DEBUG: Connexions uniques identifiées: ${uniqueConnections.length}`);
+    uniqueConnections.forEach((conn, index) => {
+      console.log(`🔗 DEBUG: Connexion ${index + 1}: ${conn.source} -> ${conn.target}`);
+    });
+    console.log(`🔗 DEBUG: Formes de flèches créées: ${connections.length}`);
+    console.log(`🔗 DEBUG: ===== FIN ANALYSE CONNEXIONS =====`);
+    
+    return connections.join('');
+  }
+
+  /**
+   * Crée une flèche entre deux post-its
+   */
+  private createArrowShape(
+    sourcePos: { x: number; y: number; width: number; height: number },
+    targetPos: { x: number; y: number; width: number; height: number },
+    id: number
+  ): string {
+    // Calculer les points de connexion
+    // Source: bord droit du post-it source
+    const startX = sourcePos.x + sourcePos.width;
+    const startY = sourcePos.y + (sourcePos.height / 2);
+    
+    // Target: bord gauche du post-it cible
+    const endX = targetPos.x;
+    const endY = targetPos.y + (targetPos.height / 2);
+    
+    console.log(`🔗 DEBUG: Flèche ${id}: (${startX}, ${startY}) -> (${endX}, ${endY})`);
+    
+    // Créer une ligne avec une pointe de flèche
+    return `
+      <p:cxnSp>
+        <p:nvCxnSpPr>
+          <p:cNvPr id="${id}" name="Connection_${id}"/>
+          <p:cNvCxnSpPr>
+            <a:cxnSpLocks/>
+          </p:cNvCxnSpPr>
+          <p:nvPr/>
+        </p:nvCxnSpPr>
+        <p:spPr>
+          <a:xfrm>
+            <a:off x="${Math.min(startX, endX)}" y="${Math.min(startY, endY)}"/>
+            <a:ext cx="${Math.abs(endX - startX)}" cy="${Math.abs(endY - startY)}"/>
+          </a:xfrm>
+          <a:prstGeom prst="line">
+            <a:avLst/>
+          </a:prstGeom>
+          <a:ln w="25400">
+            <a:solidFill>
+              <a:srgbClr val="4472C4"/>
+            </a:solidFill>
+            <a:headEnd type="triangle" w="med" len="med"/>
+          </a:ln>
+        </p:spPr>
+      </p:cxnSp>`;
   }
 
   /**
