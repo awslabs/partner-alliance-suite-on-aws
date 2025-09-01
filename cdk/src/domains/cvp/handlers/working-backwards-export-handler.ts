@@ -8,11 +8,6 @@ import type { WorkingBackwardsExportRequest, WorkingBackwardsExportResponse } fr
 export const workingBackwardsExportHandler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
-  console.log('Working Backwards export handler called:', {
-    httpMethod: event.httpMethod,
-    path: event.path,
-    pathParameters: event.pathParameters
-  });
 
   // Gérer les requêtes OPTIONS pour CORS
   if (event.httpMethod === 'OPTIONS') {
@@ -38,11 +33,6 @@ export const workingBackwardsExportHandler = async (
 
     const exportRequest: WorkingBackwardsExportRequest = JSON.parse(event.body);
     
-    console.log('Working Backwards export request received:', {
-      analysisId: exportRequest.analysisData?.id,
-      postItsCount: exportRequest.postItsData?.length || 0,
-      includeConnections: exportRequest.options?.includeConnections
-    });
 
     // Valider la requête
     const validationError = validateExportRequest(exportRequest);

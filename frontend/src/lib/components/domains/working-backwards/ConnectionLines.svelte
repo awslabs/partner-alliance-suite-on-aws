@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
   import { onMount, createEventDispatcher } from 'svelte';
-  import Icon from '../../ui/Icon.svelte';
 
   // Props
   export let postIts: WorkingBackwardsPostIt[] = [];
@@ -13,7 +12,6 @@
     removeConnection: { sourceId: string; targetId: string };
   }>();
 
-  let svgElement: SVGSVGElement;
   let connections: Array<{
     from: { x: number; y: number };
     to: { x: number; y: number };
@@ -23,8 +21,6 @@
     midpoint: { x: number; y: number };
   }> = [];
   let hoveredConnection: string | null = null;
-  let svgWidth = 0;
-  let svgHeight = 0;
 
   // Calculer les positions des connexions de manière simplifiée
   function calculateConnections() {
@@ -33,9 +29,7 @@
       return;
     }
 
-    // Calculer la taille réelle du contenu scrollable
-    svgWidth = Math.max(containerElement.scrollWidth, containerElement.clientWidth);
-    svgHeight = Math.max(containerElement.scrollHeight, containerElement.clientHeight);
+
     
     const newConnections: typeof connections = [];
     
@@ -53,19 +47,16 @@
         uniqueTargets.forEach(targetId => {
           const targetPostIt = postIts.find(p => p.id === targetId);
           
-          // VALIDATION : Vérifier que la connexion est logique
-          // Accepter toutes les connexions entre colonnes différentes (pas de connexions vers soi-même)
+          // Validation des règles de connexion strictes
+          // Seules les connexions vers la colonne suivante sont autorisées :
+          // customer (0) → problem (1) et problem (1) → big_idea (2)
           const questionOrder = ['customer', 'problem', 'big_idea', 'experience', 'validation'];
           const sourceIndex = questionOrder.indexOf(postIt.question);
           const targetIndex = targetPostIt ? questionOrder.indexOf(targetPostIt.question) : -1;
           
-          // Rejeter seulement les connexions invalides
-          if (targetIndex === -1) {
-            return;
-          }
-          
-          // Rejeter les connexions vers la même colonne (sauf si c'est un post-it différent dans la même colonne)
-          if (sourceIndex === targetIndex && postIt.id === targetId) {
+          // Rejeter les connexions invalides, vers soi-même, ou non conformes aux règles
+          if (targetIndex === -1 || postIt.id === targetId || 
+              targetIndex !== sourceIndex + 1 || sourceIndex > 1) {
             return;
           }
           
@@ -144,10 +135,8 @@
       // Force un recalcul complet avec un délai pour laisser le DOM se mettre à jour
       setTimeout(() => {
         connections = []; // Reset les connexions existantes
-        svgWidth = 0; // Reset les dimensions du SVG
-        svgHeight = 0;
         calculateConnections();
-      }, 100); // Augmenté le délai pour s'assurer que le DOM est prêt
+      }, 100); // Délai pour laisser le DOM se mettre à jour
     }
   }
 
@@ -162,9 +151,6 @@
   function forceRefresh() {
     connections = [];
     lastConnectionsHash = '';
-    // Reset aussi les dimensions du SVG
-    svgWidth = 0;
-    svgHeight = 0;
     setTimeout(calculateConnections, 100);
   }
 
@@ -204,7 +190,6 @@
 
 {#if containerElement && connections.length > 0}
   <svg
-    bind:this={svgElement}
     class="absolute inset-0 pointer-events-none z-10"
     width="100%"
     height="100%"

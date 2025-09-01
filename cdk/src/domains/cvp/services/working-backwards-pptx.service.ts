@@ -53,21 +53,14 @@ export class WorkingBackwardsPptxService {
       // Validation des données d'entrée
       this.validateInputData(analysisData, postItsData);
 
-      console.log('Starting PPTX generation...', {
-        analysisTitle: analysisData.title,
-        postItsCount: postItsData.length,
-        options
-      });
 
       // Utiliser le titre personnalisé si fourni
       const title = options.customTitle || `Working Backwards Analysis: ${analysisData.title}`;
 
-      console.log('Creating PPTX file...');
 
       // Créer le fichier PPTX avec JSZip
       const pptxBuffer = await this.createPptxFile(title, analysisData, postItsData, options);
 
-      console.log('PPTX generated successfully, size:', pptxBuffer.length);
 
       return pptxBuffer;
 
@@ -366,9 +359,9 @@ export class WorkingBackwardsPptxService {
     postItsData: WorkingBackwardsPostIt[],
     options: WorkingBackwardsExportOptions
   ): string {
-    
+
     let shapeId = 1000; // Commencer avec un ID élevé pour éviter les conflits
-    
+
     // Grouper les post-its par question
     const postItsByQuestion = new Map<string, WorkingBackwardsPostIt[]>();
     postItsData.forEach(postIt => {
@@ -390,21 +383,21 @@ export class WorkingBackwardsPptxService {
     WORKING_BACKWARDS_QUESTIONS.forEach((question, columnIndex) => {
       const postIts = postItsByQuestion.get(question.value) || [];
       const columnX = LAYOUT_CONFIG.marginSide + (columnIndex * (columnWidth + LAYOUT_CONFIG.columnSpacing));
-      
+
       // Trier les post-its par votes décroissants dans chaque colonne
       postIts.sort((a, b) => (b.votes || 0) - (a.votes || 0));
 
       // Positionner les post-its dans la colonne
       postIts.forEach((postIt, postItIndex) => {
         shapeId++;
-        
+
         // Calculer la position du post-it
         const postItWidth = Math.min(columnWidth * 0.9, 1905000);
         const postItHeight = 571500;
         const postItX = columnX + (columnWidth - postItWidth) / 2;
         const headerOffset = 457200;
         const postItY = LAYOUT_CONFIG.marginTop + headerOffset + (postItIndex * (postItHeight + 76200));
-        
+
         // Stocker la position pour les connexions
         postItPositions.set(postIt.id, {
           x: postItX,
@@ -412,24 +405,24 @@ export class WorkingBackwardsPptxService {
           width: postItWidth,
           height: postItHeight
         });
-        
+
         shapes.push(this.createColumnPositionedPostItShape(
-          postIt, 
-          shapeId, 
-          columnX, 
-          columnWidth, 
-          postItIndex, 
+          postIt,
+          shapeId,
+          columnX,
+          columnWidth,
+          postItIndex,
           options
         ));
       });
     });
-    
+
     // Ajouter les connexions si activées
     if (options.includeConnections !== false) {
       const connectionShapes = this.createConnectionShapes(postItsData, postItPositions, shapeId);
       shapes.push(connectionShapes);
     }
-    
+
     return shapes.join('');
   }
 
@@ -447,15 +440,15 @@ export class WorkingBackwardsPptxService {
     // Dimensions du post-it (en EMU)
     const postItWidth = Math.min(columnWidth * 0.9, 1905000);  // 90% de la largeur de colonne, max 2cm
     const postItHeight = 571500; // ~1.5cm de hauteur
-    
+
     // Position dans la colonne
     const postItX = columnX + (columnWidth - postItWidth) / 2; // Centré dans la colonne
     const headerOffset = 457200; // Espace réduit pour le titre de la colonne seulement
     const postItY = LAYOUT_CONFIG.marginTop + headerOffset + (postItIndex * (postItHeight + 76200)); // Espacement vertical encore plus réduit
-    
+
     // Couleur du post-it selon le nombre de votes
     const postItColor = this.getPostItColor(postIt.votes || 0);
-    
+
     // Texte du post-it avec votes si activé
     const voteText = options.includeVotes !== false && postIt.votes > 0
       ? ` (👍 ${postIt.votes})`
@@ -527,27 +520,49 @@ export class WorkingBackwardsPptxService {
   ): string {
     const connections: string[] = [];
     let shapeId = startShapeId + 1000;
-    
+
     // Extraire toutes les connexions uniques
     const processedConnections = new Set<string>();
-    const uniqueConnections: Array<{source: string, target: string}> = [];
-    
+    const uniqueConnections: Array<{ source: string, target: string }> = [];
+
     postItsData.forEach(postIt => {
       const connectionsRight = postIt.connectionsRight || [];
-      
+
       connectionsRight.forEach(targetId => {
+        // Trouver le post-it cible pour valider la connexion
+        const targetPostIt = postItsData.find(p => p.id === targetId);
+        if (!targetPostIt) {
+          return;
+        }
+
+        // Validation des règles de connexion strictes
+        // Seules les connexions vers la colonne suivante sont autorisées :
+        // customer (0) → problem (1) et problem (1) → big_idea (2)
+        const questionOrder = ['customer', 'problem', 'big_idea', 'experience', 'validation'];
+        const sourceIndex = questionOrder.indexOf(postIt.question);
+        const targetIndex = questionOrder.indexOf(targetPostIt.question);
+
+        // Rejeter les connexions invalides ou vers soi-même
+        if (sourceIndex === -1 || targetIndex === -1 || postIt.id === targetId) {
+          return;
+        }
+
+        // Seules les connexions vers la colonne suivante sont autorisées
+        if (targetIndex !== sourceIndex + 1 || sourceIndex > 1) {
+          return;
+        }
+
         // Éviter les connexions en double (A->B et B->A)
         const connectionKey = [postIt.id, targetId].sort().join('-');
         if (processedConnections.has(connectionKey)) {
-          console.log(`🔗 DEBUG: Connexion en double ignorée: ${postIt.id} <-> ${targetId}`);
           return;
         }
         processedConnections.add(connectionKey);
-        uniqueConnections.push({source: postIt.id, target: targetId});
-        
+        uniqueConnections.push({ source: postIt.id, target: targetId });
+
         const sourcePos = postItPositions.get(postIt.id);
         const targetPos = postItPositions.get(targetId);
-        
+
         if (sourcePos && targetPos) {
           shapeId++;
           connections.push(this.createArrowShape(
@@ -558,14 +573,14 @@ export class WorkingBackwardsPptxService {
         }
       });
     });
-    
 
-    
+
+
     return connections.join('');
   }
 
   /**
-   * Crée une flèche entre deux post-its
+   * Crée une ligne de connexion entre deux post-its
    */
   private createArrowShape(
     sourcePos: { x: number; y: number; width: number; height: number },
@@ -576,14 +591,14 @@ export class WorkingBackwardsPptxService {
     // Source: bord droit du post-it source
     const startX = sourcePos.x + sourcePos.width;
     const startY = sourcePos.y + (sourcePos.height / 2);
-    
+
     // Target: bord gauche du post-it cible
     const endX = targetPos.x;
     const endY = targetPos.y + (targetPos.height / 2);
-    
 
-    
-    // Créer une ligne avec une pointe de flèche
+
+
+    // Créer une ligne de connexion simple
     return `
       <p:cxnSp>
         <p:nvCxnSpPr>
@@ -605,7 +620,6 @@ export class WorkingBackwardsPptxService {
             <a:solidFill>
               <a:srgbClr val="4472C4"/>
             </a:solidFill>
-            <a:headEnd type="triangle" w="med" len="med"/>
           </a:ln>
         </p:spPr>
       </p:cxnSp>`;

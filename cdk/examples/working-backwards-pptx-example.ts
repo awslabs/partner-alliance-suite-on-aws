@@ -20,7 +20,6 @@ import type {
 import type { WorkingBackwardsExportOptions } from '../src/domains/cvp/types/working-backwards-export.types';
 
 async function main() {
-  console.log('🚀 Démarrage de l\'exemple Working Backwards PPTX...\n');
 
   // Données d'exemple pour l'analyse Working Backwards
   const analysisData: WorkingBackwardsAnalysis = {
@@ -221,11 +220,6 @@ async function main() {
   };
 
   try {
-    console.log('📊 Génération du fichier PPTX...');
-    console.log(`   - Analyse: ${analysisData.title}`);
-    console.log(`   - Post-its: ${postItsData.length} éléments`);
-    console.log(`   - Questions couvertes: ${new Set(postItsData.map(p => p.question)).size}/5`);
-    console.log('');
 
     // Créer le service et générer le PPTX
     const pptxService = new WorkingBackwardsPptxService();
@@ -243,10 +237,6 @@ async function main() {
 
     fs.writeFileSync(outputPath, pptxBuffer);
 
-    console.log('✅ Fichier PPTX généré avec succès !');
-    console.log(`   - Taille: ${(pptxBuffer.length / 1024).toFixed(2)} KB`);
-    console.log(`   - Chemin: ${outputPath}`);
-    console.log('');
 
     // Statistiques sur le contenu
     const questionStats = postItsData.reduce((acc, postIt) => {
@@ -257,10 +247,6 @@ async function main() {
     const totalVotes = postItsData.reduce((sum, postIt) => sum + postIt.votes, 0);
     const avgVotes = totalVotes / postItsData.length;
 
-    console.log('📈 Statistiques du contenu:');
-    console.log(`   - Total des votes: ${totalVotes}`);
-    console.log(`   - Moyenne des votes: ${avgVotes.toFixed(1)}`);
-    console.log(`   - Répartition par question:`);
     
     Object.entries(questionStats).forEach(([question, count]) => {
       const questionLabel = {
@@ -271,22 +257,8 @@ async function main() {
         'experience': 'À quoi ressemble l\'expérience client?'
       }[question] || question;
       
-      console.log(`     • ${questionLabel}: ${count} post-its`);
     });
 
-    console.log('');
-    console.log('🎯 Le fichier PPTX contient:');
-    console.log('   - Titre de l\'analyse avec métadonnées');
-    console.log('   - 5 colonnes pour les questions Working Backwards');
-    console.log('   - Post-its triés par nombre de votes');
-    console.log('   - Couleurs distinctes par colonne');
-    console.log('   - Format compatible PowerPoint/LibreOffice');
-    console.log('');
-    console.log('💡 Vous pouvez maintenant ouvrir le fichier dans PowerPoint pour:');
-    console.log('   - Personnaliser le design et les couleurs');
-    console.log('   - Ajouter des graphiques et diagrammes');
-    console.log('   - Créer des slides supplémentaires');
-    console.log('   - Exporter en PDF pour partage');
 
   } catch (error) {
     console.error('❌ Erreur lors de la génération:', error);

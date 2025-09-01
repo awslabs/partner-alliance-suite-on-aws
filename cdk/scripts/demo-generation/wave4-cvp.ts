@@ -259,22 +259,66 @@ function generatePostItConnections(postIts: WorkingBackwardsPostIt[]): void {
     return acc;
   }, {} as Record<string, WorkingBackwardsPostIt[]>);
 
-  // Générer des connexions pour chaque analyse
+  // Générer des connexions pour chaque analyse selon les nouvelles règles
   Object.values(postItsByAnalysis).forEach(analysisPostIts => {
-    const connectionCount = randomInt(5, 10);
+    // Grouper les post-its par question
+    const postItsByQuestion = analysisPostIts.reduce((acc, postIt) => {
+      if (!acc[postIt.question]) acc[postIt.question] = [];
+      acc[postIt.question].push(postIt);
+      return acc;
+    }, {} as Record<WorkingBackwardsQuestion, WorkingBackwardsPostIt[]>);
+
+    // Règles de connexion : customer → problem et problem → big_idea uniquement
     
-    for (let i = 0; i < connectionCount; i++) {
-      const sourcePostIt = randomChoice(analysisPostIts);
-      const targetPostIt = randomChoice(analysisPostIts.filter(p => p.id !== sourcePostIt.id));
+    // Connexions customer → problem
+    const customerPostIts = postItsByQuestion.customer || [];
+    const problemPostIts = postItsByQuestion.problem || [];
+    
+    if (customerPostIts.length > 0 && problemPostIts.length > 0) {
+      // Créer 2-4 connexions customer → problem
+      const connectionCount = Math.min(randomInt(2, 4), customerPostIts.length * problemPostIts.length);
       
-      if (sourcePostIt && targetPostIt) {
-        // Ajouter connexion bidirectionnelle
-        if (!sourcePostIt.connectionsRight) sourcePostIt.connectionsRight = [];
-        if (!targetPostIt.connectionsLeft) targetPostIt.connectionsLeft = [];
+      for (let i = 0; i < connectionCount; i++) {
+        const sourcePostIt = randomChoice(customerPostIts);
+        const targetPostIt = randomChoice(problemPostIts);
         
-        sourcePostIt.connectionsRight.push(targetPostIt.id);
-        targetPostIt.connectionsLeft.push(sourcePostIt.id);
+        if (sourcePostIt && targetPostIt) {
+          // Vérifier qu'on n'a pas déjà cette connexion
+          if (!sourcePostIt.connectionsRight) sourcePostIt.connectionsRight = [];
+          if (!targetPostIt.connectionsLeft) targetPostIt.connectionsLeft = [];
+          
+          if (!sourcePostIt.connectionsRight.includes(targetPostIt.id)) {
+            sourcePostIt.connectionsRight.push(targetPostIt.id);
+            targetPostIt.connectionsLeft.push(sourcePostIt.id);
+          }
+        }
       }
     }
+    
+    // Connexions problem → big_idea
+    const bigIdeaPostIts = postItsByQuestion.big_idea || [];
+    
+    if (problemPostIts.length > 0 && bigIdeaPostIts.length > 0) {
+      // Créer 2-4 connexions problem → big_idea
+      const connectionCount = Math.min(randomInt(2, 4), problemPostIts.length * bigIdeaPostIts.length);
+      
+      for (let i = 0; i < connectionCount; i++) {
+        const sourcePostIt = randomChoice(problemPostIts);
+        const targetPostIt = randomChoice(bigIdeaPostIts);
+        
+        if (sourcePostIt && targetPostIt) {
+          // Vérifier qu'on n'a pas déjà cette connexion
+          if (!sourcePostIt.connectionsRight) sourcePostIt.connectionsRight = [];
+          if (!targetPostIt.connectionsLeft) targetPostIt.connectionsLeft = [];
+          
+          if (!sourcePostIt.connectionsRight.includes(targetPostIt.id)) {
+            sourcePostIt.connectionsRight.push(targetPostIt.id);
+            targetPostIt.connectionsLeft.push(sourcePostIt.id);
+          }
+        }
+      }
+    }
+    
+    // Note : experience et validation ne peuvent pas créer de connexions
   });
 }

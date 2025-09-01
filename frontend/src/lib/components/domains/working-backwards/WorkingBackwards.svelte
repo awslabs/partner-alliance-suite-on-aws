@@ -81,21 +81,9 @@
   
   // Debug réactif
   $: if (currentAnalysis) {
-    console.log('🔗 FRONTEND: ===== DONNÉES WORKING BACKWARDS =====');
-    console.log('🔗 FRONTEND: Analysis:', currentAnalysis);
-    console.log('🔗 FRONTEND: Nombre de post-its dans le store:', postIts.length);
     
     // Log détaillé de tous les post-its
     postIts.forEach((postIt, index) => {
-      console.log(`🔗 FRONTEND: Post-it ${index + 1}:`);
-      console.log(`  - ID: ${postIt.id}`);
-      console.log(`  - Content: "${postIt.content}"`);
-      console.log(`  - Question: ${postIt.question}`);
-      console.log(`  - connectionsRight: ${JSON.stringify(postIt.connectionsRight || [])}`);
-      console.log(`  - connectionsLeft: ${JSON.stringify(postIt.connectionsLeft || [])}`);
-      console.log(`  - stackParentId: ${postIt.stackParentId || 'null'}`);
-      console.log(`  - stackChildren: ${JSON.stringify(postIt.stackChildren || [])}`);
-      console.log('  ---');
     });
     
     // Compter les connexions
@@ -107,10 +95,6 @@
       totalLeftConnections += (postIt.connectionsLeft || []).length;
     });
     
-    console.log(`🔗 FRONTEND: Total connectionsRight dans le store: ${totalRightConnections}`);
-    console.log(`🔗 FRONTEND: Total connectionsLeft dans le store: ${totalLeftConnections}`);
-    console.log(`🔗 FRONTEND: Total connexions brutes dans le store: ${totalRightConnections + totalLeftConnections}`);
-    console.log('🔗 FRONTEND: ===== FIN DONNÉES WORKING BACKWARDS =====');
   }
 
 
