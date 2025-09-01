@@ -130,15 +130,11 @@ export class WorkingBackwardsPostItSortingService {
     const sortedPostIts = this.sortPostItsByCreationDate(normalizedPostIts);
     
     // 3. Debug logging pour traçabilité
-    console.log('🔄 WorkingBackwardsPostItSortingService: Post-its normalisés et triés');
-    console.log(`📊 Nombre total: ${sortedPostIts.length}`);
     
     // Afficher un échantillon pour debug
     if (sortedPostIts.length > 0) {
       const sample = sortedPostIts.slice(0, 3);
-      console.log('📝 Échantillon (3 premiers):');
       sample.forEach((postIt, index) => {
-        console.log(`  ${index + 1}. [${postIt.question}] "${postIt.content}" - créé: ${postIt.createdAt}`);
       });
     }
     
@@ -186,8 +182,6 @@ export class WorkingBackwardsPostItSortingService {
       sortedPostIts.push(...sortedQuestionPostIts);
     });
 
-    console.log('📤 WorkingBackwardsPostItSortingService: Post-its triés pour export PPTX');
-    console.log(`📊 Nombre total: ${sortedPostIts.length}`);
     
     return sortedPostIts;
   }

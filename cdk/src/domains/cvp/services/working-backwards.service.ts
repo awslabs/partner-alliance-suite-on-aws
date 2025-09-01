@@ -239,7 +239,6 @@ export class WorkingBackwardsService {
       const result = await this.docClient.send(command);
       const rawPostIts = result.Items || [];
       
-      console.log('🔍 Post-its récupérés de DynamoDB:', rawPostIts.length);
       
       // IMPORTANT: Utiliser le service de tri centralisé
       // Cela garantit un ordre cohérent dans tous les contextes (édition, lecture, export)
@@ -250,9 +249,7 @@ export class WorkingBackwardsService {
       // DEBUG: Afficher l'ordre final pour une colonne exemple
       const problemPostIts = sortedPostIts.filter(p => p.question === 'problem');
       if (problemPostIts.length > 0) {
-        console.log('🔍 Post-its colonne "problem" (ordre final centralisé):');
         problemPostIts.forEach((postIt, index) => {
-          console.log(`  ${index + 1}. "${postIt.content}" - créé: ${postIt.createdAt}, votes: ${postIt.votes}`);
         });
       }
       

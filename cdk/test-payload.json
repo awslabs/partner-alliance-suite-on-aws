@@ -1,8 +1,0 @@
-{
-  "httpMethod": "POST",
-  "path": "/working-backwards/export",
-  "body": "{\"analysisData\":{\"id\":\"test-analysis-123\",\"title\":\"Test Analysis with Connections\",\"description\":\"Test to verify connections in PPTX export\",\"cvpId\":\"test-cvp-123\",\"createdAt\":\"2024-01-01T10:00:00Z\",\"updatedAt\":\"2024-01-01T10:00:00Z\"},\"postItsData\":[{\"id\":\"postit-1\",\"content\":\"Source Post-it Customer\",\"question\":\"customer\",\"votes\":5,\"position\":{\"x\":100,\"y\":100},\"connectionsRight\":[\"postit-2\"],\"connectionsLeft\":[],\"analysisId\":\"test-analysis-123\",\"createdAt\":\"2024-01-01T10:00:00Z\",\"updatedAt\":\"2024-01-01T10:00:00Z\"},{\"id\":\"postit-2\",\"content\":\"Target Post-it Problem\",\"question\":\"problem\",\"votes\":3,\"position\":{\"x\":300,\"y\":150},\"connectionsRight\":[],\"connectionsLeft\":[\"postit-1\"],\"analysisId\":\"test-analysis-123\",\"createdAt\":\"2024-01-01T10:00:00Z\",\"updatedAt\":\"2024-01-01T10:00:00Z\"},{\"id\":\"postit-3\",\"content\":\"Isolated Post-it Big Idea\",\"question\":\"big_idea\",\"votes\":2,\"position\":{\"x\":500,\"y\":200},\"connectionsRight\":[],\"connectionsLeft\":[],\"analysisId\":\"test-analysis-123\",\"createdAt\":\"2024-01-01T10:00:00Z\",\"updatedAt\":\"2024-01-01T10:00:00Z\"}],\"options\":{\"customTitle\":\"Test Export with Connections\",\"includeConnections\":true,\"includeVotes\":true}}",
-  "headers": {
-    "Content-Type": "application/json"
-  }
-}
