@@ -7,6 +7,7 @@ import type {
 } from '../../../shared/types/index';
 import { WORKING_BACKWARDS_QUESTIONS } from '../../../shared/types/index';
 import { WorkingBackwardsPostItSortingService } from './working-backwards-postit-sorting.service';
+import { WorkingBackwardsConnectionValidationService } from './working-backwards-connection-validation.service';
 import JSZip from 'jszip';
 
 /**
@@ -46,6 +47,33 @@ export class WorkingBackwardsPptxService {
     postItsData: WorkingBackwardsPostIt[],
     options: WorkingBackwardsExportOptions = {}
   ): Promise<Buffer> {
+    console.log('\n=== DEBUG DONNÉES REÇUES POUR PPTX ===');
+    console.log(`Analyse: ${analysisData.title}`);
+    console.log(`Analyse ID: ${analysisData.id}`);
+    console.log(`Nombre de post-its: ${postItsData.length}`);
+
+    // Debug des post-its par question
+    const byQuestion: Record<string, WorkingBackwardsPostIt[]> = {};
+    postItsData.forEach(postIt => {
+      if (!byQuestion[postIt.question]) {
+        byQuestion[postIt.question] = [];
+      }
+      byQuestion[postIt.question].push(postIt);
+    });
+
+    ['customer', 'problem', 'big_idea'].forEach(question => {
+      if (byQuestion[question]) {
+        console.log(`\n--- ${question.toUpperCase()} (${byQuestion[question].length} post-its) ---`);
+        byQuestion[question].forEach((postIt, index) => {
+          console.log(`${index + 1}. "${postIt.content}"`);
+          console.log(`   ID: ${postIt.id}`);
+          if (postIt.connectionsRight && postIt.connectionsRight.length > 0) {
+            console.log(`   Connexions: ${postIt.connectionsRight.join(', ')}`);
+          }
+        });
+      }
+    });
+
     // Activer les connexions par défaut
     if (options.includeConnections === undefined) {
       options.includeConnections = true;
@@ -373,13 +401,20 @@ export class WorkingBackwardsPptxService {
 
     let shapeId = 1000; // Commencer avec un ID élevé pour éviter les conflits
 
-    // Grouper les post-its par question
+    // Grouper les post-its par question EN PRÉSERVANT L'ORDRE DE TRI
     const postItsByQuestion = new Map<string, WorkingBackwardsPostIt[]>();
+
+    // Initialiser les groupes vides pour préserver l'ordre
+    WORKING_BACKWARDS_QUESTIONS.forEach(question => {
+      postItsByQuestion.set(question.value, []);
+    });
+
+    // Ajouter les post-its dans l'ordre trié (préservé depuis getNormalizedSortedPostIts)
     postItsData.forEach(postIt => {
-      if (!postItsByQuestion.has(postIt.question)) {
-        postItsByQuestion.set(postIt.question, []);
+      const questionGroup = postItsByQuestion.get(postIt.question);
+      if (questionGroup) {
+        questionGroup.push(postIt);
       }
-      postItsByQuestion.get(postIt.question)!.push(postIt);
     });
 
     // Calculer les dimensions des colonnes
@@ -394,6 +429,14 @@ export class WorkingBackwardsPptxService {
     WORKING_BACKWARDS_QUESTIONS.forEach((question, columnIndex) => {
       const postIts = postItsByQuestion.get(question.value) || [];
       const columnX = LAYOUT_CONFIG.marginSide + (columnIndex * (columnWidth + LAYOUT_CONFIG.columnSpacing));
+
+      // DEBUG: Vérifier l'ordre des post-its dans chaque colonne
+      if (postIts.length > 0) {
+        console.log(`\n🔍 COLONNE ${question.value.toUpperCase()} - Ordre des post-its (positions visuelles):`);
+        postIts.forEach((postIt, index) => {
+          console.log(`  Position ${index + 1}: "${postIt.content}" (ID: ${postIt.id})`);
+        });
+      }
 
       // IMPORTANT: Le tri est déjà effectué par le service centralisé
       // Les post-its sont dans l'ordre IDENTIQUE au frontend (date de création)
@@ -535,9 +578,18 @@ export class WorkingBackwardsPptxService {
     const connections: string[] = [];
     let shapeId = startShapeId + 1000;
 
+    console.log('\n=== DEBUG CONNEXIONS PPTX ===');
+    console.log(`Nombre total de post-its: ${postItsData.length}`);
+
     // ÉTAPE 3.1: Pour chaque post-it, vérifier s'il a des connexions
     postItsData.forEach(sourcePostIt => {
       const connectionsRight = sourcePostIt.connectionsRight || [];
+
+      if (connectionsRight.length > 0) {
+        console.log(`\nPost-it source: "${sourcePostIt.content}" (${sourcePostIt.question})`);
+        console.log(`  ID: ${sourcePostIt.id}`);
+        console.log(`  Connexions: ${connectionsRight.join(', ')}`);
+      }
 
       if (connectionsRight.length === 0) {
         // Pas de connexions pour ce post-it
@@ -553,14 +605,27 @@ export class WorkingBackwardsPptxService {
           return;
         }
 
-        // ÉTAPE 3.3: Valider que la connexion est autorisée (règles métier)
-        if (!this.isValidConnection(sourcePostIt, targetPostIt)) {
+        console.log(`  → Cible: "${targetPostIt.content}" (${targetPostIt.question})`);
+        console.log(`    ID cible: ${targetPostIt.id}`);
+
+        // ÉTAPE 3.3: Valider que la connexion est autorisée (règles métier centralisées)
+        const validation = WorkingBackwardsConnectionValidationService.validateConnection(sourcePostIt, targetPostIt);
+        if (!validation.valid) {
+          console.log(`    ❌ Connexion ignorée: ${validation.reason}`);
           return;
+        } else {
+          console.log(`    ✅ Connexion validée`);
         }
 
         // ÉTAPE 3.4: Récupérer les positions exactes des deux post-its
         const sourcePosition = postItPositions.get(sourcePostIt.id);
         const targetPosition = postItPositions.get(targetPostIt.id);
+
+        // DEBUG: Vérifier les positions récupérées
+        if (sourcePosition && targetPosition) {
+          console.log(`    📍 Position source: Y=${sourcePosition.y} (${sourcePostIt.question})`);
+          console.log(`    📍 Position cible: Y=${targetPosition.y} (${targetPostIt.question})`);
+        }
 
         if (!sourcePosition || !targetPosition) {
           return;
@@ -627,38 +692,72 @@ export class WorkingBackwardsPptxService {
     const endX = targetPosition.x;
     const endY = targetPosition.y + (targetPosition.height / 2);
 
-    // Calculer les dimensions de la ligne
-    const lineWidth = Math.abs(endX - startX);
-    const lineHeight = Math.abs(endY - startY);
-    const lineX = Math.min(startX, endX);
-    const lineY = Math.min(startY, endY);
+    // DEBUG: Analyser le type de connexion
+    const isUpwardConnection = endY < startY;
+    const connectionType = isUpwardConnection ? 'MONTANTE' : 'DESCENDANTE';
+    console.log(`    🔗 Connexion ${connectionType}: (${startX},${startY}) → (${endX},${endY})`);
 
-    // Créer une ligne de connexion simple (sans pointe de flèche)
+    // CORRECTION: Utiliser une géométrie personnalisée avec l'ordre correct des points
+    // Calculer la boîte englobante correctement
+    const minX = Math.min(startX, endX);
+    const minY = Math.min(startY, endY);
+    const maxX = Math.max(startX, endX);
+    const maxY = Math.max(startY, endY);
+    
+    const shapeX = minX;
+    const shapeY = minY;
+    const shapeWidth = maxX - minX;
+    const shapeHeight = maxY - minY;
+    
+    // Points relatifs à la forme (coordonnées dans la boîte englobante)
+    const relativeStartX = startX - shapeX;
+    const relativeStartY = startY - shapeY;
+    const relativeEndX = endX - shapeX;
+    const relativeEndY = endY - shapeY;
+    
+    console.log(`    📐 Forme: (${shapeX},${shapeY}) ${shapeWidth}x${shapeHeight}`);
+    console.log(`    📐 Points relatifs: (${relativeStartX},${relativeStartY}) → (${relativeEndX},${relativeEndY})`);
+
+    // Utiliser une ligne simple avec géométrie personnalisée (sans flèches)
     return `
-      <p:cxnSp>
-        <p:nvCxnSpPr>
-          <p:cNvPr id="${id}" name="Connection_${sourcePostIt.question}_to_${targetPostIt.question}_${id}"/>
-          <p:cNvCxnSpPr>
-            <a:cxnSpLocks/>
-          </p:cNvCxnSpPr>
+      <p:sp>
+        <p:nvSpPr>
+          <p:cNvPr id="${id}" name="Line_${sourcePostIt.question}_to_${targetPostIt.question}_${id}"/>
+          <p:cNvSpPr/>
           <p:nvPr/>
-        </p:nvCxnSpPr>
+        </p:nvSpPr>
         <p:spPr>
           <a:xfrm>
-            <a:off x="${lineX}" y="${lineY}"/>
-            <a:ext cx="${lineWidth}" cy="${lineHeight}"/>
+            <a:off x="${shapeX}" y="${shapeY}"/>
+            <a:ext cx="${shapeWidth}" cy="${shapeHeight}"/>
           </a:xfrm>
-          <a:prstGeom prst="line">
+          <a:custGeom>
             <a:avLst/>
-          </a:prstGeom>
+            <a:gdLst/>
+            <a:ahLst/>
+            <a:cxnLst/>
+            <a:rect l="0" t="0" r="0" b="0"/>
+            <a:pathLst>
+              <a:path w="${shapeWidth}" h="${shapeHeight}">
+                <a:moveTo>
+                  <a:pt x="${relativeStartX}" y="${relativeStartY}"/>
+                </a:moveTo>
+                <a:lnTo>
+                  <a:pt x="${relativeEndX}" y="${relativeEndY}"/>
+                </a:lnTo>
+              </a:path>
+            </a:pathLst>
+          </a:custGeom>
           <a:ln w="25400">
             <a:solidFill>
               <a:srgbClr val="4472C4"/>
             </a:solidFill>
           </a:ln>
         </p:spPr>
-      </p:cxnSp>`;
+      </p:sp>`;
   }
+
+
 
   /**
    * Échappe les caractères XML spéciaux
