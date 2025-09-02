@@ -13,5 +13,5 @@
   },
   "keywords": ["aws", "cdk", "svelte", "typescript"],
   "author": "AWS Partner Alliance Suite Team",
-  "license": "MIT"
+  "license": "Apache-2.0"
 }
