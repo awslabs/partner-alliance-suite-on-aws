@@ -44,16 +44,15 @@ export const swotExportHandler = async (
     // Générer le fichier PPTX
     const generator = new SwotPptxService();
     
-    
     const pptxBuffer = await generator.generatePptx(
       exportRequest.businessPlanData,
       exportRequest.swotItemsData,
       exportRequest.options
     );
     
-
     // Vérifier la taille du fichier (limite API Gateway: 10MB)
     const fileSizeInMB = pptxBuffer.length / (1024 * 1024);
+    
     if (fileSizeInMB > 10) {
       console.error(`File too large: ${fileSizeInMB}MB`);
       return createErrorResponse(413, 'Generated file is too large (>10MB)');
@@ -62,9 +61,11 @@ export const swotExportHandler = async (
     // Générer le nom du fichier
     const fileName = generateFileName(exportRequest.businessPlanData.title);
 
+    // Convertir en base64
+    const base64String = pptxBuffer.toString('base64');
 
     // Retourner le fichier PPTX
-    return {
+    const response = {
       statusCode: 200,
       headers: {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -75,9 +76,11 @@ export const swotExportHandler = async (
         'Access-Control-Allow-Methods': 'POST,OPTIONS',
         'Access-Control-Allow-Credentials': 'false'
       },
-      body: pptxBuffer.toString('base64'),
+      body: base64String,
       isBase64Encoded: true
     };
+    
+    return response;
 
   } catch (error: any) {
     console.error('Error in SWOT export handler:', {

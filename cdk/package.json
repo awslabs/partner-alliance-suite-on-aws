@@ -52,6 +52,7 @@
     "aws-cdk-lib": "^2.211.0",
     "axios": "^1.4.0",
     "constructs": "^10.0.0",
+    "jszip": "^3.10.1",
     "node-fetch": "^3.3.2",
     "uuid": "^9.0.1"
   }

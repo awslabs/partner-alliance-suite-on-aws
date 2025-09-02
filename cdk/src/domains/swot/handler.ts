@@ -251,27 +251,58 @@ async function exportSwotToPowerPoint(event: APIGatewayProxyEvent, context: Cont
   }, context.awsRequestId);
   
   try {
+    logInfo('🔍 DEBUG: Starting PPTX generation', { 
+      businessPlanId,
+      businessPlanTitle: businessPlan.title,
+      swotItemsCount: swotItems.length,
+      businessPlanData: JSON.stringify(businessPlan, null, 2),
+      swotItemsData: JSON.stringify(swotItems, null, 2)
+    }, context.awsRequestId);
+
     // Créer le service d'export SWOT PPTX
     const swotPptxService = new SwotPptxService();
+    logInfo('🔍 DEBUG: SwotPptxService created', {}, context.awsRequestId);
     
     // Générer la présentation PowerPoint avec le nouveau service
+    logInfo('🔍 DEBUG: Calling generatePptx...', {}, context.awsRequestId);
     const pptxBuffer = await swotPptxService.generatePptx(businessPlan, swotItems, {
       includeActionPlans: true
     });
+    
+    logInfo('🔍 DEBUG: PPTX buffer generated', { 
+      bufferSize: pptxBuffer.length,
+      isBuffer: Buffer.isBuffer(pptxBuffer),
+      firstBytes: pptxBuffer.slice(0, 10).toString('hex'),
+      lastBytes: pptxBuffer.slice(-10).toString('hex')
+    }, context.awsRequestId);
     
     // Générer le nom de fichier
     const sanitizedTitle = businessPlan.title.replace(/[^a-zA-Z0-9\-_]/g, '_');
     const timestamp = new Date().toISOString().split('T')[0];
     const fileName = `SWOT_Analysis_${sanitizedTitle}_${timestamp}.pptx`;
     
+    logInfo('🔍 DEBUG: Converting buffer to base64...', { 
+      fileName,
+      bufferLength: pptxBuffer.length
+    }, context.awsRequestId);
+    
+    // Convertir en base64 et vérifier
+    const base64String = pptxBuffer.toString('base64');
+    logInfo('🔍 DEBUG: Base64 conversion completed', { 
+      base64Length: base64String.length,
+      base64Start: base64String.substring(0, 50),
+      base64End: base64String.substring(base64String.length - 50)
+    }, context.awsRequestId);
+    
     logInfo('PowerPoint presentation generated successfully', { 
       businessPlanId, 
       fileName,
-      bufferSize: pptxBuffer.length 
+      bufferSize: pptxBuffer.length,
+      base64Size: base64String.length
     }, context.awsRequestId);
     
     // Retourner le fichier en tant que réponse binaire
-    return {
+    const response = {
       statusCode: 200,
       headers: {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -281,9 +312,18 @@ async function exportSwotToPowerPoint(event: APIGatewayProxyEvent, context: Cont
         'Access-Control-Allow-Methods': 'GET,OPTIONS',
         'X-Request-ID': context.awsRequestId
       },
-      body: pptxBuffer.toString('base64'),
+      body: base64String,
       isBase64Encoded: true
     };
+    
+    logInfo('🔍 DEBUG: Response prepared', { 
+      statusCode: response.statusCode,
+      bodyLength: response.body.length,
+      isBase64Encoded: response.isBase64Encoded,
+      headers: response.headers
+    }, context.awsRequestId);
+    
+    return response;
     
   } catch (error) {
     logInfo('Error generating PowerPoint presentation', { 

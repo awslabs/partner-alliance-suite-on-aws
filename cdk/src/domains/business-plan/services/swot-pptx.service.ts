@@ -73,7 +73,7 @@ export class SwotPptxService {
       return pptxBuffer;
 
     } catch (error: any) {
-      console.error('Erreur lors de la génération PPTX SWOT:', {
+      console.error('❌ Erreur lors de la génération PPTX SWOT:', {
         error: error.message,
         stack: error.stack,
         name: error.name,
@@ -528,9 +528,9 @@ export class SwotPptxService {
     // Texte du post-it (titre ou description)
     const postItText = item.title || item.description || '';
     
-    // Plan d'action si inclus et présent
+    // Plan d'action si inclus et présent (sans emoji pour éviter les problèmes XML)
     const actionPlanText = options.includeActionPlans !== false && item.actionPlan && item.actionPlan.trim()
-      ? `\n\n📋 ${item.actionPlan}`
+      ? `\n\nPlan d'action: ${item.actionPlan}`
       : '';
     
     const fullText = postItText + actionPlanText;
@@ -595,16 +595,22 @@ export class SwotPptxService {
   }
 
   /**
-   * Échappe les caractères XML spéciaux
+   * Échappe les caractères XML spéciaux et supprime les caractères problématiques
    */
   private escapeXml(text: string): string {
     if (!text) return '';
     return text
+      // Supprimer les emojis et caractères Unicode problématiques
+      .replace(/[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E0}-\u{1F1FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/gu, '')
+      // Échapper les caractères XML spéciaux
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
-      .replace(/'/g, '&apos;');
+      .replace(/'/g, '&apos;')
+      // Nettoyer les espaces multiples
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
   /**
