@@ -39,6 +39,7 @@ export class ApiStack extends cdk.Stack {
   public readonly narrativesFunction: lambda.Function;
   public readonly businessPlansFunction: lambda.Function;
   public readonly swotFunction: lambda.Function;
+  public readonly swotExportFunction: lambda.Function;
 
   constructor(scope: Construct, id: string, props: ApiStackProps) {
     super(scope, id, props);
@@ -342,6 +343,22 @@ export class ApiStack extends cdk.Stack {
       description: 'SWOT domain handler',
     });
 
+    // Lambda Function pour SWOT Export (avec plus de ressources pour l'export PPTX)
+    this.swotExportFunction = new lambda.Function(this, 'SwotExportFunction', {
+      runtime: lambda.Runtime.NODEJS_18_X,
+      handler: 'domains/business-plan/handlers/swot-export-handler.swotExportHandler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
+      functionName: 'swot-export-pptx',
+      environment: {
+        BUSINESS_PLANS_TABLE_NAME: props.tables.businessPlans.tableName,
+        SWOT_TABLE_NAME: props.tables.swot.tableName,
+        NODE_ENV: 'production',
+      },
+      timeout: cdk.Duration.seconds(60), // Plus de temps pour la génération PPTX
+      memorySize: 1024, // Plus de mémoire pour JSZip
+      description: 'SWOT export PPTX handler with OpenXML + JSZip',
+    });
+
     // Attribution des permissions DynamoDB aux fonctions Lambda
     this.customerReferencesFunction.addToRolePolicy(dynamoDbPolicy);
     this.packagedOfferingsFunction.addToRolePolicy(dynamoDbPolicy);
@@ -355,6 +372,7 @@ export class ApiStack extends cdk.Stack {
     this.narrativesFunction.addToRolePolicy(dynamoDbPolicy);
     this.businessPlansFunction.addToRolePolicy(dynamoDbPolicy);
     this.swotFunction.addToRolePolicy(dynamoDbPolicy);
+    this.swotExportFunction.addToRolePolicy(dynamoDbPolicy);
 
     // Attribution des permissions Bedrock à la fonction Narratives
     this.narrativesFunction.addToRolePolicy(bedrockPolicy);
@@ -1088,6 +1106,25 @@ export class ApiStack extends cdk.Stack {
       ...corsMethodOptions,
     });
 
+    // Route export SWOT pour Business Plans
+    const businessPlanSwotExportResource = businessPlanResource.addResource('swot-export');
+    const businessPlanSwotExportPptxResource = businessPlanSwotExportResource.addResource('pptx');
+
+    // Intégration Lambda pour l'export SWOT
+    const swotExportIntegration = new apigateway.LambdaIntegration(this.swotExportFunction, {
+      proxy: true,
+    });
+
+    // POST /business-plan/{id}/swot-export/pptx - Export SWOT PPTX
+    businessPlanSwotExportPptxResource.addMethod('POST', swotExportIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsFileExportOptions,
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
+    });
+
     // Routes SWOT
     const swotResource = this.api.root.addResource('swot');
     const swotBusinessPlanResource = swotResource.addResource('business-plan').addResource('{businessPlanId}');
@@ -1200,6 +1237,12 @@ export class ApiStack extends cdk.Stack {
       value: this.workingBackwardsExportFunction.functionName,
       description: 'Working Backwards Export Lambda Function Name',
       exportName: 'WorkingBackwardsExportFunctionName',
+    });
+
+    new cdk.CfnOutput(this, 'SwotExportFunctionName', {
+      value: this.swotExportFunction.functionName,
+      description: 'SWOT Export Lambda Function Name',
+      exportName: 'SwotExportFunctionName',
     });
   }
 }

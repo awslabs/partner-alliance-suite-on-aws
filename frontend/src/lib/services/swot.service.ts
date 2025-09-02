@@ -58,6 +58,7 @@ export class SwotService {
 
   /**
    * Exporter l'analyse SWOT en PowerPoint
+   * @deprecated Use SwotExportService.exportToPptx instead
    */
   static async exportToPowerPoint(businessPlanId: string): Promise<Blob> {
     const response = await apiService.get(`${this.BASE_PATH}/business-plan/${businessPlanId}/export/powerpoint`, {

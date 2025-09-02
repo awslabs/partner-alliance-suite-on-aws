@@ -16,6 +16,8 @@
   import { goto } from "$app/navigation";
   import ActionBar from '$lib/components/ui/ActionBar/ActionBar.svelte';
   import type { ActionConfig } from '$lib/components/ui/ActionBar/types';
+  import { SwotExportService } from '$lib/services/swot-export.service';
+  import { logger } from "$lib/utils/logger";
 
   // Props
   export let businessPlan: BusinessPlanWithRelations;
@@ -50,6 +52,10 @@
   let matrixData: SolutionMatrix | null = null;
   let roadmapData: RoadmapConfig | null = null;
   let swotData: SwotData = { strengths: [], weaknesses: [], opportunities: [], threats: [] };
+
+  // État pour l'export SWOT
+  let swotExportLoading = false;
+  let swotItems: SwotItem[] = []; // Stocker les données SWOT originales pour l'export
 
 
   // Track if data has been loaded at least once to avoid flicker
@@ -160,6 +166,8 @@
           break;
         case "swot":
           const swotResponse = await tabDataManager.getSwotData(businessPlan.id);
+          // Stocker les données SWOT originales pour l'export
+          swotItems = swotResponse.items || [];
           // Convertir les SwotItem de l'API vers le format attendu par SwotEditor
           swotData = {
             strengths: swotResponse.itemsByCategory.strengths.map(item => ({
@@ -223,6 +231,7 @@
         break;
       case "swot":
         swotData = { strengths: [], weaknesses: [], opportunities: [], threats: [] };
+        swotItems = [];
         break;
     }
 
@@ -337,6 +346,30 @@
     }
   };
 
+  // Fonction d'export PPTX SWOT
+  const handleSwotExport = async () => {
+    if (!businessPlan || swotExportLoading) return;
+
+    try {
+      swotExportLoading = true;
+      await SwotExportService.exportToPptx(
+        businessPlan.id,
+        businessPlan,
+        swotItems,
+        {
+          customTitle: businessPlan.title,
+          includeActionPlans: true
+        }
+      );
+      logger.debug("Export SWOT PPTX réussi");
+    } catch (error: any) {
+      logger.error("Erreur lors de l'export SWOT PPTX:", error);
+      alert("Erreur lors de l'export PPTX: " + error.message);
+    } finally {
+      swotExportLoading = false;
+    }
+  };
+
   // Actions pour la barre d'actions SWOT standardisée
   $: swotActions = (swotData && (swotData.strengths?.length > 0 || swotData.weaknesses?.length > 0 || swotData.opportunities?.length > 0 || swotData.threats?.length > 0)) ? [
     {
@@ -354,6 +387,20 @@
       testId: 'swot-edit-action'
     }
   ] as ActionConfig[] : [];
+
+  // Actions supplémentaires pour l'export SWOT
+  $: swotExtraActions = (swotData && (swotData.strengths?.length > 0 || swotData.weaknesses?.length > 0 || swotData.opportunities?.length > 0 || swotData.threats?.length > 0)) ? [
+    {
+      icon: 'download',
+      tooltip: 'Exporter l\'analyse SWOT en PPTX',
+      onClick: handleSwotExport,
+      loading: swotExportLoading,
+      colorClass: 'text-blue-500',
+      hoverClass: 'hover:bg-blue-50 hover:text-blue-600',
+      ariaLabel: 'Exporter l\'analyse SWOT en PPTX',
+      testId: 'swot-export-action'
+    }
+  ] : [];
 
 
 
@@ -486,8 +533,8 @@
             Forces, Faiblesses, Opportunités et Menaces
           </p>
         </div>
-        {#if swotActions.length > 0}
-          <ActionBar actions={swotActions} />
+        {#if swotActions.length > 0 || swotExtraActions.length > 0}
+          <ActionBar actions={swotActions} extraActions={swotExtraActions} />
         {/if}
       </div>
       <SwotEditor 

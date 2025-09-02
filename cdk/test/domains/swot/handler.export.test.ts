@@ -3,21 +3,15 @@ import { BusinessPlan, SwotItem } from '../../../src/shared/types';
 
 // Mock dependencies BEFORE importing the handler
 jest.mock('../../../src/shared/infrastructure/dynamodb-client');
-jest.mock('../../../src/shared/utils/powerpoint-export.utils');
+jest.mock('../../../src/domains/business-plan/services/swot-pptx.service');
 
-// Mock pptxgenjs at the module level
-jest.mock('pptxgenjs', () => {
-  const mockSlide = {
-    addText: jest.fn(),
-    addShape: jest.fn()
-  };
-  
-  const mockPptx = {
-    author: '',
-    company: '',
-    title: '',
-    subject: '',
-    addSlide: jest.fn(() => mockSlide),
+// Mock JSZip for the new SWOT PPTX service
+jest.mock('jszip', () => {
+  return jest.fn().mockImplementation(() => ({
+    file: jest.fn(),
+    generateAsync: jest.fn().mockResolvedValue(Buffer.from('mock-pptx-content'))
+  }));
+});
     write: jest.fn().mockResolvedValue(Buffer.from('mock-pptx-content'))
   };
   
@@ -45,7 +39,7 @@ const mockBusinessPlansRepository = {
 };
 
 import { createRepository } from '../../../src/shared/infrastructure/dynamodb-client';
-import { generateSwotPowerPoint, generatePowerPointFileName } from '../../../src/shared/utils/powerpoint-export.utils';
+import { SwotPptxService } from '../../../src/domains/business-plan/services/swot-pptx.service';
 
 // Configure mocks BEFORE importing the handler
 (createRepository as jest.Mock).mockImplementation((tableName: string) => {

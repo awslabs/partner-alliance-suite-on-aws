@@ -30,10 +30,7 @@ import {
   validateStringLength,
   validateEnumField
 } from '../../shared/utils/validation.utils';
-import {
-  generateSwotPowerPoint,
-  generatePowerPointFileName
-} from '../../shared/utils/powerpoint-export.utils';
+import { SwotPptxService } from '../business-plan/services/swot-pptx.service';
 
 // Repository DynamoDB pour SWOT
 const repository = createRepository<SwotItem>(process.env.SWOT_TABLE_NAME!);
@@ -254,14 +251,18 @@ async function exportSwotToPowerPoint(event: APIGatewayProxyEvent, context: Cont
   }, context.awsRequestId);
   
   try {
-    // Générer la présentation PowerPoint
-    const pptxBuffer = await generateSwotPowerPoint({
-      businessPlan,
-      swotItems
+    // Créer le service d'export SWOT PPTX
+    const swotPptxService = new SwotPptxService();
+    
+    // Générer la présentation PowerPoint avec le nouveau service
+    const pptxBuffer = await swotPptxService.generatePptx(businessPlan, swotItems, {
+      includeActionPlans: true
     });
     
     // Générer le nom de fichier
-    const fileName = generatePowerPointFileName(businessPlan);
+    const sanitizedTitle = businessPlan.title.replace(/[^a-zA-Z0-9\-_]/g, '_');
+    const timestamp = new Date().toISOString().split('T')[0];
+    const fileName = `SWOT_Analysis_${sanitizedTitle}_${timestamp}.pptx`;
     
     logInfo('PowerPoint presentation generated successfully', { 
       businessPlanId, 

@@ -103,11 +103,12 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="export-modal-title"
+    tabindex="-1"
   >
     <!-- Modal -->
     <div 
       class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
-      on:click|stopPropagation
+      role="document"
     >
       <!-- Header -->
       <div class="flex items-center justify-between p-6 border-b border-gray-200">
@@ -199,12 +200,13 @@
               bind:value={exportOptions.customTitle}
               placeholder="Titre personnalisé pour la présentation..."
               maxlength="100"
+              aria-describedby="custom-title-help"
             />
-            <label class="label">
+            <div id="custom-title-help" class="label">
               <span class="label-text-alt text-gray-500">
                 Laissez vide pour utiliser le titre de l'analyse
               </span>
-            </label>
+            </div>
           </div>
 
           <!-- Options d'inclusion -->

@@ -9,6 +9,7 @@
   import { createSwotActions } from '$lib/components/ui/ActionBar/contexts';
   import { NavigationService } from '$lib/services/navigation.service';
   import { SwotService } from '$lib/services/swot.service';
+  import { SwotExportService } from '$lib/services/swot-export.service';
   import type { SwotData } from '$lib/types/swot.types';
   import { useBusinessPlanNavigation, useBreadcrumb } from '$lib/hooks/useNavigation';
   import { 
@@ -31,7 +32,33 @@
   // Breadcrumb hook
   $: ({ breadcrumbItems } = useBreadcrumb($currentBusinessPlan?.title || '', 'swot'));
 
-  // Actions pour l'édition avancée avec sauvegarde automatique
+  // État pour l'export
+  let exportLoading = false;
+
+  // Fonction d'export PPTX
+  const handleExportPPTX = async () => {
+    if (!businessPlanId || !$currentBusinessPlan) return;
+
+    try {
+      exportLoading = true;
+      await SwotExportService.exportToPptx(
+        businessPlanId,
+        $currentBusinessPlan,
+        swotItems,
+        {
+          customTitle: $currentBusinessPlan.title,
+          includeActionPlans: true
+        }
+      );
+    } catch (error: any) {
+      logger.error("Erreur lors de l'export PPTX:", error);
+      alert("Erreur lors de l'export PPTX: " + error.message);
+    } finally {
+      exportLoading = false;
+    }
+  };
+
+  // Actions pour l'édition avancée avec sauvegarde automatique + export
   $: actions = createSwotActions(
     'advanced-edit',
     {
@@ -41,6 +68,18 @@
       backDisabled: false
     }
   );
+
+  // Actions supplémentaires pour l'export
+  $: extraActions = [
+    {
+      icon: 'download',
+      tooltip: 'Exporter l\'analyse SWOT en PPTX',
+      onClick: handleExportPPTX,
+      loading: exportLoading,
+      colorClass: 'text-blue-500',
+      hoverClass: 'hover:bg-blue-50 hover:text-blue-600'
+    }
+  ];
 
   // SWOT data
   let swotItems: SwotItem[] = [];
@@ -225,6 +264,7 @@
     subtitle="Date: {formatDate($currentBusinessPlan.date)} - Sauvegarde automatique"
     breadcrumbItems={$breadcrumbItems}
     {actions}
+    {extraActions}
   />
 
   <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">

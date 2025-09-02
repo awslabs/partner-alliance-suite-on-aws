@@ -26,6 +26,45 @@ cdk/src/domains/narratives/services/
 - **Testabilité**: Tests isolés par type de narrative
 - **Réutilisabilité**: Logique commune dans la classe de base
 
+### Document Generation Architecture (Hybrid)
+
+**Approche Hybride**: L'application utilise deux technologies différentes pour la génération de documents PowerPoint selon les besoins spécifiques.
+
+#### JSZip Implementation (Moderne - Recommandée)
+```
+cdk/src/domains/business-plan/services/
+├── swot-pptx.service.ts                 # Service SWOT avec JSZip
+└── swot-pptx.service.test.ts           # Tests unitaires
+```
+
+**Utilisé pour**:
+- **SWOT Analysis Export**: Génération de présentations SWOT
+- **Avantages**: Plus performant, meilleur contrôle, maintenance simplifiée
+- **Format**: Génération directe de fichiers .pptx via manipulation ZIP
+
+#### PptxGenJS Implementation (Legacy)
+```
+cdk/src/domains/solution-matrix/services/
+├── pptx-generator.service.js           # Service Solution Matrix avec PptxGenJS
+└── pptx-generator.service.test.ts      # Tests unitaires
+```
+
+**Utilisé pour**:
+- **Solution Matrix Export**: Génération de présentations Solution Matrix
+- **Status**: Maintenu pour compatibilité, migration vers JSZip prévue
+- **Format**: Utilise la bibliothèque PptxGenJS v3.12.0
+
+#### Migration Strategy
+- **Phase 1**: ✅ SWOT migré vers JSZip (Terminé)
+- **Phase 2**: 🔄 Solution Matrix reste sur PptxGenJS (Stable)
+- **Phase 3**: 📋 Migration Solution Matrix vers JSZip (Planifiée)
+
+**Avantages JSZip**:
+- **Performance**: Génération plus rapide et moins de mémoire
+- **Contrôle**: Manipulation directe du format OOXML
+- **Maintenance**: Moins de dépendances externes
+- **Flexibilité**: Personnalisation avancée des templates
+
 ## Frontend Stack
 
 - **Framework**: SvelteKit 2.x with Svelte 5.x
@@ -61,7 +100,9 @@ cdk/src/domains/narratives/services/
 
 ### Backend Dependencies
 - **AWS SDK**: Comprehensive AWS service clients
-- **Document Generation**: PptxGenJS for presentations
+- **Document Generation**: 
+  - **JSZip**: Modern PowerPoint generation (SWOT Analysis)
+  - **PptxGenJS**: Legacy PowerPoint generation (Solution Matrix only)
 - **HTTP Client**: Axios, node-fetch
 - **Utilities**: UUID generation
 
@@ -277,7 +318,10 @@ expect(mockSend).toHaveBeenCalledWith(
 ### Jest Configuration
 - **Crypto Module**: Polyfills are configured for Node.js native modules
 - **AWS SDK Mocking**: Use proper command structure in test assertions
-- **PptxGenJS**: Requires `--experimental-vm-modules` for dynamic imports
+- **ES Modules**: Configured with `--experimental-vm-modules` for modern module support
+- **Document Generation**: 
+  - **JSZip**: No special configuration required
+  - **PptxGenJS**: Legacy support for Solution Matrix tests only
 
 ### Test Filtering Best Practices
 ```bash
@@ -545,6 +589,137 @@ When migrating from monolithic to modular architecture:
 3. **Run comprehensive tests** to ensure no regression
 4. **Update documentation** and steering guides
 5. **Remove old monolithic code** after validation
+
+## Document Generation Services
+
+### SWOT PowerPoint Service (JSZip)
+
+**Service**: `SwotPptxService`
+**Location**: `cdk/src/domains/business-plan/services/swot-pptx.service.ts`
+**Technology**: JSZip + OOXML manipulation
+
+#### Usage Pattern
+```typescript
+import { SwotPptxService } from '../business-plan/services/swot-pptx.service';
+
+const swotService = new SwotPptxService();
+const pptxBuffer = await swotService.generatePptx(swotData, businessPlanName);
+```
+
+#### Features
+- **Template-based**: Utilise des templates PPTX prédéfinis
+- **Dynamic Content**: Injection de contenu SWOT dynamique
+- **Styling**: Préservation du style et de la mise en forme
+- **Performance**: Génération rapide avec faible empreinte mémoire
+
+#### File Structure
+```
+cdk/src/domains/business-plan/services/
+├── swot-pptx.service.ts                 # Service principal
+├── swot-pptx.service.test.ts           # Tests unitaires complets
+└── templates/                          # Templates PPTX (si applicable)
+```
+
+### Solution Matrix PowerPoint Service (PptxGenJS)
+
+**Service**: `PptxGeneratorService`
+**Location**: `cdk/src/domains/solution-matrix/services/pptx-generator.service.js`
+**Technology**: PptxGenJS v3.12.0
+
+#### Usage Pattern
+```javascript
+const { generateSolutionMatrixPowerPoint } = require('./pptx-generator.service');
+
+const pptxBuffer = await generateSolutionMatrixPowerPoint(matrixData, fileName);
+```
+
+#### Features
+- **Legacy Support**: Maintient la compatibilité existante
+- **Rich Formatting**: Support avancé des styles PptxGenJS
+- **Stable**: Code éprouvé en production
+
+#### Migration Planning
+- **Status**: Stable, pas de migration immédiate prévue
+- **Future**: Migration vers JSZip planifiée pour uniformiser l'architecture
+- **Timeline**: À déterminer selon les priorités produit
+
+### Service Selection Guidelines
+
+#### ✅ Utiliser JSZip (SwotPptxService) pour :
+- **Nouveaux services** de génération PowerPoint
+- **Services nécessitant des performances** optimales
+- **Intégrations complexes** avec templates personnalisés
+- **Maintenance simplifiée** et moins de dépendances
+
+#### ✅ Conserver PptxGenJS pour :
+- **Solution Matrix** (service existant stable)
+- **Services legacy** fonctionnels sans problèmes
+- **Cas où la migration** représente un risque élevé
+
+#### 🔄 Migration Criteria
+Migrer vers JSZip quand :
+- **Performance issues** avec PptxGenJS
+- **Maintenance burden** devient trop élevé
+- **New features** nécessitent des capacités JSZip
+- **Team capacity** permet une migration sûre
+
+### Testing Strategies
+
+#### JSZip Services Testing
+```typescript
+describe('SwotPptxService', () => {
+  let service: SwotPptxService;
+
+  beforeEach(() => {
+    service = new SwotPptxService();
+  });
+
+  it('should generate valid PPTX buffer', async () => {
+    const result = await service.generatePptx(mockSwotData, 'Test Plan');
+    expect(result).toBeInstanceOf(Buffer);
+    expect(result.length).toBeGreaterThan(0);
+  });
+});
+```
+
+#### PptxGenJS Services Testing
+```typescript
+// Mock PptxGenJS for testing
+jest.mock('pptxgenjs', () => ({
+  __esModule: true,
+  default: jest.fn().mockImplementation(() => ({
+    addSlide: jest.fn(),
+    writeFile: jest.fn().mockResolvedValue(Buffer.from('mock-content'))
+  }))
+}));
+```
+
+### Performance Comparison
+
+| Aspect | JSZip | PptxGenJS |
+|--------|-------|-----------|
+| **Memory Usage** | ✅ Faible | ❌ Élevé |
+| **Generation Speed** | ✅ Rapide | ⚠️ Moyen |
+| **File Size** | ✅ Optimisé | ⚠️ Standard |
+| **Maintenance** | ✅ Simple | ❌ Complexe |
+| **Learning Curve** | ⚠️ Moyen | ✅ Facile |
+| **Template Support** | ✅ Excellent | ✅ Bon |
+
+### Best Practices
+
+#### ✅ DO
+- **Use JSZip for new services** requiring PowerPoint generation
+- **Test both buffer generation and file validity** in tests
+- **Implement proper error handling** for file generation failures
+- **Monitor memory usage** during large document generation
+- **Use templates** for consistent styling and branding
+
+#### ❌ DON'T
+- **Mix JSZip and PptxGenJS** in the same service
+- **Skip buffer validation** in tests
+- **Ignore memory leaks** during document generation
+- **Hardcode styles** - use templates or configuration
+- **Create temporary files** unnecessarily during generation
 
 ## Title Management and Fallback Rules
 
