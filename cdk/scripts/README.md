@@ -44,9 +44,18 @@ npm run generate-demo-content
 - `npm run clean-tables-content` - Nettoyage des tables DynamoDB
 - `npm run check-tables-status` - Vérification de l'état des tables
 
+### 🔧 Utilitaires de Développement
+- `pptx-utils/` - Utilitaires pour génération et validation PPTX
+  - `generate-swot-pptx.ts` - Générateur de référence SWOT PPTX
+  - `test-pptx-validity.ts` - Validateur de fichiers PPTX
+
 ## 📖 Documentation Détaillée
 
 Pour plus d'informations sur les scripts spécifiques :
+
+- [Utilitaires PPTX](./pptx-utils/README.md) - Génération et validation PowerPoint
+- [Scripts TypeScript](./README_TYPESCRIPT_SCRIPTS.md) - Guide des scripts TypeScript
+- [Rechargement Infrastructure](./README_RELOAD.md) - Guide de rechargement complet
 
 - **[SCRIPTS_SUMMARY.md](./SCRIPTS_SUMMARY.md)** - Résumé complet de tous les scripts disponibles
 - **[README_TYPESCRIPT_SCRIPTS.md](./README_TYPESCRIPT_SCRIPTS.md)** - Scripts TypeScript (configuration, utilisateurs)

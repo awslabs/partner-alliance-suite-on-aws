@@ -22,6 +22,7 @@
     "generate-frontend-config": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-frontend-config.ts",
     "create-test-user": "cross-env AWS_PROFILE=dev npx ts-node scripts/create-test-user.ts",
     "clean-retained-resources": "cross-env AWS_PROFILE=dev npx ts-node scripts/clean-retained-resources.ts",
+    "clean-src-js": "node scripts/clean-src-js.js",
     "reload": "cross-env AWS_PROFILE=dev npx ts-node scripts/reload.ts"
   },
   "devDependencies": {
@@ -54,6 +55,7 @@
     "constructs": "^10.0.0",
     "jszip": "^3.10.1",
     "node-fetch": "^3.3.2",
+    "pptxgenjs": "^4.0.1",
     "uuid": "^9.0.1"
   }
 }

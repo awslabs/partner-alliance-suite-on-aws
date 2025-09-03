@@ -1,45 +1,70 @@
-/**
- * Script pour corriger le service SWOT PPTX en utilisant la structure XML qui fonctionne
- * 
- * Ce script remplace la méthode createPptxFile dans SwotPptxService
- * pour utiliser la même structure XML que working-backwards-pptx.service.ts
- */
-
+import JSZip from 'jszip';
 import * as fs from 'fs';
 import * as path from 'path';
 
-const SWOT_SERVICE_PATH = 'src/domains/business-plan/services/swot-pptx.service.ts';
+/**
+ * Script utilitaire pour générer un PPTX SWOT simple avec 4 quadrants
+ * Basé sur la structure XML qui fonctionne
+ * 
+ * Usage:
+ *   cd cdk
+ *   npx ts-node scripts/pptx-utils/generate-swot-pptx.ts
+ */
 
-function fixSwotPptxService() {
-  console.log('🔧 Correction du service SWOT PPTX...');
+/**
+ * Configuration des couleurs pour les quadrants SWOT
+ */
+const SWOT_COLORS = {
+  strengths: { bg: 'E8F5E8', border: '4CAF50', text: '2E7D32' },    // Vert
+  weaknesses: { bg: 'FFEBEE', border: 'F44336', text: 'C62828' },   // Rouge
+  opportunities: { bg: 'E3F2FD', border: '2196F3', text: '1565C0' }, // Bleu
+  threats: { bg: 'FFF3E0', border: 'FF9800', text: 'E65100' }       // Orange
+};
+
+/**
+ * Labels français pour les catégories SWOT
+ */
+const SWOT_LABELS = {
+  strengths: 'FORCES',
+  weaknesses: 'FAIBLESSES',
+  opportunities: 'OPPORTUNITÉS',
+  threats: 'RISQUES'
+};
+
+/**
+ * Dimensions standard pour PowerPoint (16:9)
+ */
+const LAYOUT_CONFIG = {
+  slideWidth: 9144000,  // 10 pouces en EMU (English Metric Units)
+  slideHeight: 6858000, // 7.5 pouces en EMU
+  titleHeight: 457200,  // 0.5 pouce
+  marginTop: 571500,    // 0.625 pouce
+  marginSide: 228600,   // 0.25 pouce
+  marginBottom: 228600, // 0.25 pouce
+  quadrantSpacing: 114300 // 0.125 pouce entre quadrants
+};
+
+interface SwotData {
+  strengths: string[];
+  weaknesses: string[];
+  opportunities: string[];
+  threats: string[];
+}
+
+class SwotPptxGenerator {
   
-  // Vérifier que le fichier existe
-  if (!fs.existsSync(SWOT_SERVICE_PATH)) {
-    console.error(`❌ Fichier non trouvé: ${SWOT_SERVICE_PATH}`);
-    process.exit(1);
-  }
-  
-  // Lire le contenu actuel
-  const currentContent = fs.readFileSync(SWOT_SERVICE_PATH, 'utf8');
-  
-  // Nouvelle implémentation de createPptxFile basée sur la structure qui fonctionne
-  const newCreatePptxFileMethod = `  /**
-   * Crée le fichier PPTX avec JSZip - Version corrigée basée sur working-backwards-pptx.service.ts
+  /**
+   * Génère un fichier PPTX SWOT simple avec 4 quadrants
    */
-  private async createPptxFile(
-    title: string,
-    businessPlan: BusinessPlan,
-    swotByCategory: Record<SwotCategory, SwotItem[]>,
-    options: SwotExportOptions
-  ): Promise<Buffer> {
+  async generateSwotPptx(title: string, swotData: SwotData): Promise<Buffer> {
     const zip = new JSZip();
 
-    // Structure de base PPTX (identique à celle qui fonctionne dans working-backwards)
+    // Structure de base PPTX (identique à celle qui fonctionne)
     zip.file('[Content_Types].xml', this.getContentTypesXml());
     zip.file('_rels/.rels', this.getRelsXml());
     zip.file('ppt/_rels/presentation.xml.rels', this.getPresentationRelsXml());
     zip.file('ppt/presentation.xml', this.getPresentationXml());
-    zip.file('ppt/slides/slide1.xml', this.getSwotSlideXml(title, swotByCategory));
+    zip.file('ppt/slides/slide1.xml', this.getSwotSlideXml(title, swotData));
     zip.file('ppt/slides/_rels/slide1.xml.rels', this.getSlideRelsXml());
     zip.file('ppt/slideLayouts/slideLayout1.xml', this.getSlideLayoutXml());
     zip.file('ppt/slideLayouts/_rels/slideLayout1.xml.rels', this.getSlideLayoutRelsXml());
@@ -49,69 +74,12 @@ function fixSwotPptxService() {
 
     // Générer le buffer
     return await zip.generateAsync({ type: 'nodebuffer' });
-  }`;
-
-  // Nouvelles méthodes à ajouter (basées sur working-backwards-pptx.service.ts)
-  const newMethods = `
-  /**
-   * Génère le fichier [Content_Types].xml
-   */
-  private getContentTypesXml(): string {
-    return \`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-  <Default Extension="xml" ContentType="application/xml"/>
-  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>
-  <Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>
-  <Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>
-  <Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>
-  <Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>
-</Types>\`;
-  }
-
-  /**
-   * Génère le fichier _rels/.rels
-   */
-  private getRelsXml(): string {
-    return \`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>
-</Relationships>\`;
-  }
-
-  /**
-   * Génère le fichier ppt/_rels/presentation.xml.rels
-   */
-  private getPresentationRelsXml(): string {
-    return \`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>
-  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>
-  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>
-</Relationships>\`;
-  }
-
-  /**
-   * Génère le fichier ppt/presentation.xml
-   */
-  private getPresentationXml(): string {
-    return \`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
-  <p:sldMasterIdLst>
-    <p:sldMasterId id="2147483648" r:id="rId1"/>
-  </p:sldMasterIdLst>
-  <p:sldIdLst>
-    <p:sldId id="256" r:id="rId2"/>
-  </p:sldIdLst>
-  <p:sldSz cx="9144000" cy="6858000"/>
-  <p:notesSz cx="6858000" cy="9144000"/>
-</p:presentation>\`;
   }
 
   /**
    * Génère une slide SWOT avec les 4 quadrants
    */
-  private getSwotSlideXml(title: string, swotByCategory: Record<SwotCategory, SwotItem[]>): string {
+  private getSwotSlideXml(title: string, swotData: SwotData): string {
     const escapedTitle = this.escapeXml(title);
     
     // Calculer les dimensions des quadrants
@@ -141,7 +109,7 @@ function fixSwotPptxService() {
       }
     };
 
-    return \`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
   <p:cSld>
     <p:spTree>
@@ -168,8 +136,8 @@ function fixSwotPptxService() {
         </p:nvSpPr>
         <p:spPr>
           <a:xfrm>
-            <a:off x="\${LAYOUT_CONFIG.marginSide}" y="\${LAYOUT_CONFIG.marginTop}"/>
-            <a:ext cx="\${LAYOUT_CONFIG.slideWidth - (2 * LAYOUT_CONFIG.marginSide)}" cy="\${LAYOUT_CONFIG.titleHeight}"/>
+            <a:off x="${LAYOUT_CONFIG.marginSide}" y="${LAYOUT_CONFIG.marginTop}"/>
+            <a:ext cx="${LAYOUT_CONFIG.slideWidth - (2 * LAYOUT_CONFIG.marginSide)}" cy="${LAYOUT_CONFIG.titleHeight}"/>
           </a:xfrm>
         </p:spPr>
         <p:txBody>
@@ -181,37 +149,178 @@ function fixSwotPptxService() {
               <a:rPr lang="fr-FR" sz="2400" b="1">
                 <a:solidFill><a:srgbClr val="2C3E50"/></a:solidFill>
               </a:rPr>
-              <a:t>\${escapedTitle}</a:t>
+              <a:t>${escapedTitle}</a:t>
             </a:r>
           </a:p>
         </p:txBody>
       </p:sp>
       
-      \${this.createQuadrantXml('strengths', positions.strengths, quadrantWidth, quadrantHeight, swotByCategory.strengths)}
-      \${this.createQuadrantXml('weaknesses', positions.weaknesses, quadrantWidth, quadrantHeight, swotByCategory.weaknesses)}
-      \${this.createQuadrantXml('opportunities', positions.opportunities, quadrantWidth, quadrantHeight, swotByCategory.opportunities)}
-      \${this.createQuadrantXml('threats', positions.threats, quadrantWidth, quadrantHeight, swotByCategory.threats)}
+      ${this.createQuadrantXml('strengths', positions.strengths, quadrantWidth, quadrantHeight, swotData.strengths)}
+      ${this.createQuadrantXml('weaknesses', positions.weaknesses, quadrantWidth, quadrantHeight, swotData.weaknesses)}
+      ${this.createQuadrantXml('opportunities', positions.opportunities, quadrantWidth, quadrantHeight, swotData.opportunities)}
+      ${this.createQuadrantXml('threats', positions.threats, quadrantWidth, quadrantHeight, swotData.threats)}
     </p:spTree>
   </p:cSld>
   <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
-</p:sld>\`;
+</p:sld>`;
+  }
+
+  /**
+   * Crée le XML pour un quadrant SWOT
+   */
+  private createQuadrantXml(
+    category: keyof typeof SWOT_COLORS,
+    position: { x: number; y: number },
+    width: number,
+    height: number,
+    items: string[]
+  ): string {
+    const colors = SWOT_COLORS[category];
+    const label = SWOT_LABELS[category];
+    const shapeId = this.getShapeId(category);
+    
+    // Créer le contenu des items
+    const itemsText = items.map(item => `• ${this.escapeXml(item)}`).join('\\n');
+    
+    return `
+      <!-- Quadrant ${category} -->
+      <p:sp>
+        <p:nvSpPr>
+          <p:cNvPr id="${shapeId}" name="${category}"/>
+          <p:cNvSpPr/>
+          <p:nvPr/>
+        </p:nvSpPr>
+        <p:spPr>
+          <a:xfrm>
+            <a:off x="${position.x}" y="${position.y}"/>
+            <a:ext cx="${width}" cy="${height}"/>
+          </a:xfrm>
+          <a:prstGeom prst="rect">
+            <a:avLst/>
+          </a:prstGeom>
+          <a:solidFill>
+            <a:srgbClr val="${colors.bg}"/>
+          </a:solidFill>
+          <a:ln w="12700">
+            <a:solidFill>
+              <a:srgbClr val="${colors.border}"/>
+            </a:solidFill>
+          </a:ln>
+        </p:spPr>
+        <p:txBody>
+          <a:bodyPr wrap="square" rtlCol="0" anchor="t" lIns="114300" tIns="114300" rIns="114300" bIns="114300">
+            <a:spAutoFit/>
+          </a:bodyPr>
+          <a:lstStyle/>
+          <a:p>
+            <a:pPr algn="ctr"/>
+            <a:r>
+              <a:rPr lang="fr-FR" sz="1800" b="1">
+                <a:solidFill>
+                  <a:srgbClr val="${colors.text}"/>
+                </a:solidFill>
+              </a:rPr>
+              <a:t>${label}</a:t>
+            </a:r>
+          </a:p>
+          ${itemsText ? `<a:p>
+            <a:pPr algn="l" marL="228600"/>
+            <a:r>
+              <a:rPr lang="fr-FR" sz="1200">
+                <a:solidFill>
+                  <a:srgbClr val="${colors.text}"/>
+                </a:solidFill>
+              </a:rPr>
+              <a:t>${itemsText}</a:t>
+            </a:r>
+          </a:p>` : ''}
+        </p:txBody>
+      </p:sp>`;
+  }
+
+  /**
+   * Retourne l'ID de forme pour une catégorie
+   */
+  private getShapeId(category: keyof typeof SWOT_COLORS): number {
+    const ids = {
+      strengths: 3,
+      weaknesses: 4,
+      opportunities: 5,
+      threats: 6
+    };
+    return ids[category];
+  }
+
+  /**
+   * Génère le fichier [Content_Types].xml
+   */
+  private getContentTypesXml(): string {
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>
+  <Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>
+  <Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>
+  <Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>
+  <Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>
+</Types>`;
+  }
+
+  /**
+   * Génère le fichier _rels/.rels
+   */
+  private getRelsXml(): string {
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>
+</Relationships>`;
+  }
+
+  /**
+   * Génère le fichier ppt/_rels/presentation.xml.rels
+   */
+  private getPresentationRelsXml(): string {
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>
+</Relationships>`;
+  }
+
+  /**
+   * Génère le fichier ppt/presentation.xml
+   */
+  private getPresentationXml(): string {
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:sldMasterIdLst>
+    <p:sldMasterId id="2147483648" r:id="rId1"/>
+  </p:sldMasterIdLst>
+  <p:sldIdLst>
+    <p:sldId id="256" r:id="rId2"/>
+  </p:sldIdLst>
+  <p:sldSz cx="9144000" cy="6858000"/>
+  <p:notesSz cx="6858000" cy="9144000"/>
+</p:presentation>`;
   }
 
   /**
    * Génère le fichier ppt/slides/_rels/slide1.xml.rels
    */
   private getSlideRelsXml(): string {
-    return \`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
-</Relationships>\`;
+</Relationships>`;
   }
 
   /**
    * Génère le fichier ppt/slideLayouts/slideLayout1.xml
    */
   private getSlideLayoutXml(): string {
-    return \`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" preserve="1">
   <p:cSld name="Blank">
     <p:spTree>
@@ -231,24 +340,24 @@ function fixSwotPptxService() {
     </p:spTree>
   </p:cSld>
   <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
-</p:sldLayout>\`;
+</p:sldLayout>`;
   }
 
   /**
    * Génère le fichier ppt/slideLayouts/_rels/slideLayout1.xml.rels
    */
   private getSlideLayoutRelsXml(): string {
-    return \`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>
-</Relationships>\`;
+</Relationships>`;
   }
 
   /**
    * Génère le fichier ppt/slideMasters/slideMaster1.xml
    */
   private getSlideMasterXml(): string {
-    return \`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
   <p:cSld>
     <p:bg>
@@ -314,27 +423,27 @@ function fixSwotPptxService() {
       <a:defPPr>
         <a:defRPr lang="fr-FR"/>
       </a:defPPr>
-    </p:otherStyle>
+    </a:otherStyle>
   </p:txStyles>
-</p:sldMaster>\`;
+</p:sldMaster>`;
   }
 
   /**
    * Génère le fichier ppt/slideMasters/_rels/slideMaster1.xml.rels
    */
   private getSlideMasterRelsXml(): string {
-    return \`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>
-</Relationships>\`;
+</Relationships>`;
   }
 
   /**
    * Génère le fichier ppt/theme/theme1.xml
    */
   private getThemeXml(): string {
-    return \`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office Theme">
   <a:themeElements>
     <a:clrScheme name="Office">
@@ -501,134 +610,90 @@ function fixSwotPptxService() {
       </a:bgFillStyleLst>
     </a:fmtScheme>
   </a:themeElements>
-</a:theme>\`;
-  }`;
+</a:theme>`;
+  }
 
-  // Trouver et remplacer la méthode createPptxFile existante
-  const createPptxFileRegex = /\/\*\*[\s\S]*?\*\/\s*private\s+async\s+createPptxFile\([\s\S]*?\n  \}/;
-  
-  if (!createPptxFileRegex.test(currentContent)) {
-    console.error('❌ Impossible de trouver la méthode createPptxFile existante');
+  /**
+   * Échappe les caractères XML spéciaux
+   */
+  private escapeXml(text: string): string {
+    if (!text) return '';
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+}
+
+// Script principal
+async function main() {
+  try {
+    console.log('🚀 Génération d\'un PPTX SWOT simple...');
+    
+    const generator = new SwotPptxGenerator();
+    
+    // Données SWOT d'exemple
+    const swotData: SwotData = {
+      strengths: [
+        'Équipe expérimentée',
+        'Technologie innovante',
+        'Forte position sur le marché'
+      ],
+      weaknesses: [
+        'Ressources limitées',
+        'Dépendance aux partenaires',
+        'Processus internes à améliorer'
+      ],
+      opportunities: [
+        'Marché en croissance',
+        'Nouvelles technologies émergentes',
+        'Expansion internationale possible'
+      ],
+      threats: [
+        'Concurrence accrue',
+        'Changements réglementaires',
+        'Instabilité économique'
+      ]
+    };
+    
+    const buffer = await generator.generateSwotPptx(
+      'Analyse SWOT - Test Simple',
+      swotData
+    );
+    
+    console.log(`✅ Fichier généré: ${buffer.length} bytes`);
+    
+    // Sauvegarder le fichier dans le dossier output
+    const outputDir = path.join(__dirname, '../../output');
+    if (!fs.existsSync(outputDir)) {
+      fs.mkdirSync(outputDir, { recursive: true });
+    }
+    
+    const filename = path.join(outputDir, `swot-test-${Date.now()}.pptx`);
+    fs.writeFileSync(filename, buffer);
+    console.log(`💾 Fichier sauvegardé: ${filename}`);
+    
+    // Vérifier la signature ZIP
+    const signature = buffer.subarray(0, 4);
+    console.log(`🔍 Signature ZIP: ${signature.toString('hex')} (devrait être 504b0304)`);
+    
+    if (signature.toString('hex') === '504b0304') {
+      console.log('✅ Signature ZIP correcte');
+    } else {
+      console.log('❌ Signature ZIP incorrecte');
+    }
+    
+  } catch (error) {
+    console.error('❌ Erreur:', error);
     process.exit(1);
   }
-
-  // Remplacer la méthode createPptxFile
-  let newContent = currentContent.replace(createPptxFileRegex, newCreatePptxFileMethod);
-
-  // Supprimer les anciennes méthodes de structure PPTX si elles existent
-  const methodsToRemove = [
-    'createPptxStructure',
-    'createEmptySlide',
-    'createSwotSlide',
-    'createMinimalSlideMaster',
-    'createMinimalSlideLayout',
-    'createMinimalTheme'
-  ];
-
-  methodsToRemove.forEach(methodName => {
-    const methodRegex = new RegExp(`\\s*\\/\\*\\*[\\s\\S]*?\\*\\/\\s*private\\s+${methodName}\\([\\s\\S]*?\\n  \\}`, 'g');
-    newContent = newContent.replace(methodRegex, '');
-  });
-
-  // Ajouter les nouvelles méthodes avant la dernière accolade de la classe
-  const lastBraceIndex = newContent.lastIndexOf('}');
-  newContent = newContent.slice(0, lastBraceIndex) + newMethods + '\n' + newContent.slice(lastBraceIndex);
-
-  // Corriger la méthode createQuadrantXml pour utiliser la bonne structure
-  const correctedCreateQuadrantXml = `  /**
-   * Crée le XML pour un quadrant SWOT - Version corrigée
-   */
-  private createQuadrantXml(
-    category: SwotCategory,
-    position: { x: number; y: number },
-    width: number,
-    height: number,
-    items: SwotItem[]
-  ): string {
-    const colors = SWOT_COLORS[category];
-    const label = SWOT_LABELS[category];
-    const shapeId = this.getShapeId(category);
-    
-    // Créer le contenu des items
-    const itemsText = items.map(item => \`• \${this.escapeXml(item.description)}\`).join('\\n');
-    
-    return \`
-      <!-- Quadrant \${category} -->
-      <p:sp>
-        <p:nvSpPr>
-          <p:cNvPr id="\${shapeId}" name="\${category}"/>
-          <p:cNvSpPr/>
-          <p:nvPr/>
-        </p:nvSpPr>
-        <p:spPr>
-          <a:xfrm>
-            <a:off x="\${position.x}" y="\${position.y}"/>
-            <a:ext cx="\${width}" cy="\${height}"/>
-          </a:xfrm>
-          <a:prstGeom prst="rect">
-            <a:avLst/>
-          </a:prstGeom>
-          <a:solidFill>
-            <a:srgbClr val="\${colors.bg}"/>
-          </a:solidFill>
-          <a:ln w="12700">
-            <a:solidFill>
-              <a:srgbClr val="\${colors.border}"/>
-            </a:solidFill>
-          </a:ln>
-        </p:spPr>
-        <p:txBody>
-          <a:bodyPr wrap="square" rtlCol="0" anchor="t" lIns="114300" tIns="114300" rIns="114300" bIns="114300">
-            <a:spAutoFit/>
-          </a:bodyPr>
-          <a:lstStyle/>
-          <a:p>
-            <a:pPr algn="ctr"/>
-            <a:r>
-              <a:rPr lang="fr-FR" sz="1800" b="1">
-                <a:solidFill>
-                  <a:srgbClr val="\${colors.text}"/>
-                </a:solidFill>
-              </a:rPr>
-              <a:t>\${label}</a:t>
-            </a:r>
-          </a:p>
-          \${itemsText ? \`<a:p>
-            <a:pPr algn="l" marL="228600"/>
-            <a:r>
-              <a:rPr lang="fr-FR" sz="1200">
-                <a:solidFill>
-                  <a:srgbClr val="\${colors.text}"/>
-                </a:solidFill>
-              </a:rPr>
-              <a:t>\${itemsText}</a:t>
-            </a:r>
-          </a:p>\` : ''}
-        </p:txBody>
-      </p:sp>\`;
-  }`;
-
-  // Remplacer la méthode createQuadrantXml existante
-  const createQuadrantXmlRegex = /\/\*\*[\s\S]*?\*\/\s*private\s+createQuadrantXml\([\s\S]*?\n  \}/;
-  if (createQuadrantXmlRegex.test(newContent)) {
-    newContent = newContent.replace(createQuadrantXmlRegex, correctedCreateQuadrantXml);
-  }
-
-  // Créer une sauvegarde
-  const backupPath = SWOT_SERVICE_PATH + '.backup';
-  fs.writeFileSync(backupPath, currentContent);
-  console.log(`📋 Sauvegarde créée: ${backupPath}`);
-
-  // Écrire le nouveau contenu
-  fs.writeFileSync(SWOT_SERVICE_PATH, newContent);
-  console.log(`✅ Service SWOT PPTX corrigé: ${SWOT_SERVICE_PATH}`);
-  
-  console.log('\n🎉 Correction terminée !');
-  console.log('💡 Le service SWOT PPTX utilise maintenant la même structure XML que working-backwards-pptx.service.ts');
-  console.log('🔧 Vous pouvez maintenant tester la génération PPTX SWOT');
 }
 
-// Exécuter le script
+// Exécuter le script si appelé directement
 if (require.main === module) {
-  fixSwotPptxService();
+  main();
 }
+
+export { SwotPptxGenerator };

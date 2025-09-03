@@ -121,7 +121,13 @@ cdk.out
 *.d.ts
 *.js
 !jest.config.js
+!scripts/*.js
 *.js.map
+
+# Prevent compilation in src/ (should only contain TypeScript)
+src/**/*.js
+src/**/*.d.ts
+src/**/*.js.map
 
 # Test output
 test-results/

@@ -3,7 +3,11 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 /**
- * Script pour tester la validité d'un fichier PPTX généré
+ * Script utilitaire pour tester la validité d'un fichier PPTX généré
+ * 
+ * Usage:
+ *   cd cdk
+ *   npx ts-node scripts/pptx-utils/test-pptx-validity.ts [fichier.pptx]
  */
 
 async function testPptxValidity(filename: string) {
@@ -116,27 +120,36 @@ async function main() {
   let fileToTest: string;
   
   if (targetFile) {
-    // Utiliser le fichier spécifié
-    fileToTest = targetFile;
+    // Utiliser le fichier spécifié (peut être un chemin relatif ou absolu)
+    fileToTest = path.resolve(targetFile);
     console.log(`🎯 Test du fichier spécifié: ${fileToTest}`);
   } else {
-    // Chercher le fichier PPTX le plus récent
-    const files = fs.readdirSync('.')
-      .filter(f => (f.startsWith('simple-test-') || f.startsWith('swot-test-')) && f.endsWith('.pptx'))
+    // Chercher le fichier PPTX le plus récent dans le dossier output
+    const outputDir = path.join(__dirname, '../../output');
+    
+    if (!fs.existsSync(outputDir)) {
+      console.log('❌ Dossier output non trouvé');
+      console.log('💡 Exécutez d\'abord: npx ts-node scripts/pptx-utils/generate-swot-pptx.ts');
+      process.exit(1);
+    }
+    
+    const files = fs.readdirSync(outputDir)
+      .filter(f => f.endsWith('.pptx'))
       .map(f => ({
         name: f,
-        time: fs.statSync(f).mtime
+        fullPath: path.join(outputDir, f),
+        time: fs.statSync(path.join(outputDir, f)).mtime
       }))
       .sort((a, b) => b.time.getTime() - a.time.getTime());
     
     if (files.length === 0) {
-      console.log('❌ Aucun fichier test PPTX trouvé');
-      console.log('💡 Exécutez d\'abord: npx ts-node generate-simple-pptx.ts ou npx ts-node generate-swot-pptx.ts');
+      console.log('❌ Aucun fichier PPTX trouvé dans le dossier output');
+      console.log('💡 Exécutez d\'abord: npx ts-node scripts/pptx-utils/generate-swot-pptx.ts');
       process.exit(1);
     }
     
-    fileToTest = files[0].name;
-    console.log(`🎯 Test du fichier le plus récent: ${fileToTest}`);
+    fileToTest = files[0].fullPath;
+    console.log(`🎯 Test du fichier le plus récent: ${files[0].name}`);
   }
   
   const isValid = await testPptxValidity(fileToTest);
@@ -154,3 +167,5 @@ async function main() {
 if (require.main === module) {
   main();
 }
+
+export { testPptxValidity };
