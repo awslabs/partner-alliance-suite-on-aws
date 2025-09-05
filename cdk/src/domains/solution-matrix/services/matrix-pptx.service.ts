@@ -120,20 +120,20 @@ export class MatrixPptxService {
       }
     });
 
-    // Valider les données de roadmap si présentes
-    if (options.includeRoadmap && roadmapData) {
-      if (!roadmapData.startQuarter || !roadmapData.endQuarter) {
-        throw new Error('Roadmap startQuarter and endQuarter are required');
-      }
+    // Validation roadmap temporairement désactivée - sera implémentée dans un export dédié
+    // if (options.includeRoadmap && roadmapData) {
+    //   if (!roadmapData.startQuarter || !roadmapData.endQuarter) {
+    //     throw new Error('Roadmap startQuarter and endQuarter are required');
+    //   }
 
-      if (!Array.isArray(roadmapData.workstreams)) {
-        throw new Error('Roadmap workstreams must be an array');
-      }
+    //   if (!Array.isArray(roadmapData.workstreams)) {
+    //     throw new Error('Roadmap workstreams must be an array');
+    //   }
 
-      if (!Array.isArray(roadmapData.quarters) || roadmapData.quarters.length === 0) {
-        throw new Error('Roadmap quarters are required and must be a non-empty array');
-      }
-    }
+    //   if (!Array.isArray(roadmapData.quarters) || roadmapData.quarters.length === 0) {
+    //     throw new Error('Roadmap quarters are required and must be a non-empty array');
+    //   }
+    // }
   }
 
   /**
@@ -157,11 +157,11 @@ export class MatrixPptxService {
       slides.push(this.getMatrixSlideXml(title, matrixData, slideCount));
     }
 
-    // Slide 2: Roadmap (si incluse et données disponibles)
-    if (options.includeRoadmap && roadmapData) {
-      slideCount++;
-      slides.push(this.getRoadmapSlideXml(`Roadmap - ${matrixData.name}`, roadmapData, slideCount));
-    }
+    // Slide 2: Roadmap (temporairement désactivé - sera implémenté dans un export dédié)
+    // if (options.includeRoadmap && roadmapData) {
+    //   slideCount++;
+    //   slides.push(this.getRoadmapSlideXml(`Roadmap - ${matrixData.name}`, roadmapData, slideCount));
+    // }
 
     // Si aucune slide n'est générée, créer une slide par défaut
     if (slides.length === 0) {
