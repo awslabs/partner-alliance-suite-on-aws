@@ -1,74 +1,76 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import type { ExportRequest, ExportResponse } from '../types/export.types';
+import { MatrixPptxService } from '../services/matrix-pptx.service';
+
+import { withErrorHandling } from '../../../shared/utils/error.utils';
+import { corsResponse, errorResponse } from '../../../shared/utils/response.utils';
 
 /**
  * Handler pour l'export PPTX des matrices de solutions
  */
-export const exportHandler = async (
-  event: APIGatewayProxyEvent
-): Promise<APIGatewayProxyResult> => {
+export const exportHandler = withErrorHandling(async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+  console.log('🚀 Export handler called - v2.1', { method: event.httpMethod, path: event.path });
+  
+  // Gestion CORS pour les requêtes OPTIONS
+  if (event.httpMethod === 'OPTIONS') {
+    return corsResponse(200, { message: 'CORS preflight successful' });
+  }
 
   // Vérifier la méthode HTTP
   if (event.httpMethod !== 'POST') {
-    return createErrorResponse(405, 'Method Not Allowed');
+    return errorResponse('METHOD_NOT_ALLOWED', 'Method Not Allowed', 405);
   }
 
   // Extraire l'ID de la matrice
   const matrixId = event.pathParameters?.id;
   if (!matrixId) {
-    return createErrorResponse(400, 'Matrix ID is required');
+    return errorResponse('MISSING_MATRIX_ID', 'Matrix ID is required', 400);
   }
 
-  try {
-    // Parser le body de la requête
-    if (!event.body) {
-      return createErrorResponse(400, 'Request body is required');
-    }
-
-    const exportRequest: ExportRequest = JSON.parse(event.body);
-
-    // Valider la requête
-    const validationError = validateExportRequest(exportRequest);
-    if (validationError) {
-      return createErrorResponse(400, validationError);
-    }
-
-    // TODO: Implémenter l'export PPTX avec JSZip comme pour Working Backwards
-    return createErrorResponse(501, 'PPTX export for Solution Matrix not yet implemented with new JSZip solution');
-
-
-  } catch (error: any) {
-    console.error('Error in export handler:', {
-      error: error.message,
-      stack: error.stack,
-      matrixId,
-      requestBody: event.body ? JSON.parse(event.body) : null
-    });
-
-    // Gestion d'erreur simplifiée
-
-    // Erreur générique avec plus de détails
-    const errorMessage = error.message || 'Unknown error during export generation';
-    return createErrorResponse(500, `Internal server error: ${errorMessage}`);
+  // Parser le body de la requête
+  if (!event.body) {
+    return errorResponse('MISSING_REQUEST_BODY', 'Request body is required', 400);
   }
-};
 
-/**
- * Handler pour les requêtes OPTIONS (CORS preflight)
- */
-export const exportOptionsHandler = async (
-  event: APIGatewayProxyEvent
-): Promise<APIGatewayProxyResult> => {
+  const exportRequest: ExportRequest = JSON.parse(event.body);
+
+  // Valider la requête
+  const validationError = validateExportRequest(exportRequest);
+  if (validationError) {
+    return errorResponse('VALIDATION_ERROR', validationError, 400);
+  }
+
+  // Générer le fichier PPTX avec le nouveau service JSZip
+  const matrixPptxService = new MatrixPptxService();
+  const pptxBuffer = await matrixPptxService.generatePptx(
+    exportRequest.matrixData,
+    exportRequest.roadmapData,
+    exportRequest.options
+  );
+
+  // Générer le nom du fichier
+  const fileName = generateFileName(exportRequest.matrixData.name, exportRequest.options);
+
+  // Calculer la taille du fichier en MB pour les métriques
+  const fileSizeInMB = pptxBuffer.length / (1024 * 1024);
+
+  // Logger les métriques d'export
+  logExportMetrics(matrixId, exportRequest.options, fileSizeInMB, Date.now());
+
+  // Retourner le fichier PPTX encodé en base64
   return {
     statusCode: 200,
     headers: {
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      'Content-Disposition': `attachment; filename=\"${fileName}\"`,
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
       'Access-Control-Allow-Methods': 'POST,OPTIONS'
     },
-    body: ''
+    body: pptxBuffer.toString('base64'),
+    isBase64Encoded: true
   };
-};
+});
 
 /**
  * Valide la requête d'export
@@ -121,7 +123,7 @@ function validateExportRequest(request: ExportRequest): string | null {
  * Génère le nom du fichier d'export
  */
 function generateFileName(matrixName: string, options: any): string {
-  const sanitizedName = matrixName.replace(/[^a-zA-Z0-9\-_]/g, '_');
+  const sanitizedName = matrixName.replace(/[^a-zA-Z0-9\\-_]/g, '_');
   const timestamp = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
   
   let suffix = '';
@@ -137,31 +139,6 @@ function generateFileName(matrixName: string, options: any): string {
 }
 
 /**
- * Crée une réponse d'erreur standardisée
- */
-function createErrorResponse(
-  statusCode: number, 
-  message: string, 
-  errorCode?: string
-): APIGatewayProxyResult {
-  const response: ExportResponse = {
-    success: false,
-    error: message
-  };
-
-  return {
-    statusCode,
-    headers: {
-      'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
-      'Access-Control-Allow-Methods': 'POST,OPTIONS'
-    },
-    body: JSON.stringify(response)
-  };
-}
-
-/**
  * Utilitaire pour logger les métriques d'export
  */
 function logExportMetrics(
@@ -170,4 +147,10 @@ function logExportMetrics(
   fileSizeInMB: number,
   duration: number
 ): void {
+  console.log('📊 Export metrics:', {
+    matrixId,
+    options,
+    fileSizeInMB: fileSizeInMB.toFixed(2),
+    duration
+  });
 }

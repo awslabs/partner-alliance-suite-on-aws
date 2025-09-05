@@ -17,6 +17,13 @@ import type {
   CreateMilestoneRequest,
   UpdateMilestoneRequest
 } from '$lib/types/solution-matrix';
+import type {
+  ExportOptions,
+  ExportRequest,
+  MatrixExportData,
+  RoadmapExportData,
+  CellExportData
+} from '$lib/types/export.types';
 
 export class SolutionMatrixService {
   private static readonly BASE_PATH = '/solution-matrix';
@@ -302,5 +309,135 @@ export class SolutionMatrixService {
   static async resetHorizontalVotes(matrixId: string, horizontalIndex: number): Promise<SolutionMatrix> {
     const response = await apiService.delete(`${this.BASE_PATH}/${matrixId}/vote/horizontal/${horizontalIndex}`);
     return response.data;
+  }
+
+  // Méthodes d'export
+
+  /**
+   * Exporter une matrice au format PPTX
+   */
+  static async exportToPptx(matrixId: string, options: ExportOptions): Promise<Blob> {
+    // Récupérer les données de la matrice
+    const matrix = await this.getById(matrixId);
+    
+    // Préparer les données d'export
+    const exportRequest = await this.prepareExportData(matrix, options);
+    
+    // Appeler l'API d'export
+    const blob = await apiService.postDownloadFile(
+      `${this.BASE_PATH}/${matrixId}/export/pptx`,
+      exportRequest
+    );
+    
+    return blob;
+  }
+
+  /**
+   * Préparer les données pour l'export
+   */
+  private static async prepareExportData(matrix: SolutionMatrix, options: ExportOptions): Promise<ExportRequest> {
+    // Convertir les données de la matrice au format d'export
+    const matrixData: MatrixExportData = {
+      name: matrix.name,
+      description: matrix.description,
+      verticals: matrix.verticals,
+      horizontals: matrix.horizontals,
+      cells: this.convertCellsForExport(matrix.cells),
+      voting: matrix.voting,
+      status: matrix.status,
+      createdAt: matrix.createdAt,
+      updatedAt: matrix.updatedAt
+    };
+
+    // Convertir les données de roadmap si nécessaire
+    let roadmapData: RoadmapExportData | undefined;
+    if (options.includeRoadmap && matrix.roadmap) {
+      roadmapData = this.convertRoadmapForExport(matrix.roadmap);
+    }
+
+    return {
+      matrixData,
+      roadmapData,
+      options
+    };
+  }
+
+  /**
+   * Convertir les cellules de la matrice pour l'export
+   */
+  private static convertCellsForExport(cells: any[][]): CellExportData[][] {
+    return cells.map(row => 
+      row.map(cell => ({
+        customTexts: cell?.content?.customTexts?.map((item: any) => item.text) || [],
+        customNote: cell?.content?.customNote || '',
+        linkedReferences: cell?.content?.linkedReferences?.map((ref: any) => ref.displayName || ref.id) || [],
+        linkedOfferings: cell?.content?.linkedOfferings?.map((off: any) => off.displayName || off.id) || [],
+        isEmpty: !cell?.content?.customTexts?.length && 
+                 !cell?.content?.customNote && 
+                 !cell?.content?.linkedReferences?.length && 
+                 !cell?.content?.linkedOfferings?.length
+      }))
+    );
+  }
+
+  /**
+   * Convertir la roadmap pour l'export
+   */
+  private static convertRoadmapForExport(roadmap: RoadmapConfig): RoadmapExportData {
+    // Générer la liste des trimestres
+    const quarters = this.generateQuartersList(roadmap.startQuarter, roadmap.endQuarter);
+
+    return {
+      startQuarter: roadmap.startQuarter,
+      endQuarter: roadmap.endQuarter,
+      quarters,
+      workstreams: roadmap.workstreams.map(ws => ({
+        name: ws.name,
+        color: ws.color,
+        activities: ws.activities.map(activity => ({
+          name: activity.name,
+          description: activity.description,
+          startQuarter: activity.startQuarter,
+          endQuarter: activity.endQuarter,
+          status: activity.status
+        })),
+        milestones: ws.milestones.map(milestone => ({
+          name: milestone.name,
+          description: milestone.description,
+          quarter: milestone.quarter,
+          status: milestone.status
+        }))
+      }))
+    };
+  }
+
+  /**
+   * Générer la liste des trimestres entre deux trimestres
+   */
+  private static generateQuartersList(startQuarter: string, endQuarter: string): string[] {
+    const quarters: string[] = [];
+    
+    // Parser les trimestres (format "Q1 2024")
+    const parseQuarter = (quarter: string) => {
+      const [q, year] = quarter.split(' ');
+      return { quarter: parseInt(q.substring(1)), year: parseInt(year) };
+    };
+
+    const start = parseQuarter(startQuarter);
+    const end = parseQuarter(endQuarter);
+    
+    let current = { ...start };
+    
+    while (current.year < end.year || (current.year === end.year && current.quarter <= end.quarter)) {
+      quarters.push(`Q${current.quarter} ${current.year}`);
+      
+      current.quarter++;
+      if (current.quarter > 4) {
+        current.quarter = 1;
+        current.year++;
+      }
+    }
+    
+    return quarters;
   }
 }

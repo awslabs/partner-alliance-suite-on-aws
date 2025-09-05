@@ -10,6 +10,7 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { createMatrixActions } from '$lib/components/ui/ActionBar/contexts.js';
+  import MatrixExportButton from '$lib/components/matrix/MatrixExportButton.svelte';
 
   // Paramètres
   $: matrixId = $page.params.id;
@@ -79,6 +80,19 @@
     deleteLoading
   });
 
+  // Gestion des événements d'export
+  const handleExportStart = () => {
+    logger.info('Début export PPTX matrice', { matrixId });
+  };
+
+  const handleExportSuccess = (event: CustomEvent<{ fileName: string }>) => {
+    logger.info('Export PPTX matrice réussi', { matrixId, fileName: event.detail.fileName });
+  };
+
+  const handleExportError = (event: CustomEvent<{ error: string }>) => {
+    logger.error('Erreur export PPTX matrice', new Error(event.detail.error), { matrixId });
+  };
+
   onMount(() => {
     loadMatrix();
   });
@@ -115,6 +129,15 @@
   />
 
   <div class="container mx-auto px-4 py-8">
+    <!-- Bouton d'export -->
+    <div class="mb-6 flex justify-end">
+      <MatrixExportButton 
+        {matrix}
+        on:exportStart={handleExportStart}
+        on:exportSuccess={handleExportSuccess}
+        on:exportError={handleExportError}
+      />
+    </div>
 
     <div class="grid gap-6">
       <!-- Informations générales -->

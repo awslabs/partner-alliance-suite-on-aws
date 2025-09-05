@@ -1,8 +1,7 @@
-// Types pour la fonction d'export PPTX/PDF
-// Synchronisés avec le backend
+// Types pour l'export PPTX/PDF - Frontend
+// Synchronisés avec cdk/src/domains/solution-matrix/types/export.types.ts
 
 export type ExportFormat = 'pptx' | 'pdf';
-export type ExportStatus = 'idle' | 'preparing' | 'generating' | 'downloading' | 'success' | 'error';
 
 export interface ExportOptions {
   includeMatrix: boolean;
@@ -10,18 +9,7 @@ export interface ExportOptions {
   customTitle?: string;
 }
 
-export interface ExportType {
-  id: string;
-  label: string;
-  icon: string;
-  format: ExportFormat;
-  enabled: boolean;
-  includeMatrix: boolean;
-  includeRoadmap: boolean;
-  description?: string;
-}
-
-// Données formatées pour l'export
+// Données préparées côté frontend pour l'export
 export interface MatrixExportData {
   name: string;
   description?: string;
@@ -74,32 +62,37 @@ export interface MilestoneExportData {
   status: string;
 }
 
-// Requête d'export vers l'API
+// Requête d'export envoyée à l'API
 export interface ExportRequest {
   matrixData: MatrixExportData;
   roadmapData?: RoadmapExportData;
   options: ExportOptions;
 }
 
-// État de l'export dans le composant
-export interface ExportState {
-  status: ExportStatus;
-  progress?: number;
-  error?: string;
+// Réponse de l'API d'export
+export interface ExportResponse {
+  success: boolean;
   fileName?: string;
+  error?: string;
+  fileSize?: number;
 }
 
-// Configuration du composant ExportManager
-export interface ExportManagerProps {
-  matrixId: string;
-  availableExports?: ExportType[];
-  className?: string;
+// Erreurs spécifiques à l'export
+export class ExportError extends Error {
+  constructor(
+    message: string,
+    public code: string,
+    public details?: any
+  ) {
+    super(message);
+    this.name = 'ExportError';
+  }
 }
 
-// Événements émis par le composant
-export interface ExportEvents {
-  'export-start': { format: ExportFormat; options: ExportOptions };
-  'export-progress': { progress: number };
-  'export-success': { fileName: string; format: ExportFormat };
-  'export-error': { error: string; format: ExportFormat };
-}
+export const ExportErrorCodes = {
+  INVALID_DATA: 'INVALID_DATA',
+  GENERATION_FAILED: 'GENERATION_FAILED',
+  FILE_TOO_LARGE: 'FILE_TOO_LARGE',
+  UNSUPPORTED_FORMAT: 'UNSUPPORTED_FORMAT',
+  MISSING_DEPENDENCIES: 'MISSING_DEPENDENCIES'
+} as const;

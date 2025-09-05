@@ -4,5 +4,8 @@ export * from '../../shared-types';
 // Re-export service types
 export type { BedrockModel } from '../services/bedrock.service';
 
+// Re-export export types
+export * from './export.types';
+
 // Import SvelteKit mocks for TypeScript checking
 import './sveltekit-mocks';

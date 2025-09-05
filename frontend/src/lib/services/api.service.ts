@@ -391,6 +391,15 @@ export class ApiService {
 
       // Utiliser l'instance sans intercepteurs
       const response = await this.downloadClient.post(url, data, config);
+      
+      console.log('📥 Réponse reçue:', {
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers,
+        dataType: typeof response.data,
+        dataConstructor: response.data?.constructor?.name,
+        dataLength: response.data?.byteLength || response.data?.length
+      });
 
       // Traitement des données reçues avec décodage Base64 automatique
       return this.processDownloadResponse(response.data);
@@ -404,8 +413,14 @@ export class ApiService {
   /**
    * Traite la réponse de téléchargement avec décodage Base64 automatique
    */
-  private processDownloadResponse(arrayBuffer: ArrayBuffer): Blob {
-    const bytes = new Uint8Array(arrayBuffer);
+  private processDownloadResponse(data: any): Blob {
+    // Vérifier que les données sont bien un ArrayBuffer
+    if (!(data instanceof ArrayBuffer)) {
+      console.error('Données reçues ne sont pas un ArrayBuffer:', typeof data, data);
+      throw new Error('Format de données invalide pour le téléchargement');
+    }
+
+    const bytes = new Uint8Array(data);
 
     // Vérifier si c'est du Base64 (commence par des caractères ASCII)
     const firstChars = String.fromCharCode(...bytes.slice(0, 10));
@@ -415,9 +430,16 @@ export class ApiService {
 
     if (isBase64) {
       // Données encodées en Base64 - décoder
-      const base64String = String.fromCharCode(...bytes);
-
       try {
+        // Traiter par chunks pour éviter le stack overflow
+        let base64String = '';
+        const chunkSize = 8192; // 8KB chunks
+        
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          const chunk = bytes.slice(i, i + chunkSize);
+          base64String += String.fromCharCode(...chunk);
+        }
+
         const binaryString = atob(base64String);
         const decodedBytes = new Uint8Array(binaryString.length);
 
@@ -428,11 +450,11 @@ export class ApiService {
         finalArrayBuffer = decodedBytes.buffer;
       } catch (error) {
         console.error('Erreur décodage Base64:', error);
-        finalArrayBuffer = arrayBuffer;
+        finalArrayBuffer = data; // Utiliser les données originales
       }
     } else {
       // Données déjà binaires
-      finalArrayBuffer = arrayBuffer;
+      finalArrayBuffer = data;
     }
 
     // Créer le blob final

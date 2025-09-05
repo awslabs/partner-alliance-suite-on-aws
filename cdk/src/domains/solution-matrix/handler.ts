@@ -31,7 +31,7 @@ import {
   ROADMAP_VALIDATION,
   ValidationError
 } from '../../shared/types';
-import { exportHandler, exportOptionsHandler } from './handlers/export-handler';
+import { exportHandler } from './handlers/export-handler';
 import { createRepository, dynamoDbClient } from '../../shared/infrastructure/dynamodb-client';
 import { completionCalculatorService } from '../../shared/services/completion-calculator.service';
 import { BatchGetCommand } from '@aws-sdk/lib-dynamodb';
@@ -1142,6 +1142,7 @@ export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, con
     
     case 'POST':
       if (path.includes('/export/pptx')) {
+        console.log('🎯 Route export PPTX détectée:', path);
         return await exportHandler(event);
       } else if (path.includes('/roadmap/workstreams') && path.includes('/milestones')) {
         return await createMilestone(event, context);

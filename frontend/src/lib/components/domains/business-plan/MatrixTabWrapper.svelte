@@ -7,7 +7,10 @@
   import EnhancedErrorAlert from '$lib/components/common/EnhancedErrorAlert.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import ActionBar from '$lib/components/ui/ActionBar/ActionBar.svelte';
-  import type { ActionConfig } from '$lib/components/ui/ActionBar/types';
+  import type { ActionConfig, ExtraActionConfig } from '$lib/components/ui/ActionBar/types';
+  import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
+  import type { ExportOptions } from '$lib/types/export.types';
+  import { logger } from '$lib/utils/logger';
 
   // Props
   export let businessPlanId: string;
@@ -23,6 +26,9 @@
     retry: void;
     delete: { matrixId: string };
   }>();
+
+  // État pour l'export PPTX
+  let exportLoading = false;
 
   const handleEdit = () => {
     if (matrix) {
@@ -55,6 +61,62 @@
     }
   };
 
+  // Fonction d'export PPTX Matrix
+  const handleMatrixExport = async () => {
+    if (!matrix || exportLoading) return;
+
+    try {
+      exportLoading = true;
+      logger.info('Début export PPTX matrice', { matrixId: matrix.id });
+
+      // Options d'export par défaut
+      const exportOptions: ExportOptions = {
+        includeMatrix: true,
+        includeRoadmap: !!matrix.roadmap,
+        customTitle: `Matrice de Solutions - ${matrix.name}`
+      };
+
+      const blob = await SolutionMatrixService.exportToPptx(matrix.id, exportOptions);
+      
+      // Générer le nom du fichier
+      const timestamp = new Date().toISOString().split('T')[0];
+      const sanitizedName = matrix.name.replace(/[^a-zA-Z0-9\-_]/g, '_');
+      
+      let suffix = '';
+      if (exportOptions.includeMatrix && exportOptions.includeRoadmap) {
+        suffix = '_complet';
+      } else if (exportOptions.includeMatrix) {
+        suffix = '_matrice';
+      } else if (exportOptions.includeRoadmap) {
+        suffix = '_roadmap';
+      }
+      
+      const fileName = `${sanitizedName}${suffix}_${timestamp}.pptx`;
+
+      // Télécharger le fichier
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      logger.info('Export PPTX matrice réussi', { 
+        matrixId: matrix.id, 
+        fileName,
+        fileSize: blob.size 
+      });
+
+    } catch (error: any) {
+      logger.error('Erreur export PPTX matrice', error, { matrixId: matrix?.id });
+      alert(`Erreur lors de l'export PPTX : ${error.message || 'Erreur inconnue'}`);
+    } finally {
+      exportLoading = false;
+    }
+  };
+
   // Actions pour la barre d'actions standardisée
   $: actions = matrix ? [
     {
@@ -72,6 +134,20 @@
       testId: 'matrix-edit-action'
     }
   ] as ActionConfig[] : [];
+
+  // Actions supplémentaires pour l'export Matrix
+  $: extraActions = matrix ? [
+    {
+      icon: 'download',
+      tooltip: 'Exporter la matrice en PPTX',
+      onClick: handleMatrixExport,
+      loading: exportLoading,
+      colorClass: 'text-blue-500',
+      hoverClass: 'hover:bg-blue-50 hover:text-blue-600',
+      ariaLabel: 'Exporter la matrice en PPTX',
+      testId: 'matrix-export-action'
+    }
+  ] as ExtraActionConfig[] : [];
 
   // Convertir l'erreur string en EnrichedError si nécessaire
   $: enrichedError = typeof error === 'string' 
@@ -115,8 +191,8 @@
           <p class="text-sm text-base-content/70">{matrix.description}</p>
         {/if}
       </div>
-      {#if actions.length > 0}
-        <ActionBar {actions} />
+      {#if actions.length > 0 || extraActions.length > 0}
+        <ActionBar {actions} {extraActions} />
       {/if}
     </div>
     
