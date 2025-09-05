@@ -374,6 +374,7 @@
     {:else if activeTab === 'roadmap'}
       <RoadmapTabWrapper
         businessPlanId={businessPlan.id}
+        businessPlanName={businessPlan.name}
         roadmap={tabData.roadmap}
         loading={$performanceState.isLoading}
         on:edit={handleRoadmapEdit}

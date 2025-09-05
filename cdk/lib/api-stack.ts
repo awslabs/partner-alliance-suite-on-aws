@@ -1125,6 +1125,21 @@ export class ApiStack extends cdk.Stack {
       },
     });
 
+    // Route export Roadmap pour Business Plans
+    const businessPlanRoadmapResource = businessPlanResource.addResource('roadmap');
+    const businessPlanRoadmapExportResource = businessPlanRoadmapResource.addResource('export');
+    const businessPlanRoadmapExportPptxResource = businessPlanRoadmapExportResource.addResource('pptx');
+
+    // POST /business-plan/{id}/roadmap/export/pptx - Export Roadmap PPTX
+    businessPlanRoadmapExportPptxResource.addMethod('POST', businessPlansIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      ...corsFileExportOptions,
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
+    });
+
     // Routes SWOT
     const swotResource = this.api.root.addResource('swot');
     const swotBusinessPlanResource = swotResource.addResource('business-plan').addResource('{businessPlanId}');

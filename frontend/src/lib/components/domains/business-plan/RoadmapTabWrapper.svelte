@@ -7,13 +7,18 @@
   import EnhancedErrorAlert from '$lib/components/common/EnhancedErrorAlert.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import ActionBar from '$lib/components/ui/ActionBar/ActionBar.svelte';
-  import type { ActionConfig } from '$lib/components/ui/ActionBar/types';
+  import type { ActionConfig, ExtraActionConfig } from '$lib/components/ui/ActionBar/types';
+  import { BusinessPlanService } from '$lib/services/business-plan.service';
 
   // Props
   export let businessPlanId: string;
+  export let businessPlanName: string = '';
   export let roadmap: RoadmapConfig | null = null;
   export const loading: boolean = false;
   export let error: EnrichedError | string | undefined = undefined;
+
+  // État pour l'export
+  let exportLoading = false;
 
   // Events
   const dispatch = createEventDispatcher<{
@@ -55,12 +60,56 @@
     }
   };
 
+  const handleRoadmapExport = async () => {
+    if (!roadmap) return;
+
+    exportLoading = true;
+    try {
+      console.log('🚀 Début export roadmap PPTX');
+      
+      const blob = await BusinessPlanService.exportRoadmapToPptx(
+        businessPlanId,
+        roadmap,
+        businessPlanName || `Business Plan ${businessPlanId}`
+      );
+
+      // Créer un lien de téléchargement
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `roadmap_${businessPlanName || businessPlanId}_${new Date().toISOString().split('T')[0]}.pptx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      console.log('✅ Export roadmap PPTX terminé avec succès');
+    } catch (error) {
+      console.error('❌ Erreur lors de l\'export roadmap PPTX:', error);
+      alert('Erreur lors de l\'export. Veuillez réessayer.');
+    } finally {
+      exportLoading = false;
+    }
+  };
+
   const handleErrorAction = (event: CustomEvent<{ actionType: string }>) => {
     const { actionType } = event.detail;
     if (actionType === 'créer') {
       handleCreate();
     }
   };
+
+  // Actions supplémentaires pour l'export
+  $: extraActions = roadmap ? [
+    {
+      icon: 'download',
+      tooltip: 'Exporter en PPTX',
+      onClick: handleRoadmapExport,
+      loading: exportLoading,
+      colorClass: 'text-blue-500',
+      hoverClass: 'hover:bg-blue-50 hover:text-blue-600'
+    }
+  ] as ExtraActionConfig[] : [];
 
   // Actions pour la barre d'actions standardisée
   $: actions = roadmap ? [
@@ -169,8 +218,8 @@
           Planification des initiatives • {roadmap.startQuarter} - {roadmap.endQuarter}
         </p>
       </div>
-      {#if actions.length > 0}
-        <ActionBar {actions} />
+      {#if actions.length > 0 || extraActions.length > 0}
+        <ActionBar {actions} {extraActions} />
       {/if}
     </div>
     

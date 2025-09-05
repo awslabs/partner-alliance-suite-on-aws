@@ -27,6 +27,7 @@ import {
   logInfo,
   getHttpMethod
 } from '../../shared/utils/error.utils';
+import { roadmapExportHandler } from './handlers/roadmap-export-handler';
 import {
   validateRequiredFields,
   validateFieldTypes,
@@ -359,6 +360,18 @@ export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, con
     switch (method) {
       case 'GET':
         return await getBusinessPlanCompletion(event, context);
+      default:
+        return methodNotAllowedResponse(method!, context.awsRequestId);
+    }
+  }
+  
+  if (path.match(/^\/business-plans\/[^\/]+\/roadmap\/export\/pptx$/)) {
+    switch (method) {
+      case 'POST':
+        console.log('🎯 Route roadmap export PPTX détectée:', path);
+        return await roadmapExportHandler(event);
+      case 'OPTIONS':
+        return corsResponse();
       default:
         return methodNotAllowedResponse(method!, context.awsRequestId);
     }

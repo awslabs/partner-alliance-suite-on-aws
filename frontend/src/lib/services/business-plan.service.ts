@@ -81,4 +81,47 @@ export class BusinessPlanService {
     const response = await apiService.get(`${this.BASE_PATH}/${id}/context/${tab}`);
     return response.data;
   }
+
+  /**
+   * Exporter la roadmap d'un Business Plan en PPTX
+   */
+  static async exportRoadmapToPptx(
+    id: string,
+    roadmapData: any,
+    businessPlanName: string,
+    options?: { customTitle?: string }
+  ): Promise<Blob> {
+    const exportData = {
+      roadmapData,
+      businessPlanName,
+      options: options || {}
+    };
+
+    console.log('📤 Export roadmap PPTX demandé:', {
+      businessPlanId: id,
+      businessPlanName,
+      workstreamsCount: roadmapData?.workstreams?.length || 0,
+      startQuarter: roadmapData?.startQuarter,
+      endQuarter: roadmapData?.endQuarter,
+      options
+    });
+
+    try {
+      const blob = await apiService.postDownloadFile(
+        `${this.BASE_PATH}/${id}/roadmap/export/pptx`,
+        exportData
+      );
+
+      console.log('✅ Export roadmap PPTX réussi:', {
+        businessPlanId: id,
+        fileSize: blob.size,
+        type: blob.type
+      });
+
+      return blob;
+    } catch (error) {
+      console.error('❌ Erreur export roadmap PPTX:', error);
+      throw error;
+    }
+  }
 }

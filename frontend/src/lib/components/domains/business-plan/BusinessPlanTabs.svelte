@@ -584,6 +584,7 @@
   <!-- Utilisation du composant RoadmapTabWrapper existant -->
   <RoadmapTabWrapper
     businessPlanId={businessPlan.id}
+    businessPlanName={businessPlan.name}
     roadmap={roadmapData}
     loading={tabStates.roadmap.loading}
     error={tabStates.roadmap.error}
