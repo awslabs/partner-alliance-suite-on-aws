@@ -132,3 +132,6 @@ src/**/*.js.map
 # Test output
 test-results/
 coverage/
+
+# Output directory for generated files
+output/
