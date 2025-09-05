@@ -9,6 +9,7 @@ import { logger } from '$lib/utils/logger';
 
 export class ApiService {
   private client: AxiosInstance;
+  private downloadClient: AxiosInstance; // Instance séparée pour les téléchargements
   private maxRetries = 3;
   private retryDelay = 1000;
 
@@ -24,6 +25,15 @@ export class ApiService {
     this.client = axios.create({
       baseURL: awsConfig.aws.apiUrl,
       timeout: 30000,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    // Instance séparée pour les téléchargements - SANS intercepteurs
+    this.downloadClient = axios.create({
+      baseURL: awsConfig.aws.apiUrl,
+      timeout: 60000, // Timeout plus long pour les téléchargements
       headers: {
         'Content-Type': 'application/json',
       },
@@ -54,7 +64,7 @@ export class ApiService {
               logger.warn("Warning", { error });
             }
           }
-          
+
           // Méthode 2: Essayer l'authentification OIDC avec AWS Credentials
           if (!success) {
             try {
@@ -62,7 +72,7 @@ export class ApiService {
               if (idToken) {
                 // Essayer d'obtenir des credentials AWS
                 const credentialsResult = await awsCredentialsService.getAWSCredentials(idToken);
-                
+
                 if (credentialsResult.success && credentialsResult.credentials) {
                   // TODO: Implémenter AWS Signature V4 ici
                   // Pour l'instant, utiliser le JWT comme fallback
@@ -116,7 +126,7 @@ export class ApiService {
           logger.debug("Debug info");
           logger.debug("Debug info");
         }
-        
+
         return config;
       },
       (error) => {
@@ -151,7 +161,7 @@ export class ApiService {
             // Fallback vers le rafraîchissement OIDC
             logger.debug("Operation in progress");
             await authActions.refreshTokens();
-            
+
             const newToken = await authActions.getAccessToken();
             if (newToken) {
               originalRequest.headers.Authorization = `Bearer ${newToken}`;
@@ -164,7 +174,7 @@ export class ApiService {
             logger.debug("Debug info");
             logger.debug("2. Exécuter: testAuthService.testDirectAuth()");
             logger.debug("3. Utiliser le script: .\\test-api.ps1");
-            
+
             // Ne pas déconnecter automatiquement en mode test
             if (!testAuthService.hasValidToken()) {
               await authActions.signOut();
@@ -306,8 +316,8 @@ export class ApiService {
    * Requête GET avec pagination
    */
   async getPaginated<T = any>(
-    url: string, 
-    params?: { page?: number; limit?: number; [key: string]: any }
+    url: string,
+    params?: { page?: number; limit?: number;[key: string]: any }
   ): Promise<PaginatedResponse<T>> {
     try {
       const response = await this.client.get<PaginatedResponse<T>>(url, { params });
@@ -321,8 +331,8 @@ export class ApiService {
    * Upload de fichier
    */
   async uploadFile<T = any>(
-    url: string, 
-    file: File, 
+    url: string,
+    file: File,
     onProgress?: (progress: number) => void
   ): Promise<ApiResponse<T>> {
     const formData = new FormData();
@@ -366,25 +376,164 @@ export class ApiService {
    */
   async postDownloadFile(url: string, data?: any): Promise<Blob> {
     try {
-      // API Gateway décode automatiquement le base64 quand isBase64Encoded: true
-      // Donc on doit récupérer directement comme blob
-      const response = await this.client.post(url, data, {
-        responseType: 'blob' // Récupérer directement comme blob
+      // ⚠️ SOLUTION: Utiliser XMLHttpRequest avec décodage Base64 automatique
+      // Le serveur AWS Lambda retourne les données PPTX encodées en Base64
+
+      return new Promise<Blob>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        // Construire l'URL correctement (éviter les doubles slashes)
+        const baseURL = this.client.defaults.baseURL?.replace(/\/$/, '') || '';
+        const cleanUrl = url.startsWith('/') ? url : `/${url}`;
+        const fullUrl = `${baseURL}${cleanUrl}`;
+
+
+
+        xhr.open('POST', fullUrl, true);
+        xhr.responseType = 'arraybuffer'; // Récupérer comme arraybuffer pour éviter toute transformation
+
+        // Headers essentiels
+        xhr.setRequestHeader('Content-Type', 'application/json');
+
+        // Obtenir le token d'authentification de manière asynchrone
+        this.getAuthToken().then(token => {
+          if (token) {
+            xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+
+          } else {
+
+          }
+
+          // Copier d'autres headers importants depuis Axios
+          const commonHeaders = this.client.defaults.headers.common;
+          Object.keys(commonHeaders).forEach(key => {
+            if (key !== 'Authorization' && key !== 'Content-Type' && commonHeaders[key]) {
+              xhr.setRequestHeader(key, commonHeaders[key]);
+            }
+          });
+
+          xhr.onload = () => {
+
+
+            if (xhr.status >= 200 && xhr.status < 300) {
+              // Essayer d'abord comme ArrayBuffer
+              const arrayBuffer = xhr.response as ArrayBuffer;
+              const bytes = new Uint8Array(arrayBuffer);
+
+
+
+              // Vérifier si c'est du Base64 (commence par des caractères ASCII)
+              const firstChars = String.fromCharCode(...bytes.slice(0, 10));
+              const isBase64 = /^[A-Za-z0-9+/]/.test(firstChars);
+
+              console.log('🔍 DEBUG: Détection format', {
+                firstChars,
+                isBase64,
+                firstBytes: Array.from(bytes.slice(0, 10))
+              });
+
+              let finalArrayBuffer: ArrayBuffer;
+
+              if (isBase64) {
+                console.log('🔍 DEBUG: Données détectées comme Base64, décodage...');
+
+                // Convertir ArrayBuffer en string
+                const base64String = String.fromCharCode(...bytes);
+                console.log('🔍 DEBUG: Base64 string length:', base64String.length);
+
+                try {
+                  // Décoder le Base64
+                  const binaryString = atob(base64String);
+                  const decodedBytes = new Uint8Array(binaryString.length);
+
+                  for (let i = 0; i < binaryString.length; i++) {
+                    decodedBytes[i] = binaryString.charCodeAt(i);
+                  }
+
+                  finalArrayBuffer = decodedBytes.buffer;
+
+                  console.log('🔍 DEBUG: Base64 décodé', {
+                    originalSize: arrayBuffer.byteLength,
+                    decodedSize: finalArrayBuffer.byteLength,
+                    first10DecodedBytes: Array.from(new Uint8Array(finalArrayBuffer).slice(0, 10))
+                  });
+
+                } catch (error) {
+                  console.error('🔍 DEBUG: Erreur décodage Base64:', error);
+                  finalArrayBuffer = arrayBuffer;
+                }
+              } else {
+                console.log('🔍 DEBUG: Données détectées comme binaires brutes');
+                finalArrayBuffer = arrayBuffer;
+              }
+
+              // Vérifier la signature sur les données finales
+              const finalBytes = new Uint8Array(finalArrayBuffer);
+              const signature = Array.from(finalBytes.slice(0, 4))
+                .map(b => b.toString(16).padStart(2, '0'))
+                .join('');
+
+              console.log('🔍 DEBUG: Signature finale', {
+                signature,
+                isValidZip: signature === '504b0304',
+                first20Bytes: Array.from(finalBytes.slice(0, 20))
+              });
+
+              // Créer le blob à partir des données finales
+              const finalBlob = new Blob([finalArrayBuffer], {
+                type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+              });
+
+              console.log('🔍 DEBUG: Blob final créé', {
+                size: finalBlob.size,
+                type: finalBlob.type
+              });
+
+              resolve(finalBlob);
+            } else {
+              reject(new Error(`HTTP ${xhr.status}: ${xhr.statusText}`));
+            }
+          };
+
+          xhr.onerror = () => {
+            console.error('🔍 DEBUG: Erreur XMLHttpRequest');
+            reject(new Error('Erreur réseau XMLHttpRequest'));
+          };
+
+          xhr.ontimeout = () => {
+            console.error('🔍 DEBUG: Timeout XMLHttpRequest');
+            reject(new Error('Timeout XMLHttpRequest'));
+          };
+
+          // Envoyer la requête
+          xhr.send(JSON.stringify(data));
+        }).catch(reject);
       });
-      
-      // Déterminer le type MIME depuis les headers
-      const contentType = response.headers['content-type'] ||
-                         'application/vnd.openxmlformats-officedocument.presentationml.presentation';
-      
-      // Créer un nouveau blob avec le bon type MIME si nécessaire
-      if (response.data.type !== contentType) {
-        return new Blob([response.data], { type: contentType });
-      }
-      
-      return response.data;
-      
+
     } catch (error) {
+      console.error('🔍 DEBUG: Erreur dans postDownloadFile', error);
       throw error;
+    }
+  }
+
+  /**
+   * Obtenir le token d'authentification
+   */
+  private async getAuthToken(): Promise<string | null> {
+    try {
+      // Essayer le service de test d'abord
+      if (testAuthService.hasValidToken()) {
+        return await testAuthService.getAccessToken();
+      }
+
+      // Fallback vers OIDC
+      try {
+        return await authActions.getIdToken();
+      } catch (error) {
+        return await authActions.getAccessToken();
+      }
+    } catch (error) {
+      console.warn('Erreur lors de la récupération du token:', error);
+      return null;
     }
   }
 

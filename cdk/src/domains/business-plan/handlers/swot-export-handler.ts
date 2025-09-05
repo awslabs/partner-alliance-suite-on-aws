@@ -61,30 +61,26 @@ export const swotExportHandler = async (
     // Générer le nom du fichier
     const fileName = generateFileName(exportRequest.businessPlanData.title);
 
-    // Convertir en base64
-    const base64String = pptxBuffer.toString('base64');
+    console.log('✅ Fichier PPTX généré avec succès:', {
+      fileName,
+      size: `${fileSizeInMB.toFixed(2)} MB`,
+      timestamp: new Date().toISOString()
+    });
 
-    // Retourner le fichier PPTX
-    const response = {
+    // Retourner le fichier PPTX (identique au handler working-backwards qui fonctionne)
+    return {
       statusCode: 200,
       headers: {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
         'Content-Disposition': `attachment; filename="${fileName}"`,
         'Content-Length': pptxBuffer.length.toString(),
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'Pragma': 'no-cache',
-        'Expires': '0',
-        'Access-Control-Allow-Origin': 'http://localhost:5173',
-        'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,Accept,Origin,Referer,User-Agent',
-        'Access-Control-Allow-Methods': 'POST,OPTIONS',
-        'Access-Control-Allow-Credentials': 'false',
-        'Access-Control-Expose-Headers': 'Content-Disposition,Content-Length'
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
+        'Access-Control-Allow-Methods': 'POST,OPTIONS'
       },
-      body: base64String,
+      body: pptxBuffer.toString('base64'),
       isBase64Encoded: true
     };
-    
-    return response;
 
   } catch (error: any) {
     console.error('Error in SWOT export handler:', {
@@ -109,10 +105,9 @@ export const swotExportOptionsHandler = async (
   return {
     statusCode: 200,
     headers: {
-      'Access-Control-Allow-Origin': 'http://localhost:5173',
-      'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,Accept,Origin,Referer,User-Agent',
-      'Access-Control-Allow-Methods': 'POST,OPTIONS',
-      'Access-Control-Allow-Credentials': 'false'
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
+      'Access-Control-Allow-Methods': 'POST,OPTIONS'
     },
     body: ''
   };
@@ -168,10 +163,9 @@ function createErrorResponse(
     statusCode,
     headers: {
       'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': 'http://localhost:5173',
-      'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,Accept,Origin,Referer,User-Agent',
-      'Access-Control-Allow-Methods': 'POST,OPTIONS',
-      'Access-Control-Allow-Credentials': 'false'
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
+      'Access-Control-Allow-Methods': 'POST,OPTIONS'
     },
     body: JSON.stringify(response)
   };

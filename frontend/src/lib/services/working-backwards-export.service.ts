@@ -130,6 +130,30 @@ export class WorkingBackwardsExportService {
    * Télécharge un fichier blob
    */
   private static downloadFile(blob: Blob, fileName: string): void {
+    console.log('🔍 DEBUG WB: downloadFile appelé', {
+        size: blob.size,
+        type: blob.type,
+        fileName
+    });
+    
+    // Vérifier la signature avant téléchargement
+    blob.arrayBuffer().then(arrayBuffer => {
+        const bytes = new Uint8Array(arrayBuffer);
+        const signature = Array.from(bytes.slice(0, 4))
+            .map(b => b.toString(16).padStart(2, '0'))
+            .join('');
+        
+        console.log('🔍 DEBUG WB: Signature avant téléchargement', {
+            signature,
+            isValidZip: signature === '504b0304',
+            first10Bytes: Array.from(bytes.slice(0, 10))
+        });
+        
+        if (signature !== '504b0304') {
+            console.error('❌ WB: Blob corrompu détecté avant téléchargement !');
+        }
+    });
+    
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;

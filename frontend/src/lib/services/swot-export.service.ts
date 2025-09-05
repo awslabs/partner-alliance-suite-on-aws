@@ -76,18 +76,11 @@ export class SwotExportService {
                 exportRequest: JSON.stringify(exportRequest, null, 2)
             });
 
-            console.log('🚀 SwotExportService: Début de l\'export PPTX');
-            console.log('📊 Business Plan ID:', businessPlanId);
-            console.log('📋 Données d\'export:', exportRequest);
-            console.log('🌐 URL endpoint:', `/business-plans/${businessPlanId}/swot-export/pptx`);
-
             // Appel API pour générer le PPTX (endpoint backend)
-            console.log('📡 Appel API en cours...');
             const response = await apiService.postDownloadFile(
                 `/business-plans/${businessPlanId}/swot-export/pptx`,
                 exportRequest
             );
-            console.log('✅ Réponse API reçue:', response);
 
             // Télécharger le fichier
             const fileName = this.generateFileName(businessPlan.title, 'pptx', options);
@@ -96,14 +89,6 @@ export class SwotExportService {
             logger.debug("SWOT export completed successfully");
 
         } catch (error: any) {
-            console.error('❌ Erreur dans SwotExportService:', error);
-            console.error('📋 Détails de l\'erreur:', {
-                message: error.message,
-                response: error.response,
-                status: error.response?.status,
-                data: error.response?.data
-            });
-
             logger.error("Error occurred during SWOT export", error);
             throw new Error(
                 error.response?.data?.message ||
@@ -136,6 +121,30 @@ export class SwotExportService {
      * Télécharge un fichier blob
      */
     private static downloadFile(blob: Blob, fileName: string): void {
+        console.log('🔍 DEBUG SWOT: downloadFile appelé', {
+            size: blob.size,
+            type: blob.type,
+            fileName
+        });
+        
+        // Vérifier la signature avant téléchargement
+        blob.arrayBuffer().then(arrayBuffer => {
+            const bytes = new Uint8Array(arrayBuffer);
+            const signature = Array.from(bytes.slice(0, 4))
+                .map(b => b.toString(16).padStart(2, '0'))
+                .join('');
+            
+            console.log('🔍 DEBUG SWOT: Signature avant téléchargement', {
+                signature,
+                isValidZip: signature === '504b0304',
+                first10Bytes: Array.from(bytes.slice(0, 10))
+            });
+            
+            if (signature !== '504b0304') {
+                console.error('❌ SWOT: Blob corrompu détecté avant téléchargement !');
+            }
+        });
+        
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
