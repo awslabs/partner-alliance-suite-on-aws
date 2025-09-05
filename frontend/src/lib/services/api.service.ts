@@ -373,146 +373,72 @@ export class ApiService {
 
   /**
    * Télécharger un fichier via POST (pour les exports)
+   * Utilise une instance Axios séparée sans intercepteurs + décodage Base64 automatique
    */
   async postDownloadFile(url: string, data?: any): Promise<Blob> {
     try {
-      // ⚠️ SOLUTION: Utiliser XMLHttpRequest avec décodage Base64 automatique
-      // Le serveur AWS Lambda retourne les données PPTX encodées en Base64
+      // Obtenir le token d'authentification
+      const token = await this.getAuthToken();
 
-      return new Promise<Blob>((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        // Construire l'URL correctement (éviter les doubles slashes)
-        const baseURL = this.client.defaults.baseURL?.replace(/\/$/, '') || '';
-        const cleanUrl = url.startsWith('/') ? url : `/${url}`;
-        const fullUrl = `${baseURL}${cleanUrl}`;
+      // Configuration pour l'instance de téléchargement
+      const config = {
+        responseType: 'arraybuffer' as const,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && { 'Authorization': `Bearer ${token}` })
+        }
+      };
 
+      // Utiliser l'instance sans intercepteurs
+      const response = await this.downloadClient.post(url, data, config);
 
-
-        xhr.open('POST', fullUrl, true);
-        xhr.responseType = 'arraybuffer'; // Récupérer comme arraybuffer pour éviter toute transformation
-
-        // Headers essentiels
-        xhr.setRequestHeader('Content-Type', 'application/json');
-
-        // Obtenir le token d'authentification de manière asynchrone
-        this.getAuthToken().then(token => {
-          if (token) {
-            xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-
-          } else {
-
-          }
-
-          // Copier d'autres headers importants depuis Axios
-          const commonHeaders = this.client.defaults.headers.common;
-          Object.keys(commonHeaders).forEach(key => {
-            if (key !== 'Authorization' && key !== 'Content-Type' && commonHeaders[key]) {
-              xhr.setRequestHeader(key, commonHeaders[key]);
-            }
-          });
-
-          xhr.onload = () => {
-
-
-            if (xhr.status >= 200 && xhr.status < 300) {
-              // Essayer d'abord comme ArrayBuffer
-              const arrayBuffer = xhr.response as ArrayBuffer;
-              const bytes = new Uint8Array(arrayBuffer);
-
-
-
-              // Vérifier si c'est du Base64 (commence par des caractères ASCII)
-              const firstChars = String.fromCharCode(...bytes.slice(0, 10));
-              const isBase64 = /^[A-Za-z0-9+/]/.test(firstChars);
-
-              console.log('🔍 DEBUG: Détection format', {
-                firstChars,
-                isBase64,
-                firstBytes: Array.from(bytes.slice(0, 10))
-              });
-
-              let finalArrayBuffer: ArrayBuffer;
-
-              if (isBase64) {
-                console.log('🔍 DEBUG: Données détectées comme Base64, décodage...');
-
-                // Convertir ArrayBuffer en string
-                const base64String = String.fromCharCode(...bytes);
-                console.log('🔍 DEBUG: Base64 string length:', base64String.length);
-
-                try {
-                  // Décoder le Base64
-                  const binaryString = atob(base64String);
-                  const decodedBytes = new Uint8Array(binaryString.length);
-
-                  for (let i = 0; i < binaryString.length; i++) {
-                    decodedBytes[i] = binaryString.charCodeAt(i);
-                  }
-
-                  finalArrayBuffer = decodedBytes.buffer;
-
-                  console.log('🔍 DEBUG: Base64 décodé', {
-                    originalSize: arrayBuffer.byteLength,
-                    decodedSize: finalArrayBuffer.byteLength,
-                    first10DecodedBytes: Array.from(new Uint8Array(finalArrayBuffer).slice(0, 10))
-                  });
-
-                } catch (error) {
-                  console.error('🔍 DEBUG: Erreur décodage Base64:', error);
-                  finalArrayBuffer = arrayBuffer;
-                }
-              } else {
-                console.log('🔍 DEBUG: Données détectées comme binaires brutes');
-                finalArrayBuffer = arrayBuffer;
-              }
-
-              // Vérifier la signature sur les données finales
-              const finalBytes = new Uint8Array(finalArrayBuffer);
-              const signature = Array.from(finalBytes.slice(0, 4))
-                .map(b => b.toString(16).padStart(2, '0'))
-                .join('');
-
-              console.log('🔍 DEBUG: Signature finale', {
-                signature,
-                isValidZip: signature === '504b0304',
-                first20Bytes: Array.from(finalBytes.slice(0, 20))
-              });
-
-              // Créer le blob à partir des données finales
-              const finalBlob = new Blob([finalArrayBuffer], {
-                type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
-              });
-
-              console.log('🔍 DEBUG: Blob final créé', {
-                size: finalBlob.size,
-                type: finalBlob.type
-              });
-
-              resolve(finalBlob);
-            } else {
-              reject(new Error(`HTTP ${xhr.status}: ${xhr.statusText}`));
-            }
-          };
-
-          xhr.onerror = () => {
-            console.error('🔍 DEBUG: Erreur XMLHttpRequest');
-            reject(new Error('Erreur réseau XMLHttpRequest'));
-          };
-
-          xhr.ontimeout = () => {
-            console.error('🔍 DEBUG: Timeout XMLHttpRequest');
-            reject(new Error('Timeout XMLHttpRequest'));
-          };
-
-          // Envoyer la requête
-          xhr.send(JSON.stringify(data));
-        }).catch(reject);
-      });
+      // Traitement des données reçues avec décodage Base64 automatique
+      return this.processDownloadResponse(response.data);
 
     } catch (error) {
-      console.error('🔍 DEBUG: Erreur dans postDownloadFile', error);
+      console.error('Erreur téléchargement fichier:', error);
       throw error;
     }
+  }
+
+  /**
+   * Traite la réponse de téléchargement avec décodage Base64 automatique
+   */
+  private processDownloadResponse(arrayBuffer: ArrayBuffer): Blob {
+    const bytes = new Uint8Array(arrayBuffer);
+
+    // Vérifier si c'est du Base64 (commence par des caractères ASCII)
+    const firstChars = String.fromCharCode(...bytes.slice(0, 10));
+    const isBase64 = /^[A-Za-z0-9+/]/.test(firstChars);
+
+    let finalArrayBuffer: ArrayBuffer;
+
+    if (isBase64) {
+      // Données encodées en Base64 - décoder
+      const base64String = String.fromCharCode(...bytes);
+
+      try {
+        const binaryString = atob(base64String);
+        const decodedBytes = new Uint8Array(binaryString.length);
+
+        for (let i = 0; i < binaryString.length; i++) {
+          decodedBytes[i] = binaryString.charCodeAt(i);
+        }
+
+        finalArrayBuffer = decodedBytes.buffer;
+      } catch (error) {
+        console.error('Erreur décodage Base64:', error);
+        finalArrayBuffer = arrayBuffer;
+      }
+    } else {
+      // Données déjà binaires
+      finalArrayBuffer = arrayBuffer;
+    }
+
+    // Créer le blob final
+    return new Blob([finalArrayBuffer], {
+      type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+    });
   }
 
   /**
