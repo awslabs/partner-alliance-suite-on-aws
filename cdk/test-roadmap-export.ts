@@ -1,4 +1,4 @@
-import { RoadmapPptxService } from './src/domains/business-plan/services/roadmap-pptx.service';
+import { RoadmapPptxImprovedService } from './src/domains/business-plan/services/roadmap-pptx-improved.service';
 import type { RoadmapConfig } from './src/shared/types/index';
 import * as fs from 'fs';
 
@@ -107,8 +107,8 @@ async function testRoadmapExport() {
   };
 
   try {
-    // Créer le service
-    const roadmapPptxService = new RoadmapPptxService();
+    // Créer le service amélioré
+    const roadmapPptxService = new RoadmapPptxImprovedService();
 
     // Générer le PPTX
     console.log('📊 Génération du fichier PPTX...');

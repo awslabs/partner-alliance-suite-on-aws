@@ -1,11 +1,11 @@
-import { RoadmapPptxService } from '../../../../src/domains/business-plan/services/roadmap-pptx.service';
+import { RoadmapPptxImprovedService } from '../../../../src/domains/business-plan/services/roadmap-pptx-improved.service';
 import type { RoadmapConfig } from '../../../../src/shared/types/index';
 
-describe('RoadmapPptxService', () => {
-  let service: RoadmapPptxService;
+describe('RoadmapPptxImprovedService', () => {
+  let service: RoadmapPptxImprovedService;
 
   beforeEach(() => {
-    service = new RoadmapPptxService();
+    service = new RoadmapPptxImprovedService();
   });
 
   const mockRoadmapData: RoadmapConfig = {
@@ -158,7 +158,7 @@ describe('RoadmapPptxService', () => {
 
   describe('quarter generation', () => {
     it('should generate correct quarters for same year', () => {
-      const service = new RoadmapPptxService();
+      const service = new RoadmapPptxImprovedService();
       // Accéder à la méthode privée pour les tests
       const generateQuarters = (service as any).generateQuarters.bind(service);
       
@@ -167,7 +167,7 @@ describe('RoadmapPptxService', () => {
     });
 
     it('should generate correct quarters across years', () => {
-      const service = new RoadmapPptxService();
+      const service = new RoadmapPptxImprovedService();
       const generateQuarters = (service as any).generateQuarters.bind(service);
       
       const quarters = generateQuarters('Q3 2023', 'Q2 2024');
@@ -178,7 +178,7 @@ describe('RoadmapPptxService', () => {
     });
 
     it('should handle single quarter', () => {
-      const service = new RoadmapPptxService();
+      const service = new RoadmapPptxImprovedService();
       const generateQuarters = (service as any).generateQuarters.bind(service);
       
       const quarters = generateQuarters('Q2 2024', 'Q2 2024');
@@ -186,7 +186,7 @@ describe('RoadmapPptxService', () => {
     });
 
     it('should throw error for invalid quarter format', () => {
-      const service = new RoadmapPptxService();
+      const service = new RoadmapPptxImprovedService();
       const generateQuarters = (service as any).generateQuarters.bind(service);
       
       expect(() => generateQuarters('invalid', 'Q2 2024')).toThrow('Invalid quarter format: invalid');
@@ -195,7 +195,7 @@ describe('RoadmapPptxService', () => {
 
   describe('XML generation', () => {
     it('should escape XML characters correctly', () => {
-      const service = new RoadmapPptxService();
+      const service = new RoadmapPptxImprovedService();
       const escapeXml = (service as any).escapeXml.bind(service);
       
       expect(escapeXml('Test & Company')).toBe('Test &amp; Company');
@@ -206,7 +206,7 @@ describe('RoadmapPptxService', () => {
     });
 
     it('should handle empty or null text', () => {
-      const service = new RoadmapPptxService();
+      const service = new RoadmapPptxImprovedService();
       const escapeXml = (service as any).escapeXml.bind(service);
       
       expect(escapeXml('')).toBe('');

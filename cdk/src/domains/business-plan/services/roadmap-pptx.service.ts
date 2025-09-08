@@ -5,226 +5,261 @@ import JSZip from 'jszip';
  * Configuration des couleurs pour les roadmaps
  */
 const ROADMAP_COLORS = {
-    header: { bg: 'FFF3E0', border: 'FF9800', text: 'E65100' },
-    workstream: [
-        { bg: 'E3F2FD', border: '2196F3', text: '1565C0' }, // Bleu
-        { bg: 'E8F5E8', border: '4CAF50', text: '2E7D32' }, // Vert
-        { bg: 'FFF3E0', border: 'FF9800', text: 'E65100' }, // Orange
-        { bg: 'F3E5F5', border: '9C27B0', text: '7B1FA2' }, // Violet
-        { bg: 'FFEBEE', border: 'F44336', text: 'C62828' }, // Rouge
-        { bg: 'E0F2F1', border: '009688', text: '00695C' }  // Teal
-    ]
+  // Couleurs d'en-têtes
+  yearHeader: { bg: 'F8F9FA', border: 'DEE2E6', text: '495057' },
+  quarterHeader: { bg: 'E9ECEF', border: 'DEE2E6', text: '6C757D' },
+  workstreamLabel: { bg: 'F8F9FA', border: 'DEE2E6', text: '495057' },
+
+  // Couleurs par défaut des workstreams (mapping des couleurs hex du frontend)
+  workstreamColors: {
+    '#3B82F6': { bg: '3B82F6', light: 'EBF4FF', text: 'FFFFFF' }, // Bleu
+    '#10B981': { bg: '10B981', light: 'D1FAE5', text: 'FFFFFF' }, // Emerald
+    '#8B5CF6': { bg: '8B5CF6', light: 'EDE9FE', text: 'FFFFFF' }, // Violet
+    '#F59E0B': { bg: 'F59E0B', light: 'FEF3C7', text: 'FFFFFF' }, // Amber
+    '#EF4444': { bg: 'EF4444', light: 'FEE2E2', text: 'FFFFFF' }, // Rouge
+    '#6B7280': { bg: '6B7280', light: 'F3F4F6', text: 'FFFFFF' }, // Gris
+    '#EC4899': { bg: 'EC4899', light: 'FCE7F3', text: 'FFFFFF' }, // Pink
+    '#14B8A6': { bg: '14B8A6', light: 'CCFBF1', text: 'FFFFFF' }  // Teal
+  },
+
+  // Couleurs par statut d'activité
+  activityStatus: {
+    'completed': { bg: '6B7280', text: 'FFFFFF', opacity: 0.7 },
+    'in-progress': { bg: '', text: 'FFFFFF', opacity: 0.9, border: true },
+    'planned': { bg: '', text: 'FFFFFF', opacity: 0.8 },
+    'blocked': { bg: 'FFFFFF', text: 'EF4444', opacity: 1.0, border: true, dashed: true }
+  },
+
+  // Couleurs des milestones par statut
+  milestoneStatus: {
+    'completed': '10B981', // Vert
+    'in-progress': 'F59E0B', // Amber
+    'planned': 'F59E0B', // Amber
+    'blocked': 'EF4444' // Rouge
+  }
 };
 
 /**
  * Dimensions et positions pour le layout PPTX
  */
 const LAYOUT_CONFIG = {
-    slideWidth: 9144000,   // 10 pouces en EMU
-    slideHeight: 6858000,  // 7.5 pouces en EMU
-    titleHeight: 457200,   // 0.5 pouce
-    marginTop: 571500,     // 0.625 pouce
-    marginSide: 228600,    // 0.25 pouce
-    marginBottom: 228600,  // 0.25 pouce
-    cellSpacing: 38100     // Espacement entre cellules
+  slideWidth: 9144000,   // 10 pouces en EMU
+  slideHeight: 6858000,  // 7.5 pouces en EMU
+  titleHeight: 457200,   // 0.5 pouce
+  marginTop: 571500,     // 0.625 pouce
+  marginSide: 228600,    // 0.25 pouce
+  marginBottom: 228600,  // 0.25 pouce
+
+  // Dimensions spécifiques à la roadmap
+  workstreamLabelWidth: 1828800,  // 2 pouces pour les labels des workstreams
+  yearHeaderHeight: 342900,       // 0.375 pouce pour les en-têtes d'années
+  quarterHeaderHeight: 285750,    // 0.3125 pouce pour les en-têtes de trimestres
+  workstreamRowHeight: 571500,    // 0.625 pouce par workstream
+  activityHeight: 228600,         // 0.25 pouce pour les activités
+  milestoneZoneHeight: 285750,    // 0.3125 pouce pour la zone des milestones
+
+  // Espacement
+  cellSpacing: 19050,             // Espacement réduit entre cellules
+  activityMargin: 9525,           // Marge autour des activités
+  layerSpacing: 247650            // Espacement entre les couches d'activités
 };
 
 export interface RoadmapExportOptions {
-    customTitle?: string;
+  customTitle?: string;
 }
 
 export class RoadmapPptxService {
-    constructor() {
-        // Générateur PPTX pour roadmaps avec JSZip
+  constructor() {
+    // Générateur PPTX pour roadmaps avec JSZip
+  }
+
+  /**
+   * Génère un fichier PPTX avec la roadmap
+   */
+  async generatePptx(
+    roadmapData: RoadmapConfig,
+    businessPlanName: string,
+    options: RoadmapExportOptions = {}
+  ): Promise<Buffer> {
+    try {
+      // Validation des données d'entrée
+      this.validateInputData(roadmapData);
+
+      // Utiliser le titre personnalisé si fourni, sinon générer un titre
+      const title = options.customTitle || `Roadmap - ${businessPlanName}`;
+
+      // Créer le fichier PPTX avec JSZip
+      const pptxBuffer = await this.createPptxFile(title, roadmapData);
+
+      return pptxBuffer;
+
+    } catch (error: any) {
+      console.error('❌ Erreur lors de la génération PPTX Roadmap:', {
+        error: error.message,
+        stack: error.stack,
+        name: error.name,
+        code: error.code
+      });
+      throw error;
+    }
+  }
+
+  /**
+   * Valide les données d'entrée
+   */
+  private validateInputData(roadmapData: RoadmapConfig): void {
+    if (!roadmapData) {
+      throw new Error('Roadmap data is required');
     }
 
-    /**
-     * Génère un fichier PPTX avec la roadmap
-     */
-    async generatePptx(
-        roadmapData: RoadmapConfig,
-        businessPlanName: string,
-        options: RoadmapExportOptions = {}
-    ): Promise<Buffer> {
-        try {
-            // Validation des données d'entrée
-            this.validateInputData(roadmapData);
-
-            // Utiliser le titre personnalisé si fourni, sinon générer un titre
-            const title = options.customTitle || `Roadmap - ${businessPlanName}`;
-
-            // Créer le fichier PPTX avec JSZip
-            const pptxBuffer = await this.createPptxFile(title, roadmapData);
-
-            return pptxBuffer;
-
-        } catch (error: any) {
-            console.error('❌ Erreur lors de la génération PPTX Roadmap:', {
-                error: error.message,
-                stack: error.stack,
-                name: error.name,
-                code: error.code
-            });
-            throw error;
-        }
+    if (!roadmapData.startQuarter || !roadmapData.endQuarter) {
+      throw new Error('Roadmap startQuarter and endQuarter are required');
     }
 
-    /**
-     * Valide les données d'entrée
-     */
-    private validateInputData(roadmapData: RoadmapConfig): void {
-        if (!roadmapData) {
-            throw new Error('Roadmap data is required');
-        }
+    if (!Array.isArray(roadmapData.workstreams)) {
+      throw new Error('Roadmap workstreams must be an array');
+    }
+  }
 
-        if (!roadmapData.startQuarter || !roadmapData.endQuarter) {
-            throw new Error('Roadmap startQuarter and endQuarter are required');
-        }
+  /**
+   * Génère la liste des trimestres entre startQuarter et endQuarter
+   */
+  private generateQuarters(startQuarter: string, endQuarter: string): string[] {
+    const quarters: string[] = [];
 
-        if (!Array.isArray(roadmapData.workstreams)) {
-            throw new Error('Roadmap workstreams must be an array');
-        }
+    // Parser les trimestres (format "Q1 2026")
+    const parseQuarter = (quarter: string) => {
+      const match = quarter.match(/Q(\d) (\d{4})/);
+      if (!match) throw new Error(`Invalid quarter format: ${quarter}`);
+      return { quarter: parseInt(match[1]), year: parseInt(match[2]) };
+    };
+
+    const start = parseQuarter(startQuarter);
+    const end = parseQuarter(endQuarter);
+
+    let currentYear = start.year;
+    let currentQuarter = start.quarter;
+
+    while (currentYear < end.year || (currentYear === end.year && currentQuarter <= end.quarter)) {
+      quarters.push(`Q${currentQuarter} ${currentYear}`);
+
+      currentQuarter++;
+      if (currentQuarter > 4) {
+        currentQuarter = 1;
+        currentYear++;
+      }
     }
 
-    /**
-     * Génère la liste des trimestres entre startQuarter et endQuarter
-     */
-    private generateQuarters(startQuarter: string, endQuarter: string): string[] {
-        const quarters: string[] = [];
+    return quarters;
+  }
 
-        // Parser les trimestres (format "Q1 2026")
-        const parseQuarter = (quarter: string) => {
-            const match = quarter.match(/Q(\d) (\d{4})/);
-            if (!match) throw new Error(`Invalid quarter format: ${quarter}`);
-            return { quarter: parseInt(match[1]), year: parseInt(match[2]) };
-        };
+  /**
+   * Crée le fichier PPTX complet
+   */
+  private async createPptxFile(
+    title: string,
+    roadmapData: RoadmapConfig
+  ): Promise<Buffer> {
+    const zip = new JSZip();
 
-        const start = parseQuarter(startQuarter);
-        const end = parseQuarter(endQuarter);
+    // Slide principal avec la roadmap
+    const slides = [this.getRoadmapSlideXml(title, roadmapData, 1)];
 
-        let currentYear = start.year;
-        let currentQuarter = start.quarter;
+    // Structure OpenXML complète
+    this.addOpenXmlStructure(zip, slides, title);
 
-        while (currentYear < end.year || (currentYear === end.year && currentQuarter <= end.quarter)) {
-            quarters.push(`Q${currentQuarter} ${currentYear}`);
+    return await zip.generateAsync({ type: 'nodebuffer' });
+  }
 
-            currentQuarter++;
-            if (currentQuarter > 4) {
-                currentQuarter = 1;
-                currentYear++;
-            }
-        }
+  /**
+   * Génère le slide de la roadmap
+   */
+  private getRoadmapSlideXml(
+    title: string,
+    roadmapData: RoadmapConfig,
+    _slideNumber: number
+  ): string {
+    const escapedTitle = this.escapeXml(title);
 
-        return quarters;
-    }
+    // Générer la liste des trimestres
+    const quarters = this.generateQuarters(roadmapData.startQuarter, roadmapData.endQuarter);
 
-    /**
-     * Crée le fichier PPTX complet
-     */
-    private async createPptxFile(
-        title: string,
-        roadmapData: RoadmapConfig
-    ): Promise<Buffer> {
-        const zip = new JSZip();
+    // Calculer les dimensions de la roadmap
+    const availableWidth = LAYOUT_CONFIG.slideWidth - (2 * LAYOUT_CONFIG.marginSide);
+    const availableHeight = LAYOUT_CONFIG.slideHeight - LAYOUT_CONFIG.marginTop - LAYOUT_CONFIG.titleHeight - LAYOUT_CONFIG.marginBottom;
 
-        // Slide principal avec la roadmap
-        const slides = [this.getRoadmapSlideXml(title, roadmapData, 1)];
+    const numQuarters = quarters.length;
+    const numWorkstreams = roadmapData.workstreams.length;
 
-        // Structure OpenXML complète
-        this.addOpenXmlStructure(zip, slides, title);
+    // Dimensions des éléments
+    const workstreamLabelWidth = Math.floor(availableWidth * 0.2); // 20% pour les labels
+    const quarterWidth = Math.floor((availableWidth - workstreamLabelWidth) / numQuarters);
+    const quarterHeaderHeight = Math.floor(availableHeight * 0.1); // 10% pour les en-têtes
+    const workstreamHeight = Math.floor((availableHeight - quarterHeaderHeight) / Math.max(numWorkstreams, 1));
 
-        return await zip.generateAsync({ type: 'nodebuffer' });
-    }
+    // Position de départ
+    const roadmapStartX = LAYOUT_CONFIG.marginSide + workstreamLabelWidth;
+    const roadmapStartY = LAYOUT_CONFIG.marginTop + LAYOUT_CONFIG.titleHeight + quarterHeaderHeight;
 
-    /**
-     * Génère le slide de la roadmap
-     */
-    private getRoadmapSlideXml(
-        title: string,
-        roadmapData: RoadmapConfig,
-        _slideNumber: number
-    ): string {
-        const escapedTitle = this.escapeXml(title);
+    // Générer les en-têtes de trimestres
+    const quarterHeaders = quarters.map((quarter: string, index: number) => {
+      const x = roadmapStartX + (index * quarterWidth);
+      const y = LAYOUT_CONFIG.marginTop + LAYOUT_CONFIG.titleHeight;
 
-        // Générer la liste des trimestres
-        const quarters = this.generateQuarters(roadmapData.startQuarter, roadmapData.endQuarter);
+      return this.createRectangleShape(
+        quarter,
+        x,
+        y,
+        quarterWidth,
+        quarterHeaderHeight,
+        300 + index,
+        ROADMAP_COLORS.header
+      );
+    }).join('');
 
-        // Calculer les dimensions de la roadmap
-        const availableWidth = LAYOUT_CONFIG.slideWidth - (2 * LAYOUT_CONFIG.marginSide);
-        const availableHeight = LAYOUT_CONFIG.slideHeight - LAYOUT_CONFIG.marginTop - LAYOUT_CONFIG.titleHeight - LAYOUT_CONFIG.marginBottom;
+    // Générer les workstreams
+    const workstreamShapes = roadmapData.workstreams.map((workstream, wsIndex) => {
+      const y = roadmapStartY + (wsIndex * workstreamHeight);
+      const colors = ROADMAP_COLORS.workstream[wsIndex % ROADMAP_COLORS.workstream.length];
 
-        const numQuarters = quarters.length;
-        const numWorkstreams = roadmapData.workstreams.length;
+      // Label du workstream
+      const workstreamLabel = this.createRectangleShape(
+        workstream.name,
+        LAYOUT_CONFIG.marginSide,
+        y,
+        workstreamLabelWidth,
+        workstreamHeight,
+        400 + wsIndex,
+        colors
+      );
 
-        // Dimensions des éléments
-        const workstreamLabelWidth = Math.floor(availableWidth * 0.2); // 20% pour les labels
-        const quarterWidth = Math.floor((availableWidth - workstreamLabelWidth) / numQuarters);
-        const quarterHeaderHeight = Math.floor(availableHeight * 0.1); // 10% pour les en-têtes
-        const workstreamHeight = Math.floor((availableHeight - quarterHeaderHeight) / Math.max(numWorkstreams, 1));
+      // Activités du workstream
+      const activities = workstream.activities.map((activity, actIndex) => {
+        const startIndex = quarters.indexOf(activity.startQuarter);
+        const endIndex = quarters.indexOf(activity.endQuarter);
 
-        // Position de départ
-        const roadmapStartX = LAYOUT_CONFIG.marginSide + workstreamLabelWidth;
-        const roadmapStartY = LAYOUT_CONFIG.marginTop + LAYOUT_CONFIG.titleHeight + quarterHeaderHeight;
+        if (startIndex === -1 || endIndex === -1) return '';
 
-        // Générer les en-têtes de trimestres
-        const quarterHeaders = quarters.map((quarter: string, index: number) => {
-            const x = roadmapStartX + (index * quarterWidth);
-            const y = LAYOUT_CONFIG.marginTop + LAYOUT_CONFIG.titleHeight;
+        const activityX = roadmapStartX + (startIndex * quarterWidth);
+        const activityWidth = ((endIndex - startIndex + 1) * quarterWidth) - LAYOUT_CONFIG.cellSpacing;
+        const activityHeight = Math.floor(workstreamHeight * 0.8); // 80% de la hauteur du workstream
+        const activityY = y + Math.floor(workstreamHeight * 0.1); // Centré verticalement
 
-            return this.createRectangleShape(
-                quarter,
-                x,
-                y,
-                quarterWidth,
-                quarterHeaderHeight,
-                300 + index,
-                ROADMAP_COLORS.header
-            );
-        }).join('');
+        return this.createRectangleShape(
+          activity.name,
+          activityX,
+          activityY,
+          activityWidth,
+          activityHeight,
+          500 + (wsIndex * 100) + actIndex,
+          { bg: colors.bg, border: colors.border, text: colors.text }
+        );
+      }).join('');
 
-        // Générer les workstreams
-        const workstreamShapes = roadmapData.workstreams.map((workstream, wsIndex) => {
-            const y = roadmapStartY + (wsIndex * workstreamHeight);
-            const colors = ROADMAP_COLORS.workstream[wsIndex % ROADMAP_COLORS.workstream.length];
+      return workstreamLabel + activities;
+    }).join('');
 
-            // Label du workstream
-            const workstreamLabel = this.createRectangleShape(
-                workstream.name,
-                LAYOUT_CONFIG.marginSide,
-                y,
-                workstreamLabelWidth,
-                workstreamHeight,
-                400 + wsIndex,
-                colors
-            );
-
-            // Activités du workstream
-            const activities = workstream.activities.map((activity, actIndex) => {
-                const startIndex = quarters.indexOf(activity.startQuarter);
-                const endIndex = quarters.indexOf(activity.endQuarter);
-
-                if (startIndex === -1 || endIndex === -1) return '';
-
-                const activityX = roadmapStartX + (startIndex * quarterWidth);
-                const activityWidth = ((endIndex - startIndex + 1) * quarterWidth) - LAYOUT_CONFIG.cellSpacing;
-                const activityHeight = Math.floor(workstreamHeight * 0.8); // 80% de la hauteur du workstream
-                const activityY = y + Math.floor(workstreamHeight * 0.1); // Centré verticalement
-
-                return this.createRectangleShape(
-                    activity.name,
-                    activityX,
-                    activityY,
-                    activityWidth,
-                    activityHeight,
-                    500 + (wsIndex * 100) + actIndex,
-                    { bg: colors.bg, border: colors.border, text: colors.text }
-                );
-            }).join('');
-
-            return workstreamLabel + activities;
-        }).join('');
-
-        return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" 
        xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" 
        xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
@@ -285,23 +320,23 @@ export class RoadmapPptxService {
     <a:masterClrMapping/>
   </p:clrMapOvr>
 </p:sld>`;
-    }
+  }
 
-    /**
-     * Crée un rectangle avec texte
-     */
-    private createRectangleShape(
-        text: string,
-        x: number,
-        y: number,
-        width: number,
-        height: number,
-        id: number,
-        colors: { bg: string; border: string; text: string }
-    ): string {
-        const escapedText = this.escapeXml(text);
+  /**
+   * Crée un rectangle avec texte
+   */
+  private createRectangleShape(
+    text: string,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    id: number,
+    colors: { bg: string; border: string; text: string }
+  ): string {
+    const escapedText = this.escapeXml(text);
 
-        return `
+    return `
       <p:sp>
         <p:nvSpPr>
           <p:cNvPr id="${id}" name="Rectangle ${id}"/>
@@ -343,27 +378,27 @@ export class RoadmapPptxService {
           </a:p>
         </p:txBody>
       </p:sp>`;
-    }
+  }
 
-    /**
-     * Échappe les caractères XML
-     */
-    private escapeXml(text: string): string {
-        if (!text) return '';
-        return text
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&apos;');
-    }
+  /**
+   * Échappe les caractères XML
+   */
+  private escapeXml(text: string): string {
+    if (!text) return '';
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
 
-    /**
-     * Ajoute la structure OpenXML complète
-     */
-    private addOpenXmlStructure(zip: JSZip, slides: string[], title: string): void {
-        // [Content_Types].xml
-        zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+  /**
+   * Ajoute la structure OpenXML complète
+   */
+  private addOpenXmlStructure(zip: JSZip, slides: string[], title: string): void {
+    // [Content_Types].xml
+    zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
@@ -374,14 +409,14 @@ export class RoadmapPptxService {
   <Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>
 </Types>`);
 
-        // _rels/.rels
-        zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    // _rels/.rels
+    zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>
 </Relationships>`);
 
-        // ppt/presentation.xml
-        zip.file('ppt/presentation.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    // ppt/presentation.xml
+    zip.file('ppt/presentation.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
   <p:sldMasterIdLst>
     <p:sldMasterId id="2147483648" r:id="rId1"/>
@@ -393,24 +428,24 @@ export class RoadmapPptxService {
   <p:notesSz cx="6858000" cy="9144000"/>
 </p:presentation>`);
 
-        // ppt/_rels/presentation.xml.rels
-        zip.file('ppt/_rels/presentation.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    // ppt/_rels/presentation.xml.rels
+    zip.file('ppt/_rels/presentation.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>
 </Relationships>`);
 
-        // ppt/slides/slide1.xml
-        zip.file('ppt/slides/slide1.xml', slides[0]);
+    // ppt/slides/slide1.xml
+    zip.file('ppt/slides/slide1.xml', slides[0]);
 
-        // ppt/slides/_rels/slide1.xml.rels
-        zip.file('ppt/slides/_rels/slide1.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    // ppt/slides/_rels/slide1.xml.rels
+    zip.file('ppt/slides/_rels/slide1.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
 </Relationships>`);
 
-        // ppt/slideLayouts/slideLayout1.xml
-        zip.file('ppt/slideLayouts/slideLayout1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    // ppt/slideLayouts/slideLayout1.xml
+    zip.file('ppt/slideLayouts/slideLayout1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" preserve="1">
   <p:cSld name="Blank">
     <p:spTree>
@@ -434,14 +469,14 @@ export class RoadmapPptxService {
   </p:clrMapOvr>
 </p:sldLayout>`);
 
-        // ppt/slideLayouts/_rels/slideLayout1.xml.rels
-        zip.file('ppt/slideLayouts/_rels/slideLayout1.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    // ppt/slideLayouts/_rels/slideLayout1.xml.rels
+    zip.file('ppt/slideLayouts/_rels/slideLayout1.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>
 </Relationships>`);
 
-        // ppt/slideMasters/slideMaster1.xml
-        zip.file('ppt/slideMasters/slideMaster1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    // ppt/slideMasters/slideMaster1.xml
+    zip.file('ppt/slideMasters/slideMaster1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
   <p:cSld>
     <p:spTree>
@@ -466,15 +501,15 @@ export class RoadmapPptxService {
   </p:sldLayoutIdLst>
 </p:sldMaster>`);
 
-        // ppt/slideMasters/_rels/slideMaster1.xml.rels
-        zip.file('ppt/slideMasters/_rels/slideMaster1.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    // ppt/slideMasters/_rels/slideMaster1.xml.rels
+    zip.file('ppt/slideMasters/_rels/slideMaster1.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>
 </Relationships>`);
 
-        // ppt/theme/theme1.xml
-        zip.file('ppt/theme/theme1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    // ppt/theme/theme1.xml
+    zip.file('ppt/theme/theme1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office Theme">
   <a:themeElements>
     <a:clrScheme name="Office">
@@ -570,5 +605,5 @@ export class RoadmapPptxService {
     </a:fmtScheme>
   </a:themeElements>
 </a:theme>`);
-    }
+  }
 }

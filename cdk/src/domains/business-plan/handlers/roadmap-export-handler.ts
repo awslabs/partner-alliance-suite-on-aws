@@ -1,5 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { RoadmapPptxService } from '../services/roadmap-pptx.service';
+import { RoadmapPptxFixedService } from '../services/roadmap-pptx-fixed.service';
 import type { RoadmapConfig } from '../../../shared/types/index';
 
 import { withErrorHandling } from '../../../shared/utils/error.utils';
@@ -48,8 +48,8 @@ export const roadmapExportHandler = withErrorHandling(async (event: APIGatewayPr
     return errorResponse('VALIDATION_ERROR', validationError, 400);
   }
 
-  // Générer le fichier PPTX avec le service JSZip
-  const roadmapPptxService = new RoadmapPptxService();
+  // Générer le fichier PPTX avec le service JSZip corrigé
+  const roadmapPptxService = new RoadmapPptxFixedService();
   const pptxBuffer = await roadmapPptxService.generatePptx(
     exportRequest.roadmapData,
     exportRequest.businessPlanName,
