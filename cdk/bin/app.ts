@@ -43,6 +43,7 @@ const apiStack = new ApiStack(app, 'ApiStack', {
     narratives: databaseStack.narrativesTable,
     businessPlans: databaseStack.businessPlansTable,
     swot: databaseStack.swotTable,
+    enterprise: databaseStack.enterpriseTable,
   },
 });
 

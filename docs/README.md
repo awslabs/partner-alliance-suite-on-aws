@@ -1,8 +1,8 @@
-# Documentation - Intégration des Onglets Business Plan
+# Documentation - AWS Partner Alliance Suite
 
 ## Vue d'ensemble
 
-Cette documentation complète couvre l'implémentation de l'intégration des composants dans les onglets Business Plan, une fonctionnalité majeure qui permet aux utilisateurs de visualiser et d'éditer leurs matrices et roadmaps directement depuis la page de détails du Business Plan.
+Cette documentation complète couvre l'ensemble des fonctionnalités de l'application AWS Partner Alliance Suite, incluant l'intégration des composants dans les onglets Business Plan et la nouvelle fonctionnalité de gestion d'entreprise.
 
 ## 📋 Table des Matières
 
@@ -36,6 +36,12 @@ Guide utilisateur pour les nouveaux flux de navigation :
 - Gestion des erreurs et récupération
 - Optimisations de performance
 - Cas d'usage courants et dépannage
+
+#### [Documentation Entreprise](./user/README_ENTERPRISE.md)
+Guide complet de la fonctionnalité de gestion d'entreprise :
+- **[Configuration d'Entreprise](./user/enterprise-configuration-guide.md)** - Processus de configuration étape par étape
+- **[Fonctionnalités IA](./user/enterprise-ai-features-guide.md)** - Utilisation du pré-peuplement automatique
+- **[Intégration Complète](./user/enterprise-integration-guide.md)** - Intégration avec toutes les fonctionnalités
 
 ### 🔧 Documentation de Compatibilité
 

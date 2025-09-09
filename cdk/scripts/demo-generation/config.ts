@@ -26,6 +26,7 @@ export const dynamoDbClient = DynamoDBDocumentClient.from(client, {
 
 // Noms des tables
 export const TABLES = {
+  ENTERPRISE: 'Enterprise',
   CUSTOMER_REFERENCES: 'CustomerReferences',
   PACKAGED_OFFERINGS: 'PackagedOfferings',
   APN_DESIGNATIONS: 'APNDesignations',

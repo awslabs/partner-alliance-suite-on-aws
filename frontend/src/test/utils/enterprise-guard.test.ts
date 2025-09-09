@@ -1,0 +1,323 @@
+// ============================================================================
+// TESTS POUR ENTERPRISE GUARD
+// ============================================================================
+
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { EnterpriseGuard } from '$lib/utils/enterprise-guard';
+import { enterpriseService } from '$lib/services/enterprise.service';
+
+// Mock des dépendances
+vi.mock('$app/navigation', () => ({
+  goto: vi.fn()
+}));
+
+vi.mock('$lib/services/enterprise.service', () => ({
+  enterpriseService: {
+    checkEnterpriseExists: vi.fn()
+  }
+}));
+
+vi.mock('$lib/utils/logger', () => ({
+  logger: {
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn()
+  }
+}));
+
+describe('EnterpriseGuard', () => {
+  let mockGoto: any;
+  const mockCheckEnterpriseExists = vi.mocked(enterpriseService.checkEnterpriseExists);
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    mockGoto = vi.mocked((await import('$app/navigation')).goto);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe('checkEnterprise', () => {
+    it('should return hasEnterprise=true when enterprise exists', async () => {
+      // Arrange
+      mockCheckEnterpriseExists.mockResolvedValue(true);
+
+      // Act
+      const result = await EnterpriseGuard.checkEnterprise();
+
+      // Assert
+      expect(result).toEqual({
+        hasEnterprise: true,
+        redirected: false
+      });
+      expect(mockGoto).not.toHaveBeenCalled();
+    });
+
+    it('should redirect when enterprise does not exist', async () => {
+      // Arrange
+      mockCheckEnterpriseExists.mockResolvedValue(false);
+
+      // Act
+      const result = await EnterpriseGuard.checkEnterprise();
+
+      // Assert
+      expect(result).toEqual({
+        hasEnterprise: false,
+        redirected: true
+      });
+      expect(mockGoto).toHaveBeenCalledWith('/dashboard/enterprise');
+    });
+
+    it('should include return URL in redirect', async () => {
+      // Arrange
+      mockCheckEnterpriseExists.mockResolvedValue(false);
+      const returnUrl = '/dashboard/business-plan/create';
+
+      // Act
+      const result = await EnterpriseGuard.checkEnterprise({ returnUrl });
+
+      // Assert
+      expect(result).toEqual({
+        hasEnterprise: false,
+        redirected: true
+      });
+      expect(mockGoto).toHaveBeenCalledWith('/dashboard/enterprise?returnUrl=%2Fdashboard%2Fbusiness-plan%2Fcreate');
+    });
+
+    it('should include custom message in redirect', async () => {
+      // Arrange
+      mockCheckEnterpriseExists.mockResolvedValue(false);
+      const message = 'Configurez votre entreprise pour créer un Business Plan';
+
+      // Act
+      const result = await EnterpriseGuard.checkEnterprise({ message });
+
+      // Assert
+      expect(result).toEqual({
+        hasEnterprise: false,
+        redirected: true
+      });
+      expect(mockGoto).toHaveBeenCalledWith('/dashboard/enterprise?message=Configurez%20votre%20entreprise%20pour%20cr%C3%A9er%20un%20Business%20Plan');
+    });
+
+    it('should handle service errors gracefully', async () => {
+      // Arrange
+      const error = new Error('Service unavailable');
+      mockCheckEnterpriseExists.mockRejectedValue(error);
+
+      // Act
+      const result = await EnterpriseGuard.checkEnterprise();
+
+      // Assert
+      expect(result).toEqual({
+        hasEnterprise: false,
+        redirected: false,
+        error: 'Service unavailable'
+      });
+      expect(mockGoto).not.toHaveBeenCalled();
+    });
+
+    it('should use custom timeout', async () => {
+      // Arrange
+      mockCheckEnterpriseExists.mockResolvedValue(true);
+      const timeout = 10000;
+
+      // Act
+      await EnterpriseGuard.checkEnterprise({ timeout });
+
+      // Assert
+      expect(mockCheckEnterpriseExists).toHaveBeenCalledWith({
+        cache: true,
+        timeout: 10000
+      });
+    });
+
+    it('should force check when requested', async () => {
+      // Arrange
+      mockCheckEnterpriseExists.mockResolvedValue(true);
+
+      // Act
+      await EnterpriseGuard.checkEnterprise({ forceCheck: true });
+
+      // Assert
+      expect(mockCheckEnterpriseExists).toHaveBeenCalledWith({
+        cache: false,
+        timeout: 5000
+      });
+    });
+  });
+
+  describe('checkEnterpriseOnly', () => {
+    it('should return true when enterprise exists', async () => {
+      // Arrange
+      mockCheckEnterpriseExists.mockResolvedValue(true);
+
+      // Act
+      const result = await EnterpriseGuard.checkEnterpriseOnly();
+
+      // Assert
+      expect(result).toBe(true);
+    });
+
+    it('should return false when enterprise does not exist', async () => {
+      // Arrange
+      mockCheckEnterpriseExists.mockResolvedValue(false);
+
+      // Act
+      const result = await EnterpriseGuard.checkEnterpriseOnly();
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false on service error', async () => {
+      // Arrange
+      mockCheckEnterpriseExists.mockRejectedValue(new Error('Service error'));
+
+      // Act
+      const result = await EnterpriseGuard.checkEnterpriseOnly();
+
+      // Assert
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('getReturnUrl', () => {
+    it('should extract return URL from search params', () => {
+      // Arrange
+      const searchParams = new URLSearchParams('returnUrl=%2Fdashboard%2Fbusiness-plan%2Fcreate');
+
+      // Act
+      const result = EnterpriseGuard.getReturnUrl(searchParams);
+
+      // Assert
+      expect(result).toBe('/dashboard/business-plan/create');
+    });
+
+    it('should return null when no return URL', () => {
+      // Arrange
+      const searchParams = new URLSearchParams();
+
+      // Act
+      const result = EnterpriseGuard.getReturnUrl(searchParams);
+
+      // Assert
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('getMessage', () => {
+    it('should extract message from search params', () => {
+      // Arrange
+      const message = 'Configurez votre entreprise';
+      const searchParams = new URLSearchParams(`message=${encodeURIComponent(message)}`);
+
+      // Act
+      const result = EnterpriseGuard.getMessage(searchParams);
+
+      // Assert
+      expect(result).toBe(message);
+    });
+
+    it('should return null when no message', () => {
+      // Arrange
+      const searchParams = new URLSearchParams();
+
+      // Act
+      const result = EnterpriseGuard.getMessage(searchParams);
+
+      // Assert
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('handleReturnRedirect', () => {
+    it('should redirect to valid return URL', async () => {
+      // Arrange
+      const returnUrl = '/dashboard/business-plan/create';
+
+      // Act
+      await EnterpriseGuard.handleReturnRedirect(returnUrl);
+
+      // Assert
+      expect(mockGoto).toHaveBeenCalledWith(returnUrl);
+    });
+
+    it('should redirect to dashboard for invalid URL', async () => {
+      // Arrange
+      const invalidUrl = 'https://malicious.com';
+
+      // Act
+      await EnterpriseGuard.handleReturnRedirect(invalidUrl);
+
+      // Assert
+      expect(mockGoto).toHaveBeenCalledWith('/dashboard');
+    });
+
+    it('should redirect to dashboard for non-dashboard URL', async () => {
+      // Arrange
+      const invalidUrl = '/other-page';
+
+      // Act
+      await EnterpriseGuard.handleReturnRedirect(invalidUrl);
+
+      // Assert
+      expect(mockGoto).toHaveBeenCalledWith('/dashboard');
+    });
+
+    it('should redirect to dashboard for enterprise URL (avoid loops)', async () => {
+      // Arrange
+      const enterpriseUrl = '/dashboard/enterprise';
+
+      // Act
+      await EnterpriseGuard.handleReturnRedirect(enterpriseUrl);
+
+      // Assert
+      expect(mockGoto).toHaveBeenCalledWith('/dashboard');
+    });
+
+    it('should handle redirect errors gracefully', async () => {
+      // Arrange
+      const returnUrl = '/dashboard/business-plan/create';
+      mockGoto
+        .mockRejectedValueOnce(new Error('Navigation error'))
+        .mockResolvedValueOnce(undefined);
+
+      // Act
+      await EnterpriseGuard.handleReturnRedirect(returnUrl);
+
+      // Assert
+      expect(mockGoto).toHaveBeenCalledWith('/dashboard');
+    });
+  });
+
+  describe('URL validation', () => {
+    const testCases = [
+      { url: '/dashboard/business-plan/create', valid: true, description: 'valid dashboard URL' },
+      { url: '/dashboard/cvp/create', valid: true, description: 'valid CVP URL' },
+      { url: '/dashboard/matrix/create', valid: true, description: 'valid matrix URL' },
+      { url: '/dashboard/enterprise', valid: false, description: 'enterprise URL (loop prevention)' },
+      { url: '/dashboard/enterprise/edit', valid: false, description: 'enterprise edit URL (loop prevention)' },
+      { url: '/other-page', valid: false, description: 'non-dashboard URL' },
+      { url: 'https://external.com', valid: false, description: 'external URL' },
+      { url: 'javascript:alert(1)', valid: false, description: 'javascript URL' },
+      { url: '//malicious.com', valid: false, description: 'protocol-relative URL' }
+    ];
+
+    testCases.forEach(({ url, valid, description }) => {
+      it(`should ${valid ? 'accept' : 'reject'} ${description}`, async () => {
+        // Act
+        await EnterpriseGuard.handleReturnRedirect(url);
+
+        // Assert
+        if (valid) {
+          expect(mockGoto).toHaveBeenCalledWith(url);
+        } else {
+          expect(mockGoto).toHaveBeenCalledWith('/dashboard');
+        }
+      });
+    });
+  });
+});

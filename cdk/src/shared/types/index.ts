@@ -1008,3 +1008,192 @@ export const WORKING_BACKWARDS_QUESTIONS = [
     description: 'Description de l\'expérience utilisateur finale'
   }
 ] as const;
+
+// ============================================================================
+// ENTERPRISE DOMAIN
+// ============================================================================
+
+/**
+ * Enterprise Size - Taille de l'entreprise selon les standards français
+ */
+export type EnterpriseSize = 'TPE' | 'PME' | 'ETI' | 'Grande Entreprise';
+
+/**
+ * Enterprise - Informations de l'entreprise utilisateur
+ * Une seule entreprise par utilisateur dans le système
+ */
+export interface Enterprise extends BaseEntity {
+  name: string;                    // Nom de l'entreprise (obligatoire)
+  sector?: string;                 // Secteur d'activité
+  size?: EnterpriseSize;          // Taille de l'entreprise
+  revenue?: number;               // Chiffre d'affaires en euros
+  revenueCurrency?: string;       // Devise du chiffre d'affaires (défaut: EUR)
+  employeeCount?: number;         // Nombre d'employés
+  headquarters?: string;          // Siège social (adresse complète)
+  website?: string;               // Site web (URL validée)
+  description?: string;           // Description de l'entreprise
+  isAIGenerated?: boolean;        // Indique si créé avec l'IA
+  aiGeneratedFields?: string[];   // Champs générés par l'IA
+}
+
+/**
+ * Create Enterprise Request - Données pour créer une nouvelle entreprise
+ */
+export interface CreateEnterpriseRequest {
+  name: string;                   // Nom obligatoire
+  sector?: string;
+  size?: EnterpriseSize;
+  revenue?: number;
+  revenueCurrency?: string;
+  employeeCount?: number;
+  headquarters?: string;
+  website?: string;
+  description?: string;
+}
+
+/**
+ * Update Enterprise Request - Données pour mettre à jour une entreprise
+ */
+export interface UpdateEnterpriseRequest extends Partial<CreateEnterpriseRequest> {
+  // Tous les champs sont optionnels pour la mise à jour
+}
+
+/**
+ * AI Populate Request - Requête pour le pré-peuplement IA
+ */
+export interface AIPopulateRequest {
+  companyName: string;            // Nom de l'entreprise à rechercher
+}
+
+/**
+ * AI Populate Response - Réponse du service de pré-peuplement IA
+ */
+export interface AIPopulateResponse {
+  success: boolean;
+  data?: {
+    sector?: string;
+    size?: EnterpriseSize;
+    description?: string;
+    website?: string;
+    estimatedRevenue?: number;
+    estimatedEmployees?: number;
+  };
+  error?: string;
+  fieldsPopulated?: string[];     // Liste des champs pré-remplis
+}
+
+/**
+ * Constantes pour les tailles d'entreprise
+ */
+export const ENTERPRISE_SIZES: { value: EnterpriseSize; label: string; description: string }[] = [
+  { 
+    value: 'TPE', 
+    label: 'TPE (Très Petite Entreprise)', 
+    description: 'Moins de 10 salariés et CA < 2M€' 
+  },
+  { 
+    value: 'PME', 
+    label: 'PME (Petite et Moyenne Entreprise)', 
+    description: '10 à 249 salariés et CA < 50M€' 
+  },
+  { 
+    value: 'ETI', 
+    label: 'ETI (Entreprise de Taille Intermédiaire)', 
+    description: '250 à 4999 salariés et CA < 1,5Md€' 
+  },
+  { 
+    value: 'Grande Entreprise', 
+    label: 'Grande Entreprise', 
+    description: 'Plus de 5000 salariés ou CA > 1,5Md€' 
+  }
+];
+
+/**
+ * Secteurs d'activité prédéfinis
+ */
+export const ENTERPRISE_SECTORS = [
+  // Secteurs technologiques
+  'Technologies de l\'information',
+  'Logiciels et services informatiques',
+  'Télécommunications',
+  'Intelligence artificielle',
+  'Cybersécurité',
+  'Cloud computing',
+  'Fintech',
+  'E-commerce',
+  
+  // Secteurs financiers
+  'Banque et finance',
+  'Assurance',
+  'Gestion d\'actifs',
+  'Services financiers',
+  
+  // Secteurs industriels
+  'Industrie manufacturière',
+  'Automobile',
+  'Aéronautique et spatial',
+  'Énergie et utilities',
+  'Pétrole et gaz',
+  'Chimie et pharmacie',
+  'Agroalimentaire',
+  
+  // Secteurs de services
+  'Conseil et services professionnels',
+  'Ressources humaines',
+  'Marketing et communication',
+  'Transport et logistique',
+  'Immobilier',
+  'Tourisme et hôtellerie',
+  'Commerce de détail',
+  
+  // Secteurs publics et sociaux
+  'Santé et médical',
+  'Éducation et formation',
+  'Administration publique',
+  'Défense et sécurité',
+  'Associations et ONG',
+  
+  // Secteurs créatifs
+  'Médias et divertissement',
+  'Arts et culture',
+  'Sport et loisirs',
+  
+  // Autres
+  'Agriculture',
+  'Construction et BTP',
+  'Environnement et développement durable',
+  'Recherche et développement',
+  'Autre'
+] as const;
+
+/**
+ * Validation des données Enterprise
+ */
+export const ENTERPRISE_VALIDATION = {
+  name: { 
+    minLength: 2, 
+    maxLength: 200, 
+    required: true 
+  },
+  sector: { 
+    maxLength: 100 
+  },
+  website: { 
+    pattern: /^https?:\/\/.+/,
+    message: 'L\'URL doit commencer par http:// ou https://'
+  },
+  description: { 
+    maxLength: 1000 
+  },
+  revenue: { 
+    min: 0, 
+    max: 999999999999 // 999 milliards max
+  },
+  employeeCount: { 
+    min: 1, 
+    max: 10000000 // 10 millions max
+  },
+  headquarters: {
+    maxLength: 500
+  }
+} as const;

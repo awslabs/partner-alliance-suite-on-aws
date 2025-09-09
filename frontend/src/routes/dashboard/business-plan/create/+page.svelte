@@ -3,6 +3,7 @@
     import { goto } from "$app/navigation";
     import { businessPlanStore } from "$lib/stores/business-plan";
     import { logger } from "$lib/utils/logger";
+    import { requireEnterprise } from "$lib/utils/enterprise-guard";
     import Icon from "$lib/components/ui/Icon.svelte";
     import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
 
@@ -63,7 +64,18 @@
         }
     };
 
-    onMount(() => {
+    onMount(async () => {
+        // Vérifier que l'entreprise est configurée
+        const hasEnterprise = await requireEnterprise(
+            '/dashboard/business-plan/create',
+            'Configurez votre entreprise pour créer un Business Plan'
+        );
+
+        if (!hasEnterprise) {
+            // L'utilisateur sera redirigé automatiquement
+            return;
+        }
+
         // Focus sur le champ titre
         const titleInput = document.getElementById("title");
         if (titleInput) {

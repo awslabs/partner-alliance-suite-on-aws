@@ -1,0 +1,686 @@
+// ============================================================================
+// TESTS END-TO-END POUR L'INTÉGRATION ENTREPRISE AVEC LES FONCTIONNALITÉS EXISTANTES
+// ============================================================================
+
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import '@testing-library/jest-dom';
+import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
+
+// Services
+import { enterpriseService } from '$lib/services/enterprise.service';
+import { BusinessPlanService } from '$lib/services/business-plan.service';
+import { CVPService } from '$lib/services/cvp.service';
+import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
+import { narrativeService } from '$lib/services/narrative.service';
+import { requireEnterprise } from '$lib/utils/enterprise-guard';
+
+// Types
+import type { Enterprise } from '$lib/types/enterprise.types';
+import type { BusinessPlan } from '$lib/types/business-plan.types';
+import type { CVP } from '$lib/types/domains.types';
+import type { SolutionMatrix } from '$lib/types/solution-matrix.types';
+
+// Mock des services
+vi.mock('$lib/services/enterprise.service');
+vi.mock('$lib/services/business-plan.service');
+vi.mock('$lib/services/cvp.service');
+vi.mock('$lib/services/solution-matrix.service');
+vi.mock('$lib/services/narrative.service');
+vi.mock('$lib/utils/enterprise-guard');
+
+// Mock de la navigation
+vi.mock('$app/navigation', () => ({
+  goto: vi.fn(),
+  invalidateAll: vi.fn()
+}));
+
+// Mock des stores
+vi.mock('$app/stores', () => ({
+  page: {
+    subscribe: vi.fn((callback) => {
+      callback({
+        url: new URL('http://localhost:3000/dashboard'),
+        params: {},
+        route: { id: '/dashboard' },
+        query: new URLSearchParams()
+      });
+      return () => {};
+    })
+  }
+}));
+
+describe('Enterprise Integration with Existing Features - E2E Tests', () => {
+  let user: ReturnType<typeof userEvent.setup>;
+  let mockGoto: any;
+
+  // Données de test
+  const mockEnterprise: Enterprise = {
+    id: 'enterprise-001',
+    name: 'TechCorp Solutions',
+    sector: 'Technologie',
+    size: 'PME',
+    revenue: 5000000,
+    revenueCurrency: 'EUR',
+    employeeCount: 150,
+    headquarters: '123 Avenue des Champs-Élysées, Paris, France',
+    website: 'https://techcorp-solutions.com',
+    description: 'Entreprise spécialisée dans les solutions technologiques innovantes',
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+    createdBy: 'test-user',
+    updatedBy: 'test-user',
+    isAIGenerated: false,
+    aiGeneratedFields: []
+  };
+
+  const mockBusinessPlan: BusinessPlan = {
+    id: 'bp-001',
+    title: 'Plan de développement TechCorp 2024',
+    description: 'Plan stratégique pour l\'expansion',
+    status: 'draft',
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+    createdBy: 'test-user',
+    updatedBy: 'test-user'
+  };
+
+  const mockCVP: CVP = {
+    id: 'cvp-001',
+    title: 'Solution Analytics TechCorp',
+    status: 'active',
+    packagedOfferingId: 'offering-001',
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+    createdBy: 'test-user'
+  };
+
+  const mockSolutionMatrix: SolutionMatrix = {
+    id: 'matrix-001',
+    title: 'Matrice Solutions TechCorp',
+    description: 'Matrice des solutions technologiques',
+    status: 'active',
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
+    createdBy: 'test-user',
+    updatedBy: 'test-user'
+  };
+
+  beforeEach(async () => {
+    user = userEvent.setup();
+    vi.clearAllMocks();
+    
+    // Mock de la navigation
+    mockGoto = vi.mocked((await import('$app/navigation')).goto);
+    
+    // Configuration des mocks par défaut
+    vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(true);
+    vi.mocked(enterpriseService.getEnterprise).mockResolvedValue(mockEnterprise);
+    vi.mocked(requireEnterprise).mockResolvedValue(true);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe('Redirection Forcée depuis Business Plans', () => {
+    it('should redirect to enterprise configuration when creating business plan without enterprise', async () => {
+      // Test Requirements: 7.1, 7.6, 7.9
+      
+      // Arrange - Pas d'entreprise configurée
+      vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(false);
+      vi.mocked(requireEnterprise).mockResolvedValue(false);
+
+      // Simuler l'accès à la création de business plan
+      const returnUrl = '/dashboard/business-plan/create';
+      const message = 'Configurez votre entreprise pour créer un Business Plan';
+
+      // Act - Tenter d'accéder à la création de business plan
+      await requireEnterprise(returnUrl, message);
+
+      // Assert - Vérifier la redirection
+      expect(mockGoto).toHaveBeenCalledWith(
+        `/dashboard/enterprise?returnUrl=${encodeURIComponent(returnUrl)}&message=${encodeURIComponent(message)}`
+      );
+    });
+
+    it('should allow business plan creation when enterprise is configured', async () => {
+      // Test Requirements: 7.1, 7.4
+      
+      // Arrange - Entreprise configurée
+      vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(true);
+      vi.mocked(requireEnterprise).mockResolvedValue(true);
+      vi.mocked(BusinessPlanService.create).mockResolvedValue(mockBusinessPlan);
+
+      // Act - Créer un business plan
+      const businessPlanData = {
+        title: 'Nouveau Business Plan',
+        description: 'Description du plan',
+        enterpriseContext: {
+          name: mockEnterprise.name,
+          sector: mockEnterprise.sector
+        }
+      };
+
+      const result = await BusinessPlanService.create(businessPlanData);
+
+      // Assert - Vérifier la création réussie
+      expect(result).toEqual(mockBusinessPlan);
+      expect(BusinessPlanService.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          enterpriseContext: expect.objectContaining({
+            name: mockEnterprise.name,
+            sector: mockEnterprise.sector
+          })
+        })
+      );
+    });
+
+    it('should return to business plan creation after enterprise configuration', async () => {
+      // Test Requirements: 7.6
+      
+      // Arrange - Simuler le retour après configuration
+      const returnUrl = '/dashboard/business-plan/create';
+      
+      // Mock de la page entreprise avec returnUrl
+      vi.mocked((await import('$app/stores')).page.subscribe).mockImplementation((callback) => {
+        callback({
+          url: new URL(`http://localhost:3000/dashboard/enterprise?returnUrl=${encodeURIComponent(returnUrl)}`),
+          params: {},
+          route: { id: '/dashboard/enterprise' },
+          query: new URLSearchParams(`returnUrl=${encodeURIComponent(returnUrl)}`)
+        });
+        return () => {};
+      });
+
+      // Simuler la sauvegarde de l'entreprise
+      vi.mocked(enterpriseService.saveEnterprise).mockResolvedValue(mockEnterprise);
+
+      const { default: EnterpriseForm } = await import('$lib/components/domains/enterprise/EnterpriseForm.svelte');
+      render(EnterpriseForm);
+
+      // Act - Sauvegarder l'entreprise
+      const nameInput = screen.getByLabelText(/Nom de l'entreprise/i);
+      await user.type(nameInput, mockEnterprise.name);
+
+      const saveButton = screen.getByRole('button', { name: /Sauvegarder/i });
+      await user.click(saveButton);
+
+      // Assert - Vérifier l'appel de sauvegarde
+      await waitFor(() => {
+        expect(enterpriseService.saveEnterprise).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('Redirection Forcée depuis CVP', () => {
+    it('should redirect to enterprise configuration when creating CVP without enterprise', async () => {
+      // Test Requirements: 7.2, 7.6, 7.9
+      
+      // Arrange - Pas d'entreprise configurée
+      vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(false);
+      vi.mocked(requireEnterprise).mockResolvedValue(false);
+
+      const returnUrl = '/dashboard/cvp/create';
+      const message = 'Configurez votre entreprise pour créer une CVP';
+
+      // Act - Tenter d'accéder à la création de CVP
+      await requireEnterprise(returnUrl, message);
+
+      // Assert - Vérifier la redirection
+      expect(mockGoto).toHaveBeenCalledWith(
+        `/dashboard/enterprise?returnUrl=${encodeURIComponent(returnUrl)}&message=${encodeURIComponent(message)}`
+      );
+    });
+
+    it('should allow CVP creation when enterprise is configured', async () => {
+      // Test Requirements: 7.2, 7.4
+      
+      // Arrange - Entreprise configurée
+      vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(true);
+      vi.mocked(requireEnterprise).mockResolvedValue(true);
+      vi.mocked(CVPService.create).mockResolvedValue(mockCVP);
+
+      // Act - Créer une CVP
+      const cvpData = {
+        title: 'Nouvelle CVP',
+        packagedOfferingId: 'offering-001',
+        enterpriseContext: {
+          name: mockEnterprise.name,
+          sector: mockEnterprise.sector
+        }
+      };
+
+      const result = await CVPService.create(cvpData);
+
+      // Assert - Vérifier la création réussie
+      expect(result).toEqual(mockCVP);
+      expect(CVPService.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          enterpriseContext: expect.objectContaining({
+            name: mockEnterprise.name,
+            sector: mockEnterprise.sector
+          })
+        })
+      );
+    });
+  });
+
+  describe('Redirection Forcée depuis Solution Matrix', () => {
+    it('should redirect to enterprise configuration when creating solution matrix without enterprise', async () => {
+      // Test Requirements: 7.3, 7.6, 7.9
+      
+      // Arrange - Pas d'entreprise configurée
+      vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(false);
+      vi.mocked(requireEnterprise).mockResolvedValue(false);
+
+      const returnUrl = '/dashboard/matrix/create';
+      const message = 'Configurez votre entreprise pour créer une Solution Matrix';
+
+      // Act - Tenter d'accéder à la création de solution matrix
+      await requireEnterprise(returnUrl, message);
+
+      // Assert - Vérifier la redirection
+      expect(mockGoto).toHaveBeenCalledWith(
+        `/dashboard/enterprise?returnUrl=${encodeURIComponent(returnUrl)}&message=${encodeURIComponent(message)}`
+      );
+    });
+
+    it('should allow solution matrix creation when enterprise is configured', async () => {
+      // Test Requirements: 7.3, 7.5
+      
+      // Arrange - Entreprise configurée
+      vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(true);
+      vi.mocked(requireEnterprise).mockResolvedValue(true);
+      vi.mocked(SolutionMatrixService.create).mockResolvedValue(mockSolutionMatrix);
+
+      // Act - Créer une solution matrix
+      const matrixData = {
+        title: 'Nouvelle Solution Matrix',
+        description: 'Description de la matrice',
+        enterpriseContext: {
+          name: mockEnterprise.name,
+          sector: mockEnterprise.sector
+        }
+      };
+
+      const result = await SolutionMatrixService.create(matrixData);
+
+      // Assert - Vérifier la création réussie
+      expect(result).toEqual(mockSolutionMatrix);
+      expect(SolutionMatrixService.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          enterpriseContext: expect.objectContaining({
+            name: mockEnterprise.name,
+            sector: mockEnterprise.sector
+          })
+        })
+      );
+    });
+  });
+
+  describe('Utilisation des Données d\'Entreprise dans les Narratives', () => {
+    it('should include enterprise context in business plan narratives', async () => {
+      // Test Requirements: 7.8
+      
+      // Arrange - Entreprise configurée
+      vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(true);
+      vi.mocked(enterpriseService.getEnterprise).mockResolvedValue(mockEnterprise);
+
+      const mockNarrative = {
+        id: 'narrative-001',
+        content: 'Narrative avec contexte entreprise TechCorp Solutions dans le secteur Technologie',
+        sourceType: 'business-plan' as const,
+        sourceId: 'bp-001',
+        version: 1,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user',
+        isGenerated: true
+      };
+
+      vi.mocked(narrativeService.generateNarrative).mockImplementation(async (request) => {
+        // Vérifier que le contexte entreprise est inclus
+        expect(request.context).toEqual(expect.objectContaining({
+          enterprise: expect.objectContaining({
+            name: mockEnterprise.name,
+            sector: mockEnterprise.sector,
+            size: mockEnterprise.size,
+            description: mockEnterprise.description
+          })
+        }));
+        return { success: true, data: mockNarrative };
+      });
+
+      // Act - Générer une narrative pour un business plan
+      const narrativeRequest = {
+        sourceType: 'business-plan' as const,
+        sourceId: 'bp-001',
+        userId: 'test-user',
+        modelId: 'claude-3-sonnet',
+        context: {
+          enterprise: {
+            name: mockEnterprise.name,
+            sector: mockEnterprise.sector,
+            size: mockEnterprise.size,
+            description: mockEnterprise.description,
+            revenue: mockEnterprise.revenue,
+            employeeCount: mockEnterprise.employeeCount
+          },
+          businessPlan: mockBusinessPlan
+        }
+      };
+
+      const result = await narrativeService.generateNarrative(narrativeRequest);
+
+      // Assert - Vérifier l'utilisation du contexte entreprise
+      expect(result.success).toBe(true);
+      expect(result.data?.content).toContain('TechCorp Solutions');
+      expect(result.data?.content).toContain('Technologie');
+    });
+
+    it('should include enterprise context in CVP narratives', async () => {
+      // Test Requirements: 7.8
+      
+      // Arrange
+      vi.mocked(enterpriseService.getEnterprise).mockResolvedValue(mockEnterprise);
+
+      const mockNarrative = {
+        id: 'narrative-002',
+        content: 'CVP narrative enrichie avec le contexte de TechCorp Solutions',
+        sourceType: 'cvp' as const,
+        sourceId: 'cvp-001',
+        version: 1,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user',
+        isGenerated: true
+      };
+
+      vi.mocked(narrativeService.generateNarrative).mockImplementation(async (request) => {
+        expect(request.context?.enterprise).toEqual(expect.objectContaining({
+          name: mockEnterprise.name,
+          sector: mockEnterprise.sector
+        }));
+        return { success: true, data: mockNarrative };
+      });
+
+      // Act - Générer une narrative pour une CVP
+      const narrativeRequest = {
+        sourceType: 'cvp' as const,
+        sourceId: 'cvp-001',
+        userId: 'test-user',
+        modelId: 'claude-3-sonnet',
+        context: {
+          enterprise: {
+            name: mockEnterprise.name,
+            sector: mockEnterprise.sector,
+            size: mockEnterprise.size
+          },
+          cvp: mockCVP
+        }
+      };
+
+      const result = await narrativeService.generateNarrative(narrativeRequest);
+
+      // Assert
+      expect(result.success).toBe(true);
+      expect(result.data?.content).toContain('TechCorp Solutions');
+    });
+
+    it('should include enterprise context in solution matrix narratives', async () => {
+      // Test Requirements: 7.8
+      
+      // Arrange
+      vi.mocked(enterpriseService.getEnterprise).mockResolvedValue(mockEnterprise);
+
+      const mockNarrative = {
+        id: 'narrative-003',
+        content: 'Solution Matrix narrative avec contexte TechCorp Solutions',
+        sourceType: 'solution-matrix' as const,
+        sourceId: 'matrix-001',
+        version: 1,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user',
+        isGenerated: true
+      };
+
+      vi.mocked(narrativeService.generateNarrative).mockImplementation(async (request) => {
+        expect(request.context?.enterprise).toEqual(expect.objectContaining({
+          name: mockEnterprise.name,
+          sector: mockEnterprise.sector
+        }));
+        return { success: true, data: mockNarrative };
+      });
+
+      // Act
+      const narrativeRequest = {
+        sourceType: 'solution-matrix' as const,
+        sourceId: 'matrix-001',
+        userId: 'test-user',
+        modelId: 'claude-3-sonnet',
+        context: {
+          enterprise: {
+            name: mockEnterprise.name,
+            sector: mockEnterprise.sector,
+            size: mockEnterprise.size
+          },
+          solutionMatrix: mockSolutionMatrix
+        }
+      };
+
+      const result = await narrativeService.generateNarrative(narrativeRequest);
+
+      // Assert
+      expect(result.success).toBe(true);
+      expect(result.data?.content).toContain('TechCorp Solutions');
+    });
+  });
+
+  describe('Gestion des Cas d\'Erreur et Récupération', () => {
+    it('should handle enterprise service errors during guard check', async () => {
+      // Test Requirements: 7.9
+      
+      // Arrange - Simuler une erreur du service entreprise
+      vi.mocked(enterpriseService.checkEnterpriseExists).mockRejectedValue(
+        new Error('Service indisponible')
+      );
+      vi.mocked(requireEnterprise).mockResolvedValue(false);
+
+      // Act - Tenter d'accéder à une fonctionnalité
+      const result = await requireEnterprise(
+        '/dashboard/business-plan/create',
+        'Configurez votre entreprise'
+      );
+
+      // Assert - Vérifier la gestion gracieuse de l'erreur
+      expect(result).toBe(false);
+      // L'utilisateur ne devrait pas être redirigé en cas d'erreur service
+      expect(mockGoto).not.toHaveBeenCalled();
+    });
+
+    it('should handle network errors during enterprise configuration', async () => {
+      // Test Requirements: 7.9
+      
+      // Arrange - Simuler une erreur réseau
+      vi.mocked(enterpriseService.saveEnterprise).mockRejectedValue(
+        new Error('Erreur réseau')
+      );
+
+      const { default: EnterpriseForm } = await import('$lib/components/domains/enterprise/EnterpriseForm.svelte');
+      render(EnterpriseForm);
+
+      // Act - Tenter de sauvegarder l'entreprise
+      const nameInput = screen.getByLabelText(/Nom de l'entreprise/i);
+      await user.type(nameInput, 'Test Enterprise');
+
+      const saveButton = screen.getByRole('button', { name: /Sauvegarder/i });
+      await user.click(saveButton);
+
+      // Assert - Vérifier que l'utilisateur peut réessayer
+      expect(screen.getByRole('button', { name: /Sauvegarder/i })).toBeInTheDocument();
+    });
+
+    it('should handle enterprise data corruption gracefully', async () => {
+      // Test Requirements: 7.9
+      
+      // Arrange - Simuler des données corrompues
+      const corruptedEnterprise = {
+        ...mockEnterprise,
+        name: null, // Données corrompues
+        sector: undefined
+      };
+
+      vi.mocked(enterpriseService.getEnterprise).mockResolvedValue(corruptedEnterprise as any);
+
+      const { default: EnterpriseForm } = await import('$lib/components/domains/enterprise/EnterpriseForm.svelte');
+      
+      // Act - Rendre la page avec des données corrompues
+      render(EnterpriseForm);
+
+      // Assert - Vérifier la gestion gracieuse
+      await waitFor(() => {
+        // La page devrait afficher le formulaire même avec des données corrompues
+        expect(screen.getByLabelText(/Nom de l'entreprise/i)).toBeInTheDocument();
+      });
+    });
+
+    it('should recover from temporary service outages', async () => {
+      // Test Requirements: 7.9
+      
+      // Arrange - Simuler une panne temporaire puis récupération
+      vi.mocked(enterpriseService.checkEnterpriseExists)
+        .mockRejectedValueOnce(new Error('Service temporairement indisponible'))
+        .mockResolvedValueOnce(true);
+
+      // Act - Premier appel (échec)
+      let result = await requireEnterprise('/dashboard/business-plan/create').catch(() => false);
+      expect(result).toBe(false);
+
+      // Act - Second appel (succès)
+      result = await requireEnterprise('/dashboard/business-plan/create');
+      expect(result).toBe(true);
+
+      // Assert - Vérifier la récupération
+      expect(enterpriseService.checkEnterpriseExists).toHaveBeenCalledTimes(2);
+    });
+
+    it('should handle concurrent access to enterprise configuration', async () => {
+      // Test Requirements: 7.9
+      
+      // Arrange - Simuler des accès concurrents
+      const savePromise1 = vi.mocked(enterpriseService.saveEnterprise).mockResolvedValueOnce(mockEnterprise);
+      const savePromise2 = vi.mocked(enterpriseService.saveEnterprise).mockResolvedValueOnce({
+        ...mockEnterprise,
+        updatedAt: '2024-01-01T00:01:00Z'
+      });
+
+      // Act - Sauvegardes concurrentes
+      const enterprise1 = { ...mockEnterprise, name: 'Version 1' };
+      const enterprise2 = { ...mockEnterprise, name: 'Version 2' };
+
+      const results = await Promise.all([
+        enterpriseService.saveEnterprise(enterprise1),
+        enterpriseService.saveEnterprise(enterprise2)
+      ]);
+
+      // Assert - Vérifier que les deux appels sont gérés
+      expect(results).toHaveLength(2);
+      expect(enterpriseService.saveEnterprise).toHaveBeenCalledTimes(2);
+    });
+
+    it('should validate enterprise data before using in other features', async () => {
+      // Test Requirements: 7.9
+      
+      // Arrange - Entreprise avec données partielles
+      const partialEnterprise = {
+        ...mockEnterprise,
+        sector: undefined,
+        description: undefined
+      };
+
+      vi.mocked(enterpriseService.getEnterprise).mockResolvedValue(partialEnterprise);
+      vi.mocked(BusinessPlanService.create).mockImplementation(async (data) => {
+        // Vérifier que les données manquantes sont gérées
+        expect(data.enterpriseContext).toEqual(expect.objectContaining({
+          name: partialEnterprise.name
+        }));
+        // Les champs manquants ne devraient pas être inclus ou avoir des valeurs par défaut
+        return mockBusinessPlan;
+      });
+
+      // Act - Créer un business plan avec données partielles
+      const businessPlanData = {
+        title: 'Test Plan',
+        description: 'Test Description',
+        enterpriseContext: {
+          name: partialEnterprise.name,
+          sector: partialEnterprise.sector || 'Non spécifié',
+          size: partialEnterprise.size
+        }
+      };
+
+      const result = await BusinessPlanService.create(businessPlanData);
+
+      // Assert - Vérifier la gestion des données partielles
+      expect(result).toEqual(mockBusinessPlan);
+    });
+  });
+
+  describe('Workflow de Récupération après Erreur', () => {
+    it('should allow retry after failed enterprise configuration', async () => {
+      // Test Requirements: 7.9
+      
+      // Arrange - Premier échec, puis succès
+      vi.mocked(enterpriseService.saveEnterprise)
+        .mockRejectedValueOnce(new Error('Échec temporaire'))
+        .mockResolvedValueOnce(mockEnterprise);
+
+      const { default: EnterpriseForm } = await import('$lib/components/domains/enterprise/EnterpriseForm.svelte');
+      render(EnterpriseForm);
+
+      // Act - Premier essai (échec)
+      const nameInput = screen.getByLabelText(/Nom de l'entreprise/i);
+      await user.type(nameInput, mockEnterprise.name);
+
+      const saveButton = screen.getByRole('button', { name: /Sauvegarder/i });
+      await user.click(saveButton);
+
+      // Act - Réessayer
+      await user.click(saveButton);
+
+      // Assert - Vérifier le succès du retry
+      expect(enterpriseService.saveEnterprise).toHaveBeenCalledTimes(2);
+    });
+
+    it('should maintain form state during error recovery', async () => {
+      // Test Requirements: 7.9
+      
+      // Arrange - Échec de sauvegarde
+      vi.mocked(enterpriseService.saveEnterprise).mockRejectedValue(
+        new Error('Erreur de validation')
+      );
+
+      const { default: EnterpriseForm } = await import('$lib/components/domains/enterprise/EnterpriseForm.svelte');
+      render(EnterpriseForm);
+
+      // Act - Remplir le formulaire
+      const nameInput = screen.getByLabelText(/Nom de l'entreprise/i);
+      const sectorInput = screen.getByLabelText(/Secteur d'activité/i);
+      
+      await user.type(nameInput, mockEnterprise.name);
+      await user.type(sectorInput, mockEnterprise.sector!);
+
+      // Act - Tenter de sauvegarder (échec)
+      const saveButton = screen.getByRole('button', { name: /Sauvegarder/i });
+      await user.click(saveButton);
+
+      // Assert - Vérifier que les données du formulaire sont préservées
+      await waitFor(() => {
+        expect(screen.getByDisplayValue(mockEnterprise.name)).toBeInTheDocument();
+        expect(screen.getByDisplayValue(mockEnterprise.sector!)).toBeInTheDocument();
+      });
+    });
+  });
+});

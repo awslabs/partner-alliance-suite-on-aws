@@ -5,6 +5,9 @@
  *
  * Ce script génère les données dans l'ordre suivant pour respecter les dépendances :
  * 
+ * VAGUE 0 (entreprise - pré-requis pour tout le système) :
+ * - 1 entreprise de démonstration (contexte global)
+ * 
  * PREMIÈRE VAGUE (données de base, sans dépendances) :
  * - 113 références clients
  * - 14 package offerings (avec références aux clients)
@@ -27,6 +30,11 @@
  */
 
 import { TABLES } from './demo-generation/config';
+import {
+  generateDefaultDemoEnterprise,
+  validateDemoEnterprise,
+  getDemoEnterpriseStats
+} from './demo-generation/wave0-enterprise';
 import {
   generateCustomerReferences,
   generatePackagedOfferings,
@@ -62,6 +70,22 @@ async function main(): Promise<void> {
   }
 
   try {
+    // VAGUE 0 : Génération de l'entreprise (pré-requis)
+    console.log('🏢 VAGUE 0 : Génération de l\'entreprise de démonstration...');
+    const enterprise = generateDefaultDemoEnterprise();
+    
+    if (!validateDemoEnterprise(enterprise)) {
+      console.error('❌ L\'entreprise générée n\'est pas valide. Arrêt du script.');
+      process.exit(1);
+    }
+    
+    console.log(`   ✅ Entreprise générée: ${enterprise.name}`);
+    console.log(`   📍 Secteur: ${enterprise.sector}`);
+    console.log(`   📏 Taille: ${enterprise.size}`);
+    console.log(`   💰 CA: ${enterprise.revenue?.toLocaleString('fr-FR')}€`);
+    console.log(`   👥 Employés: ${enterprise.employeeCount}`);
+    console.log('');
+
     // PREMIÈRE VAGUE : Génération des données de base
     console.log('📊 PREMIÈRE VAGUE : Génération des données de base...');
     let customerReferences = generateCustomerReferences(113);
@@ -120,6 +144,10 @@ async function main(): Promise<void> {
       console.log('\n💾 Insertion dans DynamoDB dans l\'ordre des dépendances...');
 
       try {
+        // VAGUE 0 : entreprise (pré-requis)
+        console.log('   🏢 Insertion vague 0 (entreprise)...');
+        await batchInsert(TABLES.ENTERPRISE, [enterprise]);
+
         // PREMIÈRE VAGUE : données de base
         console.log('   📊 Insertion première vague...');
         await batchInsert(TABLES.CUSTOMER_REFERENCES, customerReferences);
@@ -157,6 +185,7 @@ async function main(): Promise<void> {
 
     console.log('\n🎉 Génération terminée avec succès !');
     console.log('\n📈 Résumé:');
+    console.log(`   • 1 entreprise de démonstration (${enterprise.name})`);
     console.log(`   • ${customerReferences.length} références clients`);
     console.log(`   • ${packagedOfferings.length} package offerings`);
     console.log(`   • ${apnDesignations.length} APN designations`);

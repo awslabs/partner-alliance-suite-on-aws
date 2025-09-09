@@ -19,6 +19,8 @@
     "clean-tables-content:force": "cross-env AWS_PROFILE=dev npx ts-node scripts/clean-tables-content.ts --force",
     "generate-demo-content": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-demo-content-unified.ts",
     "generate-demo-content:dry-run": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-demo-content-unified.ts --dry-run",
+    "generate-enterprise-demo": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-enterprise-demo.ts",
+    "generate-enterprise-demo:dry-run": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-enterprise-demo.ts --dry-run",
     "generate-frontend-config": "cross-env AWS_PROFILE=dev npx ts-node scripts/generate-frontend-config.ts",
     "create-test-user": "cross-env AWS_PROFILE=dev npx ts-node scripts/create-test-user.ts",
     "clean-retained-resources": "cross-env AWS_PROFILE=dev npx ts-node scripts/clean-retained-resources.ts",

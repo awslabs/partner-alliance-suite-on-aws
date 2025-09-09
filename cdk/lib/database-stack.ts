@@ -13,6 +13,7 @@ export class DatabaseStack extends cdk.Stack {
   public readonly narrativesTable: dynamodb.Table;
   public readonly businessPlansTable: dynamodb.Table;
   public readonly swotTable: dynamodb.Table;
+  public readonly enterpriseTable: dynamodb.Table;
 
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
@@ -466,6 +467,46 @@ export class DatabaseStack extends cdk.Stack {
       value: this.swotTable.tableName,
       description: 'SWOT DynamoDB Table Name',
       exportName: 'SwotTableName',
+    });
+
+    // Table Enterprise
+    this.enterpriseTable = new dynamodb.Table(this, 'EnterpriseTable', {
+      tableName: 'Enterprise',
+      partitionKey: {
+        name: 'PK',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'SK',
+        type: dynamodb.AttributeType.STRING,
+      },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamodb.TableEncryption.AWS_MANAGED,
+      pointInTimeRecoverySpecification: {
+        pointInTimeRecoveryEnabled: true,
+      },
+      deletionProtection: true, // Protection contre la suppression accidentelle
+      removalPolicy: cdk.RemovalPolicy.RETAIN, // Préserver les données
+    });
+
+    // Index secondaire global pour requêtes globales si nécessaire
+    this.enterpriseTable.addGlobalSecondaryIndex({
+      indexName: 'GSI1',
+      partitionKey: {
+        name: 'GSI1PK',
+        type: dynamodb.AttributeType.STRING,
+      },
+      sortKey: {
+        name: 'GSI1SK',
+        type: dynamodb.AttributeType.STRING,
+      },
+    });
+
+    // Output pour la table Enterprise
+    new cdk.CfnOutput(this, 'EnterpriseTableName', {
+      value: this.enterpriseTable.tableName,
+      description: 'Enterprise DynamoDB Table Name',
+      exportName: 'EnterpriseTableName',
     });
   }
 }

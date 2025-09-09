@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import CVPForm from "$lib/components/domains/cvp/CVPForm.svelte";
   import { cvpActions } from "$lib/stores/cvp";
+  import { requireEnterprise } from "$lib/utils/enterprise-guard";
   import type { CreateCVPRequest } from "$lib/types/domains.types";
 
   let loading = false;
@@ -32,6 +34,19 @@
   const handleCancel = () => {
     goto("/dashboard/cvp");
   };
+
+  onMount(async () => {
+    // Vérifier que l'entreprise est configurée
+    const hasEnterprise = await requireEnterprise(
+      '/dashboard/cvp/create',
+      'Configurez votre entreprise pour créer une CVP'
+    );
+
+    if (!hasEnterprise) {
+      // L'utilisateur sera redirigé automatiquement
+      return;
+    }
+  });
 </script>
 
 <svelte:head>

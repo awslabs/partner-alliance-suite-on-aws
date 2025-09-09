@@ -4,8 +4,12 @@
 
 | Script | Commande | Description |
 |--------|----------|-------------|
-| **Génération Complète** | `npm run generate-demo-content` | Génère toutes les données de démonstration (113 clients, 14 offres, 8 Business Plans, ~98 SWOT, etc.) - Narratives exclues |
+| **Génération Complète** | `npm run generate-demo-content` | Génère toutes les données de démonstration (1 entreprise, 113 clients, 14 offres, 8 Business Plans, ~98 SWOT, etc.) - Narratives exclues |
 | **Génération Complète (Test)** | `npm run generate-demo-content:dry-run` | Mode test sans insertion en base |
+| **🏢 Génération Enterprise** | `npm run generate-enterprise-demo` | Génère une entreprise de démonstration réaliste |
+| **🏢 Génération Enterprise (Test)** | `npm run generate-enterprise-demo:dry-run` | Mode test Enterprise sans insertion |
+| **🏢 Enterprise Variantes** | `npm run generate-enterprise-demo -- --variant=1` | Génère une variante spécifique (0-2) |
+| **🏢 Enterprise Statistiques** | `npm run generate-enterprise-demo -- --stats` | Affiche les statistiques des entreprises |
 
 
 ## 🧹 Scripts de Nettoyage
@@ -54,8 +58,11 @@ npm run deploy
 # 2. Vérifier les tables
 npm run check-tables-status
 
-# 3. Générer toutes les données
+# 3. Générer toutes les données (inclut Enterprise)
 npm run generate-demo-content
+
+# Alternative : Générer seulement l'entreprise
+npm run generate-enterprise-demo
 ```
 
 ### 🔄 Mise à Jour des Données
@@ -93,8 +100,25 @@ npm run check-tables-status
 # Test de génération sans impact
 npm run generate-demo-content:dry-run
 
+# Test Enterprise spécifique
+npm run generate-enterprise-demo:dry-run
+
 # Nettoyage forcé si problème
 npm run clean-tables-content:force
+```
+
+### 🏢 Workflows Enterprise Spécifiques
+```bash
+# Génération Enterprise standard
+npm run generate-enterprise-demo
+
+# Test des variantes Enterprise
+npm run generate-enterprise-demo:dry-run -- --variant=0  # Complète
+npm run generate-enterprise-demo:dry-run -- --variant=1  # Avec IA
+npm run generate-enterprise-demo:dry-run -- --variant=2  # Minimale
+
+# Consultation des statistiques
+npm run generate-enterprise-demo -- --stats
 ```
 
 ### Production

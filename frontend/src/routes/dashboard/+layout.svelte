@@ -27,6 +27,11 @@
       label: "Tableau de bord",
       icon: "home",
     },
+    {
+      href: "/dashboard/enterprise",
+      label: "Mon Entreprise",
+      icon: "building",
+    },
   ];
 
   // Portfolio items (grouped under dropdown)
@@ -105,8 +110,8 @@
                 <a
                   href={item.href}
                   class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
-                  class:bg-gray-900={currentPath === item.href}
-                  class:text-white={currentPath === item.href}
+                  class:bg-gray-900={currentPath === item.href || (item.href !== '/dashboard' && currentPath.startsWith(item.href))}
+                  class:text-white={currentPath === item.href || (item.href !== '/dashboard' && currentPath.startsWith(item.href))}
                 >
                   {item.label}
                 </a>

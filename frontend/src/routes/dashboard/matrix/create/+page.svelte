@@ -4,6 +4,7 @@
   import { goto } from '$app/navigation';
   import { SolutionMatrixService, NavigationContextService } from '$lib/services';
   import { logger } from '$lib/utils/logger';
+  import { requireEnterprise } from '$lib/utils/enterprise-guard';
   import type { CreateSolutionMatrixRequest } from '$lib/types/solution-matrix';
   import Icon from '$lib/components/ui/Icon.svelte';
 
@@ -80,6 +81,19 @@
       formData.horizontals = formData.horizontals.filter((_: string, i: number) => i !== index);
     }
   };
+
+  onMount(async () => {
+    // Vérifier que l'entreprise est configurée
+    const hasEnterprise = await requireEnterprise(
+      '/dashboard/matrix/create',
+      'Configurez votre entreprise pour créer une Solution Matrix'
+    );
+
+    if (!hasEnterprise) {
+      // L'utilisateur sera redirigé automatiquement
+      return;
+    }
+  });
 </script>
 
 <svelte:head>

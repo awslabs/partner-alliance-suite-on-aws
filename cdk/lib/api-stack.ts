@@ -22,6 +22,7 @@ interface ApiStackProps extends cdk.StackProps {
     narratives: dynamodb.Table;
     businessPlans: dynamodb.Table;
     swot: dynamodb.Table;
+    enterprise: dynamodb.Table;
   };
 }
 
@@ -40,6 +41,7 @@ export class ApiStack extends cdk.Stack {
   public readonly businessPlansFunction: lambda.Function;
   public readonly swotFunction: lambda.Function;
   public readonly swotExportFunction: lambda.Function;
+  public readonly enterpriseFunction: lambda.Function;
 
   constructor(scope: Construct, id: string, props: ApiStackProps) {
     super(scope, id, props);
@@ -122,6 +124,7 @@ export class ApiStack extends cdk.Stack {
         props.tables.narratives.tableArn,
         props.tables.businessPlans.tableArn,
         props.tables.swot.tableArn,
+        props.tables.enterprise.tableArn,
         `${props.tables.customerReferences.tableArn}/index/*`,
         `${props.tables.packagedOfferings.tableArn}/index/*`,
         `${props.tables.apnDesignations.tableArn}/index/*`,
@@ -132,6 +135,7 @@ export class ApiStack extends cdk.Stack {
         `${props.tables.narratives.tableArn}/index/*`,
         `${props.tables.businessPlans.tableArn}/index/*`,
         `${props.tables.swot.tableArn}/index/*`,
+        `${props.tables.enterprise.tableArn}/index/*`,
       ],
     });
 
@@ -359,6 +363,23 @@ export class ApiStack extends cdk.Stack {
       description: 'SWOT export PPTX handler with OpenXML + JSZip',
     });
 
+    // Lambda Function pour Enterprise (avec plus de ressources pour Bedrock et IA)
+    this.enterpriseFunction = new lambda.Function(this, 'EnterpriseFunction', {
+      runtime: lambda.Runtime.NODEJS_18_X,
+      handler: 'domains/enterprise/handler.handler',
+      code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
+      functionName: 'enterprise',
+      environment: {
+        ENTERPRISE_TABLE_NAME: props.tables.enterprise.tableName,
+        BEDROCK_MODEL_ID: 'anthropic.claude-3-haiku-20240307-v1:0',
+        BEDROCK_REGION: this.region,
+        NODE_ENV: 'production',
+      },
+      timeout: cdk.Duration.seconds(60), // Plus de temps pour les appels Bedrock
+      memorySize: 512, // Mémoire suffisante pour les opérations IA
+      description: 'Enterprise domain handler with Amazon Bedrock integration for AI population',
+    });
+
     // Attribution des permissions DynamoDB aux fonctions Lambda
     this.customerReferencesFunction.addToRolePolicy(dynamoDbPolicy);
     this.packagedOfferingsFunction.addToRolePolicy(dynamoDbPolicy);
@@ -373,9 +394,11 @@ export class ApiStack extends cdk.Stack {
     this.businessPlansFunction.addToRolePolicy(dynamoDbPolicy);
     this.swotFunction.addToRolePolicy(dynamoDbPolicy);
     this.swotExportFunction.addToRolePolicy(dynamoDbPolicy);
+    this.enterpriseFunction.addToRolePolicy(dynamoDbPolicy);
 
-    // Attribution des permissions Bedrock à la fonction Narratives
+    // Attribution des permissions Bedrock aux fonctions qui en ont besoin
     this.narrativesFunction.addToRolePolicy(bedrockPolicy);
+    this.enterpriseFunction.addToRolePolicy(bedrockPolicy);
 
     // Ajout des permissions API Gateway au rôle authentifié de l'Identity Pool
     // Utilisation d'un ARN générique pour éviter la dépendance circulaire
@@ -1193,6 +1216,70 @@ export class ApiStack extends cdk.Stack {
       },
     });
 
+    // ============================================================================
+    // ROUTES ENTERPRISE
+    // ============================================================================
+
+    // Routes Enterprise
+    const enterpriseResource = this.api.root.addResource('enterprise');
+    const enterpriseAIPopulateResource = enterpriseResource.addResource('ai-populate');
+    const enterpriseExistsResource = enterpriseResource.addResource('exists');
+
+    // Intégration Lambda pour Enterprise
+    const enterpriseIntegration = new apigateway.LambdaIntegration(this.enterpriseFunction, {
+      proxy: true,
+    });
+
+    // GET /enterprise - Récupérer l'entreprise configurée
+    enterpriseResource.addMethod('GET', enterpriseIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
+      ...corsMethodOptions,
+    });
+
+    // PUT /enterprise - Créer ou mettre à jour l'entreprise
+    enterpriseResource.addMethod('PUT', enterpriseIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
+      ...corsMethodOptions,
+    });
+
+    // DELETE /enterprise - Réinitialiser l'entreprise
+    enterpriseResource.addMethod('DELETE', enterpriseIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
+      ...corsMethodOptions,
+    });
+
+    // POST /enterprise/ai-populate - Pré-peupler avec l'IA
+    enterpriseAIPopulateResource.addMethod('POST', enterpriseIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
+      ...corsMethodOptions,
+    });
+
+    // GET /enterprise/exists - Vérifier l'existence de l'entreprise
+    enterpriseExistsResource.addMethod('GET', enterpriseIntegration, {
+      authorizer: cognitoAuthorizer,
+      authorizationType: apigateway.AuthorizationType.COGNITO,
+      requestParameters: {
+        'method.request.header.Authorization': true
+      },
+      ...corsMethodOptions,
+    });
+
     // Outputs
     new cdk.CfnOutput(this, 'ApiUrl', {
       value: this.api.url,
@@ -1258,6 +1345,12 @@ export class ApiStack extends cdk.Stack {
       value: this.swotExportFunction.functionName,
       description: 'SWOT Export Lambda Function Name',
       exportName: 'SwotExportFunctionName',
+    });
+
+    new cdk.CfnOutput(this, 'EnterpriseFunctionName', {
+      value: this.enterpriseFunction.functionName,
+      description: 'Enterprise Lambda Function Name',
+      exportName: 'EnterpriseFunctionName',
     });
   }
 }

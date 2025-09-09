@@ -117,7 +117,8 @@ export const DEBUG_CONFIG: {
 export const API_ENDPOINTS = {
   customerReferences: '/customer-references',
   packagedOfferings: '/packaged-offerings',
-  apnDesignations: '/apn-designations'
+  apnDesignations: '/apn-designations',
+  enterprise: '/enterprise'
 };
 
 // Configuration de l'authentification

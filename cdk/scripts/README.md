@@ -40,7 +40,9 @@ npm run generate-demo-content
 - `npm run create-test-user` - Création d'utilisateur de test Cognito
 
 ### 📊 Données de Démonstration
-- `npm run generate-demo-content` - Génération complète des données
+- `npm run generate-demo-content` - Génération complète des données (inclut Enterprise)
+- `npm run generate-enterprise-demo` - Génération spécifique Enterprise
+- `npm run generate-enterprise-demo:dry-run` - Test génération Enterprise
 - `npm run clean-tables-content` - Nettoyage des tables DynamoDB
 - `npm run check-tables-status` - Vérification de l'état des tables
 
