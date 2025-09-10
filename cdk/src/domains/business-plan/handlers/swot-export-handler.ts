@@ -61,11 +61,6 @@ export const swotExportHandler = async (
     // Générer le nom du fichier
     const fileName = generateFileName(exportRequest.businessPlanData.title);
 
-    console.log('✅ Fichier PPTX généré avec succès:', {
-      fileName,
-      size: `${fileSizeInMB.toFixed(2)} MB`,
-      timestamp: new Date().toISOString()
-    });
 
     // Retourner le fichier PPTX (identique au handler working-backwards qui fonctionne)
     return {

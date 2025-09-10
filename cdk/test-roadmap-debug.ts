@@ -6,7 +6,6 @@ import * as fs from 'fs';
  * Script de debug pour identifier les problèmes d'ouverture PPTX
  */
 async function debugRoadmapExport() {
-    console.log('🔍 Debug de l\'export PPTX roadmap');
 
     // Données de test minimales pour isoler le problème
     const minimalRoadmapData: RoadmapConfig = {
@@ -43,7 +42,6 @@ async function debugRoadmapExport() {
     try {
         const service = new RoadmapPptxImprovedService();
 
-        console.log('📊 Génération du fichier PPTX minimal...');
         const pptxBuffer = await service.generatePptx(
             minimalRoadmapData,
             'Test Debug',
@@ -53,12 +51,9 @@ async function debugRoadmapExport() {
         // Vérifier la signature ZIP
         const signature = pptxBuffer.subarray(0, 4);
         const signatureHex = signature.toString('hex');
-        console.log(`🔍 Signature du fichier: ${signatureHex}`);
         
         if (signatureHex === '504b0304') {
-            console.log('✅ Signature ZIP valide');
         } else {
-            console.log('❌ Signature ZIP invalide');
             return;
         }
 
@@ -66,9 +61,6 @@ async function debugRoadmapExport() {
         const fileName = `roadmap_debug_${new Date().toISOString().split('T')[0]}.pptx`;
         fs.writeFileSync(fileName, pptxBuffer);
 
-        console.log(`📁 Fichier debug sauvegardé: ${fileName}`);
-        console.log(`📏 Taille du fichier: ${(pptxBuffer.length / 1024).toFixed(2)} KB`);
-        console.log('🔍 Testez l\'ouverture de ce fichier minimal dans PowerPoint');
 
     } catch (error) {
         console.error('❌ Erreur lors du debug:', error);

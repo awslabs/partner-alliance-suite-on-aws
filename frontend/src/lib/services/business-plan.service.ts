@@ -97,14 +97,6 @@ export class BusinessPlanService {
       options: options || {}
     };
 
-    console.log('📤 Export roadmap PPTX demandé:', {
-      businessPlanId: id,
-      businessPlanName,
-      workstreamsCount: roadmapData?.workstreams?.length || 0,
-      startQuarter: roadmapData?.startQuarter,
-      endQuarter: roadmapData?.endQuarter,
-      options
-    });
 
     try {
       const blob = await apiService.postDownloadFile(
@@ -112,11 +104,6 @@ export class BusinessPlanService {
         exportData
       );
 
-      console.log('✅ Export roadmap PPTX réussi:', {
-        businessPlanId: id,
-        fileSize: blob.size,
-        type: blob.type
-      });
 
       return blob;
     } catch (error) {

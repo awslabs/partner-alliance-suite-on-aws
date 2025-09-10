@@ -12,7 +12,7 @@ import {
   getQuestionLabel,
   getQuestionOrder
 } from '$lib/utils/working-backwards-helpers';
-import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
+import type { WorkingBackwardsPostIt, WorkingBackwardsQuestion } from '$lib/types/domains.types';
 
 describe('Working Backwards Helpers', () => {
   let mockPostIts: WorkingBackwardsPostIt[];
@@ -234,8 +234,8 @@ describe('Working Backwards Helpers', () => {
     });
 
     it('should not allow connection skipping questions', () => {
-      const customerPostIt = { ...mockPostIts[0], question: 'customer' };
-      const bigIdeaPostIt = { ...mockPostIts[1], question: 'big_idea' };
+      const customerPostIt = { ...mockPostIts[0], question: 'customer' as WorkingBackwardsQuestion };
+      const bigIdeaPostIt = { ...mockPostIts[1], question: 'big_idea' as WorkingBackwardsQuestion };
 
       expect(canConnectPostIts(customerPostIt, bigIdeaPostIt)).toBe(false);
     });

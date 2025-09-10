@@ -54,6 +54,11 @@ describe('WorkingBackwardsExportService', () => {
       content: 'Client cible identifié',
       votes: 5,
       position: { x: 100, y: 200 },
+      connections: [],
+      stackChildren: [],
+      stackOrder: 0,
+      connectionsRight: [],
+      connectionsLeft: [],
       createdAt: '2024-01-15T10:30:00Z',
       updatedAt: '2024-01-15T10:30:00Z',
       createdBy: 'test-user@example.com'
@@ -65,6 +70,11 @@ describe('WorkingBackwardsExportService', () => {
       content: 'Problème bien défini',
       votes: 8,
       position: { x: 300, y: 200 },
+      connections: [],
+      stackChildren: [],
+      stackOrder: 0,
+      connectionsRight: [],
+      connectionsLeft: [],
       createdAt: '2024-01-15T11:00:00Z',
       updatedAt: '2024-01-15T11:00:00Z',
       createdBy: 'test-user@example.com'

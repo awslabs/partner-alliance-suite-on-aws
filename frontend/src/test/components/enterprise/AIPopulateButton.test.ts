@@ -159,7 +159,7 @@ describe('AIPopulateButton', () => {
         }
       });
       
-      const spinner = screen.getByRole('status') || screen.querySelector('.loading-spinner');
+      const spinner = screen.getByRole('status') || document.querySelector('.loading-spinner');
       expect(spinner).toBeInTheDocument();
       
       const loadingText = screen.getByText('Recherche...');

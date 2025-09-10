@@ -392,14 +392,6 @@ export class ApiService {
       // Utiliser l'instance sans intercepteurs
       const response = await this.downloadClient.post(url, data, config);
       
-      console.log('📥 Réponse reçue:', {
-        status: response.status,
-        statusText: response.statusText,
-        headers: response.headers,
-        dataType: typeof response.data,
-        dataConstructor: response.data?.constructor?.name,
-        dataLength: response.data?.byteLength || response.data?.length
-      });
 
       // Traitement des données reçues avec décodage Base64 automatique
       return this.processDownloadResponse(response.data);

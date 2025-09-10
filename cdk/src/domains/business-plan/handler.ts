@@ -368,7 +368,6 @@ export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, con
   if (path.match(/^\/business-plans\/[^\/]+\/roadmap\/export\/pptx$/)) {
     switch (method) {
       case 'POST':
-        console.log('🎯 Route roadmap export PPTX détectée:', path);
         return await roadmapExportHandler(event);
       case 'OPTIONS':
         return corsResponse();

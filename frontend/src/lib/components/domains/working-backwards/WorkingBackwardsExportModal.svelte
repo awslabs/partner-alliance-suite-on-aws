@@ -44,7 +44,7 @@
   };
 
   // Estimation de la taille du fichier
-  $: estimatedSize = WorkingBackwardsExportService.estimateFileSize(analysis, postIts);
+  $: estimatedSize = WorkingBackwardsExportService.estimateFileSize(analysis || undefined, postIts);
 
   // Fermer le modal
   function closeModal() {

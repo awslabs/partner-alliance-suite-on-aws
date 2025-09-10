@@ -6,6 +6,7 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import type {
     ExportType,
+    ExportTypeConfig,
     ExportOptions,
     ExportState,
     ExportManagerProps,
@@ -18,7 +19,7 @@
   export let className: string = '';
 
   // État local
-  let exportState: ExportState = { status: 'idle' };
+  let exportState: ExportState = { status: 'idle', isExporting: false };
   let showDropdown = false;
   let selectedOptions: ExportOptions = {
     includeMatrix: true,
@@ -31,7 +32,7 @@
   const dispatch = createEventDispatcher<ExportEvents>();
 
   // Exports disponibles par défaut
-  const defaultExports: ExportType[] = [
+  const defaultExports: ExportTypeConfig[] = [
     {
       id: 'pptx-matrix',
       label: 'Matrice seule (PPTX)',
@@ -65,13 +66,13 @@
   ];
 
   // Utiliser les exports fournis ou les exports par défaut
-  $: exports = availableExports.length > 0 ? availableExports : defaultExports;
+  $: exports = (availableExports.length > 0 ? availableExports : defaultExports) as ExportTypeConfig[];
 
   // Vérifier si la roadmap est disponible
   $: hasRoadmap = $currentMatrix?.roadmap != null;
 
   // Filtrer les exports selon la disponibilité de la roadmap
-  $: enabledExports = exports.map(exp => ({
+  $: enabledExports = exports.map((exp: ExportTypeConfig) => ({
     ...exp,
     enabled: exp.enabled && (!exp.includeRoadmap || hasRoadmap)
   }));
@@ -80,7 +81,7 @@
   /**
    * Gère le clic sur un type d'export
    */
-  async function handleExport(exportType: ExportType) {
+  async function handleExport(exportType: ExportTypeConfig) {
     if (!exportType.enabled || exportState.status === 'generating') {
       return;
     }
@@ -189,7 +190,7 @@
   /**
    * Obtient la classe CSS selon le statut
    */
-  function getStatusClass(status: string): string {
+  function getStatusClass(status: string | undefined): string {
     switch (status) {
       case 'success':
         return 'btn-success';
@@ -206,7 +207,7 @@
   /**
    * Obtient le texte du bouton selon le statut
    */
-  function getButtonText(status: string): string {
+  function getButtonText(status: string | undefined): string {
     switch (status) {
       case 'preparing':
         return 'Préparation...';

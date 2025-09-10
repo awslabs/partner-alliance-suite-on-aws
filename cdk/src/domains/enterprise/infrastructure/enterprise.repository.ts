@@ -119,11 +119,6 @@ export class EnterpriseRepository {
 
       await this.client.send(command);
       
-      console.log('✅ Entreprise créée avec succès:', {
-        userId,
-        enterpriseId: enterprise.id,
-        name: enterprise.name
-      });
 
       return sanitizedEnterprise;
       
@@ -179,11 +174,6 @@ export class EnterpriseRepository {
 
       await this.client.send(command);
       
-      console.log('✅ Entreprise mise à jour avec succès:', {
-        userId,
-        enterpriseId: updatedEnterprise.id,
-        name: updatedEnterprise.name
-      });
 
       return sanitizedEnterprise;
       
@@ -218,10 +208,6 @@ export class EnterpriseRepository {
 
       await this.client.send(command);
       
-      console.log('✅ Entreprise réinitialisée avec succès:', {
-        userId,
-        enterpriseId: existingEnterprise.id
-      });
       
     } catch (error) {
       console.error('❌ Erreur lors de la réinitialisation de l\'entreprise:', {

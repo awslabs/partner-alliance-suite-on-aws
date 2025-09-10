@@ -6,7 +6,6 @@ import * as fs from 'fs';
  * Script de test pour l'export PPTX des roadmaps
  */
 async function testRoadmapExport() {
-  console.log('🚀 Test de l\'export PPTX roadmap');
 
   // Données de test
   const mockRoadmapData: RoadmapConfig = {
@@ -111,7 +110,6 @@ async function testRoadmapExport() {
     const roadmapPptxService = new RoadmapPptxImprovedService();
 
     // Générer le PPTX
-    console.log('📊 Génération du fichier PPTX...');
     const pptxBuffer = await roadmapPptxService.generatePptx(
       mockRoadmapData,
       'AWS Partner Alliance Suite',
@@ -121,12 +119,9 @@ async function testRoadmapExport() {
     // Vérifier la signature ZIP
     const signature = pptxBuffer.subarray(0, 4);
     const signatureHex = signature.toString('hex');
-    console.log(`🔍 Signature du fichier: ${signatureHex}`);
     
     if (signatureHex === '504b0304') {
-      console.log('✅ Signature ZIP valide');
     } else {
-      console.log('❌ Signature ZIP invalide');
       return;
     }
 
@@ -134,9 +129,6 @@ async function testRoadmapExport() {
     const fileName = `roadmap_test_${new Date().toISOString().split('T')[0]}.pptx`;
     fs.writeFileSync(fileName, pptxBuffer);
 
-    console.log(`📁 Fichier sauvegardé: ${fileName}`);
-    console.log(`📏 Taille du fichier: ${(pptxBuffer.length / 1024).toFixed(2)} KB`);
-    console.log('✅ Test réussi ! Vous pouvez ouvrir le fichier dans PowerPoint.');
 
   } catch (error) {
     console.error('❌ Erreur lors du test:', error);

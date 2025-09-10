@@ -9,7 +9,6 @@ import { corsResponse, errorResponse } from '../../../shared/utils/response.util
  * Handler pour l'export PPTX des matrices de solutions
  */
 export const exportHandler = withErrorHandling(async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
-  console.log('🚀 Export handler called - v2.1', { method: event.httpMethod, path: event.path });
   
   // Gestion CORS pour les requêtes OPTIONS
   if (event.httpMethod === 'OPTIONS') {
@@ -147,10 +146,4 @@ function logExportMetrics(
   fileSizeInMB: number,
   duration: number
 ): void {
-  console.log('📊 Export metrics:', {
-    matrixId,
-    options,
-    fileSizeInMB: fileSizeInMB.toFixed(2),
-    duration
-  });
 }

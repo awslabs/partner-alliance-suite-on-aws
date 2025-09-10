@@ -257,7 +257,7 @@
         <!-- Nom -->
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <label class="text-sm font-medium text-base-content/70">Nom de l'entreprise</label>
+            <span class="text-sm font-medium text-base-content/70">Nom de l'entreprise</span>
             {#if isFieldAIGenerated('name')}
               <Icon name="lightbulb" size="xs" className="text-blue-500" />
             {/if}
@@ -268,7 +268,7 @@
         <!-- Secteur -->
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <label class="text-sm font-medium text-base-content/70">Secteur d'activité</label>
+            <span class="text-sm font-medium text-base-content/70">Secteur d'activité</span>
             {#if isFieldAIGenerated('sector')}
               <Icon name="lightbulb" size="xs" className="text-blue-500" />
             {/if}
@@ -279,7 +279,7 @@
         <!-- Taille -->
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <label class="text-sm font-medium text-base-content/70">Taille de l'entreprise</label>
+            <span class="text-sm font-medium text-base-content/70">Taille de l'entreprise</span>
             {#if isFieldAIGenerated('size')}
               <Icon name="lightbulb" size="xs" className="text-blue-500" />
             {/if}
@@ -289,7 +289,7 @@
 
         <!-- ID -->
         <div class="space-y-1">
-          <label class="text-sm font-medium text-base-content/70">Identifiant</label>
+          <span class="text-sm font-medium text-base-content/70">Identifiant</span>
           <p class="text-base font-mono text-sm">{enterprise.id}</p>
         </div>
       </div>
@@ -308,7 +308,7 @@
         <!-- Chiffre d'affaires -->
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <label class="text-sm font-medium text-base-content/70">Chiffre d'affaires annuel</label>
+            <span class="text-sm font-medium text-base-content/70">Chiffre d'affaires annuel</span>
             {#if isFieldAIGenerated('revenue')}
               <Icon name="lightbulb" size="xs" className="text-blue-500" />
             {/if}
@@ -321,7 +321,7 @@
         <!-- Nombre d'employés -->
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <label class="text-sm font-medium text-base-content/70">Nombre d'employés</label>
+            <span class="text-sm font-medium text-base-content/70">Nombre d'employés</span>
             {#if isFieldAIGenerated('employeeCount')}
               <Icon name="lightbulb" size="xs" className="text-blue-500" />
             {/if}
@@ -346,7 +346,7 @@
         <!-- Siège social -->
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <label class="text-sm font-medium text-base-content/70">Siège social</label>
+            <span class="text-sm font-medium text-base-content/70">Siège social</span>
             {#if isFieldAIGenerated('headquarters')}
               <Icon name="lightbulb" size="xs" className="text-blue-500" />
             {/if}
@@ -359,7 +359,7 @@
         <!-- Site web -->
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <label class="text-sm font-medium text-base-content/70">Site web</label>
+            <span class="text-sm font-medium text-base-content/70">Site web</span>
             {#if isFieldAIGenerated('website')}
               <Icon name="lightbulb" size="xs" className="text-blue-500" />
             {/if}
@@ -416,20 +416,20 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Date de création -->
         <div class="space-y-1">
-          <label class="text-sm font-medium text-base-content/70">Créé le</label>
+          <span class="text-sm font-medium text-base-content/70">Créé le</span>
           <p class="text-sm">{formatDate(enterprise.createdAt)}</p>
         </div>
 
         <!-- Date de modification -->
         <div class="space-y-1">
-          <label class="text-sm font-medium text-base-content/70">Modifié le</label>
+          <span class="text-sm font-medium text-base-content/70">Modifié le</span>
           <p class="text-sm">{formatDate(enterprise.updatedAt)}</p>
         </div>
 
         <!-- Créé par -->
         {#if enterprise.createdBy}
           <div class="space-y-1">
-            <label class="text-sm font-medium text-base-content/70">Créé par</label>
+            <span class="text-sm font-medium text-base-content/70">Créé par</span>
             <p class="text-sm">{enterprise.createdBy}</p>
           </div>
         {/if}
@@ -437,7 +437,7 @@
         <!-- Modifié par -->
         {#if enterprise.updatedBy}
           <div class="space-y-1">
-            <label class="text-sm font-medium text-base-content/70">Modifié par</label>
+            <span class="text-sm font-medium text-base-content/70">Modifié par</span>
             <p class="text-sm">{enterprise.updatedBy}</p>
           </div>
         {/if}
@@ -446,9 +446,9 @@
       <!-- Champs générés par IA -->
       {#if hasAIFields}
         <div class="mt-4 pt-4 border-t border-base-300">
-          <label class="text-sm font-medium text-base-content/70 mb-2 block">
+          <h4 class="text-sm font-medium text-base-content/70 mb-2 block">
             Champs pré-remplis par l'IA
-          </label>
+          </h4>
           <div class="flex flex-wrap gap-2">
             {#each enterprise.aiGeneratedFields || [] as field}
               <span class="badge badge-info badge-sm gap-1">

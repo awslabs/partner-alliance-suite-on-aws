@@ -183,10 +183,11 @@
 
           <!-- Titre personnalisé -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
+            <label for="matrix-export-title" class="block text-sm font-medium text-gray-700 mb-2">
               Titre personnalisé (optionnel)
             </label>
             <input 
+              id="matrix-export-title"
               type="text" 
               class="input input-bordered input-sm w-full" 
               placeholder={`Matrice de Solutions - ${matrix.name}`}

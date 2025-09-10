@@ -478,6 +478,18 @@ export interface GenerateNarrativeRequest {
   businessPlanId?: string;   // ID du Business Plan (mutuellement exclusif avec les autres)
   userId: string;            // ID de l'utilisateur demandant la génération
   modelId?: string;          // ID du modèle IA à utiliser (optionnel)
+  enterpriseContext?: {      // Contexte d'entreprise pour enrichir la génération
+    name: string;
+    sector?: string;
+    size?: string;
+  };
+  context?: {                // Contexte général (pour compatibilité)
+    enterprise?: {
+      name: string;
+      sector?: string;
+      size?: string;
+    };
+  };
 }
 
 /**

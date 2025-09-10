@@ -485,9 +485,9 @@
             />
           </div>
           {#if formState.errors.name}
-            <label class="label">
+            <div class="label">
               <span class="label-text-alt text-error">{formState.errors.name}</span>
-            </label>
+            </div>
           {/if}
         </div>
 
@@ -518,9 +518,9 @@
             {/each}
           </datalist>
           {#if formState.errors.sector}
-            <label class="label">
+            <div class="label">
               <span class="label-text-alt text-error">{formState.errors.sector}</span>
-            </label>
+            </div>
           {/if}
         </div>
 
@@ -550,9 +550,9 @@
             {/each}
           </select>
           {#if formState.errors.size}
-            <label class="label">
+            <div class="label">
               <span class="label-text-alt text-error">{formState.errors.size}</span>
-            </label>
+            </div>
           {/if}
         </div>
       </div>
@@ -603,9 +603,9 @@
             </select>
           </div>
           {#if formState.errors.revenue}
-            <label class="label">
+            <div class="label">
               <span class="label-text-alt text-error">{formState.errors.revenue}</span>
-            </label>
+            </div>
           {/if}
         </div>
 
@@ -632,9 +632,9 @@
             disabled={formState.isSubmitting || loading}
           />
           {#if formState.errors.employeeCount}
-            <label class="label">
+            <div class="label">
               <span class="label-text-alt text-error">{formState.errors.employeeCount}</span>
-            </label>
+            </div>
           {/if}
         </div>
       </div>
@@ -671,9 +671,9 @@
             disabled={formState.isSubmitting || loading}
           ></textarea>
           {#if formState.errors.headquarters}
-            <label class="label">
+            <div class="label">
               <span class="label-text-alt text-error">{formState.errors.headquarters}</span>
-            </label>
+            </div>
           {/if}
         </div>
 
@@ -698,9 +698,9 @@
             disabled={formState.isSubmitting || loading}
           />
           {#if formState.errors.website}
-            <label class="label">
+            <div class="label">
               <span class="label-text-alt text-error">{formState.errors.website}</span>
-            </label>
+            </div>
           {/if}
         </div>
       </div>
@@ -735,14 +735,14 @@
           on:input={(e) => handleFieldChange('description', e.currentTarget.value)}
           disabled={formState.isSubmitting || loading}
         ></textarea>
-        <label class="label">
+        <div class="label">
           <span class="label-text-alt">
             {formState.description.length} / {ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH} caractères
           </span>
           {#if formState.errors.description}
             <span class="label-text-alt text-error">{formState.errors.description}</span>
           {/if}
-        </label>
+        </div>
       </div>
     </div>
   </div>

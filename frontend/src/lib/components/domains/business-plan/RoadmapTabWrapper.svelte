@@ -65,7 +65,6 @@
 
     exportLoading = true;
     try {
-      console.log('🚀 Début export roadmap PPTX');
       
       const blob = await BusinessPlanService.exportRoadmapToPptx(
         businessPlanId,
@@ -83,7 +82,6 @@
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      console.log('✅ Export roadmap PPTX terminé avec succès');
     } catch (error) {
       console.error('❌ Erreur lors de l\'export roadmap PPTX:', error);
       alert('Erreur lors de l\'export. Veuillez réessayer.');

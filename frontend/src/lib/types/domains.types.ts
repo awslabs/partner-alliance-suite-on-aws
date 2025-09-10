@@ -542,7 +542,7 @@ export interface DomainFilterOptions {
 /**
  * CVP Status - Statut d'une proposition de valeur client
  */
-export type CVPStatus = 'draft' | 'active' | 'inactive' | 'archived';
+export type CVPStatus = 'draft' | 'active' | 'published' | 'inactive' | 'archived';
 
 /**
  * Customer Value Proposition - Proposition de valeur pour le client

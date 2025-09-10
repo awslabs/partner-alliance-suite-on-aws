@@ -17,9 +17,9 @@ import { requireEnterprise } from '$lib/utils/enterprise-guard';
 
 // Types
 import type { Enterprise } from '$lib/types/enterprise.types';
-import type { BusinessPlan } from '$lib/types/business-plan.types';
+import type { BusinessPlan } from '$lib/types/business-plan';
 import type { CVP } from '$lib/types/domains.types';
-import type { SolutionMatrix } from '$lib/types/solution-matrix.types';
+import type { SolutionMatrix } from '$lib/types/solution-matrix';
 
 // Mock des services
 vi.mock('$lib/services/enterprise.service');
@@ -77,7 +77,9 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
   const mockBusinessPlan: BusinessPlan = {
     id: 'bp-001',
     title: 'Plan de développement TechCorp 2024',
+    name: 'Plan de développement TechCorp 2024',
     description: 'Plan stratégique pour l\'expansion',
+    date: '2024-01-15',
     status: 'draft',
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
@@ -88,7 +90,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
   const mockCVP: CVP = {
     id: 'cvp-001',
     title: 'Solution Analytics TechCorp',
-    status: 'active',
+    status: 'published',
     packagedOfferingId: 'offering-001',
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
@@ -97,9 +99,14 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
   const mockSolutionMatrix: SolutionMatrix = {
     id: 'matrix-001',
+    version: 1,
+    name: 'Matrice Solutions TechCorp',
     title: 'Matrice Solutions TechCorp',
     description: 'Matrice des solutions technologiques',
-    status: 'active',
+    verticals: ['Vertical 1', 'Vertical 2'],
+    horizontals: ['Horizontal 1', 'Horizontal 2'],
+    cells: [],
+    status: 'published',
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'test-user',
@@ -155,6 +162,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       // Act - Créer un business plan
       const businessPlanData = {
         title: 'Nouveau Business Plan',
+        date: '2024-01-15',
         description: 'Description du plan',
         enterpriseContext: {
           name: mockEnterprise.name,
@@ -185,10 +193,14 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       // Mock de la page entreprise avec returnUrl
       vi.mocked((await import('$app/stores')).page.subscribe).mockImplementation((callback) => {
         callback({
-          url: new URL(`http://localhost:3000/dashboard/enterprise?returnUrl=${encodeURIComponent(returnUrl)}`),
+          url: new URL(`/dashboard/enterprise?returnUrl=${encodeURIComponent(returnUrl)}`, 'http://localhost'),
           params: {},
           route: { id: '/dashboard/enterprise' },
-          query: new URLSearchParams(`returnUrl=${encodeURIComponent(returnUrl)}`)
+          status: 200,
+          error: null,
+          data: {},
+          state: {},
+          form: null
         });
         return () => {};
       });
@@ -239,23 +251,28 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       // Arrange - Entreprise configurée
       vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(true);
       vi.mocked(requireEnterprise).mockResolvedValue(true);
-      vi.mocked(CVPService.create).mockResolvedValue(mockCVP);
+      vi.mocked(CVPService.createCVP).mockResolvedValue({ 
+        success: true, 
+        data: mockCVP, 
+        timestamp: '2024-01-15T10:00:00Z' 
+      });
 
       // Act - Créer une CVP
       const cvpData = {
         title: 'Nouvelle CVP',
         packagedOfferingId: 'offering-001',
+        status: 'published' as const,
         enterpriseContext: {
           name: mockEnterprise.name,
           sector: mockEnterprise.sector
         }
       };
 
-      const result = await CVPService.create(cvpData);
+      const result = await CVPService.createCVP(cvpData);
 
       // Assert - Vérifier la création réussie
       expect(result).toEqual(mockCVP);
-      expect(CVPService.create).toHaveBeenCalledWith(
+      expect(CVPService.createCVP).toHaveBeenCalledWith(
         expect.objectContaining({
           enterpriseContext: expect.objectContaining({
             name: mockEnterprise.name,
@@ -296,8 +313,10 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       // Act - Créer une solution matrix
       const matrixData = {
-        title: 'Nouvelle Solution Matrix',
+        name: 'Nouvelle Solution Matrix',
         description: 'Description de la matrice',
+        verticals: ['Vertical 1', 'Vertical 2'],
+        horizontals: ['Horizontal 1', 'Horizontal 2'],
         enterpriseContext: {
           name: mockEnterprise.name,
           sector: mockEnterprise.sector
@@ -349,7 +368,12 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
             description: mockEnterprise.description
           })
         }));
-        return { success: true, data: mockNarrative };
+        return {
+          narrative: mockNarrative,
+          sourceType: 'business-plan',
+          sourceName: 'Test Business Plan',
+          versions: []
+        };
       });
 
       // Act - Générer une narrative pour un business plan
@@ -374,9 +398,9 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       const result = await narrativeService.generateNarrative(narrativeRequest);
 
       // Assert - Vérifier l'utilisation du contexte entreprise
-      expect(result.success).toBe(true);
-      expect(result.data?.content).toContain('TechCorp Solutions');
-      expect(result.data?.content).toContain('Technologie');
+      expect(result.narrative).toBeDefined();
+      expect(result.narrative?.content).toContain('TechCorp Solutions');
+      expect(result.narrative?.content).toContain('Technologie');
     });
 
     it('should include enterprise context in CVP narratives', async () => {
@@ -398,11 +422,16 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       };
 
       vi.mocked(narrativeService.generateNarrative).mockImplementation(async (request) => {
-        expect(request.context?.enterprise).toEqual(expect.objectContaining({
+        expect(request.enterpriseContext || request.context?.enterprise).toEqual(expect.objectContaining({
           name: mockEnterprise.name,
           sector: mockEnterprise.sector
         }));
-        return { success: true, data: mockNarrative };
+        return {
+          narrative: mockNarrative,
+          sourceType: 'cvp',
+          sourceName: 'Test CVP',
+          versions: []
+        };
       });
 
       // Act - Générer une narrative pour une CVP
@@ -424,8 +453,8 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       const result = await narrativeService.generateNarrative(narrativeRequest);
 
       // Assert
-      expect(result.success).toBe(true);
-      expect(result.data?.content).toContain('TechCorp Solutions');
+      expect(result.narrative).toBeDefined();
+      expect(result.narrative?.content).toContain('TechCorp Solutions');
     });
 
     it('should include enterprise context in solution matrix narratives', async () => {
@@ -447,11 +476,16 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       };
 
       vi.mocked(narrativeService.generateNarrative).mockImplementation(async (request) => {
-        expect(request.context?.enterprise).toEqual(expect.objectContaining({
+        expect(request.enterpriseContext || request.context?.enterprise).toEqual(expect.objectContaining({
           name: mockEnterprise.name,
           sector: mockEnterprise.sector
         }));
-        return { success: true, data: mockNarrative };
+        return {
+          narrative: mockNarrative,
+          sourceType: 'solution-matrix',
+          sourceName: 'Test Solution Matrix',
+          versions: []
+        };
       });
 
       // Act
@@ -473,8 +507,8 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       const result = await narrativeService.generateNarrative(narrativeRequest);
 
       // Assert
-      expect(result.success).toBe(true);
-      expect(result.data?.content).toContain('TechCorp Solutions');
+      expect(result.narrative).toBeDefined();
+      expect(result.narrative?.content).toContain('TechCorp Solutions');
     });
   });
 
@@ -613,6 +647,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       // Act - Créer un business plan avec données partielles
       const businessPlanData = {
         title: 'Test Plan',
+        date: '2024-01-15',
         description: 'Test Description',
         enterpriseContext: {
           name: partialEnterprise.name,

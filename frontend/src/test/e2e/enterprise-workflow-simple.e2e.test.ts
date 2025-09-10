@@ -13,7 +13,7 @@ import { requireEnterprise } from '$lib/utils/enterprise-guard';
 
 // Types
 import type { Enterprise, CreateEnterpriseRequest, AIPopulateResponse } from '$lib/types/enterprise.types';
-import type { BusinessPlan } from '$lib/types/business-plan.types';
+import type { BusinessPlan } from '$lib/types/business-plan';
 
 // Mock des services
 vi.mock('$lib/services/enterprise.service');
@@ -71,7 +71,9 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
   const mockBusinessPlan: BusinessPlan = {
     id: 'bp-001',
     title: 'Plan de développement TechCorp 2024',
+    name: 'Plan de développement TechCorp 2024',
     description: 'Plan stratégique pour l\'expansion de TechCorp Solutions',
+    date: '2024-01-15',
     status: 'draft',
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
@@ -290,6 +292,7 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
       // Simuler la création d'un business plan
       const businessPlanData = {
         title: 'Plan de développement 2024',
+        date: '2024-01-15',
         description: 'Plan stratégique',
         enterpriseContext: {
           name: mockCreatedEnterprise.name,
@@ -341,7 +344,12 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
             sector: mockCreatedEnterprise.sector
           })
         }));
-        return { success: true, data: mockNarrative };
+        return {
+          narrative: mockNarrative,
+          sourceType: 'business-plan',
+          sourceName: 'Test Business Plan',
+          versions: []
+        };
       });
 
       // Act - Générer une narrative avec contexte entreprise
@@ -362,7 +370,7 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
       const result = await narrativeService.generateNarrative(narrativeRequest);
 
       // Assert - Vérifier l'utilisation du contexte entreprise
-      expect(result.success).toBe(true);
+      expect(result.narrative).toBeDefined();
       expect(narrativeService.generateNarrative).toHaveBeenCalledWith(
         expect.objectContaining({
           context: expect.objectContaining({

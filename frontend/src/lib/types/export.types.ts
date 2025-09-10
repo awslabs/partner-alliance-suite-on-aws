@@ -1,98 +1,132 @@
-// Types pour l'export PPTX/PDF - Frontend
-// Synchronisés avec cdk/src/domains/solution-matrix/types/export.types.ts
+// Types pour le système d'export
+export type ExportType = 'pptx' | 'pdf' | 'csv' | 'json';
 
-export type ExportFormat = 'pptx' | 'pdf';
+export interface ExportTypeConfig {
+  id: string;
+  label: string;
+  icon: string;
+  format: ExportType;
+  enabled: boolean;
+  includeMatrix?: boolean;
+  includeRoadmap?: boolean;
+  description: string;
+}
 
 export interface ExportOptions {
-  includeMatrix: boolean;
-  includeRoadmap: boolean;
+  format?: ExportType;
+  includeMetadata?: boolean;
   customTitle?: string;
+  template?: string;
+  includeMatrix?: boolean;
+  includeRoadmap?: boolean;
 }
 
-// Données préparées côté frontend pour l'export
+export interface ExportState {
+  isExporting?: boolean;
+  status?: 'idle' | 'preparing' | 'generating' | 'success' | 'error';
+  progress?: number;
+  error?: string;
+  success?: boolean;
+  fileName?: string;
+}
+
+export interface ExportManagerProps {
+  exportType: ExportType;
+  data: any;
+  options?: Partial<ExportOptions>;
+  onExportStart?: () => void;
+  onExportComplete?: (result: any) => void;
+  onExportError?: (error: string) => void;
+}
+
+export interface ExportEvents {
+  start: void;
+  progress: { progress: number };
+  complete: { result: any };
+  error: { error: string };
+  'export-start': { format: string; options: ExportOptions };
+  'export-progress': { progress: number };
+  'export-success': { fileName: string; format: string };
+  'export-error': { error: string; format: string };
+}
+
+export interface ExportResult {
+  success: boolean;
+  data?: Blob;
+  filename?: string;
+  error?: string;
+}
+
+export interface ExportRequest {
+  type?: ExportType;
+  data?: any;
+  options?: ExportOptions;
+  matrixData?: MatrixExportData;
+  roadmapData?: RoadmapExportData;
+}
+
 export interface MatrixExportData {
-  name: string;
+  matrix?: any;
+  cells?: CellExportData[][];
+  metadata?: any;
+  name?: string;
   description?: string;
-  verticals: string[];
-  horizontals: string[];
-  cells: CellExportData[][];
-  voting?: {
-    verticalVotes: number[];
-    horizontalVotes: number[];
-  };
-  status: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CellExportData {
-  customTexts: string[];
-  customNote?: string;
-  linkedReferences: string[];
-  linkedOfferings: string[];
-  isEmpty: boolean;
+  verticals?: string[];
+  horizontals?: string[];
+  voting?: any;
+  status?: any;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface RoadmapExportData {
-  startQuarter: string;
-  endQuarter: string;
-  workstreams: WorkstreamExportData[];
-  quarters: string[];
+  roadmap?: any;
+  workstreams?: any[];
+  activities?: any[];
+  milestones?: any[];
+  startQuarter?: string;
+  endQuarter?: string;
+  quarters?: any[];
+}
+
+export interface CellExportData {
+  verticalIndex?: number;
+  horizontalIndex?: number;
+  content?: any;
+  customTexts?: any[];
+  linkedReferences?: any[];
+  linkedOfferings?: any[];
+  customNote?: any;
+  isEmpty?: boolean;
 }
 
 export interface WorkstreamExportData {
-  name: string;
+  id?: string;
+  name?: string;
+  description?: string;
   color?: string;
-  activities: ActivityExportData[];
-  milestones: MilestoneExportData[];
+  activities?: ActivityExportData[];
+  milestones?: MilestoneExportData[];
+  order?: number;
 }
 
 export interface ActivityExportData {
-  name: string;
+  id?: string;
+  name?: string;
   description?: string;
-  startQuarter: string;
-  endQuarter: string;
-  status: string;
+  startDate?: string;
+  endDate?: string;
+  startQuarter?: string;
+  endQuarter?: string;
+  status?: string;
 }
 
 export interface MilestoneExportData {
-  name: string;
+  id?: string;
+  name?: string;
   description?: string;
-  quarter: string;
-  status: string;
+  date?: string;
+  quarter?: string;
+  metric?: string;
+  status?: string;
 }
-
-// Requête d'export envoyée à l'API
-export interface ExportRequest {
-  matrixData: MatrixExportData;
-  roadmapData?: RoadmapExportData;
-  options: ExportOptions;
-}
-
-// Réponse de l'API d'export
-export interface ExportResponse {
-  success: boolean;
-  fileName?: string;
-  error?: string;
-  fileSize?: number;
-}
-
-// Erreurs spécifiques à l'export
-export class ExportError extends Error {
-  constructor(
-    message: string,
-    public code: string,
-    public details?: any
-  ) {
-    super(message);
-    this.name = 'ExportError';
-  }
-}
-
-export const ExportErrorCodes = {
-  INVALID_DATA: 'INVALID_DATA',
-  GENERATION_FAILED: 'GENERATION_FAILED',
-  FILE_TOO_LARGE: 'FILE_TOO_LARGE',
-  UNSUPPORTED_FORMAT: 'UNSUPPORTED_FORMAT',
-  MISSING_DEPENDENCIES: 'MISSING_DEPENDENCIES'
-} as const;

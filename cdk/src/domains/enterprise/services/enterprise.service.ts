@@ -41,18 +41,11 @@ export class EnterpriseService {
     try {
       this.validateUserId(userId);
       
-      console.log('🔍 Récupération de l\'entreprise:', { userId });
       
       const enterprise = await this.repository.getEnterprise(userId);
       
       if (enterprise) {
-        console.log('✅ Entreprise trouvée:', {
-          userId,
-          enterpriseId: enterprise.id,
-          name: enterprise.name
-        });
       } else {
-        console.log('ℹ️ Aucune entreprise configurée pour l\'utilisateur:', { userId });
       }
       
       return enterprise;
@@ -83,11 +76,6 @@ export class EnterpriseService {
       this.validateUserId(userId);
       this.validateEnterpriseData(data);
       
-      console.log('🔄 Création ou mise à jour de l\'entreprise:', {
-        userId,
-        hasName: !!data.name,
-        hasSector: !!data.sector
-      });
       
       // Vérifier si une entreprise existe déjà
       const existingEnterprise = await this.repository.getEnterprise(userId);
@@ -96,25 +84,15 @@ export class EnterpriseService {
       
       if (existingEnterprise) {
         // Mise à jour
-        console.log('📝 Mise à jour de l\'entreprise existante:', {
-          userId,
-          existingId: existingEnterprise.id
-        });
         
         result = await this.repository.updateEnterprise(
           data as UpdateEnterpriseRequest, 
           userId
         );
         
-        console.log('✅ Entreprise mise à jour avec succès:', {
-          userId,
-          enterpriseId: result.id,
-          name: result.name
-        });
         
       } else {
         // Création
-        console.log('➕ Création d\'une nouvelle entreprise:', { userId });
         
         // Pour la création, le nom est obligatoire
         if (!data.name) {
@@ -126,11 +104,6 @@ export class EnterpriseService {
           userId
         );
         
-        console.log('✅ Entreprise créée avec succès:', {
-          userId,
-          enterpriseId: result.id,
-          name: result.name
-        });
       }
       
       return result;
@@ -156,11 +129,9 @@ export class EnterpriseService {
     try {
       this.validateUserId(userId);
       
-      console.log('🗑️ Réinitialisation de l\'entreprise:', { userId });
       
       await this.repository.resetEnterprise(userId);
       
-      console.log('✅ Entreprise réinitialisée avec succès:', { userId });
       
     } catch (error) {
       console.error('❌ Erreur lors de la réinitialisation de l\'entreprise:', {
@@ -184,10 +155,6 @@ export class EnterpriseService {
       
       const exists = await this.repository.checkEnterpriseExists(userId);
       
-      console.log('🔍 Vérification existence entreprise:', {
-        userId,
-        exists
-      });
       
       return exists;
       

@@ -11,7 +11,6 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 async function generateTestMatrixPptx() {
-  console.log('🚀 Génération d\'un fichier PPTX de test pour matrice de solutions...');
 
   // Données de test pour la matrice
   const mockMatrixData: MatrixExportData = {
@@ -381,7 +380,6 @@ async function generateTestMatrixPptx() {
     const service = new MatrixPptxService();
 
     // Test 1: Matrice seule
-    console.log('📊 Génération de la matrice seule...');
     const matrixOnlyOptions: ExportOptions = {
       includeMatrix: true,
       includeRoadmap: false,
@@ -391,10 +389,8 @@ async function generateTestMatrixPptx() {
     const matrixOnlyBuffer = await service.generatePptx(mockMatrixData, undefined, matrixOnlyOptions);
     const matrixOnlyPath = path.join(__dirname, 'test-matrix-only.pptx');
     fs.writeFileSync(matrixOnlyPath, matrixOnlyBuffer);
-    console.log(`✅ Matrice seule générée: ${matrixOnlyPath} (${(matrixOnlyBuffer.length / 1024).toFixed(1)} KB)`);
 
     // Test 2: Roadmap seule
-    console.log('🗓️ Génération de la roadmap seule...');
     const roadmapOnlyOptions: ExportOptions = {
       includeMatrix: false,
       includeRoadmap: true,
@@ -404,10 +400,8 @@ async function generateTestMatrixPptx() {
     const roadmapOnlyBuffer = await service.generatePptx(mockMatrixData, mockRoadmapData, roadmapOnlyOptions);
     const roadmapOnlyPath = path.join(__dirname, 'test-roadmap-only.pptx');
     fs.writeFileSync(roadmapOnlyPath, roadmapOnlyBuffer);
-    console.log(`✅ Roadmap seule générée: ${roadmapOnlyPath} (${(roadmapOnlyBuffer.length / 1024).toFixed(1)} KB)`);
 
     // Test 3: Export complet (matrice + roadmap)
-    console.log('📈 Génération de l\'export complet...');
     const completeOptions: ExportOptions = {
       includeMatrix: true,
       includeRoadmap: true,
@@ -417,10 +411,8 @@ async function generateTestMatrixPptx() {
     const completeBuffer = await service.generatePptx(mockMatrixData, mockRoadmapData, completeOptions);
     const completePath = path.join(__dirname, 'test-matrix-complete.pptx');
     fs.writeFileSync(completePath, completeBuffer);
-    console.log(`✅ Export complet généré: ${completePath} (${(completeBuffer.length / 1024).toFixed(1)} KB)`);
 
     // Validation des signatures ZIP
-    console.log('\n🔍 Validation des fichiers générés...');
     
     const files = [
       { name: 'Matrice seule', buffer: matrixOnlyBuffer },
@@ -433,22 +425,12 @@ async function generateTestMatrixPptx() {
       const signatureHex = signature.toString('hex');
       const isValidZip = signatureHex === '504b0304';
       
-      console.log(`  ${name}: ${isValidZip ? '✅' : '❌'} Signature ZIP: ${signatureHex}`);
       
       if (!isValidZip) {
         console.error(`    ❌ Signature ZIP invalide pour ${name}. Attendu: 504b0304, Reçu: ${signatureHex}`);
       }
     });
 
-    console.log('\n🎉 Génération terminée avec succès !');
-    console.log('\n📝 Instructions:');
-    console.log('1. Ouvrez les fichiers .pptx générés dans PowerPoint');
-    console.log('2. Vérifiez que les slides s\'affichent correctement');
-    console.log('3. Testez l\'export depuis l\'interface utilisateur');
-    console.log('\n📁 Fichiers générés:');
-    console.log(`   - ${matrixOnlyPath}`);
-    console.log(`   - ${roadmapOnlyPath}`);
-    console.log(`   - ${completePath}`);
 
   } catch (error: any) {
     console.error('❌ Erreur lors de la génération:', {

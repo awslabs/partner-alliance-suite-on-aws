@@ -47,6 +47,7 @@ export interface SolutionMatrix {
   id: string;
   version: number;
   name: string;
+  title?: string; // Alias pour name pour compatibilité
   description?: string;
   verticals: string[]; // Groupes de clients (affichés en colonnes)
   horizontals: string[]; // Gammes de services (affichées en lignes)

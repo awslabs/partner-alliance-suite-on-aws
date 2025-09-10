@@ -49,7 +49,6 @@ export class EnterpriseAIService {
         };
       }
 
-      console.log(`🤖 Début du pré-peuplement IA pour l'entreprise: ${sanitizedCompanyName}`);
 
       // Construction du prompt structuré
       const prompt = this.buildPrompt(sanitizedCompanyName);
@@ -78,10 +77,6 @@ export class EnterpriseAIService {
         };
       }
 
-      console.log(`✅ Pré-peuplement IA réussi pour ${sanitizedCompanyName}:`, {
-        fieldsPopulated: Object.keys(validatedData).length,
-        fields: Object.keys(validatedData)
-      });
 
       return {
         success: true,
@@ -180,7 +175,6 @@ Règles importantes :
         body: JSON.stringify(payload)
       });
 
-      console.log(`🔄 Appel à Bedrock avec le modèle: ${this.modelId}`);
 
       // Invoquer le modèle
       const response = await this.client.send(command);

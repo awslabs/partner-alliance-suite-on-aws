@@ -6,7 +6,6 @@ import * as fs from 'fs';
  * Script de test pour la version améliorée de l'export PPTX des roadmaps
  */
 async function testImprovedRoadmapExport() {
-    console.log('🚀 Test de l\'export PPTX roadmap AMÉLIORÉ');
 
     // Données de test plus réalistes (basées sur l'image fournie)
     const mockRoadmapData: RoadmapConfig = {
@@ -167,7 +166,6 @@ async function testImprovedRoadmapExport() {
         const improvedService = new RoadmapPptxImprovedService();
 
         // Générer le PPTX amélioré
-        console.log('📊 Génération du fichier PPTX amélioré...');
         const pptxBuffer = await improvedService.generatePptx(
             mockRoadmapData,
             'AWS Partner Alliance Suite',
@@ -177,12 +175,9 @@ async function testImprovedRoadmapExport() {
         // Vérifier la signature ZIP
         const signature = pptxBuffer.subarray(0, 4);
         const signatureHex = signature.toString('hex');
-        console.log(`🔍 Signature du fichier: ${signatureHex}`);
         
         if (signatureHex === '504b0304') {
-            console.log('✅ Signature ZIP valide');
         } else {
-            console.log('❌ Signature ZIP invalide');
             return;
         }
 
@@ -190,15 +185,6 @@ async function testImprovedRoadmapExport() {
         const fileName = `roadmap_improved_${new Date().toISOString().split('T')[0]}.pptx`;
         fs.writeFileSync(fileName, pptxBuffer);
 
-        console.log(`📁 Fichier sauvegardé: ${fileName}`);
-        console.log(`📏 Taille du fichier: ${(pptxBuffer.length / 1024).toFixed(2)} KB`);
-        console.log('✅ Test réussi ! Vous pouvez ouvrir le fichier dans PowerPoint.');
-        console.log('🎨 Cette version reproduit fidèlement l\'interface frontend avec :');
-        console.log('   - En-têtes d\'années et trimestres');
-        console.log('   - Workstreams avec couleurs et fonds');
-        console.log('   - Activités en forme de flèche avec statuts');
-        console.log('   - Milestones (étoiles) positionnés correctement');
-        console.log('   - Couches d\'activités pour éviter les superpositions');
 
     } catch (error) {
         console.error('❌ Erreur lors du test amélioré:', error);

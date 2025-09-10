@@ -17,7 +17,6 @@ export interface RoadmapExportRequest {
  * Handler pour l'export PPTX des roadmaps de business plans
  */
 export const roadmapExportHandler = withErrorHandling(async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
-  console.log('🚀 Roadmap export handler called - v1.0', { method: event.httpMethod, path: event.path });
   
   // Gestion CORS pour les requêtes OPTIONS
   if (event.httpMethod === 'OPTIONS') {
@@ -126,10 +125,4 @@ function logExportMetrics(
   fileSizeInMB: number,
   duration: number
 ): void {
-  console.log('📊 Roadmap export metrics:', {
-    businessPlanId,
-    options,
-    fileSizeInMB: fileSizeInMB.toFixed(2),
-    duration
-  });
 }
