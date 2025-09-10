@@ -62,7 +62,7 @@
    * Obtenir les classes CSS du bouton
    */
   function getButtonClasses(): string {
-    let classes = 'btn btn-outline btn-sm gap-2 ' + className;
+    let classes = 'btn btn-outline btn-sm gap-2 shadow-none ' + className;
     
     if (loading) {
       classes += ' btn-disabled';

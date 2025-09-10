@@ -99,25 +99,7 @@
     return enterprise.aiGeneratedFields?.includes(fieldName) || false;
   }
 
-  /**
-   * Formater une date
-   */
-  function formatDate(dateString: string | undefined): string {
-    if (!dateString) return 'Non disponible';
-    
-    try {
-      const date = new Date(dateString);
-      return date.toLocaleDateString('fr-FR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    } catch {
-      return 'Date invalide';
-    }
-  }
+
 
   /**
    * Gérer la modification
@@ -181,20 +163,20 @@
         
         <!-- Actions -->
         <div class="flex gap-2">
-          <div class="tooltip tooltip-bottom" data-tip="Réinitialiser l'entreprise">
+          <div class="tooltip tooltip-bottom" data-tip="Réinitialiser">
             <button
-              class="btn btn-ghost btn-sm text-error hover:bg-error hover:text-error-content"
+              class="btn btn-ghost btn-sm shadow-none hover:bg-error hover:text-error-content"
               on:click={handleReset}
               disabled={loading}
               data-test-id="reset-enterprise-button"
             >
-              <Icon name="refresh" size="sm" />
+              <Icon name="refresh" size="sm" className="text-error" />
             </button>
           </div>
           
-          <div class="tooltip tooltip-bottom" data-tip="Modifier l'entreprise">
+          <div class="tooltip tooltip-bottom" data-tip="Modifier">
             <button
-              class="btn btn-ghost btn-sm text-primary hover:bg-primary hover:text-primary-content"
+              class="btn btn-ghost btn-sm shadow-none hover:bg-primary hover:text-primary-content"
               on:click={handleEdit}
               disabled={loading}
               data-test-id="edit-enterprise-button"
@@ -202,7 +184,7 @@
               {#if loading}
                 <LoadingSpinner size="sm" />
               {:else}
-                <Icon name="edit" size="sm" />
+                <Icon name="pencil" size="sm" className="text-primary" />
               {/if}
             </button>
           </div>
@@ -285,12 +267,6 @@
             {/if}
           </div>
           <p class="text-base">{getSizeLabel(enterprise.size)}</p>
-        </div>
-
-        <!-- ID -->
-        <div class="space-y-1">
-          <span class="text-sm font-medium text-base-content/70">Identifiant</span>
-          <p class="text-base font-mono text-sm">{enterprise.id}</p>
         </div>
       </div>
     </div>
@@ -405,60 +381,5 @@
     </div>
   {/if}
 
-  <!-- Section Métadonnées -->
-  <div class="card bg-base-100 shadow-sm">
-    <div class="card-body">
-      <h3 class="card-title text-lg mb-4">
-        <Icon name="clock" size="sm" className="text-base-content/50" />
-        Informations système
-      </h3>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Date de création -->
-        <div class="space-y-1">
-          <span class="text-sm font-medium text-base-content/70">Créé le</span>
-          <p class="text-sm">{formatDate(enterprise.createdAt)}</p>
-        </div>
-
-        <!-- Date de modification -->
-        <div class="space-y-1">
-          <span class="text-sm font-medium text-base-content/70">Modifié le</span>
-          <p class="text-sm">{formatDate(enterprise.updatedAt)}</p>
-        </div>
-
-        <!-- Créé par -->
-        {#if enterprise.createdBy}
-          <div class="space-y-1">
-            <span class="text-sm font-medium text-base-content/70">Créé par</span>
-            <p class="text-sm">{enterprise.createdBy}</p>
-          </div>
-        {/if}
-
-        <!-- Modifié par -->
-        {#if enterprise.updatedBy}
-          <div class="space-y-1">
-            <span class="text-sm font-medium text-base-content/70">Modifié par</span>
-            <p class="text-sm">{enterprise.updatedBy}</p>
-          </div>
-        {/if}
-      </div>
-
-      <!-- Champs générés par IA -->
-      {#if hasAIFields}
-        <div class="mt-4 pt-4 border-t border-base-300">
-          <h4 class="text-sm font-medium text-base-content/70 mb-2 block">
-            Champs pré-remplis par l'IA
-          </h4>
-          <div class="flex flex-wrap gap-2">
-            {#each enterprise.aiGeneratedFields || [] as field}
-              <span class="badge badge-info badge-sm gap-1">
-                <Icon name="lightbulb" size="xs" />
-                {field}
-              </span>
-            {/each}
-          </div>
-        </div>
-      {/if}
-    </div>
-  </div>
 </div>
