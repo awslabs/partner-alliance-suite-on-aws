@@ -242,8 +242,16 @@ export class WorkingBackwardsService {
       
       // IMPORTANT: Utiliser le service de tri centralisé
       // Cela garantit un ordre cohérent dans tous les contextes (édition, lecture, export)
+      // Ajouter analysisId aux post-its pour compatibilité avec le type shared
+      const postItsWithAnalysisId = rawPostIts.map(postIt => ({
+        ...postIt,
+        analysisId: analysisId,
+        connections: postIt.connections || [],
+        connectionsRight: postIt.connectionsRight || []
+      }));
+      
       const sortedPostIts = WorkingBackwardsPostItSortingService.getNormalizedSortedPostIts(
-        rawPostIts as WorkingBackwardsPostIt[]
+        postItsWithAnalysisId as any
       );
       
       // DEBUG: Afficher l'ordre final pour une colonne exemple
@@ -253,7 +261,11 @@ export class WorkingBackwardsService {
         });
       }
       
-      return sortedPostIts;
+      // Convertir vers le type CVP (retirer analysisId ajouté temporairement)
+      return sortedPostIts.map(postIt => {
+        const { analysisId: _, ...cvpPostIt } = postIt;
+        return cvpPostIt as WorkingBackwardsPostIt;
+      });
     } catch (error) {
       console.error('❌ Erreur récupération post-its:', error);
       throw error;

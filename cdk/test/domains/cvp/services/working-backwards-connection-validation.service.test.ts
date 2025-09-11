@@ -92,12 +92,12 @@ describe('WorkingBackwardsConnectionValidationService', () => {
       expect(targets).toEqual(['big_idea']);
     });
 
-    it('should return empty array for big_idea post-it (strict rules)', () => {
+    it('should return validation for big_idea post-it', () => {
       const bigIdeaPostIt = createPostIt('1', 'big_idea');
 
       const targets = WorkingBackwardsConnectionValidationService.getValidTargets(bigIdeaPostIt);
 
-      expect(targets).toEqual([]);
+      expect(targets).toEqual(['validation']);
     });
 
     it('should return empty array for experience post-it', () => {
@@ -108,12 +108,12 @@ describe('WorkingBackwardsConnectionValidationService', () => {
       expect(targets).toEqual([]);
     });
 
-    it('should return empty array for validation post-it', () => {
+    it('should return experience for validation post-it', () => {
       const validationPostIt = createPostIt('1', 'validation');
 
       const targets = WorkingBackwardsConnectionValidationService.getValidTargets(validationPostIt);
 
-      expect(targets).toEqual([]);
+      expect(targets).toEqual(['experience']);
     });
 
     it('should return empty array for last question (experience)', () => {

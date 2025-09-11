@@ -57,6 +57,7 @@ export interface EnterpriseFormState {
   headquarters: string;
   website: string;
   description: string;
+  strategy: string;                   // Stratégie d'entreprise
   
   // États du formulaire
   isLoading: boolean;
@@ -85,6 +86,7 @@ export interface EnterpriseFormErrors {
   headquarters?: string;
   website?: string;
   description?: string;
+  strategy?: string;                  // Erreur pour la stratégie
   general?: string;                   // Erreur générale (ex: erreur serveur)
 }
 

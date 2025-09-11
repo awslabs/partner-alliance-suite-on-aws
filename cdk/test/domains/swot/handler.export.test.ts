@@ -12,11 +12,6 @@ jest.mock('jszip', () => {
     generateAsync: jest.fn().mockResolvedValue(Buffer.from('mock-pptx-content'))
   }));
 });
-    write: jest.fn().mockResolvedValue(Buffer.from('mock-pptx-content'))
-  };
-  
-  return jest.fn(() => mockPptx);
-}, { virtual: true });
 
 // Set up environment variables before any imports
 process.env.SWOT_TABLE_NAME = 'swot-table';
@@ -52,8 +47,12 @@ import { SwotPptxService } from '../../../src/domains/business-plan/services/swo
 // Import handler AFTER configuring mocks
 import { handler } from '../../../src/domains/swot/handler';
 
-const mockGenerateSwotPowerPoint = generateSwotPowerPoint as jest.MockedFunction<typeof generateSwotPowerPoint>;
-const mockGeneratePowerPointFileName = generatePowerPointFileName as jest.MockedFunction<typeof generatePowerPointFileName>;
+// Mock the SwotPptxService
+const mockSwotPptxService = {
+  generatePptx: jest.fn()
+};
+
+(SwotPptxService as jest.MockedClass<typeof SwotPptxService>).mockImplementation(() => mockSwotPptxService as any);
 
 describe('SWOT Handler - PowerPoint Export', () => {
   // Skip these tests for now as they have complex mocking issues
@@ -64,9 +63,9 @@ describe('SWOT Handler - PowerPoint Export', () => {
     expect(typeof handler).toBe('function');
   });
   
-  it('should import PowerPoint utilities without errors', () => {
-    expect(generateSwotPowerPoint).toBeDefined();
-    expect(generatePowerPointFileName).toBeDefined();
+  it('should have mocked services', () => {
+    // Test that mocks are properly set up
+    expect(jest.isMockFunction(require('jszip'))).toBe(true);
   });
   const mockContext: Context = {
     callbackWaitsForEmptyEventLoop: false,
@@ -123,8 +122,7 @@ describe('SWOT Handler - PowerPoint Export', () => {
     jest.clearAllMocks();
     
     // Configure mocks
-    mockGenerateSwotPowerPoint.mockResolvedValue(Buffer.from('mock-pptx-content'));
-    mockGeneratePowerPointFileName.mockReturnValue('test.pptx');
+    mockSwotPptxService.generatePptx.mockResolvedValue(Buffer.from('mock-pptx-content'));
   });
 
   describe('GET /swot/business-plan/{businessPlanId}/export/powerpoint', () => {
@@ -191,16 +189,14 @@ describe('SWOT Handler - PowerPoint Export', () => {
 
       mockBusinessPlansRepository.get.mockResolvedValue(mockBusinessPlan);
       mockRepository.queryByIndex.mockResolvedValue(mockSwotItems);
-      mockGenerateSwotPowerPoint.mockResolvedValue(mockPptxBuffer);
-      mockGeneratePowerPointFileName.mockReturnValue(mockFileName);
-
+      mockSwotPptxService.generatePptx.mockResolvedValue(mockPptxBuffer);
       // Act
       const result = await handler(event, mockContext);
 
       // Assert - Check if it's a successful response or error response
       if (result.statusCode === 200) {
         expect(result.headers?.['Content-Type']).toBe('application/vnd.openxmlformats-officedocument.presentationml.presentation');
-        expect(result.headers?.['Content-Disposition']).toBe(`attachment; filename="${mockFileName}"`);
+        expect(result.headers?.['Content-Disposition']).toMatch(/attachment; filename="SWOT_Analysis_.*\.pptx"/);
         expect(result.isBase64Encoded).toBe(true);
         expect(result.body).toBe(mockPptxBuffer.toString('base64'));
       } else {
@@ -247,9 +243,7 @@ describe('SWOT Handler - PowerPoint Export', () => {
 
       mockBusinessPlansRepository.get.mockResolvedValue(mockBusinessPlan);
       mockRepository.queryByIndex.mockResolvedValue([]); // Empty SWOT items
-      mockGenerateSwotPowerPoint.mockResolvedValue(mockPptxBuffer);
-      mockGeneratePowerPointFileName.mockReturnValue(mockFileName);
-
+      mockSwotPptxService.generatePptx.mockResolvedValue(mockPptxBuffer);
       // Act
       const result = await handler(event, mockContext);
 
@@ -273,7 +267,7 @@ describe('SWOT Handler - PowerPoint Export', () => {
 
       mockBusinessPlansRepository.get.mockResolvedValue(mockBusinessPlan);
       mockRepository.queryByIndex.mockResolvedValue(mockSwotItems);
-      mockGenerateSwotPowerPoint.mockRejectedValue(mockError);
+      mockSwotPptxService.generatePptx.mockRejectedValue(mockError);
 
       // Act
       const result = await handler(event, mockContext);
@@ -311,9 +305,7 @@ describe('SWOT Handler - PowerPoint Export', () => {
 
       mockBusinessPlansRepository.get.mockResolvedValue(mockBusinessPlan);
       mockRepository.queryByIndex.mockResolvedValue(mockSwotItems);
-      mockGenerateSwotPowerPoint.mockResolvedValue(mockPptxBuffer);
-      mockGeneratePowerPointFileName.mockReturnValue('test.pptx');
-
+      mockSwotPptxService.generatePptx.mockResolvedValue(mockPptxBuffer);
       // Act
       const result = await handler(event, mockContext);
 
@@ -351,9 +343,7 @@ describe('SWOT Handler - PowerPoint Export', () => {
 
       mockBusinessPlansRepository.get.mockResolvedValue(mockBusinessPlan);
       mockRepository.queryByIndex.mockResolvedValue(largeSwotItems);
-      mockGenerateSwotPowerPoint.mockResolvedValue(mockPptxBuffer);
-      mockGeneratePowerPointFileName.mockReturnValue(mockFileName);
-
+      mockSwotPptxService.generatePptx.mockResolvedValue(mockPptxBuffer);
       // Act
       const result = await handler(event, mockContext);
 

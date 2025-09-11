@@ -9,7 +9,8 @@ import {
   SwotAnalysis,
   SwotItem,
   SwotCategory,
-  BusinessPlanData
+  BusinessPlanData,
+  EnterpriseContext
 } from '../types/narrative.types';
 
 /**
@@ -21,6 +22,7 @@ export class SourceDataService {
   private cvpTableName: string;
   private businessPlanTableName: string;
   private swotTableName: string;
+  private enterpriseTableName: string;
 
   constructor() {
     const client = new DynamoDBClient({});
@@ -29,15 +31,17 @@ export class SourceDataService {
     this.cvpTableName = process.env.CVP_TABLE_NAME || 'CVP';
     this.businessPlanTableName = process.env.BUSINESS_PLAN_TABLE_NAME || 'BusinessPlans';
     this.swotTableName = process.env.SWOT_TABLE_NAME || 'SWOT';
+    this.enterpriseTableName = process.env.ENTERPRISE_TABLE_NAME || 'Enterprise';
   }
 
   /**
    * Récupère les données complètes d'une source (matrice de solutions, CVP ou business plan) et sa roadmap
    * @param sourceType Type de source (solution-matrix, cvp ou business-plan)
    * @param sourceId Identifiant de la source
+   * @param userId Identifiant de l'utilisateur (pour récupérer le contexte entreprise)
    * @returns Données complètes de la source et sa roadmap
    */
-  public async getSourceData(sourceType: SourceType, sourceId: string): Promise<SourceData> {
+  public async getSourceData(sourceType: SourceType, sourceId: string, userId?: string): Promise<SourceData> {
     try {
       // Récupérer les données de base de la source
       const sourceData = await this.getBasicSourceData(sourceType, sourceId);
@@ -51,11 +55,18 @@ export class SourceDataService {
         swotAnalysis = await this.getSwotAnalysis(sourceId);
       }
 
+      // Récupérer le contexte entreprise si userId est fourni
+      let enterpriseContext: EnterpriseContext | null = null;
+      if (userId) {
+        enterpriseContext = await this.getEnterpriseContext(userId);
+      }
+
       // Combiner les données
       return {
         ...sourceData,
         roadmap,
-        swotAnalysis
+        swotAnalysis,
+        enterpriseContext: enterpriseContext || undefined
       };
     } catch (error) {
       console.error(`Erreur lors de la récupération des données de la source ${sourceType}/${sourceId}:`, error);
@@ -499,6 +510,51 @@ export class SourceDataService {
     }
 
     return isComplete;
+  }
+
+  /**
+   * Récupère le contexte entreprise pour un utilisateur
+   * @param userId Identifiant de l'utilisateur
+   * @returns Contexte entreprise ou null si non trouvé
+   */
+  private async getEnterpriseContext(userId: string): Promise<EnterpriseContext | null> {
+    try {
+      console.log(`🏢 Récupération du contexte entreprise pour l'utilisateur ${userId}`);
+
+      const command = new GetCommand({
+        TableName: this.enterpriseTableName,
+        Key: { userId }
+      });
+
+      const result = await this.dynamoDb.send(command);
+
+      if (!result.Item) {
+        console.log(`ℹ️ Aucune entreprise configurée pour l'utilisateur ${userId}`);
+        return null;
+      }
+
+      const enterprise = result.Item;
+
+      const context: EnterpriseContext = {
+        name: enterprise.name,
+        sector: enterprise.sector,
+        size: enterprise.size,
+        description: enterprise.description,
+        strategy: enterprise.strategy,
+        revenue: enterprise.revenue,
+        employeeCount: enterprise.employeeCount,
+        website: enterprise.website,
+        headquarters: enterprise.headquarters
+      };
+
+      console.log(`✅ Contexte entreprise récupéré: ${context.name} (${context.sector || 'Secteur non spécifié'})`);
+
+      return context;
+    } catch (error) {
+      console.error(`❌ Erreur lors de la récupération du contexte entreprise pour ${userId}:`, error);
+      // Retourner null plutôt que de faire échouer la génération
+      return null;
+    }
   }
 }
 

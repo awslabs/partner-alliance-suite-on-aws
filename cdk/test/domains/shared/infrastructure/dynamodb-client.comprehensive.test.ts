@@ -67,8 +67,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
 
       expect(result).toEqual(mockItem);
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             Key: { id: 'test-id' }
           }
@@ -85,8 +84,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
 
       expect(result).toEqual(mockItem);
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'CustomerReferences',
             Key: { 
               id: 'test-id',
@@ -106,8 +104,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
 
       expect(result).toEqual(mockItem);
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'PackagedOfferings',
             Key: { 
               id: 'test-id',
@@ -140,8 +137,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
       await repository.put(mockItem);
 
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             Item: mockItem
           }
@@ -161,8 +157,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
       await repository.put({});
 
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             Item: {}
           }
@@ -187,8 +182,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
       await repository.put(complexItem);
 
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             Item: complexItem
           }
@@ -216,8 +210,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
 
       expect(result).toEqual(updatedItem);
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             Key: key,
             UpdateExpression: updateExpression,
@@ -245,8 +238,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
 
       expect(result).toEqual(updatedItem);
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             Key: key,
             UpdateExpression: updateExpression,
@@ -276,8 +268,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
       await repository.delete('test-id');
 
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             Key: { id: 'test-id' }
           }
@@ -293,8 +284,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
       await customerRepo.delete('test-id', '2024-01-01');
 
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'CustomerReferences',
             Key: { 
               id: 'test-id',
@@ -313,8 +303,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
       await packagedRepo.delete('test-id', '1');
 
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'PackagedOfferings',
             Key: { 
               id: 'test-id',
@@ -342,8 +331,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
       expect(result.items).toEqual(items);
       expect(result.lastEvaluatedKey).toBeUndefined();
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             Limit: undefined,
             ExclusiveStartKey: undefined
@@ -365,8 +353,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
       expect(result.items).toEqual(items);
       expect(result.lastEvaluatedKey).toEqual(lastKey);
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             Limit: 10,
             ExclusiveStartKey: undefined
@@ -389,8 +376,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
       expect(result.items).toEqual(items);
       expect(result.lastEvaluatedKey).toEqual(lastKey);
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             Limit: 10,
             ExclusiveStartKey: startKey
@@ -431,8 +417,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
       expect(result.items).toEqual(items);
       expect(result.lastEvaluatedKey).toBeUndefined();
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             KeyConditionExpression: keyConditionExpression,
             ExpressionAttributeValues: expressionAttributeValues,
@@ -460,8 +445,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
 
       expect(result.items).toEqual(items);
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             KeyConditionExpression: keyConditionExpression,
             ExpressionAttributeValues: expressionAttributeValues,
@@ -493,8 +477,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
       expect(result.items).toEqual(items);
       expect(result.lastEvaluatedKey).toEqual(lastKey);
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             KeyConditionExpression: 'id = :id',
             ExpressionAttributeValues: { ':id': 'test-id' },
@@ -540,8 +523,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
 
       expect(result).toEqual(items);
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             KeyConditionExpression: keyConditionExpression,
             ExpressionAttributeValues: expressionAttributeValues,
@@ -566,8 +548,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
 
       expect(result).toEqual(items);
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             KeyConditionExpression: 'status = :status',
             ExpressionAttributeValues: { ':status': 'active' },
@@ -595,8 +576,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
 
       expect(result).toEqual(items);
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'TestTable',
             KeyConditionExpression: '#status = :status',
             ExpressionAttributeValues: { ':status': 'active' },
@@ -669,8 +649,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
       await apnRepo.get('test-id', 'ignored-sort-key');
 
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'APNDesignations',
             Key: { id: 'test-id' }
           }
@@ -686,8 +665,7 @@ describe('DynamoDB Client - Comprehensive Tests', () => {
       await unknownRepo.get('test-id', 'ignored-sort-key');
 
       expect(mockSend).toHaveBeenCalledWith(
-        expect.objectContaining({
-          input: {
+        expect.objectContaining({ params: {
             TableName: 'UnknownTable',
             Key: { id: 'test-id' }
           }

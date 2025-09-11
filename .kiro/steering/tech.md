@@ -12,9 +12,8 @@
 cdk/src/domains/narratives/services/
 ├── generators/                          # Générateurs spécialisés
 │   ├── base-narrative-generator.ts      # Classe abstraite de base
-│   ├── business-plan-generator.ts       # Générateur Business Plan
+│   ├── business-plan-generator.ts       # Générateur Business Plan (utilisé aussi pour Solution Matrix)
 │   ├── cvp-generator.ts                 # Générateur CVP
-│   ├── solution-matrix-generator.ts     # Générateur Solution Matrix
 │   └── index.ts                         # Exports centralisés
 ├── narrative-generator-factory.ts       # Factory pour créer les générateurs
 └── narrative-generation-refactored.service.ts  # Service principal refactorisé
@@ -25,6 +24,7 @@ cdk/src/domains/narratives/services/
 - **Maintenabilité**: Code modulaire, chaque générateur est indépendant
 - **Testabilité**: Tests isolés par type de narrative
 - **Réutilisabilité**: Logique commune dans la classe de base
+- **Simplicité**: BusinessPlanGenerator utilisé pour Business Plans et Solution Matrix (même logique de génération)
 
 ### Document Generation Architecture (Hybrid)
 

@@ -28,7 +28,7 @@
   let loading = true;
   let saving = false;
   let error: string | null = null;
-  let mode: 'view' | 'create' | 'edit' = 'view';
+  let mode: 'view' | 'create' = 'view';
 
   // Gestion des redirections
   let returnUrl: string | null = null;
@@ -45,7 +45,6 @@
 
   // Variables réactives
   $: isCreateMode = mode === 'create';
-  $: isEditMode = mode === 'edit';
   $: isViewMode = mode === 'view';
   $: hasEnterprise = enterprise !== null;
   $: pageTitle = getPageTitle(mode, hasEnterprise, redirectMessage);
@@ -64,12 +63,8 @@
 
     await loadEnterprise();
     
-    // Vérifier les paramètres d'URL pour le mode
-    const urlMode = urlParams.get('mode');
-    
-    if (urlMode === 'edit' && hasEnterprise) {
-      mode = 'edit';
-    } else if (!hasEnterprise) {
+    // Déterminer le mode selon l'état de l'entreprise
+    if (!hasEnterprise) {
       mode = 'create';
     } else {
       mode = 'view';
@@ -158,8 +153,7 @@
    * Gérer la modification de l'entreprise
    */
   async function handleEdit(): Promise<void> {
-    mode = 'edit';
-    await goto('/dashboard/enterprise?mode=edit', { replaceState: true });
+    await goto('/dashboard/enterprise/edit');
   }
 
   /**
@@ -200,8 +194,6 @@
     switch (mode) {
       case 'create':
         return 'Configurer mon entreprise';
-      case 'edit':
-        return 'Modifier mon entreprise';
       case 'view':
       default:
         return hasEnterprise ? 'Mon entreprise' : 'Configurer mon entreprise';
@@ -219,12 +211,6 @@
     switch (mode) {
       case 'create':
         items.push({ label: 'Configurer mon entreprise' });
-        break;
-      case 'edit':
-        items.push(
-          { label: 'Mon entreprise', href: '/dashboard/enterprise' },
-          { label: 'Modifier' }
-        );
         break;
       case 'view':
       default:
@@ -245,10 +231,6 @@
       });
     } else if (isCreateMode) {
       return createListActions(() => goto('/dashboard'), () => {});
-    } else if (isEditMode) {
-      return createAdvancedEditActions(() => handleFormCancel(), {
-        backDisabled: saving
-      });
     }
     return [];
   }
@@ -436,19 +418,6 @@
           mode="create"
           loading={saving}
           {prefilledData}
-          on:submit={handleFormSubmit}
-          on:cancel={handleFormCancel}
-          on:ai-populate={handleAIPopulate}
-        />
-      </div>
-
-    <!-- Mode modification -->
-    {:else if isEditMode && enterprise}
-      <div class="max-w-4xl mx-auto">
-        <EnterpriseForm
-          mode="edit"
-          {enterprise}
-          loading={saving}
           on:submit={handleFormSubmit}
           on:cancel={handleFormCancel}
           on:ai-populate={handleAIPopulate}

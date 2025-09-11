@@ -32,7 +32,7 @@
   function getCompletionStats(enterprise: Enterprise): { filled: number; total: number; percentage: number } {
     const fields = [
       'name', 'sector', 'size', 'revenue', 'employeeCount', 
-      'headquarters', 'website', 'description'
+      'headquarters', 'website', 'description', 'strategy'
     ];
     
     const filled = fields.filter(field => {
@@ -358,24 +358,51 @@
     </div>
   </div>
 
-  <!-- Section Description -->
-  {#if enterprise.description}
+  <!-- Section Description et Stratégie -->
+  {#if enterprise.description || enterprise.strategy}
     <div class="card bg-base-100 shadow-sm">
       <div class="card-body">
         <div class="flex items-center gap-2 mb-4">
           <h3 class="card-title text-lg">
             <Icon name="document" size="sm" className="text-warning" />
-            Description
+            Description et Stratégie
           </h3>
-          {#if isFieldAIGenerated('description')}
-            <Icon name="lightbulb" size="xs" className="text-blue-500" />
-          {/if}
         </div>
 
-        <div class="prose prose-sm max-w-none">
-          <p class="text-base leading-relaxed whitespace-pre-line">
-            {enterprise.description}
-          </p>
+        <div class="space-y-6">
+          <!-- Description -->
+          {#if enterprise.description}
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <h4 class="font-semibold text-base">Description de l'entreprise</h4>
+                {#if isFieldAIGenerated('description')}
+                  <Icon name="lightbulb" size="xs" className="text-blue-500" />
+                {/if}
+              </div>
+              <div class="prose prose-sm max-w-none">
+                <p class="text-base leading-relaxed whitespace-pre-line">
+                  {enterprise.description}
+                </p>
+              </div>
+            </div>
+          {/if}
+
+          <!-- Stratégie -->
+          {#if enterprise.strategy}
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <h4 class="font-semibold text-base">Stratégie d'entreprise</h4>
+                {#if isFieldAIGenerated('strategy')}
+                  <Icon name="lightbulb" size="xs" className="text-blue-500" />
+                {/if}
+              </div>
+              <div class="prose prose-sm max-w-none">
+                <p class="text-base leading-relaxed whitespace-pre-line">
+                  {enterprise.strategy}
+                </p>
+              </div>
+            </div>
+          {/if}
         </div>
       </div>
     </div>

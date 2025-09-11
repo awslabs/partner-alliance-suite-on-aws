@@ -482,6 +482,13 @@ export interface GenerateNarrativeRequest {
     name: string;
     sector?: string;
     size?: string;
+    description?: string;
+    strategy?: string;       // Stratégie d'entreprise
+    revenue?: string;
+    employeeCount?: number;
+    website?: string;
+    headquarters?: string;
+    size?: string;
   };
   context?: {                // Contexte général (pour compatibilité)
     enterprise?: {
@@ -817,6 +824,7 @@ export interface Enterprise extends BaseEntity {
   headquarters?: string;          // Siège social (adresse complète)
   website?: string;               // Site web (URL validée)
   description?: string;           // Description de l'entreprise
+  strategy?: string;              // Stratégie d'entreprise
   isAIGenerated?: boolean;        // Indique si créé avec l'IA
   aiGeneratedFields?: string[];   // Champs générés par l'IA
 }
@@ -834,6 +842,7 @@ export interface CreateEnterpriseRequest {
   headquarters?: string;
   website?: string;
   description?: string;
+  strategy?: string;              // Stratégie d'entreprise
 }
 
 /**

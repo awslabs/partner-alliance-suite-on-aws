@@ -711,7 +711,7 @@ describe('NarrativeController', () => {
       const result = await controller.generateNarrative(event);
       
       // Vérifier que les services ont été appelés correctement
-      expect(mockNarrativeGenerationService.generateNarrative).toHaveBeenCalledWith('solution-matrix', 'matrix-123', 'user-123');
+      expect(mockNarrativeGenerationService.generateNarrative).toHaveBeenCalledWith('solution-matrix', 'matrix-123', 'user-123', undefined);
       expect(mockNarrativeStorageService.storeNarrative).toHaveBeenCalledWith(mockGeneratedNarrative);
       
       // Vérifier le résultat
@@ -752,7 +752,7 @@ describe('NarrativeController', () => {
       const result = await controller.generateNarrative(event);
       
       // Vérifier que les services ont été appelés correctement
-      expect(mockNarrativeGenerationService.generateNarrative).toHaveBeenCalledWith('cvp', 'cvp-123', 'user-123');
+      expect(mockNarrativeGenerationService.generateNarrative).toHaveBeenCalledWith('cvp', 'cvp-123', 'user-123', undefined);
       expect(mockNarrativeStorageService.storeNarrative).toHaveBeenCalledWith(mockGeneratedNarrative);
       
       // Vérifier le résultat

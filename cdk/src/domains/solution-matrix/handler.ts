@@ -1114,10 +1114,6 @@ export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, con
 
   // Gestion CORS preflight
   if (event.httpMethod === 'OPTIONS') {
-    // Gestion spéciale pour les routes d'export
-    if (event.path && event.path.includes('/export/')) {
-      return await exportOptionsHandler(event);
-    }
     return corsResponse();
   }
   
@@ -1142,7 +1138,7 @@ export const handler = withErrorHandling(async (event: APIGatewayProxyEvent, con
     
     case 'POST':
       if (path.includes('/export/pptx')) {
-        return await exportHandler(event);
+        return await exportHandler(event, context);
       } else if (path.includes('/roadmap/workstreams') && path.includes('/milestones')) {
         return await createMilestone(event, context);
       } else if (path.includes('/roadmap/workstreams') && path.includes('/activities')) {

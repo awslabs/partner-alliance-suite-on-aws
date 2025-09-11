@@ -25,9 +25,10 @@ export class NarrativeGenerationService {
    * @param sourceType Type de source ('solution-matrix', 'cvp' ou 'business-plan')
    * @param sourceId Identifiant de la source
    * @param userId Identifiant de l'utilisateur qui demande la génération
+   * @param enterpriseContext Contexte d'entreprise optionnel (sera récupéré automatiquement si non fourni)
    * @returns Le narrative généré
    */
-  public async generateNarrative(sourceType: string, sourceId: string, userId: string): Promise<Narrative> {
+  public async generateNarrative(sourceType: string, sourceId: string, userId: string, enterpriseContext?: any): Promise<Narrative> {
     try {
       // Valider les données de la source
       const validationResult = await validationService.validateSourceData(sourceType, sourceId);
@@ -40,8 +41,18 @@ export class NarrativeGenerationService {
       // Convertir le type de source en enum
       const sourceTypeEnum = this.convertSourceType(sourceType);
 
-      // Récupérer les données de la source
-      const sourceData = await sourceDataService.getSourceData(sourceTypeEnum, sourceId);
+      // Récupérer les données de la source (avec contexte entreprise)
+      const sourceData = await sourceDataService.getSourceData(sourceTypeEnum, sourceId, userId);
+      
+      // Si un contexte entreprise est fourni explicitement, l'utiliser à la place
+      if (enterpriseContext) {
+        sourceData.enterpriseContext = enterpriseContext;
+        console.log(`🏢 Utilisation du contexte entreprise fourni: ${enterpriseContext.name} (${enterpriseContext.sector || 'Secteur non spécifié'})`);
+      } else if (sourceData.enterpriseContext) {
+        console.log(`🏢 Contexte entreprise récupéré automatiquement: ${sourceData.enterpriseContext.name} (${sourceData.enterpriseContext.sector || 'Secteur non spécifié'})`);
+      } else {
+        console.log(`ℹ️ Aucun contexte entreprise disponible pour la génération - le narrative sera généré sans personnalisation d'entreprise`);
+      }
 
       // Obtenir le générateur approprié
       const generator = NarrativeGeneratorFactory.getGenerator(sourceTypeEnum);
@@ -199,14 +210,15 @@ export class NarrativeGenerationService {
    * @param sourceType Type de source
    * @param sourceId ID de la source
    * @param userId ID de l'utilisateur
+   * @param enterpriseContext Contexte d'entreprise optionnel
    * @returns Narrative avec informations sur les éléments manquants
    */
-  public async generateNarrativeWithMissingElementsDetection(sourceType: string, sourceId: string, userId: string): Promise<{ narrative: Narrative; missingElements: string[] }> {
-    const narrative = await this.generateNarrative(sourceType, sourceId, userId);
+  public async generateNarrativeWithMissingElementsDetection(sourceType: string, sourceId: string, userId: string, enterpriseContext?: any): Promise<{ narrative: Narrative; missingElements: string[] }> {
+    const narrative = await this.generateNarrative(sourceType, sourceId, userId, enterpriseContext);
     
     // Récupérer les données source pour détecter les éléments manquants
     const sourceTypeEnum = this.convertSourceType(sourceType);
-    const sourceData = await sourceDataService.getSourceData(sourceTypeEnum, sourceId);
+    const sourceData = await sourceDataService.getSourceData(sourceTypeEnum, sourceId, userId);
     const missingElements = this.detectMissingSwotElements(sourceData.swotAnalysis);
 
     return {

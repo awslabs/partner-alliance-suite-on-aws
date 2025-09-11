@@ -2,7 +2,6 @@ import { NarrativeGeneratorFactory } from '../../../../src/domains/narratives/se
 import { SourceType } from '../../../../src/domains/narratives/types/narrative.types';
 import { BusinessPlanGenerator } from '../../../../src/domains/narratives/services/generators/business-plan-generator';
 import { CVPGenerator } from '../../../../src/domains/narratives/services/generators/cvp-generator';
-import { SolutionMatrixGenerator } from '../../../../src/domains/narratives/services/generators/solution-matrix-generator';
 
 describe('NarrativeGeneratorFactory', () => {
   beforeEach(() => {
@@ -21,9 +20,9 @@ describe('NarrativeGeneratorFactory', () => {
       expect(generator).toBeInstanceOf(CVPGenerator);
     });
 
-    it('should return SolutionMatrixGenerator for SOLUTION_MATRIX type', () => {
+    it('should return BusinessPlanGenerator for SOLUTION_MATRIX type (same as BUSINESS_PLAN)', () => {
       const generator = NarrativeGeneratorFactory.getGenerator(SourceType.SOLUTION_MATRIX);
-      expect(generator).toBeInstanceOf(SolutionMatrixGenerator);
+      expect(generator).toBeInstanceOf(BusinessPlanGenerator);
     });
 
     it('should throw error for unsupported source type', () => {
@@ -46,6 +45,18 @@ describe('NarrativeGeneratorFactory', () => {
       expect(cvpGenerator).not.toBe(businessPlanGenerator);
       expect(cvpGenerator).toBeInstanceOf(CVPGenerator);
       expect(businessPlanGenerator).toBeInstanceOf(BusinessPlanGenerator);
+    });
+
+    it('should return BusinessPlanGenerator instances for both BUSINESS_PLAN and SOLUTION_MATRIX', () => {
+      const businessPlanGenerator = NarrativeGeneratorFactory.getGenerator(SourceType.BUSINESS_PLAN);
+      const solutionMatrixGenerator = NarrativeGeneratorFactory.getGenerator(SourceType.SOLUTION_MATRIX);
+      
+      // Les deux doivent être des instances de BusinessPlanGenerator
+      expect(businessPlanGenerator).toBeInstanceOf(BusinessPlanGenerator);
+      expect(solutionMatrixGenerator).toBeInstanceOf(BusinessPlanGenerator);
+      
+      // Ils peuvent être des instances différentes (cache par type)
+      // mais utilisent la même classe de générateur
     });
   });
 

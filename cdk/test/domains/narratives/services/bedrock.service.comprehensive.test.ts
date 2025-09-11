@@ -348,7 +348,7 @@ describe('BedrockService - Comprehensive Tests', () => {
         
         await expect(service.generateText(prompt))
           .rejects
-          .toThrow('Erreur lors de la génération du texte avec Claude 3 Haiku: Bedrock API error');
+          .toThrow('Erreur Bedrock pour le modèle anthropic.claude-3-haiku-20240307-v1:0');
       });
 
       it('should handle invalid response format for Claude 3', async () => {
@@ -421,7 +421,7 @@ describe('BedrockService - Comprehensive Tests', () => {
         
         await expect(service.generateText(prompt))
           .rejects
-          .toThrow('Erreur lors de la génération du texte avec Claude 3 Haiku: Network timeout');
+          .toThrow('Erreur Bedrock pour le modèle anthropic.claude-3-haiku-20240307-v1:0');
       });
     });
 

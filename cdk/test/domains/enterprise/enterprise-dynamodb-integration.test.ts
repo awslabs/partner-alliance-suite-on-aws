@@ -546,9 +546,11 @@ describe('Enterprise DynamoDB Integration Tests', () => {
     const cleanupPromises = [
       repository.getEnterprise(testUserId1).then(enterprise => {
         if (enterprise) return repository.resetEnterprise(testUserId1);
+        return Promise.resolve();
       }),
       repository.getEnterprise(testUserId2).then(enterprise => {
         if (enterprise) return repository.resetEnterprise(testUserId2);
+        return Promise.resolve();
       })
     ];
 

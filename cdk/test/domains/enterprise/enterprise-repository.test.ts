@@ -17,24 +17,26 @@ import {
 
 // Mock du DynamoDB client
 const mockSend = jest.fn();
-jest.mock('@aws-sdk/lib-dynamodb', () => ({
-  DynamoDBDocumentClient: {
-    from: jest.fn(() => ({
-      send: mockSend
-    }))
-  },
-  GetCommand: jest.fn(),
-  PutCommand: jest.fn(),
-  DeleteCommand: jest.fn(),
-  QueryCommand: jest.fn()
+
+jest.mock('@aws-sdk/client-dynamodb', () => ({
+  DynamoDBClient: jest.fn(() => ({}))
 }));
 
-// Mock du client DynamoDB partagé
-jest.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
-  dynamoDbClient: {
-    send: mockSend
-  }
-}));
+jest.mock('@aws-sdk/lib-dynamodb', () => {
+  return {
+    DynamoDBDocumentClient: {
+      from: jest.fn(() => ({
+        send: jest.fn()
+      }))
+    },
+    GetCommand: jest.fn((params) => ({ name: 'GetCommand', params })),
+    PutCommand: jest.fn((params) => ({ name: 'PutCommand', params })),
+    UpdateCommand: jest.fn((params) => ({ name: 'UpdateCommand', params })),
+    DeleteCommand: jest.fn((params) => ({ name: 'DeleteCommand', params })),
+    ScanCommand: jest.fn((params) => ({ name: 'ScanCommand', params })),
+    QueryCommand: jest.fn((params) => ({ name: 'QueryCommand', params }))
+  };
+});
 
 describe('EnterpriseRepository Unit Tests', () => {
   let repository: EnterpriseRepository;
@@ -42,8 +44,15 @@ describe('EnterpriseRepository Unit Tests', () => {
   const testUserId = 'test-user-123';
 
   beforeEach(() => {
+    // Reset mocks
+    jest.clearAllMocks();
+    mockSend.mockReset();
+    
+    // Replace the send method with our mock (we need to import dynamoDbClient)
+    const { dynamoDbClient } = require('../../../src/shared/infrastructure/dynamodb-client');
+    (dynamoDbClient as any).send = mockSend;
+    
     repository = new EnterpriseRepository(testTableName);
-    mockSend.mockClear();
   });
 
   // ============================================================================

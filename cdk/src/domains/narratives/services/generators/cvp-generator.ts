@@ -22,6 +22,20 @@ export class CVPGenerator extends BaseNarrativeGenerator {
     // Extraire le nom de l'offre pour le titre
     const offeringName = sourceData.packagedOffering?.name || sourceData.name || 'Offre';
     
+    // Enrichir le contexte de base avec les informations d'entreprise
+    let baseContext = '- Role: Alliance Lead AWS\n' +
+      '- Audience: Direction entreprise partenaire d\'AWS + Leadership AWS\n' +
+      '- Objectif: Convaincre d\'investir sur une mise en marche specifique + demander support AWS\n' +
+      '- Periode: Engagement 3 ans (cristallisation problematique/solution)\n' +
+      '- Focus: Working Backwards Analysis → GTM Investment Decision\n';
+
+    const enrichedContext = sourceData.enterpriseContext ? 
+      this.enrichContextWithEnterprise(baseContext, sourceData.enterpriseContext) : baseContext;
+
+    // Générer les instructions spécifiques pour l'entreprise
+    const enterpriseInstructions = sourceData.enterpriseContext ? 
+      this.buildEnterpriseInstructions(sourceData.enterpriseContext) : '';
+    
     const prompt = 'TACHE: Rediger un narrative CVP pour convaincre la direction partenaire d\'investir sur un Go-To-Market (3500 caracteres max)\n\n' +
       '🚨 INSTRUCTIONS CRITIQUES:\n' +
       '❌ INTERDICTION ABSOLUE: Ne JAMAIS ecrire de titre ou en-tete dans le document\n' +
@@ -30,11 +44,7 @@ export class CVPGenerator extends BaseNarrativeGenerator {
       '❌ INTERDICTION ABSOLUE: Ne JAMAIS commencer par "Business plan" ou toute variation\n' +
       '✅ COMMENCER DIRECTEMENT par l\'analyse du marche sans titre ni introduction\n\n' +
       'CONTEXTE:\n' +
-      '- Role: Alliance Lead AWS\n' +
-      '- Audience: Direction entreprise partenaire d\'AWS + Leadership AWS\n' +
-      '- Objectif: Convaincre d\'investir sur une mise en marche specifique + demander support AWS\n' +
-      '- Periode: Engagement 3 ans (cristallisation problematique/solution)\n' +
-      '- Focus: Working Backwards Analysis → GTM Investment Decision\n\n' +
+      enrichedContext + '\n' +
       'DONNEES CVP WORKING BACKWARDS:\n' +
       extractedData + '\n\n' +
       (swotData ? 
@@ -84,7 +94,14 @@ export class CVPGenerator extends BaseNarrativeGenerator {
       '- Chaque paragraphe doit justifier l\'investissement GTM avec des donnees concretes\n' +
       '- Cristalliser la problematique pour engagement 3 ans\n' +
       '- Integrer naturellement les insights Working Backwards sans mentionner explicitement "Working Backwards"\n' +
-      '- Demontrer pourquoi cette offre merite un investissement maintenant';
+      '- Demontrer pourquoi cette offre merite un investissement maintenant\n' +
+      enterpriseInstructions +
+      '- Le narrative doit refléter la perspective et les besoins spécifiques de l\'entreprise partenaire\n' +
+      '- Utiliser un langage adapté au secteur d\'activité et à la taille de l\'entreprise\n' +
+      (sourceData.enterpriseContext ? 
+        '- CRITIQUE: Utiliser UNIQUEMENT "' + sourceData.enterpriseContext.name + '" - JAMAIS "notre entreprise", "nous", "notre"\n' +
+        '- STYLE: Parler de "' + sourceData.enterpriseContext.name + '" à la troisième personne comme d\'un partenaire externe'
+        : '');
 
     
     return prompt;

@@ -281,6 +281,32 @@ export class NarrativeService {
   async generateNarrative(request: GenerateNarrativeRequest): Promise<NarrativeResponse> {
     
     try {
+      // Récupérer automatiquement le contexte entreprise si pas fourni
+      if (!request.enterpriseContext) {
+        try {
+          const { enterpriseService } = await import('./enterprise.service');
+          const enterprise = await enterpriseService.getEnterprise();
+          if (enterprise) {
+            request.enterpriseContext = {
+              name: enterprise.name,
+              sector: enterprise.sector,
+              size: enterprise.size,
+              description: enterprise.description,
+              strategy: enterprise.strategy,
+              revenue: enterprise.revenue,
+              employeeCount: enterprise.employeeCount,
+              website: enterprise.website,
+              headquarters: enterprise.headquarters
+            };
+            console.log(`🏢 Contexte entreprise ajouté automatiquement: ${enterprise.name}`);
+          } else {
+            console.log(`ℹ️ Aucune entreprise configurée - génération sans contexte entreprise`);
+          }
+        } catch (error) {
+          console.warn('Impossible de récupérer le contexte entreprise:', error);
+        }
+      }
+
       const response = await apiService.post<NarrativeResponse>(
         `${NarrativeService.BASE_URL}/generate`,
         request

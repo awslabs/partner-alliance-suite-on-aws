@@ -22,6 +22,22 @@ export interface GenerateNarrativeRequest {
   cvpId?: string;
   businessPlanId?: string;     // ID du Business Plan (nouveau)
   userId: string;
+  enterpriseContext?: EnterpriseContext;  // Contexte d'entreprise pour enrichir la génération
+}
+
+/**
+ * Enterprise Context - Contexte d'entreprise pour la génération de narratives
+ */
+export interface EnterpriseContext {
+  name: string;
+  sector?: string;
+  size?: string;
+  description?: string;
+  strategy?: string;           // Stratégie d'entreprise
+  revenue?: string;
+  employeeCount?: number;
+  website?: string;
+  headquarters?: string;
 }
 
 export interface UpdateNarrativeRequest {
@@ -44,6 +60,7 @@ export interface SourceData {
   data?: any; // Données spécifiques à la source (matrice, CVP, ou business plan)
   roadmap?: RoadmapData;
   swotAnalysis?: SwotAnalysis; // Analyse SWOT pour les business plans
+  enterpriseContext?: EnterpriseContext; // Contexte d'entreprise associé
 }
 
 export interface RoadmapData {

@@ -90,7 +90,7 @@ describe('NarrativeGenerationService - Version simplifiée', () => {
 
       // Vérifier que les services ont été appelés
       expect(mockValidationService.validateSourceData).toHaveBeenCalledWith(sourceType, sourceId);
-      expect(mockSourceDataService.getSourceData).toHaveBeenCalledWith(SourceType.SOLUTION_MATRIX, sourceId);
+      expect(mockSourceDataService.getSourceData).toHaveBeenCalledWith(SourceType.SOLUTION_MATRIX, sourceId, 'test-user');
       expect(mockBedrockService.isConfigured).toHaveBeenCalled();
       expect(mockBedrockService.generateText).toHaveBeenCalled();
     });
@@ -122,7 +122,7 @@ describe('NarrativeGenerationService - Version simplifiée', () => {
       // Assert
       expect(result).toBeDefined();
       expect(result.cvpId).toBe(sourceId);
-      expect(mockSourceDataService.getSourceData).toHaveBeenCalledWith(SourceType.CVP, sourceId);
+      expect(mockSourceDataService.getSourceData).toHaveBeenCalledWith(SourceType.CVP, sourceId, 'test-user');
     });
 
     it('devrait échouer si la validation des données échoue', async () => {

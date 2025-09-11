@@ -50,6 +50,7 @@
     headquarters: '',
     website: '',
     description: '',
+    strategy: '',
     isLoading: false,
     isSubmitting: false,
     isDirty: false,
@@ -92,6 +93,7 @@
         headquarters: enterprise.headquarters || '',
         website: enterprise.website || '',
         description: enterprise.description || '',
+        strategy: enterprise.strategy || '',
         aiGeneratedFields: enterprise.aiGeneratedFields || [],
         isDirty: false
       };
@@ -116,6 +118,7 @@
           headquarters: draft.headquarters || '',
           website: draft.website || '',
           description: draft.description || '',
+          strategy: draft.strategy || '',
           isDirty: true
         };
       }
@@ -136,6 +139,7 @@
         employeeCount: prefilledData.employeeCount || '',
         website: prefilledData.website || '',
         description: prefilledData.description || '',
+        strategy: prefilledData.strategy || '',
         aiGeneratedFields: prefilledData.aiGeneratedFields || [],
         isDirty: true
       };
@@ -213,6 +217,12 @@
         }
         break;
 
+      case 'strategy':
+        if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH) {
+          return `La stratégie ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH} caractères`;
+        }
+        break;
+
       case 'sector':
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_SECTOR_LENGTH) {
           return `Le secteur ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_SECTOR_LENGTH} caractères`;
@@ -259,7 +269,7 @@
     const errors: EnterpriseFormErrors = {};
 
     // Valider tous les champs
-    const fieldsToValidate = ['name', 'sector', 'size', 'revenue', 'revenueCurrency', 'employeeCount', 'headquarters', 'website', 'description'];
+    const fieldsToValidate = ['name', 'sector', 'size', 'revenue', 'revenueCurrency', 'employeeCount', 'headquarters', 'website', 'description', 'strategy'];
     
     fieldsToValidate.forEach(key => {
       const fieldName = key as keyof EnterpriseFormState;
@@ -288,7 +298,8 @@
       employeeCount: formState.employeeCount ? parseInt(formState.employeeCount) : undefined,
       headquarters: formState.headquarters.trim() || undefined,
       website: formState.website.trim() || undefined,
-      description: formState.description.trim() || undefined
+      description: formState.description.trim() || undefined,
+      strategy: formState.strategy?.trim() || undefined
     };
 
     return baseData;
@@ -645,39 +656,71 @@
     </div>
   </div>
 
-  <!-- Section Description -->
+  <!-- Section Description et Stratégie -->
   <div class="card bg-base-100 shadow-sm">
     <div class="card-body">
       <h3 class="card-title text-lg mb-4">
         <Icon name="document" size="sm" className="text-warning" />
-        Description
+        Description et Stratégie
       </h3>
 
-      <div class="form-control">
-        <div class="flex items-start gap-2">
-          <label class="textarea textarea-bordered flex items-start gap-2 flex-1 {formState.errors.description ? 'textarea-error' : ''} {isFieldAIGenerated('description') ? 'textarea-info' : ''}">
-            <span class="label-text whitespace-nowrap min-w-48 mt-1">Description de l'entreprise</span>
-            <textarea
-              class="grow resize-none"
-              placeholder="Décrivez votre entreprise, ses activités, sa mission..."
-              rows="4"
-              maxlength={ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH}
-              bind:value={formState.description}
-              on:input={(e) => handleFieldChange('description', e.currentTarget.value)}
-              disabled={formState.isSubmitting || loading}
-            ></textarea>
-          </label>
-          {#if isFieldAIGenerated('description')}
-            <Icon name="lightbulb" size="xs" className="text-info mt-3" />
-          {/if}
+      <div class="space-y-4">
+        <!-- Description de l'entreprise -->
+        <div class="form-control">
+          <div class="flex items-start gap-2">
+            <label class="textarea textarea-bordered flex items-start gap-2 flex-1 {formState.errors.description ? 'textarea-error' : ''} {isFieldAIGenerated('description') ? 'textarea-info' : ''}">
+              <span class="label-text whitespace-nowrap min-w-48 mt-1">Description de l'entreprise</span>
+              <textarea
+                class="grow resize-none"
+                placeholder="Décrivez votre entreprise, ses activités, sa mission..."
+                rows="3"
+                maxlength={ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH}
+                bind:value={formState.description}
+                on:input={(e) => handleFieldChange('description', e.currentTarget.value)}
+                disabled={formState.isSubmitting || loading}
+              ></textarea>
+            </label>
+            {#if isFieldAIGenerated('description')}
+              <Icon name="lightbulb" size="xs" className="text-info mt-3" />
+            {/if}
+          </div>
+          <div class="label">
+            <span class="label-text-alt">
+              {formState.description.length} / {ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH} caractères
+            </span>
+            {#if formState.errors.description}
+              <span class="label-text-alt text-error">{formState.errors.description}</span>
+            {/if}
+          </div>
         </div>
-        <div class="label">
-          <span class="label-text-alt">
-            {formState.description.length} / {ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH} caractères
-          </span>
-          {#if formState.errors.description}
-            <span class="label-text-alt text-error">{formState.errors.description}</span>
-          {/if}
+
+        <!-- Stratégie d'entreprise -->
+        <div class="form-control">
+          <div class="flex items-start gap-2">
+            <label class="textarea textarea-bordered flex items-start gap-2 flex-1 {formState.errors.strategy ? 'textarea-error' : ''} {isFieldAIGenerated('strategy') ? 'textarea-info' : ''}">
+              <span class="label-text whitespace-nowrap min-w-48 mt-1">Stratégie d'entreprise</span>
+              <textarea
+                class="grow resize-none"
+                placeholder="Ex: Devenir leader des solutions cloud pour PME en France d'ici 2027..."
+                rows="3"
+                maxlength={ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH}
+                bind:value={formState.strategy}
+                on:input={(e) => handleFieldChange('strategy', e.currentTarget.value)}
+                disabled={formState.isSubmitting || loading}
+              ></textarea>
+            </label>
+            {#if isFieldAIGenerated('strategy')}
+              <Icon name="lightbulb" size="xs" className="text-info mt-3" />
+            {/if}
+          </div>
+          <div class="label">
+            <span class="label-text-alt">
+              {formState.strategy?.length || 0} / {ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH} caractères
+            </span>
+            {#if formState.errors.strategy}
+              <span class="label-text-alt text-error">{formState.errors.strategy}</span>
+            {/if}
+          </div>
         </div>
       </div>
     </div>

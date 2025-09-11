@@ -2,8 +2,7 @@ import { SourceType } from '../types/narrative.types';
 import { 
   BaseNarrativeGenerator, 
   BusinessPlanGenerator, 
-  CVPGenerator, 
-  SolutionMatrixGenerator 
+  CVPGenerator
 } from './generators';
 
 /**
@@ -25,13 +24,12 @@ export class NarrativeGeneratorFactory {
 
       switch (sourceType) {
         case SourceType.BUSINESS_PLAN:
+        case SourceType.SOLUTION_MATRIX:
+          // Les Solution Matrix utilisent le même générateur que les Business Plans
           generator = new BusinessPlanGenerator();
           break;
         case SourceType.CVP:
           generator = new CVPGenerator();
-          break;
-        case SourceType.SOLUTION_MATRIX:
-          generator = new SolutionMatrixGenerator();
           break;
         default:
           throw new Error('Type de source non supporte: ' + sourceType);

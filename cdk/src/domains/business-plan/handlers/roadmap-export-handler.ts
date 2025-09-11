@@ -20,7 +20,7 @@ export const roadmapExportHandler = withErrorHandling(async (event: APIGatewayPr
   
   // Gestion CORS pour les requêtes OPTIONS
   if (event.httpMethod === 'OPTIONS') {
-    return corsResponse(200, { message: 'CORS preflight successful' });
+    return corsResponse();
   }
 
   // Vérifier la méthode HTTP

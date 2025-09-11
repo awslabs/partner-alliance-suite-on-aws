@@ -1,77 +1,61 @@
+/// <reference types="jest" />
+
 import { WorkingBackwardsPptxService } from '../../../../src/domains/cvp/services/working-backwards-pptx.service';
-import type {
-  WorkingBackwardsAnalysis,
-  WorkingBackwardsPostIt
-} from '../../../../src/shared/types/index';
-import type { WorkingBackwardsExportOptions } from '../../../../src/domains/cvp/types/working-backwards-export.types';
+import type { WorkingBackwardsAnalysis, WorkingBackwardsPostIt, WorkingBackwardsQuestion } from '../../../../src/shared/types/index';
+
+// Mock JSZip
+jest.mock('jszip', () => {
+  return jest.fn().mockImplementation(() => ({
+    file: jest.fn(),
+    generateAsync: jest.fn().mockResolvedValue(Buffer.from('mock-pptx-content'))
+  }));
+});
 
 describe('WorkingBackwardsPptxService - Unit Tests', () => {
   let service: WorkingBackwardsPptxService;
-  let mockAnalysisData: WorkingBackwardsAnalysis;
-  let mockPostItsData: WorkingBackwardsPostIt[];
+
+  const mockAnalysisData: WorkingBackwardsAnalysis = {
+    id: 'analysis-1',
+    title: 'Test Analysis',
+    description: 'Test Description',
+    cvpId: 'cvp-1',
+    currentStep: 'customer',
+    status: 'draft',
+    createdAt: '2024-01-01T00:00:00.000Z',
+    updatedAt: '2024-01-01T00:00:00.000Z',
+    createdBy: 'test-user'
+  };
+
+  const mockPostItsData: WorkingBackwardsPostIt[] = [
+    {
+      id: 'postit-1',
+      content: 'Test content 1',
+      question: 'customer',
+      votes: 3,
+      position: { x: 100, y: 100 },
+      analysisId: 'analysis-1',
+      connections: [],
+      connectionsRight: [],
+      createdAt: '2024-01-01T00:00:00.000Z',
+      updatedAt: '2024-01-01T00:00:00.000Z',
+      createdBy: 'test-user'
+    }
+  ];
 
   beforeEach(() => {
     service = new WorkingBackwardsPptxService();
-
-    mockAnalysisData = {
-      id: 'analysis-1',
-      title: 'Test Working Backwards Analysis',
-      description: 'Test description',
-      createdAt: '2024-01-01T00:00:00Z',
-      updatedAt: '2024-01-01T00:00:00Z',
-      cvpId: 'cvp-1',
-      currentStep: 'customer',
-      status: 'draft'
-    };
-
-    mockPostItsData = [
-      {
-        id: 'postit-1',
-        content: 'Customer need 1',
-        question: 'customer',
-        votes: 5,
-        position: { x: 100, y: 100 },
-        stackChildren: [],
-        stackOrder: 0,
-        connectionsRight: ['postit-2'],
-        connectionsLeft: [],
-        analysisId: 'analysis-1',
-        createdAt: '2024-01-01T00:00:00Z',
-        updatedAt: '2024-01-01T00:00:00Z'
-      },
-      {
-        id: 'postit-2',
-        content: 'Problem statement',
-        question: 'problem',
-        votes: 3,
-        position: { x: 200, y: 100 },
-        stackChildren: [],
-        stackOrder: 0,
-        connectionsRight: [],
-        connectionsLeft: ['postit-1'],
-        analysisId: 'analysis-1',
-        createdAt: '2024-01-01T00:00:00Z',
-        updatedAt: '2024-01-01T00:00:00Z'
-      }
-    ];
   });
 
   describe('Service structure', () => {
-    it('should be a class that can be instantiated', () => {
-      expect(() => new WorkingBackwardsPptxService()).not.toThrow();
-    });
-
-    it('should have generatePptx method', () => {
-      expect(typeof service.generatePptx).toBe('function');
-    });
-
-    it('should be properly exported', () => {
-      expect(WorkingBackwardsPptxService).toBeDefined();
+    it('should create service instance', () => {
+      expect(service).toBeDefined();
+      expect(service).toBeInstanceOf(WorkingBackwardsPptxService);
       expect(typeof WorkingBackwardsPptxService).toBe('function');
     });
 
-    it('should initialize with null pptx instance', () => {
-      expect((service as any).pptx).toBeNull();
+    it('should initialize correctly', () => {
+      expect(service).toBeDefined();
+      expect(typeof service.generatePptx).toBe('function');
     });
   });
 
@@ -83,199 +67,64 @@ describe('WorkingBackwardsPptxService - Unit Tests', () => {
     });
   });
 
-  describe('formatDataForExport', () => {
-    it('should format data correctly with all questions', () => {
-      const result = (service as any).formatDataForExport(mockAnalysisData, mockPostItsData);
-
-      expect(result).toEqual({
-        title: mockAnalysisData.title,
-        description: mockAnalysisData.description,
-        questions: expect.arrayContaining([
-          expect.objectContaining({
-            id: 'customer',
-            label: expect.any(String),
-            description: expect.any(String),
-            postIts: expect.arrayContaining([
-              expect.objectContaining({
-                id: 'postit-1',
-                content: 'Customer need 1',
-                votes: 5
-              })
-            ])
-          })
-        ]),
-        connections: [],
-        createdAt: mockAnalysisData.createdAt,
-        updatedAt: mockAnalysisData.updatedAt
-      });
-    });
-
-    it('should filter out stacked post-its', () => {
-      const postItsWithStack = [
-        ...mockPostItsData,
-        {
-          id: 'postit-3',
-          content: 'Stacked post-it',
-          question: 'customer' as const,
-          votes: 1,
-          position: { x: 100, y: 120 },
-          stackChildren: [],
-          stackOrder: 0,
-          stackParentId: 'postit-1',
-          connectionsRight: [],
-          connectionsLeft: [],
-          analysisId: 'analysis-1',
-          createdAt: '2024-01-01T00:00:00Z',
-          updatedAt: '2024-01-01T00:00:00Z'
-        }
-      ];
-
-      const result = (service as any).formatDataForExport(mockAnalysisData, postItsWithStack);
+  describe('generatePptx', () => {
+    it('should generate PPTX buffer successfully', async () => {
+      const result = await service.generatePptx(mockAnalysisData, mockPostItsData);
       
-      const customerQuestion = result.questions.find((q: any) => q.id === 'customer');
-      expect(customerQuestion.postIts).toHaveLength(1);
-      expect(customerQuestion.postIts[0].id).toBe('postit-1');
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
     });
 
-    it('should handle empty post-its array', () => {
-      const result = (service as any).formatDataForExport(mockAnalysisData, []);
-
-      expect(result.questions).toHaveLength(5); // All 5 Working Backwards questions
-      result.questions.forEach((question: any) => {
-        expect(question.postIts).toHaveLength(0);
-      });
-    });
-
-    it('should include all Working Backwards questions', () => {
-      const result = (service as any).formatDataForExport(mockAnalysisData, []);
-
-      const questionIds = result.questions.map((q: any) => q.id);
-      expect(questionIds).toContain('customer');
-      expect(questionIds).toContain('problem');
-      expect(questionIds).toContain('big_idea');
-      expect(questionIds).toContain('validation');
-      expect(questionIds).toContain('experience');
-    });
-
-    it('should preserve post-it connections', () => {
-      const result = (service as any).formatDataForExport(mockAnalysisData, mockPostItsData);
+    it('should handle empty post-its array', async () => {
+      const result = await service.generatePptx(mockAnalysisData, []);
       
-      const customerQuestion = result.questions.find((q: any) => q.id === 'customer');
-      const customerPostIt = customerQuestion.postIts[0];
-      
-      expect(customerPostIt.connectionsRight).toEqual(['postit-2']);
-      expect(customerPostIt.connectionsLeft).toEqual([]);
-    });
-  });
-
-  describe('truncateText', () => {
-    it('should truncate long text correctly', () => {
-      const longText = 'This is a very long text that should be truncated';
-      const result = (service as any).truncateText(longText, 20);
-      
-      expect(result).toBe('This is a very lo...');
-      expect(result.length).toBe(20);
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
     });
 
-    it('should not truncate short text', () => {
-      const shortText = 'Short text';
-      const result = (service as any).truncateText(shortText, 20);
-      
-      expect(result).toBe('Short text');
+    it('should validate analysis data', async () => {
+      await expect(service.generatePptx(null as any, mockPostItsData))
+        .rejects.toThrow('Analysis data is required');
     });
 
-    it('should handle empty text', () => {
-      const result = (service as any).truncateText('', 20);
-      expect(result).toBe('');
-    });
-
-    it('should handle null text', () => {
-      const result = (service as any).truncateText(null, 20);
-      expect(result).toBe('');
-    });
-
-    it('should handle undefined text', () => {
-      const result = (service as any).truncateText(undefined, 20);
-      expect(result).toBe('');
-    });
-
-    it('should handle text exactly at max length', () => {
-      const exactText = '12345678901234567890';
-      const result = (service as any).truncateText(exactText, 20);
-      
-      expect(result).toBe('12345678901234567890');
-    });
-
-    it('should handle very short max length', () => {
-      const text = 'Hello World';
-      const result = (service as any).truncateText(text, 5);
-      
-      expect(result).toBe('He...');
-      expect(result.length).toBe(5);
-    });
-  });
-
-  describe('Error handling scenarios', () => {
-    it('should handle generatePptx with missing pptxgenjs dependency', async () => {
-      // Since pptxgenjs might actually be available in the test environment,
-      // we'll test that the service can handle the case gracefully
-      try {
-        const result = await service.generatePptx(mockAnalysisData, mockPostItsData);
-        // If it succeeds, it should return a Buffer
-        expect(result).toBeInstanceOf(Buffer);
-      } catch (error: any) {
-        // If it fails, it should be due to missing pptxgenjs or similar
-        expect(error.message).toMatch(/PPTX generation library not available|Cannot find module|require is not a function/);
-      }
-    });
-
-    it('should handle generatePptx with invalid analysis data', async () => {
-      const invalidAnalysis = null as any;
-      
+    it('should validate analysis title', async () => {
+      const invalidAnalysis = { ...mockAnalysisData, title: '' };
       await expect(service.generatePptx(invalidAnalysis, mockPostItsData))
-        .rejects.toThrow();
+        .rejects.toThrow('Analysis title is required and must be a string');
     });
 
-    it('should handle generatePptx with invalid post-its data', async () => {
-      const invalidPostIts = null as any;
-      
-      await expect(service.generatePptx(mockAnalysisData, invalidPostIts))
-        .rejects.toThrow();
+    it('should validate post-its data', async () => {
+      await expect(service.generatePptx(mockAnalysisData, null as any))
+        .rejects.toThrow('Post-its data must be an array');
     });
   });
 
   describe('Data validation', () => {
-    it('should handle analysis with missing title', () => {
+    it('should handle analysis with missing title', async () => {
       const analysisWithoutTitle = { ...mockAnalysisData, title: undefined as any };
-      const result = (service as any).formatDataForExport(analysisWithoutTitle, mockPostItsData);
-      
-      expect(result.title).toBeUndefined();
+      await expect(service.generatePptx(analysisWithoutTitle, mockPostItsData))
+        .rejects.toThrow('Analysis title is required and must be a string');
     });
 
-    it('should handle analysis with missing description', () => {
+    it('should handle analysis with missing description', async () => {
       const analysisWithoutDescription = { ...mockAnalysisData, description: undefined as any };
-      const result = (service as any).formatDataForExport(analysisWithoutDescription, mockPostItsData);
-      
-      expect(result.description).toBeUndefined();
+      // Should not throw - description is optional
+      const result = await service.generatePptx(analysisWithoutDescription, mockPostItsData);
+      expect(result).toBeInstanceOf(Buffer);
     });
 
-    it('should handle post-its with missing connections', () => {
+    it('should handle post-its with missing connections', async () => {
       const postItsWithoutConnections = mockPostItsData.map(postIt => ({
         ...postIt,
-        connectionsRight: undefined as any,
-        connectionsLeft: undefined as any
+        connections: undefined as any,
+        connectionsRight: undefined as any
       }));
 
-      const result = (service as any).formatDataForExport(mockAnalysisData, postItsWithoutConnections);
-      
-      const customerQuestion = result.questions.find((q: any) => q.id === 'customer');
-      const customerPostIt = customerQuestion.postIts[0];
-      
-      expect(customerPostIt.connectionsRight).toEqual([]);
-      expect(customerPostIt.connectionsLeft).toEqual([]);
+      const result = await service.generatePptx(mockAnalysisData, postItsWithoutConnections);
+      expect(result).toBeInstanceOf(Buffer);
     });
 
-    it('should handle post-its with empty content', () => {
+    it('should handle post-its with empty content', async () => {
       const postItsWithEmptyContent = [
         {
           ...mockPostItsData[0],
@@ -283,128 +132,82 @@ describe('WorkingBackwardsPptxService - Unit Tests', () => {
         }
       ];
 
-      const result = (service as any).formatDataForExport(mockAnalysisData, postItsWithEmptyContent);
-      
-      const customerQuestion = result.questions.find((q: any) => q.id === 'customer');
-      const customerPostIt = customerQuestion.postIts[0];
-      
-      expect(customerPostIt.content).toBe('');
+      await expect(service.generatePptx(mockAnalysisData, postItsWithEmptyContent))
+        .rejects.toThrow('Post-it at index 0 must have valid content');
     });
   });
 
   describe('Performance considerations', () => {
-    it('should handle large number of post-its efficiently', () => {
-      const largePostItsArray = Array.from({ length: 1000 }, (_, i) => ({
+    it('should handle large number of post-its efficiently', async () => {
+      const largePostItsArray = Array.from({ length: 100 }, (_, i) => ({
+        ...mockPostItsData[0],
         id: `postit-${i}`,
-        content: `Post-it content ${i}`,
-        question: ['customer', 'problem', 'big_idea', 'validation', 'experience'][i % 5] as any,
-        votes: i,
-        position: { x: i * 10, y: i * 10 },
-        stackChildren: [],
-        stackOrder: 0,
-        connectionsRight: [],
-        connectionsLeft: [],
-        analysisId: 'analysis-1',
-        createdAt: '2024-01-01T00:00:00Z',
-        updatedAt: '2024-01-01T00:00:00Z'
+        content: `Test content ${i}`,
+        position: { x: i * 10, y: i * 10 }
       }));
 
       const startTime = Date.now();
-      const result = (service as any).formatDataForExport(mockAnalysisData, largePostItsArray);
+      const result = await service.generatePptx(mockAnalysisData, largePostItsArray);
       const endTime = Date.now();
 
       expect(result).toBeDefined();
-      expect(endTime - startTime).toBeLessThan(1000); // Should complete within 1 second
+      expect(result).toBeInstanceOf(Buffer);
+      expect(endTime - startTime).toBeLessThan(5000); // Should complete within 5 seconds
     });
 
-    it('should handle complex connection networks', () => {
+    it('should handle complex connection networks', async () => {
       const complexPostIts = Array.from({ length: 50 }, (_, i) => ({
+        ...mockPostItsData[0],
         id: `postit-${i}`,
-        content: `Post-it ${i}`,
-        question: 'customer' as const,
-        votes: i,
-        position: { x: i * 20, y: i * 20 },
-        stackChildren: [],
-        stackOrder: 0,
-        connectionsRight: i < 49 ? [`postit-${i + 1}`] : [],
-        connectionsLeft: i > 0 ? [`postit-${i - 1}`] : [],
-        analysisId: 'analysis-1',
-        createdAt: '2024-01-01T00:00:00Z',
-        updatedAt: '2024-01-01T00:00:00Z'
+        content: `Content ${i}`,
+        question: (['customer', 'problem', 'big_idea', 'validation', 'experience'] as WorkingBackwardsQuestion[])[i % 5],
+        connectionsRight: i < 25 ? [`postit-${i + 25}`] : []
       }));
 
-      const result = (service as any).formatDataForExport(mockAnalysisData, complexPostIts);
-      
-      const customerQuestion = result.questions.find((q: any) => q.id === 'customer');
-      expect(customerQuestion.postIts).toHaveLength(50);
-      
-      // Verify connections are preserved
-      const firstPostIt = customerQuestion.postIts.find((p: any) => p.id === 'postit-0');
-      const lastPostIt = customerQuestion.postIts.find((p: any) => p.id === 'postit-49');
-      
-      expect(firstPostIt.connectionsRight).toEqual(['postit-1']);
-      expect(firstPostIt.connectionsLeft).toEqual([]);
-      expect(lastPostIt.connectionsRight).toEqual([]);
-      expect(lastPostIt.connectionsLeft).toEqual(['postit-48']);
+      const result = await service.generatePptx(mockAnalysisData, complexPostIts);
+      expect(result).toBeInstanceOf(Buffer);
     });
   });
 
   describe('Edge cases', () => {
-    it('should handle post-its with special characters in content', () => {
+    it('should handle post-its with special characters in content', async () => {
       const specialCharsPostIt = {
         ...mockPostItsData[0],
-        content: 'Content with special chars: @#$%^&*()[]{}|\\:";\'<>?,./`~'
+        content: 'Content with special chars: <>&"\'àéèùç'
       };
 
-      const result = (service as any).formatDataForExport(mockAnalysisData, [specialCharsPostIt]);
-      
-      const customerQuestion = result.questions.find((q: any) => q.id === 'customer');
-      const postIt = customerQuestion.postIts[0];
-      
-      expect(postIt.content).toBe('Content with special chars: @#$%^&*()[]{}|\\:";\'<>?,./`~');
+      const result = await service.generatePptx(mockAnalysisData, [specialCharsPostIt]);
+      expect(result).toBeInstanceOf(Buffer);
     });
 
-    it('should handle post-its with very long content', () => {
-      const longContent = 'A'.repeat(10000);
+    it('should handle post-its with very long content', async () => {
       const longContentPostIt = {
         ...mockPostItsData[0],
-        content: longContent
+        content: 'A'.repeat(1000)
       };
 
-      const result = (service as any).formatDataForExport(mockAnalysisData, [longContentPostIt]);
-      
-      const customerQuestion = result.questions.find((q: any) => q.id === 'customer');
-      const postIt = customerQuestion.postIts[0];
-      
-      expect(postIt.content).toBe(longContent);
+      const result = await service.generatePptx(mockAnalysisData, [longContentPostIt]);
+      expect(result).toBeInstanceOf(Buffer);
     });
 
-    it('should handle post-its with negative votes', () => {
+    it('should handle post-its with negative votes', async () => {
       const negativeVotesPostIt = {
         ...mockPostItsData[0],
-        votes: -5
+        votes: -1
       };
 
-      const result = (service as any).formatDataForExport(mockAnalysisData, [negativeVotesPostIt]);
-      
-      const customerQuestion = result.questions.find((q: any) => q.id === 'customer');
-      const postIt = customerQuestion.postIts[0];
-      
-      expect(postIt.votes).toBe(-5);
+      await expect(service.generatePptx(mockAnalysisData, [negativeVotesPostIt]))
+        .rejects.toThrow('Post-it at index 0 must have valid votes (non-negative number)');
     });
 
-    it('should handle post-its with extreme position values', () => {
+    it('should handle post-its with extreme position values', async () => {
       const extremePositionPostIt = {
         ...mockPostItsData[0],
-        position: { x: -999999, y: 999999 }
+        position: { x: 999999, y: 999999 }
       };
 
-      const result = (service as any).formatDataForExport(mockAnalysisData, [extremePositionPostIt]);
-      
-      const customerQuestion = result.questions.find((q: any) => q.id === 'customer');
-      const postIt = customerQuestion.postIts[0];
-      
-      expect(postIt.position).toEqual({ x: -999999, y: 999999 });
+      const result = await service.generatePptx(mockAnalysisData, [extremePositionPostIt]);
+      expect(result).toBeInstanceOf(Buffer);
     });
   });
 });

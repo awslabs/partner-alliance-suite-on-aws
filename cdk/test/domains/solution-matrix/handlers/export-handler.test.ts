@@ -1,16 +1,19 @@
 /// <reference types="jest" />
 
 import { APIGatewayProxyEvent } from 'aws-lambda';
-import { exportHandler, exportOptionsHandler } from '../../../../src/domains/solution-matrix/handlers/export-handler';
+import { exportHandler } from '../../../../src/domains/solution-matrix/handlers/export-handler';
 import { ExportRequest, MatrixExportData, RoadmapExportData } from '../../../../src/domains/solution-matrix/types/export.types';
 
-// Mock du PptxGeneratorService
+// Mock du MatrixPptxService
 const mockGeneratePptx = jest.fn();
-jest.mock('../../../../src/domains/solution-matrix/services/pptx-generator.service', () => ({
-  PptxGeneratorService: jest.fn().mockImplementation(() => ({
+jest.mock('../../../../src/domains/solution-matrix/services/matrix-pptx.service', () => ({
+  MatrixPptxService: jest.fn().mockImplementation(() => ({
     generatePptx: mockGeneratePptx
   }))
 }));
+
+// Mock context pour les tests
+const mockContext = {} as any;
 
 // Helper pour créer un événement API Gateway de test
 function createAPIGatewayEvent(
@@ -140,32 +143,32 @@ describe('Solution Matrix Export Handler', () => {
   describe('exportHandler', () => {
     it('should return 405 for non-POST methods', async () => {
       const event = createAPIGatewayEvent('GET', '/solution-matrix/test-id/export/pptx', undefined, { id: 'test-id' });
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(405);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toBe('Method Not Allowed');
+      expect(body.error.message).toBe('Method Not Allowed');
     });
 
     it('should return 400 when matrix ID is missing', async () => {
       const event = createAPIGatewayEvent('POST', '/solution-matrix/export/pptx');
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toBe('Matrix ID is required');
+      expect(body.error.message).toBe('Matrix ID is required');
     });
 
     it('should return 400 when request body is missing', async () => {
       const event = createAPIGatewayEvent('POST', '/solution-matrix/test-id/export/pptx', undefined, { id: 'test-id' });
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toBe('Request body is required');
+      expect(body.error.message).toBe('Request body is required');
     });
 
 
@@ -181,12 +184,12 @@ describe('Solution Matrix Export Handler', () => {
         JSON.stringify(invalidRequest),
         { id: 'test-id' }
       );
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toBe('Matrix data is required');
+      expect(body.error.message).toBe('Matrix data is required');
     });
 
     it('should validate export request and return 400 for missing options', async () => {
@@ -200,12 +203,12 @@ describe('Solution Matrix Export Handler', () => {
         JSON.stringify(invalidRequest),
         { id: 'test-id' }
       );
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toBe('Export options are required');
+      expect(body.error.message).toBe('Export options are required');
     });
 
     it('should validate that at least one export option is selected', async () => {
@@ -220,12 +223,12 @@ describe('Solution Matrix Export Handler', () => {
         JSON.stringify(invalidRequest),
         { id: 'test-id' }
       );
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toBe('At least one export option (matrix or roadmap) must be selected');
+      expect(body.error.message).toBe('At least one export option (matrix or roadmap) must be selected');
     });
 
     it('should validate roadmap data when includeRoadmap is true', async () => {
@@ -241,12 +244,12 @@ describe('Solution Matrix Export Handler', () => {
         JSON.stringify(invalidRequest),
         { id: 'test-id' }
       );
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toBe('Roadmap data is required when includeRoadmap is true');
+      expect(body.error.message).toBe('Roadmap data is required when includeRoadmap is true');
     });
 
     it('should validate matrix data structure', async () => {
@@ -266,12 +269,12 @@ describe('Solution Matrix Export Handler', () => {
         JSON.stringify(invalidRequest),
         { id: 'test-id' }
       );
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toBe('Invalid matrix data: name, verticals, and horizontals are required');
+      expect(body.error.message).toBe('Invalid matrix data: name, verticals, and horizontals are required');
     });
 
     it('should validate that verticals and horizontals are arrays', async () => {
@@ -291,12 +294,12 @@ describe('Solution Matrix Export Handler', () => {
         JSON.stringify(invalidRequest),
         { id: 'test-id' }
       );
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toBe('Invalid matrix data: verticals and horizontals must be arrays');
+      expect(body.error.message).toBe('Invalid matrix data: verticals and horizontals must be arrays');
     });
 
     it('should validate that verticals and horizontals are not empty', async () => {
@@ -316,12 +319,12 @@ describe('Solution Matrix Export Handler', () => {
         JSON.stringify(invalidRequest),
         { id: 'test-id' }
       );
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toBe('Invalid matrix data: verticals and horizontals cannot be empty');
+      expect(body.error.message).toBe('Invalid matrix data: verticals and horizontals cannot be empty');
     });
 
     it('should validate roadmap data structure when present', async () => {
@@ -342,12 +345,12 @@ describe('Solution Matrix Export Handler', () => {
         JSON.stringify(invalidRequest),
         { id: 'test-id' }
       );
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toBe('Invalid roadmap data: startQuarter and endQuarter are required');
+      expect(body.error.message).toBe('Invalid roadmap data: startQuarter and endQuarter are required');
     });
 
     it('should validate that workstreams is an array', async () => {
@@ -368,12 +371,12 @@ describe('Solution Matrix Export Handler', () => {
         JSON.stringify(invalidRequest),
         { id: 'test-id' }
       );
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toBe('Invalid roadmap data: workstreams must be an array');
+      expect(body.error.message).toBe('Invalid roadmap data: workstreams must be an array');
     });
 
     it('should successfully generate PPTX for matrix only', async () => {
@@ -391,7 +394,7 @@ describe('Solution Matrix Export Handler', () => {
         JSON.stringify(validRequest),
         { id: 'test-id' }
       );
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(200);
       expect(result.headers).toBeDefined();
@@ -420,7 +423,7 @@ describe('Solution Matrix Export Handler', () => {
         JSON.stringify(validRequest),
         { id: 'test-id' }
       );
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(200);
       expect(result.headers).toBeDefined();
@@ -444,7 +447,7 @@ describe('Solution Matrix Export Handler', () => {
         JSON.stringify(validRequest),
         { id: 'test-id' }
       );
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(200);
       expect(result.headers).toBeDefined();
@@ -468,12 +471,12 @@ describe('Solution Matrix Export Handler', () => {
         JSON.stringify(validRequest),
         { id: 'test-id' }
       );
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(413);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toBe('Generated file is too large (>10MB)');
+      expect(body.error.message).toBe('Generated file is too large (>10MB)');
     });
 
     it('should handle PPTX generation errors', async () => {
@@ -490,12 +493,12 @@ describe('Solution Matrix Export Handler', () => {
         JSON.stringify(validRequest),
         { id: 'test-id' }
       );
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(500);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
-      expect(body.error).toContain('Internal server error: PPTX generation failed');
+      expect(body.error.message).toBe('An unexpected error occurred');
     });
 
     it('should sanitize matrix name in filename', async () => {
@@ -518,7 +521,7 @@ describe('Solution Matrix Export Handler', () => {
         JSON.stringify(validRequest),
         { id: 'test-id' }
       );
-      const result = await exportHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(200);
       expect(result.headers).toBeDefined();
@@ -526,15 +529,15 @@ describe('Solution Matrix Export Handler', () => {
     });
   });
 
-  describe('exportOptionsHandler', () => {
+  describe('exportHandler - OPTIONS', () => {
     it('should handle OPTIONS requests for CORS preflight', async () => {
       const event = createAPIGatewayEvent('OPTIONS', '/solution-matrix/test-id/export/pptx');
-      const result = await exportOptionsHandler(event);
+      const result = await exportHandler(event, mockContext);
 
       expect(result.statusCode).toBe(200);
       expect(result.headers).toBeDefined();
-      expect(result.headers!['Access-Control-Allow-Origin']).toBe('*');
-      expect(result.headers!['Access-Control-Allow-Methods']).toBe('POST,OPTIONS');
+      expect(result.headers!['Access-Control-Allow-Origin']).toBe('http://localhost:5173');
+      expect(result.headers!['Access-Control-Allow-Methods']).toBe('GET,POST,PUT,DELETE,OPTIONS');
       expect(result.headers!['Access-Control-Allow-Headers']).toContain('Content-Type');
       expect(result.body).toBe('');
     });

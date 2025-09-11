@@ -181,8 +181,13 @@ export class NarrativeController {
                         requestBody.cvpId ? 'cvp' : 'business-plan';
       const sourceId = requestBody.solutionMatrixId || requestBody.cvpId || requestBody.businessPlanId;
       
-      // Générer le narrative
-      const narrative = await narrativeGenerationService.generateNarrative(sourceType, sourceId!, requestBody.userId);
+      // Générer le narrative avec le contexte entreprise si fourni
+      const narrative = await narrativeGenerationService.generateNarrative(
+        sourceType, 
+        sourceId!, 
+        requestBody.userId,
+        requestBody.enterpriseContext
+      );
       
       // Stocker le narrative généré
       const storedNarrative = await narrativeStorageService.storeNarrative(narrative);

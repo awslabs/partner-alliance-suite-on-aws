@@ -48,6 +48,15 @@ export class WorkingBackwardsPptxService {
     options: WorkingBackwardsExportOptions = {}
   ): Promise<Buffer> {
 
+    // Validation des paramètres d'entrée
+    if (!analysisData) {
+      throw new Error('Analysis data is required');
+    }
+
+    if (!Array.isArray(postItsData)) {
+      throw new Error('Post-its data must be an array');
+    }
+
     // Debug des post-its par question
     const byQuestion: Record<string, WorkingBackwardsPostIt[]> = {};
     postItsData.forEach(postIt => {

@@ -12,7 +12,7 @@ export const exportHandler = withErrorHandling(async (event: APIGatewayProxyEven
   
   // Gestion CORS pour les requêtes OPTIONS
   if (event.httpMethod === 'OPTIONS') {
-    return corsResponse(200, { message: 'CORS preflight successful' });
+    return corsResponse();
   }
 
   // Vérifier la méthode HTTP
@@ -52,6 +52,12 @@ export const exportHandler = withErrorHandling(async (event: APIGatewayProxyEven
 
   // Calculer la taille du fichier en MB pour les métriques
   const fileSizeInMB = pptxBuffer.length / (1024 * 1024);
+
+  // Vérifier la taille du fichier (limite API Gateway: 10MB)
+  if (fileSizeInMB > 10) {
+    console.error(`File too large: ${fileSizeInMB}MB`);
+    return errorResponse('FILE_TOO_LARGE', 'Generated file is too large (>10MB)', 413);
+  }
 
   // Logger les métriques d'export
   logExportMetrics(matrixId, exportRequest.options, fileSizeInMB, Date.now());
