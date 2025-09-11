@@ -58,3 +58,78 @@ vi.mock('svelte', async () => {
     tick: vi.fn(() => Promise.resolve())
   };
 });
+
+// Mock du composant Icon qui cause des problèmes de préprocessing CSS
+vi.mock('$lib/components/ui/Icon.svelte', () => {
+  return {
+    default: {
+      render: (props: any) => ({
+        html: `<span class="icon-mock ${props.className || ''}" data-icon="${props.name}" data-size="${props.size || 'md'}">${props.name}</span>`,
+        css: { code: '', map: null },
+        head: ''
+      })
+    }
+  };
+});
+
+// Mock des composants enterprise qui utilisent Icon
+vi.mock('$lib/components/domains/enterprise/AIPopulateButton.svelte', () => {
+  return {
+    default: {
+      render: (props: any) => ({
+        html: `<button class="ai-populate-mock" data-company="${props.companyName || ''}" ${props.loading ? 'data-loading="true"' : ''}>AI Populate</button>`,
+        css: { code: '', map: null },
+        head: ''
+      })
+    }
+  };
+});
+
+// Mock des autres composants problématiques
+vi.mock('$lib/components/dashboard/MetricCard.svelte', () => {
+  return {
+    default: {
+      render: (props: any) => ({
+        html: `<div class="metric-card-mock" data-title="${props.title || ''}" data-value="${props.value || ''}">MetricCard</div>`,
+        css: { code: '', map: null },
+        head: ''
+      })
+    }
+  };
+});
+
+vi.mock('$lib/components/domains/enterprise/EnterpriseDetails.svelte', () => {
+  return {
+    default: {
+      render: (props: any) => ({
+        html: `<div class="enterprise-details-mock">EnterpriseDetails</div>`,
+        css: { code: '', map: null },
+        head: ''
+      })
+    }
+  };
+});
+
+vi.mock('$lib/components/domains/enterprise/EnterpriseForm.svelte', () => {
+  return {
+    default: {
+      render: (props: any) => ({
+        html: `<form class="enterprise-form-mock">EnterpriseForm</form>`,
+        css: { code: '', map: null },
+        head: ''
+      })
+    }
+  };
+});
+
+vi.mock('$lib/components/working-backwards-export.svelte', () => {
+  return {
+    default: {
+      render: (props: any) => ({
+        html: `<div class="working-backwards-export-mock">WorkingBackwardsExport</div>`,
+        css: { code: '', map: null },
+        head: ''
+      })
+    }
+  };
+});

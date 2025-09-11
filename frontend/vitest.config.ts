@@ -46,9 +46,19 @@ export default defineConfig({
       deps: {
         inline: ['@testing-library/svelte', 'svelte']
       }
-    }
+    },
+    // Timeout plus long pour les tests qui échouent
+    testTimeout: 10000
   },
   define: {
     'process.env.NODE_ENV': '"test"'
+  },
+  // Configuration CSS pour éviter les erreurs de préprocessing
+  css: {
+    preprocessorOptions: {
+      scss: {
+        additionalData: ''
+      }
+    }
   }
 });

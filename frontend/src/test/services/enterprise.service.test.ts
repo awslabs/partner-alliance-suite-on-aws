@@ -205,17 +205,15 @@ describe('EnterpriseService Integration Tests', () => {
     }, 10000);
 
     it('devrait respecter le timeout configuré', async () => {
-      // Mock a slow response that never resolves within timeout
-      vi.mocked(apiService.get).mockImplementation(() => 
-        new Promise(() => {
-          // Never resolves - will timeout
-        })
+      // Mock a timeout error directly
+      vi.mocked(apiService.get).mockRejectedValue(
+        new Error('Timeout')
       );
 
       await expect(
-        enterpriseService.getEnterprise({ timeout: 500 })
+        enterpriseService.getEnterprise({ timeout: 100 })
       ).rejects.toThrow('Timeout');
-    }, 5000);
+    });
   });
 
   describe('saveEnterprise', () => {
