@@ -3,10 +3,10 @@
 // ============================================================================
 
 import { BedrockRuntimeClient, InvokeModelCommand } from '@aws-sdk/client-bedrock-runtime';
-import { 
-  AIPopulateRequest, 
-  AIPopulateResponse, 
-  EnterpriseSize 
+import {
+  AIPopulateRequest,
+  AIPopulateResponse,
+  EnterpriseSize
 } from '../../../shared/types/index';
 import { AIServiceError } from '../types/enterprise.types';
 
@@ -66,8 +66,14 @@ export class EnterpriseAIService {
         };
       }
 
+      // Log pour déboguer les données reçues de l'IA
+      console.log('🔍 Données brutes de l\'IA:', JSON.stringify(parsedData, null, 2));
+
       // Validation des données extraites
       const validatedData = this.validateAIData(parsedData);
+
+      // Log pour déboguer les données validées
+      console.log('✅ Données validées:', JSON.stringify(validatedData, null, 2));
 
       // Vérifier si des données valides ont été trouvées
       if (!validatedData || Object.keys(validatedData).length === 0) {
@@ -130,19 +136,23 @@ Recherche des informations factuelles et récentes sur l'entreprise suivante : "
 
 Retourne UNIQUEMENT un objet JSON avec les champs suivants (tous optionnels) :
 {
-  "sector": "secteur d'activité principal",
+  "sector": "secteur d'activité principal en français",
   "size": "TPE|PME|ETI|Grande Entreprise",
   "description": "description factuelle de l'entreprise (max 500 caractères)",
-  "website": "site web officiel si trouvé",
+  "website": "site web officiel complet avec https://",
+  "headquarters": "adresse complète du siège social avec ville et pays",
+  "strategy": "stratégie d'entreprise, positionnement ou mission (max 500 caractères)",
   "estimatedRevenue": nombre_en_euros_si_disponible,
   "estimatedEmployees": nombre_employes_si_disponible
 }
 
-Règles importantes :
-- Si tu ne trouves pas d'information fiable, omets le champ
-- La description doit être factuelle et professionnelle
-- Le secteur doit être en français
-- Les montants en euros si possible
+Instructions spécifiques :
+- Pour le siège social (headquarters) : cherche l'adresse du siège social, bureau principal, ou adresse légale
+- Inclus au minimum la ville et le pays, idéalement l'adresse complète
+- Pour la stratégie : cherche la mission, vision, positionnement concurrentiel ou stratégie publique
+- Si tu ne trouves pas d'information fiable, omets le champ complètement
+- Tous les textes en français
+- Montants en euros si possible, sinon convertis approximativement
 - Retourne UNIQUEMENT le JSON, aucun autre texte`;
   }
 
@@ -218,7 +228,7 @@ Règles importantes :
     try {
       // Nettoyer la réponse (supprimer les backticks markdown si présents)
       let cleanResponse = aiResponse.trim();
-      
+
       // Supprimer les balises markdown si présentes
       if (cleanResponse.startsWith('```json')) {
         cleanResponse = cleanResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
@@ -282,6 +292,22 @@ Règles importantes :
       // Validation basique d'URL
       if (website.match(/^https?:\/\/.+\..+/)) {
         validatedData.website = website;
+      }
+    }
+
+    // Validation du siège social
+    if (data.headquarters && typeof data.headquarters === 'string') {
+      const headquarters = data.headquarters.trim();
+      if (headquarters.length > 0 && headquarters.length <= 500) {
+        validatedData.headquarters = headquarters;
+      }
+    }
+
+    // Validation de la stratégie
+    if (data.strategy && typeof data.strategy === 'string') {
+      const strategy = data.strategy.trim();
+      if (strategy.length > 0 && strategy.length <= 1000) {
+        validatedData.strategy = strategy;
       }
     }
 

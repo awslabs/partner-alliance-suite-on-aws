@@ -69,7 +69,8 @@ export interface EnterpriseFormState {
   
   // Pré-peuplement IA
   aiPopulateLoading: boolean;
-  aiGeneratedFields: string[];        // Champs pré-remplis par l'IA
+  aiGeneratedFields: string[];        // Champs trouvés par l'IA (bleu)
+  aiNotFoundFields: string[];         // Champs non trouvés par l'IA (jaune)
   showAIIndicators: boolean;          // Afficher les indicateurs IA
 }
 

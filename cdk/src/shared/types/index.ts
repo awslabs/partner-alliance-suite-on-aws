@@ -1075,6 +1075,8 @@ export interface AIPopulateResponse {
     size?: EnterpriseSize;
     description?: string;
     website?: string;
+    headquarters?: string;
+    strategy?: string;
     estimatedRevenue?: number;
     estimatedEmployees?: number;
   };

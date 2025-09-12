@@ -57,6 +57,7 @@
     errors: {},
     aiPopulateLoading: false,
     aiGeneratedFields: [],
+    aiNotFoundFields: [],
     showAIIndicators: true
   };
 
@@ -140,7 +141,9 @@
         website: prefilledData.website || '',
         description: prefilledData.description || '',
         strategy: prefilledData.strategy || '',
+        headquarters: prefilledData.headquarters || '',
         aiGeneratedFields: prefilledData.aiGeneratedFields || [],
+        aiNotFoundFields: prefilledData.aiNotFoundFields || [],
         isDirty: true
       };
     }
@@ -352,10 +355,24 @@
 
 
   /**
-   * Vérifier si un champ a été généré par l'IA
+   * Vérifier si un champ a été trouvé par l'IA (bleu)
    */
   function isFieldAIGenerated(fieldName: string): boolean {
     return formState.showAIIndicators && formState.aiGeneratedFields.includes(fieldName);
+  }
+
+  /**
+   * Vérifier si un champ n'a pas été trouvé par l'IA (jaune)
+   */
+  function isFieldAINotFound(fieldName: string): boolean {
+    return formState.showAIIndicators && formState.aiNotFoundFields.includes(fieldName);
+  }
+
+  /**
+   * Vérifier si un champ a été sollicité par l'IA (trouvé ou non)
+   */
+  function isFieldAISolicited(fieldName: string): boolean {
+    return isFieldAIGenerated(fieldName) || isFieldAINotFound(fieldName);
   }
 
   /**
@@ -368,7 +385,9 @@
     if (formState.errors[errorKey]) {
       classes += ' input-error';
     } else if (isFieldAIGenerated(fieldName)) {
-      classes += ' input-info';
+      classes += ' input-info';        // Bleu pour champs trouvés
+    } else if (isFieldAINotFound(fieldName)) {
+      classes += ' input-warning';     // Jaune pour champs non trouvés
     }
     
     return classes;
@@ -430,7 +449,7 @@
         <!-- Nom de l'entreprise -->
         <div class="form-control">
           <div class="flex items-center gap-2">
-            <label class="input input-bordered flex items-center gap-2 flex-1 {formState.errors.name ? 'input-error' : ''} {isFieldAIGenerated('name') ? 'input-info' : ''}">
+            <label class="input input-bordered flex items-center gap-2 flex-1 {formState.errors.name ? 'input-error' : ''} {isFieldAIGenerated('name') ? 'input-info' : ''} {isFieldAINotFound('name') ? 'input-warning' : ''}">
               <span class="label-text whitespace-nowrap min-w-48">Nom de l'entreprise</span>
               <input
                 type="text"
@@ -444,6 +463,8 @@
             </label>
             {#if isFieldAIGenerated('name')}
               <Icon name="lightbulb" size="xs" className="text-info" />
+            {:else if isFieldAINotFound('name')}
+              <Icon name="lightbulb" size="xs" className="text-warning" />
             {/if}
           </div>
           {#if formState.errors.name}
@@ -456,7 +477,7 @@
         <!-- Secteur d'activité -->
         <div class="form-control">
           <div class="flex items-center gap-2">
-            <label class="input input-bordered flex items-center gap-2 flex-1 {formState.errors.sector ? 'input-error' : ''} {isFieldAIGenerated('sector') ? 'input-info' : ''}">
+            <label class="input input-bordered flex items-center gap-2 flex-1 {formState.errors.sector ? 'input-error' : ''} {isFieldAIGenerated('sector') ? 'input-info' : ''} {isFieldAINotFound('sector') ? 'input-warning' : ''}">
               <span class="label-text whitespace-nowrap min-w-48">Secteur d'activité</span>
               <input
                 type="text"
@@ -470,6 +491,8 @@
             </label>
             {#if isFieldAIGenerated('sector')}
               <Icon name="lightbulb" size="xs" className="text-info" />
+            {:else if isFieldAINotFound('sector')}
+              <Icon name="lightbulb" size="xs" className="text-warning" />
             {/if}
           </div>
           <datalist id="sectors-list">
@@ -487,7 +510,7 @@
         <!-- Taille de l'entreprise -->
         <div class="form-control">
           <div class="flex items-center gap-2">
-            <label class="select select-bordered flex-1 {formState.errors.size ? 'select-error' : ''} {isFieldAIGenerated('size') ? 'select-info' : ''}">
+            <label class="select select-bordered flex-1 {formState.errors.size ? 'select-error' : ''} {isFieldAIGenerated('size') ? 'select-info' : ''} {isFieldAINotFound('size') ? 'select-warning' : ''}">
               <span class="label-text whitespace-nowrap min-w-48">Taille de l'entreprise</span>
               <select
                 bind:value={formState.size}
@@ -504,6 +527,8 @@
             </label>
             {#if isFieldAIGenerated('size')}
               <Icon name="lightbulb" size="xs" className="text-info" />
+            {:else if isFieldAINotFound('size')}
+              <Icon name="lightbulb" size="xs" className="text-warning" />
             {/if}
           </div>
           {#if formState.errors.size}
@@ -529,7 +554,7 @@
         <div class="form-control">
           <div class="flex items-center gap-2">
             <div class="join flex-1">
-              <label class="input input-bordered join-item flex items-center gap-2 flex-1 {formState.errors.revenue ? 'input-error' : ''} {isFieldAIGenerated('revenue') ? 'input-info' : ''}">
+              <label class="input input-bordered join-item flex items-center gap-2 flex-1 {formState.errors.revenue ? 'input-error' : ''} {isFieldAIGenerated('revenue') ? 'input-info' : ''} {isFieldAINotFound('revenue') ? 'input-warning' : ''}">
                 <span class="label-text whitespace-nowrap min-w-48">Chiffre d'affaires annuel</span>
                 <input
                   type="number"
@@ -555,6 +580,8 @@
             </div>
             {#if isFieldAIGenerated('revenue')}
               <Icon name="lightbulb" size="xs" className="text-info" />
+            {:else if isFieldAINotFound('revenue')}
+              <Icon name="lightbulb" size="xs" className="text-warning" />
             {/if}
           </div>
           {#if formState.errors.revenue}
@@ -567,7 +594,7 @@
         <!-- Nombre d'employés -->
         <div class="form-control">
           <div class="flex items-center gap-2">
-            <label class="input input-bordered flex items-center gap-2 flex-1 {formState.errors.employeeCount ? 'input-error' : ''} {isFieldAIGenerated('employeeCount') ? 'input-info' : ''}">
+            <label class="input input-bordered flex items-center gap-2 flex-1 {formState.errors.employeeCount ? 'input-error' : ''} {isFieldAIGenerated('employeeCount') ? 'input-info' : ''} {isFieldAINotFound('employeeCount') ? 'input-warning' : ''}">
               <span class="label-text whitespace-nowrap min-w-48">Nombre d'employés</span>
               <input
                 type="number"
@@ -582,6 +609,8 @@
             </label>
             {#if isFieldAIGenerated('employeeCount')}
               <Icon name="lightbulb" size="xs" className="text-info" />
+            {:else if isFieldAINotFound('employeeCount')}
+              <Icon name="lightbulb" size="xs" className="text-warning" />
             {/if}
           </div>
           {#if formState.errors.employeeCount}
@@ -606,7 +635,7 @@
         <!-- Siège social -->
         <div class="form-control">
           <div class="flex items-start gap-2">
-            <label class="textarea textarea-bordered flex items-start gap-2 flex-1 {formState.errors.headquarters ? 'textarea-error' : ''} {isFieldAIGenerated('headquarters') ? 'textarea-info' : ''}">
+            <label class="textarea textarea-bordered flex items-start gap-2 flex-1 {formState.errors.headquarters ? 'textarea-error' : ''} {isFieldAIGenerated('headquarters') ? 'textarea-info' : ''} {isFieldAINotFound('headquarters') ? 'textarea-warning' : ''}">
               <span class="label-text whitespace-nowrap min-w-48 mt-1">Siège social</span>
               <textarea
                 class="grow resize-none"
@@ -619,6 +648,8 @@
             </label>
             {#if isFieldAIGenerated('headquarters')}
               <Icon name="lightbulb" size="xs" className="text-info mt-3" />
+            {:else if isFieldAINotFound('headquarters')}
+              <Icon name="lightbulb" size="xs" className="text-warning mt-3" />
             {/if}
           </div>
           {#if formState.errors.headquarters}
@@ -631,7 +662,7 @@
         <!-- Site web -->
         <div class="form-control">
           <div class="flex items-center gap-2">
-            <label class="input input-bordered flex items-center gap-2 flex-1 {formState.errors.website ? 'input-error' : ''} {isFieldAIGenerated('website') ? 'input-info' : ''}">
+            <label class="input input-bordered flex items-center gap-2 flex-1 {formState.errors.website ? 'input-error' : ''} {isFieldAIGenerated('website') ? 'input-info' : ''} {isFieldAINotFound('website') ? 'input-warning' : ''}">
               <span class="label-text whitespace-nowrap min-w-48">Site web</span>
               <input
                 type="url"
@@ -644,6 +675,8 @@
             </label>
             {#if isFieldAIGenerated('website')}
               <Icon name="lightbulb" size="xs" className="text-info" />
+            {:else if isFieldAINotFound('website')}
+              <Icon name="lightbulb" size="xs" className="text-warning" />
             {/if}
           </div>
           {#if formState.errors.website}
@@ -668,7 +701,7 @@
         <!-- Description de l'entreprise -->
         <div class="form-control">
           <div class="flex items-start gap-2">
-            <label class="textarea textarea-bordered flex items-start gap-2 flex-1 {formState.errors.description ? 'textarea-error' : ''} {isFieldAIGenerated('description') ? 'textarea-info' : ''}">
+            <label class="textarea textarea-bordered flex items-start gap-2 flex-1 {formState.errors.description ? 'textarea-error' : ''} {isFieldAIGenerated('description') ? 'textarea-info' : ''} {isFieldAINotFound('description') ? 'textarea-warning' : ''}">
               <span class="label-text whitespace-nowrap min-w-48 mt-1">Description de l'entreprise</span>
               <textarea
                 class="grow resize-none"
@@ -682,6 +715,8 @@
             </label>
             {#if isFieldAIGenerated('description')}
               <Icon name="lightbulb" size="xs" className="text-info mt-3" />
+            {:else if isFieldAINotFound('description')}
+              <Icon name="lightbulb" size="xs" className="text-warning mt-3" />
             {/if}
           </div>
           <div class="label">
@@ -697,7 +732,7 @@
         <!-- Stratégie d'entreprise -->
         <div class="form-control">
           <div class="flex items-start gap-2">
-            <label class="textarea textarea-bordered flex items-start gap-2 flex-1 {formState.errors.strategy ? 'textarea-error' : ''} {isFieldAIGenerated('strategy') ? 'textarea-info' : ''}">
+            <label class="textarea textarea-bordered flex items-start gap-2 flex-1 {formState.errors.strategy ? 'textarea-error' : ''} {isFieldAIGenerated('strategy') ? 'textarea-info' : ''} {isFieldAINotFound('strategy') ? 'textarea-warning' : ''}">
               <span class="label-text whitespace-nowrap min-w-48 mt-1">Stratégie d'entreprise</span>
               <textarea
                 class="grow resize-none"
@@ -711,6 +746,8 @@
             </label>
             {#if isFieldAIGenerated('strategy')}
               <Icon name="lightbulb" size="xs" className="text-info mt-3" />
+            {:else if isFieldAINotFound('strategy')}
+              <Icon name="lightbulb" size="xs" className="text-warning mt-3" />
             {/if}
           </div>
           <div class="label">

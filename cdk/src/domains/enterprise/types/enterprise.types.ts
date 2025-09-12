@@ -37,6 +37,7 @@ export interface EnterpriseDynamoDBItem {
   headquarters?: string;         // Siège social
   website?: string;              // Site web
   description?: string;          // Description de l'entreprise
+  strategy?: string;             // Stratégie d'entreprise
   
   // Métadonnées IA
   isAIGenerated?: boolean;       // Indique si créé avec l'IA

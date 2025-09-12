@@ -43,6 +43,7 @@ export function mapEnterpriseToItem(
     headquarters: enterprise.headquarters,
     website: enterprise.website,
     description: enterprise.description,
+    strategy: enterprise.strategy,
     
     // Métadonnées IA
     isAIGenerated: enterprise.isAIGenerated,
@@ -74,6 +75,7 @@ export function mapItemToEnterprise(item: EnterpriseDynamoDBItem): Enterprise {
     headquarters: item.headquarters,
     website: item.website,
     description: item.description,
+    strategy: item.strategy,
     isAIGenerated: item.isAIGenerated,
     aiGeneratedFields: item.aiGeneratedFields,
     createdAt: item.createdAt,
@@ -103,6 +105,7 @@ export function createEnterpriseFromRequest(
     headquarters: request.headquarters,
     website: request.website,
     description: request.description,
+    strategy: request.strategy,
     isAIGenerated: false, // Par défaut, pas généré par IA
     aiGeneratedFields: [],
     createdAt: now,
@@ -166,6 +169,10 @@ export function updateEnterpriseFromRequest(
     updatedEnterprise.description = request.description;
   }
   
+  if (request.strategy !== undefined) {
+    updatedEnterprise.strategy = request.strategy;
+  }
+  
   return updatedEnterprise;
 }
 
@@ -224,6 +231,11 @@ export function validateEnterpriseData(enterprise: Partial<Enterprise>): string[
     errors.push(`La description ne peut pas dépasser ${ENTERPRISE_DYNAMODB_CONSTANTS.MAX_DESCRIPTION_LENGTH} caractères`);
   }
   
+  // Validation de la stratégie
+  if (enterprise.strategy && enterprise.strategy.length > ENTERPRISE_DYNAMODB_CONSTANTS.MAX_DESCRIPTION_LENGTH) {
+    errors.push(`La stratégie ne peut pas dépasser ${ENTERPRISE_DYNAMODB_CONSTANTS.MAX_DESCRIPTION_LENGTH} caractères`);
+  }
+  
   // Validation du siège social
   if (enterprise.headquarters && enterprise.headquarters.length > ENTERPRISE_DYNAMODB_CONSTANTS.MAX_HEADQUARTERS_LENGTH) {
     errors.push(`Le siège social ne peut pas dépasser ${ENTERPRISE_DYNAMODB_CONSTANTS.MAX_HEADQUARTERS_LENGTH} caractères`);
@@ -271,6 +283,7 @@ export function sanitizeEnterpriseData(enterprise: Enterprise): Enterprise {
     name: enterprise.name.trim(),
     sector: enterprise.sector?.trim(),
     description: enterprise.description?.trim(),
+    strategy: enterprise.strategy?.trim(),
     headquarters: enterprise.headquarters?.trim(),
     website: enterprise.website?.trim(),
     // Supprimer les champs undefined pour éviter les problèmes DynamoDB
@@ -282,6 +295,7 @@ export function sanitizeEnterpriseData(enterprise: Enterprise): Enterprise {
     ...(enterprise.headquarters === undefined && { headquarters: undefined }),
     ...(enterprise.website === undefined && { website: undefined }),
     ...(enterprise.description === undefined && { description: undefined }),
+    ...(enterprise.strategy === undefined && { strategy: undefined }),
     ...(enterprise.isAIGenerated === undefined && { isAIGenerated: undefined }),
     ...(enterprise.aiGeneratedFields === undefined && { aiGeneratedFields: undefined })
   };

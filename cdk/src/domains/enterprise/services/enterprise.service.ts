@@ -308,6 +308,20 @@ export class EnterpriseService {
       }
     }
 
+    // Validation de la stratégie
+    if (data.strategy !== undefined) {
+      if (typeof data.strategy !== 'string') {
+        throw new EnterpriseValidationError('strategy', 'La stratégie doit être une chaîne de caractères');
+      }
+      
+      if (data.strategy.length > ENTERPRISE_DYNAMODB_CONSTANTS.MAX_DESCRIPTION_LENGTH) {
+        throw new EnterpriseValidationError(
+          'strategy', 
+          `La stratégie ne peut pas dépasser ${ENTERPRISE_DYNAMODB_CONSTANTS.MAX_DESCRIPTION_LENGTH} caractères`
+        );
+      }
+    }
+
     // Validation de la devise
     if (data.revenueCurrency !== undefined) {
       if (typeof data.revenueCurrency !== 'string') {

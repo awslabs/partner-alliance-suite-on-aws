@@ -118,7 +118,7 @@ export class EnterpriseGuard {
       params.set('message', message);
     }
 
-    const configUrl = `/dashboard/enterprise${params.toString() ? '?' + params.toString() : ''}`;
+    const configUrl = `/dashboard/enterprise/setup${params.toString() ? '?' + params.toString() : ''}`;
     
     logger.debug('Redirection vers la configuration d\'entreprise:', { configUrl, returnUrl, message });
     

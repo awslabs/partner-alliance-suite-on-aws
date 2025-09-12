@@ -1,17 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
-  import { page } from '$app/stores';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import EnterpriseForm from '$lib/components/domains/enterprise/EnterpriseForm.svelte';
   import { createAdvancedEditActions } from '$lib/components/ui/ActionBar/contexts';
   import { enterpriseService } from '$lib/services/enterprise.service';
-  import { useEnterpriseGuard } from '$lib/utils/enterprise-guard';
   import type { 
     Enterprise, 
     CreateEnterpriseRequest, 
-    UpdateEnterpriseRequest,
-    EnterpriseFormErrors 
+    UpdateEnterpriseRequest
   } from '$lib/types/enterprise.types';
   import { logger } from '$lib/utils/logger';
 
@@ -20,7 +17,6 @@
   let loading = true;
   let saving = false;
   let error: string | null = null;
-  let formErrors: EnterpriseFormErrors = {};
 
   // Actions de la barre d'actions
   const actions = createAdvancedEditActions(handleBack);
@@ -62,12 +58,12 @@
   /**
    * Sauvegarde de l'entreprise
    */
-  async function handleSave(formData: CreateEnterpriseRequest | UpdateEnterpriseRequest) {
+  async function handleSubmit(event: CustomEvent<CreateEnterpriseRequest | UpdateEnterpriseRequest>) {
     try {
       saving = true;
       error = null;
-      formErrors = {};
       
+      const formData = event.detail;
       logger.debug('Sauvegarde de l\'entreprise');
       
       // Sauvegarder l'entreprise
@@ -85,7 +81,6 @@
         // Gérer les erreurs de validation
         if (err.message.includes('validation')) {
           error = 'Veuillez corriger les erreurs dans le formulaire';
-          // TODO: Parser les erreurs de validation spécifiques
         } else {
           error = 'Erreur lors de la sauvegarde: ' + err.message;
         }
@@ -133,12 +128,12 @@
       </div>
     {:else}
       <!-- Formulaire d'édition -->
-      <div class="bg-white rounded-lg shadow-sm border p-6">
+      <div class="max-w-4xl mx-auto">
         <EnterpriseForm
+          mode="edit"
           {enterprise}
-          {saving}
-          {formErrors}
-          on:save={e => handleSave(e.detail)}
+          loading={saving}
+          on:submit={handleSubmit}
           on:cancel={handleCancel}
         />
       </div>

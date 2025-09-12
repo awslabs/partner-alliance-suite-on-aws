@@ -133,6 +133,8 @@ export class EnterpriseService {
         options
       );
 
+      console.log('🔄 Réponse API resetEnterprise:', response);
+
       if (response.success) {
         // Vider le cache
         this.clearCache();
@@ -145,9 +147,40 @@ export class EnterpriseService {
 
         logger.info('Entreprise réinitialisée avec succès');
       } else {
-        throw new Error('Échec de la réinitialisation');
+        console.log('🔄 API response.success = false - probablement entreprise non trouvée');
+        console.log('🔄 Considéré comme réinitialisé, nettoyage du cache local');
+        
+        // Vider quand même le cache local (entreprise probablement inexistante)
+        this.clearCache();
+        this.clearLocalStorage();
+        this.clearFormDraft();
+        
+        logger.info('Entreprise non trouvée - cache local nettoyé');
+        // Ne pas lancer d'erreur, considérer comme un succès
       }
-    } catch (error) {
+    } catch (error: any) {
+      console.log('🔄 Erreur capturée dans resetEnterprise:', {
+        error,
+        statusCode: error.statusCode,
+        status: error.status,
+        response: error.response,
+        responseStatus: error.response?.status
+      });
+      
+      // Si erreur 404, c'est que l'entreprise n'existe pas - on peut considérer que c'est OK
+      if (error.statusCode === 404 || error.status === 404 || 
+          (error.response && error.response.status === 404)) {
+        console.log('🔄 Entreprise non trouvée (404) - considéré comme réinitialisé');
+        
+        // Vider quand même le cache local
+        this.clearCache();
+        this.clearLocalStorage();
+        this.clearFormDraft();
+        
+        logger.info('Entreprise non trouvée - cache local nettoyé');
+        return; // Succès
+      }
+      
       logger.error('Erreur réinitialisation entreprise:', error);
       throw error;
     }
@@ -158,10 +191,16 @@ export class EnterpriseService {
    */
   async checkEnterpriseExists(options: EnterpriseServiceOptions = {}): Promise<boolean> {
     try {
-      const enterprise = await this.getEnterprise(options);
-      return enterprise !== null;
-    } catch (error) {
-      logger.error('Erreur vérification existence entreprise:', error);
+      // Utiliser l'endpoint dédié /enterprise/exists qui retourne toujours 200
+      const response = await this.executeWithRetry(
+        () => apiService.get<{ exists: boolean }>(`${this.endpoint}/exists`),
+        options
+      );
+      
+      return response.success && response.data?.exists === true;
+    } catch (error: any) {
+      logger.error('Erreur lors de la vérification d\'existence de l\'entreprise:', error);
+      // En cas d'erreur, considérer que l'entreprise n'existe pas
       return false;
     }
   }

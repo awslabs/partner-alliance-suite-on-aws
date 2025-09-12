@@ -826,7 +826,8 @@ export interface Enterprise extends BaseEntity {
   description?: string;           // Description de l'entreprise
   strategy?: string;              // Stratégie d'entreprise
   isAIGenerated?: boolean;        // Indique si créé avec l'IA
-  aiGeneratedFields?: string[];   // Champs générés par l'IA
+  aiGeneratedFields?: string[];   // Champs trouvés par l'IA (bleu)
+  aiNotFoundFields?: string[];    // Champs non trouvés par l'IA (jaune)
 }
 
 /**
@@ -869,6 +870,8 @@ export interface AIPopulateResponse {
     size?: EnterpriseSize;
     description?: string;
     website?: string;
+    headquarters?: string;
+    strategy?: string;
     estimatedRevenue?: number;
     estimatedEmployees?: number;
   };

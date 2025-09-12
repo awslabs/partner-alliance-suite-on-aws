@@ -37,6 +37,13 @@
     
     const filled = fields.filter(field => {
       const value = enterprise[field as keyof Enterprise];
+      
+      // Pour les champs numériques, 0 est une valeur valide
+      if (field === 'revenue' || field === 'employeeCount') {
+        return value !== null && value !== undefined;
+      }
+      
+      // Pour les champs texte, vérifier qu'ils ne sont pas vides
       return value !== null && value !== undefined && value !== '';
     }).length;
     
@@ -112,12 +119,17 @@
    * Gérer la réinitialisation
    */
   function handleReset(): void {
+    console.log('🔄 Bouton réinitialisation cliqué');
+    
     const confirmReset = confirm(
       'Êtes-vous sûr de vouloir réinitialiser toutes les informations de votre entreprise ? ' +
       'Cette action est irréversible.'
     );
     
+    console.log('🔄 Confirmation réinitialisation:', confirmReset);
+    
     if (confirmReset) {
+      console.log('🔄 Dispatch événement reset');
       dispatch('reset');
     }
   }
@@ -241,7 +253,7 @@
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-base-content/70">Nom de l'entreprise</span>
             {#if isFieldAIGenerated('name')}
-              <Icon name="lightbulb" size="xs" className="text-blue-500" />
+              <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
           <p class="text-base font-medium">{enterprise.name}</p>
@@ -252,7 +264,7 @@
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-base-content/70">Secteur d'activité</span>
             {#if isFieldAIGenerated('sector')}
-              <Icon name="lightbulb" size="xs" className="text-blue-500" />
+              <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
           <p class="text-base">{enterprise.sector || 'Non renseigné'}</p>
@@ -263,7 +275,7 @@
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-base-content/70">Taille de l'entreprise</span>
             {#if isFieldAIGenerated('size')}
-              <Icon name="lightbulb" size="xs" className="text-blue-500" />
+              <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
           <p class="text-base">{getSizeLabel(enterprise.size)}</p>
@@ -286,7 +298,7 @@
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-base-content/70">Chiffre d'affaires annuel</span>
             {#if isFieldAIGenerated('revenue')}
-              <Icon name="lightbulb" size="xs" className="text-blue-500" />
+              <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
           <p class="text-base font-medium text-success">
@@ -299,7 +311,7 @@
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-base-content/70">Nombre d'employés</span>
             {#if isFieldAIGenerated('employeeCount')}
-              <Icon name="lightbulb" size="xs" className="text-blue-500" />
+              <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
           <p class="text-base font-medium text-info">
@@ -324,7 +336,7 @@
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-base-content/70">Siège social</span>
             {#if isFieldAIGenerated('headquarters')}
-              <Icon name="lightbulb" size="xs" className="text-blue-500" />
+              <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
           <p class="text-base whitespace-pre-line">
@@ -337,7 +349,7 @@
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-base-content/70">Site web</span>
             {#if isFieldAIGenerated('website')}
-              <Icon name="lightbulb" size="xs" className="text-blue-500" />
+              <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
           {#if enterprise.website}
@@ -359,54 +371,48 @@
   </div>
 
   <!-- Section Description et Stratégie -->
-  {#if enterprise.description || enterprise.strategy}
-    <div class="card bg-base-100 shadow-sm">
-      <div class="card-body">
-        <div class="flex items-center gap-2 mb-4">
-          <h3 class="card-title text-lg">
-            <Icon name="document" size="sm" className="text-warning" />
-            Description et Stratégie
-          </h3>
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body">
+      <div class="flex items-center gap-2 mb-4">
+        <h3 class="card-title text-lg">
+          <Icon name="document" size="sm" className="text-warning" />
+          Description et Stratégie
+        </h3>
+      </div>
+
+      <div class="space-y-6">
+        <!-- Description -->
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <h4 class="font-semibold text-base">Description de l'entreprise</h4>
+            {#if isFieldAIGenerated('description')}
+              <Icon name="lightbulb" size="xs" className="text-orange-500" />
+            {/if}
+          </div>
+          <div class="prose prose-sm max-w-none">
+            <p class="text-base leading-relaxed whitespace-pre-line">
+              {enterprise.description || 'Non renseignée'}
+            </p>
+          </div>
         </div>
 
-        <div class="space-y-6">
-          <!-- Description -->
-          {#if enterprise.description}
-            <div>
-              <div class="flex items-center gap-2 mb-2">
-                <h4 class="font-semibold text-base">Description de l'entreprise</h4>
-                {#if isFieldAIGenerated('description')}
-                  <Icon name="lightbulb" size="xs" className="text-blue-500" />
-                {/if}
-              </div>
-              <div class="prose prose-sm max-w-none">
-                <p class="text-base leading-relaxed whitespace-pre-line">
-                  {enterprise.description}
-                </p>
-              </div>
-            </div>
-          {/if}
-
-          <!-- Stratégie -->
-          {#if enterprise.strategy}
-            <div>
-              <div class="flex items-center gap-2 mb-2">
-                <h4 class="font-semibold text-base">Stratégie d'entreprise</h4>
-                {#if isFieldAIGenerated('strategy')}
-                  <Icon name="lightbulb" size="xs" className="text-blue-500" />
-                {/if}
-              </div>
-              <div class="prose prose-sm max-w-none">
-                <p class="text-base leading-relaxed whitespace-pre-line">
-                  {enterprise.strategy}
-                </p>
-              </div>
-            </div>
-          {/if}
+        <!-- Stratégie -->
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <h4 class="font-semibold text-base">Stratégie d'entreprise</h4>
+            {#if isFieldAIGenerated('strategy')}
+              <Icon name="lightbulb" size="xs" className="text-orange-500" />
+            {/if}
+          </div>
+          <div class="prose prose-sm max-w-none">
+            <p class="text-base leading-relaxed whitespace-pre-line">
+              {enterprise.strategy || 'Non renseignée'}
+            </p>
+          </div>
         </div>
       </div>
     </div>
-  {/if}
+  </div>
 
 
 </div>
