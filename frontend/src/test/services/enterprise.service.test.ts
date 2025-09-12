@@ -355,16 +355,26 @@ describe('EnterpriseService Integration Tests', () => {
 
   describe('checkEnterpriseExists', () => {
     it('devrait retourner true si l\'entreprise existe', async () => {
+      // Mock spécifique pour l'endpoint /enterprise/exists
+      vi.mocked(apiService.get).mockResolvedValue({
+        success: true,
+        data: { exists: true },
+        timestamp: new Date().toISOString()
+      } as ApiResponse<{ exists: boolean }>);
+
       const result = await enterpriseService.checkEnterpriseExists();
       
       expect(result).toBe(true);
+      expect(apiService.get).toHaveBeenCalledWith('/enterprise/exists');
     });
 
     it('devrait retourner false si l\'entreprise n\'existe pas', async () => {
-      vi.mocked(apiService.get).mockRejectedValue({
-        statusCode: 404,
-        message: 'Not found'
-      });
+      // Mock spécifique pour l'endpoint /enterprise/exists
+      vi.mocked(apiService.get).mockResolvedValue({
+        success: true,
+        data: { exists: false },
+        timestamp: new Date().toISOString()
+      } as ApiResponse<{ exists: boolean }>);
 
       const result = await enterpriseService.checkEnterpriseExists();
       
@@ -623,6 +633,13 @@ describe('EnterpriseService Integration Tests', () => {
       expect(created).toEqual(mockEnterprise);
       
       // 3. Vérifier qu'elle existe maintenant (utilise le cache)
+      // Mock pour l'endpoint /enterprise/exists après création
+      vi.mocked(apiService.get).mockResolvedValueOnce({
+        success: true,
+        data: { exists: true },
+        timestamp: new Date().toISOString()
+      } as ApiResponse<{ exists: boolean }>);
+      
       exists = await enterpriseService.checkEnterpriseExists();
       expect(exists).toBe(true);
       

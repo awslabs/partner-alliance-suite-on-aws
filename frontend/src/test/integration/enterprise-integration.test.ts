@@ -68,7 +68,7 @@ describe('Enterprise Integration', () => {
       // Assert
       expect(hasEnterprise).toBe(false);
       expect(mockGoto).toHaveBeenCalledWith(
-        '/dashboard/enterprise?returnUrl=%2Fdashboard%2Fbusiness-plan%2Fcreate&message=Configurez%20votre%20entreprise%20pour%20cr%C3%A9er%20un%20Business%20Plan'
+        '/dashboard/enterprise/setup?returnUrl=%2Fdashboard%2Fbusiness-plan%2Fcreate&message=Configurez%20votre%20entreprise%20pour%20cr%C3%A9er%20un%20Business%20Plan'
       );
     });
   });
@@ -102,7 +102,7 @@ describe('Enterprise Integration', () => {
       // Assert
       expect(hasEnterprise).toBe(false);
       expect(mockGoto).toHaveBeenCalledWith(
-        '/dashboard/enterprise?returnUrl=%2Fdashboard%2Fcvp%2Fcreate&message=Configurez%20votre%20entreprise%20pour%20cr%C3%A9er%20une%20CVP'
+        '/dashboard/enterprise/setup?returnUrl=%2Fdashboard%2Fcvp%2Fcreate&message=Configurez%20votre%20entreprise%20pour%20cr%C3%A9er%20une%20CVP'
       );
     });
   });
@@ -136,7 +136,7 @@ describe('Enterprise Integration', () => {
       // Assert
       expect(hasEnterprise).toBe(false);
       expect(mockGoto).toHaveBeenCalledWith(
-        '/dashboard/enterprise?returnUrl=%2Fdashboard%2Fmatrix%2Fcreate&message=Configurez%20votre%20entreprise%20pour%20cr%C3%A9er%20une%20Solution%20Matrix'
+        '/dashboard/enterprise/setup?returnUrl=%2Fdashboard%2Fmatrix%2Fcreate&message=Configurez%20votre%20entreprise%20pour%20cr%C3%A9er%20une%20Solution%20Matrix'
       );
     });
   });
@@ -166,7 +166,7 @@ describe('Enterprise Integration', () => {
 
       // Assert
       expect(hasEnterprise).toBe(false);
-      expect(mockGoto).toHaveBeenCalledWith('/dashboard/enterprise');
+      expect(mockGoto).toHaveBeenCalledWith('/dashboard/enterprise/setup');
     });
 
     it('should work without custom message', async () => {
@@ -179,7 +179,7 @@ describe('Enterprise Integration', () => {
       // Assert
       expect(hasEnterprise).toBe(false);
       expect(mockGoto).toHaveBeenCalledWith(
-        '/dashboard/enterprise?returnUrl=%2Fdashboard%2Fbusiness-plan%2Fcreate'
+        '/dashboard/enterprise/setup?returnUrl=%2Fdashboard%2Fbusiness-plan%2Fcreate'
       );
     });
   });
@@ -212,7 +212,7 @@ describe('Enterprise Integration', () => {
 
       // Assert
       expect(mockGoto).toHaveBeenCalledWith(
-        '/dashboard/enterprise?returnUrl=%2Fdashboard%2Fbusiness-plan%2Fcreate%3Fparam%3Dvalue%26other%3Dtest&message=Message%20avec%20des%20caract%C3%A8res%20sp%C3%A9ciaux%3A%20%C3%A9%2C%20%C3%A0%2C%20%C3%A7'
+        '/dashboard/enterprise/setup?returnUrl=%2Fdashboard%2Fbusiness-plan%2Fcreate%3Fparam%3Dvalue%26other%3Dtest&message=Message%20avec%20des%20caract%C3%A8res%20sp%C3%A9ciaux%3A%20%C3%A9%2C%20%C3%A0%2C%20%C3%A7'
       );
     });
 
@@ -224,7 +224,7 @@ describe('Enterprise Integration', () => {
       await requireEnterprise('', '');
 
       // Assert
-      expect(mockGoto).toHaveBeenCalledWith('/dashboard/enterprise');
+      expect(mockGoto).toHaveBeenCalledWith('/dashboard/enterprise/setup');
     });
   });
 });

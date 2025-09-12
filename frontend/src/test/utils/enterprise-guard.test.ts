@@ -67,7 +67,7 @@ describe('EnterpriseGuard', () => {
         hasEnterprise: false,
         redirected: true
       });
-      expect(mockGoto).toHaveBeenCalledWith('/dashboard/enterprise');
+      expect(mockGoto).toHaveBeenCalledWith('/dashboard/enterprise/setup');
     });
 
     it('should include return URL in redirect', async () => {
@@ -83,7 +83,7 @@ describe('EnterpriseGuard', () => {
         hasEnterprise: false,
         redirected: true
       });
-      expect(mockGoto).toHaveBeenCalledWith('/dashboard/enterprise?returnUrl=%2Fdashboard%2Fbusiness-plan%2Fcreate');
+      expect(mockGoto).toHaveBeenCalledWith('/dashboard/enterprise/setup?returnUrl=%2Fdashboard%2Fbusiness-plan%2Fcreate');
     });
 
     it('should include custom message in redirect', async () => {
@@ -99,7 +99,7 @@ describe('EnterpriseGuard', () => {
         hasEnterprise: false,
         redirected: true
       });
-      expect(mockGoto).toHaveBeenCalledWith('/dashboard/enterprise?message=Configurez%20votre%20entreprise%20pour%20cr%C3%A9er%20un%20Business%20Plan');
+      expect(mockGoto).toHaveBeenCalledWith('/dashboard/enterprise/setup?message=Configurez%20votre%20entreprise%20pour%20cr%C3%A9er%20un%20Business%20Plan');
     });
 
     it('should handle service errors gracefully', async () => {
