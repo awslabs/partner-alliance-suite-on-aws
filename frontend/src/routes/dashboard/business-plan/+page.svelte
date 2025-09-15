@@ -72,7 +72,7 @@
 </script>
 
 <svelte:head>
-  <title>Business Plans - AWS Partner Alliance Suite</title>
+  <title>Business Plans - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <PageHeader

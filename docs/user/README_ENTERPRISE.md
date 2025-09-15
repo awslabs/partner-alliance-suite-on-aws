@@ -2,7 +2,7 @@
 
 ## Vue d'Ensemble
 
-La fonctionnalité "Mon Entreprise" est le cœur de votre expérience dans AWS Partner Alliance Suite. Elle vous permet de configurer les informations de votre entreprise qui seront automatiquement utilisées dans toutes vos analyses et documents.
+La fonctionnalité "Mon Entreprise" est le cœur de votre expérience dans Partner Alliance Suite on AWS. Elle vous permet de configurer les informations de votre entreprise qui seront automatiquement utilisées dans toutes vos analyses et documents.
 
 ## 🚀 Démarrage Rapide
 

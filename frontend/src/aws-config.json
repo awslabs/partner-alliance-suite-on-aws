@@ -30,7 +30,7 @@
     "tableName": "CustomerReferences"
   },
   "app": {
-    "name": "AWS Partner Alliance Suite Frontend",
+    "name": "Partner Alliance Suite on AWS Frontend",
     "version": "1.0.0",
     "environment": "dev"
   }

@@ -348,9 +348,9 @@ describe('Tests End-to-End - Cognito + API Gateway + Lambda + DynamoDB', () => {
     console.log('✅ API Gateway: Authentification fonctionnelle');
     console.log('✅ Fonctions Lambda: Exécutées avec succès');
     console.log('✅ DynamoDB: Opérations CRUD fonctionnelles');
-    console.log('✅ Architecture AWS Partner Alliance Suite: Complètement opérationnelle');
+    console.log('✅ Architecture Partner Alliance Suite on AWS: Complètement opérationnelle');
     console.log('');
-    console.log('🚀 L\'API REST AWS Partner Alliance Suite est PLEINEMENT FONCTIONNELLE !');
+    console.log('🚀 L\'API REST Partner Alliance Suite on AWS est PLEINEMENT FONCTIONNELLE !');
     console.log('');
     if (stackOutputs) {
       console.log('URLs testées:');

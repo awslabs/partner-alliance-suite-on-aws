@@ -32,7 +32,7 @@
         <Icon name="home" />
       </div>
       <div class="brand-text">
-        <h1>AWS Partner Alliance Suite</h1>
+        <h1>Partner Alliance Suite on AWS</h1>
         <span>Gestion AWS DDD</span>
       </div>
     </div>

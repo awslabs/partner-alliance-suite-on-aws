@@ -23,7 +23,7 @@
 <svelte:head>
   <meta
     name="description"
-    content="Application AWS Partner Alliance Suite - Gestion des domaines métier"
+    content="Application Partner Alliance Suite on AWS - Gestion des domaines métier"
   />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 </svelte:head>

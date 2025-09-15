@@ -50,7 +50,7 @@
 </script>
 
 <svelte:head>
-  <title>Nouvelle CVP - AWS Partner Alliance Suite</title>
+  <title>Nouvelle CVP - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <header class="bg-white shadow-sm">

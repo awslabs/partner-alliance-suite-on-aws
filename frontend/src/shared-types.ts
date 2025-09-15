@@ -484,11 +484,10 @@ export interface GenerateNarrativeRequest {
     size?: string;
     description?: string;
     strategy?: string;       // Stratégie d'entreprise
-    revenue?: string;
+    revenue?: number;
     employeeCount?: number;
     website?: string;
     headquarters?: string;
-    size?: string;
   };
   context?: {                // Contexte général (pour compatibilité)
     enterprise?: {

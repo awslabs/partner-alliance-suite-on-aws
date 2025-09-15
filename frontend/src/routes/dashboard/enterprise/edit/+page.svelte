@@ -101,7 +101,7 @@
 </script>
 
 <svelte:head>
-  <title>Modifier l'Entreprise - AWS Partner Alliance Suite</title>
+  <title>Modifier l'Entreprise - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <div class="container mx-auto px-4 py-6">

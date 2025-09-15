@@ -1,7 +1,7 @@
 {
-  "name": "aws-partner-alliance-suite",
+  "name": "partner-alliance-suite-on-aws",
   "version": "1.0.0",
-  "description": "AWS Partner Alliance Suite - Unified project scripts",
+  "description": "Partner Alliance Suite on AWS - Unified project scripts",
   "type": "module",
   "scripts": {
     "console:check": "node scripts/console-logs.js check all",
@@ -12,6 +12,6 @@
     "console:clean:backend": "node scripts/console-logs.js clean cdk"
   },
   "keywords": ["aws", "cdk", "svelte", "typescript"],
-  "author": "AWS Partner Alliance Suite Team",
+  "author": "Partner Alliance Suite on AWS Team",
   "license": "Apache-2.0"
 }

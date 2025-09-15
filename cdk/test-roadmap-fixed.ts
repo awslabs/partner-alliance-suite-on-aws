@@ -120,7 +120,7 @@ async function testFixedRoadmapExport() {
         // Générer le PPTX corrigé
         const pptxBuffer = await fixedService.generatePptx(
             mockRoadmapData,
-            'AWS Partner Alliance Suite',
+            'Partner Alliance Suite on AWS',
             { customTitle: 'Roadmap Produit 2024-2025 - Version Corrigée' }
         );
 

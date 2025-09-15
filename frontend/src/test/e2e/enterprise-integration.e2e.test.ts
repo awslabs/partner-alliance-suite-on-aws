@@ -42,7 +42,7 @@ vi.mock('$app/stores', () => ({
         route: { id: '/dashboard' },
         query: new URLSearchParams()
       });
-      return () => {};
+      return () => { };
     })
   }
 }));
@@ -111,10 +111,10 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    
+
     // Mock de la navigation
     mockGoto = vi.mocked((await import('$app/navigation')).goto);
-    
+
     // Configuration des mocks par défaut
     vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(true);
     vi.mocked(enterpriseService.getEnterprise).mockResolvedValue(mockEnterprise);
@@ -128,7 +128,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
   describe('Redirection Forcée depuis Business Plans', () => {
     it('should redirect to enterprise configuration when creating business plan without enterprise', async () => {
       // Test Requirements: 7.1, 7.6, 7.9
-      
+
       // Arrange - Pas d'entreprise configurée
       vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(false);
       vi.mocked(requireEnterprise).mockResolvedValue(false);
@@ -138,24 +138,24 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       const message = 'Configurez votre entreprise pour créer un Business Plan';
 
       // Mock requireEnterprise pour simuler la redirection
-      vi.mocked(requireEnterprise).mockImplementation(async (url, msg) => {
-        mockGoto(`/dashboard/enterprise?returnUrl=${encodeURIComponent(url)}&message=${encodeURIComponent(msg || '')}`);
+      vi.mocked(requireEnterprise).mockImplementation(async (url) => {
+        mockGoto(`/dashboard/enterprise?returnUrl=${encodeURIComponent(url as string)}`);
         return false;
       });
 
       // Act - Tenter d'accéder à la création de business plan
-      const result = await requireEnterprise(returnUrl, message);
+      const result = await requireEnterprise(returnUrl);
 
       // Assert - Vérifier la redirection
       expect(result).toBe(false);
       expect(mockGoto).toHaveBeenCalledWith(
-        `/dashboard/enterprise?returnUrl=${encodeURIComponent(returnUrl)}&message=${encodeURIComponent(message)}`
+        `/dashboard/enterprise?returnUrl=${encodeURIComponent(returnUrl)}`
       );
     });
 
     it('should allow business plan creation when enterprise is configured', async () => {
       // Test Requirements: 7.1, 7.4
-      
+
       // Arrange - Entreprise configurée
       vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(true);
       vi.mocked(requireEnterprise).mockResolvedValue(true);
@@ -188,10 +188,10 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
     it('should return to business plan creation after enterprise configuration', async () => {
       // Test Requirements: 7.6
-      
+
       // Arrange - Simuler le retour après configuration
       const returnUrl = '/dashboard/business-plan/create';
-      
+
       // Mock de la page entreprise avec returnUrl
       vi.mocked(enterpriseService.saveEnterprise).mockResolvedValue(mockEnterprise);
       vi.mocked(requireEnterprise).mockResolvedValue(true);
@@ -206,7 +206,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
           state: {},
           form: null
         });
-        return () => {};
+        return () => { };
       });
 
       // Simuler la sauvegarde de l'entreprise
@@ -231,39 +231,39 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
   describe('Redirection Forcée depuis CVP', () => {
     it('should redirect to enterprise configuration when creating CVP without enterprise', async () => {
       // Test Requirements: 7.2, 7.6, 7.9
-      
+
       // Arrange - Pas d'entreprise configurée
       vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(false);
-      
+
       const returnUrl = '/dashboard/cvp/create';
       const message = 'Configurez votre entreprise pour créer une CVP';
 
       // Mock requireEnterprise pour simuler la redirection
-      vi.mocked(requireEnterprise).mockImplementation(async (url, msg) => {
-        mockGoto(`/dashboard/enterprise?returnUrl=${encodeURIComponent(url)}&message=${encodeURIComponent(msg || '')}`);
+      vi.mocked(requireEnterprise).mockImplementation(async (url) => {
+        mockGoto(`/dashboard/enterprise?returnUrl=${encodeURIComponent(url as string)}`);
         return false;
       });
 
       // Act - Tenter d'accéder à la création de CVP
-      const result = await requireEnterprise(returnUrl, message);
+      const result = await requireEnterprise(returnUrl);
 
       // Assert - Vérifier la redirection
       expect(result).toBe(false);
       expect(mockGoto).toHaveBeenCalledWith(
-        `/dashboard/enterprise?returnUrl=${encodeURIComponent(returnUrl)}&message=${encodeURIComponent(message)}`
+        `/dashboard/enterprise?returnUrl=${encodeURIComponent(returnUrl)}`
       );
     });
 
     it('should allow CVP creation when enterprise is configured', async () => {
       // Test Requirements: 7.2, 7.4
-      
+
       // Arrange - Entreprise configurée
       vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(true);
       vi.mocked(requireEnterprise).mockResolvedValue(true);
-      vi.mocked(CVPService.createCVP).mockResolvedValue({ 
-        success: true, 
-        data: mockCVP, 
-        timestamp: '2024-01-15T10:00:00Z' 
+      vi.mocked(CVPService.createCVP).mockResolvedValue({
+        success: true,
+        data: mockCVP,
+        timestamp: '2024-01-15T10:00:00Z'
       });
 
       // Act - Créer une CVP
@@ -295,32 +295,32 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
   describe('Redirection Forcée depuis Solution Matrix', () => {
     it('should redirect to enterprise configuration when creating solution matrix without enterprise', async () => {
       // Test Requirements: 7.3, 7.6, 7.9
-      
+
       // Arrange - Pas d'entreprise configurée
       vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(false);
-      
+
       const returnUrl = '/dashboard/matrix/create';
       const message = 'Configurez votre entreprise pour créer une Solution Matrix';
 
       // Mock requireEnterprise pour simuler la redirection
-      vi.mocked(requireEnterprise).mockImplementation(async (url, msg) => {
-        mockGoto(`/dashboard/enterprise?returnUrl=${encodeURIComponent(url)}&message=${encodeURIComponent(msg || '')}`);
+      vi.mocked(requireEnterprise).mockImplementation(async (url) => {
+        mockGoto(`/dashboard/enterprise?returnUrl=${encodeURIComponent(url as string)}`);
         return false;
       });
 
       // Act - Tenter d'accéder à la création de solution matrix
-      const result = await requireEnterprise(returnUrl, message);
+      const result = await requireEnterprise(returnUrl);
 
       // Assert - Vérifier la redirection
       expect(result).toBe(false);
       expect(mockGoto).toHaveBeenCalledWith(
-        `/dashboard/enterprise?returnUrl=${encodeURIComponent(returnUrl)}&message=${encodeURIComponent(message)}`
+        `/dashboard/enterprise?returnUrl=${encodeURIComponent(returnUrl)}`
       );
     });
 
     it('should allow solution matrix creation when enterprise is configured', async () => {
       // Test Requirements: 7.3, 7.5
-      
+
       // Arrange - Entreprise configurée
       vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(true);
       vi.mocked(requireEnterprise).mockResolvedValue(true);
@@ -356,7 +356,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
   describe('Utilisation des Données d\'Entreprise dans les Narratives', () => {
     it('should include enterprise context in business plan narratives', async () => {
       // Test Requirements: 7.8
-      
+
       // Arrange - Entreprise configurée
       vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(true);
       vi.mocked(enterpriseService.getEnterprise).mockResolvedValue(mockEnterprise);
@@ -364,8 +364,6 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       const mockNarrative = {
         id: 'narrative-001',
         content: 'Narrative avec contexte entreprise TechCorp Solutions dans le secteur Technologie',
-        sourceType: 'business-plan' as const,
-        sourceId: 'bp-001',
         version: 1,
         createdAt: '2024-01-01T00:00:00Z',
         updatedAt: '2024-01-01T00:00:00Z',
@@ -420,15 +418,13 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
     it('should include enterprise context in CVP narratives', async () => {
       // Test Requirements: 7.8
-      
+
       // Arrange
       vi.mocked(enterpriseService.getEnterprise).mockResolvedValue(mockEnterprise);
 
       const mockNarrative = {
         id: 'narrative-002',
         content: 'CVP narrative enrichie avec le contexte de TechCorp Solutions',
-        sourceType: 'cvp' as const,
-        sourceId: 'cvp-001',
         version: 1,
         createdAt: '2024-01-01T00:00:00Z',
         updatedAt: '2024-01-01T00:00:00Z',
@@ -474,15 +470,13 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
     it('should include enterprise context in solution matrix narratives', async () => {
       // Test Requirements: 7.8
-      
+
       // Arrange
       vi.mocked(enterpriseService.getEnterprise).mockResolvedValue(mockEnterprise);
 
       const mockNarrative = {
         id: 'narrative-003',
         content: 'Solution Matrix narrative avec contexte TechCorp Solutions',
-        sourceType: 'solution-matrix' as const,
-        sourceId: 'matrix-001',
         version: 1,
         createdAt: '2024-01-01T00:00:00Z',
         updatedAt: '2024-01-01T00:00:00Z',
@@ -530,7 +524,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
   describe('Gestion des Cas d\'Erreur et Récupération', () => {
     it('should handle enterprise service errors during guard check', async () => {
       // Test Requirements: 7.9
-      
+
       // Arrange - Simuler une erreur du service entreprise
       vi.mocked(enterpriseService.checkEnterpriseExists).mockRejectedValue(
         new Error('Service indisponible')
@@ -551,7 +545,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
     it('should handle network errors during enterprise configuration', async () => {
       // Test Requirements: 7.9
-      
+
       // Arrange - Simuler une erreur réseau
       vi.mocked(enterpriseService.saveEnterprise).mockRejectedValue(
         new Error('Erreur réseau')
@@ -561,7 +555,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       const enterpriseData = {
         name: 'Test Enterprise',
         sector: 'Technology',
-        size: 'PME',
+        size: 'PME' as const,
         description: 'Test description'
       };
 
@@ -573,7 +567,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
     it('should handle enterprise data corruption gracefully', async () => {
       // Test Requirements: 7.9
-      
+
       // Arrange - Simuler des données corrompues
       const corruptedEnterprise = {
         ...mockEnterprise,
@@ -594,7 +588,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
     it('should recover from temporary service outages', async () => {
       // Test Requirements: 7.9
-      
+
       // Arrange - Simuler une panne temporaire puis récupération
       vi.mocked(enterpriseService.checkEnterpriseExists)
         .mockRejectedValueOnce(new Error('Service temporairement indisponible'))
@@ -619,7 +613,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
     it('should handle concurrent access to enterprise configuration', async () => {
       // Test Requirements: 7.9
-      
+
       // Arrange - Simuler des accès concurrents
       const savePromise1 = vi.mocked(enterpriseService.saveEnterprise).mockResolvedValueOnce(mockEnterprise);
       const savePromise2 = vi.mocked(enterpriseService.saveEnterprise).mockResolvedValueOnce({
@@ -643,7 +637,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
     it('should validate enterprise data before using in other features', async () => {
       // Test Requirements: 7.9
-      
+
       // Arrange - Entreprise avec données partielles
       const partialEnterprise = {
         ...mockEnterprise,
@@ -683,7 +677,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
   describe('Workflow de Récupération après Erreur', () => {
     it('should allow retry after failed enterprise configuration', async () => {
       // Test Requirements: 7.9
-      
+
       // Arrange - Premier échec, puis succès
       vi.mocked(enterpriseService.saveEnterprise)
         .mockRejectedValueOnce(new Error('Échec temporaire'))
@@ -711,7 +705,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
     it('should maintain form state during error recovery', async () => {
       // Test Requirements: 7.9
-      
+
       // Arrange - Échec de sauvegarde
       vi.mocked(enterpriseService.saveEnterprise).mockRejectedValue(
         new Error('Erreur de validation')

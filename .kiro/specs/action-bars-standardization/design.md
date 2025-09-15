@@ -2,7 +2,7 @@
 
 ## Vue d'ensemble
 
-Cette conception détaille l'implémentation d'un système standardisé de barres d'actions pour l'application AWS Partner Alliance Suite. Le système se base sur un composant centralisé `ActionBar` qui garantit la cohérence visuelle et comportementale à travers toute l'application.
+Cette conception détaille l'implémentation d'un système standardisé de barres d'actions pour l'application Partner Alliance Suite on AWS. Le système se base sur un composant centralisé `ActionBar` qui garantit la cohérence visuelle et comportementale à travers toute l'application.
 
 ## Architecture
 

@@ -100,7 +100,7 @@
 
 <svelte:head>
   <title>
-    Modifier {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - AWS Partner Alliance Suite
+    Modifier {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 

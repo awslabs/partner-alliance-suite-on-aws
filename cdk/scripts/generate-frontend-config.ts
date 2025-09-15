@@ -12,7 +12,7 @@
  *   npx ts-node scripts/generate-frontend-config.ts [aws-profile] [environment]
  *   npx ts-node scripts/generate-frontend-config.ts --list-outputs  # Lister les outputs disponibles
  * 
- * @author AWS Partner Alliance Suite Team
+ * @author Partner Alliance Suite on AWS Team
  * @version 1.0.0
  */
 
@@ -278,7 +278,7 @@ async function generateFrontendConfig(): Promise<void> {
             tableName: dynamoTableName
         },
         app: {
-            name: 'AWS Partner Alliance Suite Frontend',
+            name: 'Partner Alliance Suite on AWS Frontend',
             version: '1.0.0',
             environment
         }

@@ -27,7 +27,7 @@
 </script>
 
 <svelte:head>
-  <title>Connexion - AWS Partner Alliance Suite</title>
+  <title>Connexion - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <div class="bg-gray-800 min-h-screen flex items-center justify-center">

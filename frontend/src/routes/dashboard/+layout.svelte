@@ -77,7 +77,7 @@
 </script>
 
 <svelte:head>
-  <title>Dashboard - AWS Partner Alliance Suite</title>
+  <title>Dashboard - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <!--
@@ -97,11 +97,11 @@
             <img
               class="size-8"
               src="/logo.png"
-              alt="AWS Partner Alliance Suite"
+              alt="Partner Alliance Suite on AWS"
             />
           </div>
           <span class="rounded-md px-3 py-2 text-sm font-medium text-white"
-            >AWS Partner Alliance Suite</span
+            >Partner Alliance Suite on AWS</span
           >
           <div class="hidden md:block">
             <div class="ml-10 flex items-baseline space-x-4">

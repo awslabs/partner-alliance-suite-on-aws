@@ -586,7 +586,7 @@
   <title>
     {$currentMatrix
       ? `Édition Roadmap - ${$currentMatrix.name}`
-      : "Édition Roadmap"} - AWS Partner Alliance Suite
+      : "Édition Roadmap"} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 

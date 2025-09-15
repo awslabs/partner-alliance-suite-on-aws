@@ -58,8 +58,8 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
     size: 'PME',
     description: 'Entreprise spécialisée dans les solutions logicielles',
     website: 'https://techcorp-solutions.com',
-    estimatedRevenue: 4500000,
-    estimatedEmployees: 120,
+    revenue: 4500000,
+    employeeCount: 120,
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'test-user',
@@ -213,7 +213,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
 
       // Assert - Vérifier la réponse IA
       expect(aiResult.success).toBe(true);
-      expect(aiResult.data.sector).toBe('Technologie et Services Informatiques');
+      expect(aiResult.data?.sector).toBe('Technologie et Services Informatiques');
       expect(aiResult.fieldsPopulated).toContain('sector');
       expect(enterpriseAIService.populateEnterpriseData).toHaveBeenCalledWith(companyName);
     });
@@ -251,7 +251,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       const modifiedData = {
         name: companyName,
         sector: 'Secteur modifié manuellement',
-        size: aiResult.data.size,
+        size: aiResult.data?.size,
         description: 'Description personnalisée'
       };
 
@@ -287,7 +287,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
 
       // Assert - Vérifier le succès du retry
       expect(result.success).toBe(true);
-      expect(result.data.sector).toBe('Technologie et Services Informatiques');
+      expect(result.data?.sector).toBe('Technologie et Services Informatiques');
       expect(enterpriseAIService.populateEnterpriseData).toHaveBeenCalledTimes(2);
     });
   });
@@ -331,23 +331,25 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       // Arrange - Entreprise et business plan configurés
       vi.mocked(enterpriseService.getEnterprise).mockResolvedValue(mockCreatedEnterprise);
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue({
-        success: true,
-        data: {
+        narrative: {
           id: 'narrative-001',
           content: 'Narrative générée avec contexte entreprise',
-          sourceType: 'business-plan',
-          sourceId: 'bp-001',
           version: 1,
           createdAt: '2024-01-01T00:00:00Z',
+          updatedAt: '2024-01-01T00:00:00Z',
           createdBy: 'test-user',
           isGenerated: true
-        }
+        },
+        sourceType: 'business-plan',
+        sourceName: 'Test Business Plan',
+        versions: []
       });
 
       // Act - Générer une narrative avec contexte entreprise
       const narrativeRequest = {
         sourceType: 'business-plan' as const,
         sourceId: 'bp-001',
+        userId: 'test-user',
         enterpriseContext: {
           name: mockCreatedEnterprise.name,
           sector: mockCreatedEnterprise.sector
@@ -357,7 +359,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       const result = await narrativeService.generateNarrative(narrativeRequest);
 
       // Assert - Vérifier l'utilisation du contexte entreprise
-      expect(result.success).toBe(true);
+      expect(result.narrative).toBeDefined();
       expect(narrativeService.generateNarrative).toHaveBeenCalledWith(
         expect.objectContaining({
           enterpriseContext: expect.objectContaining({

@@ -56,7 +56,7 @@
 </script>
 
 <svelte:head>
-  <title>Désignations APN - AWS Partner Alliance Suite</title>
+  <title>Désignations APN - Partner Alliance Suite on AWS</title>
   <meta name="description" content="Gérez vos désignations AWS Partner Network et certifications" />
 </svelte:head>
 

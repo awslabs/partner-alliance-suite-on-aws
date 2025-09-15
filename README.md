@@ -1,4 +1,4 @@
-# AWS Partner Alliance Suite
+# Partner Alliance Suite on AWS
 
 A comprehensive business planning and analysis platform built on AWS infrastructure. The application provides integrated tools for creating and managing business plans with advanced features including SWOT analysis, solution matrix, roadmap planning, and document generation.
 

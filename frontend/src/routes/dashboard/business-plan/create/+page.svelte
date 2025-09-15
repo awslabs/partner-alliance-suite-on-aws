@@ -85,7 +85,7 @@
 </script>
 
 <svelte:head>
-    <title>Nouveau Business Plan - AWS Partner Alliance Suite</title>
+    <title>Nouveau Business Plan - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <header class="bg-white shadow-sm">

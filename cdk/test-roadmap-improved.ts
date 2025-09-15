@@ -168,7 +168,7 @@ async function testImprovedRoadmapExport() {
         // Générer le PPTX amélioré
         const pptxBuffer = await improvedService.generatePptx(
             mockRoadmapData,
-            'AWS Partner Alliance Suite',
+            'Partner Alliance Suite on AWS',
             { customTitle: 'Roadmap Produit 2024-2025 - Version Améliorée' }
         );
 

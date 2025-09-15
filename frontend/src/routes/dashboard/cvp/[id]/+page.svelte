@@ -326,7 +326,7 @@
 
 <svelte:head>
   <title>
-    {$selectedCVP ? `${$selectedCVP.title} - CVP` : "CVP"} - AWS Partner Alliance Suite
+    {$selectedCVP ? `${$selectedCVP.title} - CVP` : "CVP"} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 

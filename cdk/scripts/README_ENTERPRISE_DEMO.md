@@ -2,7 +2,7 @@
 
 ## Vue d'ensemble
 
-Les scripts de démonstration Enterprise permettent de générer des données d'entreprise réalistes pour tester et démontrer la fonctionnalité Enterprise de l'application AWS Partner Alliance Suite.
+Les scripts de démonstration Enterprise permettent de générer des données d'entreprise réalistes pour tester et démontrer la fonctionnalité Enterprise de l'application Partner Alliance Suite on AWS.
 
 ## 🏢 Fonctionnalité Enterprise
 

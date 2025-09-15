@@ -22,7 +22,7 @@ const authStack = new AuthStack(app, 'AuthStack', {
 // Stack de base de données
 const databaseStack = new DatabaseStack(app, 'DatabaseStack', {
   env,
-  description: 'AWS Partner Alliance Suite - DynamoDB tables for all domains',
+  description: 'Partner Alliance Suite on AWS - DynamoDB tables for all domains',
 });
 
 // Stack API principal

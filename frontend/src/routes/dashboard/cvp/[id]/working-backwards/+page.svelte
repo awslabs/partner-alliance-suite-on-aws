@@ -124,7 +124,7 @@
 </script>
 
 <svelte:head>
-  <title>Working Backwards - {cvp?.title || 'CVP'} - AWS Partner Alliance Suite</title>
+  <title>Working Backwards - {cvp?.title || 'CVP'} - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <!-- Header -->

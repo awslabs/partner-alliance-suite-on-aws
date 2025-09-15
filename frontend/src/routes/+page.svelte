@@ -23,7 +23,7 @@
 </script>
 
 <svelte:head>
-  <title>AWS Partner Alliance Suite</title>
+  <title>Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 

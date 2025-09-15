@@ -127,7 +127,7 @@
 
 <svelte:head>
   <title>
-    Roadmap - {$currentMatrix?.name || 'Matrice'} - AWS Partner Alliance Suite
+    Roadmap - {$currentMatrix?.name || 'Matrice'} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 

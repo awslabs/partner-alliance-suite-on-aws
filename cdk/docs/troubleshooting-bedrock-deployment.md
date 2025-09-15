@@ -207,6 +207,6 @@ Pour éviter ce problème à l'avenir :
 
 ---
 
-**Auteur**: AWS Partner Alliance Suite Team  
+**Auteur**: Partner Alliance Suite on AWS Team  
 **Version**: 1.0.0  
 **Dernière mise à jour**: Janvier 2025

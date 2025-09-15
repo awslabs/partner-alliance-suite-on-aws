@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Ce projet vise à standardiser l'expérience utilisateur des barres d'actions à travers toute l'application AWS Partner Alliance Suite. Actuellement, les pages ont des comportements différents concernant les barres d'action, ce qui crée une incohérence dans l'expérience utilisateur. L'objectif est de créer un système unifié et prévisible pour toutes les actions de page.
+Ce projet vise à standardiser l'expérience utilisateur des barres d'actions à travers toute l'application Partner Alliance Suite on AWS. Actuellement, les pages ont des comportements différents concernant les barres d'action, ce qui crée une incohérence dans l'expérience utilisateur. L'objectif est de créer un système unifié et prévisible pour toutes les actions de page.
 
 ## Exigences
 

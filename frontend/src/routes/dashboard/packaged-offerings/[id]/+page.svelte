@@ -69,7 +69,7 @@
   <title>
     {$currentPackagedOffering
       ? `${$currentPackagedOffering.name} - Offres Packagées`
-      : "Offre Packagée"} - AWS Partner Alliance Suite
+      : "Offre Packagée"} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 

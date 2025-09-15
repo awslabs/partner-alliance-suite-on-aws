@@ -90,7 +90,7 @@
 
 <svelte:head>
   <title>
-    {$currentPackagedOffering ? `Modifier ${$currentPackagedOffering.name}` : 'Modifier offre'} - AWS Partner Alliance Suite
+    {$currentPackagedOffering ? `Modifier ${$currentPackagedOffering.name}` : 'Modifier offre'} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 

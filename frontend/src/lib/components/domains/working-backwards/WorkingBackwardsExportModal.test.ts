@@ -150,7 +150,8 @@ describe('WorkingBackwardsExportModal Logic', () => {
   });
 
   it('should validate export options correctly', () => {
-    const validationErrors = WorkingBackwardsExportService.validateExportOptions();
+    const mockOptions = { customTitle: 'Test Export', includeConnections: true };
+    const validationErrors = WorkingBackwardsExportService.validateExportOptions(mockOptions);
     expect(validationErrors).toEqual([]);
   });
 

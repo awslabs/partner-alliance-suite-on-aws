@@ -11,7 +11,7 @@
  *   ou
  *   npx ts-node scripts/create-test-user.ts [aws-profile] [username] [email] [password]
  * 
- * @author AWS Partner Alliance Suite Team
+ * @author Partner Alliance Suite on AWS Team
  * @version 1.0.0
  */
 

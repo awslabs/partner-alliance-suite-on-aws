@@ -1,8 +1,8 @@
-# Scripts AWS Partner Alliance Suite
+# Scripts Partner Alliance Suite on AWS
 
 ## Vue d'ensemble
 
-Ce répertoire contient tous les scripts utilitaires pour l'application AWS Partner Alliance Suite.
+Ce répertoire contient tous les scripts utilitaires pour l'application Partner Alliance Suite on AWS.
 
 ## 🚀 Démarrage Rapide
 

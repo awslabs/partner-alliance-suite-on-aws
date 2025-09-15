@@ -2,7 +2,7 @@
 
 ## Vue d'Ensemble
 
-Le domaine Entreprise introduit une nouvelle entité centrale dans l'application AWS Partner Alliance Suite. Cette fonctionnalité permet à l'utilisateur de configurer les informations de son entreprise qui seront utilisées comme contexte dans toutes les autres fonctionnalités (Business Plans, CVP, Solution Matrix, etc.). Le système inclut une intégration avec AWS Bedrock pour le pré-peuplement automatique des informations d'entreprise.
+Le domaine Entreprise introduit une nouvelle entité centrale dans l'application Partner Alliance Suite on AWS. Cette fonctionnalité permet à l'utilisateur de configurer les informations de son entreprise qui seront utilisées comme contexte dans toutes les autres fonctionnalités (Business Plans, CVP, Solution Matrix, etc.). Le système inclut une intégration avec AWS Bedrock pour le pré-peuplement automatique des informations d'entreprise.
 
 ## Architecture
 

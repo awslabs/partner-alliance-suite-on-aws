@@ -234,7 +234,7 @@
 
 <svelte:head>
   <title>
-    Édition SWOT - {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - AWS Partner Alliance Suite
+    Édition SWOT - {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 

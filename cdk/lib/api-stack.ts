@@ -48,8 +48,8 @@ export class ApiStack extends cdk.Stack {
 
     // Création de l'API Gateway
     this.api = new apigateway.RestApi(this, 'AWSPartnerAllianceSuiteApi', {
-      restApiName: 'AWS Partner Alliance Suite API',
-      description: 'AWS Partner Alliance Suite API with Cognito Authentication',
+      restApiName: 'Partner Alliance Suite on AWS API',
+      description: 'Partner Alliance Suite on AWS API with Cognito Authentication',
       defaultCorsPreflightOptions: {
         allowOrigins: ['http://localhost:5173', 'https://localhost:5173'],
         allowMethods: apigateway.Cors.ALL_METHODS,

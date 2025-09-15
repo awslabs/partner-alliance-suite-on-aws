@@ -15,7 +15,7 @@
  *   npm run reload
  *   npx ts-node scripts/reload.ts
  * 
- * @author AWS Partner Alliance Suite Team
+ * @author Partner Alliance Suite on AWS Team
  * @version 1.0.0
  */
 
@@ -91,7 +91,7 @@ function checkPrerequisites(): void {
 }
 
 async function reloadInfrastructure(): Promise<void> {
-    log('🚀 Rechargement complet de l\'infrastructure AWS Partner Alliance Suite', 'bright');
+    log('🚀 Rechargement complet de l\'infrastructure Partner Alliance Suite on AWS', 'bright');
     log(`Profil AWS: ${awsProfile}`, 'magenta');
     log('', 'reset');
 

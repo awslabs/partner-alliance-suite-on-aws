@@ -113,7 +113,7 @@
 </script>
 
 <svelte:head>
-  <title>{pageTitle} - AWS Partner Alliance Suite</title>
+  <title>{pageTitle} - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <PageHeader 

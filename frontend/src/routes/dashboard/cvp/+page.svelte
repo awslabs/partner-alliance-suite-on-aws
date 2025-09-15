@@ -66,7 +66,7 @@
 </script>
 
 <svelte:head>
-  <title>CVP - AWS Partner Alliance Suite</title>
+  <title>CVP - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <PageHeader

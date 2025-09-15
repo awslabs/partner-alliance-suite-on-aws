@@ -1,5 +1,5 @@
 <script lang="ts">
-  export let title: string = "AWS Partner Alliance Suite";
+  export let title: string = "Partner Alliance Suite on AWS";
   export let subtitle: string = "Plateforme complète de gestion et d'analyse pour les partenaires AWS";
   export let description: string = "Créez, gérez et optimisez vos business plans, références clients, offres packagées et propositions de valeur avec des outils intégrés d'analyse SWOT, matrices de solutions et roadmaps stratégiques.";
   export let logoSrc: string = "/logo.png";

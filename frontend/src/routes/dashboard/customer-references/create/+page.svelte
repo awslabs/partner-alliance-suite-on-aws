@@ -37,7 +37,7 @@
 </script>
 
 <svelte:head>
-  <title>Nouvelle référence client - AWS Partner Alliance Suite</title>
+  <title>Nouvelle référence client - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <header class="bg-white shadow-sm">

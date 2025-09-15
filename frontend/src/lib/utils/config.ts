@@ -34,7 +34,7 @@ export const IDENTITY_POOL_CONFIG = {
 export const COGNITO_CUSTOMIZATION = {
   domainName: 'aws-partner-alliance-suite-dev-123456', // Will be updated by deployment script
   domainURL: 'https://aws-partner-alliance-suite-dev-123456.auth.us-east-1.amazoncognito.com', // Will be updated by deployment script
-  clientName: 'AWS Partner Alliance Suite - Application de gestion',
+  clientName: 'Partner Alliance Suite on AWS - Application de gestion',
   uiCustomized: true,
   features: {
     customBanner: true,
@@ -46,7 +46,7 @@ export const COGNITO_CUSTOMIZATION = {
 
 // Configuration de l'environnement
 export const APP_CONFIG = {
-  name: 'AWS Partner Alliance Suite Frontend',
+  name: 'Partner Alliance Suite on AWS Frontend',
   version: '1.0.0',
   environment: 'development', // development | production
   debug: true

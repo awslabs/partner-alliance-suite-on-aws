@@ -1,8 +1,8 @@
-# Documentation - AWS Partner Alliance Suite
+# Documentation - Partner Alliance Suite on AWS
 
 ## Vue d'ensemble
 
-Cette documentation complète couvre l'ensemble des fonctionnalités de l'application AWS Partner Alliance Suite, incluant l'intégration des composants dans les onglets Business Plan et la nouvelle fonctionnalité de gestion d'entreprise.
+Cette documentation complète couvre l'ensemble des fonctionnalités de l'application Partner Alliance Suite on AWS, incluant l'intégration des composants dans les onglets Business Plan et la nouvelle fonctionnalité de gestion d'entreprise.
 
 ## 📋 Table des Matières
 
@@ -218,7 +218,7 @@ Ce projet est sous licence propriétaire. Tous droits réservés.
 
 **Dernière mise à jour :** Janvier 2025  
 **Version de la documentation :** 1.0.0  
-**Équipe :** AWS Partner Alliance Suite Development Team
+**Équipe :** Partner Alliance Suite on AWS Development Team
 ##
  🎉 Documentation Terminée avec Succès !
 

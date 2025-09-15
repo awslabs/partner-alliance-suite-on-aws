@@ -2,7 +2,7 @@
 
 ## Vue d'Ensemble
 
-Ce document décrit les tests end-to-end implémentés pour valider le workflow complet de la fonctionnalité Entreprise dans l'application AWS Partner Alliance Suite.
+Ce document décrit les tests end-to-end implémentés pour valider le workflow complet de la fonctionnalité Entreprise dans l'application Partner Alliance Suite on AWS.
 
 ## Tests Implémentés
 

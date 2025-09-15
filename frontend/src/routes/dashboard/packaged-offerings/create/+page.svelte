@@ -58,7 +58,7 @@
 </script>
 
 <svelte:head>
-  <title>Nouvelle offre packagée - AWS Partner Alliance Suite</title>
+  <title>Nouvelle offre packagée - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <PageHeader

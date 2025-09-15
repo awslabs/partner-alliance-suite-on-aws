@@ -112,7 +112,7 @@ async function testRoadmapExport() {
     // Générer le PPTX
     const pptxBuffer = await roadmapPptxService.generatePptx(
       mockRoadmapData,
-      'AWS Partner Alliance Suite',
+      'Partner Alliance Suite on AWS',
       { customTitle: 'Roadmap de Développement 2024' }
     );
 

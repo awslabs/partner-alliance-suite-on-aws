@@ -2,7 +2,7 @@
 
 ## Vue d'Ensemble
 
-Ce document définit les standards et bonnes pratiques pour tous les exports PPTX dans l'application AWS Partner Alliance Suite. Ces standards sont basés sur la structure XML OpenXML validée et fonctionnelle.
+Ce document définit les standards et bonnes pratiques pour tous les exports PPTX dans l'application Partner Alliance Suite on AWS. Ces standards sont basés sur la structure XML OpenXML validée et fonctionnelle.
 
 ## 🚨 PROBLÈME RÉSOLU : Corruption Base64
 

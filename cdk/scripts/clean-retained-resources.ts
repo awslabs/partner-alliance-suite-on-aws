@@ -15,7 +15,7 @@
  * 
  * ⚠️  ATTENTION: Ce script supprime définitivement les ressources AWS
  * 
- * @author AWS Partner Alliance Suite Team
+ * @author Partner Alliance Suite on AWS Team
  * @version 2.2.0
  */
 

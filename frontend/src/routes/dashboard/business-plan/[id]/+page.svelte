@@ -144,7 +144,7 @@
 
 <svelte:head>
   <title>
-    {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - AWS Partner Alliance Suite
+    {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 

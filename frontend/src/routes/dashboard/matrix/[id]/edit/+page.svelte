@@ -141,7 +141,7 @@
 
 <svelte:head>
   <title>
-    {$currentMatrix ? `Modifier ${$currentMatrix.name}` : 'Modifier matrice'} - AWS Partner Alliance Suite
+    {$currentMatrix ? `Modifier ${$currentMatrix.name}` : 'Modifier matrice'} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 

@@ -35,7 +35,7 @@
 </script>
 
 <svelte:head>
-  <title>Nouvelle désignation APN - AWS Partner Alliance Suite</title>
+  <title>Nouvelle désignation APN - Partner Alliance Suite on AWS</title>
   <meta name="description" content="Créer une nouvelle désignation AWS Partner Network" />
 </svelte:head>
 

@@ -67,7 +67,7 @@
 </script>
 
 <svelte:head>
-  <title>Références Clients - AWS Partner Alliance Suite</title>
+  <title>Références Clients - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <PageHeader 

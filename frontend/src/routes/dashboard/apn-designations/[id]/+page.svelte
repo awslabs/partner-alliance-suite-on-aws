@@ -156,7 +156,7 @@
 
 <svelte:head>
   <title>
-    {designation ? `${designation.nom} - Désignations APN` : 'Désignation APN'} - AWS Partner Alliance Suite
+    {designation ? `${designation.nom} - Désignations APN` : 'Désignation APN'} - Partner Alliance Suite on AWS
   </title>
   <meta name="description" content="Détails d'une désignation AWS Partner Network" />
 </svelte:head>

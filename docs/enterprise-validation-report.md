@@ -2,7 +2,7 @@
 
 ## Vue d'Ensemble
 
-Ce rapport présente l'état de validation complet de la fonctionnalité Entreprise dans AWS Partner Alliance Suite, incluant les résultats des tests, l'analyse de performance et les recommandations de sécurité.
+Ce rapport présente l'état de validation complet de la fonctionnalité Entreprise dans Partner Alliance Suite on AWS, incluant les résultats des tests, l'analyse de performance et les recommandations de sécurité.
 
 ## 📊 Résumé Exécutif
 
@@ -379,4 +379,4 @@ La fonctionnalité apporte une **valeur métier significative** et améliore con
 
 **Rapport généré le :** 9 septembre 2025  
 **Version :** 1.0.0  
-**Équipe :** AWS Partner Alliance Suite Development Team
+**Équipe :** Partner Alliance Suite on AWS Development Team

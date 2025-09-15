@@ -58,7 +58,7 @@
         return;
       }
     } catch (err) {
-      logger.warn("Erreur vérification entreprise existante:", err);
+      logger.warn("Erreur vérification entreprise existante:", err as Error);
     }
   });
 
@@ -243,7 +243,7 @@
 </script>
 
 <svelte:head>
-  <title>{pageTitle} - AWS Partner Alliance Suite</title>
+  <title>{pageTitle} - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <PageHeader title={pageTitle} {actions} {breadcrumbItems} />
@@ -288,7 +288,7 @@
           className="text-primary mx-auto mb-4"
         />
         <h2 class="card-title text-xl justify-center mb-2">
-          Bienvenue dans AWS Partner Alliance Suite
+          Bienvenue dans Partner Alliance Suite on AWS
         </h2>
         <p class="text-base-content/70 max-w-2xl mx-auto mb-6">
           Pour commencer, configurez les informations de votre entreprise. Ces

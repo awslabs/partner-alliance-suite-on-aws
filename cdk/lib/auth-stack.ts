@@ -78,14 +78,14 @@ export class AuthStack extends cdk.Stack {
     const resourceServer = new cognito.UserPoolResourceServer(this, 'ApiResourceServer', {
       userPool: this.userPool,
       identifier: 'aws-partner-alliance-suite-api',
-      userPoolResourceServerName: 'AWS Partner Alliance Suite API',
+      userPoolResourceServerName: 'Partner Alliance Suite on AWS API',
       scopes: [readScope, writeScope, adminScope],
     });
 
     // User Pool Client avec configuration pour API Gateway
     this.userPoolClient = new cognito.UserPoolClient(this, 'UserPoolClient', {
       userPool: this.userPool,
-      userPoolClientName: 'AWS Partner Alliance Suite - Application de gestion',
+      userPoolClientName: 'Partner Alliance Suite on AWS - Application de gestion',
       generateSecret: false, // Pour les applications frontend
       authFlows: {
         userSrp: true,
@@ -223,7 +223,7 @@ export class AuthStack extends cdk.Stack {
     });
 
     new cdk.CfnOutput(this, 'UserPoolClientName', {
-      value: this.userPoolClient.userPoolClientName || 'AWS Partner Alliance Suite - Application de gestion',
+      value: this.userPoolClient.userPoolClientName || 'Partner Alliance Suite on AWS - Application de gestion',
       description: 'Cognito User Pool Client Name',
       exportName: 'UserPoolClientName',
     });

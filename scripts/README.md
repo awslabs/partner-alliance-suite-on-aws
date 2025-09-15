@@ -1,4 +1,4 @@
-# Scripts Unifiés - AWS Partner Alliance Suite
+# Scripts Unifiés - Partner Alliance Suite on AWS
 
 Ce répertoire contient les scripts unifiés pour gérer l'ensemble du projet.
 

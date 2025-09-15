@@ -2,7 +2,7 @@
 
 ## Vue d'Ensemble
 
-Ce plan d'implémentation détaille les tâches de développement pour créer la fonctionnalité Entreprise dans l'application AWS Partner Alliance Suite. L'implémentation suit une approche test-driven avec une progression incrémentale, en commençant par les fondations backend puis en construisant l'interface utilisateur.
+Ce plan d'implémentation détaille les tâches de développement pour créer la fonctionnalité Entreprise dans l'application Partner Alliance Suite on AWS. L'implémentation suit une approche test-driven avec une progression incrémentale, en commençant par les fondations backend puis en construisant l'interface utilisateur.
 
 ## Tâches d'Implémentation
 
