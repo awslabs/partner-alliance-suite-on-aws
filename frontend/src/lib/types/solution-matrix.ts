@@ -69,6 +69,12 @@ export interface CreateSolutionMatrixRequest {
   horizontals: string[]; // Gammes de services (affichées en lignes)
   status?: SolutionMatrixStatus;
   businessPlanId?: string; // Association avec un Business Plan
+  title?: string; // Alias pour name
+  enterpriseContext?: {
+    name: string;
+    sector?: string;
+    size?: string;
+  };
 }
 
 export interface UpdateSolutionMatrixRequest extends Partial<CreateSolutionMatrixRequest> {

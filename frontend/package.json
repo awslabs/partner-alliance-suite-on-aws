@@ -21,8 +21,12 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage",
-		"svg": "node scripts/svg-complete.js",
-		"svg:verify-bootstrap": "node scripts/verify-bootstrap-icons.js"
+		"svg": "node scripts/svg-unified.js",
+		"svg:verify": "node scripts/svg-unified.js verify",
+		"svg:find": "node scripts/svg-unified.js find",
+		"svg:docs": "node scripts/svg-unified.js docs",
+		"svg:clean": "node scripts/svg-unified.js clean",
+		"svg:optimize": "node scripts/svg-unified.js optimize"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^6.0.0",

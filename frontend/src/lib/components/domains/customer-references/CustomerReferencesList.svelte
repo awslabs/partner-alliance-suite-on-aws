@@ -30,8 +30,7 @@
   }>();
 
   let selectedItems: Set<string> = new Set();
-  let showDeleteConfirm = false;
-  let itemToDelete: CustomerReference | null = null;
+  // Modales supprimées - utilisation de confirmations natives selon les règles UX
 
   const handleSelectAll = (event: Event) => {
     const target = event.target as HTMLInputElement;
@@ -54,21 +53,14 @@
   };
 
   const handleDelete = (item: CustomerReference) => {
-    itemToDelete = item;
-    showDeleteConfirm = true;
-  };
-
-  const confirmDelete = () => {
-    if (itemToDelete) {
-      dispatch("delete", { id: itemToDelete.id });
-      showDeleteConfirm = false;
-      itemToDelete = null;
+    // Confirmation native selon les règles UX (pas de modale)
+    const confirmed = confirm(
+      `Êtes-vous sûr de vouloir supprimer la référence client "${item.clientName}" ?\n\nCette action est irréversible.`
+    );
+    
+    if (confirmed) {
+      dispatch("delete", { id: item.id });
     }
-  };
-
-  const cancelDelete = () => {
-    showDeleteConfirm = false;
-    itemToDelete = null;
   };
 
   const formatDate = (dateString: string) => {
@@ -254,19 +246,4 @@
   </div>
 </div>
 
-<!-- Modal de confirmation de suppression -->
-{#if showDeleteConfirm && itemToDelete}
-  <div class="modal modal-open">
-    <div class="modal-box">
-      <h3 class="font-bold text-lg">Confirmer la suppression</h3>
-      <p class="py-4">
-        Êtes-vous sûr de vouloir supprimer la référence client <strong>{itemToDelete.clientName}</strong> ?
-      </p>
-      <p class="text-error text-sm">Cette action est irréversible.</p>
-      <div class="modal-action">
-        <button class="btn btn-outline" on:click={cancelDelete}>Annuler</button>
-        <button class="btn btn-error" on:click={confirmDelete}>Supprimer</button>
-      </div>
-    </div>
-  </div>
-{/if}
+<!-- Modal de confirmation supprimé - utilisation de confirm() natif selon les règles UX -->

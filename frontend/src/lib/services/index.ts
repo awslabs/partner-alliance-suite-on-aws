@@ -8,6 +8,7 @@ export * from './customer-references.service';
 export * from './cvp.service';
 export * from './error-handler.service';
 export * from './export.service';
+export * from './export-base.service';
 export * from './navigation.service';
 export { NavigationContextService } from './navigation-context.service';
 export * from './narrative.service';

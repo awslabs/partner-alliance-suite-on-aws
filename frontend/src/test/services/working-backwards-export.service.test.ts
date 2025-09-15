@@ -112,8 +112,8 @@ describe('WorkingBackwardsExportService', () => {
     vi.spyOn(document.body, 'appendChild').mockImplementation(() => mockLink as any);
     vi.spyOn(document.body, 'removeChild').mockImplementation(() => mockLink as any);
 
-    // Mock de la méthode downloadFile pour éviter les problèmes asynchrones
-    vi.spyOn(WorkingBackwardsExportService as any, 'downloadFile').mockImplementation(() => {
+    // Mock de la méthode downloadBlob de la classe de base
+    vi.spyOn(WorkingBackwardsExportService as any, 'downloadBlob').mockImplementation(() => {
       // Ne fait rien dans les tests
     });
   });
@@ -213,7 +213,7 @@ describe('WorkingBackwardsExportService', () => {
 
       await expect(
         WorkingBackwardsExportService.exportToPptx('test-cvp-001')
-      ).rejects.toThrow('Server error');
+      ).rejects.toThrow('Erreur lors de l\'export: API Error');
     });
 
     it('should trigger file download', async () => {
@@ -225,10 +225,10 @@ describe('WorkingBackwardsExportService', () => {
 
       await WorkingBackwardsExportService.exportToPptx('test-cvp-001');
 
-      // Vérifier que la méthode downloadFile a été appelée
-      expect(WorkingBackwardsExportService['downloadFile']).toHaveBeenCalledWith(
+      // Vérifier que la méthode downloadBlob a été appelée
+      expect(WorkingBackwardsExportService['downloadBlob']).toHaveBeenCalledWith(
         mockBlob,
-        expect.stringContaining('Working_Backwards_Test_Working_Backwards_Analysis')
+        expect.stringContaining('Working_Backwards_Analysis_Test_Working_Backwards_Analysis')
       );
     });
 
@@ -264,37 +264,8 @@ describe('WorkingBackwardsExportService', () => {
     });
   });
 
-  describe('generateFileName', () => {
-    it('should generate correct filename with default format', () => {
-      const fileName = (WorkingBackwardsExportService as any).generateFileName(
-        'Mon Analyse Test',
-        'pptx',
-        {}
-      );
-
-      expect(fileName).toMatch(/^Working_Backwards_Mon_Analyse_Test_\d{4}-\d{2}-\d{2}\.pptx$/);
-    });
-
-    it('should generate filename with custom title', () => {
-      const fileName = (WorkingBackwardsExportService as any).generateFileName(
-        'Mon Analyse Test',
-        'pptx',
-        { customTitle: 'Titre Personnalisé' }
-      );
-
-      expect(fileName).toMatch(/^Working_Backwards_Mon_Analyse_Test_Titre_Personnalis__\d{4}-\d{2}-\d{2}\.pptx$/);
-    });
-
-    it('should sanitize special characters in filename', () => {
-      const fileName = (WorkingBackwardsExportService as any).generateFileName(
-        'Analyse avec <caractères> spéciaux & "guillemets"',
-        'pptx',
-        {}
-      );
-
-      expect(fileName).toMatch(/^Working_Backwards_Analyse_avec__caract_res__sp_ciaux____guillemets__\d{4}-\d{2}-\d{2}\.pptx$/);
-    });
-  });
+  // Tests pour generateFileName supprimés car la méthode n'existe plus
+  // La génération de nom de fichier est maintenant gérée par la classe de base
 
   describe('estimateFileSize', () => {
     it('should return 0 for missing data', () => {
@@ -325,20 +296,6 @@ describe('WorkingBackwardsExportService', () => {
     });
   });
 
-  describe('validateExportOptions', () => {
-    it('should return empty array for valid options', () => {
-      const errors = WorkingBackwardsExportService.validateExportOptions({
-        customTitle: 'Titre valide',
-        includeVotes: true,
-        includeConnections: false
-      });
-
-      expect(errors).toEqual([]);
-    });
-
-    it('should return empty array for empty options', () => {
-      const errors = WorkingBackwardsExportService.validateExportOptions({});
-      expect(errors).toEqual([]);
-    });
-  });
+  // Tests pour validateExportOptions supprimés car la méthode n'existe plus
+  // La validation est maintenant gérée par la classe de base
 });

@@ -1,9 +1,5 @@
 # Scripts Partner Alliance Suite on AWS
 
-## Vue d'ensemble
-
-Ce répertoire contient tous les scripts utilitaires pour l'application Partner Alliance Suite on AWS.
-
 ## 🚀 Démarrage Rapide
 
 ### Configuration Initiale Complète
@@ -12,66 +8,53 @@ Ce répertoire contient tous les scripts utilitaires pour l'application Partner 
 npm run reload
 ```
 
-### Configuration Étape par Étape
-```bash
-# 1. Déployer l'infrastructure
-npm run deploy
-
-# 2. Générer la configuration frontend
-npm run generate-frontend-config
-
-# 3. Créer un utilisateur de test
-npm run create-test-user
-
-# 4. Générer des données de démonstration
-npm run generate-demo-content
-```
-
 ## 📋 Scripts Disponibles
 
-### 🏗️ Infrastructure
-- `npm run reload` - Rechargement complet de l'infrastructure
-- `npm run deploy` - Déploiement de l'infrastructure
-- `npm run destroy` - Destruction de l'infrastructure
-- `npm run clean-retained-resources` - Nettoyage des ressources AWS
+### Génération de Données
+| Script | Commande | Description |
+|--------|----------|-------------|
+| **Génération Complète** | `npm run generate-demo-content` | Génère toutes les données de démonstration |
+| **Génération Complète (Test)** | `npm run generate-demo-content:dry-run` | Mode test sans insertion en base |
+| **🏢 Génération Enterprise** | `npm run generate-enterprise-demo` | Génère une entreprise de démonstration réaliste |
+| **🏢 Génération Enterprise (Test)** | `npm run generate-enterprise-demo:dry-run` | Mode test Enterprise sans insertion |
 
-### ⚙️ Configuration
-- `npm run generate-frontend-config` - Configuration frontend depuis les stacks AWS
-- `npm run create-test-user` - Création d'utilisateur de test Cognito
+### Nettoyage et Maintenance
+| Script | Commande | Description |
+|--------|----------|-------------|
+| **Nettoyage Complet** | `npm run clean-tables-content` | Nettoie toutes les tables DynamoDB |
+| **Nettoyage Complet (Force)** | `npm run clean-tables-content:force` | Sans confirmation |
+| **Nettoyage Ressources** | `npm run clean-retained-resources` | Nettoie les ressources AWS retenues |
 
-### 📊 Données de Démonstration
-- `npm run generate-demo-content` - Génération complète des données (inclut Enterprise)
-- `npm run generate-enterprise-demo` - Génération spécifique Enterprise
-- `npm run generate-enterprise-demo:dry-run` - Test génération Enterprise
-- `npm run clean-tables-content` - Nettoyage des tables DynamoDB
-- `npm run check-tables-status` - Vérification de l'état des tables
+### Configuration et Déploiement
+| Script | Commande | Description |
+|--------|----------|-------------|
+| **Déploiement** | `npm run deploy` | Déploie l'infrastructure AWS |
+| **Déploiement Hot** | `npm run deploy:hot` | Déploiement avec hotswap |
+| **Configuration Frontend** | `npm run generate-frontend-config` | Génère la config frontend |
+| **Création Utilisateur Test** | `npm run create-test-user` | Crée un utilisateur de test |
 
-### 🔧 Utilitaires de Développement
-- `pptx-utils/` - Utilitaires pour génération et validation PPTX
-  - `generate-swot-pptx.ts` - Générateur de référence SWOT PPTX
-  - `test-pptx-validity.ts` - Validateur de fichiers PPTX
+### Utilitaires
+| Script | Commande | Description |
+|--------|----------|-------------|
+| **Rechargement Complet** | `npm run reload` | Rechargement complet de l'environnement |
+| **Nettoyage JS** | `npm run clean-src-js` | Nettoie les fichiers JS générés |
 
-## 📖 Documentation Détaillée
+## 📚 Documentation Détaillée
 
-Pour plus d'informations sur les scripts spécifiques :
+Pour plus de détails sur des scripts spécifiques :
+- **Enterprise Demo** : Voir les commentaires dans `generate-enterprise-demo.ts`
+- **TypeScript Scripts** : Tous les scripts utilisent TypeScript avec ts-node
+- **Reload Process** : Voir les commentaires dans `reload.ts`
 
-- [Utilitaires PPTX](./pptx-utils/README.md) - Génération et validation PowerPoint
-- [Scripts TypeScript](./README_TYPESCRIPT_SCRIPTS.md) - Guide des scripts TypeScript
-- [Rechargement Infrastructure](./README_RELOAD.md) - Guide de rechargement complet
+## 🔧 Configuration
 
-- **[SCRIPTS_SUMMARY.md](./SCRIPTS_SUMMARY.md)** - Résumé complet de tous les scripts disponibles
-- **[README_TYPESCRIPT_SCRIPTS.md](./README_TYPESCRIPT_SCRIPTS.md)** - Scripts TypeScript (configuration, utilisateurs)
-- **[README_RELOAD.md](./README_RELOAD.md)** - Script de rechargement complet
+Assurez-vous d'avoir configuré votre profil AWS :
+```bash
+aws configure --profile dev
+```
 
-## 🔧 Dépannage Rapide
+## ⚠️ Notes Importantes
 
-| Problème | Solution |
-|----------|----------|
-| Table manquante | `npm run deploy` |
-| Données incohérentes | `npm run clean-tables-content:force` |
-| Erreur de compilation | `npm run build` |
-| Permissions AWS | `aws configure --profile dev` |
-
----
-
-**Dernière mise à jour :** Décembre 2024
+- Utilisez toujours les modes `dry-run` pour tester avant l'exécution réelle
+- Les scripts de nettoyage sont irréversibles
+- Le rechargement complet peut prendre plusieurs minutes

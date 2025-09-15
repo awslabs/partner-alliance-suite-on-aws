@@ -1,10 +1,8 @@
-import { apiService } from './api.service';
+import { BaseExportService, type BaseExportOptions } from './export-base.service';
 import type { SwotItem } from '$lib/types/domains.types';
 import type { BusinessPlan } from '$lib/types/business-plan';
-import { logger } from '$lib/utils/logger';
 
-export interface SwotExportOptions {
-    customTitle?: string;
+export interface SwotExportOptions extends BaseExportOptions {
     includeActionPlans?: boolean;
 }
 
@@ -25,7 +23,7 @@ export interface SwotExportRequest {
     options: SwotExportOptions;
 }
 
-export class SwotExportService {
+export class SwotExportService extends BaseExportService {
     /**
      * Exporte une analyse SWOT en format PPTX
      */
@@ -35,33 +33,22 @@ export class SwotExportService {
         swotItems: SwotItem[],
         options: SwotExportOptions = {}
     ): Promise<void> {
-        if (!businessPlan) {
-            throw new Error('Aucun Business Plan chargé pour l\'export');
-        }
+        // Validation spécifique SWOT
+        this.validateSwotData(businessPlan, swotItems);
 
-        // Validation des champs requis
-        if (!businessPlan.id || !businessPlan.title) {
-            throw new Error('Données de Business Plan incomplètes (id ou title manquant)');
-        }
-
-        if (!Array.isArray(swotItems)) {
-            throw new Error('Les données SWOT doivent être un tableau');
-        }
-
-        // Nettoyer les données de Business Plan pour correspondre au backend
-        const cleanBusinessPlanData: BusinessPlanForExport = {
-            id: businessPlan.id,
-            title: businessPlan.title,
-            date: businessPlan.date,
-            createdAt: businessPlan.createdAt || new Date().toISOString(),
-            updatedAt: businessPlan.updatedAt || new Date().toISOString(),
-            createdBy: businessPlan.createdBy,
-            updatedBy: businessPlan.createdBy // Utiliser createdBy comme fallback
-        };
+        const filename = this.generateFilename('SWOT_Analysis', businessPlan.title);
 
         // Préparer les données d'export
         const exportRequest: SwotExportRequest = {
-            businessPlanData: cleanBusinessPlanData,
+            businessPlanData: {
+                id: businessPlan.id,
+                title: businessPlan.title,
+                date: businessPlan.date,
+                createdAt: businessPlan.createdAt || new Date().toISOString(),
+                updatedAt: businessPlan.updatedAt || new Date().toISOString(),
+                createdBy: businessPlan.createdBy,
+                updatedBy: businessPlan.createdBy
+            },
             swotItemsData: swotItems,
             options: {
                 includeActionPlans: true,
@@ -69,96 +56,29 @@ export class SwotExportService {
             }
         };
 
-        try {
-            logger.debug("Starting SWOT export...", {
-                businessPlanId,
-                swotItemsCount: swotItems.length,
-                exportRequest: JSON.stringify(exportRequest, null, 2)
-            });
-
-            // Appel API pour générer le PPTX (endpoint backend)
-            const response = await apiService.postDownloadFile(
-                `/business-plans/${businessPlanId}/swot-export/pptx`,
-                exportRequest
-            );
-
-            // Télécharger le fichier
-            const fileName = this.generateFileName(businessPlan.title, 'pptx', options);
-            this.downloadFile(response, fileName);
-
-            logger.debug("SWOT export completed successfully");
-
-        } catch (error: any) {
-            logger.error("Error occurred during SWOT export", error);
-            throw new Error(
-                error.response?.data?.message ||
-                'Erreur lors de la génération du fichier SWOT PPTX'
-            );
-        }
+        // Utiliser la méthode de base pour l'export
+        await this.performExport(
+            `/business-plans/${businessPlanId}/swot-export/pptx`,
+            exportRequest,
+            filename
+        );
     }
 
     /**
-     * Génère le nom du fichier d'export
+     * Validation spécifique pour les données SWOT
      */
-    private static generateFileName(
-        businessPlanTitle: string,
-        format: string,
-        options: SwotExportOptions
-    ): string {
-        const sanitizedName = businessPlanTitle.replace(/[^a-zA-Z0-9\-_]/g, '_');
-        const timestamp = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
-
-        let suffix = '';
-        if (options.customTitle) {
-            const sanitizedCustomTitle = options.customTitle.replace(/[^a-zA-Z0-9\-_]/g, '_');
-            suffix = `_${sanitizedCustomTitle}`;
+    private static validateSwotData(businessPlan: BusinessPlan, swotItems: SwotItem[]): void {
+        if (!businessPlan) {
+            throw new Error('Aucun Business Plan chargé pour l\'export');
         }
 
-        return `SWOT_Analysis_${sanitizedName}${suffix}_${timestamp}.${format}`;
-    }
+        if (!businessPlan.id || !businessPlan.title) {
+            throw new Error('Données de Business Plan incomplètes (id ou title manquant)');
+        }
 
-    /**
-     * Télécharge un fichier blob
-     */
-    private static downloadFile(blob: Blob, fileName: string): void {
-        
-        // Vérifier la signature avant téléchargement
-        blob.arrayBuffer().then(arrayBuffer => {
-            const bytes = new Uint8Array(arrayBuffer);
-            const signature = Array.from(bytes.slice(0, 4))
-                .map(b => b.toString(16).padStart(2, '0'))
-                .join('');
-            
-            
-            if (signature !== '504b0304') {
-                console.error('❌ SWOT: Blob corrompu détecté avant téléchargement !');
-            }
-        });
-        
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = fileName;
-
-        // Ajouter temporairement au DOM pour déclencher le téléchargement
-        document.body.appendChild(link);
-        link.click();
-
-        // Nettoyer
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
-    }
-
-    /**
-     * Valide les options d'export
-     */
-    static validateExportOptions(options: SwotExportOptions): string[] {
-        const errors: string[] = [];
-
-        // Pour l'instant, pas de validation spécifique nécessaire
-        // Toutes les options sont optionnelles
-
-        return errors;
+        if (!Array.isArray(swotItems)) {
+            throw new Error('Les données SWOT doivent être un tableau');
+        }
     }
 
     /**
@@ -173,16 +93,13 @@ export class SwotExportService {
         // - Plans d'action : ~0.001 MB par plan
 
         let estimatedSize = 0.2; // Base PPTX
-
-        // Compter les éléments SWOT
         estimatedSize += swotItems.length * 0.003;
 
-        // Compter les plans d'action
         const actionPlansCount = swotItems.reduce((sum, item) => {
             return sum + (item.actionPlan && item.actionPlan.trim() ? 1 : 0);
         }, 0);
         estimatedSize += actionPlansCount * 0.001;
 
-        return Math.round(estimatedSize * 100) / 100; // Arrondir à 2 décimales
+        return Math.round(estimatedSize * 100) / 100;
     }
 }
