@@ -3,6 +3,7 @@
   import { logger } from "$lib/utils/logger";
   import { dashboardMetrics, dashboardActions } from "$lib/stores/dashboard-metrics";
   import MetricCard from "$lib/components/dashboard/MetricCard.svelte";
+  import Hero from "$lib/components/ui/Hero.svelte";
 
   onMount(() => {
     logger.debug("Dashboard chargé avec authentification");
@@ -64,15 +65,18 @@
   ];
 </script>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">Dashboard</h1>
-  </div>
-</header>
+<!-- Hero Section -->
+<Hero />
 
 <main>
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="container mx-auto p-6 max-w-7xl space-y-8">
+    <!-- Section titre pour les métriques -->
+    <div class="mb-8">
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">Vos outils de gestion</h2>
+      <p class="text-gray-600">Accédez rapidement à tous vos modules de travail</p>
+    </div>
+    
+    <div class="container mx-auto max-w-7xl space-y-8">
       
       <!-- Ligne 1: Portfolio -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

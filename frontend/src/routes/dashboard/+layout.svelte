@@ -96,7 +96,7 @@
           <div class="shrink-0">
             <img
               class="size-8"
-              src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=orange&shade=500"
+              src="/logo.png"
               alt="AWS Partner Alliance Suite"
             />
           </div>
