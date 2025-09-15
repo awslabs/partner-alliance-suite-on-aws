@@ -1,6 +1,8 @@
 // Types pour la Solution Matrix côté frontend
 // Synchronisés avec cdk/src/shared/types/index.ts
 
+import type { CustomerReference, PackagedOffering } from './domains.types';
+
 export type SolutionMatrixStatus = 'draft' | 'published' | 'archived';
 
 export interface LinkedEntity {
@@ -90,8 +92,8 @@ export interface UpdateCellContentRequest {
 }
 
 export interface LinkedDataResponse {
-  customerReferences: any[]; // TODO: Importer les types depuis customer-references
-  packagedOfferings: any[];  // TODO: Importer les types depuis packaged-offerings
+  customerReferences: CustomerReference[];
+  packagedOfferings: PackagedOffering[];
 }
 
 export interface ValidateLinksRequest {
