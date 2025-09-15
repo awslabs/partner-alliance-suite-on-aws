@@ -13,7 +13,6 @@ export { NavigationContextService } from './navigation-context.service';
 export * from './narrative.service';
 export * from './narrative-export.service';
 export * from './packaged-offerings.service';
-export * from './performance-optimizer.service';
 export * from './solution-matrix.service';
 export * from './swot.service';
 export * from './tab-data-manager.service';

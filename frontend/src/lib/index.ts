@@ -1,1 +1,2 @@
-// place files you want to import through the `$lib` alias in this folder.
+// Barrel exports for $lib alias
+// Add exports here as needed
