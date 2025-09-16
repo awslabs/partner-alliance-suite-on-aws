@@ -228,9 +228,7 @@ Exemples:
 }
 
 // Exécution du script
-if (require.main === module) {
-  const options = parseArgs();
-  runValidation(options);
-}
+const options = parseArgs();
+runValidation(options);
 
 export { runValidation };

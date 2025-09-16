@@ -28,6 +28,8 @@
 		"svg:clean": "node scripts/svg-unified.js clean",
 		"svg:optimize": "node scripts/svg-unified.js optimize",
 		"i18n": "npx ts-node src/lib/i18n/tools/cli/index.ts",
+		"i18n:compress": "npx ts-node src/lib/i18n/scripts/compress-translations.ts",
+		"i18n:compress:prod": "npx ts-node src/lib/i18n/scripts/compress-translations.ts --remove-metadata --compress-keys",
 		"i18n:audit": "npx ts-node src/lib/i18n/tools/cli/audit.ts",
 		"i18n:validate": "npx ts-node src/lib/i18n/tools/cli/validate.ts",
 		"i18n:generate": "npx ts-node src/lib/i18n/tools/cli/generate.ts",
@@ -42,7 +44,16 @@
 		"i18n:audit:ci": "npm run i18n:audit -- --format=json --output=reports/i18n-audit.json",
 		"precommit:i18n": "npm run i18n:validate && npm run i18n:audit -- --fail-on-missing",
 		"validate:translations": "npm run i18n:validate",
-		"validate:new-keys": "npm run i18n:extract -- --validate-only"
+		"validate:new-keys": "npm run i18n:extract -- --validate-only",
+		"i18n:performance": "npx tsx scripts/i18n-performance-benchmark.ts",
+		"i18n:performance:ci": "npm run i18n:performance -- --ci",
+		"test:e2e:i18n": "vitest run src/test/e2e/i18n.test.ts",
+		"test:e2e:i18n:performance": "vitest run src/test/e2e/i18n-performance.test.ts",
+		"test:e2e:i18n:accessibility": "vitest run src/test/e2e/i18n-accessibility.test.ts",
+		"test:performance": "npm run test:e2e:i18n:performance && npm run i18n:performance",
+		"test:accessibility": "npm run test:e2e:i18n:accessibility && npm run i18n:accessibility:audit",
+		"i18n:accessibility:audit": "npx tsx scripts/i18n-accessibility-audit.ts",
+		"test:i18n:complete": "npm run test:e2e:i18n && npm run test:performance && npm run test:accessibility"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^6.0.0",

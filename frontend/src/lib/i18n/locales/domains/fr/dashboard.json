@@ -1,0 +1,34 @@
+{
+  "_metadata": {
+    "domain": "dashboard",
+    "version": "1.0.0",
+    "lastUpdated": "2024-01-01T00:00:00Z",
+    "locale": "fr",
+    "description": "Traductions pour le tableau de bord principal"
+  },
+  "title": "Tableau de bord",
+  "subtitle": "Vos outils de gestion",
+  "description": "Accédez rapidement à tous vos modules de travail",
+  "metrics": {
+    "cvp": {
+      "title": "CVP",
+      "description": "Développez vos propositions de valeur client"
+    },
+    "customerReferences": {
+      "title": "Références Clients",
+      "description": "Gérez vos références clients et témoignages"
+    },
+    "packagedOfferings": {
+      "title": "Offres Packagées",
+      "description": "Administrez vos offres et configurations"
+    },
+    "apnDesignations": {
+      "title": "Désignations APN",
+      "description": "Contrôlez vos certifications et désignations"
+    },
+    "businessPlans": {
+      "title": "Business Plans",
+      "description": "Créez et gérez vos plans d'affaires stratégiques"
+    }
+  }
+}

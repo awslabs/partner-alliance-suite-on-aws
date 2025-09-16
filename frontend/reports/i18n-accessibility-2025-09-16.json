@@ -1,0 +1,3261 @@
+{
+  "timestamp": "2025-09-16T15:36:48.818Z",
+  "summary": {
+    "totalFiles": 115,
+    "totalIssues": 419,
+    "errors": 26,
+    "warnings": 262,
+    "info": 131,
+    "score": 0
+  },
+  "issues": [
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Navigation principale\"",
+      "file": "src\\test\\components\\TestNavigationComponent.svelte",
+      "element": "aria-label=\"Navigation principale\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Fil d\"",
+      "file": "src\\test\\components\\TestNavigationComponent.svelte",
+      "element": "aria-label=\"Fil d'",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Sélection de langue\"",
+      "file": "src\\test\\components\\TestI18nComponent.svelte",
+      "element": "aria-label=\"Sélection de langue\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Fil d\"",
+      "file": "src\\lib\\components\\ui\\PageHeader.svelte",
+      "element": "aria-label=\"Fil d'",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Créer une connexion\"",
+      "file": "src\\lib\\components\\swot\\SwotEditorV2.svelte",
+      "element": "aria-label=\"Créer une connexion\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Connecter ici\"",
+      "file": "src\\lib\\components\\swot\\SwotEditorV2.svelte",
+      "element": "aria-label=\"Connecter ici\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Sauvegarder\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGridSimple.svelte",
+      "element": "aria-label=\"Sauvegarder\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Annuler\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGridSimple.svelte",
+      "element": "aria-label=\"Annuler\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Modifier le groupe de clients\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGridSimple.svelte",
+      "element": "aria-label=\"Modifier le groupe de clients\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Supprimer le groupe de clients\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGridSimple.svelte",
+      "element": "aria-label=\"Supprimer le groupe de clients\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Sauvegarder\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGridSimple.svelte",
+      "element": "aria-label=\"Sauvegarder\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Annuler\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGridSimple.svelte",
+      "element": "aria-label=\"Annuler\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Modifier la gamme de services\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGridSimple.svelte",
+      "element": "aria-label=\"Modifier la gamme de services\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Supprimer la gamme de services\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGridSimple.svelte",
+      "element": "aria-label=\"Supprimer la gamme de services\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Sauvegarder\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGrid.svelte",
+      "element": "aria-label=\"Sauvegarder\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Annuler\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGrid.svelte",
+      "element": "aria-label=\"Annuler\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Modifier le groupe de clients\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGrid.svelte",
+      "element": "aria-label=\"Modifier le groupe de clients\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Supprimer le groupe de clients\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGrid.svelte",
+      "element": "aria-label=\"Supprimer le groupe de clients\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Sauvegarder\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGrid.svelte",
+      "element": "aria-label=\"Sauvegarder\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Annuler\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGrid.svelte",
+      "element": "aria-label=\"Annuler\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Modifier la gamme de services\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGrid.svelte",
+      "element": "aria-label=\"Modifier la gamme de services\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Supprimer la gamme de services\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGrid.svelte",
+      "element": "aria-label=\"Supprimer la gamme de services\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Édition du contenu de la cellule\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixCell.svelte",
+      "element": "aria-label=\"Édition du contenu de la cellule\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Modifier le texte\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixCell.svelte",
+      "element": "aria-label=\"Modifier le texte\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Supprimer le texte\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixCell.svelte",
+      "element": "aria-label=\"Supprimer le texte\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Supprimer l\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixCell.svelte",
+      "element": "aria-label=\"Supprimer l'",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Supprimer la référence client\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixCell.svelte",
+      "element": "aria-label=\"Supprimer la référence client\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Actions pour l\"",
+      "file": "src\\lib\\components\\roadmap\\ActivityActions.svelte",
+      "element": "aria-label=\"Actions pour l'",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Modifier l\"",
+      "file": "src\\lib\\components\\roadmap\\ActivityActions.svelte",
+      "element": "aria-label=\"Modifier l'",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Supprimer l\"",
+      "file": "src\\lib\\components\\roadmap\\ActivityActions.svelte",
+      "element": "aria-label=\"Supprimer l'",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Version précédente\"",
+      "file": "src\\lib\\components\\narrative\\NarrativeBlock.svelte",
+      "element": "aria-label=\"Version précédente\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Sélectionner une version\"",
+      "file": "src\\lib\\components\\narrative\\NarrativeBlock.svelte",
+      "element": "aria-label=\"Sélectionner une version\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Version suivante\"",
+      "file": "src\\lib\\components\\narrative\\NarrativeBlock.svelte",
+      "element": "aria-label=\"Version suivante\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Fermer\"",
+      "file": "src\\lib\\components\\matrix\\MatrixExportButton.svelte",
+      "element": "aria-label=\"Fermer\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Chargement en cours\"",
+      "file": "src\\lib\\components\\common\\LoadingSpinner.svelte",
+      "element": "aria-label=\"Chargement en cours\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Fermer\"",
+      "file": "src\\lib\\components\\common\\ErrorAlert.svelte",
+      "element": "aria-label=\"Fermer\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Fermer\"",
+      "file": "src\\lib\\components\\common\\EnhancedErrorAlert.svelte",
+      "element": "aria-label=\"Fermer\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Fermer le message d\"",
+      "file": "src\\lib\\components\\auth\\LoginForm.svelte",
+      "element": "aria-label=\"Fermer le message d'",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Créer une liaison\"",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwardsPostIt.svelte",
+      "element": "aria-label=\"Créer une liaison\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Supprimer la connexion\"",
+      "file": "src\\lib\\components\\domains\\working-backwards\\ConnectionLines.svelte",
+      "element": "aria-label=\"Supprimer la connexion\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Supprimer la connexion\"",
+      "file": "src\\lib\\components\\domains\\working-backwards\\ConnectionLines.svelte",
+      "element": "aria-label=\"Supprimer la connexion\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Voir les détails de completion\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanListWithCompletion.svelte",
+      "element": "aria-label=\"Voir les détails de completion\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_ARIA_LABEL",
+      "description": "Aria-label codé en dur: \"Voir les détails de completion\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanList.svelte",
+      "element": "aria-label=\"Voir les détails de completion\"",
+      "suggestion": "Remplacer par: aria-label={$_('appropriate.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_LABEL",
+      "description": "Label codé en dur: \"Modèle IA:\"",
+      "file": "src\\lib\\components\\narrative\\NarrativeBlock.svelte",
+      "element": "<label for=\"model-select\" class=\"text-sm text-gray-600 whitespace-nowrap min-w-[80px]\">Modèle IA:<",
+      "suggestion": "Remplacer par: {$_('form.label.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_LABEL",
+      "description": "Label codé en dur: \"Titre personnalisé (optionnel)\"",
+      "file": "src\\lib\\components\\matrix\\MatrixExportButton.svelte",
+      "element": "<label for=\"matrix-export-title\" class=\"block text-sm font-medium text-gray-700 mb-2\">\r\n              Titre personnalisé (optionnel)\r\n            <",
+      "suggestion": "Remplacer par: {$_('form.label.key')}"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: company-name-ai",
+      "file": "src\\routes\\dashboard\\enterprise\\setup\\+page.svelte",
+      "element": "<input\r\n              id=\"company-name-ai\"\r\n              type=\"text\"\r\n              class=\"input input-bordered join-item flex-1\"\r\n              placeholder=\"Nom de votre entreprise\"\r\n              bind:value={companyNameForAI}\r\n              on:input={handleCompanyNameChange}\r\n            />",
+      "suggestion": "Ajouter un <label for=\"company-name-ai\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: title",
+      "file": "src\\routes\\dashboard\\business-plan\\create\\+page.svelte",
+      "element": "<input\r\n                                id=\"title\"\r\n                                type=\"text\"\r\n                                class:input-error={errors.title}\r\n                                bind:value={title}\r\n                                placeholder=\"Ex: Plan Stratégique 2024, Analyse Q1 2024...\"\r\n                                disabled={isCreating}\r\n                            />",
+      "suggestion": "Ajouter un <label for=\"title\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: date",
+      "file": "src\\routes\\dashboard\\business-plan\\create\\+page.svelte",
+      "element": "<input\r\n                                id=\"date\"\r\n                                type=\"date\"\r\n                                class:input-error={errors.date}\r\n                                bind:value={date}\r\n                                disabled={isCreating}\r\n                            />",
+      "suggestion": "Ajouter un <label for=\"date\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: name",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<input\r\n            id=\"name\"\r\n            type=\"text\"\r\n            class:input-error={validationErrors.name}\r\n            bind:value={formData.name}\r\n            placeholder=\"Ex: Migration AWS complète\"\r\n          />",
+      "suggestion": "Ajouter un <label for=\"name\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: subcategory",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<input\r\n            id=\"subcategory\"\r\n            type=\"text\"\r\n            bind:value={formData.subcategory}\r\n            placeholder=\"Ex: Migration de données\"\r\n          />",
+      "suggestion": "Ajouter un <label for=\"subcategory\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: durationMin",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<input\r\n                  id=\"durationMin\"\r\n                  type=\"number\"\r\n                  min=\"1\"\r\n                  class:input-error={validationErrors.durationMin}\r\n                  bind:value={formData.duration.min}\r\n                />",
+      "suggestion": "Ajouter un <label for=\"durationMin\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: durationMax",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<input\r\n                  id=\"durationMax\"\r\n                  type=\"number\"\r\n                  min=\"1\"\r\n                  class:input-error={validationErrors.durationMax}\r\n                  bind:value={formData.duration.max}\r\n                />",
+      "suggestion": "Ajouter un <label for=\"durationMax\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: pricingAmount",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<input\r\n                  id=\"pricingAmount\"\r\n                  type=\"number\"\r\n                  min=\"0\"\r\n                  step=\"0.01\"\r\n                  class:input-error={validationErrors.pricingAmount}\r\n                  bind:value={formData.pricing.amount}\r\n                />",
+      "suggestion": "Ajouter un <label for=\"pricingAmount\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: apnSalesKitUrl",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<input\r\n                id=\"apnSalesKitUrl\"\r\n                type=\"url\"\r\n                class:input-error={validationErrors.apnSalesKitUrl}\r\n                bind:value={formData.apn.fieldReadyKit.salesKitUrl}\r\n                placeholder=\"https://private-docs.example.com/sales-kit\"\r\n              />",
+      "suggestion": "Ajouter un <label for=\"apnSalesKitUrl\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: apnTechKitUrl",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<input\r\n                id=\"apnTechKitUrl\"\r\n                type=\"url\"\r\n                class:input-error={validationErrors.apnTechKitUrl}\r\n                bind:value={formData.apn.fieldReadyKit.techKitUrl}\r\n                placeholder=\"https://private-docs.example.com/tech-kit\"\r\n              />",
+      "suggestion": "Ajouter un <label for=\"apnTechKitUrl\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: apnSolutionId",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<input\r\n            id=\"apnSolutionId\"\r\n            type=\"text\"\r\n            bind:value={formData.apn.solutionId}\r\n            placeholder=\"Ex: S-12345\"\r\n          />",
+      "suggestion": "Ajouter un <label for=\"apnSolutionId\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: documentationUrl",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<input\r\n            id=\"documentationUrl\"\r\n            type=\"url\"\r\n            class:input-error={validationErrors.documentationUrl}\r\n            bind:value={formData.documentationUrl}\r\n            placeholder=\"https://docs.example.com/offering\"\r\n          />",
+      "suggestion": "Ajouter un <label for=\"documentationUrl\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: salesSheetUrl",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<input\r\n            id=\"salesSheetUrl\"\r\n            type=\"url\"\r\n            class:input-error={validationErrors.salesSheetUrl}\r\n            bind:value={formData.salesSheetUrl}\r\n            placeholder=\"https://example.com/sales-sheet.pdf\"\r\n          />",
+      "suggestion": "Ajouter un <label for=\"salesSheetUrl\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: title",
+      "file": "src\\lib\\components\\domains\\cvp\\CVPForm.svelte",
+      "element": "<input\r\n            id=\"title\"\r\n            type=\"text\"\r\n            class:input-error={validationErrors.title}\r\n            bind:value={formData.title}\r\n            placeholder={$_('domains.cvp.form.titlePlaceholder')}\r\n            maxlength=\"200\"\r\n          />",
+      "suggestion": "Ajouter un <label for=\"title\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: clientName",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceForm.svelte",
+      "element": "<input\r\n            id=\"clientName\"\r\n            type=\"text\"\r\n            class:input-error={validationErrors.clientName}\r\n            bind:value={formData.clientName}\r\n            placeholder={$_('domains.customerReferences.form.placeholders.clientName')}\r\n          />",
+      "suggestion": "Ajouter un <label for=\"clientName\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: logoUrl",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceForm.svelte",
+      "element": "<input\r\n            id=\"logoUrl\"\r\n            type=\"url\"\r\n            class:input-error={validationErrors.logoUrl}\r\n            bind:value={formData.logoUrl}\r\n            placeholder={$_('domains.customerReferences.form.placeholders.logoUrl')}\r\n          />",
+      "suggestion": "Ajouter un <label for=\"logoUrl\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: caseStudyUrl",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceForm.svelte",
+      "element": "<input\r\n            id=\"caseStudyUrl\"\r\n            type=\"url\"\r\n            class:input-error={validationErrors.caseStudyUrl}\r\n            bind:value={formData.caseStudyUrl}\r\n            placeholder={$_('domains.customerReferences.form.placeholders.caseStudyUrl')}\r\n          />",
+      "suggestion": "Ajouter un <label for=\"caseStudyUrl\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: contactName",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceForm.svelte",
+      "element": "<input\r\n            id=\"contactName\"\r\n            type=\"text\"\r\n            bind:value={formData.contactPerson!.name}\r\n            placeholder=\"Ex: Jean Dupont\"\r\n          />",
+      "suggestion": "Ajouter un <label for=\"contactName\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: contactTitle",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceForm.svelte",
+      "element": "<input\r\n            id=\"contactTitle\"\r\n            type=\"text\"\r\n            class:input-error={validationErrors.contactTitle}\r\n            bind:value={formData.contactPerson!.title}\r\n            placeholder=\"Ex: CTO, IT Director, Chef de projet\"\r\n          />",
+      "suggestion": "Ajouter un <label for=\"contactTitle\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: contactEmail",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceForm.svelte",
+      "element": "<input\r\n            id=\"contactEmail\"\r\n            type=\"email\"\r\n            class:input-error={validationErrors.contactEmail}\r\n            bind:value={formData.contactPerson!.email}\r\n            placeholder=\"Ex: jean.dupont@entreprise.com\"\r\n          />",
+      "suggestion": "Ajouter un <label for=\"contactEmail\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: contactPhone",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceForm.svelte",
+      "element": "<input\r\n            id=\"contactPhone\"\r\n            type=\"tel\"\r\n            bind:value={formData.contactPerson!.phone}\r\n            placeholder=\"Ex: +33 1 23 45 67 89\"\r\n          />",
+      "suggestion": "Ajouter un <label for=\"contactPhone\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: projectName",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceForm.svelte",
+      "element": "<input\r\n            id=\"projectName\"\r\n            type=\"text\"\r\n            class:input-error={validationErrors.projectName}\r\n            bind:value={formData.projectName}\r\n            placeholder=\"Ex: Migration vers AWS\"\r\n          />",
+      "suggestion": "Ajouter un <label for=\"projectName\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: publishedDate",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceForm.svelte",
+      "element": "<input\r\n            id=\"publishedDate\"\r\n            type=\"date\"\r\n            bind:value={formData.publishedDate}\r\n            placeholder=\"Date de publication de la référence\"\r\n          />",
+      "suggestion": "Ajouter un <label for=\"publishedDate\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_LABEL",
+      "description": "Label codé en dur: \"Filtrer:\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanListWithCompletion.svelte",
+      "element": "<label for=\"filter-level\" class=\"text-sm font-medium text-gray-700\">Filtrer:<",
+      "suggestion": "Remplacer par: {$_('form.label.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_LABEL",
+      "description": "Label codé en dur: \"Trier par completion\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanListWithCompletion.svelte",
+      "element": "<label for=\"sort-completion\" class=\"text-sm font-medium text-gray-700\">\r\n        Trier par completion\r\n      <",
+      "suggestion": "Remplacer par: {$_('form.label.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_LABEL",
+      "description": "Label codé en dur: \"Afficher la completion\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanListWithCompletion.svelte",
+      "element": "<label for=\"show-completion\" class=\"text-sm font-medium text-gray-700\">\r\n        Afficher la completion\r\n      <",
+      "suggestion": "Remplacer par: {$_('form.label.key')}"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: nom",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationForm.svelte",
+      "element": "<input\r\n            id=\"nom\"\r\n            type=\"text\"\r\n            class:input-error={validationErrors.nom}\r\n            bind:value={formData.nom}\r\n            placeholder=\"Ex: AWS Solutions Architect Professional\"\r\n            disabled={loading}\r\n            maxlength=\"200\"\r\n          />",
+      "suggestion": "Ajouter un <label for=\"nom\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: dateObtention",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationForm.svelte",
+      "element": "<input\r\n              id=\"dateObtention\"\r\n              type=\"date\"\r\n              class:input-error={validationErrors.dateObtention}\r\n              bind:value={formData.dateObtention}\r\n              disabled={loading}\r\n            />",
+      "suggestion": "Ajouter un <label for=\"dateObtention\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "error",
+      "rule": "INPUT_MISSING_LABEL",
+      "description": "Input sans label associé: dateRenouvellement",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationForm.svelte",
+      "element": "<input\r\n              id=\"dateRenouvellement\"\r\n              type=\"date\"\r\n              class:input-error={validationErrors.dateRenouvellement}\r\n              bind:value={formData.dateRenouvellement}\r\n              disabled={loading}\r\n            />",
+      "suggestion": "Ajouter un <label for=\"dateRenouvellement\">{$_('form.label')}</label>"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\routes\\dashboard\\+page.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\test\\components\\TestI18nComponent.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\test\\components\\TestFormComponent.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H2 vers H4",
+      "file": "src\\test\\components\\TestFormComponent.svelte",
+      "element": "<h4",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Authentification en cours...\"",
+      "file": "src\\routes\\auth\\callback\\+page.svelte",
+      "element": "<h2 class=\"mt-6 text-2xl font-bold text-gray-900\">\r\n          Authentification en cours...\r\n        <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur d'authentification\"",
+      "file": "src\\routes\\auth\\callback\\+page.svelte",
+      "element": "<h3 class=\"text-sm font-medium text-red-800\">\r\n                Erreur d'authentification\r\n              <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\routes\\auth\\callback\\+page.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\matrix\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur\"",
+      "file": "src\\routes\\dashboard\\enterprise\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Erreur<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Erreur de chargement\"",
+      "file": "src\\routes\\dashboard\\enterprise\\+page.svelte",
+      "element": "<h2 class=\"text-xl font-bold text-gray-900 mb-2\">\r\n            Erreur de chargement\r\n          <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\enterprise\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Exemples PageHeader\"",
+      "file": "src\\lib\\components\\ui\\PageHeader.example.svelte",
+      "element": "<h2 class=\"text-2xl font-bold mb-6\">Exemples PageHeader<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"1. Contexte Liste\"",
+      "file": "src\\lib\\components\\ui\\PageHeader.example.svelte",
+      "element": "<h3 class=\"text-lg font-semibold mb-4\">1. Contexte Liste<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"2. Contexte Détails\"",
+      "file": "src\\lib\\components\\ui\\PageHeader.example.svelte",
+      "element": "<h3 class=\"text-lg font-semibold mb-4\">2. Contexte Détails<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"3. Contexte Édition Simple\"",
+      "file": "src\\lib\\components\\ui\\PageHeader.example.svelte",
+      "element": "<h3 class=\"text-lg font-semibold mb-4\">3. Contexte Édition Simple<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"4. Contexte Édition Avancée\"",
+      "file": "src\\lib\\components\\ui\\PageHeader.example.svelte",
+      "element": "<h3 class=\"text-lg font-semibold mb-4\">4. Contexte Édition Avancée<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"5. Sans Actions\"",
+      "file": "src\\lib\\components\\ui\\PageHeader.example.svelte",
+      "element": "<h3 class=\"text-lg font-semibold mb-4\">5. Sans Actions<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"6. Titre Seul\"",
+      "file": "src\\lib\\components\\ui\\PageHeader.example.svelte",
+      "element": "<h3 class=\"text-lg font-semibold mb-4\">6. Titre Seul<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\lib\\components\\ui\\PageHeader.example.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H1 vers H3",
+      "file": "src\\lib\\components\\ui\\GenericList.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Analyse SWOT V2\"",
+      "file": "src\\lib\\components\\swot\\SwotEditorV2.svelte",
+      "element": "<h2 class=\"text-2xl font-bold text-gray-900\">Analyse SWOT V2<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\lib\\components\\swot\\SwotEditorV2.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\lib\\components\\swot\\SwotEditor.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Aucune matrice sélectionnée\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixEditor.svelte",
+      "element": "<h3 class=\"text-lg font-medium text-gray-700 mb-2\">\r\n        Aucune matrice sélectionnée\r\n      <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixEditor.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Ajouter un élément :\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixCell.svelte",
+      "element": "<h4 class=\"text-sm font-medium text-gray-700 mb-2\">\r\n            Ajouter un élément :\r\n          <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Sélectionner une offre packagée :\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixCell.svelte",
+      "element": "<h4 class=\"text-sm font-medium text-gray-700\">\r\n            Sélectionner une offre packagée :\r\n          <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Sélectionner une référence client :\"",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixCell.svelte",
+      "element": "<h4 class=\"text-sm font-medium text-gray-700\">\r\n            Sélectionner une référence client :\r\n          <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H4",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixCell.svelte",
+      "element": "<h4",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\lib\\components\\roadmap\\RoadmapToolbar.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Configuration de la période\"",
+      "file": "src\\lib\\components\\roadmap\\RoadmapEditor.svelte",
+      "element": "<h2 class=\"card-title\">Configuration de la période<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Chantiers\"",
+      "file": "src\\lib\\components\\roadmap\\RoadmapEditor.svelte",
+      "element": "<h2 class=\"card-title\">Chantiers<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Activités\"",
+      "file": "src\\lib\\components\\roadmap\\RoadmapEditor.svelte",
+      "element": "<h4 class=\"font-medium\">Activités<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Milestones\"",
+      "file": "src\\lib\\components\\roadmap\\RoadmapEditor.svelte",
+      "element": "<h4 class=\"font-medium\">Milestones<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\lib\\components\\roadmap\\RoadmapEditor.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H2 vers H4",
+      "file": "src\\lib\\components\\roadmap\\RoadmapEditor.svelte",
+      "element": "<h4",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Narratives\"",
+      "file": "src\\lib\\components\\narrative\\NarrativeBlock.svelte",
+      "element": "<h2 class=\"text-xl font-semibold text-gray-800\">Narratives<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Prompt utilisé pour la génération\"",
+      "file": "src\\lib\\components\\narrative\\NarrativeBlock.svelte",
+      "element": "<h3 class=\"text-lg font-semibold text-gray-800\">\r\n              Prompt utilisé pour la génération\r\n            <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\lib\\components\\narrative\\NarrativeBlock.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Export PowerPoint\"",
+      "file": "src\\lib\\components\\matrix\\MatrixExportButton.svelte",
+      "element": "<h3 class=\"font-semibold text-gray-900\">Export PowerPoint<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\matrix\\MatrixExportButton.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Navigation\"",
+      "file": "src\\lib\\components\\layout\\Sidebar.svelte",
+      "element": "<h3 class=\"nav-section-title\">Navigation<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Actions rapides\"",
+      "file": "src\\lib\\components\\layout\\Sidebar.svelte",
+      "element": "<h3 class=\"nav-section-title\">Actions rapides<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\layout\\Sidebar.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H1 codé en dur: \"Partner Alliance Suite on AWS\"",
+      "file": "src\\lib\\components\\layout\\Header.svelte",
+      "element": "<h1>Partner Alliance Suite on AWS<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Connexion\"",
+      "file": "src\\lib\\components\\auth\\LoginForm.svelte",
+      "element": "<h2>Connexion<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Comment ça marche ?\"",
+      "file": "src\\lib\\components\\auth\\LoginForm.svelte",
+      "element": "<h3 class=\"font-bold\">Comment ça marche ?<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\lib\\components\\auth\\LoginForm.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\+page.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur de chargement\"",
+      "file": "src\\routes\\dashboard\\packaged-offerings\\[id]\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Erreur de chargement<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Offre packagée non trouvée\"",
+      "file": "src\\routes\\dashboard\\packaged-offerings\\[id]\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Offre packagée non trouvée<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\packaged-offerings\\[id]\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Configuration requise\"",
+      "file": "src\\routes\\dashboard\\enterprise\\setup\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Configuration requise<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur\"",
+      "file": "src\\routes\\dashboard\\enterprise\\setup\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Erreur<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Bienvenue dans Partner Alliance Suite on AWS\"",
+      "file": "src\\routes\\dashboard\\enterprise\\setup\\+page.svelte",
+      "element": "<h2 class=\"card-title text-xl justify-center mb-2\">\r\n          Bienvenue dans Partner Alliance Suite on AWS\r\n        <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Pré-peuplement IA activé\"",
+      "file": "src\\routes\\dashboard\\enterprise\\setup\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Pré-peuplement IA activé<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\enterprise\\setup\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\customer-references\\[id]\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\cvp\\[id]\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H2 vers H4",
+      "file": "src\\routes\\dashboard\\cvp\\[id]\\+page.svelte",
+      "element": "<h4",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Narrative non disponible\"",
+      "file": "src\\routes\\dashboard\\business-plan\\[id]\\+page.svelte",
+      "element": "<h4 class=\"text-lg font-bold\">Narrative non disponible<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\business-plan\\[id]\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H2 vers H4",
+      "file": "src\\routes\\dashboard\\business-plan\\[id]\\+page.svelte",
+      "element": "<h4",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Créez un nouveau Business Plan pour organiser votre analyse\r\n            stratégique\"",
+      "file": "src\\routes\\dashboard\\business-plan\\create\\+page.svelte",
+      "element": "<h2 class=\"text-lg text-base-content/70 mt-2\">\r\n            Créez un nouveau Business Plan pour organiser votre analyse\r\n            stratégique\r\n        <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Informations du Business Plan\"",
+      "file": "src\\routes\\dashboard\\business-plan\\create\\+page.svelte",
+      "element": "<h3 class=\"card-title\">Informations du Business Plan<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur de chargement\"",
+      "file": "src\\routes\\dashboard\\apn-designations\\[id]\\+page.svelte",
+      "element": "<h3>Erreur de chargement<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Informations générales\"",
+      "file": "src\\routes\\dashboard\\apn-designations\\[id]\\+page.svelte",
+      "element": "<h3 class=\"card-title\">Informations générales<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Dates importantes\"",
+      "file": "src\\routes\\dashboard\\apn-designations\\[id]\\+page.svelte",
+      "element": "<h3 class=\"card-title\">Dates importantes<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Informations système\"",
+      "file": "src\\routes\\dashboard\\apn-designations\\[id]\\+page.svelte",
+      "element": "<h3 class=\"card-title\">Informations système<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Désignation APN non trouvée\"",
+      "file": "src\\routes\\dashboard\\apn-designations\\[id]\\+page.svelte",
+      "element": "<h3>Désignation APN non trouvée<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\apn-designations\\[id]\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Analyse Working Backwards\"",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwardsPreview.svelte",
+      "element": "<h2 class=\"text-xl font-semibold text-gray-900 mb-2\">\r\n          Analyse Working Backwards\r\n        <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Analyse Working Backwards\"",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwardsPreview.svelte",
+      "element": "<h2 class=\"text-xl font-semibold text-gray-900 mb-2\">\r\n            Analyse Working Backwards\r\n          <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Analyse Working Backwards\"",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwardsPreview.svelte",
+      "element": "<h2 class=\"text-xl font-semibold text-gray-900 mb-2\">\r\n          Analyse Working Backwards\r\n        <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Aucune analyse Working Backwards\"",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwardsPreview.svelte",
+      "element": "<h3 class=\"text-lg font-medium text-gray-900 mb-2\">\r\n          Aucune analyse Working Backwards\r\n        <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwardsPreview.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H2 vers H4",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwardsPreview.svelte",
+      "element": "<h4",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Ajouter une idée\"",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwardsBoard.svelte",
+      "element": "<h3 class=\"font-bold text-lg mb-4\">\r\n        Ajouter une idée\r\n      <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwardsBoard.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur de chargement\"",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwards.svelte",
+      "element": "<h3 class=\"font-bold\">Erreur de chargement<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Analyse Working Backwards\"",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwards.svelte",
+      "element": "<h2 class=\"text-xl font-semibold text-gray-900 mb-2\">\r\n              Analyse Working Backwards\r\n            <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Analyse Working Backwards\"",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwards.svelte",
+      "element": "<h2 class=\"text-xl font-semibold text-gray-900 mb-2\">\r\n            Analyse Working Backwards\r\n          <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Aucune analyse Working Backwards\"",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwards.svelte",
+      "element": "<h3 class=\"text-lg font-medium text-gray-900 mb-2\">\r\n          Aucune analyse Working Backwards\r\n        <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Ajouter une idée\"",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwards.svelte",
+      "element": "<h3 class=\"font-bold text-lg mb-4\">\r\n        Ajouter une idée\r\n      <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwards.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur de chargement\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingsList.svelte",
+      "element": "<h3 class=\"font-bold\">Erreur de chargement<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H1 codé en dur: \"Aucune offre packagée\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingsList.svelte",
+      "element": "<h1 class=\"text-2xl font-bold\">Aucune offre packagée<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Confirmer la suppression\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingsList.svelte",
+      "element": "<h3 class=\"font-bold text-lg\">Confirmer la suppression<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingsList.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H1 vers H3",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingsList.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Informations générales\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h3 class=\"card-title\">Informations générales<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Référence client principale\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h3 class=\"card-title\">Référence client principale<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Aperçu de la référence sélectionnée :\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h4 class=\"font-semibold text-sm mb-2\">Aperçu de la référence sélectionnée :<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Description\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h3 class=\"card-title\">Description<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Services AWS inclus*\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h3 class=\"card-title\">Services AWS inclus*<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Services sélectionnés:\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h4 class=\"mb-2\">Services sélectionnés:<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Fonctionnalités et bénéfices\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h3 class=\"card-title\">Fonctionnalités et bénéfices<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Public cible et prérequis\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h3 class=\"card-title\">Public cible et prérequis<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Livrables\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h3 class=\"card-title\">Livrables<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Durée et tarification\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h3 class=\"card-title\">Durée et tarification<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Durée du projet\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h4 class=\"text-lg font-semibold mb-3\">Durée du projet<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Tarification\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h4 class=\"text-lg font-semibold mb-3\">Tarification<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"APN (AWS Partner Network)\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h3 class=\"card-title\">APN (AWS Partner Network)<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Field Ready Kit (FRK)\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h4 class=\"text-lg font-semibold mb-3\">Field Ready Kit (FRK)<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Liens et métadonnées\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h3 class=\"card-title\">Liens et métadonnées<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Erreurs de validation :\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h4 class=\"font-semibold mb-2\">Erreurs de validation :<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Description\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingCard.svelte",
+      "element": "<h3 class=\"card-title\">Description<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Référence client principale\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingCard.svelte",
+      "element": "<h3 class=\"card-title\">Référence client principale<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Services AWS inclus\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingCard.svelte",
+      "element": "<h3 class=\"card-title\">Services AWS inclus<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Fonctionnalités clés\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingCard.svelte",
+      "element": "<h3 class=\"card-title\">Fonctionnalités clés<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Bénéfices\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingCard.svelte",
+      "element": "<h3 class=\"card-title\">Bénéfices<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Public cible\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingCard.svelte",
+      "element": "<h3 class=\"card-title\">Public cible<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Prérequis\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingCard.svelte",
+      "element": "<h3 class=\"card-title\">Prérequis<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Livrables\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingCard.svelte",
+      "element": "<h3 class=\"card-title\">Livrables<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Informations détaillées\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingCard.svelte",
+      "element": "<h3 class=\"card-title\">Informations détaillées<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Liens utiles\"",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingCard.svelte",
+      "element": "<h3 class=\"card-title\">Liens utiles<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingCard.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\domains\\cvp\\CVPList.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H1 vers H3",
+      "file": "src\\lib\\components\\domains\\cvp\\CVPList.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\domains\\cvp\\CVPForm.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Informations de la CVP\"",
+      "file": "src\\lib\\components\\domains\\cvp\\CVPCard.svelte",
+      "element": "<h3 class=\"card-title\">Informations de la CVP<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\lib\\components\\domains\\cvp\\CVPCard.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\domains\\enterprise\\EnterpriseForm.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Description de l'entreprise\"",
+      "file": "src\\lib\\components\\domains\\enterprise\\EnterpriseDetails.svelte",
+      "element": "<h4 class=\"font-semibold text-base\">Description de l'entreprise<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Stratégie d'entreprise\"",
+      "file": "src\\lib\\components\\domains\\enterprise\\EnterpriseDetails.svelte",
+      "element": "<h4 class=\"font-semibold text-base\">Stratégie d'entreprise<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\lib\\components\\domains\\enterprise\\EnterpriseDetails.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferencesList.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Informations du projet\"",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceForm.svelte",
+      "element": "<h3 class=\"card-title\">Informations du projet<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Description du projet\"",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceForm.svelte",
+      "element": "<h3 class=\"card-title\">Description du projet<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Services AWS utilisés *\"",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceForm.svelte",
+      "element": "<h3 class=\"card-title\">Services AWS utilisés *<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Services sélectionnés:\"",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceForm.svelte",
+      "element": "<h4 class=\"mb-2\">Services sélectionnés:<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceForm.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Contact principal\"",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceCard.svelte",
+      "element": "<h3 class=\"card-title\">Contact principal<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Services AWS utilisés\"",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceCard.svelte",
+      "element": "<h3 class=\"card-title\">Services AWS utilisés<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Témoignage\"",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceCard.svelte",
+      "element": "<h3 class=\"card-title\">Témoignage<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Informations du projet\"",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceCard.svelte",
+      "element": "<h3 class=\"card-title\">Informations du projet<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceCard.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Aucune analyse SWOT\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\SwotTabWrapper.svelte",
+      "element": "<h4 class=\"text-lg font-bold\">Aucune analyse SWOT<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Analyse SWOT\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\SwotTabWrapper.svelte",
+      "element": "<h4 class=\"text-lg font-semibold\">Analyse SWOT<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H4",
+      "file": "src\\lib\\components\\domains\\business-plan\\SwotTabWrapper.svelte",
+      "element": "<h4",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Roadmap\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\RoadmapTabWrapper.svelte",
+      "element": "<h4 class=\"text-lg font-semibold\">Roadmap<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Aucune roadmap\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\RoadmapTabWrapper.svelte",
+      "element": "<h4 class=\"text-lg font-bold\">Aucune roadmap<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H4",
+      "file": "src\\lib\\components\\domains\\business-plan\\RoadmapTabWrapper.svelte",
+      "element": "<h4",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Métriques de performance\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\OptimizedBusinessPlanTabs.svelte",
+      "element": "<h4 class=\"font-semibold mb-2\">Métriques de performance<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H4",
+      "file": "src\\lib\\components\\domains\\business-plan\\OptimizedBusinessPlanTabs.svelte",
+      "element": "<h4",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Aucune matrice\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\MatrixTabWrapper.svelte",
+      "element": "<h4 class=\"text-lg font-bold\">Aucune matrice<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H4",
+      "file": "src\\lib\\components\\domains\\business-plan\\MatrixTabWrapper.svelte",
+      "element": "<h4",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H4",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanTabs.svelte",
+      "element": "<h4",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Statistiques de Completion\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanListWithCompletion.svelte",
+      "element": "<h3 class=\"text-lg font-semibold mb-3\">Statistiques de Completion<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur de chargement\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanListWithCompletion.svelte",
+      "element": "<h3 class=\"text-red-800 font-medium\">Erreur de chargement<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Aucun Business Plan trouvé\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanListWithCompletion.svelte",
+      "element": "<h3 class=\"text-lg font-medium text-gray-900 mb-2\">Aucun Business Plan trouvé<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanListWithCompletion.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanList.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H1 vers H3",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanList.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"État de Completion\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanHeader.svelte",
+      "element": "<h3 class=\"text-sm font-medium text-gray-900 mb-2\">État de Completion<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Prochaines étapes suggérées\"",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanHeader.svelte",
+      "element": "<h4 class=\"text-xs font-medium text-gray-900 uppercase tracking-wide\">\r\n                    Prochaines étapes suggérées\r\n                  <",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H1 vers H3",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanHeader.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanCreateModal.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur de chargement\"",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationsList.svelte",
+      "element": "<h3 class=\"font-bold\">Erreur de chargement<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H1 codé en dur: \"Aucune désignation APN\"",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationsList.svelte",
+      "element": "<h1 class=\"text-2xl font-bold\">Aucune désignation APN<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Confirmer la suppression\"",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationsList.svelte",
+      "element": "<h3 class=\"font-bold text-lg\">Confirmer la suppression<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationsList.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H1 vers H3",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationsList.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Informations générales\"",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationForm.svelte",
+      "element": "<h3 class=\"card-title\">Informations générales<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Dates importantes\"",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationForm.svelte",
+      "element": "<h3 class=\"card-title\">Dates importantes<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Références clients\"",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationForm.svelte",
+      "element": "<h3 class=\"card-title\">Références clients<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Offre packagée associée\"",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationForm.svelte",
+      "element": "<h3 class=\"card-title\">Offre packagée associée<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Aperçu de l'offre sélectionnée :\"",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationForm.svelte",
+      "element": "<h4 class=\"font-semibold text-sm mb-2\">Aperçu de l'offre sélectionnée :<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H4 codé en dur: \"Erreurs de validation :\"",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationForm.svelte",
+      "element": "<h4 class=\"font-semibold mb-2\">Erreurs de validation :<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationForm.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Informations générales\"",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationCard.svelte",
+      "element": "<h3 class=\"card-title\">Informations générales<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Informations détaillées\"",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationCard.svelte",
+      "element": "<h3 class=\"card-title\">Informations détaillées<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationCard.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H1 codé en dur: \"Édition du Narrative\"",
+      "file": "src\\routes\\dashboard\\narrative\\edit\\[id]\\+page.svelte",
+      "element": "<h1 class=\"text-3xl font-bold\">Édition du Narrative<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Prompt utilisé pour la génération\"",
+      "file": "src\\routes\\dashboard\\narrative\\edit\\[id]\\+page.svelte",
+      "element": "<h3 class=\"text-lg font-semibold mb-3\">Prompt utilisé pour la génération<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Éditeur\"",
+      "file": "src\\routes\\dashboard\\narrative\\edit\\[id]\\+page.svelte",
+      "element": "<h3 class=\"font-semibold\">Éditeur<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Aperçu\"",
+      "file": "src\\routes\\dashboard\\narrative\\edit\\[id]\\+page.svelte",
+      "element": "<h3 class=\"font-semibold\">Aperçu<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H1 vers H3",
+      "file": "src\\routes\\dashboard\\narrative\\edit\\[id]\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur de chargement\"",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\edit\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Erreur de chargement<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur\"",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\edit\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Erreur<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Informations générales\"",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\edit\\+page.svelte",
+      "element": "<h2 class=\"card-title text-xl mb-6\">Informations générales<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Matrice non trouvée\"",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\edit\\+page.svelte",
+      "element": "<h3 class=\"text-xl font-semibold text-gray-900 mb-2\">Matrice non trouvée<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\edit\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur de chargement\"",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\roadmap\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Erreur de chargement<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Informations de la roadmap\"",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\roadmap\\+page.svelte",
+      "element": "<h2 class=\"card-title text-xl mb-4\">Informations de la roadmap<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Roadmap\"",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\roadmap\\+page.svelte",
+      "element": "<h2 class=\"card-title text-xl mb-4\">Roadmap<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Aucune roadmap\"",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\roadmap\\+page.svelte",
+      "element": "<h3 class=\"text-xl font-semibold text-gray-900 mb-2\">Aucune roadmap<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\roadmap\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur de chargement\"",
+      "file": "src\\routes\\dashboard\\packaged-offerings\\[id]\\edit\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Erreur de chargement<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Offre packagée non trouvée\"",
+      "file": "src\\routes\\dashboard\\packaged-offerings\\[id]\\edit\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Offre packagée non trouvée<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\packaged-offerings\\[id]\\edit\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\customer-references\\[id]\\edit\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\cvp\\[id]\\working-backwards\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\business-plan\\[id]\\edit\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur de chargement\"",
+      "file": "src\\routes\\dashboard\\apn-designations\\[id]\\edit\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Erreur de chargement<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Désignation APN non trouvée\"",
+      "file": "src\\routes\\dashboard\\apn-designations\\[id]\\edit\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Désignation APN non trouvée<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\apn-designations\\[id]\\edit\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur de chargement\"",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\roadmap\\edit\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Erreur de chargement<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Configuration de la roadmap\"",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\roadmap\\edit\\+page.svelte",
+      "element": "<h2 class=\"card-title\">Configuration de la roadmap<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\roadmap\\edit\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H2 codé en dur: \"Configuration de la roadmap\"",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\roadmap\\create\\+page.svelte",
+      "element": "<h2 class=\"card-title\">Configuration de la roadmap<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Matrice non trouvée\"",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\roadmap\\create\\+page.svelte",
+      "element": "<h3 class=\"text-lg font-medium text-gray-900 mb-2\">Matrice non trouvée<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H2",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\roadmap\\create\\+page.svelte",
+      "element": "<h2",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur de chargement\"",
+      "file": "src\\routes\\dashboard\\business-plan\\[id]\\swot\\edit\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Erreur de chargement<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Erreur de chargement SWOT\"",
+      "file": "src\\routes\\dashboard\\business-plan\\[id]\\swot\\edit\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Erreur de chargement SWOT<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HARDCODED_HEADING",
+      "description": "Titre H3 codé en dur: \"Business Plan non trouvé\"",
+      "file": "src\\routes\\dashboard\\business-plan\\[id]\\swot\\edit\\+page.svelte",
+      "element": "<h3 class=\"font-bold\">Business Plan non trouvé<",
+      "suggestion": "Remplacer par: {$_('heading.key')}"
+    },
+    {
+      "type": "warning",
+      "rule": "HEADING_HIERARCHY_SKIP",
+      "description": "Saut dans la hiérarchie des titres: H0 vers H3",
+      "file": "src\\routes\\dashboard\\business-plan\\[id]\\swot\\edit\\+page.svelte",
+      "element": "<h3",
+      "suggestion": "Respecter la hiérarchie des titres (H1, H2, H3, etc.)"
+    },
+    {
+      "type": "info",
+      "rule": "MISSING_SKIP_LINKS",
+      "description": "Liens de saut manquants dans le layout",
+      "file": "src\\routes\\+layout.svelte",
+      "suggestion": "Ajouter des liens de saut vers le contenu principal"
+    },
+    {
+      "type": "info",
+      "rule": "MISSING_SKIP_LINKS",
+      "description": "Liens de saut manquants dans le layout",
+      "file": "src\\routes\\dashboard\\+layout.svelte",
+      "suggestion": "Ajouter des liens de saut vers le contenu principal"
+    },
+    {
+      "type": "info",
+      "rule": "MISSING_SKIP_LINKS",
+      "description": "Liens de saut manquants dans le layout",
+      "file": "src\\routes\\dashboard\\enterprise\\+layout.svelte",
+      "suggestion": "Ajouter des liens de saut vers le contenu principal"
+    },
+    {
+      "type": "warning",
+      "rule": "INTERACTIVE_ELEMENT_NOT_FOCUSABLE",
+      "description": "Élément interactif non focusable au clavier",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixCell.svelte",
+      "element": "<div\r\n  class=\"h-full min-h-[120px] flex flex-col relative group border-r border-b border-gray-100\r\n            {readonly\r\n    ? hasContent ? 'bg-transparent' : 'bg-transparent'\r\n    : !hasContent\r\n      ? 'hover:bg-white/10 cursor-pointer bg-transparent'\r\n      : 'bg-transparent'}\"\r\n  on:click={hasContent || readonly ? null : startEditing}\r\n  on:keydown={(e) =>",
+      "suggestion": "Ajouter tabindex=\"0\" et role=\"button\" ou utiliser un vrai bouton"
+    },
+    {
+      "type": "info",
+      "rule": "MISSING_SKIP_LINKS",
+      "description": "Liens de saut manquants dans le layout",
+      "file": "src\\lib\\components\\layout\\Sidebar.svelte",
+      "suggestion": "Ajouter des liens de saut vers le contenu principal"
+    },
+    {
+      "type": "info",
+      "rule": "MISSING_SKIP_LINKS",
+      "description": "Liens de saut manquants dans le layout",
+      "file": "src\\lib\\components\\layout\\Header.svelte",
+      "suggestion": "Ajouter des liens de saut vers le contenu principal"
+    },
+    {
+      "type": "warning",
+      "rule": "INTERACTIVE_ELEMENT_NOT_FOCUSABLE",
+      "description": "Élément interactif non focusable au clavier",
+      "file": "src\\routes\\dashboard\\business-plan\\[id]\\+page.svelte",
+      "element": "<div \r\n        class=\"card bg-base-100 shadow hover:shadow-lg transition-shadow duration-300 cursor-pointer {activeTab === 'swot' ? 'ring-2 ring-primary' : ''}\"\r\n        on:click={() =>",
+      "suggestion": "Ajouter tabindex=\"0\" et role=\"button\" ou utiliser un vrai bouton"
+    },
+    {
+      "type": "warning",
+      "rule": "INTERACTIVE_ELEMENT_NOT_FOCUSABLE",
+      "description": "Élément interactif non focusable au clavier",
+      "file": "src\\routes\\dashboard\\business-plan\\[id]\\+page.svelte",
+      "element": "<div \r\n        class=\"card bg-base-100 shadow hover:shadow-lg transition-shadow duration-300 cursor-pointer {activeTab === 'matrix' ? 'ring-2 ring-secondary' : ''}\"\r\n        on:click={() =>",
+      "suggestion": "Ajouter tabindex=\"0\" et role=\"button\" ou utiliser un vrai bouton"
+    },
+    {
+      "type": "warning",
+      "rule": "INTERACTIVE_ELEMENT_NOT_FOCUSABLE",
+      "description": "Élément interactif non focusable au clavier",
+      "file": "src\\routes\\dashboard\\business-plan\\[id]\\+page.svelte",
+      "element": "<div \r\n        class=\"card bg-base-100 shadow hover:shadow-lg transition-shadow duration-300 cursor-pointer {activeTab === 'roadmap' ? 'ring-2 ring-accent' : ''}\"\r\n        on:click={() =>",
+      "suggestion": "Ajouter tabindex=\"0\" et role=\"button\" ou utiliser un vrai bouton"
+    },
+    {
+      "type": "warning",
+      "rule": "INTERACTIVE_ELEMENT_NOT_FOCUSABLE",
+      "description": "Élément interactif non focusable au clavier",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanListWithCompletion.svelte",
+      "element": "<div \r\n          class=\"business-plan-card border-l-4 {getCompletionLevelClass(businessPlan)} \r\n                 rounded-lg shadow-sm border border-gray-200 p-4 cursor-pointer \r\n                 hover:shadow-md transition-shadow\"\r\n          on:click={() =>",
+      "suggestion": "Ajouter tabindex=\"0\" et role=\"button\" ou utiliser un vrai bouton"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_CONTRAST_ISSUE",
+      "description": "Couleur potentiellement problématique pour le contraste: #e6fffa",
+      "file": "src\\test\\components\\TestNavigationComponent.svelte",
+      "element": "color: #e6fffa;",
+      "suggestion": "Vérifier le contraste avec un outil comme WebAIM Contrast Checker"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_CONTRAST_ISSUE",
+      "description": "Couleur potentiellement problématique pour le contraste: #fff",
+      "file": "src\\test\\components\\TestAccessibilityComponent.svelte",
+      "element": "color: #fff;",
+      "suggestion": "Vérifier le contraste avec un outil comme WebAIM Contrast Checker"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_CONTRAST_ISSUE",
+      "description": "Couleur potentiellement problématique pour le contraste: #fff3cd",
+      "file": "src\\lib\\components\\common\\ErrorAlert.svelte",
+      "element": "color: #fff3cd;",
+      "suggestion": "Vérifier le contraste avec un outil comme WebAIM Contrast Checker"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\+layout.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\login\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\+layout.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\test\\mocks\\Icon.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\test\\components\\TestNavigationComponent.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\test\\components\\TestI18nComponent.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\test\\components\\TestFormComponent.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\test\\components\\TestAccessibilityComponent.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\packaged-offerings\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\matrix\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\cvp\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\enterprise\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\enterprise\\+layout.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\customer-references\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\business-plan\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\apn-designations\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\auth\\silent-callback\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\auth\\callback\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\ui\\Tooltip.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\ui\\SearchAndFilter.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\ui\\Pagination.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\ui\\PageHeader.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\ui\\PageHeader.example.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\ui\\NavbarLanguageSelector.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\ui\\LoadingSpinner.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\ui\\Icon.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\ui\\Hero.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\ui\\GenericList.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\ui\\ErrorMessage.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\ui\\Breadcrumb.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\solution-matrix\\VoteButton.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGridSimple.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixGrid.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixEditor.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixCell.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\swot\\SwotEditorV2.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\swot\\SwotEditor.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\roadmap\\WorkstreamActions.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\roadmap\\RoadmapView.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\roadmap\\RoadmapToolbar.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\roadmap\\RoadmapEditor.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\roadmap\\ActivityActions.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\narrative\\NarrativeBlock.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\matrix\\MatrixExportButton.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\layout\\Sidebar.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\layout\\Header.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\export\\ExportManager.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\dashboard\\MetricCard.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\common\\TabTransition.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\common\\LoadingSpinner.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\common\\ErrorAlert.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\common\\EnhancedLoadingSpinner.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\common\\EnhancedErrorAlert.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\swot\\edit\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\packaged-offerings\\[id]\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\packaged-offerings\\create\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\cvp\\[id]\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\cvp\\create\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\matrix\\create\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\enterprise\\edit\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\enterprise\\setup\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\auth\\LoginForm.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\customer-references\\[id]\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\customer-references\\create\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\business-plan\\[id]\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\business-plan\\create\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\apn-designations\\[id]\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\apn-designations\\create\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\ui\\ActionBar\\ActionBar.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwardsPreview.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwardsPostIt.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwardsBoard.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\working-backwards\\WorkingBackwards.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\working-backwards\\StackMenu.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\working-backwards\\ConnectionLines.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingsList.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingForm.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\packaged-offerings\\PackagedOfferingCard.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\enterprise\\EnterpriseForm.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\enterprise\\EnterpriseDetails.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\enterprise\\AIPopulateButton.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\cvp\\CVPList.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\cvp\\CVPForm.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\cvp\\CVPCard.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferencesList.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceForm.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\customer-references\\CustomerReferenceCard.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\business-plan\\SwotTabWrapper.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\business-plan\\RoadmapTabWrapper.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\business-plan\\OptimizedBusinessPlanTabs.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\business-plan\\MatrixTabWrapper.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\business-plan\\CompletionIndicator.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanTabs.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanListWithCompletion.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanList.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanHeader.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\business-plan\\BusinessPlanCreateModal.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationsList.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationForm.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\lib\\components\\domains\\apn-designations\\ApnDesignationCard.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\packaged-offerings\\[id]\\edit\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\narrative\\edit\\[id]\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\roadmap\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\edit\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\cvp\\[id]\\working-backwards\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\cvp\\[id]\\edit\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\customer-references\\[id]\\edit\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\business-plan\\[id]\\edit\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\apn-designations\\[id]\\edit\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\roadmap\\edit\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\matrix\\[id]\\roadmap\\create\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "info",
+      "rule": "POTENTIAL_FOREIGN_TEXT",
+      "description": "Texte potentiellement dans une langue différente détecté",
+      "file": "src\\routes\\dashboard\\business-plan\\[id]\\swot\\edit\\+page.svelte",
+      "suggestion": "Vérifier si le texte nécessite un attribut lang spécifique"
+    },
+    {
+      "type": "warning",
+      "rule": "IMPORTANT_CONTENT_HIDDEN",
+      "description": "Contenu important potentiellement caché aux lecteurs d'écran: \"{#if item.icon === 'house'}📊{:else if item.icon =...\"",
+      "file": "src\\test\\components\\TestNavigationComponent.svelte",
+      "element": "aria-hidden=\"true\">\r\n                {#if item.icon === 'house'}📊{:else if item.icon === 'briefcase'}💼{:else}📋{/if}\r\n              <",
+      "suggestion": "Vérifier si ce contenu doit être accessible aux lecteurs d'écran"
+    },
+    {
+      "type": "info",
+      "rule": "NEGATIVE_TABINDEX_USAGE",
+      "description": "Utilisation de tabindex négatif détectée",
+      "file": "src\\test\\components\\TestAccessibilityComponent.svelte",
+      "element": "tabindex=\"-1\"",
+      "suggestion": "Vérifier que l'élément est correctement géré par JavaScript pour le focus"
+    },
+    {
+      "type": "info",
+      "rule": "PROGRAMMATIC_FOCUS",
+      "description": "Focus programmatique détecté",
+      "file": "src\\test\\components\\TestAccessibilityComponent.svelte",
+      "element": ".focus()",
+      "suggestion": "Vérifier que le focus est géré correctement lors des changements de langue"
+    },
+    {
+      "type": "info",
+      "rule": "NEGATIVE_TABINDEX_USAGE",
+      "description": "Utilisation de tabindex négatif détectée",
+      "file": "src\\routes\\dashboard\\+layout.svelte",
+      "element": "tabindex=\"-1\"",
+      "suggestion": "Vérifier que l'élément est correctement géré par JavaScript pour le focus"
+    },
+    {
+      "type": "info",
+      "rule": "PROGRAMMATIC_FOCUS",
+      "description": "Focus programmatique détecté",
+      "file": "src\\lib\\components\\swot\\SwotEditorV2.svelte",
+      "element": ".focus()",
+      "suggestion": "Vérifier que le focus est géré correctement lors des changements de langue"
+    },
+    {
+      "type": "info",
+      "rule": "PROGRAMMATIC_FOCUS",
+      "description": "Focus programmatique détecté",
+      "file": "src\\lib\\components\\swot\\SwotEditor.svelte",
+      "element": ".focus()",
+      "suggestion": "Vérifier que le focus est géré correctement lors des changements de langue"
+    },
+    {
+      "type": "info",
+      "rule": "PROGRAMMATIC_FOCUS",
+      "description": "Focus programmatique détecté",
+      "file": "src\\lib\\components\\roadmap\\RoadmapView.svelte",
+      "element": ".focus()",
+      "suggestion": "Vérifier que le focus est géré correctement lors des changements de langue"
+    },
+    {
+      "type": "info",
+      "rule": "NEGATIVE_TABINDEX_USAGE",
+      "description": "Utilisation de tabindex négatif détectée",
+      "file": "src\\lib\\components\\solution-matrix\\MatrixCell.svelte",
+      "element": "tabindex=\"-1\"",
+      "suggestion": "Vérifier que l'élément est correctement géré par JavaScript pour le focus"
+    },
+    {
+      "type": "info",
+      "rule": "PROGRAMMATIC_FOCUS",
+      "description": "Focus programmatique détecté",
+      "file": "src\\routes\\dashboard\\business-plan\\create\\+page.svelte",
+      "element": ".focus()",
+      "suggestion": "Vérifier que le focus est géré correctement lors des changements de langue"
+    }
+  ],
+  "recommendations": [
+    "Associer tous les champs de formulaire avec des labels traduits",
+    "Remplacer tous les textes d'accessibilité codés en dur par des traductions dynamiques",
+    "Traduire tous les titres et maintenir une hiérarchie cohérente",
+    "Vérifier et améliorer le contraste des couleurs pour respecter WCAG AA",
+    "Ajouter des liens de saut traduits pour améliorer la navigation au clavier"
+  ],
+  "wcagCompliance": {
+    "level": "Non-compliant",
+    "passedCriteria": [],
+    "failedCriteria": [
+      "1.3.1 Info and Relationships",
+      "4.1.2 Name, Role, Value",
+      "2.1.1 Keyboard"
+    ]
+  }
+}

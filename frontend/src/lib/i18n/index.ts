@@ -10,6 +10,14 @@ import {
 } from './config';
 import type { LocaleConfig, TranslationError } from './types';
 
+// Import du système de lazy loading
+import { 
+  preloadEssentialDomains,
+  loadTranslationsForRoute,
+  clearTranslationCache,
+  TranslationDomain
+} from './lazy-loader';
+
 // Vérifier si on est côté client
 const isBrowser = typeof window !== 'undefined';
 
@@ -44,7 +52,7 @@ init({
 });
 
 /**
- * Fonction d'initialisation pour SvelteKit
+ * Fonction d'initialisation pour SvelteKit avec lazy loading
  * Détecte et configure la langue préférée de l'utilisateur
  */
 export async function initI18n(): Promise<void> {
@@ -58,6 +66,12 @@ export async function initI18n(): Promise<void> {
     
     // Attendre que la locale soit chargée
     await waitLocale();
+    
+    // Précharger les domaines essentiels (common, navigation)
+    const currentLocale = getCurrentLocale();
+    await preloadEssentialDomains(currentLocale);
+    
+    console.log('✅ i18n initialisé avec lazy loading');
   } catch (error) {
     console.error('Erreur lors de l\'initialisation i18n:', error);
     
@@ -79,6 +93,7 @@ export async function initI18n(): Promise<void> {
 
 /**
  * Fonction pour changer de langue avec validation et persistance
+ * Inclut le rechargement des domaines essentiels pour la nouvelle langue
  */
 export async function setLocale(newLocale: string): Promise<void> {
   if (!isSupportedLocale(newLocale)) {
@@ -98,7 +113,10 @@ export async function setLocale(newLocale: string): Promise<void> {
     // Attendre que la nouvelle locale soit chargée
     await waitLocale();
     
-    console.log(`Langue changée vers: ${newLocale}`);
+    // Précharger les domaines essentiels pour la nouvelle langue
+    await preloadEssentialDomains(newLocale);
+    
+    console.log(`✅ Langue changée vers: ${newLocale} avec domaines essentiels`);
   } catch (error) {
     console.error(`Erreur lors du changement de langue vers ${newLocale}:`, error);
     
@@ -195,6 +213,23 @@ export {
 
 // Export du gestionnaire d'erreurs
 export { translationErrorHandler, safeTranslate, createSafeTranslator } from './error-handler';
+
+// Export du système de lazy loading
+export { 
+  TranslationDomain,
+  loadDomainTranslations,
+  loadMultipleDomains,
+  loadTranslationsForRoute,
+  preloadEssentialDomains,
+  clearTranslationCache,
+  getCacheStats,
+  getDomainTranslation,
+  translationCache,
+  loadingDomains,
+  loadedDomains,
+  isDomainLoaded,
+  isDomainLoading
+} from './lazy-loader';
 
 // Export des configurations et types
 export { I18N_CONFIG, SUPPORTED_LOCALES } from './config';

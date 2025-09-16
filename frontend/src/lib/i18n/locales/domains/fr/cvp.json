@@ -1,0 +1,94 @@
+{
+  "_metadata": {
+    "domain": "cvp",
+    "version": "1.0.0",
+    "lastUpdated": "2024-01-01T00:00:00Z",
+    "locale": "fr",
+    "description": "Traductions pour le module Customer Value Proposition"
+  },
+  "title": "Proposition de Valeur Client (CVP)",
+  "create": "Nouvelle CVP",
+  "edit": "Modifier la CVP",
+  "workingBackwards": {
+    "title": "Analyse Working Backwards",
+    "description": "Structurez votre réflexion avec la méthodologie Working Backwards",
+    "actions": {
+      "delete": "Supprimer l'analyse Working Backwards",
+      "export": "Exporter l'analyse en PPTX",
+      "edit": "Éditer l'analyse Working Backwards"
+    },
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer l'analyse Working Backwards \"{title}\" ?",
+    "deleteSuccess": "Analyse Working Backwards supprimée",
+    "deleteError": "Erreur lors de la suppression de l'analyse",
+    "exportError": "Erreur lors de l'export PPTX",
+    "createError": "Erreur lors de la création",
+    "loading": "Chargement de l'analyse Working Backwards...",
+    "loadingError": "Erreur de chargement",
+    "serviceUnavailable": "L'API Working Backwards n'est pas encore déployée. Veuillez réessayer plus tard.",
+    "retry": "Réessayer"
+  },
+  "messages": {
+    "createSuccess": "CVP créée avec succès",
+    "createError": "Erreur lors de la création de la CVP",
+    "updateSuccess": "CVP mise à jour avec succès",
+    "updateError": "Erreur lors de la mise à jour de la CVP",
+    "deleteSuccess": "CVP supprimée avec succès",
+    "deleteError": "Erreur lors de la suppression de la CVP",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer la CVP \"{title}\" ?",
+    "noCvps": "Aucune CVP trouvée",
+    "createFirstCvp": "Commencez par créer votre première Customer Value Proposition.",
+    "loadingCvps": "Chargement des CVP...",
+    "savingCvp": "Sauvegarde de la CVP...",
+    "exportSuccess": "CVP exportée avec succès",
+    "loadingCvp": "Chargement de la CVP...",
+    "loadingError": "Erreur de chargement",
+    "notFound": "CVP non trouvée",
+    "notFoundDescription": "La CVP demandée n'existe pas ou a été supprimée.",
+    "detailsTitle": "Détails de la CVP"
+  },
+  "fields": {
+    "name": "Nom de la CVP",
+    "description": "Description",
+    "targetCustomer": "Client Cible",
+    "customerNeeds": "Besoins Client",
+    "valueProposition": "Proposition de Valeur",
+    "keyBenefits": "Avantages Clés",
+    "differentiators": "Différenciateurs",
+    "competitiveAdvantage": "Avantage Concurrentiel",
+    "marketSize": "Taille du Marché",
+    "revenueModel": "Modèle de Revenus",
+    "pricingStrategy": "Stratégie de Prix",
+    "channels": "Canaux de Distribution",
+    "partnerships": "Partenariats",
+    "resources": "Ressources Requises",
+    "timeline": "Calendrier",
+    "risks": "Risques",
+    "successMetrics": "Métriques de Succès"
+  },
+  "narrative": {
+    "title": "Narrative CVP",
+    "description": "Document de synthèse généré à partir de votre analyse Working Backwards",
+    "notAvailable": "Narrative non disponible",
+    "needMoreData": "J'ai besoin de plus de données pour générer une narrative de qualité !",
+    "createAnalysisFirst": "Créez d'abord une analyse Working Backwards pour accéder aux fonctionnalités de narrative.",
+    "createAnalysis": "Créer une analyse",
+    "viewAnalysisAbove": "Voir l'analyse ci-dessus",
+    "loadingComponent": "Chargement du composant narrative...",
+    "autoLoad": "Le composant narrative sera chargé automatiquement..."
+  },
+  "create": {
+    "title": "Nouvelle CVP",
+    "subtitle": "Créez une nouvelle Customer Value Proposition",
+    "configureEnterprise": "Configurez votre entreprise pour créer une CVP"
+  },
+  "edit": {
+    "title": "Modifier",
+    "titleWithName": "Modifier {name}",
+    "subtitle": "Modifiez les informations de la CVP",
+    "loading": "Chargement de la CVP...",
+    "notFound": "CVP non trouvée",
+    "notFoundDescription": "La CVP que vous tentez de modifier n'existe pas ou a été supprimée.",
+    "backToList": "Retour à la liste",
+    "retry": "Réessayer"
+  }
+}

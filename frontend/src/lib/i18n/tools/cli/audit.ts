@@ -171,9 +171,7 @@ Exemples:
 }
 
 // Exécution du script
-if (require.main === module) {
-  const options = parseArgs();
-  runAudit(options);
-}
+const options = parseArgs();
+runAudit(options);
 
 export { runAudit };
