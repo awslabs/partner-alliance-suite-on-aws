@@ -1,43 +1,201 @@
-import { init, register, locale, waitLocale } from 'svelte-i18n';
+import { init, register, locale, waitLocale, getLocaleFromNavigator } from 'svelte-i18n';
+import { writable, derived } from 'svelte/store';
+import { 
+  I18N_CONFIG, 
+  SUPPORTED_LOCALES, 
+  detectPreferredLocale, 
+  isSupportedLocale,
+  getSupportedLocaleCodes,
+  getLocaleConfig
+} from './config';
+import type { LocaleConfig, TranslationError } from './types';
 
 // Vérifier si on est côté client
 const isBrowser = typeof window !== 'undefined';
 
-// Enregistrement des locales
-register('fr', () => import('./locales/fr.json'));
-register('en', () => import('./locales/en.json'));
+// Store pour les erreurs de traduction
+export const translationErrors = writable<TranslationError[]>([]);
+
+// Store pour l'état de chargement des traductions
+export const translationLoading = writable<boolean>(false);
+
+// Store dérivé pour obtenir la configuration de la langue courante
+export const currentLocaleConfig = derived(
+  locale,
+  ($locale) => getLocaleConfig($locale || I18N_CONFIG.defaultLocale)
+);
+
+// Enregistrement initial des locales supportées
+function registerSupportedLocales() {
+  for (const localeConfig of SUPPORTED_LOCALES) {
+    if (localeConfig.enabled) {
+      register(localeConfig.code, () => import(`./locales/${localeConfig.code}.json`));
+    }
+  }
+}
+
+// Initialiser l'enregistrement des locales
+registerSupportedLocales();
 
 // Configuration initiale
 init({
-  fallbackLocale: 'fr',
-  initialLocale: isBrowser ? window.navigator.language.split('-')[0] : 'fr',
+  fallbackLocale: I18N_CONFIG.fallbackLocale,
+  initialLocale: I18N_CONFIG.autoDetect ? detectPreferredLocale() : I18N_CONFIG.defaultLocale,
 });
 
-// Fonction d'initialisation pour SvelteKit
-export async function initI18n() {
-  if (isBrowser) {
-    // Récupérer la locale depuis localStorage ou navigateur
-    const savedLocale = localStorage.getItem('locale') || 
-                       window.navigator.language.split('-')[0];
-    
-    if (['fr', 'en'].includes(savedLocale)) {
-      locale.set(savedLocale);
-    }
-  }
+/**
+ * Fonction d'initialisation pour SvelteKit
+ * Détecte et configure la langue préférée de l'utilisateur
+ */
+export async function initI18n(): Promise<void> {
+  translationLoading.set(true);
   
-  // Attendre que la locale soit chargée
-  await waitLocale();
-}
-
-// Fonction pour changer de langue
-export function setLocale(newLocale: string) {
-  if (['fr', 'en'].includes(newLocale)) {
-    locale.set(newLocale);
-    if (isBrowser) {
-      localStorage.setItem('locale', newLocale);
+  try {
+    if (isBrowser && I18N_CONFIG.autoDetect) {
+      const preferredLocale = detectPreferredLocale();
+      await setLocale(preferredLocale);
     }
+    
+    // Attendre que la locale soit chargée
+    await waitLocale();
+  } catch (error) {
+    console.error('Erreur lors de l\'initialisation i18n:', error);
+    
+    // Ajouter l'erreur au store
+    translationErrors.update(errors => [...errors, {
+      type: 'file_load_error',
+      key: 'init',
+      message: `Erreur d'initialisation i18n: ${error}`,
+      timestamp: new Date().toISOString(),
+      context: { error }
+    }]);
+    
+    // Fallback vers la langue par défaut
+    await setLocale(I18N_CONFIG.defaultLocale);
+  } finally {
+    translationLoading.set(false);
   }
 }
 
-// Export des stores et fonctions utiles
-export { _, locale, t } from 'svelte-i18n';
+/**
+ * Fonction pour changer de langue avec validation et persistance
+ */
+export async function setLocale(newLocale: string): Promise<void> {
+  if (!isSupportedLocale(newLocale)) {
+    console.warn(`Langue non supportée: ${newLocale}. Utilisation de ${I18N_CONFIG.fallbackLocale}`);
+    newLocale = I18N_CONFIG.fallbackLocale;
+  }
+
+  try {
+    translationLoading.set(true);
+    locale.set(newLocale);
+    
+    // Persister la langue si configuré
+    if (isBrowser && I18N_CONFIG.persistLocale) {
+      localStorage.setItem(I18N_CONFIG.storageKey, newLocale);
+    }
+    
+    // Attendre que la nouvelle locale soit chargée
+    await waitLocale();
+    
+    console.log(`Langue changée vers: ${newLocale}`);
+  } catch (error) {
+    console.error(`Erreur lors du changement de langue vers ${newLocale}:`, error);
+    
+    // Ajouter l'erreur au store
+    translationErrors.update(errors => [...errors, {
+      type: 'file_load_error',
+      key: 'setLocale',
+      locale: newLocale,
+      message: `Erreur de changement de langue: ${error}`,
+      timestamp: new Date().toISOString(),
+      context: { error, targetLocale: newLocale }
+    }]);
+    
+    throw error;
+  } finally {
+    translationLoading.set(false);
+  }
+}
+
+/**
+ * Ajoute dynamiquement une nouvelle langue au système
+ */
+export async function addLocale(localeConfig: LocaleConfig): Promise<void> {
+  if (SUPPORTED_LOCALES.find(l => l.code === localeConfig.code)) {
+    console.warn(`La langue ${localeConfig.code} est déjà enregistrée`);
+    return;
+  }
+
+  try {
+    // Ajouter à la configuration
+    SUPPORTED_LOCALES.push(localeConfig);
+    
+    // Enregistrer la nouvelle locale
+    register(localeConfig.code, () => import(`./locales/${localeConfig.code}.json`));
+    
+    console.log(`Nouvelle langue ajoutée: ${localeConfig.code} (${localeConfig.name})`);
+  } catch (error) {
+    console.error(`Erreur lors de l'ajout de la langue ${localeConfig.code}:`, error);
+    
+    // Retirer de la configuration en cas d'erreur
+    const index = SUPPORTED_LOCALES.findIndex(l => l.code === localeConfig.code);
+    if (index > -1) {
+      SUPPORTED_LOCALES.splice(index, 1);
+    }
+    
+    throw error;
+  }
+}
+
+/**
+ * Obtient la langue courante
+ */
+export function getCurrentLocale(): string {
+  let currentLocale: string = I18N_CONFIG.defaultLocale;
+  locale.subscribe(value => currentLocale = value || I18N_CONFIG.defaultLocale)();
+  return currentLocale;
+}
+
+/**
+ * Vérifie si une langue est disponible
+ */
+export function isLocaleAvailable(localeCode: string): boolean {
+  return isSupportedLocale(localeCode);
+}
+
+/**
+ * Obtient la liste des langues disponibles
+ */
+export function getAvailableLocales(): LocaleConfig[] {
+  return SUPPORTED_LOCALES.filter(locale => locale.enabled);
+}
+
+/**
+ * Efface les erreurs de traduction
+ */
+export function clearTranslationErrors(): void {
+  translationErrors.set([]);
+}
+
+// Export des stores et fonctions utiles de svelte-i18n
+export { locale } from 'svelte-i18n';
+
+// Export des fonctions de traduction avec gestion d'erreur
+export { 
+  t as _, 
+  translate, 
+  hasTranslation, 
+  translateWithFallback, 
+  translateMultiple,
+  formatNumber,
+  formatDate,
+  pluralize
+} from './translator';
+
+// Export du gestionnaire d'erreurs
+export { translationErrorHandler, safeTranslate, createSafeTranslator } from './error-handler';
+
+// Export des configurations et types
+export { I18N_CONFIG, SUPPORTED_LOCALES } from './config';
+export type * from './types';

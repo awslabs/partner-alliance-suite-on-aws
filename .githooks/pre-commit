@@ -1,0 +1,91 @@
+#!/bin/bash
+
+# Git pre-commit hook for i18n validation
+# Install with: cp .githooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+
+set -e
+
+echo "🌐 Running i18n validation checks..."
+
+# Check if we're in the frontend directory or need to cd into it
+if [ -f "frontend/package.json" ]; then
+    cd frontend
+elif [ ! -f "package.json" ] || ! grep -q "svelte-i18n" package.json; then
+    echo "❌ Error: Not in frontend directory and can't find it"
+    exit 1
+fi
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+# Function to print colored output
+print_status() {
+    local color=$1
+    local message=$2
+    echo -e "${color}${message}${NC}"
+}
+
+# Check if translation files have been modified
+TRANSLATION_FILES_CHANGED=$(git diff --cached --name-only | grep -E "frontend/src/lib/i18n/locales/.*\.json$" || true)
+I18N_FILES_CHANGED=$(git diff --cached --name-only | grep -E "frontend/src/lib/i18n/.*\.(ts|js)$" || true)
+COMPONENT_FILES_CHANGED=$(git diff --cached --name-only | grep -E "frontend/src/.*\.(svelte|ts)$" || true)
+
+# Skip if no relevant files changed
+if [ -z "$TRANSLATION_FILES_CHANGED" ] && [ -z "$I18N_FILES_CHANGED" ] && [ -z "$COMPONENT_FILES_CHANGED" ]; then
+    print_status $GREEN "✅ No i18n-related files changed, skipping validation"
+    exit 0
+fi
+
+print_status $YELLOW "📝 i18n-related files changed, running validation..."
+
+# Validate translation files structure
+if [ -n "$TRANSLATION_FILES_CHANGED" ]; then
+    print_status $YELLOW "🔍 Validating translation file structure..."
+    if npm run i18n:validate --silent; then
+        print_status $GREEN "✅ Translation validation passed"
+    else
+        print_status $RED "❌ Translation validation failed"
+        echo "Please fix translation file issues before committing"
+        exit 1
+    fi
+fi
+
+# Run i18n unit tests
+if [ -n "$I18N_FILES_CHANGED" ]; then
+    print_status $YELLOW "🧪 Running i18n unit tests..."
+    if npm run i18n:test --silent; then
+        print_status $GREEN "✅ i18n tests passed"
+    else
+        print_status $RED "❌ i18n tests failed"
+        echo "Please fix failing tests before committing"
+        exit 1
+    fi
+fi
+
+# Check for hardcoded text in components (warning only)
+if [ -n "$COMPONENT_FILES_CHANGED" ]; then
+    print_status $YELLOW "🔍 Checking for hardcoded text..."
+    if npm run i18n:audit -- --fail-on-missing --quiet >/dev/null 2>&1; then
+        print_status $GREEN "✅ No hardcoded text detected"
+    else
+        print_status $YELLOW "⚠️  Potential hardcoded text detected"
+        echo "Consider running 'npm run i18n:audit' to review findings"
+        echo "This is a warning - commit will proceed"
+    fi
+fi
+
+# Validate new translation keys (if any new keys detected)
+print_status $YELLOW "🔑 Validating translation key usage..."
+if npm run validate:new-keys --silent; then
+    print_status $GREEN "✅ Translation key validation passed"
+else
+    print_status $YELLOW "⚠️  New translation keys detected"
+    echo "Make sure all new keys are properly translated"
+    echo "This is a warning - commit will proceed"
+fi
+
+print_status $GREEN "🎉 All i18n validation checks completed successfully!"
+exit 0

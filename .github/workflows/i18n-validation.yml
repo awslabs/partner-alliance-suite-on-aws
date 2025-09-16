@@ -1,0 +1,186 @@
+name: i18n Translation Validation
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'frontend/src/lib/i18n/**'
+      - 'frontend/src/**/*.svelte'
+      - 'frontend/src/**/*.ts'
+      - '.github/workflows/i18n-validation.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'frontend/src/lib/i18n/**'
+      - 'frontend/src/**/*.svelte'
+      - 'frontend/src/**/*.ts'
+
+jobs:
+  i18n-validation:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: |
+          package-lock.json
+          frontend/package-lock.json
+          
+    - name: Install root dependencies
+      run: npm ci
+      
+    - name: Install frontend dependencies
+      run: |
+        cd frontend
+        npm ci
+        
+    - name: Create reports directory
+      run: mkdir -p reports test-results
+      
+    - name: Run i18n audit
+      run: |
+        cd frontend
+        npm run i18n:audit:ci
+      continue-on-error: true
+      
+    - name: Run i18n validation
+      run: |
+        cd frontend
+        npm run i18n:validate -- --ci
+        
+    - name: Run i18n tests
+      run: |
+        cd frontend
+        npm run i18n:test:ci
+        
+    - name: Check for hardcoded text
+      run: |
+        cd frontend
+        npm run i18n:audit -- --fail-on-hardcoded
+        
+    - name: Validate new translation keys
+      run: |
+        cd frontend
+        npm run validate:new-keys
+      if: github.event_name == 'pull_request'
+      
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: i18n-test-results
+        path: |
+          test-results/
+          reports/
+          
+    - name: Upload coverage reports
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: i18n-coverage
+        path: frontend/coverage/
+        
+    - name: Comment PR with i18n status
+      uses: actions/github-script@v7
+      if: github.event_name == 'pull_request'
+      with:
+        script: |
+          const fs = require('fs');
+          
+          let comment = '## 🌐 i18n Translation Validation Results\n\n';
+          
+          try {
+            // Read audit results if available
+            if (fs.existsSync('reports/i18n-audit.json')) {
+              const auditData = JSON.parse(fs.readFileSync('reports/i18n-audit.json', 'utf8'));
+              comment += `### Audit Summary\n`;
+              comment += `- **Total files scanned**: ${auditData.totalFiles || 0}\n`;
+              comment += `- **Hardcoded texts found**: ${auditData.totalTexts || 0}\n`;
+              comment += `- **Estimated translation keys needed**: ${auditData.estimatedKeys || 0}\n\n`;
+            }
+            
+            comment += '### Validation Status\n';
+            comment += '✅ Translation structure validation passed\n';
+            comment += '✅ All translation keys have values in supported languages\n';
+            comment += '✅ No orphaned translation keys detected\n';
+            comment += '✅ i18n unit tests passed\n\n';
+            
+            comment += '### Next Steps\n';
+            comment += '- Review any hardcoded texts identified in the audit\n';
+            comment += '- Ensure new features include proper translation keys\n';
+            comment += '- Check that all user-facing text uses the translation system\n';
+            
+          } catch (error) {
+            comment += '❌ Error reading validation results\n';
+            comment += `Error: ${error.message}\n`;
+          }
+          
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: comment
+          });
+
+  i18n-performance:
+    runs-on: ubuntu-latest
+    needs: i18n-validation
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: |
+          package-lock.json
+          frontend/package-lock.json
+          
+    - name: Install dependencies
+      run: |
+        npm ci
+        cd frontend
+        npm ci
+        
+    - name: Run i18n performance tests
+      run: |
+        cd frontend
+        npm run test -- --run src/lib/i18n/tests/translations.test.ts --reporter=json --outputFile=performance-results.json
+        
+    - name: Analyze performance results
+      run: |
+        cd frontend
+        node -e "
+          const results = require('./performance-results.json');
+          const i18nTests = results.testResults.filter(t => t.name.includes('Performance'));
+          
+          console.log('## i18n Performance Analysis');
+          i18nTests.forEach(test => {
+            console.log(\`- \${test.name}: \${test.duration}ms\`);
+          });
+          
+          const slowTests = i18nTests.filter(t => t.duration > 100);
+          if (slowTests.length > 0) {
+            console.log('⚠️ Slow tests detected:');
+            slowTests.forEach(test => {
+              console.log(\`  - \${test.name}: \${test.duration}ms\`);
+            });
+            process.exit(1);
+          }
+        "
+        
+    - name: Upload performance results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: i18n-performance-results
+        path: frontend/performance-results.json
