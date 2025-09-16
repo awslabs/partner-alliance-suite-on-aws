@@ -1,0 +1,82 @@
+{
+  "_metadata": {
+    "domain": "apnDesignations",
+    "version": "1.0.0",
+    "lastUpdated": "2024-01-01T00:00:00Z",
+    "locale": "en",
+    "description": "Translations for the APN Designations module"
+  },
+  "title": "APN Designations",
+  "create": "New Designation",
+  "edit": "Edit Designation",
+  "fields": {
+    "name": "Designation Name",
+    "type": "Designation Type",
+    "level": "Level",
+    "category": "Category",
+    "description": "Description",
+    "requirements": "Requirements",
+    "benefits": "Benefits",
+    "validFrom": "Valid From",
+    "validUntil": "Valid Until",
+    "status": "Status",
+    "certificationBody": "Certification Body",
+    "certificationNumber": "Certification Number",
+    "renewalDate": "Renewal Date",
+    "cost": "Cost",
+    "trainingRequired": "Training Required",
+    "examRequired": "Exam Required",
+    "prerequisites": "Prerequisites",
+    "maintainanceRequirements": "Maintenance Requirements"
+  },
+  "types": {
+    "consulting": "Consulting",
+    "technology": "Technology",
+    "training": "Training",
+    "support": "Support",
+    "reseller": "Reseller",
+    "distributor": "Distributor"
+  },
+  "levels": {
+    "registered": "Registered",
+    "select": "Select",
+    "advanced": "Advanced",
+    "premier": "Premier",
+    "strategic": "Strategic"
+  },
+  "status": {
+    "active": "Active",
+    "pending": "Pending",
+    "expired": "Expired",
+    "suspended": "Suspended",
+    "revoked": "Revoked"
+  },
+  "messages": {
+    "createSuccess": "Designation created successfully",
+    "updateSuccess": "Designation updated successfully",
+    "deleteSuccess": "Designation deleted successfully",
+    "deleteConfirm": "Are you sure you want to delete this designation?",
+    "deleteConfirmWithName": "Are you sure you want to delete the designation \"{name}\"?\\n\\nThis action is irreversible.",
+    "noDesignations": "No designations found",
+    "noDesignationsDescription": "Start by creating your first APN designation.",
+    "loadingDesignations": "Loading APN designations...",
+    "loadingDesignation": "Loading designation...",
+    "savingDesignation": "Saving designation...",
+    "renewalReminder": "Renewal Reminder",
+    "expirationWarning": "Warning: This designation expires soon",
+    "renewalSuccess": "Designation renewed successfully",
+    "notFound": "Designation not found",
+    "notFoundDescription": "The requested designation does not exist or has been deleted.",
+    "loadingError": "Loading error",
+    "createError": "Error creating designation",
+    "updateError": "Error updating designation",
+    "deleteError": "Error deleting designation",
+    "retry": "Retry"
+  },
+  "detail": {
+    "title": "APN Designation Details",
+    "subtitle": "Manage your AWS Partner Network certifications and designations",
+    "editTitle": "Edit {name}",
+    "editSubtitle": "Edit APN designation information"
+  }
+}

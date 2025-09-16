@@ -17,3 +17,4 @@ debug-*.html
 
 # IDE temp files
 .vscode/settings.json
+frontend/merge-domain-translations.ts

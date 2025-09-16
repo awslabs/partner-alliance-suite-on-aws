@@ -1,0 +1,79 @@
+{
+  "_metadata": {
+    "domain": "packagedOfferings",
+    "version": "1.0.0",
+    "lastUpdated": "2024-01-01T00:00:00Z",
+    "locale": "fr",
+    "description": "Traductions pour le module Packaged Offerings"
+  },
+  "title": "Offres Packagées",
+  "create": "Nouvelle Offre",
+  "edit": "Modifier l'Offre",
+  "fields": {
+    "name": "Nom de l'Offre",
+    "description": "Description",
+    "category": "Catégorie",
+    "type": "Type",
+    "status": "Statut",
+    "price": "Prix",
+    "currency": "Devise",
+    "duration": "Durée",
+    "features": "Fonctionnalités",
+    "benefits": "Avantages",
+    "targetAudience": "Public Cible",
+    "prerequisites": "Prérequis",
+    "deliverables": "Livrables",
+    "methodology": "Méthodologie",
+    "timeline": "Calendrier",
+    "resources": "Ressources Requises",
+    "successMetrics": "Métriques de Succès"
+  },
+  "categories": {
+    "consulting": "Conseil",
+    "training": "Formation",
+    "support": "Support",
+    "implementation": "Implémentation",
+    "assessment": "Évaluation",
+    "migration": "Migration",
+    "optimization": "Optimisation"
+  },
+  "types": {
+    "standard": "Standard",
+    "premium": "Premium",
+    "enterprise": "Entreprise",
+    "custom": "Personnalisé"
+  },
+  "status": {
+    "active": "Actif",
+    "inactive": "Inactif",
+    "draft": "Brouillon",
+    "archived": "Archivé",
+    "pending": "En attente"
+  },
+  "messages": {
+    "createSuccess": "Offre créée avec succès",
+    "updateSuccess": "Offre mise à jour avec succès",
+    "deleteSuccess": "Offre supprimée avec succès",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cette offre ?",
+    "deleteConfirmWithName": "Êtes-vous sûr de vouloir supprimer l'offre \"{name}\" ?\\n\\nCette action est irréversible.",
+    "noOfferings": "Aucune offre trouvée",
+    "noOfferingsDescription": "Commencez par créer votre première offre packagée.",
+    "loadingOfferings": "Chargement des offres packagées...",
+    "loadingOffering": "Chargement de l'offre...",
+    "savingOffering": "Sauvegarde de l'offre...",
+    "exportSuccess": "Offres exportées avec succès",
+    "notFound": "Offre non trouvée",
+    "notFoundDescription": "L'offre demandée n'existe pas ou a été supprimée.",
+    "loadingError": "Erreur de chargement",
+    "createError": "Erreur lors de la création de l'offre",
+    "updateError": "Erreur lors de la mise à jour de l'offre",
+    "deleteError": "Erreur lors de la suppression de l'offre",
+    "retry": "Réessayer"
+  },
+  "detail": {
+    "title": "Détails de l'offre packagée",
+    "subtitle": "Gérez vos offres de services standardisées et packages",
+    "editTitle": "Modifier {name}",
+    "editSubtitle": "Modifiez les informations de l'offre packagée"
+  }
+}

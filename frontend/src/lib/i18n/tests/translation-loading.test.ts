@@ -134,10 +134,10 @@ describe('Translation Loading', () => {
       const enTranslations = JSON.parse(readFileSync(enPath, 'utf-8'));
 
       const interpolationKeys = [
-        'common.forms.tooShort',
-        'common.forms.tooLong',
-        'common.forms.fileTooBig',
-        'common.messages.deleteConfirmMultiple'
+        'domains.common.forms.tooShort',
+        'domains.common.forms.tooLong', 
+        'domains.common.forms.fileTooBig',
+        'domains.common.messages.deleteConfirmMultiple'
       ];
 
       for (const key of interpolationKeys) {
