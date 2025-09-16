@@ -113,14 +113,20 @@
 
 ## Phase 2: Audit et Extension des Traductions (Semaine 2)
 
-- [ ] 4. Effectuer l'audit complet de l'application
+- [x] 4. Effectuer l'audit complet de l'application
+
+
+
+
   - Exécuter le script d'audit sur tous les fichiers
   - Analyser les résultats par domaine métier
   - Créer le rapport d'estimation du travail
   - Prioriser les domaines par impact utilisateur
   - _Requirements: 1.1, 1.2, 1.3, 1.6, 1.7_
 
-- [ ] 4.1 Exécuter l'audit complet et analyser les résultats
+- [x] 4.1 Exécuter l'audit complet et analyser les résultats
+
+
   - Lancer le script d'audit sur `frontend/src/`
   - Classifier les textes par domaine (common, navigation, businessPlan, swot, cvp, etc.)
   - Identifier les patterns de textes récurrents
@@ -128,21 +134,30 @@
   - Créer le rapport de priorisation par impact utilisateur
   - _Requirements: 1.1, 1.2, 1.6, 1.7_
 
-- [ ] 5. Étendre les fichiers de traduction existants
+- [x] 5. Étendre les fichiers de traduction existants
+
+
+
+
+
   - Restructurer les fichiers fr.json et en.json avec la nouvelle hiérarchie
   - Ajouter toutes les sections de domaines métier
   - Créer les clés pour tous les textes identifiés dans l'audit
   - Implémenter les métadonnées et contextes pour chaque clé
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
 
-- [ ] 5.1 Restructurer les fichiers de traduction avec la nouvelle hiérarchie
+- [x] 5.1 Restructurer les fichiers de traduction avec la nouvelle hiérarchie
+
+
   - Réorganiser `frontend/src/lib/i18n/locales/fr.json` avec les sections meta, common, navigation, domains
   - Réorganiser `frontend/src/lib/i18n/locales/en.json` avec la même structure
   - Ajouter les métadonnées (version, lastUpdated, completeness) dans chaque fichier
   - Créer les sous-sections pour actions, states, forms, messages dans common
   - _Requirements: 2.1, 2.6_
 
-- [ ] 5.2 Ajouter les sections de domaines métier
+- [x] 5.2 Ajouter les sections de domaines métier
+
+
   - Créer la section `domains.businessPlan` avec title, create, fields, tabs
   - Ajouter la section `domains.swot` avec title, categories, fields
   - Implémenter la section `domains.cvp` avec tous les termes spécifiques
@@ -150,21 +165,29 @@
   - Ajouter les sections `domains.customerReferences` et `domains.apnDesignations`
   - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6_
 
-- [ ] 5.3 Implémenter les métadonnées et contextes
+- [x] 5.3 Implémenter les métadonnées et contextes
+
+
   - Ajouter les commentaires de contexte pour chaque clé de traduction
   - Documenter les contraintes de longueur pour les éléments UI
   - Spécifier les types d'éléments (title, action, description, etc.)
   - Documenter les paramètres d'interpolation pour les clés dynamiques
   - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5_
 
-- [ ] 6. Valider la structure des nouvelles traductions
+- [x] 6. Valider la structure des nouvelles traductions
+
+
+
+
   - Exécuter les scripts de validation sur les nouveaux fichiers
   - Corriger les erreurs de structure et cohérence
   - Valider les traductions anglaises initiales
   - Tester le chargement des nouvelles traductions
   - _Requirements: 2.7, 8.2, 8.3_
 
-- [ ] 6.1 Valider et corriger la structure des traductions
+- [x] 6.1 Valider et corriger la structure des traductions
+
+
   - Exécuter `TranslationValidator.validateAll()` sur les nouveaux fichiers
   - Corriger les erreurs de structure JSON et de cohérence entre langues
   - Valider que toutes les clés françaises ont des équivalents anglais

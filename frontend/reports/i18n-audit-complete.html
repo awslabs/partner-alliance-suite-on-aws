@@ -1,0 +1,756 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapport d'Audit i18n - Partner Alliance Suite</title>
+    <style>
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            background: #f8fafc;
+            color: #334155;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: white;
+            padding: 30px; 
+            border-radius: 12px; 
+            margin-bottom: 30px; 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .header h1 { margin: 0 0 10px 0; font-size: 2.5rem; font-weight: 700; }
+        .header p { margin: 5px 0; opacity: 0.9; }
+        .stats { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 20px; 
+            margin-bottom: 30px; 
+        }
+        .stat { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 12px; 
+            text-align: center; 
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #3b82f6;
+        }
+        .stat h3 { margin: 0 0 10px 0; color: #1e40af; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .stat p { margin: 0; font-size: 2rem; font-weight: 700; color: #1f2937; }
+        .section { 
+            background: white; 
+            margin-bottom: 30px; 
+            border-radius: 12px; 
+            overflow: hidden;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+        .section-header { 
+            background: #f1f5f9; 
+            padding: 20px 25px; 
+            border-bottom: 1px solid #e2e8f0; 
+        }
+        .section-header h2 { 
+            margin: 0; 
+            color: #1e293b; 
+            font-size: 1.25rem; 
+            font-weight: 600; 
+        }
+        .section-content { padding: 25px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { 
+            padding: 12px; 
+            text-align: left; 
+            border-bottom: 1px solid #e2e8f0; 
+        }
+        th { 
+            background-color: #f8fafc; 
+            font-weight: 600; 
+            color: #475569;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        tr:hover { background-color: #f8fafc; }
+        .text-preview { 
+            max-width: 300px; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+            white-space: nowrap; 
+        }
+        .domain-tag { 
+            background: #10b981; 
+            color: white; 
+            padding: 4px 8px; 
+            border-radius: 6px; 
+            font-size: 0.75rem; 
+            font-weight: 500;
+        }
+        .context-tag { 
+            background: #f59e0b; 
+            color: white; 
+            padding: 4px 8px; 
+            border-radius: 6px; 
+            font-size: 0.75rem; 
+            font-weight: 500;
+        }
+        .priority-high { border-left-color: #ef4444; }
+        .priority-medium { border-left-color: #f59e0b; }
+        .priority-low { border-left-color: #10b981; }
+        .recommendations {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .recommendations h3 {
+            color: #92400e;
+            margin-top: 0;
+        }
+        .recommendations ul {
+            color: #92400e;
+        }
+        .file-path {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Rapport d'Audit i18n</h1>
+            <p><strong>Partner Alliance Suite on AWS</strong></p>
+            <p>Généré le 16/09/2025 14:36:33</p>
+            <p>Durée du scan: 1229ms</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <h3>Fichiers scannés</h3>
+                <p>257</p>
+            </div>
+            <div class="stat">
+                <h3>Textes détectés</h3>
+                <p>2516</p>
+            </div>
+            <div class="stat">
+                <h3>Clés estimées</h3>
+                <p>1693</p>
+            </div>
+            <div class="stat">
+                <h3>Effort estimé</h3>
+                <p>34 jours</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h2>🏷️ Répartition par domaine métier</h2>
+            </div>
+            <div class="section-content">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Domaine</th>
+                            <th>Nombre de textes</th>
+                            <th>Pourcentage</th>
+                            <th>Priorité</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                            <tr class="priority-high">
+                                <td><span class="domain-tag">common</span></td>
+                                <td>1393</td>
+                                <td>55.4%</td>
+                                <td>Haute</td>
+                            </tr>
+                          
+                            <tr class="priority-high">
+                                <td><span class="domain-tag">businessPlan</span></td>
+                                <td>278</td>
+                                <td>11.0%</td>
+                                <td>Haute</td>
+                            </tr>
+                          
+                            <tr class="priority-high">
+                                <td><span class="domain-tag">cvp</span></td>
+                                <td>233</td>
+                                <td>9.3%</td>
+                                <td>Haute</td>
+                            </tr>
+                          
+                            <tr class="priority-high">
+                                <td><span class="domain-tag">solutionMatrix</span></td>
+                                <td>232</td>
+                                <td>9.2%</td>
+                                <td>Haute</td>
+                            </tr>
+                          
+                            <tr class="priority-high">
+                                <td><span class="domain-tag">apnDesignations</span></td>
+                                <td>213</td>
+                                <td>8.5%</td>
+                                <td>Haute</td>
+                            </tr>
+                          
+                            <tr class="priority-high">
+                                <td><span class="domain-tag">swot</span></td>
+                                <td>107</td>
+                                <td>4.3%</td>
+                                <td>Haute</td>
+                            </tr>
+                          
+                            <tr class="priority-medium">
+                                <td><span class="domain-tag">navigation</span></td>
+                                <td>33</td>
+                                <td>1.3%</td>
+                                <td>Moyenne</td>
+                            </tr>
+                          
+                            <tr class="priority-medium">
+                                <td><span class="domain-tag">customerReferences</span></td>
+                                <td>27</td>
+                                <td>1.1%</td>
+                                <td>Moyenne</td>
+                            </tr>
+                          
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h2>📝 Répartition par contexte</h2>
+            </div>
+            <div class="section-content">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Contexte</th>
+                            <th>Nombre de textes</th>
+                            <th>Pourcentage</th>
+                            <th>Complexité</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                            <tr>
+                                <td><span class="context-tag">string</span></td>
+                                <td>1827</td>
+                                <td>72.6%</td>
+                                <td>Complexe</td>
+                            </tr>
+                          
+                            <tr>
+                                <td><span class="context-tag">template</span></td>
+                                <td>479</td>
+                                <td>19.0%</td>
+                                <td>Facile</td>
+                            </tr>
+                          
+                            <tr>
+                                <td><span class="context-tag">attribute</span></td>
+                                <td>210</td>
+                                <td>8.3%</td>
+                                <td>Moyenne</td>
+                            </tr>
+                          
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h2>📋 Échantillon des textes détectés (Top 50)</h2>
+            </div>
+            <div class="section-content">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fichier</th>
+                            <th>Ligne</th>
+                            <th>Texte</th>
+                            <th>Contexte</th>
+                            <th>Domaine</th>
+                            <th>Clé suggérée</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                            <tr>
+                                <td class="file-path" title="src\lib\components\auth\LoginForm.svelte">src\lib\components\auth\LoginForm.svelte</td>
+                                <td>18</td>
+                                <td class="text-preview" title="Erreur de connexion">Erreur de connexion</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.error.erreur_de_connexion">common.error.erreur_de_connexion</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\auth\LoginForm.svelte">src\lib\components\auth\LoginForm.svelte</td>
+                                <td>46</td>
+                                <td class="text-preview" title="Fermer le message d">Fermer le message d</td>
+                                <td><span class="context-tag">attribute</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.message.fermer_le_message_d">common.message.fermer_le_message_d</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\auth\LoginForm.svelte">src\lib\components\auth\LoginForm.svelte</td>
+                                <td>46</td>
+                                <td class="text-preview" title="Fermer le message d'erreur">Fermer le message d'erreur</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.error.fermer_le_message_derreur">common.error.fermer_le_message_derreur</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\auth\LoginForm.svelte">src\lib\components\auth\LoginForm.svelte</td>
+                                <td>65</td>
+                                <td class="text-preview" title="Se connecter avec Cognito">Se connecter avec Cognito</td>
+                                <td><span class="context-tag">template</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.se_connecter_avec_cognito">common.label.se_connecter_avec_cognito</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\auth\LoginForm.svelte">src\lib\components\auth\LoginForm.svelte</td>
+                                <td>73</td>
+                                <td class="text-preview" title="Cliquez sur "Se connecter avec Cognito"">Cliquez sur "Se connecter avec Cognito"</td>
+                                <td><span class="context-tag">template</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.cliquez_sur_se_connecter_avec_">common.label.cliquez_sur_se_connecter_avec_</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\auth\LoginForm.svelte">src\lib\components\auth\LoginForm.svelte</td>
+                                <td>73</td>
+                                <td class="text-preview" title="Se connecter avec Cognito">Se connecter avec Cognito</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.se_connecter_avec_cognito">common.label.se_connecter_avec_cognito</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\auth\LoginForm.svelte">src\lib\components\auth\LoginForm.svelte</td>
+                                <td>76</td>
+                                <td class="text-preview" title="Vous serez automatiquement redirigé après connexion">Vous serez automatiquement redirigé après connexion</td>
+                                <td><span class="context-tag">template</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.description.vous_serez_automatiquement_red">common.description.vous_serez_automatiquement_red</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\EnhancedErrorAlert.svelte">src\lib\components\common\EnhancedErrorAlert.svelte</td>
+                                <td>56</td>
+                                <td class="text-preview" title="Erreur réseau">Erreur réseau</td>
+                                <td><span class="context-tag">attribute</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.error.erreur_reseau">common.error.erreur_reseau</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\EnhancedErrorAlert.svelte">src\lib\components\common\EnhancedErrorAlert.svelte</td>
+                                <td>56</td>
+                                <td class="text-preview" title="Erreur réseau">Erreur réseau</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.error.erreur_reseau">common.error.erreur_reseau</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\EnhancedErrorAlert.svelte">src\lib\components\common\EnhancedErrorAlert.svelte</td>
+                                <td>62</td>
+                                <td class="text-preview" title="Erreur de validation">Erreur de validation</td>
+                                <td><span class="context-tag">attribute</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.error.erreur_de_validation">common.error.erreur_de_validation</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\EnhancedErrorAlert.svelte">src\lib\components\common\EnhancedErrorAlert.svelte</td>
+                                <td>62</td>
+                                <td class="text-preview" title="Erreur de validation">Erreur de validation</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.error.erreur_de_validation">common.error.erreur_de_validation</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\EnhancedErrorAlert.svelte">src\lib\components\common\EnhancedErrorAlert.svelte</td>
+                                <td>64</td>
+                                <td class="text-preview" title="Erreur serveur">Erreur serveur</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.error.erreur_serveur">common.error.erreur_serveur</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\EnhancedErrorAlert.svelte">src\lib\components\common\EnhancedErrorAlert.svelte</td>
+                                <td>66</td>
+                                <td class="text-preview" title="Erreur">Erreur</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.error.erreur">common.error.erreur</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\EnhancedErrorAlert.svelte">src\lib\components\common\EnhancedErrorAlert.svelte</td>
+                                <td>83</td>
+                                <td class="text-preview" title="Opération: {error.context.operation}">Opération: {error.context.operation}</td>
+                                <td><span class="context-tag">template</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.error.operation_errorcontextoperatio">common.error.operation_errorcontextoperatio</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\EnhancedErrorAlert.svelte">src\lib\components\common\EnhancedErrorAlert.svelte</td>
+                                <td>116</td>
+                                <td class="text-preview" title="Réessayer l">Réessayer l</td>
+                                <td><span class="context-tag">attribute</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.action.reessayer_l">common.action.reessayer_l</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\EnhancedErrorAlert.svelte">src\lib\components\common\EnhancedErrorAlert.svelte</td>
+                                <td>116</td>
+                                <td class="text-preview" title="Réessayer l'opération">Réessayer l'opération</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.reessayer_loperation">common.label.reessayer_loperation</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\EnhancedErrorAlert.svelte">src\lib\components\common\EnhancedErrorAlert.svelte</td>
+                                <td>129</td>
+                                <td class="text-preview" title="fas fa-plus">fas fa-plus</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.action.fas_faplus">common.action.fas_faplus</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\EnhancedErrorAlert.svelte">src\lib\components\common\EnhancedErrorAlert.svelte</td>
+                                <td>138</td>
+                                <td class="text-preview" title="Masquer les détails">Masquer les détails</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.masquer_les_details">common.label.masquer_les_details</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\EnhancedErrorAlert.svelte">src\lib\components\common\EnhancedErrorAlert.svelte</td>
+                                <td>138</td>
+                                <td class="text-preview" title="Afficher les détails">Afficher les détails</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.afficher_les_details">common.label.afficher_les_details</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\EnhancedErrorAlert.svelte">src\lib\components\common\EnhancedErrorAlert.svelte</td>
+                                <td>139</td>
+                                <td class="text-preview" title="Masquer les détails">Masquer les détails</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.masquer_les_details">common.label.masquer_les_details</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\EnhancedErrorAlert.svelte">src\lib\components\common\EnhancedErrorAlert.svelte</td>
+                                <td>149</td>
+                                <td class="text-preview" title="Fermer">Fermer</td>
+                                <td><span class="context-tag">attribute</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.action.fermer">common.action.fermer</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\EnhancedErrorAlert.svelte">src\lib\components\common\EnhancedErrorAlert.svelte</td>
+                                <td>150</td>
+                                <td class="text-preview" title="Fermer">Fermer</td>
+                                <td><span class="context-tag">attribute</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.action.fermer">common.action.fermer</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\common\ErrorAlert.svelte">src\lib\components\common\ErrorAlert.svelte</td>
+                                <td>51</td>
+                                <td class="text-preview" title="Fermer">Fermer</td>
+                                <td><span class="context-tag">attribute</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.action.fermer">common.action.fermer</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\dashboard\MetricCard.svelte">src\lib\components\dashboard\MetricCard.svelte</td>
+                                <td>66</td>
+                                <td class="text-preview" title="Accéder à {title}">Accéder à {title}</td>
+                                <td><span class="context-tag">attribute</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.acceder_a_title">common.label.acceder_a_title</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\dashboard\MetricCard.svelte">src\lib\components\dashboard\MetricCard.svelte</td>
+                                <td>66</td>
+                                <td class="text-preview" title="Accéder à {title}">Accéder à {title}</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.acceder_a_title">common.label.acceder_a_title</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\dashboard\MetricCard.test.ts">src\lib\components\dashboard\MetricCard.test.ts</td>
+                                <td>92</td>
+                                <td class="text-preview" title="Accéder">Accéder</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.action.acceder">common.action.acceder</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceCard.svelte">src\lib\components\domains\customer-references\CustomerReferenceCard.svelte</td>
+                                <td>38</td>
+                                <td class="text-preview" title="Actif">Actif</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.action.actif">common.action.actif</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceCard.svelte">src\lib\components\domains\customer-references\CustomerReferenceCard.svelte</td>
+                                <td>101</td>
+                                <td class="text-preview" title="Public">Public</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.action.public">common.action.public</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceCard.svelte">src\lib\components\domains\customer-references\CustomerReferenceCard.svelte</td>
+                                <td>153</td>
+                                <td class="text-preview" title="Afin de répondre aux enjeux suivants :">Afin de répondre aux enjeux suivants :</td>
+                                <td><span class="context-tag">template</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.afin_de_repondre_aux_enjeux_su">common.label.afin_de_repondre_aux_enjeux_su</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceCard.svelte">src\lib\components\domains\customer-references\CustomerReferenceCard.svelte</td>
+                                <td>184</td>
+                                <td class="text-preview" title="Informations du projet">Informations du projet</td>
+                                <td><span class="context-tag">template</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.informations_du_projet">common.label.informations_du_projet</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceCard.svelte">src\lib\components\domains\customer-references\CustomerReferenceCard.svelte</td>
+                                <td>190</td>
+                                <td class="text-preview" title="Région">Région</td>
+                                <td><span class="context-tag">template</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.action.region">common.action.region</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceCard.svelte">src\lib\components\domains\customer-references\CustomerReferenceCard.svelte</td>
+                                <td>195</td>
+                                <td class="text-preview" title="Date de publication">Date de publication</td>
+                                <td><span class="context-tag">template</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.date_de_publication">common.label.date_de_publication</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceCard.svelte">src\lib\components\domains\customer-references\CustomerReferenceCard.svelte</td>
+                                <td>206</td>
+                                <td class="text-preview" title="Date de création">Date de création</td>
+                                <td><span class="context-tag">template</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.date_de_creation">common.label.date_de_creation</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceCard.svelte">src\lib\components\domains\customer-references\CustomerReferenceCard.svelte</td>
+                                <td>211</td>
+                                <td class="text-preview" title="Date de modification">Date de modification</td>
+                                <td><span class="context-tag">template</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.date_de_modification">common.label.date_de_modification</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>88</td>
+                                <td class="text-preview" title="Média">Média</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.action.media">common.action.media</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>91</td>
+                                <td class="text-preview" title="Télécommunications">Télécommunications</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.telecommunications">common.label.telecommunications</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>98</td>
+                                <td class="text-preview" title="Autre">Autre</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.action.autre">common.action.autre</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>104</td>
+                                <td class="text-preview" title="Inactif">Inactif</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.action.inactif">common.action.inactif</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>125</td>
+                                <td class="text-preview" title="Le nom du projet est requis">Le nom du projet est requis</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.le_nom_du_projet_est_requis">common.label.le_nom_du_projet_est_requis</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>129</td>
+                                <td class="text-preview" title="La description du projet est requise">La description du projet est requise</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.la_description_du_projet_est_r">common.label.la_description_du_projet_est_r</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>132</td>
+                                <td class="text-preview" title="La description doit contenir au moins 10 caractères">La description doit contenir au moins 10 caractères</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.description.la_description_doit_contenir_a">common.description.la_description_doit_contenir_a</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>135</td>
+                                <td class="text-preview" title="La description ne peut pas dépasser 2000 caractères">La description ne peut pas dépasser 2000 caractères</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.description.la_description_ne_peut_pas_dep">common.description.la_description_ne_peut_pas_dep</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>143</td>
+                                <td class="text-preview" title="La région est requise">La région est requise</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.la_region_est_requise">common.label.la_region_est_requise</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>162</td>
+                                <td class="text-preview" title="Au moins un résultat doit être spécifié">Au moins un résultat doit être spécifié</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.au_moins_un_resultat_doit_etre">common.label.au_moins_un_resultat_doit_etre</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>177</td>
+                                <td class="text-preview" title="L'email du contact est requis">L'email du contact est requis</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.lemail_du_contact_est_requis">common.label.lemail_du_contact_est_requis</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>183</td>
+                                <td class="text-preview" title="Le titre du contact est requis">Le titre du contact est requis</td>
+                                <td><span class="context-tag">string</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.title.le_titre_du_contact_est_requis">common.title.le_titre_du_contact_est_requis</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>272</td>
+                                <td class="text-preview" title="Informations de l'entreprise">Informations de l'entreprise</td>
+                                <td><span class="context-tag">template</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.informations_de_lentreprise">common.label.informations_de_lentreprise</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>300</td>
+                                <td class="text-preview" title="Sélectionnez une industrie">Sélectionnez une industrie</td>
+                                <td><span class="context-tag">template</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.selectionnez_une_industrie">common.label.selectionnez_une_industrie</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>315</td>
+                                <td class="text-preview" title="URL du Logo">URL du Logo</td>
+                                <td><span class="context-tag">template</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.action.url_du_logo">common.action.url_du_logo</td>
+                            </tr>
+                          
+                            <tr>
+                                <td class="file-path" title="src\lib\components\domains\customer-references\CustomerReferenceForm.svelte">src\lib\components\domains\customer-references\CustomerReferenceForm.svelte</td>
+                                <td>354</td>
+                                <td class="text-preview" title="Informations de contact">Informations de contact</td>
+                                <td><span class="context-tag">template</span></td>
+                                <td><span class="domain-tag">common</span></td>
+                                <td class="text-preview" title="common.label.informations_de_contact">common.label.informations_de_contact</td>
+                            </tr>
+                          
+                    </tbody>
+                </table>
+                <p style="margin-top: 15px; color: #6b7280;"><em>Affichage limité aux 50 premiers résultats. Total: 2516</em></p>
+            </div>
+        </div>
+
+        <div class="recommendations">
+            <h3>💡 Recommandations et Plan d'Action</h3>
+            <ul>
+                <li><strong>Phase 1 (Semaine 1-2):</strong> Commencer par les domaines à haute priorité (common, apnDesignations, businessPlan, cvp, solutionMatrix, swot)</li>
+                <li><strong>Phase 2 (Semaine 3-4):</strong> Traiter les contextes "template" et "attribute" (plus faciles à remplacer)</li>
+                <li><strong>Phase 3 (Semaine 5-6):</strong> S'attaquer aux chaînes dans le code JavaScript/TypeScript</li>
+                <li><strong>Outils:</strong> Utiliser les scripts de génération automatique de clés et de validation</li>
+                <li><strong>Tests:</strong> Valider chaque domaine après traduction avec les tests automatisés</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

@@ -483,17 +483,37 @@ export class TranslationValidator {
     for (const [key, value] of Object.entries(obj)) {
       const fullKey = prefix ? `${prefix}.${key}` : key;
       
+      // Ignorer les clés de métadonnées qui ne sont pas des traductions
+      if (this.isMetadataKey(fullKey)) {
+        continue;
+      }
+      
       if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
         // Récursion pour les objets imbriqués
         const nestedKeys = this.getAllKeys(value, fullKey);
         nestedKeys.forEach(k => keys.add(k));
-      } else {
-        // Clé finale
+      } else if (typeof value === 'string') {
+        // Seules les valeurs string sont des traductions
         keys.add(fullKey);
       }
     }
 
     return keys;
+  }
+
+  /**
+   * Vérifie si une clé est une métadonnée (non-traduction)
+   */
+  private static isMetadataKey(key: string): boolean {
+    const metadataPatterns = [
+      /^_metadata\./,           // Métadonnées privées
+      /^meta\.(version|lastUpdated|completeness|locale)$/,  // Métadonnées structurelles
+      /^_comment$/,             // Commentaires
+      /.*_comment$/,            // Commentaires contextuels
+      /.*_context$/,            // Contextes de traduction
+    ];
+    
+    return metadataPatterns.some(pattern => pattern.test(key));
   }
 
   /**

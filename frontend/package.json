@@ -38,6 +38,7 @@
 		"i18n:test:ci": "vitest run src/lib/i18n/tests/ --reporter=junit --outputFile=test-results/i18n-results.xml",
 		"i18n:check": "npm run i18n:validate && npm run i18n:test",
 		"i18n:check:ci": "npx ts-node src/lib/i18n/scripts/validate-ci.ts ci",
+		"i18n:validate:complete": "npx tsx validate-i18n-complete.ts",
 		"i18n:audit:ci": "npm run i18n:audit -- --format=json --output=reports/i18n-audit.json",
 		"precommit:i18n": "npm run i18n:validate && npm run i18n:audit -- --fail-on-missing",
 		"validate:translations": "npm run i18n:validate",
