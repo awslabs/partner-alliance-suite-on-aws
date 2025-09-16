@@ -3,6 +3,7 @@
   import { browser } from "$app/environment";
   import { requireAuth, authActions, currentUser } from "$lib/stores/auth";
   import { page } from "$app/stores";
+  import { _ } from '$lib/i18n';
   import NavbarLanguageSelector from "$lib/components/ui/NavbarLanguageSelector.svelte";
 
   let unsubscribe: (() => void) | undefined;
@@ -20,49 +21,49 @@
     };
   });
 
-  // Navigation items
-  const navItems = [
+  // Navigation items - using reactive statements to update with language changes
+  $: navItems = [
     {
       href: "/dashboard",
-      label: "Tableau de bord",
+      label: $_('navigation.main.dashboard'),
       icon: "home",
     },
     {
       href: "/dashboard/enterprise",
-      label: "Mon Entreprise",
+      label: $_('domains.enterprise.title'),
       icon: "building",
     },
   ];
 
   // Portfolio items (grouped under dropdown)
-  const portfolioItems = [
+  $: portfolioItems = [
     {
       href: "/dashboard/customer-references",
-      label: "Références Clients",
+      label: $_('navigation.portfolio.customerReferences'),
       icon: "document",
     },
     {
       href: "/dashboard/packaged-offerings",
-      label: "Offres Packagées",
+      label: $_('navigation.portfolio.packagedOfferings'),
       icon: "cube",
     },
     {
       href: "/dashboard/apn-designations",
-      label: "Désignations APN",
+      label: $_('navigation.portfolio.apnDesignations'),
       icon: "boxes",
     },
   ];
 
   // Plan items (grouped under dropdown)
-  const planItems = [
+  $: planItems = [
     {
       href: "/dashboard/business-plan",
-      label: "Business Plans",
+      label: $_('navigation.plan.businessPlans'),
       icon: "document",
     },
     {
       href: "/dashboard/cvp",
-      label: "CVP",
+      label: $_('navigation.plan.cvp'),
       icon: "star",
     },
   ];
@@ -126,7 +127,7 @@
                   class:bg-gray-900={isPortfolioActive}
                   class:text-white={isPortfolioActive}
                 >
-                  Portfolio
+                  {$_('navigation.main.portfolio')}
                 </div>
                 <ul role="menu" tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200">
                   {#each portfolioItems as item}
@@ -154,7 +155,7 @@
                   class:bg-gray-900={isPlanActive}
                   class:text-white={isPlanActive}
                 >
-                  Plan
+                  {$_('navigation.main.plan')}
                 </div>
                 <ul role="menu" tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200">
                   {#each planItems as item}
@@ -210,7 +211,7 @@
               class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer"
               role="menuitem"
               tabindex="-1"
-              id="user-menu-item-2">Sign out</button
+              id="user-menu-item-2">{$_('common.actions.logout')}</button
             >
           </div>
         </div>

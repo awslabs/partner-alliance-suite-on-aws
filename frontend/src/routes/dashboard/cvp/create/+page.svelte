@@ -5,6 +5,7 @@
   import { cvpActions } from "$lib/stores/cvp";
   import { requireEnterprise } from "$lib/utils/enterprise-guard";
   import type { CreateCVPRequest } from "$lib/types/domains.types";
+  import { _ } from '$lib/i18n';
 
   let loading = false;
   let error: string | null = null;
@@ -22,10 +23,10 @@
         // Rediriger vers la page de détail de la nouvelle CVP
         goto(`/dashboard/cvp/${newCVP.id}`);
       } else {
-        error = "Erreur lors de la création de la CVP";
+        error = $_('domains.cvp.messages.createError') || "Erreur lors de la création de la CVP";
       }
     } catch (err: any) {
-      error = err.message || "Erreur lors de la création de la CVP";
+      error = err.message || $_('domains.cvp.messages.createError') || "Erreur lors de la création de la CVP";
     } finally {
       loading = false;
     }
@@ -39,7 +40,7 @@
     // Vérifier que l'entreprise est configurée
     const hasEnterprise = await requireEnterprise(
       '/dashboard/cvp/create',
-      'Configurez votre entreprise pour créer une CVP'
+      $_('domains.cvp.messages.configureEnterprise') || 'Configurez votre entreprise pour créer une CVP'
     );
 
     if (!hasEnterprise) {
@@ -50,25 +51,25 @@
 </script>
 
 <svelte:head>
-  <title>Nouvelle CVP - Partner Alliance Suite on AWS</title>
+  <title>{$_('domains.cvp.create.title')} - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <header class="bg-white shadow-sm">
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
     <div class="breadcrumbs text-sm">
       <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/dashboard">{$_('navigation.breadcrumbs.dashboard')}</a></li>
         <li>
-          <a href="/dashboard/cvp">CVP</a>
+          <a href="/dashboard/cvp">{$_('navigation.plan.cvp')}</a>
         </li>
-        <li>Nouvelle CVP</li>
+        <li>{$_('domains.cvp.create.title')}</li>
       </ul>
     </div>
     <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Nouvelle CVP
+      {$_('domains.cvp.create.title')}
     </h1>
     <h2 class="text-lg text-base-content/70 mt-2">
-      Créez une nouvelle Customer Value Proposition
+      {$_('domains.cvp.create.subtitle')}
     </h2>
   </div>
 </header>

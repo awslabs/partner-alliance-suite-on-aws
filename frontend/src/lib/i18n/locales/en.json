@@ -66,7 +66,10 @@
       "help": "Help",
       "settings": "Settings",
       "logout": "Logout",
-      "login": "Login"
+      "login": "Login",
+      "show": "Show",
+      "info": "Information",
+      "availableActions": "Available actions"
     },
     "states": {
       "loading": "Loading...",
@@ -250,7 +253,8 @@
       "contact": "Contact",
       "privacy": "Privacy",
       "terms": "Terms of Service",
-      "logout": "Logout"
+      "logout": "Logout",
+      "changeLanguage": "Change language"
     }
   },
   "domains": {
@@ -414,6 +418,8 @@
         "successMetrics": "Success Metrics"
       },
       "workingBackwards": {
+        "title": "Working Backwards Analysis",
+        "description": "Structure your thinking with the Working Backwards methodology",
         "pressRelease": "Press Release",
         "faq": "FAQ",
         "customerExperience": "Customer Experience",
@@ -425,7 +431,16 @@
         "target": "Target",
         "problem": "Problem",
         "solution": "Solution",
-        "outcome": "Outcome"
+        "outcome": "Outcome",
+        "deleteConfirm": "Are you sure you want to delete the Working Backwards analysis \"{title}\"?",
+        "deleteSuccess": "Working Backwards analysis deleted",
+        "deleteError": "Error deleting analysis",
+        "exportError": "Error exporting PPTX",
+        "actions": {
+          "delete": "Delete Working Backwards analysis",
+          "export": "Export analysis to PPTX",
+          "edit": "Edit Working Backwards analysis"
+        }
       },
       "postIt": {
         "title": "Post-it",
@@ -440,13 +455,36 @@
       },
       "messages": {
         "createSuccess": "CVP created successfully",
+        "createError": "Error creating CVP",
         "updateSuccess": "CVP updated successfully",
+        "updateError": "Error updating CVP",
         "deleteSuccess": "CVP deleted successfully",
-        "deleteConfirm": "Are you sure you want to delete this CVP?",
+        "deleteConfirm": "Are you sure you want to delete the CVP \"{title}\"?",
         "noCvps": "No CVPs found",
         "loadingCvps": "Loading CVPs...",
         "savingCvp": "Saving CVP...",
-        "exportSuccess": "CVP exported successfully"
+        "exportSuccess": "CVP exported successfully",
+        "loadingCvp": "Loading CVP...",
+        "loadingError": "Loading error",
+        "notFound": "CVP not found",
+        "notFoundDescription": "The requested CVP does not exist or has been deleted.",
+        "detailsTitle": "CVP Details"
+      },
+      "narrative": {
+        "title": "CVP Narrative",
+        "description": "Summary document generated from your Working Backwards analysis",
+        "notAvailable": "Narrative not available",
+        "needMoreData": "I need more data to generate a quality narrative!",
+        "createAnalysisFirst": "Create a Working Backwards analysis first to access narrative features.",
+        "createAnalysis": "Create analysis",
+        "viewAnalysisAbove": "View analysis above",
+        "loadingComponent": "Loading narrative component...",
+        "autoLoad": "The narrative component will be loaded automatically..."
+      },
+      "create": {
+        "title": "New CVP",
+        "subtitle": "Create a new Customer Value Proposition",
+        "configureEnterprise": "Configure your enterprise to create a CVP"
       }
     },
     "solutionMatrix": {
@@ -520,7 +558,7 @@
       "create": "New Reference",
       "edit": "Edit Reference",
       "fields": {
-        "customerName": "Customer Name",
+        "clientName": "Client Name",
         "contactName": "Contact Name",
         "contactEmail": "Contact Email",
         "contactPhone": "Contact Phone",
@@ -542,24 +580,167 @@
         "publicReference": "Public Reference",
         "logo": "Logo",
         "website": "Website",
-        "linkedinProfile": "LinkedIn Profile"
+        "linkedinProfile": "LinkedIn Profile",
+        "contactPerson": "Contact Person",
+        "contactTitle": "Title/Position",
+        "outcomes": "Outcomes Achieved",
+        "tags": "Tags",
+        "isPublic": "Public Reference",
+        "publishedDate": "Published Date",
+        "logoUrl": "Logo URL",
+        "caseStudyUrl": "Case Study URL"
       },
       "status": {
         "active": "Active",
         "completed": "Completed",
         "ongoing": "Ongoing",
         "paused": "Paused",
-        "cancelled": "Cancelled"
+        "cancelled": "Cancelled",
+        "inactive": "Inactive",
+        "pending": "Pending",
+        "archived": "Archived"
+      },
+      "regions": {
+        "northAmerica": "North America",
+        "europe": "Europe",
+        "asiaPacific": "Asia Pacific",
+        "latinAmerica": "Latin America",
+        "middleEast": "Middle East",
+        "africa": "Africa",
+        "global": "Global"
+      },
+      "industries": {
+        "technology": "Technology",
+        "finance": "Finance",
+        "healthcare": "Healthcare",
+        "ecommerce": "E-commerce",
+        "education": "Education",
+        "media": "Media",
+        "automotive": "Automotive",
+        "energy": "Energy",
+        "telecommunications": "Telecommunications",
+        "government": "Government",
+        "retail": "Retail",
+        "manufacturing": "Manufacturing",
+        "realEstate": "Real Estate",
+        "transport": "Transport",
+        "agriculture": "Agriculture",
+        "other": "Other"
       },
       "messages": {
         "createSuccess": "Reference created successfully",
         "updateSuccess": "Reference updated successfully",
         "deleteSuccess": "Reference deleted successfully",
         "deleteConfirm": "Are you sure you want to delete this reference?",
+        "deleteConfirmWithName": "Are you sure you want to delete the customer reference \"{name}\"?\\n\\nThis action is irreversible.",
         "noReferences": "No references found",
-        "loadingReferences": "Loading references...",
+        "noReferencesDescription": "Start by creating your first customer reference.",
+        "loadingReferences": "Loading customer references...",
+        "loadingReference": "Loading customer reference...",
         "savingReference": "Saving reference...",
-        "exportSuccess": "References exported successfully"
+        "exportSuccess": "References exported successfully",
+        "notFound": "Customer reference not found",
+        "notFoundDescription": "The requested customer reference does not exist or has been deleted.",
+        "loadingError": "Loading error",
+        "createError": "Error creating customer reference",
+        "updateError": "Error updating customer reference",
+        "deleteError": "Error deleting customer reference",
+        "retry": "Retry"
+      },
+      "form": {
+        "sections": {
+          "companyInfo": "Company Information",
+          "contactInfo": "Contact Information",
+          "projectInfo": "Project Information",
+          "projectDescription": "Project Description",
+          "awsServices": "AWS Services Used"
+        },
+        "placeholders": {
+          "clientName": "Ex: Acme Corporation",
+          "projectName": "Ex: AWS Migration",
+          "description": "Describe the project and implemented solutions... (minimum 10 characters)",
+          "testimonial": "Client testimonial or quote...",
+          "outcomes": "Ex: 30% cost reduction\\n50% performance improvement\\nSuccessful migration in 3 months",
+          "tags": "Ex: migration, cloud, aws, modernization",
+          "logoUrl": "https://example.com/logo.png",
+          "caseStudyUrl": "https://example.com/case-study",
+          "contactName": "Ex: John Doe",
+          "contactTitle": "Ex: CTO, IT Director, Project Manager",
+          "contactEmail": "Ex: john.doe@company.com",
+          "contactPhone": "Ex: +1 555 123 4567",
+          "addAwsService": "Add AWS service..."
+        },
+        "labels": {
+          "required": "required",
+          "optional": "optional",
+          "selectIndustry": "Select an industry",
+          "selectRegion": "Select a region",
+          "selectStatus": "Select a status",
+          "contactOptional": "Client contact person (optional)",
+          "servicesSelected": "Selected services:",
+          "oneResultPerLine": "One result per line",
+          "separateWithCommas": "Separate with commas",
+          "publicReference": "Public reference (visible in case studies)",
+          "publishedDateHelp": "Date when this reference was or will be published (optional)",
+          "characterCount": "{count}/2000 characters",
+          "minimumCharacters": "(minimum 10)"
+        },
+        "validation": {
+          "clientNameRequired": "Client name is required",
+          "projectNameRequired": "Project name is required",
+          "descriptionRequired": "Project description is required",
+          "descriptionMinLength": "Description must contain at least 10 characters",
+          "descriptionMaxLength": "Description cannot exceed 2000 characters",
+          "industryRequired": "Industry is required",
+          "regionRequired": "Region is required",
+          "statusRequired": "Status is required",
+          "servicesRequired": "At least one AWS service must be selected",
+          "outcomesRequired": "At least one outcome must be specified",
+          "logoUrlInvalid": "Invalid logo URL",
+          "caseStudyUrlInvalid": "Invalid case study URL",
+          "contactEmailRequired": "Contact email is required",
+          "contactEmailInvalid": "Invalid email format",
+          "contactTitleRequired": "Contact title is required"
+        },
+        "actions": {
+          "cancel": "Cancel",
+          "create": "Create Reference",
+          "update": "Update Reference",
+          "add": "Add",
+          "remove": "Remove"
+        }
+      },
+      "list": {
+        "headers": {
+          "companyProject": "Company / Project",
+          "contact": "Contact",
+          "industry": "Industry",
+          "awsServices": "AWS Services",
+          "status": "Status",
+          "visibility": "Visibility",
+          "publishedDate": "Published Date",
+          "createdDate": "Created Date",
+          "actions": "Actions"
+        },
+        "visibility": {
+          "public": "Public",
+          "private": "Private"
+        },
+        "noContact": "No contact",
+        "titleNotSpecified": "Title not specified",
+        "dateNotDefined": "Not defined",
+        "moreServices": "+{count}",
+        "createReference": "Create Reference"
+      },
+      "detail": {
+        "title": "Customer Reference Details",
+        "subtitle": "Manage your customer references and success testimonials",
+        "editTitle": "Edit {name}",
+        "editSubtitle": "Edit customer reference information"
+      },
+      "create": {
+        "title": "New Customer Reference",
+        "subtitle": "Add a new customer reference to your portfolio"
       }
     },
     "apnDesignations": {
@@ -619,6 +800,74 @@
         "renewalReminder": "Renewal Reminder",
         "expirationWarning": "Warning: This designation expires soon",
         "renewalSuccess": "Designation renewed successfully"
+      }
+    },
+    "packagedOfferings": {
+      "title": "Packaged Offerings",
+      "create": "New Offering",
+      "edit": "Edit Offering",
+      "fields": {
+        "name": "Offering Name",
+        "description": "Description",
+        "category": "Category",
+        "type": "Type",
+        "status": "Status",
+        "price": "Price",
+        "currency": "Currency",
+        "duration": "Duration",
+        "features": "Features",
+        "benefits": "Benefits",
+        "targetAudience": "Target Audience",
+        "prerequisites": "Prerequisites",
+        "deliverables": "Deliverables",
+        "methodology": "Methodology",
+        "timeline": "Timeline",
+        "resources": "Resources Required",
+        "successMetrics": "Success Metrics"
+      },
+      "categories": {
+        "consulting": "Consulting",
+        "training": "Training",
+        "support": "Support",
+        "implementation": "Implementation",
+        "assessment": "Assessment",
+        "migration": "Migration",
+        "optimization": "Optimization"
+      },
+      "types": {
+        "standard": "Standard",
+        "premium": "Premium",
+        "enterprise": "Enterprise",
+        "custom": "Custom"
+      },
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "draft": "Draft",
+        "archived": "Archived",
+        "pending": "Pending"
+      },
+      "messages": {
+        "createSuccess": "Offering created successfully",
+        "updateSuccess": "Offering updated successfully",
+        "deleteSuccess": "Offering deleted successfully",
+        "deleteConfirm": "Are you sure you want to delete this offering?",
+        "noOfferings": "No offerings found",
+        "loadingOfferings": "Loading offerings...",
+        "savingOffering": "Saving offering...",
+        "exportSuccess": "Offerings exported successfully"
+      }
+    },
+    "enterprise": {
+      "title": "My Enterprise",
+      "description": "Manage your enterprise information",
+      "fields": {
+        "name": "Enterprise name",
+        "description": "Description",
+        "website": "Website",
+        "industry": "Industry",
+        "size": "Size",
+        "location": "Location"
       }
     }
   }

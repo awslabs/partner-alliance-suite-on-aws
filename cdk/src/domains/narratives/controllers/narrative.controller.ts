@@ -186,6 +186,7 @@ export class NarrativeController {
         sourceType, 
         sourceId!, 
         requestBody.userId,
+        requestBody.language || 'fr', // Utiliser la langue spécifiée ou français par défaut
         requestBody.enterpriseContext
       );
       

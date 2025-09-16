@@ -44,6 +44,7 @@
   import type { PackagedOffering } from "$lib/types/domains.types";
   import type { Narrative } from "$lib/types";
   import { logger } from "$lib/utils/logger";
+  import { _ } from '$lib/i18n';
 
   import Icon from "$lib/components/ui/Icon.svelte";
 
@@ -146,7 +147,7 @@
     if (!$selectedCVP) return;
 
     const confirmed = confirm(
-      `Êtes-vous sûr de vouloir supprimer la CVP "${$selectedCVP.title}" ?`,
+      $_('domains.cvp.messages.deleteConfirm').replace('{title}', $selectedCVP.title),
     );
 
     if (confirmed) {
@@ -175,7 +176,7 @@
       });
     } catch (error: any) {
       logger.error("Erreur lors de l'export PPTX:", error);
-      alert("Erreur lors de l'export PPTX: " + error.message);
+      alert($_('domains.cvp.workingBackwards.exportError') + ": " + error.message);
     } finally {
       exportLoading = false;
     }
@@ -202,14 +203,14 @@
     }
 
     const confirmed = confirm(
-      `Êtes-vous sûr de vouloir supprimer l'analyse Working Backwards "${analysis.title}" ?`,
+      $_('domains.cvp.workingBackwards.deleteConfirm').replace('{title}', analysis.title),
     );
 
     if (confirmed) {
       deleteAnalysisLoading = true;
       try {
         await workingBackwardsActions.deleteAnalysis(analysis.id);
-        logger.info("Analyse Working Backwards supprimée", {
+        logger.info($_('domains.cvp.workingBackwards.deleteSuccess'), {
           analysisId: analysis.id,
           cvpId,
         });
@@ -221,7 +222,7 @@
           error,
           { analysisId: analysis.id, cvpId },
         );
-        alert("Erreur lors de la suppression de l'analyse");
+        alert($_('domains.cvp.workingBackwards.deleteError'));
       } finally {
         deleteAnalysisLoading = false;
       }
@@ -240,25 +241,25 @@
   $: analysisActions = [
     {
       type: "delete" as const,
-      tooltip: "Supprimer l'analyse Working Backwards",
+      tooltip: $_('domains.cvp.workingBackwards.actions.delete'),
       onClick: handleDeleteAnalysis,
       loading: deleteAnalysisLoading,
-      ariaLabel: "Supprimer l'analyse Working Backwards",
+      ariaLabel: $_('domains.cvp.workingBackwards.actions.delete'),
       testId: "analysis-delete-action",
     },
     {
       type: "download" as const,
-      tooltip: "Exporter l'analyse en PPTX",
+      tooltip: $_('domains.cvp.workingBackwards.actions.export'),
       onClick: handleExportPPTX,
       loading: exportLoading,
-      ariaLabel: "Exporter l'analyse Working Backwards en PPTX",
+      ariaLabel: $_('domains.cvp.workingBackwards.actions.export'),
       testId: "analysis-export-action",
     },
     {
       type: "edit" as const,
-      tooltip: "Éditer l'analyse Working Backwards",
+      tooltip: $_('domains.cvp.workingBackwards.actions.edit'),
       onClick: handleEditAnalysis,
-      ariaLabel: "Éditer l'analyse Working Backwards",
+      ariaLabel: $_('domains.cvp.workingBackwards.actions.edit'),
       testId: "analysis-edit-action",
     },
   ];
@@ -316,10 +317,10 @@
 
   // Configuration du breadcrumb
   $: breadcrumbItems = [
-    { label: "Dashboard", href: "/dashboard" },
-    { label: "CVP", href: "/dashboard/cvp" },
+    { label: $_('navigation.breadcrumbs.dashboard'), href: "/dashboard" },
+    { label: $_('navigation.plan.cvp'), href: "/dashboard/cvp" },
     {
-      label: $selectedCVP ? $selectedCVP.title : "Détail",
+      label: $selectedCVP ? $selectedCVP.title : $_('navigation.breadcrumbs.detail'),
     },
   ];
 </script>
@@ -331,7 +332,7 @@
 </svelte:head>
 
 <PageHeader
-  title="Détails de la CVP"
+  title={$_('domains.cvp.messages.detailsTitle')}
   {actions}
   {extraActions}
   {breadcrumbItems}
@@ -341,13 +342,13 @@
   {#if $cvpOperations.loadingMetadata && !$selectedCVP}
     <div class="flex flex-col items-center justify-center py-12">
       <span class="loading loading-spinner loading-lg"></span>
-      <p class="mt-4 text-base-content/70">Chargement de la CVP...</p>
+      <p class="mt-4 text-base-content/70">{$_('domains.cvp.messages.loadingCvp')}</p>
     </div>
   {:else if $cvpStore.error}
     <div class="alert alert-error max-w-2xl mx-auto mt-8">
       <Icon name="error" size="lg" />
       <div>
-        <h3 class="font-bold">Erreur de chargement</h3>
+        <h3 class="font-bold">{$_('domains.cvp.messages.loadingError')}</h3>
         <div class="text-xs">{$cvpStore.error}</div>
       </div>
     </div>
@@ -370,11 +371,10 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h2 class="text-xl font-semibold text-gray-900">
-                Analyse Working Backwards
+                {$_('domains.cvp.workingBackwards.title')}
               </h2>
               <p class="text-gray-600 text-sm">
-                Structurez votre réflexion avec la méthodologie Working
-                Backwards
+                {$_('domains.cvp.workingBackwards.description')}
               </p>
             </div>
 
@@ -399,7 +399,7 @@
           <div class="flex flex-col items-center justify-center py-12">
             <span class="loading loading-spinner loading-lg"></span>
             <p class="mt-4 text-base-content/70">
-              Chargement du composant narrative...
+              {$_('domains.cvp.narrative.loadingComponent')}
             </p>
           </div>
         {:else if NarrativeBlock}
@@ -418,7 +418,7 @@
               <div class="alert alert-info">
                 <Icon name="info-circle" size="sm" />
                 <span
-                  >Le composant narrative sera chargé automatiquement...</span
+                  >{$_('domains.cvp.narrative.autoLoad')}</span
                 >
               </div>
             </div>
@@ -431,11 +431,10 @@
               <div>
                 <h2 class="text-xl font-semibold flex items-center">
                   <Icon name="document" size="md" className="mr-2" />
-                  Narrative CVP
+                  {$_('domains.cvp.narrative.title')}
                 </h2>
                 <p class="text-base-content/70 text-sm mt-1">
-                  Document de synthèse généré à partir de votre analyse Working
-                  Backwards
+                  {$_('domains.cvp.narrative.description')}
                 </p>
               </div>
             </div>
@@ -448,15 +447,14 @@
                     size="xl"
                     className="mx-auto text-base-content/30 mb-4"
                   />
-                  <h4 class="text-lg font-bold">Narrative non disponible</h4>
+                  <h4 class="text-lg font-bold">{$_('domains.cvp.narrative.notAvailable')}</h4>
                   <div
                     class="alert bg-gray-50 border-gray-200 text-gray-700 mt-4 mb-4"
                   >
                     <Icon name="lightbulb" size="sm" />
                     <div class="text-sm">
                       <strong
-                        >J'ai besoin de plus de données pour générer un
-                        narrative de qualité !</strong
+                        >{$_('domains.cvp.narrative.needMoreData')}</strong
                       >
                       <ul class="list-disc list-inside mt-2">
                         {#if !$selectedCVP}<li>CVP</li>{/if}
@@ -467,8 +465,7 @@
                     </div>
                   </div>
                   <p class="py-4 text-base-content/70 text-sm">
-                    Créez d'abord une analyse Working Backwards pour accéder aux
-                    fonctionnalités de narrative.
+                    {$_('domains.cvp.narrative.createAnalysisFirst')}
                   </p>
                   <div class="flex flex-col sm:flex-row gap-3 justify-center">
                     <a
@@ -476,7 +473,7 @@
                       class="btn btn-primary btn-sm shadow-none"
                     >
                       <Icon name="pencil" size="sm" />
-                      Créer l'analyse
+                      {$_('domains.cvp.narrative.createAnalysis')}
                     </a>
                     <button
                       class="btn btn-outline btn-sm shadow-none"
@@ -494,7 +491,7 @@
                       }}
                     >
                       <Icon name="arrow-up" size="sm" />
-                      Voir l'analyse ci-dessus
+                      {$_('domains.cvp.narrative.viewAnalysisAbove')}
                     </button>
                   </div>
                 </div>
@@ -508,9 +505,9 @@
     <div class="alert alert-warning max-w-2xl mx-auto mt-8">
       <Icon name="error" size="lg" />
       <div>
-        <h3 class="font-bold">CVP non trouvée</h3>
+        <h3 class="font-bold">{$_('domains.cvp.messages.notFound')}</h3>
         <div class="text-xs">
-          La CVP demandée n'existe pas ou a été supprimée.
+          {$_('domains.cvp.messages.notFoundDescription')}
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { locale } from '$lib/i18n';
-  import { setLocale } from '$lib/i18n';
+  import { setLocale, _ } from '$lib/i18n';
   import Icon from './Icon.svelte';
 
   const languages = [
@@ -19,7 +19,7 @@
     tabindex="0" 
     role="button" 
     class="btn btn-ghost btn-sm text-gray-300 hover:bg-gray-700 hover:text-white border-none"
-    title="Changer de langue / Change language"
+    title={$_('navigation.menu.changeLanguage')}
   >
     <Icon name="globe" size="sm" />
     <span class="hidden sm:inline text-xs">

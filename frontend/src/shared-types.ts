@@ -477,6 +477,7 @@ export interface GenerateNarrativeRequest {
   cvpId?: string;            // ID du CVP (mutuellement exclusif avec les autres)
   businessPlanId?: string;   // ID du Business Plan (mutuellement exclusif avec les autres)
   userId: string;            // ID de l'utilisateur demandant la génération
+  language?: string;         // Langue pour la génération ('fr' ou 'en', défaut: 'fr')
   modelId?: string;          // ID du modèle IA à utiliser (optionnel)
   enterpriseContext?: {      // Contexte d'entreprise pour enrichir la génération
     name: string;

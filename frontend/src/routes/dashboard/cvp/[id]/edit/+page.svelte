@@ -9,6 +9,7 @@
     cvpActions 
   } from '$lib/stores/cvp';
   import type { UpdateCVPRequest } from '$lib/types/domains.types';
+  import { _ } from '$lib/i18n';
 
   $: cvpId = $page.params.id;
 
@@ -35,10 +36,10 @@
         // Rediriger vers la page de détail
         goto(`/dashboard/cvp/${updatedCVP.id}`);
       } else {
-        error = 'Erreur lors de la mise à jour de la CVP';
+        error = $_('domains.cvp.messages.updateError') || 'Erreur lors de la mise à jour de la CVP';
       }
     } catch (err: any) {
-      error = err.message || 'Erreur lors de la mise à jour de la CVP';
+      error = err.message || $_('domains.cvp.messages.updateError') || 'Erreur lors de la mise à jour de la CVP';
     } finally {
       loading = false;
     }
@@ -55,7 +56,7 @@
 
 <svelte:head>
   <title>
-    {$selectedCVP ? `Modifier ${$selectedCVP.title}` : 'Modifier CVP'} - Partner Alliance Suite on AWS
+    {$selectedCVP ? $_('domains.cvp.edit.titleWithName').replace('{name}', $selectedCVP.title) : $_('domains.cvp.edit.title')} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
@@ -63,21 +64,21 @@
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
     <div class="breadcrumbs text-sm">
       <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/dashboard">{$_('navigation.breadcrumbs.dashboard')}</a></li>
         <li>
-          <a href="/dashboard/cvp">CVP</a>
+          <a href="/dashboard/cvp">{$_('navigation.plan.cvp')}</a>
         </li>
         {#if $selectedCVP}
           <li><a href="/dashboard/cvp/{$selectedCVP.id}">{$selectedCVP.title}</a></li>
         {/if}
-        <li>Modifier</li>
+        <li>{$_('domains.cvp.edit.title')}</li>
       </ul>
     </div>
     <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      {$selectedCVP ? `Modifier ${$selectedCVP.title}` : 'Modifier la CVP'}
+      {$selectedCVP ? $_('domains.cvp.edit.titleWithName').replace('{name}', $selectedCVP.title) : $_('domains.cvp.edit.title')}
     </h1>
     <h2 class="text-lg text-base-content/70 mt-2">
-      Modifiez les informations de la CVP
+      {$_('domains.cvp.edit.subtitle')}
     </h2>
   </div>
 </header>
@@ -88,7 +89,7 @@
     <div class="loading-container">
       <div class="flex flex-col items-center justify-center py-16 gap-4">
         <div class="loading loading-spinner loading-lg"></div>
-        <p class="text-lg text-gray-600">Chargement de la CVP...</p>
+        <p class="text-lg text-gray-600">{$_('domains.cvp.edit.loading')}</p>
       </div>
     </div>
   {:else if error}
@@ -98,10 +99,10 @@
       </div>
       <div class="error-actions">
         <button class="btn btn-outline" on:click={() => goto('/dashboard/cvp')}>
-          Retour à la liste
+          {$_('domains.cvp.edit.backToList')}
         </button>
         <button class="btn btn-primary" on:click={() => cvpActions.loadCVP(cvpId)}>
-          Réessayer
+          {$_('domains.cvp.edit.retry')}
         </button>
       </div>
     </div>
@@ -117,10 +118,10 @@
   {:else}
     <div class="not-found-container">
       <div class="text-center py-16">
-        <h2 class="text-2xl font-bold text-gray-900 mb-4">CVP non trouvée</h2>
-        <p>La CVP que vous tentez de modifier n'existe pas ou a été supprimée.</p>
+        <h2 class="text-2xl font-bold text-gray-900 mb-4">{$_('domains.cvp.edit.notFound')}</h2>
+        <p>{$_('domains.cvp.edit.notFoundDescription')}</p>
         <button class="btn btn-primary" on:click={() => goto('/dashboard/cvp')}>
-          Retour à la liste
+          {$_('domains.cvp.edit.backToList')}
         </button>
       </div>
     </div>

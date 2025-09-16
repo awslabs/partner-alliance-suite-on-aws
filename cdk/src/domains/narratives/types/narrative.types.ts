@@ -22,6 +22,7 @@ export interface GenerateNarrativeRequest {
   cvpId?: string;
   businessPlanId?: string;     // ID du Business Plan (nouveau)
   userId: string;
+  language?: string;           // Langue pour la génération ('fr' ou 'en')
   enterpriseContext?: EnterpriseContext;  // Contexte d'entreprise pour enrichir la génération
 }
 

@@ -7,6 +7,7 @@
   import { requireEnterprise } from '$lib/utils/enterprise-guard';
   import type { CreateSolutionMatrixRequest } from '$lib/types/solution-matrix';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { _ } from '$lib/i18n';
 
   // Paramètres
   $: returnContext = NavigationContextService.parseReturnContext($page.url.toString());
@@ -19,15 +20,23 @@
   let formData: CreateSolutionMatrixRequest = {
     name: '',
     description: '',
-    verticals: ['Secteur 1', 'Secteur 2', 'Secteur 3'],
-    horizontals: ['Solution 1', 'Solution 2', 'Solution 3'],
+    verticals: [
+      $_('domains.solutionMatrix.form.defaultColumn').replace('{number}', '1'),
+      $_('domains.solutionMatrix.form.defaultColumn').replace('{number}', '2'),
+      $_('domains.solutionMatrix.form.defaultColumn').replace('{number}', '3')
+    ],
+    horizontals: [
+      $_('domains.solutionMatrix.form.defaultRow').replace('{number}', '1'),
+      $_('domains.solutionMatrix.form.defaultRow').replace('{number}', '2'),
+      $_('domains.solutionMatrix.form.defaultRow').replace('{number}', '3')
+    ],
     businessPlanId: returnContext?.businessPlanId
   };
 
   // Créer la matrice
   const handleCreate = async () => {
     if (!formData.name.trim()) {
-      error = 'Le nom de la matrice est requis';
+      error = $_('domains.solutionMatrix.form.nameRequired') || 'Le nom de la matrice est requis';
       return;
     }
 
@@ -46,7 +55,7 @@
       }
     } catch (err) {
       logger.error('Erreur lors de la création', err);
-      error = 'Impossible de créer la matrice';
+      error = $_('domains.solutionMatrix.form.createError') || 'Impossible de créer la matrice';
     } finally {
       isCreating = false;
     }
@@ -63,7 +72,7 @@
 
   // Ajouter/supprimer des lignes et colonnes
   const addVertical = () => {
-    formData.verticals = [...formData.verticals, `Secteur ${formData.verticals.length + 1}`];
+    formData.verticals = [...formData.verticals, $_('domains.solutionMatrix.form.defaultColumn').replace('{number}', (formData.verticals.length + 1).toString())];
   };
 
   const removeVertical = (index: number) => {
@@ -73,7 +82,7 @@
   };
 
   const addHorizontal = () => {
-    formData.horizontals = [...formData.horizontals, `Solution ${formData.horizontals.length + 1}`];
+    formData.horizontals = [...formData.horizontals, $_('domains.solutionMatrix.form.defaultRow').replace('{number}', (formData.horizontals.length + 1).toString())];
   };
 
   const removeHorizontal = (index: number) => {
@@ -86,7 +95,7 @@
     // Vérifier que l'entreprise est configurée
     const hasEnterprise = await requireEnterprise(
       '/dashboard/matrix/create',
-      'Configurez votre entreprise pour créer une Solution Matrix'
+      $_('domains.solutionMatrix.form.configureEnterprise') || 'Configurez votre entreprise pour créer une Solution Matrix'
     );
 
     if (!hasEnterprise) {
@@ -97,14 +106,14 @@
 </script>
 
 <svelte:head>
-  <title>Nouvelle Matrice - Dashboard</title>
+  <title>{$_('domains.solutionMatrix.form.newMatrix')} - Dashboard</title>
 </svelte:head>
 
 <div class="container mx-auto px-4 py-8">
   <div class="flex justify-between items-center mb-6">
     <div>
-      <h1 class="text-3xl font-bold text-gray-900">Nouvelle matrice de solution</h1>
-      <p class="text-gray-600 mt-2">Créez une nouvelle matrice pour organiser vos solutions</p>
+      <h1 class="text-3xl font-bold text-gray-900">{$_('domains.solutionMatrix.form.newMatrix')}</h1>
+      <p class="text-gray-600 mt-2">{$_('domains.solutionMatrix.form.createDescription')}</p>
     </div>
     <div class="flex gap-2">
       <button 
@@ -112,7 +121,7 @@
         on:click={handleCancel}
         disabled={isCreating}
       >
-        Annuler
+        {$_('domains.solutionMatrix.form.cancel')}
       </button>
       <button 
         class="btn btn-primary" 
@@ -124,7 +133,7 @@
         {:else}
           <Icon name="plus" className="w-4 h-4 mr-2" />
         {/if}
-        Créer
+        {$_('domains.solutionMatrix.form.create')}
       </button>
     </div>
   </div>
@@ -140,30 +149,30 @@
     <!-- Informations générales -->
     <div class="card bg-base-100 shadow-xl">
       <div class="card-body">
-        <h2 class="card-title">Informations générales</h2>
+        <h2 class="card-title">{$_('domains.solutionMatrix.form.generalInfo')}</h2>
         <div class="grid gap-4">
           <div class="form-control">
             <label class="label" for="name">
-              <span class="label-text">Nom de la matrice *</span>
+              <span class="label-text">{$_('domains.solutionMatrix.form.matrixName')} *</span>
             </label>
             <input
               id="name"
               type="text"
               class="input input-bordered"
               bind:value={formData.name}
-              placeholder="Ex: Solutions Cloud par Secteur"
+              placeholder={$_('domains.solutionMatrix.form.matrixNamePlaceholder')}
               required
             />
           </div>
           <div class="form-control">
             <label class="label" for="description">
-              <span class="label-text">Description</span>
+              <span class="label-text">{$_('domains.solutionMatrix.form.description')}</span>
             </label>
             <textarea
               id="description"
               class="textarea textarea-bordered"
               bind:value={formData.description}
-              placeholder="Description de la matrice et de son objectif"
+              placeholder={$_('domains.solutionMatrix.form.descriptionPlaceholder')}
               rows="3"
             ></textarea>
           </div>
@@ -177,7 +186,7 @@
       <div class="card bg-base-100 shadow-xl">
         <div class="card-body">
           <div class="flex justify-between items-center mb-4">
-            <h2 class="card-title">Colonnes</h2>
+            <h2 class="card-title">{$_('domains.solutionMatrix.form.columns')}</h2>
             <button class="btn btn-sm btn-outline" on:click={addVertical}>
               <Icon name="plus" className="w-4 h-4" />
             </button>
@@ -189,7 +198,7 @@
                   type="text"
                   class="input input-bordered input-sm flex-1"
                   bind:value={formData.verticals[index]}
-                  placeholder="Nom de la colonne"
+                  placeholder={$_('domains.solutionMatrix.form.columnPlaceholder')}
                 />
                 <button 
                   class="btn btn-sm btn-ghost text-red-500"
@@ -208,7 +217,7 @@
       <div class="card bg-base-100 shadow-xl">
         <div class="card-body">
           <div class="flex justify-between items-center mb-4">
-            <h2 class="card-title">Lignes</h2>
+            <h2 class="card-title">{$_('domains.solutionMatrix.form.rows')}</h2>
             <button class="btn btn-sm btn-outline" on:click={addHorizontal}>
               <Icon name="plus" className="w-4 h-4" />
             </button>
@@ -220,7 +229,7 @@
                   type="text"
                   class="input input-bordered input-sm flex-1"
                   bind:value={formData.horizontals[index]}
-                  placeholder="Nom de la ligne"
+                  placeholder={$_('domains.solutionMatrix.form.rowPlaceholder')}
                 />
                 <button 
                   class="btn btn-sm btn-ghost text-red-500"
@@ -239,7 +248,7 @@
     <!-- Aperçu de la matrice -->
     <div class="card bg-base-100 shadow-xl">
       <div class="card-body">
-        <h2 class="card-title">Aperçu de la matrice</h2>
+        <h2 class="card-title">{$_('domains.solutionMatrix.form.matrixPreview')}</h2>
         <div class="overflow-x-auto">
           <table class="table table-bordered">
             <thead>
@@ -265,8 +274,10 @@
           </table>
         </div>
         <div class="text-sm text-gray-500 mt-2">
-          Matrice {formData.horizontals.length} × {formData.verticals.length} 
-          ({formData.horizontals.length * formData.verticals.length} cellules)
+          {$_('domains.solutionMatrix.form.matrixSize')
+            .replace('{rows}', formData.horizontals.length.toString())
+            .replace('{columns}', formData.verticals.length.toString())
+            .replace('{total}', (formData.horizontals.length * formData.verticals.length).toString())}
         </div>
       </div>
     </div>

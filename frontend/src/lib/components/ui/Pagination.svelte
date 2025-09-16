@@ -1,5 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from "svelte";
+  import { _ } from '$lib/i18n';
   import Icon from "./Icon.svelte";
 
   // Props
@@ -75,13 +76,13 @@
   <!-- Page info -->
   {#if showPageInfo && total > 0}
     <div class="text-sm text-base-content/70 order-2 sm:order-1">
-      Affichage de <span class="font-medium">{startItem}</span> à 
-      <span class="font-medium">{endItem}</span> sur 
-      <span class="font-medium">{total}</span> résultat{total !== 1 ? "s" : ""}
+      {$_('common.pagination.showing')} <span class="font-medium">{startItem}</span> {$_('common.pagination.to')} 
+      <span class="font-medium">{endItem}</span> {$_('common.pagination.of')} 
+      <span class="font-medium">{total}</span> {$_('common.pagination.items')}
     </div>
   {:else if showPageInfo}
     <div class="text-sm text-base-content/70 order-2 sm:order-1">
-      Aucun résultat
+      {$_('common.pagination.noItems')}
     </div>
   {/if}
 
@@ -94,10 +95,10 @@
           class:btn-disabled={!hasPrevious || loading}
           disabled={!hasPrevious || loading}
           on:click={handlePrevious}
-          title="Page précédente"
+          title={$_('common.pagination.previous')}
         >
           <Icon name="chevron-left" size="sm" />
-          <span class="hidden sm:inline">Précédent</span>
+          <span class="hidden sm:inline">{$_('common.pagination.previous')}</span>
         </button>
 
         <!-- Page numbers -->
@@ -126,9 +127,9 @@
           class:btn-disabled={!hasNext || loading}
           disabled={!hasNext || loading}
           on:click={handleNext}
-          title="Page suivante"
+          title={$_('common.pagination.next')}
         >
-          <span class="hidden sm:inline">Suivant</span>
+          <span class="hidden sm:inline">{$_('common.pagination.next')}</span>
           <Icon name="chevron-right" size="sm" />
         </button>
     </div>
@@ -138,7 +139,7 @@
   {#if showLimitSelector}
     <div class="flex items-center gap-3 text-sm order-3">
       <label for="limit-select" class="text-base-content/70 whitespace-nowrap">
-        Afficher :
+        {$_('common.actions.show')} :
       </label>
       <select
         id="limit-select"
@@ -151,7 +152,7 @@
           <option value={option}>{option}</option>
         {/each}
       </select>
-      <span class="text-base-content/70 whitespace-nowrap">par page</span>
+      <span class="text-base-content/70 whitespace-nowrap">{$_('common.pagination.itemsPerPage')}</span>
     </div>
   {/if}
 </div>
@@ -160,6 +161,6 @@
 {#if loading}
   <div class="flex justify-center py-2">
     <span class="loading loading-spinner loading-sm"></span>
-    <span class="ml-2 text-sm text-base-content/70">Chargement...</span>
+    <span class="ml-2 text-sm text-base-content/70">{$_('common.states.loading')}</span>
   </div>
 {/if}

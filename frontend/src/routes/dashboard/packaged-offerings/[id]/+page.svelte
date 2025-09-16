@@ -13,6 +13,7 @@
   } from "$lib/stores/packaged-offerings";
   import Icon from "$lib/components/ui/Icon.svelte";
   import { logger } from "$lib/utils/logger";
+  import { _ } from '$lib/i18n';
 
   $: offeringId = $page.params.id;
 
@@ -42,7 +43,7 @@
     if (!$currentPackagedOffering) return;
     
     const { id, name } = $currentPackagedOffering;
-    if (confirm(`Êtes-vous sûr de vouloir supprimer l'offre "${name}" ?`)) {
+    if (confirm($_('common.messages.deleteConfirm'))) {
       const success = await packagedOfferingsActions.deletePackagedOffering(id);
       if (success) {
         goto("/dashboard/packaged-offerings");

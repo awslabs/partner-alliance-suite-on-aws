@@ -25,10 +25,11 @@ export class NarrativeGenerationService {
    * @param sourceType Type de source ('solution-matrix', 'cvp' ou 'business-plan')
    * @param sourceId Identifiant de la source
    * @param userId Identifiant de l'utilisateur qui demande la génération
+   * @param language Langue pour la génération ('fr' ou 'en', défaut: 'fr')
    * @param enterpriseContext Contexte d'entreprise optionnel (sera récupéré automatiquement si non fourni)
    * @returns Le narrative généré
    */
-  public async generateNarrative(sourceType: string, sourceId: string, userId: string, enterpriseContext?: any): Promise<Narrative> {
+  public async generateNarrative(sourceType: string, sourceId: string, userId: string, language: string = 'fr', enterpriseContext?: any): Promise<Narrative> {
     try {
       // Valider les données de la source
       const validationResult = await validationService.validateSourceData(sourceType, sourceId);
@@ -58,7 +59,7 @@ export class NarrativeGenerationService {
       const generator = NarrativeGeneratorFactory.getGenerator(sourceTypeEnum);
 
       // Générer le prompt avec le générateur spécialisé
-      const generationResult = generator.generatePrompt(sourceData, userId);
+      const generationResult = generator.generatePrompt(sourceData, userId, language);
       const prompt = generationResult.prompt;
 
       // Stocker le prompt pour le débogage
@@ -210,11 +211,12 @@ export class NarrativeGenerationService {
    * @param sourceType Type de source
    * @param sourceId ID de la source
    * @param userId ID de l'utilisateur
+   * @param language Langue pour la génération ('fr' ou 'en', défaut: 'fr')
    * @param enterpriseContext Contexte d'entreprise optionnel
    * @returns Narrative avec informations sur les éléments manquants
    */
-  public async generateNarrativeWithMissingElementsDetection(sourceType: string, sourceId: string, userId: string, enterpriseContext?: any): Promise<{ narrative: Narrative; missingElements: string[] }> {
-    const narrative = await this.generateNarrative(sourceType, sourceId, userId, enterpriseContext);
+  public async generateNarrativeWithMissingElementsDetection(sourceType: string, sourceId: string, userId: string, language: string = 'fr', enterpriseContext?: any): Promise<{ narrative: Narrative; missingElements: string[] }> {
+    const narrative = await this.generateNarrative(sourceType, sourceId, userId, language, enterpriseContext);
     
     // Récupérer les données source pour détecter les éléments manquants
     const sourceTypeEnum = this.convertSourceType(sourceType);

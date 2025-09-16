@@ -5,6 +5,7 @@
   import { createPackagedOfferingActions } from "$lib/components/ui/ActionBar/contexts.js";
   import { packagedOfferingsActions } from "$lib/stores/packaged-offerings";
   import type { CreatePackagedOfferingRequest } from "$lib/types/domains.types";
+  import { _ } from '$lib/i18n';
 
   let loading = false;
   let error: string | null = null;
@@ -23,11 +24,11 @@
         // Rediriger vers la page de détail de la nouvelle offre
         goto(`/dashboard/packaged-offerings/${newOffering.id}`);
       } else {
-        error = "Erreur lors de la création de l'offre packagée";
+        error = $_('domains.packagedOfferings.messages.createError');
       }
     } catch (err: any) {
       error =
-        err.message || "Erreur lors de la création de l'offre packagée";
+        err.message || $_('domains.packagedOfferings.messages.createError');
     } finally {
       loading = false;
     }
@@ -50,20 +51,20 @@
   });
 
   // Configuration du breadcrumb
-  const breadcrumbItems = [
-    { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Offres Packagées', href: '/dashboard/packaged-offerings' },
-    { label: 'Nouvelle offre' }
+  $: breadcrumbItems = [
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
+    { label: $_('domains.packagedOfferings.title'), href: '/dashboard/packaged-offerings' },
+    { label: $_('domains.packagedOfferings.create') }
   ];
 </script>
 
 <svelte:head>
-  <title>Nouvelle offre packagée - Partner Alliance Suite on AWS</title>
+  <title>{$_('domains.packagedOfferings.create.title')} - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <PageHeader
-  title="Nouvelle offre packagée"
-  subtitle="Créez une nouvelle offre de services standardisée"
+  title={$_('domains.packagedOfferings.create.title')}
+  subtitle={$_('domains.packagedOfferings.create.subtitle')}
   {actions}
   breadcrumbItems={breadcrumbItems}
 />

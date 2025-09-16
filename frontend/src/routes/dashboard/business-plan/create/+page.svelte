@@ -12,21 +12,23 @@
     let errors: { title?: string; date?: string } = {};
     let isCreating = false;
 
+    import { _ } from '$lib/i18n';
+
     const breadcrumbItems = [
-        { label: "Dashboard", href: "/dashboard" },
-        { label: "Business Plans", href: "/dashboard/business-plan" },
-        { label: "Nouveau", href: "/dashboard/business-plan/create" },
+        { label: $_('navigation.breadcrumbs.dashboard'), href: "/dashboard" },
+        { label: $_('domains.businessPlan.title'), href: "/dashboard/business-plan" },
+        { label: $_('navigation.breadcrumbs.create'), href: "/dashboard/business-plan/create" },
     ];
 
     const validateForm = () => {
         errors = {};
 
         if (!title.trim()) {
-            errors.title = "Le titre est obligatoire";
+            errors.title = $_('common.forms.required');
         }
 
         if (!date) {
-            errors.date = "La date est obligatoire";
+            errors.date = $_('common.forms.required');
         }
 
         return Object.keys(errors).length === 0;
@@ -85,14 +87,14 @@
 </script>
 
 <svelte:head>
-    <title>Nouveau Business Plan - Partner Alliance Suite on AWS</title>
+    <title>{$_('domains.businessPlan.create')} - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <header class="bg-white shadow-sm">
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <Breadcrumb items={breadcrumbItems} />
         <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-            Nouveau Business Plan
+            {$_('domains.businessPlan.create')}
         </h1>
         <h2 class="text-lg text-base-content/70 mt-2">
             Créez un nouveau Business Plan pour organiser votre analyse
@@ -121,7 +123,7 @@
                     <div class="mt-2">
                         <label class="input w-full">
                             <span class="label w-64"
-                                >Titre du Business Plan*</span
+                                >{$_('domains.businessPlan.fields.title')}*</span
                             >
                             <input
                                 id="title"
@@ -148,7 +150,7 @@
 
                     <div class="mt-2">
                         <label class="input w-full">
-                            <span class="label w-64">Date de référence*</span>
+                            <span class="label w-64">{$_('domains.businessPlan.fields.createdAt')}*</span>
                             <input
                                 id="date"
                                 type="date"
@@ -181,7 +183,7 @@
                     on:click={handleCancel}
                     disabled={isCreating}
                 >
-                    Annuler
+                    {$_('common.actions.cancel')}
                 </button>
                 <button
                     type="submit"
@@ -190,10 +192,10 @@
                 >
                     {#if isCreating}
                         <span class="loading loading-spinner loading-sm"></span>
-                        Création...
+                        {$_('common.states.saving')}
                     {:else}
                         <Icon name="plus" size="sm" />
-                        Créer le Business Plan
+                        {$_('domains.businessPlan.create')}
                     {/if}
                 </button>
             </div>

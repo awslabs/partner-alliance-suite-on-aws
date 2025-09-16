@@ -15,6 +15,7 @@ export interface SwotExportRequest {
 export interface SwotExportOptions {
   customTitle?: string;
   includeActionPlans?: boolean;
+  language?: 'fr' | 'en';
 }
 
 /**

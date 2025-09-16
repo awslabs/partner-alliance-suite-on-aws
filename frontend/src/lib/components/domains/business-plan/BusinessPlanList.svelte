@@ -6,6 +6,7 @@
   import Icon from "$lib/components/ui/Icon.svelte";
   import Pagination from "$lib/components/ui/Pagination.svelte";
   import CompletionIndicator from "./CompletionIndicator.svelte";
+  import { _ } from '$lib/i18n';
 
   // Props
   export let businessPlans: BusinessPlanWithRelations[] = [];
@@ -119,17 +120,17 @@
     {#if loading}
       <div class="flex flex-col items-center justify-center py-12">
         <span class="loading loading-spinner loading-lg"></span>
-        <p class="mt-4 text-base-content/70">Chargement des Business Plans...</p>
+        <p class="mt-4 text-base-content/70">{$_('domains.businessPlan.messages.loadingPlans')}</p>
       </div>
     {:else if error}
       <div class="alert alert-error">
         <Icon name="error" size="lg" />
         <div>
-          <h3 class="font-bold">Erreur de chargement</h3>
+          <h3 class="font-bold">{$_('common.messages.serverError')}</h3>
           <div class="text-xs">{error}</div>
         </div>
         <button class="btn btn-sm btn-outline" on:click={() => dispatch("refresh")}>
-          Réessayer
+          {$_('common.messages.tryAgain')}
         </button>
       </div>
     {:else if !displayBusinessPlans || displayBusinessPlans.length === 0}
@@ -137,7 +138,7 @@
         <div class="hero-content text-center">
           <div class="max-w-md">
             <Icon name="document" size="xl" className="mx-auto text-base-content/30" />
-            <h1 class="text-2xl font-bold">Aucun Business Plan</h1>
+            <h1 class="text-2xl font-bold">{$_('domains.businessPlan.messages.noPlans')}</h1>
             <p class="py-6 text-base-content/70">
               Commencez par créer votre premier Business Plan pour organiser votre analyse stratégique.
             </p>
@@ -151,16 +152,16 @@
         <table class="table table-zebra">
           <thead>
             <tr>
-              <th>Titre</th>
-              <th>Date</th>
+              <th>{$_('domains.businessPlan.fields.title')}</th>
+              <th>{$_('common.time.date')}</th>
               {#if showCompletion}
                 <th>Completion</th>
               {:else}
                 <th>Éléments</th>
               {/if}
-              <th>Date de création</th>
-              <th>Dernière modification</th>
-              <th>Actions</th>
+              <th>{$_('domains.businessPlan.fields.createdAt')}</th>
+              <th>{$_('domains.businessPlan.fields.updatedAt')}</th>
+              <th>{$_('common.actions.availableActions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -199,7 +200,7 @@
                         </div>
                       {/each}
                       {#if getRelationsBadges(businessPlan as BusinessPlanWithRelations).length === 0}
-                        <div class="text-sm opacity-50">Aucun élément</div>
+                        <div class="text-sm opacity-50">{$_('common.states.empty')}</div>
                       {/if}
                     </div>
                   {/if}
@@ -211,14 +212,14 @@
                     <a
                       href="/dashboard/business-plan/{businessPlan.id}/edit"
                       class="btn btn-ghost btn-xs"
-                      title="Modifier"
+                      title={$_('common.actions.edit')}
                     >
                       <Icon name="edit" size="sm" />
                     </a>
                     <button
                       class="btn btn-ghost btn-xs text-error"
                       on:click={() => handleDelete(businessPlan)}
-                      title="Supprimer"
+                      title={$_('common.actions.delete')}
                     >
                       <Icon name="trash" size="sm" />
                     </button>
@@ -252,14 +253,14 @@
 {#if showDeleteConfirm && itemToDelete}
   <div class="modal modal-open">
     <div class="modal-box">
-      <h3 class="font-bold text-lg">Confirmer la suppression</h3>
+      <h3 class="font-bold text-lg">{$_('domains.businessPlan.messages.deleteConfirm')}</h3>
       <p class="py-4">
         Êtes-vous sûr de vouloir supprimer le Business Plan <strong>{itemToDelete.title}</strong> ?
       </p>
       <p class="text-error text-sm">Cette action supprimera également tous les éléments associés (SWOT, matrices, roadmaps, narratives).</p>
       <div class="modal-action">
-        <button class="btn btn-outline" on:click={cancelDelete}>Annuler</button>
-        <button class="btn btn-error" on:click={confirmDelete}>Supprimer</button>
+        <button class="btn btn-outline" on:click={cancelDelete}>{$_('common.actions.cancel')}</button>
+        <button class="btn btn-error" on:click={confirmDelete}>{$_('common.actions.delete')}</button>
       </div>
     </div>
   </div>

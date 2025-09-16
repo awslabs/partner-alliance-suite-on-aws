@@ -10,6 +10,7 @@
     apnDesignationsActions
   } from "$lib/stores/apn-designations";
   import { logger } from "$lib/utils/logger";
+  import { _ } from '$lib/i18n';
 
   onMount(async () => {
     logger.debug('Chargement des désignations APN depuis l\'API...');
@@ -56,17 +57,17 @@
 </script>
 
 <svelte:head>
-  <title>Désignations APN - Partner Alliance Suite on AWS</title>
-  <meta name="description" content="Gérez vos désignations AWS Partner Network et certifications" />
+  <title>{$_('domains.apnDesignations.title')} - Partner Alliance Suite on AWS</title>
+  <meta name="description" content={$_('domains.apnDesignations.detail.subtitle')} />
 </svelte:head>
 
 <PageHeader
-  title="Désignations APN"
-  subtitle="Gérez vos certifications et désignations AWS Partner Network"
+  title={$_('domains.apnDesignations.title')}
+  subtitle={$_('domains.apnDesignations.detail.subtitle')}
   {actions}
   breadcrumbItems={[
-    { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Désignations APN' }
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
+    { label: $_('domains.apnDesignations.title') }
   ]}
 />
 <main>

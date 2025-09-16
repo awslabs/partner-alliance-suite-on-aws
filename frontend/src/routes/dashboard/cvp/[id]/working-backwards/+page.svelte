@@ -10,6 +10,7 @@
   import { createAdvancedEditActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from '$lib/utils/logger';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { _ } from '$lib/i18n';
 
   // Paramètres de la route
   $: cvpId = $page.params.id;
@@ -37,7 +38,7 @@
       // Charger la CVP
       const cvpResponse = await cvpActions.loadCVP(cvpId);
       if (!cvpResponse) {
-        error = 'CVP non trouvée';
+        error = $_('domains.cvp.messages.notFound');
         return;
       }
       cvp = cvpResponse;
@@ -60,7 +61,7 @@
       }
     } catch (err) {
       logger.error('Erreur lors du chargement working backwards', err, { cvpId });
-      error = err instanceof Error ? err.message : 'Erreur inconnue';
+      error = err instanceof Error ? err.message : $_('common.messages.serverError');
     } finally {
       loading = false;
     }
@@ -71,7 +72,7 @@
     try {
       const newAnalysis = await workingBackwardsActions.createAnalysis({
         cvpId: cvpId,
-        title: `Analyse Working Backwards - ${cvp?.title || 'CVP'}`,
+        title: `${$_('domains.cvp.workingBackwards.title')} - ${cvp?.title || $_('navigation.plan.cvp')}`,
         description: undefined
       });
 
@@ -80,7 +81,7 @@
       }
     } catch (err) {
       logger.error('Erreur lors de la création de l\'analyse', err, { cvpId });
-      error = err instanceof Error ? err.message : 'Erreur lors de la création';
+      error = err instanceof Error ? err.message : $_('domains.cvp.workingBackwards.createError') || 'Erreur lors de la création';
     }
   }
 
@@ -94,7 +95,7 @@
       alert('Export PPTX - Fonctionnalité à implémenter');
     } catch (err) {
       logger.error('Erreur lors de l\'export', err, { analysisId: analysis.id, cvpId });
-      error = err instanceof Error ? err.message : 'Erreur lors de l\'export';
+      error = err instanceof Error ? err.message : $_('domains.cvp.workingBackwards.exportError');
     }
   }
 
@@ -116,20 +117,20 @@
 
   // Configuration du breadcrumb
   $: breadcrumbItems = [
-    { label: 'Dashboard', href: '/dashboard' },
-    { label: 'CVP', href: '/dashboard/cvp' },
-    { label: cvp?.title || 'CVP', href: `/dashboard/cvp/${cvpId}` },
-    { label: 'Working Backwards' }
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
+    { label: $_('navigation.plan.cvp'), href: '/dashboard/cvp' },
+    { label: cvp?.title || $_('navigation.plan.cvp'), href: `/dashboard/cvp/${cvpId}` },
+    { label: $_('domains.cvp.workingBackwards.title') }
   ];
 </script>
 
 <svelte:head>
-  <title>Working Backwards - {cvp?.title || 'CVP'} - Partner Alliance Suite on AWS</title>
+  <title>{$_('domains.cvp.workingBackwards.title')} - {cvp?.title || $_('navigation.plan.cvp')} - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <!-- Header -->
 <PageHeader 
-  title="Analyse Working Backwards"
+  title={$_('domains.cvp.workingBackwards.title')}
   subtitle={cvp?.title}
   {actions}
   {breadcrumbItems}
@@ -141,7 +142,7 @@
     <!-- État de chargement -->
     <div class="flex flex-col items-center justify-center h-96">
       <span class="loading loading-spinner loading-lg"></span>
-      <p class="mt-4 text-base-content/70">Chargement de l'analyse Working Backwards...</p>
+      <p class="mt-4 text-base-content/70">{$_('domains.cvp.workingBackwards.loading')}</p>
     </div>
   {:else if error}
     <!-- État d'erreur -->
@@ -149,16 +150,16 @@
       <div class="alert alert-error max-w-md">
         <Icon name="error" size="lg" />
         <div>
-          <h3 class="font-bold">Erreur de chargement</h3>
+          <h3 class="font-bold">{$_('domains.cvp.workingBackwards.loadingError')}</h3>
           <div class="text-xs">{error}</div>
           {#if error.includes('temporairement indisponible')}
             <div class="text-xs mt-2 opacity-75">
-              L'API Working Backwards n'est pas encore déployée. Veuillez réessayer plus tard.
+              {$_('domains.cvp.workingBackwards.serviceUnavailable')}
             </div>
           {/if}
         </div>
         <button class="btn btn-sm btn-outline" on:click={loadData}>
-          Réessayer
+          {$_('domains.cvp.workingBackwards.retry')}
         </button>
       </div>
     </div>

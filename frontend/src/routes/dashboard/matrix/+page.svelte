@@ -10,6 +10,7 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { createMatrixActions } from '$lib/components/ui/ActionBar/contexts.js';
+  import { _ } from '$lib/i18n';
 
   // État
   let matrices: SolutionMatrix[] = [];
@@ -27,7 +28,7 @@
       logger.info('Matrices chargées', { count: matrices.length });
     } catch (err) {
       logger.error('Erreur lors du chargement des matrices', err);
-      error = 'Impossible de charger les matrices';
+      error = $_('domains.solutionMatrix.messages.loadingMatrices') || 'Impossible de charger les matrices';
     } finally {
       isLoading = false;
     }
@@ -60,39 +61,39 @@
 </script>
 
 <svelte:head>
-  <title>Matrices de Solution - Dashboard</title>
+  <title>{$_('domains.solutionMatrix.title')} - Dashboard</title>
 </svelte:head>
 
 <PageHeader 
-  title="Matrices de Solution"
+  title={$_('domains.solutionMatrix.title')}
   {actions}
   breadcrumbItems={[
-    { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Matrices de Solution' }
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
+    { label: $_('domains.solutionMatrix.title') }
   ]}
 />
 
 <div class="container mx-auto px-4 py-8">
 
   {#if isLoading}
-    <LoadingSpinner size="lg" text="Chargement des matrices..." />
+    <LoadingSpinner size="lg" text={$_('domains.solutionMatrix.messages.loadingMatrices')} />
   {:else if error}
     <ErrorMessage message={error} />
     <div class="mt-4">
       <button class="btn btn-outline" on:click={loadMatrices}>
         <Icon name="arrow-clockwise" size="sm" />
-        Réessayer
+        {$_('domains.solutionMatrix.messages.retry')}
       </button>
     </div>
   {:else if matrices.length === 0}
     <div class="text-center py-12">
       <Icon name="grid" className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-      <h3 class="text-lg font-medium text-gray-900 mb-2">Aucune matrice trouvée</h3>
-      <p class="text-gray-500 mb-4">Créez votre première matrice de solution</p>
+      <h3 class="text-lg font-medium text-gray-900 mb-2">{$_('domains.solutionMatrix.messages.noMatricesFound')}</h3>
+      <p class="text-gray-500 mb-4">{$_('domains.solutionMatrix.messages.createFirstMatrix')}</p>
       <div class="mt-4">
         <button class="btn btn-primary" on:click={handleCreate}>
           <Icon name="plus" size="sm" />
-          Créer une matrice
+          {$_('domains.solutionMatrix.messages.createMatrix')}
         </button>
       </div>
     </div>
@@ -115,7 +116,7 @@
                 on:click={() => handleEdit(matrix.id)}
               >
                 <Icon name="pencil" size="sm" />
-                Modifier
+                {$_('domains.solutionMatrix.messages.modify')}
               </button>
             </div>
           </div>

@@ -9,6 +9,7 @@
   } from '$lib/types/domains.types';
   import { CVP_STATUSES } from '$lib/types/domains.types';
   import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
+  import { _ } from '$lib/i18n';
 
   const dispatch = createEventDispatcher();
 
@@ -56,15 +57,15 @@
 
     // Required fields
     if (!formData.title.trim()) {
-      validationErrors.title = "Le titre est requis";
+      validationErrors.title = $_('domains.cvp.form.titleRequired');
     } else if (formData.title.trim().length < 3) {
-      validationErrors.title = "Le titre doit contenir au moins 3 caractères";
+      validationErrors.title = $_('domains.cvp.form.titleTooShort');
     } else if (formData.title.trim().length > 200) {
-      validationErrors.title = "Le titre ne peut pas dépasser 200 caractères";
+      validationErrors.title = $_('domains.cvp.form.titleTooLong');
     }
 
     if (!formData.status) {
-      validationErrors.status = "Le statut est requis";
+      validationErrors.status = $_('domains.cvp.form.statusRequired');
     }
 
     return Object.keys(validationErrors).length === 0;
@@ -101,17 +102,17 @@
   <!-- Informations de base -->
   <div class="card bg-base-100 mb-8 shadow">
     <div class="card-body w-full">
-      <h3 class="card-title">Informations de base</h3>
+      <h3 class="card-title">{$_('domains.cvp.form.basicInfo')}</h3>
 
       <div class="mt-2">
         <label class="input w-full">
-          <span class="label w-64">Titre*</span>
+          <span class="label w-64">{$_('domains.cvp.form.title')}*</span>
           <input
             id="title"
             type="text"
             class:input-error={validationErrors.title}
             bind:value={formData.title}
-            placeholder="Ex: CVP pour migration cloud"
+            placeholder={$_('domains.cvp.form.titlePlaceholder')}
             maxlength="200"
           />
         </label>
@@ -124,7 +125,7 @@
 
       <div class="mt-2">
         <label class="select w-full">
-          <span class="label w-64">Statut *</span>
+          <span class="label w-64">{$_('domains.cvp.form.status')} *</span>
           <select
             id="status"
             class:select-error={validationErrors.status}
@@ -144,15 +145,15 @@
 
       <div class="mt-2">
         <label class="select w-full">
-          <span class="label w-64">Offre Packagée</span>
+          <span class="label w-64">{$_('domains.cvp.form.packagedOffering')}</span>
           <select
             id="packagedOffering"
             bind:value={formData.packagedOfferingId}
             disabled={loadingPackagedOfferings}
           >
-            <option value="">Aucune offre sélectionnée</option>
+            <option value="">{$_('domains.cvp.form.noOfferingSelected')}</option>
             {#if loadingPackagedOfferings}
-              <option disabled>Chargement des offres...</option>
+              <option disabled>{$_('domains.cvp.form.loadingOfferings')}</option>
             {:else}
               {#each packagedOfferings as offering}
                 <option value={offering.id}>
@@ -181,13 +182,13 @@
       on:click={handleCancel}
       disabled={loading}
     >
-      Annuler
+      {$_('domains.cvp.form.cancel')}
     </button>
     <button type="submit" class="btn btn-primary" disabled={loading}>
       {#if loading}
         <span class="loading loading-spinner loading-sm"></span>
       {/if}
-      {cvp ? "Mettre à jour" : "Créer"} la CVP
+      {cvp ? $_('domains.cvp.form.update') : $_('domains.cvp.form.create')}
     </button>
   </div>
 </form>

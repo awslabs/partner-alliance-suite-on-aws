@@ -197,14 +197,21 @@
 
 ## Phase 3: Remplacement des Textes par Domaines (Semaines 3-6)
 
-- [ ] 7. Traduire le domaine Common et Navigation (Semaine 3)
+- [x] 7. Traduire le domaine Common et Navigation (Semaine 3)
+
+
+
+
+
   - Remplacer tous les textes codés en dur dans les composants communs
   - Traduire la navigation principale et les menus
   - Implémenter les traductions des breadcrumbs dynamiques
   - Traduire tous les boutons d'action et tooltips
   - _Requirements: 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4_
 
-- [ ] 7.1 Remplacer les textes dans les composants communs
+- [x] 7.1 Remplacer les textes dans les composants communs
+
+
   - Modifier `frontend/src/lib/components/ui/` pour utiliser `$_()` 
   - Remplacer les textes dans les composants Button, Modal, Alert, Loading
   - Traduire les messages d'erreur et de succès dans les composants
@@ -212,105 +219,144 @@
   - Ajouter les imports `import { _ } from '$lib/i18n'` dans tous les composants modifiés
   - _Requirements: 3.1, 3.2, 6.1, 6.2, 6.3_
 
-- [ ] 7.2 Traduire la navigation principale
+- [x] 7.2 Traduire la navigation principale
+
+
   - Modifier `frontend/src/routes/dashboard/+layout.svelte` pour utiliser les traductions
   - Remplacer les labels codés en dur dans `portfolioItems` et `planItems`
   - Implémenter les traductions des tooltips et aria-labels
   - Traduire les éléments du menu utilisateur (Sign out, etc.)
   - _Requirements: 4.1, 4.2, 4.3, 3.7_
 
-- [ ] 7.3 Implémenter les traductions des breadcrumbs dynamiques
+- [x] 7.3 Implémenter les traductions des breadcrumbs dynamiques
+
+
   - Modifier tous les fichiers `+page.svelte` qui définissent `breadcrumbItems`
   - Remplacer les labels statiques par des appels `$_('navigation.breadcrumbs.xxx')`
   - Gérer les breadcrumbs dynamiques avec noms d'entités
   - Tester la navigation et les breadcrumbs dans les deux langues
   - _Requirements: 4.2, 4.3_
 
-- [ ] 7.4 Traduire les boutons d'action et tooltips
+- [x] 7.4 Traduire les boutons d'action et tooltips
+
+
   - Modifier les composants ActionBar pour utiliser les traductions
   - Remplacer les tooltips codés en dur par `$_('common.actions.xxx')`
   - Traduire les confirmations de suppression et actions
   - Implémenter les traductions dans les composants de pagination
   - _Requirements: 3.1, 3.2, 4.4_
 
-- [ ] 8. Traduire le domaine Business Plan et SWOT (Semaine 4)
+- [x] 8. Traduire le domaine Business Plan et SWOT (Semaine 4)
+
+
+
+
+
   - Remplacer tous les textes dans les pages Business Plan
   - Traduire l'interface SWOT et ses catégories
   - Implémenter les traductions des formulaires SWOT
   - Traduire les exports PPTX du domaine SWOT
   - _Requirements: 7.1, 7.2, 5.1, 5.2, 5.3, 7.7_
 
-- [ ] 8.1 Traduire les pages Business Plan
+- [x] 8.1 Traduire les pages Business Plan
+
+
   - Modifier `frontend/src/routes/dashboard/business-plan/` pour utiliser les traductions
   - Remplacer les titres, descriptions et labels dans les listes et détails
   - Traduire les onglets (overview, swot, matrix, roadmap)
   - Implémenter les traductions des formulaires de création/édition
   - _Requirements: 7.1, 5.1, 5.2_
 
-- [ ] 8.2 Traduire l'interface SWOT complète
+- [x] 8.2 Traduire l'interface SWOT complète
+
+
   - Modifier `frontend/src/routes/dashboard/swot/` pour utiliser les traductions
   - Remplacer les catégories SWOT (Forces, Faiblesses, Opportunités, Menaces)
   - Traduire les formulaires d'ajout/édition d'éléments SWOT
   - Implémenter les traductions des messages de validation SWOT
   - _Requirements: 7.2, 5.1, 5.2, 5.3_
 
-- [ ] 8.3 Traduire les exports PPTX SWOT
+- [x] 8.3 Traduire les exports PPTX SWOT
+
+
   - Modifier `cdk/src/domains/business-plan/services/swot-pptx.service.ts`
   - Implémenter la récupération de la langue utilisateur pour les exports
   - Traduire les titres et contenus des slides SWOT
   - Tester les exports PPTX dans les deux langues
   - _Requirements: 7.7_
 
-- [ ] 9. Traduire les domaines CVP et Solution Matrix (Semaine 5)
+- [x] 9. Traduire les domaines CVP et Solution Matrix (Semaine 5)
+
+
+
+
+
   - Remplacer tous les textes dans les pages CVP
   - Traduire l'interface Solution Matrix
   - Implémenter les traductions des narratives
   - Traduire les exports PPTX des domaines CVP et Matrix
   - _Requirements: 7.3, 7.4, 7.7_
 
-- [ ] 9.1 Traduire les pages CVP complètes
+- [x] 9.1 Traduire les pages CVP complètes
+
+
   - Modifier `frontend/src/routes/dashboard/cvp/` pour utiliser les traductions
   - Remplacer tous les textes dans les formulaires CVP
   - Traduire les sections de working backwards et post-it
   - Implémenter les traductions des validations CVP
   - _Requirements: 7.3, 5.1, 5.2, 5.3_
 
-- [ ] 9.2 Traduire l'interface Solution Matrix
+- [x] 9.2 Traduire l'interface Solution Matrix
+
+
   - Modifier `frontend/src/routes/dashboard/solution-matrix/` pour utiliser les traductions
   - Remplacer les textes dans les grilles et formulaires de matrice
   - Traduire les éléments de solution et leurs descriptions
   - Implémenter les traductions des actions de matrice
   - _Requirements: 7.4, 5.1, 5.2_
 
-- [ ] 9.3 Traduire les services de narratives
+- [x] 9.3 Traduire les services de narratives
+
+
   - Modifier les services de génération de narratives pour supporter les langues
   - Implémenter la traduction des prompts et templates de narratives
   - Traduire les titres et métadonnées des narratives générées
   - Tester la génération de narratives dans les deux langues
   - _Requirements: 7.3, 7.4_
 
-- [ ] 10. Traduire les domaines Portfolio (Semaine 6)
+- [x] 10. Traduire les domaines Portfolio (Semaine 6)
+
+
+
+
+
   - Remplacer tous les textes dans Customer References
   - Traduire l'interface Packaged Offerings
   - Implémenter les traductions APN Designations
   - Traduire tous les formulaires complexes du portfolio
   - _Requirements: 7.5, 7.6, 5.1, 5.2, 5.3_
 
-- [ ] 10.1 Traduire Customer References
+- [x] 10.1 Traduire Customer References
+
+
   - Modifier `frontend/src/routes/dashboard/customer-references/` pour utiliser les traductions
   - Remplacer tous les textes dans les listes et formulaires de références
   - Traduire les champs spécifiques aux références clients
   - Implémenter les traductions des validations et messages
   - _Requirements: 7.5, 5.1, 5.2, 5.3_
 
-- [ ] 10.2 Traduire Packaged Offerings
+- [x] 10.2 Traduire Packaged Offerings
+
+
   - Modifier `frontend/src/routes/dashboard/packaged-offerings/` pour utiliser les traductions
   - Remplacer les textes dans les interfaces d'offres packagées
   - Traduire les formulaires de création et édition d'offres
   - Implémenter les traductions des statuts et catégories d'offres
   - _Requirements: 7.5, 5.1, 5.2_
 
-- [ ] 10.3 Traduire APN Designations
+- [x] 10.3 Traduire APN Designations
+
+
   - Modifier `frontend/src/routes/dashboard/apn-designations/` pour utiliser les traductions
   - Remplacer tous les textes liés aux désignations APN
   - Traduire les formulaires et validations de désignations

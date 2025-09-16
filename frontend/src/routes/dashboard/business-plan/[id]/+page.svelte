@@ -17,6 +17,7 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { createDetailActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from "$lib/utils/logger";
+  import { _ } from '$lib/i18n';
 
   // Get the business plan ID from the URL
   $: businessPlanId = $page.params.id;
@@ -96,16 +97,7 @@
     if (!$currentBusinessPlan || deleteLoading) return;
     
     // Enhanced confirmation dialog as per requirements
-    const confirmed = confirm(
-      `Êtes-vous sûr de vouloir supprimer le Business Plan "${$currentBusinessPlan.title}" ?\n\n` +
-      `Cette action est irréversible et supprimera :\n` +
-      `• Le Business Plan et toutes ses données\n` +
-      `• L'analyse SWOT associée\n` +
-      `• Les matrices de solutions\n` +
-      `• Les roadmaps\n` +
-      `• Tous les narratives générés\n\n` +
-      `Confirmez-vous cette suppression ?`
-    );
+    const confirmed = confirm($_('domains.businessPlan.messages.deleteConfirm'));
     
     if (confirmed) {
       deleteLoading = true;
@@ -115,7 +107,7 @@
         goto('/dashboard/business-plan');
       } catch (error) {
         logger.error("Erreur lors de la suppression:", error);
-        alert('Erreur lors de la suppression du Business Plan. Veuillez réessayer.');
+        alert($_('common.messages.deleteError'));
       } finally {
         deleteLoading = false;
       }
@@ -151,19 +143,19 @@
 {#if $isLoading}
   <div class="flex flex-col items-center justify-center min-h-96">
     <span class="loading loading-spinner loading-lg"></span>
-    <p class="mt-4 text-base-content/70">Chargement du Business Plan...</p>
+    <p class="mt-4 text-base-content/70">{$_('domains.businessPlan.messages.loadingPlans')}</p>
   </div>
 {:else if $businessPlanError}
   <div class="alert alert-error max-w-2xl mx-auto mt-8">
     <Icon name="error" size="lg" />
     <div>
-      <h3 class="font-bold">Erreur de chargement</h3>
+      <h3 class="font-bold">{$_('common.messages.serverError')}</h3>
       <div class="text-xs">{$businessPlanError}</div>
     </div>
     <div class="mt-4">
       <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
         <Icon name="arrow-left" size="sm" />
-        Retour à la liste
+        {$_('common.actions.back')}
       </button>
     </div>
   </div>
@@ -191,7 +183,7 @@
           <!-- Titre avec icône et coche -->
           <h3 class="card-title text-lg mb-3 flex items-center gap-2">
             <Icon name="swot" size="sm" className="text-primary" />
-            SWOT
+            {$_('domains.businessPlan.tabs.swot')}
             {#if $currentBusinessPlan.hasSwot}
               <Icon name="check-fill" size="sm" className="text-success" />
             {/if}
@@ -199,7 +191,7 @@
           
           <!-- Description -->
           <p class="text-base-content/70 text-sm leading-relaxed">
-            Analyse des forces, faiblesses, opportunités et menaces
+            {$_('domains.swot.title')}
           </p>
         </div>
       </div>
@@ -216,7 +208,7 @@
           <!-- Titre avec icône et coche -->
           <h3 class="card-title text-lg mb-3 flex items-center gap-2">
             <Icon name="grid" size="sm" className="text-secondary" />
-            Matrice
+            {$_('domains.businessPlan.tabs.matrix')}
             {#if $currentBusinessPlan.hasMatrix}
               <Icon name="check-fill" size="sm" className="text-success" />
             {/if}
@@ -224,7 +216,7 @@
           
           <!-- Description -->
           <p class="text-base-content/70 text-sm leading-relaxed">
-            Matrice des solutions croisant gammes et clients
+            {$_('domains.solutionMatrix.title')}
           </p>
         </div>
       </div>
@@ -241,7 +233,7 @@
           <!-- Titre avec icône et coche -->
           <h3 class="card-title text-lg mb-3 flex items-center gap-2">
             <Icon name="calendar" size="sm" className="text-accent" />
-            Roadmap
+            {$_('domains.businessPlan.tabs.roadmap')}
             {#if $currentBusinessPlan.hasRoadmap}
               <Icon name="check-fill" size="sm" className="text-success" />
             {/if}
@@ -249,7 +241,7 @@
           
           <!-- Description -->
           <p class="text-base-content/70 text-sm leading-relaxed">
-            Planification temporelle des initiatives
+            {$_('domains.solutionMatrix.roadmap.title')}
           </p>
         </div>
       </div>
@@ -310,9 +302,9 @@
                   <div class="text-sm">
                     <strong>J'ai besoin de plus de données pour générer un narrative de qualité !</strong>
                     <ul class="list-disc list-inside mt-2">
-                      {#if !$currentBusinessPlan?.hasSwot}<li>Analyse SWOT</li>{/if}
-                      {#if !$currentBusinessPlan?.hasMatrix}<li>Matrice des solutions</li>{/if}
-                      {#if !$currentBusinessPlan?.hasRoadmap}<li>Roadmap</li>{/if}
+                      {#if !$currentBusinessPlan?.hasSwot}<li>{$_('domains.businessPlan.tabs.swot')}</li>{/if}
+                      {#if !$currentBusinessPlan?.hasMatrix}<li>{$_('domains.businessPlan.tabs.matrix')}</li>{/if}
+                      {#if !$currentBusinessPlan?.hasRoadmap}<li>{$_('domains.businessPlan.tabs.roadmap')}</li>{/if}
                     </ul>
                   </div>
                 </div>
@@ -330,13 +322,13 @@
   <div class="alert alert-warning max-w-2xl mx-auto mt-8">
     <Icon name="error" size="lg" />
     <div>
-      <h3 class="font-bold">Business Plan non trouvé</h3>
+      <h3 class="font-bold">{$_('common.states.notFound')}</h3>
       <div class="text-xs">Le Business Plan demandé n'existe pas ou a été supprimé.</div>
     </div>
     <div class="mt-4">
       <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
         <Icon name="arrow-left" size="sm" />
-        Retour à la liste
+        {$_('common.actions.back')}
       </button>
     </div>
   </div>

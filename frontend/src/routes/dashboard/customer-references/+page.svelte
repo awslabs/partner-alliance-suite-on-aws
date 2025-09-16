@@ -12,6 +12,7 @@
     customerReferencesActions
   } from "$lib/stores/customer-references";
   import { logger } from "$lib/utils/logger";
+  import { _ } from '$lib/i18n';
 
   // Debug pour voir l'état du store
   $: logger.debug('Customer References Store state', {
@@ -60,19 +61,19 @@
   $: actions = createListActions(handleBack, handleCreate);
 
   // Configuration du breadcrumb
-  const breadcrumbItems = [
-    { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Références Clients' }
+  $: breadcrumbItems = [
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
+    { label: $_('navigation.portfolio.customerReferences') }
   ];
 </script>
 
 <svelte:head>
-  <title>Références Clients - Partner Alliance Suite on AWS</title>
+  <title>{$_('domains.customerReferences.title')} - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <PageHeader 
-  title="Références clients"
-  subtitle="Gérez vos références clients et témoignages de réussite"
+  title={$_('domains.customerReferences.title')}
+  subtitle={$_('domains.customerReferences.detail.subtitle')}
   {actions}
   {breadcrumbItems}
 />

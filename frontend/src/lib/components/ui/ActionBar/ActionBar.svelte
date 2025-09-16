@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
   import type { ActionConfig, ExtraActionConfig, ActionType, ActionMapping } from './types.js';
+  import { _ } from '$lib/i18n';
   import Icon from '$lib/components/ui/Icon.svelte';
 
   // Props du composant
@@ -191,7 +192,7 @@
 <div 
   class="join {className}" 
   role="group" 
-  aria-label="Actions disponibles"
+  aria-label={$_('common.actions.availableActions')}
   data-test-id="action-bar"
 >
   <!-- Actions supplémentaires personnalisées (à gauche) -->
@@ -210,7 +211,7 @@
           <!-- Indicateur de chargement accessible -->
           <span 
             class="loading loading-spinner loading-xs"
-            aria-label="Chargement en cours pour {extraAction.tooltip}"
+            aria-label="{$_('common.states.loading')} {extraAction.tooltip}"
             role="status"
             aria-live="polite"
           ></span>
@@ -249,7 +250,7 @@
           <span 
             id={getLoadingId(action)}
             class="loading loading-spinner loading-xs"
-            aria-label="Chargement en cours pour {action.tooltip}"
+            aria-label="{$_('common.states.loading')} {action.tooltip}"
             role="status"
             aria-live="polite"
           ></span>

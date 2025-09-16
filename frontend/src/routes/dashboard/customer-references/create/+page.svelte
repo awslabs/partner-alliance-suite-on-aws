@@ -3,6 +3,7 @@
   import CustomerReferenceForm from "$lib/components/domains/customer-references/CustomerReferenceForm.svelte";
   import { customerReferencesActions } from "$lib/stores/customer-references";
   import type { CreateCustomerReferenceRequest } from "$lib/types/domains.types";
+  import { _ } from '$lib/i18n';
 
   let loading = false;
   let error: string | null = null;
@@ -21,11 +22,11 @@
         // Rediriger vers la page de détail de la nouvelle référence
         goto(`/dashboard/customer-references/${newReference.id}`);
       } else {
-        error = "Erreur lors de la création de la référence client";
+        error = $_('domains.customerReferences.messages.createError');
       }
     } catch (err: any) {
       error =
-        err.message || "Erreur lors de la création de la référence client";
+        err.message || $_('domains.customerReferences.messages.createError');
     } finally {
       loading = false;
     }
@@ -37,25 +38,25 @@
 </script>
 
 <svelte:head>
-  <title>Nouvelle référence client - Partner Alliance Suite on AWS</title>
+  <title>{$_('domains.customerReferences.create.title')} - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <header class="bg-white shadow-sm">
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
     <div class="breadcrumbs text-sm">
       <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/dashboard">{$_('navigation.breadcrumbs.dashboard')}</a></li>
         <li>
-          <a href="/dashboard/customer-references">Customer References</a>
+          <a href="/dashboard/customer-references">{$_('domains.customerReferences.title')}</a>
         </li>
-        <li>Nouvelle référence</li>
+        <li>{$_('domains.customerReferences.create')}</li>
       </ul>
     </div>
     <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Nouvelle référence client
+      {$_('domains.customerReferences.create.title')}
     </h1>
     <h2 class="text-lg text-base-content/70 mt-2">
-      Ajoutez une nouvelle référence client à votre portfolio
+      {$_('domains.customerReferences.create.subtitle')}
     </h2>
   </div>
 </header>

@@ -13,6 +13,7 @@
     businessPlanPagination 
   } from '$lib/stores/business-plan';
   import { logger } from "$lib/utils/logger";
+  import { _ } from '$lib/i18n';
 
   onMount(() => {
     // Charger les Business Plans avec pagination et completion
@@ -72,16 +73,16 @@
 </script>
 
 <svelte:head>
-  <title>Business Plans - Partner Alliance Suite on AWS</title>
+  <title>{$_('domains.businessPlan.title')} - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <PageHeader
-  title="Business Plans"
+  title={$_('domains.businessPlan.title')}
   subtitle="Organisez vos analyses stratégiques par projet ou période avec des Business Plans structurés"
   {actions}
   breadcrumbItems={[
-    { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Business Plans' }
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
+    { label: $_('navigation.plan.businessPlans') }
   ]}
 />
 

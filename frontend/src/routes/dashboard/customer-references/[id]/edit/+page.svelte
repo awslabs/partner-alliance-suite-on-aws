@@ -13,6 +13,7 @@
   } from '$lib/stores/customer-references';
   import type { UpdateCustomerReferenceRequest } from '$lib/types/domains.types';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { _ } from '$lib/i18n';
 
   $: referenceId = $page.params.id;
 
@@ -54,10 +55,10 @@
         // Rediriger vers la page de détail
         goto(`/dashboard/customer-references/${updatedReference.id}`);
       } else {
-        error = 'Erreur lors de la mise à jour de la référence client';
+        error = $_('domains.customerReferences.messages.updateError');
       }
     } catch (err: any) {
-      error = err.message || 'Erreur lors de la mise à jour de la référence client';
+      error = err.message || $_('domains.customerReferences.messages.updateError');
     } finally {
       saveLoading = false;
     }
@@ -72,27 +73,27 @@
 
   // Configuration du breadcrumb
   $: breadcrumbItems = [
-    { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Références Clients', href: '/dashboard/customer-references' },
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
+    { label: $_('domains.customerReferences.title'), href: '/dashboard/customer-references' },
     ...$currentCustomerReference ? [
       { 
         label: $currentCustomerReference.clientName, 
         href: `/dashboard/customer-references/${$currentCustomerReference.id}` 
       }
     ] : [],
-    { label: 'Modifier' }
+    { label: $_('navigation.breadcrumbs.edit') }
   ];
 </script>
 
 <svelte:head>
   <title>
-    {$currentCustomerReference ? `Modifier ${$currentCustomerReference.clientName}` : 'Modifier référence'} - Partner Alliance Suite on AWS
+    {$currentCustomerReference ? $_('domains.customerReferences.detail.editTitle', { values: { name: $currentCustomerReference.clientName } }) : $_('domains.customerReferences.edit')} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
 <PageHeader 
-  title={$currentCustomerReference ? `Modifier ${$currentCustomerReference.clientName}` : 'Modifier la référence client'}
-  subtitle="Modifiez les informations de la référence client"
+  title={$currentCustomerReference ? $_('domains.customerReferences.detail.editTitle', { values: { name: $currentCustomerReference.clientName } }) : $_('domains.customerReferences.edit')}
+  subtitle={$_('domains.customerReferences.detail.editSubtitle')}
   {actions}
   {breadcrumbItems}
 />
@@ -105,13 +106,13 @@
     {#if $customerReferencesLoading && !$currentCustomerReference}
       <div class="flex flex-col items-center justify-center py-12">
         <span class="loading loading-spinner loading-lg"></span>
-        <p class="mt-4 text-base-content/70">Chargement de la référence client...</p>
+        <p class="mt-4 text-base-content/70">{$_('domains.customerReferences.messages.loadingReference')}</p>
       </div>
     {:else if $customerReferencesError}
       <div class="alert alert-error max-w-2xl mx-auto mt-8">
         <Icon name="error" size="lg" />
         <div>
-          <h3 class="font-bold">Erreur de chargement</h3>
+          <h3 class="font-bold">{$_('domains.customerReferences.messages.loadingError')}</h3>
           <div class="text-xs">{$customerReferencesError}</div>
         </div>
       </div>
@@ -131,8 +132,8 @@
       <div class="alert alert-warning max-w-2xl mx-auto mt-8">
         <Icon name="error" size="lg" />
         <div>
-          <h3 class="font-bold">Référence client non trouvée</h3>
-          <div class="text-xs">La référence client que vous tentez de modifier n'existe pas ou a été supprimée.</div>
+          <h3 class="font-bold">{$_('domains.customerReferences.messages.notFound')}</h3>
+          <div class="text-xs">{$_('domains.customerReferences.messages.notFoundDescription')}</div>
         </div>
       </div>
     {/if}

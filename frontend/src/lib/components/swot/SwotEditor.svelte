@@ -14,6 +14,7 @@
   // Événement personnalisé pour la sauvegarde
   import { createEventDispatcher } from "svelte";
   import { logger } from "$lib/utils/logger";
+  import { _ } from '$lib/i18n';
   const dispatch = createEventDispatcher<{
     save: SwotData;
     narrativeGenerated: Narrative;
@@ -165,10 +166,10 @@
     }, 100);
   };
 
-  const categories = [
+  $: categories = [
     {
       key: "strengths" as SwotCategory,
-      title: "Forces",
+      title: $_('domains.swot.categories.strengths'),
       subtitle: "Strengths",
       description: "Facteurs internes positifs",
       icon: "plus-circle",
@@ -181,7 +182,7 @@
     },
     {
       key: "weaknesses" as SwotCategory,
-      title: "Faiblesses",
+      title: $_('domains.swot.categories.weaknesses'),
       subtitle: "Weaknesses",
       description: "Facteurs internes négatifs",
       icon: "minus-circle",
@@ -194,7 +195,7 @@
     },
     {
       key: "opportunities" as SwotCategory,
-      title: "Opportunités",
+      title: $_('domains.swot.categories.opportunities'),
       subtitle: "Opportunities",
       description: "Facteurs externes positifs",
       icon: "arrow-trending-up",
@@ -207,7 +208,7 @@
     },
     {
       key: "threats" as SwotCategory,
-      title: "Risques",
+      title: $_('domains.swot.categories.threats'),
       subtitle: "Threats",
       description: "Facteurs externes négatifs",
       icon: "error",
@@ -251,7 +252,7 @@
   {#if !readonly && businessPlanId && showNarrativesButton}
     <div class="flex justify-between items-center mb-6">
       <div>
-        <h2 class="text-2xl font-bold text-gray-900">Analyse SWOT</h2>
+        <h2 class="text-2xl font-bold text-gray-900">{$_('domains.swot.title')}</h2>
         <p class="text-gray-600 mt-1">
           Analysez les forces, faiblesses, opportunités et menaces
         </p>
@@ -267,7 +268,7 @@
             : "Complétez l'analyse SWOT pour générer des narratives"}
         >
           <Icon name={showNarratives ? "eye-slash" : "document"} size="sm" />
-          {showNarratives ? "Masquer" : "Narratives"}
+          {showNarratives ? $_('common.actions.close') : "Narratives"}
           {#if canGenerateNarrative}
             <span class="badge badge-primary badge-sm ml-1">IA</span>
           {/if}
@@ -299,14 +300,14 @@
                   on:click={() =>
                     (showHelp =
                       showHelp === category.key ? null : category.key)}
-                  title="Voir les conseils"
+                  title={$_('common.actions.help')}
                 >
                   <Icon name="info" size="sm" />
                 </button>
                 <button
                   class="btn btn-ghost btn-sm"
                   on:click={() => addItem(category.key)}
-                  title="Ajouter un élément"
+                  title={$_('common.actions.create')}
                 >
                   <Icon name="plus" size="sm" />
                 </button>
@@ -398,7 +399,7 @@
                         <textarea
                           bind:value={swot[category.key][index].text}
                           class="w-full bg-transparent border-none resize-none text-sm leading-relaxed placeholder-gray-500 focus:outline-none font-medium pr-8 min-h-[50px]"
-                          placeholder="Décrivez un élément..."
+                          placeholder={$_('common.forms.placeholder.description')}
                           rows="2"
                         ></textarea>
 
@@ -412,7 +413,7 @@
                               class="btn btn-ghost btn-xs text-blue-600"
                               on:click={() =>
                                 focusActionPlan(category.key, index)}
-                              title="Ajouter un plan d'action"
+                              title={$_('domains.swot.fields.actionPlan')}
                             >
                               <Icon name="plus" size="xs" />
                             </button>
@@ -423,7 +424,7 @@
                             <button
                               class="btn btn-ghost btn-xs text-error"
                               on:click={() => removeItem(category.key, index)}
-                              title="Supprimer cet élément"
+                              title={$_('domains.swot.actions.deleteItem')}
                             >
                               <Icon name="trash" size="xs" />
                             </button>
@@ -448,14 +449,14 @@
                                   />
                                   <span
                                     class="text-xs font-medium text-slate-700"
-                                    >Plan d'action</span
+                                    >{$_('domains.swot.fields.actionPlan')}</span
                                   >
                                 </div>
                                 <button
                                   class="btn btn-ghost btn-xs text-slate-500 p-0 h-auto min-h-0 opacity-60 hover:opacity-100 hover:text-red-500"
                                   on:click={() =>
                                     clearActionPlan(category.key, index)}
-                                  title="Supprimer le plan d'action"
+                                  title={$_('common.actions.delete')}
                                 >
                                   <Icon name="x-mark" size="xs" />
                                 </button>
@@ -490,7 +491,7 @@
                   size="sm"
                   className="mx-auto mb-2 opacity-50"
                 />
-                <p class="text-sm">Aucun élément défini</p>
+                <p class="text-sm">{$_('domains.swot.messages.noItems')}</p>
               </div>
             {/if}
           </div>

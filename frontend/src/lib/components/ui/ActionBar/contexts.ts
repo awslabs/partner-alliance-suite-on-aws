@@ -1,4 +1,6 @@
 import type { ActionConfig } from './types';
+import { get } from 'svelte/store';
+import { _ } from '$lib/i18n';
 
 /**
  * Crée les actions pour le contexte de liste d'éléments
@@ -13,16 +15,16 @@ export function createListActions(
 	return [
 		{
 			type: 'back',
-			tooltip: 'Retour',
+			tooltip: get(_)('common.actions.back'),
 			onClick: onBack,
-			ariaLabel: 'Retourner à la page précédente',
+			ariaLabel: get(_)('common.actions.back'),
 			testId: 'list-back-action'
 		},
 		{
 			type: 'create',
-			tooltip: 'Créer',
+			tooltip: get(_)('common.actions.create'),
 			onClick: onCreate,
-			ariaLabel: 'Créer un nouvel élément',
+			ariaLabel: get(_)('common.actions.create'),
 			testId: 'list-create-action'
 		}
 	];
@@ -51,26 +53,26 @@ export function createDetailActions(
 	return [
 		{
 			type: 'delete',
-			tooltip: 'Supprimer',
+			tooltip: get(_)('common.actions.delete'),
 			onClick: onDelete,
 			loading: deleteLoading,
 			disabled: deleteDisabled,
-			ariaLabel: 'Supprimer cet élément',
+			ariaLabel: get(_)('common.actions.delete'),
 			testId: 'detail-delete-action'
 		},
 		{
 			type: 'edit',
-			tooltip: 'Modifier',
+			tooltip: get(_)('common.actions.edit'),
 			onClick: onEdit,
 			disabled: editDisabled,
-			ariaLabel: 'Modifier cet élément',
+			ariaLabel: get(_)('common.actions.edit'),
 			testId: 'detail-edit-action'
 		},
 		{
 			type: 'back',
-			tooltip: 'Retour',
+			tooltip: get(_)('common.actions.back'),
 			onClick: onBack,
-			ariaLabel: 'Retourner à la page précédente',
+			ariaLabel: get(_)('common.actions.back'),
 			testId: 'detail-back-action'
 		}
 	];
@@ -97,19 +99,19 @@ export function createEditActions(
 	return [
 		{
 			type: 'cancel',
-			tooltip: 'Annuler',
+			tooltip: get(_)('common.actions.cancel'),
 			onClick: onCancel,
 			disabled: cancelDisabled,
-			ariaLabel: 'Annuler les modifications',
+			ariaLabel: get(_)('common.actions.cancel'),
 			testId: 'edit-cancel-action'
 		},
 		{
 			type: 'save',
-			tooltip: 'Sauvegarder',
+			tooltip: get(_)('common.actions.save'),
 			onClick: onSave,
 			loading: saveLoading,
 			disabled: saveDisabled,
-			ariaLabel: 'Sauvegarder les modifications',
+			ariaLabel: get(_)('common.actions.save'),
 			testId: 'edit-save-action'
 		}
 	];
@@ -132,10 +134,10 @@ export function createAdvancedEditActions(
 	return [
 		{
 			type: 'back',
-			tooltip: 'Retour',
+			tooltip: get(_)('common.actions.back'),
 			onClick: onBack,
 			disabled: backDisabled,
-			ariaLabel: 'Retourner à la page précédente (sauvegarde automatique)',
+			ariaLabel: get(_)('common.actions.back'),
 			testId: 'advanced-edit-back-action'
 		}
 	];
@@ -174,35 +176,35 @@ export function createNarrativeActions(
 	return [
 		{
 			type: 'delete',
-			tooltip: 'Supprimer le narrative et toutes ses versions',
+			tooltip: get(_)('common.actions.delete'),
 			onClick: onDelete,
 			loading: deleting,
 			disabled: deleteDisabled,
-			ariaLabel: 'Supprimer définitivement ce narrative',
+			ariaLabel: get(_)('common.actions.delete'),
 			testId: 'narrative-delete-action'
 		},
 		{
 			type: 'info',
-			tooltip: 'Afficher/masquer le prompt utilisé pour la génération',
+			tooltip: get(_)('common.actions.info'),
 			onClick: onViewPrompt,
 			loading: loadingPrompt,
-			ariaLabel: 'Voir le prompt de génération',
+			ariaLabel: get(_)('common.actions.info'),
 			testId: 'narrative-prompt-action'
 		},
 		{
 			type: 'download',
-			tooltip: 'Télécharger au format Word',
+			tooltip: get(_)('common.actions.download'),
 			onClick: onDownload,
 			loading: downloading,
-			ariaLabel: 'Télécharger le document Word',
+			ariaLabel: get(_)('common.actions.download'),
 			testId: 'narrative-download-action'
 		},
 		{
 			type: 'edit',
-			tooltip: 'Modifier le narrative',
+			tooltip: get(_)('common.actions.edit'),
 			onClick: onEdit,
 			disabled: editDisabled,
-			ariaLabel: 'Modifier ce narrative',
+			ariaLabel: get(_)('common.actions.edit'),
 			testId: 'narrative-edit-action'
 		}
 	];

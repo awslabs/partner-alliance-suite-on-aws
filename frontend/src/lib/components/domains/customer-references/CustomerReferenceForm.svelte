@@ -6,6 +6,7 @@
     UpdateCustomerReferenceRequest,
     CustomerReferenceStatus,
   } from "$lib/types/domains.types";
+  import { _ } from '$lib/i18n';
 
   const dispatch = createEventDispatcher();
 
@@ -80,30 +81,30 @@
 
   // Industry options
   const industryOptions = [
-    "Technologie",
-    "Finance",
-    "Santé",
-    "E-commerce",
-    "Éducation",
-    "Média",
-    "Automobile",
-    "Énergie",
-    "Télécommunications",
-    "Gouvernement",
-    "Retail",
-    "Manufacturing",
-    "Immobilier",
-    "Transport",
-    "Agriculture",
-    "Autre",
+    { value: "technology", label: $_('domains.customerReferences.industries.technology') },
+    { value: "finance", label: $_('domains.customerReferences.industries.finance') },
+    { value: "healthcare", label: $_('domains.customerReferences.industries.healthcare') },
+    { value: "ecommerce", label: $_('domains.customerReferences.industries.ecommerce') },
+    { value: "education", label: $_('domains.customerReferences.industries.education') },
+    { value: "media", label: $_('domains.customerReferences.industries.media') },
+    { value: "automotive", label: $_('domains.customerReferences.industries.automotive') },
+    { value: "energy", label: $_('domains.customerReferences.industries.energy') },
+    { value: "telecommunications", label: $_('domains.customerReferences.industries.telecommunications') },
+    { value: "government", label: $_('domains.customerReferences.industries.government') },
+    { value: "retail", label: $_('domains.customerReferences.industries.retail') },
+    { value: "manufacturing", label: $_('domains.customerReferences.industries.manufacturing') },
+    { value: "realEstate", label: $_('domains.customerReferences.industries.realEstate') },
+    { value: "transport", label: $_('domains.customerReferences.industries.transport') },
+    { value: "agriculture", label: $_('domains.customerReferences.industries.agriculture') },
+    { value: "other", label: $_('domains.customerReferences.industries.other') },
   ];
 
   // Status options
   const statusOptions: { value: CustomerReferenceStatus; label: string }[] = [
-    { value: "active", label: "Actif" },
-    { value: "inactive", label: "Inactif" },
-    { value: "pending", label: "En attente" },
-    { value: "archived", label: "Archivé" },
+    { value: "active", label: $_('domains.customerReferences.status.active') },
+    { value: "inactive", label: $_('domains.customerReferences.status.inactive') },
+    { value: "pending", label: $_('domains.customerReferences.status.pending') },
+    { value: "archived", label: $_('domains.customerReferences.status.archived') },
   ];
 
   let selectedAwsServices: string[] = [...formData.services];
@@ -118,38 +119,35 @@
 
     // Required fields
     if (!formData.clientName.trim()) {
-      validationErrors.clientName = "Le nom du client est requis";
+      validationErrors.clientName = $_('domains.customerReferences.form.validation.clientNameRequired');
     }
 
     if (!formData.projectName.trim()) {
-      validationErrors.projectName = "Le nom du projet est requis";
+      validationErrors.projectName = $_('domains.customerReferences.form.validation.projectNameRequired');
     }
 
     if (!formData.description.trim()) {
-      validationErrors.description = "La description du projet est requise";
+      validationErrors.description = $_('domains.customerReferences.form.validation.descriptionRequired');
     } else if (formData.description.trim().length < 10) {
-      validationErrors.description =
-        "La description doit contenir au moins 10 caractères";
+      validationErrors.description = $_('domains.customerReferences.form.validation.descriptionMinLength');
     } else if (formData.description.trim().length > 2000) {
-      validationErrors.description =
-        "La description ne peut pas dépasser 2000 caractères";
+      validationErrors.description = $_('domains.customerReferences.form.validation.descriptionMaxLength');
     }
 
     if (!formData.industry.trim()) {
-      validationErrors.industry = "L'industrie est requise";
+      validationErrors.industry = $_('domains.customerReferences.form.validation.industryRequired');
     }
 
     if (!formData.region.trim()) {
-      validationErrors.region = "La région est requise";
+      validationErrors.region = $_('domains.customerReferences.form.validation.regionRequired');
     }
 
     if (!formData.status) {
-      validationErrors.status = "Le statut est requis";
+      validationErrors.status = $_('domains.customerReferences.form.validation.statusRequired');
     }
 
     if (selectedAwsServices.length === 0) {
-      validationErrors.services =
-        "Au moins un service AWS doit être sélectionné";
+      validationErrors.services = $_('domains.customerReferences.form.validation.servicesRequired');
     }
 
     // Validation des outcomes
@@ -159,28 +157,28 @@
       .filter((line) => line.length > 0);
 
     if (outcomes.length === 0) {
-      validationErrors.outcomes = "Au moins un résultat doit être spécifié";
+      validationErrors.outcomes = $_('domains.customerReferences.form.validation.outcomesRequired');
     }
 
     // Optional validations
     if (formData.logoUrl && !isValidUrl(formData.logoUrl)) {
-      validationErrors.logoUrl = "URL du logo invalide";
+      validationErrors.logoUrl = $_('domains.customerReferences.form.validation.logoUrlInvalid');
     }
 
     if (formData.caseStudyUrl && !isValidUrl(formData.caseStudyUrl)) {
-      validationErrors.caseStudyUrl = "URL de l'étude de cas invalide";
+      validationErrors.caseStudyUrl = $_('domains.customerReferences.form.validation.caseStudyUrlInvalid');
     }
 
     // Validation du contact (si fourni)
     if (formData.contactPerson && formData.contactPerson.name.trim()) {
       if (!formData.contactPerson.email.trim()) {
-        validationErrors.contactEmail = "L'email du contact est requis";
+        validationErrors.contactEmail = $_('domains.customerReferences.form.validation.contactEmailRequired');
       } else if (!isValidEmail(formData.contactPerson.email)) {
-        validationErrors.contactEmail = "Format d'email invalide";
+        validationErrors.contactEmail = $_('domains.customerReferences.form.validation.contactEmailInvalid');
       }
       
       if (!formData.contactPerson.title.trim()) {
-        validationErrors.contactTitle = "Le titre du contact est requis";
+        validationErrors.contactTitle = $_('domains.customerReferences.form.validation.contactTitleRequired');
       }
     }
 
@@ -269,17 +267,17 @@
   <!-- Informations de l'entreprise -->
   <div class="card bg-base-100 mb-8 shadow">
     <div class="card-body w-full">
-      <h3 class="card-title">Informations de l'entreprise</h3>
+      <h3 class="card-title">{$_('domains.customerReferences.form.sections.companyInfo')}</h3>
 
       <div class="mt-2">
         <label class="input w-full">
-          <span class="label w-64">Nom du client*</span>
+          <span class="label w-64">{$_('domains.customerReferences.fields.clientName')}*</span>
           <input
             id="clientName"
             type="text"
             class:input-error={validationErrors.clientName}
             bind:value={formData.clientName}
-            placeholder="Ex: Acme Corporation"
+            placeholder={$_('domains.customerReferences.form.placeholders.clientName')}
           />
         </label>
         {#if validationErrors.clientName}
@@ -291,15 +289,15 @@
 
       <div class="mt-2">
         <label class="select w-full">
-          <span class="label w-64"> Industrie *</span>
+          <span class="label w-64">{$_('domains.customerReferences.fields.industry')} *</span>
           <select
             id="industry"
             class:select-error={validationErrors.industry}
             bind:value={formData.industry}
           >
-            <option value="">Sélectionnez une industrie</option>
+            <option value="">{$_('domains.customerReferences.form.labels.selectIndustry')}</option>
             {#each industryOptions as industry}
-              <option value={industry}>{industry}</option>
+              <option value={industry.value}>{industry.label}</option>
             {/each}
           </select>
         </label>
@@ -312,13 +310,13 @@
 
       <div class="mt-2">
         <label class="input w-full">
-          <span class="label w-64">URL du Logo</span>
+          <span class="label w-64">{$_('domains.customerReferences.fields.logoUrl')}</span>
           <input
             id="logoUrl"
             type="url"
             class:input-error={validationErrors.logoUrl}
             bind:value={formData.logoUrl}
-            placeholder="https://example.com/logo.png"
+            placeholder={$_('domains.customerReferences.form.placeholders.logoUrl')}
           />
         </label>
         {#if validationErrors.logoUrl}
@@ -330,13 +328,13 @@
 
       <div class="mt-2">
         <label class="input w-full">
-          <span class="label w-64"> URL de l'étude de cas </span>
+          <span class="label w-64">{$_('domains.customerReferences.fields.caseStudyUrl')}</span>
           <input
             id="caseStudyUrl"
             type="url"
             class:input-error={validationErrors.caseStudyUrl}
             bind:value={formData.caseStudyUrl}
-            placeholder="https://example.com/case-study"
+            placeholder={$_('domains.customerReferences.form.placeholders.caseStudyUrl')}
           />
         </label>
         {#if validationErrors.caseStudyUrl}
@@ -351,9 +349,9 @@
   <!-- Informations de contact -->
   <div class="card bg-base-100 mb-8 shadow">
     <div class="card-body w-full">
-      <h3 class="card-title">Informations de contact</h3>
+      <h3 class="card-title">{$_('domains.customerReferences.form.sections.contactInfo')}</h3>
       <p class="text-sm text-gray-600 mb-4">
-        Contact référent chez le client (optionnel)
+        {$_('domains.customerReferences.form.labels.contactOptional')}
       </p>
 
       <div class="mt-2">
@@ -680,13 +678,13 @@
         on:click={handleCancel}
         disabled={loading}
       >
-        Annuler
+        {$_('domains.customerReferences.form.actions.cancel')}
       </button>
       <button type="submit" class="btn btn-primary" disabled={loading}>
         {#if loading}
           <span class="loading loading-spinner loading-sm"></span>
         {/if}
-        {reference ? "Mettre à jour" : "Créer"} la référence
+        {reference ? $_('domains.customerReferences.form.actions.update') : $_('domains.customerReferences.form.actions.create')}
       </button>
     </div>
   {/if}

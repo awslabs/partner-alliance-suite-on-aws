@@ -12,6 +12,7 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { createEditActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from "$lib/utils/logger";
+  import { _ } from '$lib/i18n';
 
   // Get the business plan ID from the URL
   $: businessPlanId = $page.params.id;
@@ -37,11 +38,11 @@
     errors = {};
     
     if (!title.trim()) {
-      errors.title = 'Le titre est obligatoire';
+      errors.title = $_('common.forms.required');
     }
     
     if (!date) {
-      errors.date = 'La date est obligatoire';
+      errors.date = $_('common.forms.required');
     }
     
     return Object.keys(errors).length === 0;
@@ -91,42 +92,42 @@
 
   // Breadcrumb items
   $: breadcrumbItems = $currentBusinessPlan ? [
-    { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Business Plans', href: '/dashboard/business-plan' },
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
+    { label: $_('domains.businessPlan.title'), href: '/dashboard/business-plan' },
     { label: $currentBusinessPlan.title, href: `/dashboard/business-plan/${$currentBusinessPlan.id}` },
-    { label: 'Modifier' }
+    { label: $_('navigation.breadcrumbs.edit') }
   ] : [];
 </script>
 
 <svelte:head>
   <title>
-    Modifier {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - Partner Alliance Suite on AWS
+    {$_('domains.businessPlan.edit')} {$currentBusinessPlan ? $currentBusinessPlan.title : $_('domains.businessPlan.title')} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
 {#if $isLoading}
   <div class="flex flex-col items-center justify-center min-h-96">
     <span class="loading loading-spinner loading-lg"></span>
-    <p class="mt-4 text-base-content/70">Chargement du Business Plan...</p>
+    <p class="mt-4 text-base-content/70">{$_('domains.businessPlan.messages.loadingPlans')}</p>
   </div>
 {:else if $businessPlanError}
   <div class="alert alert-error max-w-2xl mx-auto mt-8">
     <Icon name="error" size="lg" />
     <div>
-      <h3 class="font-bold">Erreur de chargement</h3>
+      <h3 class="font-bold">{$_('common.messages.serverError')}</h3>
       <div class="text-xs">{$businessPlanError}</div>
     </div>
     <div class="mt-4">
       <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
         <Icon name="arrow-left" size="sm" />
-        Retour à la liste
+        {$_('common.actions.back')}
       </button>
     </div>
   </div>
 {:else if $currentBusinessPlan}
   <!-- Header avec ActionBar standardisée -->
   <PageHeader 
-    title="Modifier le Business Plan"
+    title={$_('domains.businessPlan.edit')}
     subtitle="Créé le {formatDate($currentBusinessPlan.createdAt)} • Modifié le {formatDate($currentBusinessPlan.updatedAt)}"
     {actions}
     {breadcrumbItems}
@@ -139,7 +140,7 @@
           <!-- Titre -->
           <div class="form-control w-full mb-6">
             <label class="label" for="title">
-              <span class="label-text text-base font-medium">Titre du Business Plan <span class="text-error">*</span></span>
+              <span class="label-text text-base font-medium">{$_('domains.businessPlan.fields.title')} <span class="text-error">*</span></span>
             </label>
             <input
               id="title"
@@ -160,7 +161,7 @@
           <!-- Date -->
           <div class="form-control w-full mb-8">
             <label class="label" for="date">
-              <span class="label-text text-base font-medium">Date <span class="text-error">*</span></span>
+              <span class="label-text text-base font-medium">{$_('domains.businessPlan.fields.createdAt')} <span class="text-error">*</span></span>
             </label>
             <input
               id="date"
@@ -186,13 +187,13 @@
   <div class="alert alert-warning max-w-2xl mx-auto mt-8">
     <Icon name="error" size="lg" />
     <div>
-      <h3 class="font-bold">Business Plan non trouvé</h3>
+      <h3 class="font-bold">{$_('common.states.notFound')}</h3>
       <div class="text-xs">Le Business Plan demandé n'existe pas ou a été supprimé.</div>
     </div>
     <div class="mt-4">
       <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
         <Icon name="arrow-left" size="sm" />
-        Retour à la liste
+        {$_('common.actions.back')}
       </button>
     </div>
   </div>

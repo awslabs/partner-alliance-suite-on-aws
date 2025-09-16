@@ -12,6 +12,7 @@
     packagedOfferingsActions
   } from "$lib/stores/packaged-offerings";
   import { logger } from "$lib/utils/logger";
+  import { _ } from '$lib/i18n';
 
   // Variables réactives basées sur le store
   $: items = $packagedOfferings || [];
@@ -82,19 +83,19 @@
   });
 
   // Configuration du breadcrumb
-  const breadcrumbItems = [
-    { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Offres Packagées' }
+  $: breadcrumbItems = [
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
+    { label: $_('navigation.portfolio.packagedOfferings') }
   ];
 </script>
 
 <svelte:head>
-  <title>Offres Packagées - Partner Alliance Suite on AWS</title>
+  <title>{$_('domains.packagedOfferings.title')} - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <PageHeader
-  title="Offres Packagées"
-  subtitle="Gérez vos offres de services standardisées et packages"
+  title={$_('domains.packagedOfferings.title')}
+  subtitle={$_('domains.packagedOfferings.detail.subtitle')}
   {actions}
   breadcrumbItems={breadcrumbItems}
 />

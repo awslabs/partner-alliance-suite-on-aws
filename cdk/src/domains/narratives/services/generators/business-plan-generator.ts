@@ -16,7 +16,8 @@ export class BusinessPlanGenerator extends BaseNarrativeGenerator {
     sourceData: SourceData, 
     extractedData: string, 
     swotData: string | null, 
-    userName: string
+    userName: string,
+    language: string = 'fr'
   ): string {
     // Enrichir le contexte de base avec les informations d'entreprise
     let baseContext = '- Role: Alliance Lead AWS\n' +

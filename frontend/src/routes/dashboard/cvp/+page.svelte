@@ -10,6 +10,7 @@
     cvpActions
   } from "$lib/stores/cvp";
   import { logger } from "$lib/utils/logger";
+  import { _ } from '$lib/i18n';
 
   // Debug pour voir l'état du store
   $: logger.debug("CVP Store state:", {
@@ -66,16 +67,16 @@
 </script>
 
 <svelte:head>
-  <title>CVP - Partner Alliance Suite on AWS</title>
+  <title>{$_('domains.cvp.title')} - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <PageHeader
-  title="Customer Value Propositions"
-  subtitle="Gérez vos propositions de valeur client et leur impact"
+  title={$_('domains.cvp.title')}
+  subtitle={$_('domains.dashboard.metrics.cvp.description')}
   {actions}
   breadcrumbItems={[
-    { label: 'Dashboard', href: '/dashboard' },
-    { label: 'CVP' }
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
+    { label: $_('navigation.plan.cvp') }
   ]}
 />
 

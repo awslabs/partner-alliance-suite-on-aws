@@ -5,6 +5,7 @@
   import ApnDesignationForm from '$lib/components/domains/apn-designations/ApnDesignationForm.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { logger } from "$lib/utils/logger";
+  import { _ } from '$lib/i18n';
 
   // État local
   let error: string | null = null;
@@ -24,7 +25,7 @@
       await goto('/dashboard/apn-designations');
     } catch (err) {
       logger.error("Erreur création désignation:", err);
-      error = err instanceof Error ? err.message : 'Erreur lors de la création';
+      error = err instanceof Error ? err.message : $_('domains.apnDesignations.messages.createError');
     }
   }
 
@@ -35,24 +36,24 @@
 </script>
 
 <svelte:head>
-  <title>Nouvelle désignation APN - Partner Alliance Suite on AWS</title>
-  <meta name="description" content="Créer une nouvelle désignation AWS Partner Network" />
+  <title>{$_('domains.apnDesignations.create.title')} - Partner Alliance Suite on AWS</title>
+  <meta name="description" content={$_('domains.apnDesignations.create.subtitle')} />
 </svelte:head>
 
 <header class="bg-white shadow-sm">
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
     <div class="breadcrumbs text-sm">
       <ul>
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li><a href="/dashboard/apn-designations">Désignations APN</a></li>
-        <li>Nouvelle désignation</li>
+        <li><a href="/dashboard">{$_('navigation.breadcrumbs.dashboard')}</a></li>
+        <li><a href="/dashboard/apn-designations">{$_('domains.apnDesignations.title')}</a></li>
+        <li>{$_('domains.apnDesignations.create')}</li>
       </ul>
     </div>
     <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      Nouvelle désignation APN
+      {$_('domains.apnDesignations.create.title')}
     </h1>
     <h2 class="text-lg text-base-content/70 mt-2">
-      Créez une nouvelle désignation AWS Partner Network
+      {$_('domains.apnDesignations.create.subtitle')}
     </h2>
   </div>
 </header>

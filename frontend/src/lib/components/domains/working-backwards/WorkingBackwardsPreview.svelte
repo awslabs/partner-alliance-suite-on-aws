@@ -7,6 +7,7 @@
   import PostItComponent from './WorkingBackwardsPostIt.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { logger } from "$lib/utils/logger";
+  import { _ } from '$lib/i18n';
 
   // Props
   export let cvpId: string;
@@ -48,7 +49,7 @@
   async function handleDelete() {
     if (!analysis) return;
     
-    const confirmMessage = `Êtes-vous sûr de vouloir supprimer l'analyse Working Backwards "${analysis.title}" ?\n\nCette action supprimera définitivement :\n• Toutes les idées (post-its)\n• Toutes les connexions\n• L'analyse complète\n\nCette action est irréversible.`;
+    const confirmMessage = $_('common.messages.deleteConfirm');
     
     if (!confirm(confirmMessage)) return;
     

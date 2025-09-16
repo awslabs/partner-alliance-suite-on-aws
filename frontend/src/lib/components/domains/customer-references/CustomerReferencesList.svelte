@@ -6,6 +6,7 @@
   import ActionBar from "$lib/components/ui/ActionBar/ActionBar.svelte";
   import type { ActionConfig } from "$lib/components/ui/ActionBar/types.js";
   import Pagination from "$lib/components/ui/Pagination.svelte";
+  import { _ } from '$lib/i18n';
 
   // Props
   export let customerReferences: CustomerReference[] = [];
@@ -55,7 +56,9 @@
   const handleDelete = (item: CustomerReference) => {
     // Confirmation native selon les règles UX (pas de modale)
     const confirmed = confirm(
-      `Êtes-vous sûr de vouloir supprimer la référence client "${item.clientName}" ?\n\nCette action est irréversible.`
+      $_('domains.customerReferences.messages.deleteConfirmWithName', { 
+        values: { name: item.clientName } 
+      })
     );
     
     if (confirmed) {
@@ -72,16 +75,16 @@
     return [
       {
         type: 'edit',
-        tooltip: 'Modifier',
+        tooltip: $_('common.actions.edit'),
         onClick: () => goto(`/dashboard/customer-references/${reference.id}/edit`),
-        ariaLabel: `Modifier la référence ${reference.clientName}`,
+        ariaLabel: $_('common.actions.edit') + ' ' + reference.clientName,
         testId: `edit-reference-${reference.id}`
       },
       {
         type: 'delete',
-        tooltip: 'Supprimer',
+        tooltip: $_('common.actions.delete'),
         onClick: () => handleDelete(reference),
-        ariaLabel: `Supprimer la référence ${reference.clientName}`,
+        ariaLabel: $_('common.actions.delete') + ' ' + reference.clientName,
         testId: `delete-reference-${reference.id}`
       }
     ];
@@ -96,18 +99,18 @@
     {#if loading}
       <div class="flex flex-col items-center justify-center py-12">
         <span class="loading loading-spinner loading-lg"></span>
-        <p class="mt-4 text-base-content/70">Chargement des références clients...</p>
+        <p class="mt-4 text-base-content/70">{$_('domains.customerReferences.messages.loadingReferences')}</p>
       </div>
     {:else if error}
       <div class="alert alert-error">
         <Icon name="error" size="lg" />
         <div>
-          <h3 class="font-bold">Erreur de chargement</h3>
+          <h3 class="font-bold">{$_('domains.customerReferences.messages.loadingError')}</h3>
           <div class="text-xs">{error}</div>
         </div>
         <button class="btn btn-sm btn-outline" on:click={() => dispatch("refresh")}>
           <Icon name="refresh" size="sm" />
-          Réessayer
+          {$_('domains.customerReferences.messages.retry')}
         </button>
       </div>
     {:else if !customerReferences || customerReferences.length === 0}
@@ -115,13 +118,13 @@
         <div class="hero-content text-center">
           <div class="max-w-md">
             <Icon name="users" size="xl" className="mx-auto text-base-content/30" />
-            <h1 class="text-2xl font-bold">Aucune référence client</h1>
+            <h1 class="text-2xl font-bold">{$_('domains.customerReferences.messages.noReferences')}</h1>
             <p class="py-6 text-base-content/70">
-              Commencez par créer votre première référence client.
+              {$_('domains.customerReferences.messages.noReferencesDescription')}
             </p>
             <a href="/dashboard/customer-references/create" class="btn btn-primary">
               <Icon name="plus" size="sm" />
-              Créer une référence
+              {$_('domains.customerReferences.list.createReference')}
             </a>
           </div>
         </div>
@@ -132,15 +135,15 @@
         <table class="table table-zebra">
           <thead>
             <tr>
-              <th>Entreprise / Projet</th>
-              <th>Contact</th>
-              <th>Industrie</th>
-              <th>Services AWS</th>
-              <th>Statut</th>
-              <th>Visibilité</th>
-              <th>Date de publication</th>
-              <th>Date de création</th>
-              <th>Actions</th>
+              <th>{$_('domains.customerReferences.list.headers.companyProject')}</th>
+              <th>{$_('domains.customerReferences.list.headers.contact')}</th>
+              <th>{$_('domains.customerReferences.list.headers.industry')}</th>
+              <th>{$_('domains.customerReferences.list.headers.awsServices')}</th>
+              <th>{$_('domains.customerReferences.list.headers.status')}</th>
+              <th>{$_('domains.customerReferences.list.headers.visibility')}</th>
+              <th>{$_('domains.customerReferences.list.headers.publishedDate')}</th>
+              <th>{$_('domains.customerReferences.list.headers.createdDate')}</th>
+              <th>{$_('domains.customerReferences.list.headers.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -167,11 +170,11 @@
                   {#if reference.contactPerson && reference.contactPerson.name}
                     <div>
                       <div class="font-bold">{reference.contactPerson.name}</div>
-                      <div class="text-sm opacity-50">{reference.contactPerson.title || "Titre non spécifié"}</div>
+                      <div class="text-sm opacity-50">{reference.contactPerson.title || $_('domains.customerReferences.list.titleNotSpecified')}</div>
                       <div class="text-xs opacity-40">{reference.contactPerson.email}</div>
                     </div>
                   {:else}
-                    <div class="text-sm opacity-50">Aucun contact</div>
+                    <div class="text-sm opacity-50">{$_('domains.customerReferences.list.noContact')}</div>
                   {/if}
                 </td>
                 <td>
@@ -183,7 +186,7 @@
                       <div class="badge badge-outline badge-xs">{service}</div>
                     {/each}
                     {#if reference.services.length > 2}
-                      <div class="badge badge-neutral badge-xs">+{reference.services.length - 2}</div>
+                      <div class="badge badge-neutral badge-xs">{$_('domains.customerReferences.list.moreServices', { values: { count: reference.services.length - 2 } })}</div>
                     {/if}
                   </div>
                 </td>
@@ -194,25 +197,19 @@
                     reference.status === 'pending' ? 'badge-warning' :
                     'badge-neutral'
                   } badge-sm">
-                    {
-                      reference.status === 'active' ? 'Actif' :
-                      reference.status === 'inactive' ? 'Inactif' :
-                      reference.status === 'pending' ? 'En attente' :
-                      reference.status === 'archived' ? 'Archivé' :
-                      reference.status
-                    }
+                    {$_(`domains.customerReferences.status.${reference.status}`)}
                   </div>
                 </td>
                 <td>
                   <div class="badge {reference.isPublic ? 'badge-success' : 'badge-warning'} badge-sm">
-                    {reference.isPublic ? "Public" : "Privé"}
+                    {reference.isPublic ? $_('domains.customerReferences.list.visibility.public') : $_('domains.customerReferences.list.visibility.private')}
                   </div>
                 </td>
                 <td class="text-sm opacity-70">
                   {#if reference.publishedDate}
                     {formatDate(reference.publishedDate)}
                   {:else}
-                    <span class="text-gray-400">Non définie</span>
+                    <span class="text-gray-400">{$_('domains.customerReferences.list.dateNotDefined')}</span>
                   {/if}
                 </td>
                 <td class="text-sm opacity-70">{formatDate(reference.createdAt)}</td>

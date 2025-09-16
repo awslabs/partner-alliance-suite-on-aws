@@ -37,12 +37,13 @@ export abstract class BaseNarrativeGenerator {
    * Génère le prompt complet pour ce type de narrative
    * @param sourceData Données de la source
    * @param userName Nom de l'utilisateur
+   * @param language Langue pour la génération ('fr' ou 'en', défaut: 'fr')
    * @returns Résultat de génération avec prompt et données extraites
    */
-  public generatePrompt(sourceData: SourceData, userName: string): GenerationResult {
+  public generatePrompt(sourceData: SourceData, userName: string, language: string = 'fr'): GenerationResult {
     const extractedData = this.extractSourceData(sourceData);
-    const swotData = this.extractSwotData(sourceData);
-    const prompt = this.buildPrompt(sourceData, extractedData, swotData, userName);
+    const swotData = this.extractSwotData(sourceData, language);
+    const prompt = this.buildPrompt(sourceData, extractedData, swotData, userName, language);
 
     return {
       prompt,
@@ -57,13 +58,15 @@ export abstract class BaseNarrativeGenerator {
    * @param extractedData Données extraites et formatées
    * @param swotData Données SWOT formatées (optionnel)
    * @param userName Nom de l'utilisateur
+   * @param language Langue pour la génération ('fr' ou 'en', défaut: 'fr')
    * @returns Prompt formaté
    */
   protected abstract buildPrompt(
     sourceData: SourceData, 
     extractedData: string, 
     swotData: string | null, 
-    userName: string
+    userName: string,
+    language?: string
   ): string;
 
   /**
@@ -78,9 +81,10 @@ export abstract class BaseNarrativeGenerator {
   /**
    * Extrait et formate les données SWOT (commun à tous les types)
    * @param sourceData Données de la source
+   * @param language Langue pour la génération ('fr' ou 'en', défaut: 'fr')
    * @returns Données SWOT formatées ou null si pas de SWOT
    */
-  protected extractSwotData(sourceData: SourceData): string | null {
+  protected extractSwotData(sourceData: SourceData, language: string = 'fr'): string | null {
     if (!sourceData.swotAnalysis) {
       return null;
     }
@@ -88,24 +92,27 @@ export abstract class BaseNarrativeGenerator {
     const swot = sourceData.swotAnalysis;
     let swotText = '';
 
+    // Get language-specific labels
+    const labels = this.getSwotLabels(language);
+
     // Facteurs internes
     if (swot.strengths && swot.strengths.length > 0) {
-      swotText += 'FORCES (facteurs internes positifs):\n';
+      swotText += labels.strengths + ':\n';
       swot.strengths.forEach((item: any) => {
         swotText += '- ' + item.title + ': ' + item.description + '\n';
         if (item.actionPlan) {
-          swotText += '  Plan d\'amplification: ' + item.actionPlan + '\n';
+          swotText += '  ' + labels.amplificationPlan + ': ' + item.actionPlan + '\n';
         }
       });
       swotText += '\n';
     }
 
     if (swot.weaknesses && swot.weaknesses.length > 0) {
-      swotText += 'FAIBLESSES (facteurs internes negatifs):\n';
+      swotText += labels.weaknesses + ':\n';
       swot.weaknesses.forEach((item: any) => {
         swotText += '- ' + item.title + ': ' + item.description + '\n';
         if (item.actionPlan) {
-          swotText += '  Plan de mitigation: ' + item.actionPlan + '\n';
+          swotText += '  ' + labels.mitigationPlan + ': ' + item.actionPlan + '\n';
         }
       });
       swotText += '\n';
@@ -113,28 +120,149 @@ export abstract class BaseNarrativeGenerator {
 
     // Facteurs externes
     if (swot.opportunities && swot.opportunities.length > 0) {
-      swotText += 'OPPORTUNITES (facteurs externes positifs):\n';
+      swotText += labels.opportunities + ':\n';
       swot.opportunities.forEach((item: any) => {
         swotText += '- ' + item.title + ': ' + item.description + '\n';
         if (item.actionPlan) {
-          swotText += '  Plan d\'acceleration: ' + item.actionPlan + '\n';
+          swotText += '  ' + labels.accelerationPlan + ': ' + item.actionPlan + '\n';
         }
       });
       swotText += '\n';
     }
 
     if (swot.threats && swot.threats.length > 0) {
-      swotText += 'RISQUES (facteurs externes negatifs):\n';
+      swotText += labels.threats + ':\n';
       swot.threats.forEach((item: any) => {
         swotText += '- ' + item.title + ': ' + item.description + '\n';
         if (item.actionPlan) {
-          swotText += '  Plan d\'adressage: ' + item.actionPlan + '\n';
+          swotText += '  ' + labels.addressingPlan + ': ' + item.actionPlan + '\n';
         }
       });
       swotText += '\n';
     }
 
     return swotText === '' ? null : swotText;
+  }
+
+  /**
+   * Obtient les labels SWOT dans la langue spécifiée
+   * @param language Langue ('fr' ou 'en')
+   * @returns Labels SWOT localisés
+   */
+  protected getSwotLabels(language: string) {
+    if (language === 'en') {
+      return {
+        strengths: 'STRENGTHS (positive internal factors)',
+        weaknesses: 'WEAKNESSES (negative internal factors)',
+        opportunities: 'OPPORTUNITIES (positive external factors)',
+        threats: 'THREATS (negative external factors)',
+        amplificationPlan: 'Amplification plan',
+        mitigationPlan: 'Mitigation plan',
+        accelerationPlan: 'Acceleration plan',
+        addressingPlan: 'Addressing plan'
+      };
+    }
+    
+    // Default to French
+    return {
+      strengths: 'FORCES (facteurs internes positifs)',
+      weaknesses: 'FAIBLESSES (facteurs internes negatifs)',
+      opportunities: 'OPPORTUNITES (facteurs externes positifs)',
+      threats: 'RISQUES (facteurs externes negatifs)',
+      amplificationPlan: 'Plan d\'amplification',
+      mitigationPlan: 'Plan de mitigation',
+      accelerationPlan: 'Plan d\'acceleration',
+      addressingPlan: 'Plan d\'adressage'
+    };
+  }
+
+  /**
+   * Obtient le template d'instructions entreprise dans la langue spécifiée
+   * @param language Langue ('fr' ou 'en')
+   * @param enterpriseContext Contexte d'entreprise
+   * @returns Instructions localisées
+   */
+  protected getEnterpriseInstructionTemplate(language: string, enterpriseContext: any): string {
+    if (language === 'en') {
+      return this.getEnglishEnterpriseInstructions(enterpriseContext);
+    }
+    return this.getFrenchEnterpriseInstructions(enterpriseContext);
+  }
+
+  /**
+   * Instructions entreprise en français
+   */
+  private getFrenchEnterpriseInstructions(enterpriseContext: any): string {
+    let instructions = '\nINSTRUCTIONS CONTEXTE ENTREPRISE - STYLE NARRATIF:\n';
+    instructions += `- OBLIGATOIRE: Utiliser EXCLUSIVEMENT le nom "${enterpriseContext.name}" pour désigner l'entreprise partenaire\n`;
+    instructions += `- INTERDICTION ABSOLUE: Ne JAMAIS écrire "notre entreprise", "l'entreprise", "la société", "l'organisation"\n`;
+    instructions += `- INTERDICTION ABSOLUE: Ne JAMAIS écrire "nous", "notre", "nos" pour parler de l'entreprise\n`;
+    instructions += `- OBLIGATOIRE: Écrire "${enterpriseContext.name}" au lieu de toute formulation générique\n`;
+    instructions += `- OBLIGATOIRE: Mentionner "${enterpriseContext.name}" au minimum 2-3 fois dans le narrative\n`;
+    instructions += `- STYLE: Parler de "${enterpriseContext.name}" à la troisième personne comme d'un partenaire externe\n`;
+    
+    if (enterpriseContext.sector) {
+      instructions += `- CONTEXTE SECTEUR: Adapter les exemples spécifiquement au secteur "${enterpriseContext.sector}"\n`;
+    }
+    
+    if (enterpriseContext.size) {
+      instructions += `- CONTEXTE TAILLE: Recommandations adaptées à une entreprise "${enterpriseContext.size}"\n`;
+    }
+    
+    if (enterpriseContext.strategy) {
+      instructions += `- CONTEXTE STRATÉGIE: Aligner avec l'objectif "${enterpriseContext.strategy}"\n`;
+    }
+    
+    instructions += '\nEXEMPLES DE FORMULATIONS CORRECTES:\n';
+    instructions += `- "${enterpriseContext.name} dispose d'atouts significatifs..."\n`;
+    instructions += `- "Les équipes de ${enterpriseContext.name} pourront..."\n`;
+    instructions += `- "Cette approche permettra à ${enterpriseContext.name} de..."\n`;
+    instructions += `- "${enterpriseContext.name} bénéficiera de..."\n\n`;
+    
+    instructions += 'EXEMPLES DE FORMULATIONS INTERDITES:\n';
+    instructions += '- "Notre entreprise dispose..." → REMPLACER par "' + enterpriseContext.name + ' dispose..."\n';
+    instructions += '- "Nous pourrons..." → REMPLACER par "' + enterpriseContext.name + ' pourra..."\n';
+    instructions += '- "L\'entreprise bénéficiera..." → REMPLACER par "' + enterpriseContext.name + ' bénéficiera..."\n\n';
+    
+    return instructions;
+  }
+
+  /**
+   * Instructions entreprise en anglais
+   */
+  private getEnglishEnterpriseInstructions(enterpriseContext: any): string {
+    let instructions = '\nENTERPRISE CONTEXT INSTRUCTIONS - NARRATIVE STYLE:\n';
+    instructions += `- MANDATORY: Use EXCLUSIVELY the name "${enterpriseContext.name}" to designate the partner enterprise\n`;
+    instructions += `- ABSOLUTE PROHIBITION: NEVER write "our company", "the company", "the organization"\n`;
+    instructions += `- ABSOLUTE PROHIBITION: NEVER write "we", "our", "us" when talking about the enterprise\n`;
+    instructions += `- MANDATORY: Write "${enterpriseContext.name}" instead of any generic formulation\n`;
+    instructions += `- MANDATORY: Mention "${enterpriseContext.name}" at least 2-3 times in the narrative\n`;
+    instructions += `- STYLE: Speak of "${enterpriseContext.name}" in third person as an external partner\n`;
+    
+    if (enterpriseContext.sector) {
+      instructions += `- SECTOR CONTEXT: Adapt examples specifically to the "${enterpriseContext.sector}" sector\n`;
+    }
+    
+    if (enterpriseContext.size) {
+      instructions += `- SIZE CONTEXT: Recommendations adapted to a "${enterpriseContext.size}" company\n`;
+    }
+    
+    if (enterpriseContext.strategy) {
+      instructions += `- STRATEGY CONTEXT: Align with the objective "${enterpriseContext.strategy}"\n`;
+    }
+    
+    instructions += '\nCORRECT FORMULATION EXAMPLES:\n';
+    instructions += `- "${enterpriseContext.name} has significant assets..."\n`;
+    instructions += `- "${enterpriseContext.name} teams will be able to..."\n`;
+    instructions += `- "This approach will enable ${enterpriseContext.name} to..."\n`;
+    instructions += `- "${enterpriseContext.name} will benefit from..."\n\n`;
+    
+    instructions += 'PROHIBITED FORMULATION EXAMPLES:\n';
+    instructions += '- "Our company has..." → REPLACE with "' + enterpriseContext.name + ' has..."\n';
+    instructions += '- "We will be able to..." → REPLACE with "' + enterpriseContext.name + ' will be able to..."\n';
+    instructions += '- "The company will benefit..." → REPLACE with "' + enterpriseContext.name + ' will benefit..."\n\n';
+    
+    return instructions;
   }
 
   /**
@@ -186,45 +314,15 @@ export abstract class BaseNarrativeGenerator {
   /**
    * Génère les instructions spécifiques pour intégrer le contexte entreprise
    * @param enterpriseContext Contexte d'entreprise
+   * @param language Langue pour les instructions ('fr' ou 'en', défaut: 'fr')
    * @returns Instructions pour l'intégration du contexte entreprise
    */
-  protected buildEnterpriseInstructions(enterpriseContext: any): string {
+  protected buildEnterpriseInstructions(enterpriseContext: any, language: string = 'fr'): string {
     if (!enterpriseContext || !enterpriseContext.name) {
       return '';
     }
 
-    let instructions = '\nINSTRUCTIONS CONTEXTE ENTREPRISE - STYLE NARRATIF:\n';
-    instructions += `- OBLIGATOIRE: Utiliser EXCLUSIVEMENT le nom "${enterpriseContext.name}" pour désigner l'entreprise partenaire\n`;
-    instructions += `- INTERDICTION ABSOLUE: Ne JAMAIS écrire "notre entreprise", "l'entreprise", "la société", "l'organisation"\n`;
-    instructions += `- INTERDICTION ABSOLUE: Ne JAMAIS écrire "nous", "notre", "nos" pour parler de l'entreprise\n`;
-    instructions += `- OBLIGATOIRE: Écrire "${enterpriseContext.name}" au lieu de toute formulation générique\n`;
-    instructions += `- OBLIGATOIRE: Mentionner "${enterpriseContext.name}" au minimum 2-3 fois dans le narrative\n`;
-    instructions += `- STYLE: Parler de "${enterpriseContext.name}" à la troisième personne comme d'un partenaire externe\n`;
-    
-    if (enterpriseContext.sector) {
-      instructions += `- CONTEXTE SECTEUR: Adapter les exemples spécifiquement au secteur "${enterpriseContext.sector}"\n`;
-    }
-    
-    if (enterpriseContext.size) {
-      instructions += `- CONTEXTE TAILLE: Recommandations adaptées à une entreprise "${enterpriseContext.size}"\n`;
-    }
-    
-    if (enterpriseContext.strategy) {
-      instructions += `- CONTEXTE STRATÉGIE: Aligner avec l'objectif "${enterpriseContext.strategy}"\n`;
-    }
-    
-    instructions += '\nEXEMPLES DE FORMULATIONS CORRECTES:\n';
-    instructions += `- "${enterpriseContext.name} dispose d'atouts significatifs..."\n`;
-    instructions += `- "Les équipes de ${enterpriseContext.name} pourront..."\n`;
-    instructions += `- "Cette approche permettra à ${enterpriseContext.name} de..."\n`;
-    instructions += `- "${enterpriseContext.name} bénéficiera de..."\n\n`;
-    
-    instructions += 'EXEMPLES DE FORMULATIONS INTERDITES:\n';
-    instructions += '- "Notre entreprise dispose..." → REMPLACER par "' + enterpriseContext.name + ' dispose..."\n';
-    instructions += '- "Nous pourrons..." → REMPLACER par "' + enterpriseContext.name + ' pourra..."\n';
-    instructions += '- "L\'entreprise bénéficiera..." → REMPLACER par "' + enterpriseContext.name + ' bénéficiera..."\n\n';
-    
-    return instructions;
+    return this.getEnterpriseInstructionTemplate(language, enterpriseContext);
   }
 
   /**

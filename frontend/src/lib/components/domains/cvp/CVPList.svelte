@@ -10,6 +10,7 @@
   import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
   import Icon from '$lib/components/ui/Icon.svelte';
   import Pagination from '$lib/components/ui/Pagination.svelte';
+  import { _ } from '$lib/i18n';
 
   // Props
   export let pagination: {
@@ -153,7 +154,7 @@
       itemToDelete = null;
       dispatch('delete', { cvp: cvpToDelete });
     } catch (error) {
-      alert('Erreur lors de la suppression de la CVP.');
+      alert($_('domains.cvp.messages.deleteError') || 'Erreur lors de la suppression de la CVP.');
     }
   }
 
@@ -198,13 +199,13 @@
     {#if loading}
       <div class="flex flex-col items-center justify-center py-12">
         <span class="loading loading-spinner loading-lg"></span>
-        <p class="mt-4 text-base-content/70">Chargement des CVP...</p>
+        <p class="mt-4 text-base-content/70">{$_('domains.cvp.messages.loadingCvps')}</p>
       </div>
     {:else if error}
       <div class="alert alert-error">
         <Icon name="error" size="lg" />
         <div>
-          <h3 class="font-bold">Erreur de chargement</h3>
+          <h3 class="font-bold">{$_('domains.cvp.messages.loadingError')}</h3>
           <div class="text-xs">{error}</div>
         </div>
       </div>
@@ -213,13 +214,13 @@
         <div class="hero-content text-center">
           <div class="max-w-md">
             <Icon name="star" size="xl" className="mx-auto text-base-content/30" />
-            <h1 class="text-2xl font-bold">Aucune CVP trouvée</h1>
+            <h1 class="text-2xl font-bold">{$_('domains.cvp.messages.noCvps')}</h1>
             <p class="py-6 text-base-content/70">
-              Commencez par créer votre première Customer Value Proposition.
+              {$_('domains.cvp.messages.createFirstCvp') || 'Commencez par créer votre première Customer Value Proposition.'}
             </p>
             <a href="/dashboard/cvp/create" class="btn btn-primary">
               <Icon name="plus" size="sm" />
-              Créer une CVP
+              {$_('domains.cvp.create.title')}
             </a>
           </div>
         </div>
@@ -230,12 +231,12 @@
         <table class="table table-zebra">
           <thead>
             <tr>
-              <th>Titre</th>
-              <th>Statut</th>
-              <th>Offre Packagée</th>
-              <th>Créé le</th>
-              <th>Modifié le</th>
-              <th>Actions</th>
+              <th>{$_('domains.cvp.table.title')}</th>
+              <th>{$_('domains.cvp.table.status')}</th>
+              <th>{$_('domains.cvp.table.packagedOffering')}</th>
+              <th>{$_('domains.cvp.table.createdAt')}</th>
+              <th>{$_('domains.cvp.table.updatedAt')}</th>
+              <th>{$_('domains.cvp.table.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -250,7 +251,7 @@
                       {cvp.title}
                     </a>
                     <div class="text-sm opacity-70">
-                      ID: {cvp.id.substring(0, 8)}...
+                      {$_('domains.cvp.table.id')}: {cvp.id.substring(0, 8)}...
                     </div>
                   </div>
                 </td>
@@ -270,13 +271,13 @@
                     {:else if loadingRelatedData}
                       <div class="flex items-center gap-2">
                         <span class="loading loading-spinner loading-xs"></span>
-                        <span class="text-sm opacity-70">Chargement...</span>
+                        <span class="text-sm opacity-70">{$_('domains.cvp.table.loading')}</span>
                       </div>
                     {:else}
-                      <span class="text-error text-sm">Offre {cvp.packagedOfferingId} (introuvable)</span>
+                      <span class="text-error text-sm">Offre {cvp.packagedOfferingId} ({$_('domains.cvp.table.notFound')})</span>
                     {/if}
                   {:else}
-                    <span class="text-gray-400">-</span>
+                    <span class="text-gray-400">{$_('domains.cvp.table.none')}</span>
                   {/if}
                 </td>
                 <td class="text-sm opacity-70">
@@ -290,14 +291,14 @@
                     <button
                       class="btn btn-ghost btn-xs"
                       on:click={() => handleEdit(cvp)}
-                      title="Modifier"
+                      title={$_('common.actions.edit')}
                     >
                       <Icon name="edit" size="sm" />
                     </button>
                     <button
                       class="btn btn-ghost btn-xs text-error"
                       on:click={() => handleDelete(cvp)}
-                      title="Supprimer"
+                      title={$_('common.actions.delete')}
                     >
                       <Icon name="trash" size="sm" />
                     </button>
@@ -331,14 +332,14 @@
 {#if showDeleteModal && itemToDelete}
   <div class="modal modal-open">
     <div class="modal-box">
-      <h3 class="font-bold text-lg">Confirmer la suppression</h3>
+      <h3 class="font-bold text-lg">{$_('domains.cvp.deleteModal.title')}</h3>
       <p class="py-4">
-        Êtes-vous sûr de vouloir supprimer la CVP "<strong>{itemToDelete.title}</strong>" ?
+        {$_('domains.cvp.deleteModal.message').replace('{title}', itemToDelete.title)}
       </p>
-      <p class="text-error text-sm">Cette action est irréversible.</p>
+      <p class="text-error text-sm">{$_('domains.cvp.deleteModal.warning')}</p>
       <div class="modal-action">
-        <button class="btn btn-outline" on:click={cancelDelete}>Annuler</button>
-        <button class="btn btn-error" on:click={confirmDelete}>Supprimer</button>
+        <button class="btn btn-outline" on:click={cancelDelete}>{$_('domains.cvp.deleteModal.cancel')}</button>
+        <button class="btn btn-error" on:click={confirmDelete}>{$_('domains.cvp.deleteModal.confirm')}</button>
       </div>
     </div>
   </div>

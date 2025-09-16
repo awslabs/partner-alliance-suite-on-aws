@@ -18,6 +18,7 @@
   import type { ActionConfig } from '$lib/components/ui/ActionBar/types';
   import { SwotExportService } from '$lib/services/swot-export.service';
   import { logger } from "$lib/utils/logger";
+  import { _ } from '$lib/i18n';
 
   // Props
   export let businessPlan: BusinessPlanWithRelations;
@@ -111,24 +112,24 @@
   const tabs = [
     {
       id: "swot" as const,
-      label: "SWOT",
+      label: $_('domains.businessPlan.tabs.swot'),
       icon: "swot",
       hasContent: businessPlan.hasSwot,
-      description: "Analyse des forces, faiblesses, opportunités et risques",
+      description: $_('domains.swot.title'),
     },
     {
       id: "matrix" as const,
-      label: "Matrice",
+      label: $_('domains.businessPlan.tabs.matrix'),
       icon: "grid",
       hasContent: businessPlan.hasMatrix,
-      description: "Matrice des solutions croisant gammes et clients",
+      description: $_('domains.solutionMatrix.title'),
     },
     {
       id: "roadmap" as const,
-      label: "Roadmap",
+      label: $_('domains.businessPlan.tabs.roadmap'),
       icon: "calendar",
       hasContent: businessPlan.hasRoadmap,
-      description: "Planification temporelle des initiatives",
+      description: $_('domains.solutionMatrix.roadmap.title'),
     },
   ];
 
@@ -341,7 +342,7 @@
   };
 
   const handleSwotDelete = () => {
-    if (confirm("Êtes-vous sûr de vouloir supprimer cette analyse SWOT ?")) {
+    if (confirm($_('domains.swot.messages.deleteConfirm'))) {
       dispatch("deleteSwot");
     }
   };
@@ -374,16 +375,16 @@
   $: swotActions = (swotData && (swotData.strengths?.length > 0 || swotData.weaknesses?.length > 0 || swotData.opportunities?.length > 0 || swotData.threats?.length > 0)) ? [
     {
       type: 'delete',
-      tooltip: 'Supprimer l\'analyse SWOT',
+      tooltip: $_('domains.swot.actions.deleteItem'),
       onClick: handleSwotDelete,
-      ariaLabel: 'Supprimer l\'analyse SWOT',
+      ariaLabel: $_('domains.swot.actions.deleteItem'),
       testId: 'swot-delete-action'
     },
     {
       type: 'edit',
-      tooltip: 'Modifier l\'analyse SWOT',
+      tooltip: $_('domains.swot.actions.editItem'),
       onClick: handleSwotEdit,
-      ariaLabel: 'Modifier l\'analyse SWOT',
+      ariaLabel: $_('domains.swot.actions.editItem'),
       testId: 'swot-edit-action'
     }
   ] as ActionConfig[] : [];
@@ -392,12 +393,12 @@
   $: swotExtraActions = (swotData && (swotData.strengths?.length > 0 || swotData.weaknesses?.length > 0 || swotData.opportunities?.length > 0 || swotData.threats?.length > 0)) ? [
     {
       icon: 'download',
-      tooltip: 'Exporter l\'analyse SWOT en PPTX',
+      tooltip: $_('domains.swot.actions.exportSwot'),
       onClick: handleSwotExport,
       loading: swotExportLoading,
       colorClass: 'text-blue-500',
       hoverClass: 'hover:bg-blue-50 hover:text-blue-600',
-      ariaLabel: 'Exporter l\'analyse SWOT en PPTX',
+      ariaLabel: $_('domains.swot.actions.exportSwot'),
       testId: 'swot-export-action'
     }
   ] : [];
@@ -528,9 +529,9 @@
     <div class="w-full">
       <div class="flex justify-between items-center mb-4">
         <div>
-          <h4 class="text-lg font-semibold">Analyse SWOT</h4>
+          <h4 class="text-lg font-semibold">{$_('domains.swot.title')}</h4>
           <p class="text-sm text-base-content/70">
-            Forces, Faiblesses, Opportunités et Menaces
+            {$_('domains.swot.categories.strengths')}, {$_('domains.swot.categories.weaknesses')}, {$_('domains.swot.categories.opportunities')} et {$_('domains.swot.categories.threats')}
           </p>
         </div>
         {#if swotActions.length > 0 || swotExtraActions.length > 0}
@@ -551,7 +552,7 @@
             size="xl"
             className="mx-auto text-base-content/30 mb-4"
           />
-          <h4 class="text-lg font-bold">Aucune analyse SWOT</h4>
+          <h4 class="text-lg font-bold">{$_('domains.swot.messages.noItems')}</h4>
           <p class="py-4 text-base-content/70 text-sm">
             Créez votre analyse SWOT pour identifier les forces,
             faiblesses, opportunités et menaces.
@@ -561,7 +562,7 @@
             on:click={() => dispatch("createSwot")}
           >
             <Icon name="plus" size="sm" />
-            Créer une analyse SWOT
+            {$_('domains.swot.create')}
           </button>
         </div>
       </div>

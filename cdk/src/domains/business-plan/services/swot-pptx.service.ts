@@ -16,13 +16,21 @@ const SWOT_COLORS = {
 };
 
 /**
- * Labels français pour les catégories SWOT
+ * Labels multilingues pour les catégories SWOT
  */
 const SWOT_LABELS = {
-  strengths: 'FORCES',
-  weaknesses: 'FAIBLESSES',
-  opportunities: 'OPPORTUNITÉS',
-  threats: 'RISQUES'
+  fr: {
+    strengths: 'FORCES',
+    weaknesses: 'FAIBLESSES',
+    opportunities: 'OPPORTUNITÉS',
+    threats: 'RISQUES'
+  },
+  en: {
+    strengths: 'STRENGTHS',
+    weaknesses: 'WEAKNESSES',
+    opportunities: 'OPPORTUNITIES',
+    threats: 'THREATS'
+  }
 };
 
 /**
@@ -41,6 +49,7 @@ const LAYOUT_CONFIG = {
 export interface SwotExportOptions {
   customTitle?: string;
   includeActionPlans?: boolean;
+  language?: 'fr' | 'en';
 }
 
 export class SwotPptxService {
@@ -63,11 +72,14 @@ export class SwotPptxService {
       // Organiser les éléments SWOT par catégorie
       const swotByCategory = this.organizeSwotByCategory(swotItems);
 
-      // Utiliser le titre personnalisé si fourni
-      const title = options.customTitle || `Analyse SWOT - ${businessPlan.title}`;
+      // Déterminer la langue (par défaut français)
+      const language = options.language || 'fr';
+
+      // Utiliser le titre personnalisé si fourni, sinon générer selon la langue
+      const title = options.customTitle || this.generateTitle(businessPlan.title, language);
 
       // Créer le fichier PPTX avec JSZip
-      const pptxBuffer = await this.createPptxFile(title, swotByCategory);
+      const pptxBuffer = await this.createPptxFile(title, swotByCategory, language);
 
       return pptxBuffer;
 
@@ -80,6 +92,17 @@ export class SwotPptxService {
       });
       throw new Error(`Erreur de génération PPTX SWOT: ${error.message || 'Unknown error'}`);
     }
+  }
+
+  /**
+   * Génère le titre selon la langue
+   */
+  private generateTitle(businessPlanTitle: string, language: 'fr' | 'en'): string {
+    const titleTemplates = {
+      fr: `Analyse SWOT - ${businessPlanTitle}`,
+      en: `SWOT Analysis - ${businessPlanTitle}`
+    };
+    return titleTemplates[language];
   }
 
   /**
@@ -136,7 +159,8 @@ export class SwotPptxService {
    */
   private async createPptxFile(
     title: string,
-    swotByCategory: Record<SwotCategory, SwotItem[]>
+    swotByCategory: Record<SwotCategory, SwotItem[]>,
+    language: 'fr' | 'en' = 'fr'
   ): Promise<Buffer> {
     const zip = new JSZip();
 
@@ -145,7 +169,7 @@ export class SwotPptxService {
     zip.file('_rels/.rels', this.getRelsXml());
     zip.file('ppt/_rels/presentation.xml.rels', this.getPresentationRelsXml());
     zip.file('ppt/presentation.xml', this.getPresentationXml());
-    zip.file('ppt/slides/slide1.xml', this.getSlideXml(title, swotByCategory));
+    zip.file('ppt/slides/slide1.xml', this.getSlideXml(title, swotByCategory, language));
     zip.file('ppt/slides/_rels/slide1.xml.rels', this.getSlideRelsXml());
     zip.file('ppt/slideLayouts/slideLayout1.xml', this.getSlideLayoutXml());
     zip.file('ppt/slideLayouts/_rels/slideLayout1.xml.rels', this.getSlideLayoutRelsXml());
@@ -217,7 +241,8 @@ export class SwotPptxService {
    */
   private getSlideXml(
     title: string,
-    swotByCategory: Record<SwotCategory, SwotItem[]>
+    swotByCategory: Record<SwotCategory, SwotItem[]>,
+    language: 'fr' | 'en' = 'fr'
   ): string {
     const escapedTitle = this.escapeXml(title);
 
@@ -273,7 +298,7 @@ export class SwotPptxService {
           <a:p>
             <a:pPr algn="ctr"/>
             <a:r>
-              <a:rPr lang="fr-FR" sz="2400" b="1">
+              <a:rPr lang="${language === 'fr' ? 'fr-FR' : 'en-US'}" sz="2400" b="1">
                 <a:solidFill><a:srgbClr val="2C3E50"/></a:solidFill>
               </a:rPr>
               <a:t>${escapedTitle}</a:t>
@@ -282,10 +307,10 @@ export class SwotPptxService {
         </p:txBody>
       </p:sp>
       
-      ${this.createQuadrantXml('strengths', positions.strengths, quadrantWidth, quadrantHeight, swotByCategory.strengths)}
-      ${this.createQuadrantXml('weaknesses', positions.weaknesses, quadrantWidth, quadrantHeight, swotByCategory.weaknesses)}
-      ${this.createQuadrantXml('opportunities', positions.opportunities, quadrantWidth, quadrantHeight, swotByCategory.opportunities)}
-      ${this.createQuadrantXml('threats', positions.threats, quadrantWidth, quadrantHeight, swotByCategory.threats)}
+      ${this.createQuadrantXml('strengths', positions.strengths, quadrantWidth, quadrantHeight, swotByCategory.strengths, language)}
+      ${this.createQuadrantXml('weaknesses', positions.weaknesses, quadrantWidth, quadrantHeight, swotByCategory.weaknesses, language)}
+      ${this.createQuadrantXml('opportunities', positions.opportunities, quadrantWidth, quadrantHeight, swotByCategory.opportunities, language)}
+      ${this.createQuadrantXml('threats', positions.threats, quadrantWidth, quadrantHeight, swotByCategory.threats, language)}
     </p:spTree>
   </p:cSld>
   <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
@@ -300,10 +325,11 @@ export class SwotPptxService {
     position: { x: number; y: number },
     width: number,
     height: number,
-    items: SwotItem[]
+    items: SwotItem[],
+    language: 'fr' | 'en' = 'fr'
   ): string {
     const colors = SWOT_COLORS[category];
-    const label = SWOT_LABELS[category];
+    const label = SWOT_LABELS[language][category];
     const shapeId = this.getShapeId(category);
 
     // Les items seront générés individuellement comme des paragraphes séparés
@@ -341,7 +367,7 @@ export class SwotPptxService {
           <a:p>
             <a:pPr algn="ctr"/>
             <a:r>
-              <a:rPr lang="fr-FR" sz="1800" b="1">
+              <a:rPr lang="${language === 'fr' ? 'fr-FR' : 'en-US'}" sz="1800" b="1">
                 <a:solidFill>
                   <a:srgbClr val="${colors.text}"/>
                 </a:solidFill>
@@ -352,7 +378,7 @@ export class SwotPptxService {
           ${items.length > 0 ? items.map(item => `<a:p>
             <a:pPr algn="l" marL="228600"/>
             <a:r>
-              <a:rPr lang="fr-FR" sz="1200">
+              <a:rPr lang="${language === 'fr' ? 'fr-FR' : 'en-US'}" sz="1200">
                 <a:solidFill>
                   <a:srgbClr val="${colors.text}"/>
                 </a:solidFill>

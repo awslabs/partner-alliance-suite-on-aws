@@ -24,6 +24,7 @@
   } from '$lib/types/enterprise.types';
   import { enterpriseService } from '$lib/services/enterprise.service';
   import { enterpriseAIService } from '$lib/services/enterprise-ai.service';
+  import { _ } from '$lib/i18n';
 
   // Props
   export let mode: EnterpriseFormMode = 'create';
@@ -345,7 +346,7 @@
    */
   function handleCancel(): void {
     if (formState.isDirty) {
-      const confirmCancel = confirm('Vous avez des modifications non sauvegardées. Voulez-vous vraiment annuler ?');
+      const confirmCancel = confirm($_('common.messages.unsavedChanges'));
       if (!confirmCancel) return;
     }
 

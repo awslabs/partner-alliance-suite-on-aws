@@ -13,6 +13,7 @@
   import EnterpriseDetails from '$lib/components/domains/enterprise/EnterpriseDetails.svelte';
   import { createAdvancedEditActions } from '$lib/components/ui/ActionBar/contexts';
   import { enterpriseService } from '$lib/services/enterprise.service';
+  import { _ } from '$lib/i18n';
   import type { Enterprise } from '$lib/types/enterprise.types';
   import { logger } from '$lib/utils/logger';
 
@@ -29,7 +30,7 @@
   // Variables réactives
   $: hasEnterprise = enterprise !== null;
   $: pageTitle = hasEnterprise ? 'Mon entreprise' : 'Configurer mon entreprise';
-  $: breadcrumbItems = [{ label: 'Tableau de bord', href: '/dashboard' }, { label: 'Mon entreprise' }];
+  $: breadcrumbItems = [{ label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' }, { label: $_('domains.enterprise.title') }];
   $: actions = hasEnterprise ? createAdvancedEditActions(() => handleReload(), { backDisabled: loading }) : [];
 
   /**

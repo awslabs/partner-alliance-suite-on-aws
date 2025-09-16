@@ -11,6 +11,7 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { createMatrixActions } from '$lib/components/ui/ActionBar/contexts.js';
   import MatrixExportButton from '$lib/components/matrix/MatrixExportButton.svelte';
+  import { _ } from '$lib/i18n';
 
   // Paramètres
   $: matrixId = $page.params.id;
@@ -32,7 +33,7 @@
       logger.info('Matrice chargée', { matrixId });
     } catch (err) {
       logger.error('Erreur lors du chargement de la matrice', err, { matrixId });
-      error = 'Impossible de charger la matrice';
+      error = $_('domains.solutionMatrix.messages.loadingError') || 'Impossible de charger la matrice';
     } finally {
       isLoading = false;
     }
@@ -56,7 +57,7 @@
   // Suppression de la matrice
   let deleteLoading = false;
   const handleDelete = async () => {
-    if (!matrix || !confirm('Êtes-vous sûr de vouloir supprimer cette matrice ?')) return;
+    if (!matrix || !confirm($_('domains.solutionMatrix.messages.deleteConfirm'))) return;
     
     deleteLoading = true;
     try {
@@ -65,7 +66,7 @@
       goto('/dashboard/matrix');
     } catch (err) {
       logger.error('Erreur lors de la suppression de la matrice', err);
-      alert('Erreur lors de la suppression de la matrice');
+      alert($_('domains.solutionMatrix.messages.deleteError') || 'Erreur lors de la suppression de la matrice');
     } finally {
       deleteLoading = false;
     }
@@ -99,12 +100,12 @@
 </script>
 
 <svelte:head>
-  <title>{matrix?.name || 'Matrice'} - Dashboard</title>
+  <title>{matrix?.name || $_('domains.solutionMatrix.title')} - Dashboard</title>
 </svelte:head>
 
 {#if isLoading}
   <div class="container mx-auto px-4 py-8">
-    <LoadingSpinner size="lg" text="Chargement de la matrice..." />
+    <LoadingSpinner size="lg" text={$_('domains.solutionMatrix.messages.loadingMatrix')} />
   </div>
 {:else if error}
   <div class="container mx-auto px-4 py-8">
@@ -112,7 +113,7 @@
     <div class="mt-4">
       <button class="btn btn-outline" on:click={loadMatrix}>
         <Icon name="arrow-clockwise" size="sm" />
-        Réessayer
+        {$_('domains.solutionMatrix.messages.retry')}
       </button>
     </div>
   </div>
@@ -122,8 +123,8 @@
     subtitle={matrix.description}
     {actions}
     breadcrumbItems={[
-      { label: 'Dashboard', href: '/dashboard' },
-      { label: 'Matrices de Solution', href: '/dashboard/matrix' },
+      { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
+      { label: $_('domains.solutionMatrix.title'), href: '/dashboard/matrix' },
       { label: matrix.name }
     ]}
   />
@@ -143,14 +144,14 @@
       <!-- Informations générales -->
       <div class="card bg-base-100 shadow-xl">
         <div class="card-body">
-          <h2 class="card-title">Informations</h2>
+          <h2 class="card-title">{$_('domains.solutionMatrix.detail.information')}</h2>
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <span class="font-medium">Statut:</span>
+              <span class="font-medium">{$_('domains.solutionMatrix.detail.status')}:</span>
               <span class="badge badge-outline ml-2">{matrix.status}</span>
             </div>
             <div>
-              <span class="font-medium">Version:</span>
+              <span class="font-medium">{$_('domains.solutionMatrix.detail.version')}:</span>
               <span class="ml-2">v{matrix.version}</span>
             </div>
           </div>
@@ -160,7 +161,7 @@
       <!-- Matrice -->
       <div class="card bg-base-100 shadow-xl">
         <div class="card-body">
-          <h2 class="card-title">Matrice</h2>
+          <h2 class="card-title">{$_('domains.solutionMatrix.detail.matrix')}</h2>
           <div class="overflow-x-auto">
             <table class="table table-bordered">
               <thead>
@@ -183,12 +184,12 @@
                         {/if}
                         {#if cell?.content?.linkedReferences?.length > 0}
                           <div class="text-xs text-blue-600">
-                            {cell.content.linkedReferences.length} référence(s)
+                            {cell.content.linkedReferences.length} {$_('domains.solutionMatrix.detail.references')}
                           </div>
                         {/if}
                         {#if cell?.content?.linkedOfferings?.length > 0}
                           <div class="text-xs text-green-600">
-                            {cell.content.linkedOfferings.length} offre(s)
+                            {cell.content.linkedOfferings.length} {$_('domains.solutionMatrix.detail.offerings')}
                           </div>
                         {/if}
                       </td>
@@ -205,16 +206,16 @@
       {#if matrix.roadmap}
         <div class="card bg-base-100 shadow-xl">
           <div class="card-body">
-            <h2 class="card-title">Roadmap</h2>
+            <h2 class="card-title">{$_('domains.solutionMatrix.detail.roadmap')}</h2>
             <p class="text-sm text-gray-600">
-              Période: {matrix.roadmap.startQuarter} - {matrix.roadmap.endQuarter}
+              {$_('domains.solutionMatrix.detail.period')}: {matrix.roadmap.startQuarter} - {matrix.roadmap.endQuarter}
             </p>
             <div class="mt-4">
-              <p class="font-medium">{matrix.roadmap.workstreams.length} chantier(s) défini(s)</p>
+              <p class="font-medium">{matrix.roadmap.workstreams.length} {$_('domains.solutionMatrix.detail.workstreams')}</p>
               <div class="mt-2">
                 <button class="btn btn-sm btn-outline" on:click={handleRoadmap}>
                   <Icon name="calendar" size="sm" />
-                  Voir la roadmap complète
+                  {$_('domains.solutionMatrix.detail.viewFullRoadmap')}
                 </button>
               </div>
             </div>
@@ -227,12 +228,12 @@
   <div class="container mx-auto px-4 py-8">
     <div class="text-center py-12">
       <Icon name="grid" size="2xl" className="mx-auto text-gray-400 mb-4" />
-      <h3 class="text-lg font-medium text-gray-900 mb-2">Matrice non trouvée</h3>
-      <p class="text-gray-500 mb-4">La matrice demandée n'existe pas ou a été supprimée</p>
+      <h3 class="text-lg font-medium text-gray-900 mb-2">{$_('domains.solutionMatrix.messages.matrixNotFound')}</h3>
+      <p class="text-gray-500 mb-4">{$_('domains.solutionMatrix.messages.matrixNotFoundDescription')}</p>
       <div class="mt-4">
         <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')}>
           <Icon name="arrow-left" size="sm" />
-          Retour aux matrices
+          {$_('domains.solutionMatrix.messages.backToMatrices')}
         </button>
       </div>
     </div>

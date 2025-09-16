@@ -18,6 +18,7 @@
   } from "$lib/stores/business-plan";
   import { SwotService } from "$lib/services/swot.service";
   import { logger } from "$lib/utils/logger";
+  import { _ } from '$lib/i18n';
 
   // Navigation hooks
   const { contextParams, handleSaveAndReturn, handleCancelAndReturn } =
@@ -32,13 +33,13 @@
 
   // Breadcrumb
   $: breadcrumbItems = [
-    { label: "Dashboard", href: "/dashboard" },
-    { label: "Business Plans", href: "/dashboard/business-plan" },
+    { label: $_('navigation.breadcrumbs.dashboard'), href: "/dashboard" },
+    { label: $_('navigation.plan.businessPlans'), href: "/dashboard/business-plan" },
     {
-      label: $currentBusinessPlan?.title || "Business Plan",
+      label: $currentBusinessPlan?.title || $_('domains.businessPlan.title'),
       href: `/dashboard/business-plan/${businessPlanId}?tab=${returnTab}`,
     },
-    { label: "Édition SWOT" },
+    { label: $_('domains.swot.edit') },
   ];
 
   // Actions pour l'édition simple avec bouton sauvegarder
@@ -100,7 +101,7 @@
       logger.error("Erreur lors du chargement des données SWOT", error, {
         businessPlanId,
       });
-      swotError = "Impossible de charger les données SWOT";
+      swotError = $_('domains.swot.messages.loadingAnalysis');
       // Initialiser avec des données vides pour permettre la création
       swotData = {
         strengths: [{ text: "", actionPlan: "" }],
@@ -259,7 +260,7 @@
       logger.info("💾 Sauvegarde SWOT réussie", { businessPlanId });
     } catch (error) {
       logger.error("❌ Erreur lors de la sauvegarde SWOT:", error);
-      swotError = "Erreur lors de la sauvegarde. Veuillez réessayer.";
+      swotError = $_('common.messages.saveError');
     } finally {
       isSaving = false;
     }
@@ -294,7 +295,7 @@
 <div class="min-h-screen bg-base-200">
   <!-- Header avec ActionBar standardisé -->
   <PageHeader
-    title="Analyse SWOT"
+    title={$_('domains.swot.title')}
     subtitle={$currentBusinessPlan
       ? "Analysez les forces, faiblesses, opportunités et menaces de votre business plan"
       : ""}
@@ -311,16 +312,16 @@
         <span class="loading loading-spinner loading-lg"></span>
         <span class="ml-3">
           {#if $isLoading}
-            Chargement du business plan...
+            {$_('domains.businessPlan.messages.loadingPlans')}
           {:else if isLoadingSwot}
-            Chargement des données SWOT...
+            {$_('domains.swot.messages.loadingAnalysis')}
           {/if}
         </span>
       </div>
     {:else if $businessPlanError}
       <div class="alert alert-error">
         <Icon name="error" size="sm" />
-        <span>Erreur lors du chargement: {$businessPlanError}</span>
+        <span>{$_('common.messages.serverError')}: {$businessPlanError}</span>
       </div>
     {:else if swotError}
       <div class="alert alert-warning mb-4">
@@ -353,7 +354,7 @@
     {:else}
       <div class="alert alert-warning">
         <Icon name="error" size="sm" />
-        <span>Business Plan non trouvé</span>
+        <span>{$_('common.states.notFound')}</span>
       </div>
     {/if}
   </div>
