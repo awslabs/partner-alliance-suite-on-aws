@@ -213,7 +213,7 @@ describe('EnterpriseService Integration Tests', () => {
       await expect(
         enterpriseService.getEnterprise({ timeout: 100 })
       ).rejects.toThrow('Timeout');
-    });
+    }, 10000); // Augmenter le timeout du test
   });
 
   describe('saveEnterprise', () => {

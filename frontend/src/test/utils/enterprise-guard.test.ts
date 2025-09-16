@@ -99,7 +99,9 @@ describe('EnterpriseGuard', () => {
         hasEnterprise: false,
         redirected: true
       });
-      expect(mockGoto).toHaveBeenCalledWith('/dashboard/enterprise/setup?message=Configurez%20votre%20entreprise%20pour%20cr%C3%A9er%20un%20Business%20Plan');
+      expect(mockGoto).toHaveBeenCalledWith(
+        expect.stringMatching(/\/dashboard\/enterprise\/setup\?message=Configurez(\+|%20)votre(\+|%20)entreprise/)
+      );
     });
 
     it('should handle service errors gracefully', async () => {

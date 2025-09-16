@@ -1,0 +1,51 @@
+{
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Your management tools",
+    "description": "Quickly access all your work modules",
+    "metrics": {
+      "customerReferences": {
+        "title": "Customer References",
+        "description": "Manage your customer references and testimonials"
+      },
+      "packagedOfferings": {
+        "title": "Packaged Offerings",
+        "description": "Administer your offers and configurations"
+      },
+      "apnDesignations": {
+        "title": "APN Designations",
+        "description": "Control your certifications and designations"
+      },
+      "businessPlans": {
+        "title": "Business Plans",
+        "description": "Create and manage your strategic business plans"
+      },
+      "cvp": {
+        "title": "CVP",
+        "description": "Develop your customer value propositions"
+      }
+    }
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "back": "Back",
+    "close": "Close",
+    "confirm": "Confirm"
+  },
+  "navigation": {
+    "dashboard": "Dashboard",
+    "customerReferences": "Customer References",
+    "packagedOfferings": "Packaged Offerings",
+    "apnDesignations": "APN Designations",
+    "businessPlans": "Business Plans",
+    "cvp": "CVP",
+    "matrix": "Matrix",
+    "swot": "SWOT"
+  }
+}

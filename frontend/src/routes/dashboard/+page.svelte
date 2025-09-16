@@ -4,6 +4,7 @@
   import { dashboardMetrics, dashboardActions } from "$lib/stores/dashboard-metrics";
   import MetricCard from "$lib/components/dashboard/MetricCard.svelte";
   import Hero from "$lib/components/ui/Hero.svelte";
+  import { _ } from '$lib/i18n';
 
   onMount(() => {
     logger.debug("Dashboard chargé avec authentification");
@@ -14,8 +15,8 @@
   // Configuration des cards par ligne selon les spécifications
   $: portfolioCards = [
     {
-      title: "Références Clients",
-      description: "Gérez vos références clients et témoignages",
+      title: $_('dashboard.metrics.customerReferences.title'),
+      description: $_('dashboard.metrics.customerReferences.description'),
       icon: "people",
       href: "/dashboard/customer-references",
       value: $dashboardMetrics.customerReferences.total,
@@ -23,8 +24,8 @@
       loading: $dashboardMetrics.customerReferences.loading
     },
     {
-      title: "Offres Packagées",
-      description: "Administrez vos offres et configurations",
+      title: $_('dashboard.metrics.packagedOfferings.title'),
+      description: $_('dashboard.metrics.packagedOfferings.description'),
       icon: "box",
       href: "/dashboard/packaged-offerings",
       value: $dashboardMetrics.packagedOfferings.total,
@@ -32,8 +33,8 @@
       loading: $dashboardMetrics.packagedOfferings.loading
     },
     {
-      title: "Désignations APN",
-      description: "Contrôlez vos certifications et désignations",
+      title: $_('dashboard.metrics.apnDesignations.title'),
+      description: $_('dashboard.metrics.apnDesignations.description'),
       icon: "award",
       href: "/dashboard/apn-designations",
       value: $dashboardMetrics.apnDesignations.total,
@@ -45,8 +46,8 @@
   // Business Plans et CVP avec narratives intégrées sur la même ligne
   $: planningCards = [
     {
-      title: "Business Plans",
-      description: "Créez et gérez vos plans d'affaires stratégiques",
+      title: $_('dashboard.metrics.businessPlans.title'),
+      description: $_('dashboard.metrics.businessPlans.description'),
       icon: "briefcase",
       href: "/dashboard/business-plan",
       value: $dashboardMetrics.businessPlans.total,
@@ -54,8 +55,8 @@
       loading: $dashboardMetrics.businessPlans.loading
     },
     {
-      title: "CVP",
-      description: "Développez vos propositions de valeur client",
+      title: $_('dashboard.metrics.cvp.title'),
+      description: $_('dashboard.metrics.cvp.description'),
       icon: "bullseye",
       href: "/dashboard/cvp",
       value: $dashboardMetrics.cvp.total,
@@ -72,8 +73,8 @@
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
     <!-- Section titre pour les métriques -->
     <div class="mb-8">
-      <h2 class="text-2xl font-bold text-gray-900 mb-2">Vos outils de gestion</h2>
-      <p class="text-gray-600">Accédez rapidement à tous vos modules de travail</p>
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">{$_('dashboard.subtitle')}</h2>
+      <p class="text-gray-600">{$_('dashboard.description')}</p>
     </div>
     
     <div class="container mx-auto max-w-7xl space-y-8">

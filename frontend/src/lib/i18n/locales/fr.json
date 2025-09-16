@@ -1,0 +1,51 @@
+{
+  "dashboard": {
+    "title": "Tableau de bord",
+    "subtitle": "Vos outils de gestion",
+    "description": "Accédez rapidement à tous vos modules de travail",
+    "metrics": {
+      "customerReferences": {
+        "title": "Références Clients",
+        "description": "Gérez vos références clients et témoignages"
+      },
+      "packagedOfferings": {
+        "title": "Offres Packagées", 
+        "description": "Administrez vos offres et configurations"
+      },
+      "apnDesignations": {
+        "title": "Désignations APN",
+        "description": "Contrôlez vos certifications et désignations"
+      },
+      "businessPlans": {
+        "title": "Business Plans",
+        "description": "Créez et gérez vos plans d'affaires stratégiques"
+      },
+      "cvp": {
+        "title": "CVP",
+        "description": "Développez vos propositions de valeur client"
+      }
+    }
+  },
+  "common": {
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "save": "Sauvegarder",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "create": "Créer",
+    "back": "Retour",
+    "close": "Fermer",
+    "confirm": "Confirmer"
+  },
+  "navigation": {
+    "dashboard": "Tableau de bord",
+    "customerReferences": "Références Clients",
+    "packagedOfferings": "Offres Packagées",
+    "apnDesignations": "Désignations APN",
+    "businessPlans": "Business Plans",
+    "cvp": "CVP",
+    "matrix": "Matrice",
+    "swot": "SWOT"
+  }
+}

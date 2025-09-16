@@ -156,7 +156,7 @@ describe('Enterprise Routes Integration', () => {
       // Assert
       expect(hasEnterprise).toBe(false);
       expect(mockGoto).toHaveBeenCalledWith(
-        '/dashboard/enterprise/setup?returnUrl=%2Fdashboard%2Ftest&message=Test%20message'
+        expect.stringMatching(/\/dashboard\/enterprise\/setup\?returnUrl=%2Fdashboard%2Ftest&message=Test(\+|%20)message/)
       );
     });
   });

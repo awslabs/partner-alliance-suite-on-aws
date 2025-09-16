@@ -1,0 +1,53 @@
+<script lang="ts">
+  import { locale } from '$lib/i18n';
+  import { setLocale } from '$lib/i18n';
+  import Icon from './Icon.svelte';
+
+  const languages = [
+    { code: 'fr', name: 'Français', flag: '🇫🇷' },
+    { code: 'en', name: 'English', flag: '🇺🇸' }
+  ];
+
+  function handleLanguageChange(newLocale: string) {
+    setLocale(newLocale);
+  }
+</script>
+
+<!-- Sélecteur adapté pour navbar sombre -->
+<div class="dropdown dropdown-end">
+  <div 
+    tabindex="0" 
+    role="button" 
+    class="btn btn-ghost btn-sm text-gray-300 hover:bg-gray-700 hover:text-white border-none"
+    title="Changer de langue / Change language"
+  >
+    <Icon name="globe" size="sm" />
+    <span class="hidden sm:inline text-xs">
+      {languages.find(lang => lang.code === $locale)?.flag || '🌐'}
+    </span>
+  </div>
+  
+  <ul 
+    role="menu" 
+    tabindex="0" 
+    class="dropdown-content menu bg-base-100 rounded-box z-[1] w-44 p-2 shadow-lg border border-gray-200 mt-2"
+  >
+    {#each languages as language}
+      <li>
+        <button 
+          class="flex items-center gap-3 text-left w-full hover:bg-gray-100 rounded-md p-2 transition-colors"
+          class:bg-blue-50={$locale === language.code}
+          class:text-blue-700={$locale === language.code}
+          class:font-medium={$locale === language.code}
+          on:click={() => handleLanguageChange(language.code)}
+        >
+          <span class="text-lg">{language.flag}</span>
+          <span class="flex-1">{language.name}</span>
+          {#if $locale === language.code}
+            <Icon name="check" size="xs" className="text-blue-600" />
+          {/if}
+        </button>
+      </li>
+    {/each}
+  </ul>
+</div>

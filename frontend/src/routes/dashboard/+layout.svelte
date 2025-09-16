@@ -3,7 +3,7 @@
   import { browser } from "$app/environment";
   import { requireAuth, authActions, currentUser } from "$lib/stores/auth";
   import { page } from "$app/stores";
-  import Icon from "$lib/components/ui/Icon.svelte";
+  import NavbarLanguageSelector from "$lib/components/ui/NavbarLanguageSelector.svelte";
 
   let unsubscribe: (() => void) | undefined;
 
@@ -175,20 +175,43 @@
             </div>
           </div>
         </div>
-        <div class="hidden md:block">
-          <button
-            on:click={() => authActions.signOut()}
-            class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer"
-            role="menuitem"
-            tabindex="-1"
-            id="user-menu-item-2">Sign out</button
-          >
-          <div class="avatar avatar-placeholder">
-            <div class="bg-secondary text-neutral-content w-10 rounded-full">
-              {#if $currentUser}
-                {$currentUser.email[0].toUpperCase()}
-              {/if}
+        
+        <!-- Version mobile -->
+        <div class="md:hidden">
+          <div class="flex items-center space-x-2">
+            <div class="avatar avatar-placeholder">
+              <div class="bg-secondary text-neutral-content w-8 rounded-full">
+                {#if $currentUser}
+                  {$currentUser.email[0].toUpperCase()}
+                {/if}
+              </div>
             </div>
+            <NavbarLanguageSelector />
+          </div>
+        </div>
+        
+        <div class="hidden md:block">
+          <div class="flex items-center space-x-4">
+            <!-- Avatar utilisateur -->
+            <div class="avatar avatar-placeholder">
+              <div class="bg-secondary text-neutral-content w-10 rounded-full">
+                {#if $currentUser}
+                  {$currentUser.email[0].toUpperCase()}
+                {/if}
+              </div>
+            </div>
+            
+            <!-- Sélecteur de langue -->
+            <NavbarLanguageSelector />
+            
+            <!-- Bouton de déconnexion -->
+            <button
+              on:click={() => authActions.signOut()}
+              class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer"
+              role="menuitem"
+              tabindex="-1"
+              id="user-menu-item-2">Sign out</button
+            >
           </div>
         </div>
       </div>

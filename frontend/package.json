@@ -26,7 +26,10 @@
 		"svg:find": "node scripts/svg-unified.js find",
 		"svg:docs": "node scripts/svg-unified.js docs",
 		"svg:clean": "node scripts/svg-unified.js clean",
-		"svg:optimize": "node scripts/svg-unified.js optimize"
+		"svg:optimize": "node scripts/svg-unified.js optimize",
+		"i18n:extract": "node scripts/extract-translations.js",
+		"i18n:validate": "node scripts/validate-translations.js",
+		"i18n:verify": "node scripts/verify-i18n-ready.js"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^6.0.0",
@@ -61,6 +64,7 @@
 		"docx": "^9.5.1",
 		"dompurify": "^3.2.6",
 		"marked": "^16.1.0",
-		"oidc-client-ts": "^3.2.1"
+		"oidc-client-ts": "^3.2.1",
+		"svelte-i18n": "^4.0.1"
 	}
 }
