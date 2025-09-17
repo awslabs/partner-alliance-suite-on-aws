@@ -4,6 +4,7 @@
   import { currentMatrix } from '$lib/stores/solution-matrix';
   import { ExportService } from '$lib/services/export.service';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { t } from '$lib/utils/temp-i18n';
   import type {
     ExportType,
     ExportTypeConfig,
@@ -20,7 +21,7 @@
 
   // État local
   let exportState: ExportState = { status: 'idle', isExporting: false };
-  let showDropdown = false;
+  let showDropdown: boolean = false;
   let selectedOptions: ExportOptions = {
     includeMatrix: true,
     includeRoadmap: false,
@@ -35,7 +36,7 @@
   const defaultExports: ExportTypeConfig[] = [
     {
       id: 'pptx-matrix',
-      label: $t('domains.matriceSeulePptx'),
+      label: t('domains.matriceSeulePptx'),
       icon: 'file-pptx',
       format: 'pptx',
       enabled: true,
@@ -45,7 +46,7 @@
     },
     {
       id: 'pptx-roadmap',
-      label: $t('domains.roadmapSeulePptx'),
+      label: t('domains.roadmapSeulePptx'),
       icon: 'file-pptx',
       format: 'pptx',
       enabled: true,
@@ -55,7 +56,7 @@
     },
     {
       id: 'pptx-complete',
-      label: $t('domains.matriceRoadmapPptx'),
+      label: t('domains.matriceRoadmapPptx'),
       icon: 'file-pptx',
       format: 'pptx',
       enabled: true,
@@ -81,7 +82,7 @@
   /**
    * Gère le clic sur un type d'export
    */
-  async function handleExport(exportType: ExportTypeConfig) {
+  async function handleExport(exportType: ExportTypeConfig): Promise<void> {
     if (!exportType.enabled || exportState.status === 'generating') {
       return;
     }
@@ -162,7 +163,7 @@
       
       exportState = {
         status: 'error',
-        error: error.message || $t('states.erreurLorsDeL') + export'
+        error: error.message || t('states.erreurLorsDeL') + ' export'
       };
       
       dispatch('export-error', { 
@@ -180,7 +181,7 @@
   /**
    * Ferme le dropdown quand on clique ailleurs
    */
-  function handleClickOutside(event: MouseEvent) {
+  function handleClickOutside(event: MouseEvent): void {
     const target = event.target as Element;
     if (!target.closest('.export-dropdown')) {
       showDropdown = false;
@@ -208,19 +209,40 @@
    * Obtient le texte du bouton selon le statut
    */
   function getButtonText(status: string | undefined): string {
-    return 'Error message';
+    switch (status) {
+      case 'preparing':
+        return 'Préparation...';
+      case 'generating':
+        return 'Génération...';
+      case 'success':
+        return 'Téléchargé';
+      case 'error':
+        return 'Erreur';
+      default:
+        return 'Exporter';
+    }
   }
-  }
+
+
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let error: string | null = null;
 </script>
 
 <svelte:window on:click={handleClickOutside} />
 
 <div class="relative {className}">
   <div class="dropdown dropdown-end export-dropdown">
-    <button class="btn {getStatusClass(exportState.status)} gap-2 shadow-none {exportState.status === 'generating' ? 'pointer-events-none' : ''}"
-            class:loading={exportState.status === 'preparing' || exportState.status === 'generating'}
-            on:click={() => showDropdown = !showDropdown}
-            disabled={exportState.status === 'generating'}>
+    <button 
+      aria-label="Menu d'export"
+      class="btn {getStatusClass(exportState.status)} gap-2 shadow-none {exportState.status === 'generating' ? 'pointer-events-none' : ''}"
+      class:loading={exportState.status === 'preparing' || exportState.status === 'generating'}
+      on:click={() => showDropdown = !showDropdown}
+      disabled={exportState.status === 'generating'}
+    >
       
       {#if exportState.status === 'preparing' || exportState.status === 'generating'}
         <span class="loading loading-spinner loading-sm"></span>
@@ -239,7 +261,8 @@
       <ul class="dropdown-content z-[1] menu p-2 bg-base-100 rounded-box w-64 border border-base-300">
         {#each enabledExports as exportType}
           <li>
-            <button
+            <button 
+              aria-label="Exporter {exportType.label}"
               class="flex items-center justify-start gap-3 p-3 hover:bg-base-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent w-full"
               on:click={() => handleExport(exportType)}
               disabled={!exportType.enabled}

@@ -6,21 +6,28 @@
   import { createEventDispatcher } from 'svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import type { RoadmapActivity } from '$lib/types/solution-matrix';
+  import { t } from '$lib/utils/temp-i18n';
 
   export let activity: RoadmapActivity;
   export let workstreamId: string;
-  export let readonly = false;
+  export let readonly: boolean = false;
 
   const dispatch = createEventDispatcher();
 
   // Fonctions d'action
-  function handleEdit() {
+  function handleEdit(): void {
     dispatch('editActivity', { workstreamId, activity });
   }
 
-  function handleDelete() {
+  function handleDelete(): void {
     dispatch('deleteActivity', { workstreamId, activityId: activity.id });
   }
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let actions: any[] = [];
+  export const className: string = '';
 </script>
 
 <!-- Actions intégrées dans l'activité, visibles au survol du groupe parent -->

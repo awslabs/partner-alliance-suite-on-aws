@@ -27,7 +27,13 @@ export interface ErrorHandlerState {
 /**
  * Hook composable pour la gestion d'erreurs
  */
-export function useErrorHandler(options: UseErrorHandlerOptions = {}) {
+export function useErrorHandler(initialOptions: UseErrorHandlerOptions = {}): any {
+  // Options par défaut
+  const options: UseErrorHandlerOptions = {
+    maxRetries: 3,
+    ...initialOptions
+  };
+
   // État réactif
   const state: Writable<ErrorHandlerState> = writable({
     error: null,
@@ -77,7 +83,7 @@ export function useErrorHandler(options: UseErrorHandlerOptions = {}) {
             isRetrying: false,
             retryCount: s.retryCount + 1
           }));
-          mergedOptions.onRetrySuccess?.();
+          mergedOptions?.onRetrySuccess?.();
         } catch (retryError) {
           state.update(s => ({ 
             ...s, 
@@ -97,7 +103,7 @@ export function useErrorHandler(options: UseErrorHandlerOptions = {}) {
       
       if (!success) {
         // Échec définitif, déclencher le fallback
-        mergedOptions.onFallback?.(enrichedError);
+        mergedOptions?.onFallback?.(enrichedError);
       }
       
       return success;
@@ -114,7 +120,7 @@ export function useErrorHandler(options: UseErrorHandlerOptions = {}) {
         isRetrying: false
       }));
       
-      mergedOptions.onRetryFailure?.(finalEnrichedError);
+      mergedOptions?.onRetryFailure?.(finalEnrichedError);
       return false;
     }
   }
@@ -143,7 +149,7 @@ export function useErrorHandler(options: UseErrorHandlerOptions = {}) {
         isRetrying: false
       }));
       
-      options.onRetrySuccess?.();
+      options?.onRetrySuccess?.();
     } catch (error) {
       // Échec du retry manuel
       const enrichedError = errorHandlerService.enrichError(error, {
@@ -160,7 +166,7 @@ export function useErrorHandler(options: UseErrorHandlerOptions = {}) {
         isRetrying: false
       }));
       
-      options.onRetryFailure?.(enrichedError);
+      options?.onRetryFailure?.(enrichedError);
       throw error;
     }
   }
@@ -188,7 +194,7 @@ export function useErrorHandler(options: UseErrorHandlerOptions = {}) {
    */
   function canRetry(): boolean {
     const currentState = getCurrentState();
-    return currentState.error?.canRetry ?? false;
+    return currentState?.error?.canRetry ?? false;
   }
 
   /**
@@ -254,16 +260,19 @@ export function useErrorHandler(options: UseErrorHandlerOptions = {}) {
 /**
  * Hook spécialisé pour les erreurs de données d'onglets
  */
-export function useTabErrorHandler(businessPlanId: string, tabType: 'matrix' | 'roadmap' | 'swot') {
+export function useTabErrorHandler(
+  businessPlanId: string,
+  tabType: 'matrix' | 'roadmap' | 'swot'
+): any {
   return useErrorHandler({
     businessPlanId,
     tabType,
     maxRetries: 3,
     onRetrySuccess: () => {
-      logger.info("Retry successful for ${tabType} tab in business plan ${businessPlanId}");
+      logger.info(`Retry successful for ${tabType} tab in business plan ${businessPlanId}`);
     },
-    onRetryFailure: (error) => {
-      logger.error("Final retry failure for ${tabType} tab:", error);
+    onRetryFailure: (error: any) => {
+      logger.error(`Final retry failure for ${tabType} tab:`, error);
     }
   });
 }

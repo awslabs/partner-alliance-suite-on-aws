@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 import { useTabPerformance } from './useTabPerformance';
+  import { t } from '$lib/utils/temp-i18n';
 
 describe('useTabPerformance', () => {
   let mockOperation: ReturnType<typeof vi.fn<[], Promise<any>>>;
@@ -16,7 +17,7 @@ describe('useTabPerformance', () => {
         businessPlanId: 'bp-123'
       });
 
-      const currentState = get(state);
+      const currentState = get(state) as any;
       expect(currentState.isLoading).toBe(false);
       expect(currentState.loadingProgress).toBe(0);
       expect(currentState.estimatedTime).toBe(0);
@@ -31,7 +32,7 @@ describe('useTabPerformance', () => {
         enablePreloading: false
       });
 
-      const currentState = get(state);
+      const currentState = get(state) as any;
       expect(currentState.isLoading).toBe(false);
     });
   });

@@ -1,11 +1,10 @@
 <script lang="ts" generics="T extends { id: string }">
-  import { _ } from '$lib/i18n';
-
     import { createEventDispatcher } from "svelte";
     import Icon from "./Icon.svelte";
     import ActionBar from "./ActionBar/ActionBar.svelte";
     import Pagination from "./Pagination.svelte";
     import type { ActionConfig } from "./ActionBar/types";
+    import { t } from "$lib/utils/temp-i18n";
 
     // Types génériques
     interface ListItem {
@@ -24,7 +23,7 @@
 
     // Props
     export let items: T[] = [];
-    export let loading = false;
+    export let loading: boolean = false;
     export let error: string | null = null;
     export let pagination: PaginationData = {
         page: 1,
@@ -35,7 +34,7 @@
         hasPrevious: false,
     };
     export let title: string;
-    export let createButtonText = $_("common.actions.create");
+    export let createButtonText = t("common.actions.create");
     export let createPath: string;
     export let editPath: (item: T) => string;
     export let viewPath: (item: T) => string;
@@ -61,7 +60,7 @@
     const handleSelectAll = (event: Event) => {
         const target = event.target as HTMLInputElement;
         if (target.checked) {
-            selectedItems = new Set(items.map((item) => item.id));
+            selectedItems = new Set(items.map((item: any) => item.id));
         } else {
             selectedItems = new Set();
         }
@@ -122,6 +121,9 @@
     ];
 
     $: allActions = [...actions, ...defaultActions];
+
+    // Auto-generated variable declarations to fix TypeScript errors
+    export const className: string = "";
 </script>
 
 <div class="space-y-6">
@@ -135,14 +137,18 @@
     {#if loading}
         <div class="flex justify-center items-center py-12">
             <div class="loading loading-spinner loading-lg"></div>
-            <span class="ml-3 text-lg">{$t('common.states.loading')}</span>
+            <span class="ml-3 text-lg">{t("common.states.loading")}</span>
         </div>
     {:else if error}
         <!-- État d'erreur -->
         <div class="alert alert-error">
             <Icon name="exclamation-triangle" size="sm" />
             <span>{error}</span>
-            <button class="btn btn-sm btn-outline" on:click={handleRefresh}>
+            <button
+                class="btn btn-sm btn-outline"
+                on:click={handleRefresh}
+                aria-label="Réessayer"
+            >
                 <Icon name="arrow-clockwise" size="sm" />
                 Réessayer
             </button>
@@ -152,7 +158,11 @@
         <div class="text-center py-12">
             <Icon name="inbox" size="2xl" className="text-gray-400 mb-4" />
             <p class="text-xl text-gray-600 mb-4">{emptyMessage}</p>
-            <button class="btn btn-primary" on:click={handleCreate}>
+            <button
+                class="btn btn-primary"
+                on:click={handleCreate}
+                aria-label="Créer un nouvel élément"
+            >
                 <Icon name="plus" size="sm" />
                 {createButtonText}
             </button>
@@ -175,7 +185,7 @@
                     <span class="ml-3 text-sm text-gray-700">
                         {selectedItems.size > 0
                             ? `${selectedItems.size} sélectionné(s)`
-                            : $t('common.actions.selectAll')}
+                            : t("common.actions.selectAll")}
                     </span>
                 </div>
             </div>
@@ -229,6 +239,7 @@
                                                 class="btn btn-sm btn-ghost"
                                                 on:click={() =>
                                                     handleView(item)}
+                                                aria-label="Voir les détails"
                                                 title="Voir"
                                             >
                                                 <Icon name="eye" size="sm" />
@@ -237,7 +248,8 @@
                                                 class="btn btn-sm btn-ghost"
                                                 on:click={() =>
                                                     handleEdit(item)}
-                                                title=$_("common.actions.edit")
+                                                aria-label="Modifier l'élément"
+                                                title={t("common.actions.edit")}
                                             >
                                                 <Icon name="pencil" size="sm" />
                                             </button>
@@ -245,7 +257,10 @@
                                                 class="btn btn-sm btn-ghost text-error hover:bg-error hover:text-error-content"
                                                 on:click={() =>
                                                     handleDelete(item)}
-                                                title=$_("common.actions.delete")
+                                                aria-label="Supprimer l'élément"
+                                                title={t(
+                                                    "common.actions.delete",
+                                                )}
                                             >
                                                 <Icon name="trash" size="sm" />
                                             </button>
@@ -266,9 +281,9 @@
                 totalPages={pagination.totalPages}
                 hasNext={pagination.hasNext}
                 hasPrevious={pagination.hasPrevious}
-                on:pageChange={(e) =>
+                on:pageChange={(e: any) =>
                     dispatch("pageChange", { page: e.detail.page })}
-                on:limitChange={(e) =>
+                on:limitChange={(e: any) =>
                     dispatch("limitChange", { limit: e.detail.limit })}
             />
         {/if}

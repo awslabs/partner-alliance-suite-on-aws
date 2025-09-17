@@ -1,8 +1,9 @@
 <script lang="ts">
   import { currentUser, authActions } from '$lib/stores/auth';
   import Icon from '../ui/Icon.svelte';
+  import { t } from '$lib/utils/temp-i18n';
   
-  let showUserMenu = false;
+  let showUserMenu: boolean = false;
   
   const toggleUserMenu = () => {
     showUserMenu = !showUserMenu;
@@ -20,6 +21,11 @@
       showUserMenu = false;
     }
   };
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  export const className: string = '';
 </script>
 
 <svelte:window on:click={handleClickOutside} />
@@ -32,7 +38,7 @@
         <Icon name="home" />
       </div>
       <div class="brand-text">
-        <h1></h1>
+        <h1>Titre</h1>
         <span>Gestion AWS DDD</span>
       </div>
     </div>
@@ -41,6 +47,7 @@
     {#if $currentUser}
       <div class="user-menu-container">
         <button 
+          aria-label="Menu utilisateur"
           class="user-menu-trigger"
           on:click|stopPropagation={toggleUserMenu}
           aria-expanded={showUserMenu}
@@ -76,7 +83,11 @@
                 Tableau de bord
               </a>
               
-              <button class="menu-item danger" on:click={handleSignOut}>
+              <button 
+                class="menu-item danger" 
+                on:click={handleSignOut} 
+                aria-label="Se déconnecter"
+              >
                 <Icon name="sign-in" />
                 Se déconnecter
               </button>

@@ -12,8 +12,14 @@
   import { packagedOfferingsService } from "$lib/services/packaged-offerings.service";
   import { customerReferencesService } from "$lib/services/customer-references.service";
   import { logger } from "$lib/utils/logger";
-  import Icon from "$lib/components/ui/Icon.svelte";
-  import { _, translate } from '$lib/i18n';
+  import { _ } from "$lib/i18n";
+  import {
+    AddMenu,
+    OfferingSelector,
+    ReferenceSelector,
+    TextEditor,
+    ContentDisplay,
+  } from "./cell-components";
 
   export let content: CellContent;
   export let verticalIndex: number;
@@ -56,7 +62,9 @@
         availableOfferings = response.data;
       }
     } catch (error) {
-      logger.error($t('states.erreurLorsDuChargementDesOffresPackagees'), { error });
+      logger.error($_("states.erreurLorsDuChargementDesOffresPackagees"), {
+        error,
+      });
       availableOfferings = [];
     } finally {
       loadingOfferings = false;
@@ -84,7 +92,7 @@
       }
     } catch (error) {
       logger.error(
-        $t('states.erreurLorsDeLaRechercheDesReferencesClients'),
+        $_("states.erreurLorsDeLaRechercheDesReferencesClients"),
         error,
         { query },
       );
@@ -95,7 +103,7 @@
   }
 
   function generateId(): string {
-    return Date.now().toString(36) + Math.random().toString(36).substr(2);
+    return Date.now().toString(36) + Math.random().toString(36).substring(2);
   }
 
   function startEditing() {
@@ -136,8 +144,9 @@
     availableReferences = [];
   }
 
-  function saveTextChanges() {
-    if (editingText.trim() === "") {
+  function saveTextChanges(text?: string) {
+    const textToSave = text || editingText;
+    if (textToSave.trim() === "") {
       cancelEditing();
       return;
     }
@@ -151,13 +160,13 @@
       if (index !== -1) {
         updatedCustomTexts[index] = {
           ...updatedCustomTexts[index],
-          text: editingText.trim(),
+          text: textToSave.trim(),
         };
       }
     } else {
       const newTextItem: CustomTextItem = {
         id: generateId(),
-        text: editingText.trim(),
+        text: textToSave.trim(),
         createdAt: new Date().toISOString(),
         createdBy: "current-user",
       };
@@ -191,16 +200,6 @@
     isAddingOffering = false;
     isAddingReference = false;
     referenceSearchQuery = "";
-  }
-
-  function handleKeydown(event: KeyboardEvent) {
-    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-      event.preventDefault();
-      saveTextChanges();
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      cancelEditing();
-    }
   }
 
   function selectOffering(offering: PackagedOffering) {
@@ -352,7 +351,9 @@
 <div
   class="h-full min-h-[120px] flex flex-col relative group border-r border-b border-gray-100
             {readonly
-    ? hasContent ? 'bg-transparent' : 'bg-transparent'
+    ? hasContent
+      ? 'bg-transparent'
+      : 'bg-transparent'
     : !hasContent
       ? 'hover:bg-white/10 cursor-pointer bg-transparent'
       : 'bg-transparent'}"
@@ -371,304 +372,49 @@
       on:click|stopPropagation
       on:keydown|stopPropagation
       role="dialog"
-      aria-label={$t('common.editionDuContenuDeLaCellule')}
+      aria-label={$_("common.editionDuContenuDeLaCellule")}
       tabindex="-1"
     >
       {#if showAddMenu}
-        <div class="flex flex-col gap-2">
-          <h4 class="text-sm font-medium text-gray-700 mb-2">
-            Ajouter un élément :
-          </h4>
-
-          <button
-            type="button"
-            class="w-full px-3 py-2 text-sm rounded border border-green-300 bg-green-50 text-green-700 hover:bg-green-100 transition-colors flex items-center gap-2"
-            on:click|stopPropagation={startAddingReference}
-          >
-            <Icon name="users" size="sm" />
-            Référence client
-          </button>
-
-          <button
-            type="button"
-            class="w-full px-3 py-2 text-sm rounded border border-purple-300 bg-purple-50 text-purple-700 hover:bg-purple-100 transition-colors flex items-center gap-2"
-            on:click|stopPropagation={startAddingOffering}
-          >
-            <Icon name="cube" size="sm" />
-            Offre packagée
-          </button>
-
-          <button
-            type="button"
-            class="w-full px-3 py-2 text-sm rounded border border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors flex items-center gap-2"
-            on:click|stopPropagation={() => startEditingText()}
-          >
-            <Icon name="edit" size="sm" />
-            Description libre
-          </button>
-        </div>
-
-        <div class="flex gap-2 justify-end pt-2 border-t border-gray-200">
-          <button
-            type="button"
-            on:click|stopPropagation={cancelEditing}
-            class="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors"
-          >
-            Fermer
-          </button>
-        </div>
+        <AddMenu
+          on:addReference={startAddingReference}
+          on:addOffering={startAddingOffering}
+          on:addText={() => startEditingText()}
+          on:cancel={cancelEditing}
+        />
       {:else if isAddingOffering}
-        <div class="flex flex-col gap-3">
-          <h4 class="text-sm font-medium text-gray-700">
-            Sélectionner une offre packagée :
-          </h4>
-
-          {#if loadingOfferings}
-            <div class="text-center py-4 text-gray-500 text-sm">
-              Chargement...
-            </div>
-          {:else if availableOfferingsFiltered.length > 0}
-            <div class="max-h-48 overflow-y-auto space-y-2">
-              {#each availableOfferingsFiltered as offering}
-                <button
-                  type="button"
-                  class="w-full p-3 text-left border border-purple-200 rounded-lg hover:bg-purple-50 hover:border-purple-300 transition-colors"
-                  on:click|stopPropagation={() => selectOffering(offering)}
-                >
-                  <div class="font-medium text-purple-900">{offering.name}</div>
-                  <div class="text-xs text-purple-600">
-                    {offering.description}
-                  </div>
-                </button>
-              {/each}
-            </div>
-          {:else}
-            <div class="text-center py-4 text-gray-500 text-sm">
-              Aucune offre disponible
-            </div>
-          {/if}
-
-          <div class="flex justify-end pt-2 border-t border-gray-200">
-            <button
-              type="button"
-              on:click|stopPropagation={cancelEditing}
-              class="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors"
-            >
-              Fermer
-            </button>
-          </div>
-        </div>
+        <OfferingSelector
+          availableOfferings={availableOfferingsFiltered}
+          loading={loadingOfferings}
+          on:select={(e) => selectOffering(e.detail)}
+          on:cancel={cancelEditing}
+        />
       {:else if isAddingReference}
-        <div class="flex flex-col gap-3">
-          <h4 class="text-sm font-medium text-gray-700">
-            Sélectionner une référence client :
-          </h4>
-
-          <div class="relative">
-            <input
-              type="text"
-              bind:value={referenceSearchQuery}
-              placeholder="Rechercher par client, projet, secteur..."
-              class="w-full pl-8 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-            />
-            <Icon
-              name="search"
-              size="sm"
-              className="absolute left-2.5 top-2.5 text-gray-400"
-            />
-          </div>
-
-          {#if loadingReferences}
-            <div class="text-center py-4 text-gray-500 text-sm">
-              Chargement...
-            </div>
-          {:else if availableReferencesFiltered.length > 0}
-            <div class="max-h-48 overflow-y-auto space-y-2">
-              {#each availableReferencesFiltered as reference}
-                <button
-                  type="button"
-                  class="w-full p-3 text-left border border-green-200 rounded-lg hover:bg-green-50 hover:border-green-300 transition-colors"
-                  on:click|stopPropagation={() => selectReference(reference)}
-                >
-                  <div class="font-medium text-green-900">
-                    {reference.clientName}
-                  </div>
-                  <div class="text-sm text-green-700">
-                    {reference.projectName}
-                  </div>
-                  <div class="text-xs text-green-600 mt-1">
-                    {reference.industry} • {reference.region}
-                  </div>
-                </button>
-              {/each}
-            </div>
-          {:else}
-            <div class="text-center py-4 text-gray-500 text-sm">
-              {referenceSearchQuery.trim() !== ""
-                ? $t('states.aucuneReferenceTrouvee')
-                : $t('common.tapezAuMoins2CaracteresPourRechercher')}
-            </div>
-          {/if}
-
-          <div class="flex justify-end pt-2 border-t border-gray-200">
-            <button
-              type="button"
-              on:click|stopPropagation={cancelEditing}
-              class="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors"
-            >
-              Fermer
-            </button>
-          </div>
-        </div>
+        <ReferenceSelector
+          availableReferences={availableReferencesFiltered}
+          loading={loadingReferences}
+          bind:searchQuery={referenceSearchQuery}
+          on:select={(e) => selectReference(e.detail)}
+          on:search={(e) => searchCustomerReferences(e.detail)}
+          on:cancel={cancelEditing}
+        />
       {:else}
-        <div class="flex flex-col gap-3">
-          <h4 class="text-sm font-medium text-gray-700">
-            {editingTextId
-              ? $t('actions.modifierLaDescription')
-              : "Nouvelle description :"}
-          </h4>
-
-          <textarea
-            bind:value={editingText}
-            on:keydown={handleKeydown}
-            on:click|stopPropagation
-            placeholder="Décrivez l'élément..."
-            class="p-2 text-sm border border-gray-300 rounded resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            rows="4"
-          ></textarea>
-
-          <div class="flex gap-2 justify-end">
-            <button
-              type="button"
-              on:click|stopPropagation={saveTextChanges}
-              class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
-            >
-              {editingTextId ? $t('common.actions.edit') : "Ajouter"}
-            </button>
-            <button
-              type="button"
-              on:click|stopPropagation={cancelEditing}
-              class="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors"
-            >
-              Annuler
-            </button>
-          </div>
-        </div>
+        <TextEditor
+          bind:text={editingText}
+          isEditing={!!editingTextId}
+          on:save={(e) => saveTextChanges(e.detail)}
+          on:cancel={cancelEditing}
+        />
       {/if}
     </div>
   {:else}
-    <div class="flex-1 p-3 flex flex-col gap-2">
-      {#each content?.customTexts || [] as textItem}
-        <div class="relative">
-          <div
-            class="text-sm text-gray-800 whitespace-pre-wrap bg-yellow-100 p-3 rounded-lg border-l-4 border-yellow-400 shadow-sm transform rotate-1 hover:rotate-0 transition-transform"
-          >
-            <div class="flex items-start gap-2">
-              <span class="flex-1 font-medium">{textItem.text}</span>
-              {#if !readonly}
-                <div class="flex gap-1">
-                  <button
-                    class="p-1 text-yellow-700 hover:bg-yellow-200 rounded transition-colors"
-                    on:click|stopPropagation={() => startEditingText(textItem)}
-                    title={translate('common.actions.edit')}
-                    aria-label={translate('actions.modifierLeTexte')}
-                  >
-                    <Icon name="edit" size="xs" />
-                  </button>
-                  <button
-                    class="p-1 text-yellow-700 hover:bg-yellow-200 rounded transition-colors"
-                    on:click|stopPropagation={() =>
-                      removeCustomText(textItem.id)}
-                    title={$t('common.actions.delete')}
-                    aria-label=$t('actions.supprimerLeTexte')
-                  >
-                    <Icon name="trash" size="xs" />
-                  </button>
-                </div>
-              {/if}
-            </div>
-          </div>
-        </div>
-      {/each}
-
-      {#each content?.linkedOfferings || [] as offering}
-        <div class="relative">
-          <div
-            class="text-sm text-purple-900 whitespace-pre-wrap bg-purple-100 p-3 rounded-lg border-l-4 border-purple-400 shadow-sm transform -rotate-1 hover:rotate-0 transition-transform"
-          >
-            <div class="flex items-start gap-2">
-              <Icon
-                name="cube"
-                size="sm"
-                className="text-purple-600 flex-shrink-0 mt-0.5"
-              />
-              <span class="flex-1 font-medium">{offering.displayName}</span>
-              {#if !readonly}
-                <button
-                  class="p-1 text-purple-700 hover:bg-purple-200 rounded transition-colors"
-                  on:click|stopPropagation={() =>
-                    removeLinkedEntity("offering", offering.id)}
-                  title$t('common.actions.delete')
-                  aria-label="Supprimer l'offre packagée"
-                >
-                  <Icon name="trash" size="xs" />
-                </button>
-              {/if}
-            </div>
-          </div>
-        </div>
-      {/each}
-
-      {#each content?.linkedReferences || [] as reference}
-        <div class="relative">
-          <div
-            class="text-sm text-green-900 whitespace-pre-wrap bg-green-100 p-3 rounded-lg border-l-4 border-green-400 shadow-sm transform rotate-1 hover:rotate-0 transition-transform"
-          >
-            <div class="flex items-start gap-2">
-              <Icon
-                name="company"
-                size="sm"
-                className="text-green-600 flex-shrink-0 mt-0.5"
-              />
-              <span class="flex-1 font-medium">{reference.displayName}</span>
-              {#if !readonly}
-                <button
-                  class="p-1 text-green-700 hover:bg-green-200 rounded transition-colors"
-                  on:click|stopPropagation={() =>
-                    removeLinkedEntity("reference", reference.id)}
-                  title={$t('actions.supprimer')}
-                  aria-label=$t('actions.supprimerLaReferenceClient')
-                >
-                  <Icon name="trash" size="xs" />
-                </button>
-              {/if}
-            </div>
-          </div>
-        </div>
-      {/each}
-
-      {#if !hasContent}
-        <div
-          class="flex-1 flex items-center justify-center text-sm bg-transparent"
-        >
-          {#if !readonly}
-            <span class="text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-              Cliquez pour ajouter du contenu
-            </span>
-          {/if}
-        </div>
-      {:else if !readonly}
-        <div class="mt-2">
-          <button
-            type="button"
-            class="btn btn-ghost btn-sm shadow-none w-full text-gray-400 flex items-center justify-center gap-2 hover:text-gray-600"
-            on:click|stopPropagation={startEditing}
-          >
-            <Icon name="plus" size="sm" />
-            Ajouter un élément
-          </button>
-        </div>
-      {/if}
-    </div>
+    <ContentDisplay
+      {content}
+      {readonly}
+      on:editText={(e) => startEditingText(e.detail)}
+      on:removeText={(e) => removeCustomText(e.detail)}
+      on:removeEntity={(e) => removeLinkedEntity(e.detail.type, e.detail.id)}
+      on:addContent={startEditing}
+    />
   {/if}
 </div>

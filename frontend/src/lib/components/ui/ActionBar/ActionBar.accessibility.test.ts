@@ -5,6 +5,7 @@
 
 import { vi, describe, test, expect, beforeEach } from 'vitest';
 import type { ActionConfig } from './types.js';
+import { t } from '$lib/utils/temp-i18n';
 
 // Mock du composant Icon pour éviter les problèmes de preprocessing
 vi.mock('$lib/components/ui/Icon.svelte', () => ({
@@ -23,24 +24,24 @@ describe('ActionBar Accessibility Implementation', () => {
     mockActions = [
       {
         type: 'back',
-        tooltip: $t('common.actions.back'),
+        tooltip: t('common.actions.back'),
         onClick: vi.fn()
       },
       {
         type: 'edit',
-        tooltip: $t('common.actions.edit'),
+        tooltip: t('common.actions.edit'),
         onClick: vi.fn(),
-        ariaLabel: $t('actions.modifierCetElement')
+        ariaLabel: t('actions.modifierCetElement')
       },
       {
         type: 'delete',
-        tooltip: $t('common.actions.delete'),
+        tooltip: t('common.actions.delete'),
         onClick: vi.fn(),
         disabled: true
       },
       {
         type: 'save',
-        tooltip: $t('common.actions.save'),
+        tooltip: t('common.actions.save'),
         onClick: vi.fn(),
         loading: true
       }
@@ -60,7 +61,7 @@ describe('ActionBar Accessibility Implementation', () => {
     });
 
     // Vérifier les labels spécifiques
-    expect(getAriaLabel(mockActions[0])).toBe($t('actions.retour')); // Utilise tooltip
+    expect(getAriaLabel(mockActions[0])).toBe(t('actions.retour')); // Utilise tooltip
     expect(getAriaLabel(mockActions[1])).toBe('Modifier cet élément'); // Utilise ariaLabel custom
   });
 
@@ -71,7 +72,7 @@ describe('ActionBar Accessibility Implementation', () => {
 
     const getAriaAttributes = (action: ActionConfig) => {
       return {
-        'aria-disabled': action.disabled ? 'true' : undefined,
+        'aria-disabled': action?.disabled ? 'true' : undefined,
         'disabled': action.disabled || action.loading
       };
     };
@@ -113,7 +114,7 @@ describe('ActionBar Accessibility Implementation', () => {
     // Vérifier que le bouton référence le spinner
     const getAriaAttributes = (action: ActionConfig) => {
       return {
-        'aria-describedby': action.loading ? getLoadingId(action) : undefined
+        'aria-describedby': action?.loading ? getLoadingId(action) : undefined
       };
     };
 
@@ -149,7 +150,7 @@ describe('ActionBar Accessibility Implementation', () => {
     };
 
     const testIds = mockActions.map(getTestId);
-    
+
     // Vérifier l'unicité
     const uniqueIds = new Set(testIds);
     expect(uniqueIds.size).toBe(testIds.length);
@@ -169,10 +170,10 @@ describe('ActionBar Accessibility Implementation', () => {
 
     mockActions.forEach(action => {
       const testId = getTestId(action);
-      
+
       // Vérifier que l'ID est valide pour les sélecteurs CSS
       expect(testId).toMatch(/^[a-zA-Z][\w-]*$/);
-      
+
       // Vérifier que l'ID est descriptif
       expect(testId).toContain(action.type);
     });
@@ -180,7 +181,7 @@ describe('ActionBar Accessibility Implementation', () => {
     // Test avec ID personnalisé
     const customAction: ActionConfig = {
       type: 'edit',
-      tooltip: $t('navigation.breadcrumbs.edit'),
+      tooltip: t('navigation.breadcrumbs.edit'),
       onClick: vi.fn(),
       testId: 'custom-edit-button'
     };
@@ -192,7 +193,7 @@ describe('ActionBar Accessibility Implementation', () => {
   test('provides proper group structure for screen readers', () => {
     const groupAttributes = {
       role: 'group',
-      'aria-label': $t('common.actions.availableActions'),
+      'aria-label': t('common.actions.availableActions'),
       'data-test-id': 'action-bar'
     };
 
@@ -253,7 +254,7 @@ describe('ActionBar Accessibility Implementation', () => {
     // Action avec états multiples (disabled ET loading)
     const conflictedAction: ActionConfig = {
       type: 'save',
-      tooltip: $t('common.save'),
+      tooltip: t('common.save'),
       onClick: vi.fn(),
       disabled: true,
       loading: true
@@ -273,35 +274,35 @@ describe('ActionBar Accessibility Implementation', () => {
       const getTestId = (action: ActionConfig): string => {
         return action.testId || `action-${action.type}`;
       };
-      
+
       const getAriaLabel = (action: ActionConfig): string => {
         return action.ariaLabel || action.tooltip;
       };
-      
+
       const getLoadingId = (action: ActionConfig): string => {
         return `${getTestId(action)}-loading`;
       };
 
       return {
         'aria-label': getAriaLabel(action),
-        'aria-disabled': action.disabled ? 'true' : undefined,
-        'aria-describedby': action.loading ? getLoadingId(action) : undefined
+        'aria-disabled': action?.disabled ? 'true' : undefined,
+        'aria-describedby': action?.loading ? getLoadingId(action) : undefined
       };
     };
 
     mockActions.forEach(action => {
       const attrs = getAriaAttributes(action);
-      
+
       // Tous les boutons doivent avoir un aria-label
       expect(attrs['aria-label']).toBeTruthy();
-      
+
       // aria-disabled ne doit être présent que si disabled
       if (action.disabled) {
         expect(attrs['aria-disabled']).toBe('true');
       } else {
         expect(attrs['aria-disabled']).toBeUndefined();
       }
-      
+
       // aria-describedby ne doit être présent que si loading
       if (action.loading) {
         expect(attrs['aria-describedby']).toBeTruthy();

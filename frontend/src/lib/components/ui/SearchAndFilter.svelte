@@ -1,6 +1,7 @@
 <script lang="ts">
   import { createEventDispatcher } from "svelte";
   import Icon from "./Icon.svelte";
+  import { t } from "$lib/utils/temp-i18n";
 
   // Props
   export let searchValue: string = "";
@@ -26,15 +27,15 @@
   let searchTimeout: ReturnType<typeof setTimeout>;
 
   // Handle search with debounce
-  function handleSearchInput(event: Event) {
+  function handleSearchInput(event: Event): void {
     const target = event.target as HTMLInputElement;
     const query = target.value;
-    
+
     // Clear previous timeout
     if (searchTimeout) {
       clearTimeout(searchTimeout);
     }
-    
+
     // Set new timeout for debounced search
     searchTimeout = setTimeout(() => {
       dispatch("search", { query });
@@ -42,29 +43,29 @@
   }
 
   // Handle filter change
-  function handleFilterChange(key: string, event: Event) {
+  function handleFilterChange(key: string, event: Event): void {
     const target = event.target as HTMLSelectElement;
     const value = target.value;
     dispatch("filterChange", { key, value });
   }
 
   // Handle clear all
-  function handleClear() {
+  function handleClear(): void {
     searchValue = "";
     if (searchInput) {
       searchInput.value = "";
     }
-    
+
     // Reset all filters
-    filters.forEach(filter => {
+    filters.forEach((filter) => {
       filter.value = "";
     });
-    
+
     dispatch("clear");
   }
 
   // Check if any filters are active
-  $: hasActiveFilters = searchValue || filters.some(filter => filter.value);
+  $: hasActiveFilters = searchValue || filters.some((filter) => filter.value);
 </script>
 
 <div class="bg-base-100 border border-base-300 rounded-lg p-4 mb-4">
@@ -72,7 +73,9 @@
     <!-- Search input -->
     <div class="flex-1 min-w-0">
       <div class="relative">
-        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+        <div
+          class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+        >
           <Icon name="search" size="sm" className="text-base-content/50" />
         </div>
         <input
@@ -120,6 +123,7 @@
     <!-- Clear button -->
     {#if showClearButton && hasActiveFilters}
       <button
+        aria-label="Action"
         class="btn btn-outline btn-sm"
         disabled={loading}
         on:click={handleClear}
@@ -136,17 +140,19 @@
     <div class="mt-3 pt-3 border-t border-base-300">
       <div class="flex flex-wrap gap-2 items-center">
         <span class="text-xs text-base-content/70">Filtres actifs :</span>
-        
+
         {#if searchValue}
           <div class="badge badge-primary badge-sm gap-1">
             <Icon name="search" size="sm" />
             "{searchValue}"
           </div>
         {/if}
-        
+
         {#each filters as filter}
           {#if filter.value}
-            {@const selectedOption = filter.options.find(opt => opt.value === filter.value)}
+            {@const selectedOption = filter.options.find(
+              (opt) => opt.value === filter.value,
+            )}
             <div class="badge badge-secondary badge-sm gap-1">
               {filter.label}: {selectedOption?.label || filter.value}
             </div>

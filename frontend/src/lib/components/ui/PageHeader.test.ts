@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { ActionConfig } from './ActionBar/types.js';
+import { t } from '$lib/utils/temp-i18n';
 
 // Mock du composant Icon pour les tests
 vi.mock('$lib/components/ui/Icon.svelte', () => ({
@@ -68,7 +69,7 @@ function getFlexContainerClasses(): string {
 }
 
 // Mock DOM pour les tests qui nécessitent des éléments DOM
-function createMockPageHeader(props: PageHeaderProps) {
+function createMockPageHeader(props: PageHeaderProps): any {
   const header = {
     tagName: 'HEADER',
     className: getHeaderClasses(props.className),
@@ -108,37 +109,37 @@ function createMockPageHeader(props: PageHeaderProps) {
 
 // Fonctions utilitaires pour valider la structure
 function validateHeaderStructure(header: any): boolean {
-  return header.tagName === 'HEADER' && 
-         header['data-test-id'] === 'page-header' &&
-         header.className.includes('bg-base-100') &&
-         header.className.includes('shadow');
+  return header.tagName === 'HEADER' &&
+    header['data-test-id'] === 'page-header' &&
+    header.className.includes('bg-base-100') &&
+    header.className.includes('shadow');
 }
 
 function validateTitleStructure(titleArea: any, expectedTitle: string): boolean {
   return titleArea.title.tagName === 'H1' &&
-         titleArea.title['data-test-id'] === 'page-title' &&
-         titleArea.title.textContent === expectedTitle &&
-         titleArea.title.className.includes('text-3xl') &&
-         titleArea.title.className.includes('font-bold');
+    titleArea.title['data-test-id'] === 'page-title' &&
+    titleArea.title.textContent === expectedTitle &&
+    titleArea.title.className.includes('text-3xl') &&
+    titleArea.title.className.includes('font-bold');
 }
 
 function validateSubtitleStructure(subtitle: any, expectedSubtitle: string): boolean {
   return subtitle.tagName === 'P' &&
-         subtitle['data-test-id'] === 'page-subtitle' &&
-         subtitle.textContent === expectedSubtitle &&
-         subtitle.className.includes('text-gray-600') &&
-         subtitle.className.includes('mt-2');
+    subtitle['data-test-id'] === 'page-subtitle' &&
+    subtitle.textContent === expectedSubtitle &&
+    subtitle.className.includes('text-gray-600') &&
+    subtitle.className.includes('mt-2');
 }
 
 function validateFlexStructure(flexContainer: any): boolean {
   return flexContainer.className.includes('flex') &&
-         flexContainer.className.includes('items-center') &&
-         flexContainer.className.includes('justify-between');
+    flexContainer.className.includes('items-center') &&
+    flexContainer.className.includes('justify-between');
 }
 
 function validateBreadcrumbStructure(breadcrumb: any): boolean {
   return breadcrumb.tagName === 'NAV' &&
-         breadcrumb['aria-label'] === 'Fil d\'Ariane';
+    breadcrumb['aria-label'] === 'Fil d\'Ariane';
 }
 
 describe('PageHeader', () => {
@@ -150,7 +151,7 @@ describe('PageHeader', () => {
     // Cleanup if needed
   });
 
-  describe($t('common.renduDeBaseEtStructure'), () => {
+  describe(t('common.renduDeBaseEtStructure'), () => {
     it('devrait rendre le composant avec le titre requis', () => {
       const props: PageHeaderProps = {
         title: 'Test Page Title'
@@ -169,7 +170,7 @@ describe('PageHeader', () => {
       };
 
       const header = createMockPageHeader(props);
-      
+
       // Vérifier les classes de base
       expect(header.className).toContain('bg-base-100');
       expect(header.className).toContain('shadow');
@@ -205,7 +206,7 @@ describe('PageHeader', () => {
     });
   });
 
-  describe($t('forms.affichageConditionnelDuSousTitre'), () => {
+  describe(t('forms.affichageConditionnelDuSousTitre'), () => {
     it('devrait afficher le sous-titre quand il est fourni', () => {
       const props: PageHeaderProps = {
         title: 'Main Title',
@@ -259,7 +260,7 @@ describe('PageHeader', () => {
     });
   });
 
-  describe($t('common.affichageConditionnelDuBreadcrumb'), () => {
+  describe(t('common.affichageConditionnelDuBreadcrumb'), () => {
     it('devrait afficher le breadcrumb quand des items sont fournis', () => {
       const breadcrumbItems = [
         { label: 'Home', href: '/' },
@@ -323,17 +324,17 @@ describe('PageHeader', () => {
     });
   });
 
-  describe($t('common.integrationAvecActionbar'), () => {
+  describe(t('common.integrationAvecActionbar'), () => {
     it('devrait afficher ActionBar quand des actions sont fournies', () => {
       const actions: ActionConfig[] = [
         {
           type: 'back',
-          tooltip: $t('common.actions.back'),
+          tooltip: t('common.actions.back'),
           onClick: vi.fn()
         },
         {
           type: 'create',
-          tooltip: $t('common.actions.create'),
+          tooltip: t('common.actions.create'),
           onClick: vi.fn()
         }
       ];
@@ -367,17 +368,17 @@ describe('PageHeader', () => {
     it('devrait passer les actions correctement à ActionBar', () => {
       const mockOnBack = vi.fn();
       const mockOnCreate = vi.fn();
-      
+
       const actions: ActionConfig[] = [
         {
           type: 'back',
-          tooltip: $t('actions.retour'),
+          tooltip: t('actions.retour'),
           onClick: mockOnBack,
           testId: 'header-back-action'
         },
         {
           type: 'create',
-          tooltip: $t('actions.creerUnNouvelElement'),
+          tooltip: t('actions.creerUnNouvelElement'),
           onClick: mockOnCreate,
           testId: 'header-create-action'
         }
@@ -394,23 +395,23 @@ describe('PageHeader', () => {
       // Vérifier que les actions sont bien passées
       expect(actionBar?.actions).toEqual(actions);
       expect(actionBar?.actions).toHaveLength(2);
-      expect(actionBar?.actions?.[0].type).toBe('back');
-      expect(actionBar?.actions?.[1].type).toBe('create');
-      expect(actionBar?.actions?.[0].testId).toBe('header-back-action');
-      expect(actionBar?.actions?.[1].testId).toBe('header-create-action');
+      expect(actionBar?.actions[0].type).toBe('back');
+      expect(actionBar?.actions[1].type).toBe('create');
+      expect(actionBar?.actions[0].testId).toBe('header-back-action');
+      expect(actionBar?.actions[1].testId).toBe('header-create-action');
     });
 
     it('devrait gérer les actions avec états loading et disabled', () => {
       const actions: ActionConfig[] = [
         {
           type: 'save',
-          tooltip: $t('common.actions.save'),
+          tooltip: t('common.actions.save'),
           onClick: vi.fn(),
           loading: true
         },
         {
           type: 'delete',
-          tooltip: $t('common.actions.delete'),
+          tooltip: t('common.actions.delete'),
           onClick: vi.fn(),
           disabled: true
         }
@@ -425,8 +426,8 @@ describe('PageHeader', () => {
       const actionBar = header.children.flexContainer.children.actionBar;
 
       // Vérifier que les états sont préservés
-      expect(actionBar?.actions?.[0].loading).toBe(true);
-      expect(actionBar?.actions?.[1].disabled).toBe(true);
+      expect(actionBar?.actions[0].loading).toBe(true);
+      expect(actionBar?.actions[1].disabled).toBe(true);
       expect(shouldShowActionBar(actions)).toBe(true);
     });
 
@@ -443,12 +444,12 @@ describe('PageHeader', () => {
     });
   });
 
-  describe($t('common.structureFlexEtPositionnementDesElements'), () => {
+  describe(t('common.structureFlexEtPositionnementDesElements'), () => {
     it('devrait positionner le titre à gauche et les actions à droite', () => {
       const actions: ActionConfig[] = [
         {
           type: 'create',
-          tooltip: $t('navigation.breadcrumbs.create'),
+          tooltip: t('navigation.breadcrumbs.create'),
           onClick: vi.fn()
         }
       ];
@@ -460,7 +461,7 @@ describe('PageHeader', () => {
 
       const header = createMockPageHeader(props);
       const flexContainer = header.children.flexContainer;
-      
+
       // Vérifier que le conteneur a les bonnes classes flex
       expect(validateFlexStructure(flexContainer)).toBe(true);
       expect(flexContainer.children.titleArea).toBeDefined();
@@ -488,12 +489,12 @@ describe('PageHeader', () => {
 
       const header = createMockPageHeader(props);
       const titleArea = header.children.flexContainer.children.titleArea;
-      
+
       // Vérifier que titre et sous-titre sont dans le même conteneur
       expect(titleArea.title).toBeDefined();
       expect(titleArea.subtitle).toBeDefined();
       expect(titleArea.title.textContent).toBe('Test Title');
-      expect(titleArea.subtitle?.textContent).toBe('Test Subtitle');
+      expect(titleArea?.subtitle.textContent).toBe('Test Subtitle');
     });
 
     it('devrait avoir les bonnes classes CSS pour le titre', () => {
@@ -531,35 +532,35 @@ describe('PageHeader', () => {
     });
   });
 
-  describe($t('common.integrationCompleteAvecBreadcrumbEtActions'), () => {
+  describe(t('common.integrationCompleteAvecBreadcrumbEtActions'), () => {
     it('devrait afficher tous les éléments ensemble correctement', () => {
       const breadcrumbItems = [
         { label: 'Dashboard', href: '/dashboard' },
-        { label: $t('navigation.plan.businessPlans'), href: '/business-plans' },
+        { label: t('navigation.plan.businessPlans'), href: '/business-plans' },
         { label: 'Current Plan' }
       ];
 
       const actions: ActionConfig[] = [
         {
           type: 'back',
-          tooltip: $t('common.actions.back'),
+          tooltip: t('common.actions.back'),
           onClick: vi.fn()
         },
         {
           type: 'edit',
-          tooltip: $t('common.actions.edit'),
+          tooltip: t('common.actions.edit'),
           onClick: vi.fn()
         },
         {
           type: 'delete',
-          tooltip: $t('actions.supprimer'),
+          tooltip: t('actions.supprimer'),
           onClick: vi.fn()
         }
       ];
 
       const props: PageHeaderProps = {
-        title: $t('domains.businessPlanDetails'),
-        subtitle: $t('common.planStrategique20242026'),
+        title: t('domains.businessPlanDetails'),
+        subtitle: t('common.planStrategique20242026'),
         breadcrumbItems,
         actions
       };
@@ -568,15 +569,15 @@ describe('PageHeader', () => {
 
       // Vérifier que tous les éléments sont présents
       expect(header.children.flexContainer.children.titleArea.title.textContent).toBe('Business Plan Details');
-      expect(header.children.flexContainer.children.titleArea.subtitle?.textContent).toBe('Plan stratégique 2024-2026');
+      expect(header.children.flexContainer.children.titleArea?.subtitle.textContent).toBe('Plan stratégique 2024-2026');
       expect(header.children.breadcrumb).not.toBeNull();
-      expect(header.children.breadcrumb?.breadcrumbItems).toEqual(breadcrumbItems);
-      expect(header.children.flexContainer.children.actionBar?.actions).toEqual(actions);
+      expect(header.children?.breadcrumb.breadcrumbItems).toEqual(breadcrumbItems);
+      expect(header.children.flexContainer.children?.actionBar.actions).toEqual(actions);
     });
 
     it('devrait maintenir la hiérarchie correcte des éléments', () => {
       const breadcrumbItems = [{ label: 'Home', href: '/' }];
-      const actions: ActionConfig[] = [{ type: 'back', tooltip: $t('actions.retour'), onClick: vi.fn() }];
+      const actions: ActionConfig[] = [{ type: 'back', tooltip: t('actions.retour'), onClick: vi.fn() }];
 
       const props: PageHeaderProps = {
         title: 'Test Title',
@@ -585,13 +586,13 @@ describe('PageHeader', () => {
       };
 
       const header = createMockPageHeader(props);
-      
+
       // Vérifier que tous les éléments sont présents dans la bonne structure
       expect(header.children.breadcrumb).not.toBeNull();
       expect(header.children.flexContainer).toBeDefined();
       expect(header.children.flexContainer.children.titleArea).toBeDefined();
       expect(header.children.flexContainer.children.actionBar).not.toBeNull();
-      
+
       // Vérifier que la structure logique est respectée
       // Le breadcrumb est au niveau racine, le flex container contient titre et actions
       expect(validateBreadcrumbStructure(header.children.breadcrumb)).toBe(true);
@@ -608,9 +609,9 @@ describe('PageHeader', () => {
           { label: 'Current' }
         ],
         actions: [
-          { type: 'delete', tooltip: $t('common.actions.delete'), onClick: vi.fn() },
-          { type: 'edit', tooltip: $t('navigation.breadcrumbs.edit'), onClick: vi.fn() },
-          { type: 'create', tooltip: $t('actions.creer'), onClick: vi.fn() }
+          { type: 'delete', tooltip: t('common.actions.delete'), onClick: vi.fn() },
+          { type: 'edit', tooltip: t('navigation.breadcrumbs.edit'), onClick: vi.fn() },
+          { type: 'create', tooltip: t('actions.creer'), onClick: vi.fn() }
         ],
         className: 'custom-header-class'
       };
@@ -621,21 +622,21 @@ describe('PageHeader', () => {
       expect(validateHeaderStructure(header)).toBe(true);
       expect(header.className).toContain('custom-header-class');
       expect(header.children.breadcrumb).not.toBeNull();
-      expect(header.children.breadcrumb?.breadcrumbItems).toHaveLength(3);
+      expect(header.children?.breadcrumb.breadcrumbItems).toHaveLength(3);
       expect(header.children.flexContainer.children.titleArea.title.textContent).toBe('Complete Test');
-      expect(header.children.flexContainer.children.titleArea.subtitle?.textContent).toBe('With all elements');
-      expect(header.children.flexContainer.children.actionBar?.actions).toHaveLength(3);
+      expect(header.children.flexContainer.children.titleArea?.subtitle.textContent).toBe('With all elements');
+      expect(header.children.flexContainer.children?.actionBar.actions).toHaveLength(3);
     });
   });
 
-  describe($t('common.accessibilite'), () => {
+  describe(t('common.accessibilite'), () => {
     it('devrait avoir les attributs ARIA appropriés', () => {
       const props: PageHeaderProps = {
         title: 'Test Title'
       };
 
       const header = createMockPageHeader(props);
-      
+
       expect(header.tagName).toBe('HEADER');
       expect(header['data-test-id']).toBe('page-header');
     });
@@ -689,8 +690,8 @@ describe('PageHeader', () => {
 
   describe('Cas limites et robustesse', () => {
     it('devrait gérer un titre très long', () => {
-      const longTitle = $t('forms.ceciEstUnTitreTresTresTresLongQuiPourraitPotentiellementCauserDesProblemesDeMiseEnPageSiLeComposantN') + est pas bien conçu';
-      
+      const longTitle = t('forms.ceciEstUnTitreTresTresTresLongQuiPourraitPotentiellementCauserDesProblemesDeMiseEnPageSiLeComposantN') + 'est pas bien conçu';
+
       const props: PageHeaderProps = {
         title: longTitle
       };
@@ -703,8 +704,8 @@ describe('PageHeader', () => {
     });
 
     it('devrait gérer un sous-titre très long', () => {
-      const longSubtitle = $t('forms.ceciEstUnSousTitreExtremementLongQuiTesteLaCapaciteDuComposantAGererDesTextesDeLongueurInhabituelleSansCasserLaMiseEnPage');
-      
+      const longSubtitle = t('forms.ceciEstUnSousTitreExtremementLongQuiTesteLaCapaciteDuComposantAGererDesTextesDeLongueurInhabituelleSansCasserLaMiseEnPage');
+
       const props: PageHeaderProps = {
         title: 'Title',
         subtitle: longSubtitle
@@ -742,14 +743,14 @@ describe('PageHeader', () => {
 
     it('devrait gérer de nombreuses actions', () => {
       const manyActions: ActionConfig[] = [
-        { type: 'delete', tooltip: $t('actions.supprimer'), onClick: vi.fn() },
-        { type: 'info', tooltip: $t('common.actions.info'), onClick: vi.fn() },
+        { type: 'delete', tooltip: t('actions.supprimer'), onClick: vi.fn() },
+        { type: 'info', tooltip: t('common.actions.info'), onClick: vi.fn() },
         { type: 'view', tooltip: 'Voir', onClick: vi.fn() },
-        { type: 'download', tooltip: $t('common.actions.download'), onClick: vi.fn() },
-        { type: 'edit', tooltip: $t('actions.modifier'), onClick: vi.fn() },
+        { type: 'download', tooltip: t('common.actions.download'), onClick: vi.fn() },
+        { type: 'edit', tooltip: t('actions.modifier'), onClick: vi.fn() },
         { type: 'back', tooltip: 'Retour', onClick: vi.fn() },
-        { type: 'save', tooltip: $t('common.save'), onClick: vi.fn() },
-        { type: 'create', tooltip: $t('common.actions.create'), onClick: vi.fn() }
+        { type: 'save', tooltip: t('common.save'), onClick: vi.fn() },
+        { type: 'create', tooltip: t('common.actions.create'), onClick: vi.fn() }
       ];
 
       const props: PageHeaderProps = {
@@ -799,7 +800,7 @@ describe('PageHeader', () => {
     });
   });
 
-  describe($t('common.logiqueDeRenduConditionnel'), () => {
+  describe(t('common.logiqueDeRenduConditionnel'), () => {
     it('devrait correctement déterminer quand afficher le sous-titre', () => {
       expect(shouldShowSubtitle('Valid subtitle')).toBe(true);
       expect(shouldShowSubtitle('')).toBe(false);
@@ -824,7 +825,7 @@ describe('PageHeader', () => {
       expect(shouldShowActionBar(undefined)).toBe(false);
       expect(shouldShowActionBar([
         { type: 'back', tooltip: 'Retour', onClick: vi.fn() },
-        { type: 'create', tooltip: $t('navigation.breadcrumbs.create'), onClick: vi.fn() }
+        { type: 'create', tooltip: t('navigation.breadcrumbs.create'), onClick: vi.fn() }
       ])).toBe(true);
     });
 
@@ -832,7 +833,7 @@ describe('PageHeader', () => {
       expect(getHeaderClasses()).toBe('bg-base-100 shadow');
       expect(getHeaderClasses('custom-class')).toBe('bg-base-100 shadow custom-class');
       expect(getHeaderClasses('')).toBe('bg-base-100 shadow');
-      
+
       expect(getTitleClasses()).toBe('text-3xl font-bold tracking-tight text-gray-900');
       expect(getSubtitleClasses()).toBe('text-gray-600 mt-2');
       expect(getFlexContainerClasses()).toBe('flex items-center justify-between mt-2');

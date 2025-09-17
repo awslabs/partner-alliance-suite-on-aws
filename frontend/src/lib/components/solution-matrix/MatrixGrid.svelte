@@ -3,7 +3,7 @@
   import type { SolutionMatrix, CellContent } from '$lib/types/solution-matrix';
   import MatrixCell from './MatrixCell.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import { logger } from "$lib/utils/logger";
+
   import { calculateVotingColors } from '$lib/utils/voting-colors';
   import { _, translate } from '$lib/i18n';
 
@@ -127,10 +127,7 @@
     dispatch('voteHorizontal', { index });
   }
 
-  function handleResetVotes() {
-    if (readonly) return;
-    dispatch('resetVotes');
-  }
+
 
   // Gestion des reset individuels
   function handleResetVerticalVotes(index: number) {
@@ -228,8 +225,8 @@
                   <button
                     on:click={() => startEditingVertical(index)}
                     class="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
-                    title={$t('common.actions.edit')}
-                    aria-label=$t('actions.modifierLeGroupeDeClients')
+                    title={$_('common.actions.edit')}
+                    aria-label={$_('actions.modifierLeGroupeDeClients')}
                   >
                     <Icon name="edit" size="xs" />
                   </button>
@@ -237,8 +234,8 @@
                     <button
                       on:click={() => removeVertical(index)}
                       class="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
-                      title={$t('common.actions.delete')}
-                      aria-label=$t('actions.supprimerLeGroupeDeClients')
+                      title={$_('common.actions.delete')}
+                      aria-label={$_('actions.supprimerLeGroupeDeClients')}
                     >
                       <Icon name="trash" size="xs" />
                     </button>
@@ -260,7 +257,7 @@
                 <button
                   on:click={() => handleResetVerticalVotes(index)}
                   class="p-1 text-gray-300 hover:text-red-400 rounded transition-colors opacity-50 hover:opacity-100"
-                  title=$t('common.remettreAZeroLesVotesDeCetteColonne')
+                  title={$_('common.remettreAZeroLesVotesDeCetteColonne')}
                 >
                   <Icon name="x" size="xs" />
                 </button>
@@ -287,13 +284,13 @@
               on:keydown={handleKeydown}
               on:blur={saveHorizontal}
               class="w-full px-2 py-1 text-sm border-2 border-blue-500 rounded focus:outline-none text-center"
-              placeholder=$t('forms.nomDeLaGammeDeServices')
+              placeholder={$_('forms.nomDeLaGammeDeServices')}
             />
             <div class="flex gap-1">
-              <button on:click={saveHorizontal} class="p-1 text-green-600 hover:bg-green-50 rounded" aria-label$t('common.actions.save')>
+              <button on:click={saveHorizontal} class="p-1 text-green-600 hover:bg-green-50 rounded" aria-label={$_('common.actions.save')}>
                 <Icon name="check" size="xs" />
               </button>
-              <button on:click={cancelHorizontalEdit} class="p-1 text-gray-600 hover:bg-gray-50 rounded" aria-label$t('common.actions.cancel')>
+              <button on:click={cancelHorizontalEdit} class="p-1 text-gray-600 hover:bg-gray-50 rounded" aria-label={$_('common.actions.cancel')}>
                 <Icon name="x" size="xs" />
               </button>
             </div>
@@ -313,8 +310,8 @@
                   <button
                     on:click={() => startEditingHorizontal(horizontalIndex)}
                     class="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
-                    title$t('common.actions.edit')
-                    aria-label=$t('actions.modifierLaGammeDeServices')
+                    title={$_('common.actions.edit')}
+                    aria-label={$_('actions.modifierLaGammeDeServices')}
                   >
                     <Icon name="edit" size="xs" />
                   </button>
@@ -322,8 +319,8 @@
                     <button
                       on:click={() => removeHorizontal(horizontalIndex)}
                       class="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
-                      title$t('common.actions.delete')
-                      aria-label=$t('actions.supprimerLaGammeDeServices')
+                      title={$_('common.actions.delete')}
+                      aria-label={$_('actions.supprimerLaGammeDeServices')}
                     >
                       <Icon name="trash" size="xs" />
                     </button>
@@ -345,7 +342,7 @@
                 <button
                   on:click={() => handleResetHorizontalVotes(horizontalIndex)}
                   class="p-1 text-gray-300 hover:text-red-400 rounded transition-colors opacity-50 hover:opacity-100"
-                  title=$t('common.remettreAZeroLesVotesDeCetteLigne')
+                  title={$_('common.remettreAZeroLesVotesDeCetteLigne')}
                 >
                   <Icon name="x" size="xs" />
                 </button>

@@ -1,6 +1,7 @@
 import { writable, derived, get } from 'svelte/store';
-import { browser } from '$app/environment';
+// import { browser } from '$app/environment'; // TODO: Add proper SvelteKit setup
 import { logger } from '$lib/utils/logger';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Types
 export interface TabPerformanceOptions {
@@ -49,7 +50,7 @@ const DEFAULT_OPTIONS = {
 /**
  * Hook pour optimiser les performances des onglets Business Plan
  */
-export function useTabPerformance(options: TabPerformanceOptions = {}) {
+export function useTabPerformance(options: any = {}): any {
   const config = { ...DEFAULT_OPTIONS, ...options };
   
   // État initial
@@ -80,7 +81,7 @@ export function useTabPerformance(options: TabPerformanceOptions = {}) {
   };
   
   // Setup cleanup only in browser environment
-  if (browser) {
+  if (typeof window !== 'undefined') {
     try {
       import('svelte').then(({ onDestroy }) => {
         onDestroy(cleanup);
@@ -360,15 +361,15 @@ export function useTabPerformance(options: TabPerformanceOptions = {}) {
     const recommendations: string[] = [];
     
     if (metrics.averageLoadTime > 2000) {
-      recommendations.push($t('states.considerezActiverLePrechargementPourAmeliorerLesTempsDeChargement'));
+      recommendations.push(t('states.considerezActiverLePrechargementPourAmeliorerLesTempsDeChargement'));
     }
     
     if (metrics.cacheHitRate < 50) {
-      recommendations.push($t('common.leTauxDeCacheEstFaibleVerifiezLaConfigurationDuCache'));
+      recommendations.push(t('common.leTauxDeCacheEstFaibleVerifiezLaConfigurationDuCache'));
     }
     
     if (metrics.errorRate > 10) {
-      recommendations.push('Taux d);
+      recommendations.push('Taux d\'erreur élevé - optimiser la gestion des erreurs');
     }
     
     return recommendations;

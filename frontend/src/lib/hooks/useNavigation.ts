@@ -1,4 +1,3 @@
-import { onMount } from 'svelte';
 import { page } from '$app/stores';
 import { NavigationService } from '$lib/services/navigation.service';
 import { derived } from 'svelte/store';
@@ -6,19 +5,19 @@ import { derived } from 'svelte/store';
 /**
  * Hook pour gérer la navigation contextuelle Business Plan
  */
-export function useBusinessPlanNavigation() {
+export function useBusinessPlanNavigation(): any {
   // Store dérivé pour les paramètres de contexte
-  const contextParams = derived(page, ($page) => 
+  const contextParams = derived(page, ($page: any) => 
     NavigationService.extractContextFromUrl($page.url)
   );
 
   // Store dérivé pour vérifier si on est sur une page d'édition
-  const isEditPage = derived(page, ($page) => 
+  const isEditPage = derived(page, ($page: any) => 
     NavigationService.isBusinessPlanEditPage($page.route.id || '')
   );
 
   // Store dérivé pour obtenir le type d'édition
-  const editType = derived(page, ($page) => 
+  const editType = derived(page, ($page: any) => 
     NavigationService.getEditTypeFromUrl($page.route.id || '')
   );
 
@@ -71,7 +70,7 @@ export function useBusinessPlanNavigation() {
 /**
  * Hook pour gérer la persistance de l'onglet actif
  */
-export function useTabPersistence(businessPlanId: string) {
+export function useTabPersistence(businessPlanId: string): any {
   /**
    * Met à jour l'onglet actif dans l'URL
    */
@@ -106,7 +105,7 @@ export function useTabPersistence(businessPlanId: string) {
 /**
  * Hook pour gérer les breadcrumbs
  */
-export function useBreadcrumb(businessPlanTitle: string, activeTab?: string) {
+export function useBreadcrumb(businessPlanTitle: string, activeTab: 'swot' | 'matrix' | 'roadmap' = 'swot'): any {
   const breadcrumbItems = derived(
     [page],
     ([$page]) => {

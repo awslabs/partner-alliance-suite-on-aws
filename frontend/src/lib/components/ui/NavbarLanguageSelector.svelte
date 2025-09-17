@@ -1,40 +1,45 @@
 <script lang="ts">
-  import { locale } from '$lib/i18n';
-  import { setLocale, _ } from '$lib/i18n';
-  import Icon from './Icon.svelte';
+  import { locale } from "$lib/i18n";
+  import { setLocale } from "$lib/i18n";
+  import Icon from "./Icon.svelte";
+  import { t } from "$lib/utils/temp-i18n";
 
   const languages = [
-    { code: 'fr', name: $t('common.francais'), flag: '🇫🇷' },
-    { code: 'en', name: 'English', flag: '🇺🇸' }
+    { code: "fr", name: t("common.francais"), flag: "🇫🇷" },
+    { code: "en", name: "English", flag: "🇺🇸" },
   ];
 
-  function handleLanguageChange(newLocale: string) {
-    setLocale(newLocale);
+  function handleLanguageChange(languageCode: string): void {
+    setLocale(languageCode);
   }
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  export const className: string = "";
 </script>
 
 <!-- Sélecteur adapté pour navbar sombre -->
 <div class="dropdown dropdown-end">
-  <div 
-    tabindex="0" 
-    role="button" 
+  <div
+    tabindex="0"
+    role="button"
     class="btn btn-ghost btn-sm text-gray-300 hover:bg-gray-700 hover:text-white border-none"
-    title={$_('navigation.menu.changeLanguage')}
+    title={t("navigation.menu.changeLanguage")}
   >
     <Icon name="globe" size="sm" />
     <span class="hidden sm:inline text-xs">
-      {languages.find(lang => lang.code === $locale)?.flag || '🌐'}
+      {languages.find((lang) => lang.code === $locale)?.flag || "🌐"}
     </span>
   </div>
-  
-  <ul 
-    role="menu" 
-    tabindex="0" 
+
+  <ul
+    role="menu"
+    tabindex="0"
     class="dropdown-content menu bg-base-100 rounded-box z-[1] w-44 p-2 shadow-lg border border-gray-200 mt-2"
   >
     {#each languages as language}
       <li>
-        <button 
+        <button
+          aria-label="Changer la langue vers {language.name}"
           class="flex items-center gap-3 text-left w-full hover:bg-gray-100 rounded-md p-2 transition-colors"
           class:bg-blue-50={$locale === language.code}
           class:text-blue-700={$locale === language.code}

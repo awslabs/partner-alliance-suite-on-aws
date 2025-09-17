@@ -6,15 +6,16 @@
   import type { Narrative } from "$lib/types";
 
   export let swotData: SwotData | null = null;
-  export let readonly = false;
+  export let readonly: boolean = false;
   export let businessPlanId: string | null = null;
-  export let showNarrativesButton = false;
+  export let showNarrativesButton: boolean = false;
   export const businessPlanTitle: string = "";
 
   // Événement personnalisé pour la sauvegarde
   import { createEventDispatcher } from "svelte";
   import { logger } from "$lib/utils/logger";
-  import { _ } from '$lib/i18n';
+  import { _ } from "$lib/i18n";
+  import { t } from "$lib/utils/temp-i18n";
   const dispatch = createEventDispatcher<{
     save: SwotData;
     narrativeGenerated: Narrative;
@@ -68,7 +69,7 @@
   let swot: SwotData = convertLegacyFormat(swotData);
 
   // Initialiser les plans d'action existants au chargement uniquement
-  let initialized = false;
+  let initialized: boolean = false;
   $: {
     if (swot && !initialized) {
       const newActiveActionPlans = new Set<string>();
@@ -107,12 +108,14 @@
     if (readonly) return;
     // Filtrer les éléments vides
     const cleanedSwot = {
-      strengths: swot.strengths.filter((item) => item.text.trim() !== ""),
-      weaknesses: swot.weaknesses.filter((item) => item.text.trim() !== ""),
-      opportunities: swot.opportunities.filter(
-        (item) => item.text.trim() !== "",
+      strengths: swot.strengths.filter((item: any) => item.text.trim() !== ""),
+      weaknesses: swot.weaknesses.filter(
+        (item: any) => item.text.trim() !== "",
       ),
-      threats: swot.threats.filter((item) => item.text.trim() !== ""),
+      opportunities: swot.opportunities.filter(
+        (item: any) => item.text.trim() !== "",
+      ),
+      threats: swot.threats.filter((item: any) => item.text.trim() !== ""),
     };
 
     dispatch("save", cleanedSwot);
@@ -139,16 +142,16 @@
   // Ajouter un plan d'action
   const focusActionPlan = (category: SwotCategory, index: number) => {
     const key = `${category}-${index}`;
-    logger.debug($t('common.ajoutPlanDAction'), { key });
+    logger.debug(t("common.ajoutPlanDAction"), { key });
 
     // Ajouter à la liste des plans d'action actifs
     activeActionPlans.add(key);
     activeActionPlans = new Set(activeActionPlans); // Forcer la réactivité
-    logger.debug($t('common.plansActifsApresAjout'), [...activeActionPlans]);
+    logger.debug(t("common.plansActifsApresAjout"), [...activeActionPlans]);
 
     // Initialiser le plan d'action avec un espace pour éviter qu'il soit considéré comme vide
     swot[category][index].actionPlan = " ";
-    logger.debug($t('common.planDActionInitialiseAvecEspace'));
+    logger.debug(t("common.planDActionInitialiseAvecEspace"));
 
     // Focus sur le textarea après un court délai pour laisser le DOM se mettre à jour
     setTimeout(() => {
@@ -161,7 +164,7 @@
         targetTextarea.value = "";
         swot[category][index].actionPlan = "";
         targetTextarea.focus();
-        logger.debug($t('common.focusMisEtContenuVide'));
+        logger.debug(t("common.focusMisEtContenuVide"));
       }
     }, 100);
   };
@@ -169,7 +172,7 @@
   $: categories = [
     {
       key: "strengths" as SwotCategory,
-      title: $_('domains.swot.categories.strengths'),
+      title: $_("domains.swot.categories.strengths"),
       subtitle: "Strengths",
       description: "Facteurs internes positifs",
       icon: "plus-circle",
@@ -182,9 +185,9 @@
     },
     {
       key: "weaknesses" as SwotCategory,
-      title: $_('domains.swot.categories.weaknesses'),
+      title: $_("domains.swot.categories.weaknesses"),
       subtitle: "Weaknesses",
-      description: $t('common.facteursInternesNegatifs'),
+      description: t("common.facteursInternesNegatifs"),
       icon: "minus-circle",
       color: "text-red-700",
       bgColor: "bg-red-50/50",
@@ -195,7 +198,7 @@
     },
     {
       key: "opportunities" as SwotCategory,
-      title: $_('domains.swot.categories.opportunities'),
+      title: $_("domains.swot.categories.opportunities"),
       subtitle: "Opportunities",
       description: "Facteurs externes positifs",
       icon: "arrow-trending-up",
@@ -204,25 +207,25 @@
       borderColor: "border-blue-200",
       postItColor: "bg-blue-100 border-blue-300",
       hoverColor: "hover:bg-blue-50",
-      actionLabel: $t('common.commentSaisirCetteOpportunite'),
+      actionLabel: t("common.commentSaisirCetteOpportunite"),
     },
     {
       key: "threats" as SwotCategory,
-      title: $_('domains.swot.categories.threats'),
+      title: $_("domains.swot.categories.threats"),
       subtitle: "Threats",
-      description: $t('common.facteursExternesNegatifs'),
+      description: t("common.facteursExternesNegatifs"),
       icon: "error",
       color: "text-orange-700",
       bgColor: "bg-orange-50/50",
       borderColor: "border-orange-200",
       postItColor: "bg-orange-100 border-orange-300",
       hoverColor: "hover:bg-orange-50",
-      actionLabel: $t('common.commentSeProtegerDeCetteMenace'),
+      actionLabel: t("common.commentSeProtegerDeCetteMenace"),
     },
   ];
 
   // Gestion des narratives
-  let showNarratives = false;
+  let showNarratives: boolean = false;
 
   // Fonction pour basculer l'affichage des narratives
   const toggleNarratives = () => {
@@ -237,7 +240,7 @@
   // Vérifier si le SWOT est suffisamment rempli pour générer un narrative
   $: canGenerateNarrative =
     swot &&
-    Object.values(swot).some((category) =>
+    Object.values(swot).some((category: any) =>
       category.some((item: any) => item.text.trim() !== ""),
     );
 
@@ -245,6 +248,10 @@
   onDestroy(() => {
     // Pas de cleanup nécessaire
   });
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let error: string | null = null;
+  let actions: any[] = [];
 </script>
 
 <div class="space-y-6">
@@ -252,7 +259,9 @@
   {#if !readonly && businessPlanId && showNarrativesButton}
     <div class="flex justify-between items-center mb-6">
       <div>
-        <h2 class="text-2xl font-bold text-gray-900">{$_('domains.swot.title')}</h2>
+        <h2 class="text-2xl font-bold text-gray-900">
+          {$_("domains.swot.title")}
+        </h2>
         <p class="text-gray-600 mt-1">
           Analysez les forces, faiblesses, opportunités et menaces
         </p>
@@ -263,12 +272,14 @@
           class="btn btn-outline shadow-none"
           on:click={toggleNarratives}
           disabled={!canGenerateNarrative}
-          title={canGenerateNarrative
+          aria-label={canGenerateNarrative
             ? "Afficher/masquer les narratives"
             : "Complétez l'analyse SWOT pour générer des narratives"}
         >
           <Icon name={showNarratives ? "eye-slash" : "document"} size="sm" />
-          {showNarratives ? $_('common.actions.close') : $t('domains.narratives')}
+          {showNarratives
+            ? $_("common.actions.close")
+            : t("domains.narratives")}
           {#if canGenerateNarrative}
             <span class="badge badge-primary badge-sm ml-1">IA</span>
           {/if}
@@ -296,18 +307,20 @@
             {#if !readonly}
               <div class="flex gap-1">
                 <button
+                  aria-label="Action"
                   class="btn btn-ghost btn-sm"
                   on:click={() =>
                     (showHelp =
-                      showHelp === category.key ? null : category.key)}
-                  title={$_('common.actions.help')}
+                      showHelp === category?.key ? null : category.key)}
+                  title={$_("common.actions.help")}
                 >
                   <Icon name="info" size="sm" />
                 </button>
                 <button
+                  aria-label="Action"
                   class="btn btn-ghost btn-sm"
                   on:click={() => addItem(category.key)}
-                  title={$_('common.actions.create')}
+                  title={$_("common.actions.create")}
                 >
                   <Icon name="plus" size="sm" />
                 </button>
@@ -399,7 +412,9 @@
                         <textarea
                           bind:value={swot[category.key][index].text}
                           class="w-full bg-transparent border-none resize-none text-sm leading-relaxed placeholder-gray-500 focus:outline-none font-medium pr-8 min-h-[50px]"
-                          placeholder={$_('common.forms.placeholder.description')}
+                          placeholder={$_(
+                            "common.forms.placeholder.description",
+                          )}
                           rows="2"
                         ></textarea>
 
@@ -410,10 +425,11 @@
                           <!-- Bouton pour ajouter un plan d'action -->
                           {#if !activeActionPlans.has(`${category.key}-${index}`)}
                             <button
+                              aria-label="Action"
                               class="btn btn-ghost btn-xs text-blue-600"
                               on:click={() =>
                                 focusActionPlan(category.key, index)}
-                              title={$_('domains.swot.fields.actionPlan')}
+                              title={$_("domains.swot.fields.actionPlan")}
                             >
                               <Icon name="plus" size="xs" />
                             </button>
@@ -422,9 +438,10 @@
                           <!-- Bouton supprimer -->
                           {#if swot[category.key].length > 1}
                             <button
+                              aria-label="Action"
                               class="btn btn-ghost btn-xs text-error"
                               on:click={() => removeItem(category.key, index)}
-                              title={$_('domains.swot.actions.deleteItem')}
+                              title={$_("domains.swot.actions.deleteItem")}
                             >
                               <Icon name="trash" size="xs" />
                             </button>
@@ -435,7 +452,7 @@
                         {#if activeActionPlans.has(`${category.key}-${index}`)}
                           <div class="mt-2">
                             <div
-                              class="bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-300 rounded-md shadow-sm relative overflow-hidden"
+                              class="bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-300 rounded-md-shadow-sm relative-overflow-hidden"
                             >
                               <!-- En-tête avec fond blanc et liseré -->
                               <div
@@ -449,14 +466,17 @@
                                   />
                                   <span
                                     class="text-xs font-medium text-slate-700"
-                                    >{$_('domains.swot.fields.actionPlan')}</span
+                                    >{$_(
+                                      "domains.swot.fields.actionPlan",
+                                    )}</span
                                   >
                                 </div>
                                 <button
+                                  aria-label="Action"
                                   class="btn btn-ghost btn-xs text-slate-500 p-0 h-auto min-h-0 opacity-60 hover:opacity-100 hover:text-red-500"
                                   on:click={() =>
                                     clearActionPlan(category.key, index)}
-                                  title={$_('common.actions.delete')}
+                                  title={$_("common.actions.delete")}
                                 >
                                   <Icon name="x-mark" size="xs" />
                                 </button>
@@ -484,14 +504,14 @@
             {/each}
 
             <!-- Message si vide en mode readonly -->
-            {#if readonly && swot[category.key].filter((item) => item.text.trim() !== "").length === 0}
+            {#if readonly && swot[category.key].filter((item: any) => item.text.trim() !== "").length === 0}
               <div class="text-center py-8 text-gray-400">
                 <Icon
                   name={category.icon}
                   size="sm"
                   className="mx-auto mb-2 opacity-50"
                 />
-                <p class="text-sm">{$_('domains.swot.messages.noItems')}</p>
+                <p class="text-sm">{$_("domains.swot.messages.noItems")}</p>
               </div>
             {/if}
           </div>

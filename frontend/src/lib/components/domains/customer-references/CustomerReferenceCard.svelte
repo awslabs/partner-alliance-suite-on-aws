@@ -2,7 +2,7 @@
   import { createEventDispatcher } from "svelte";
   import type { CustomerReference } from "$lib/types/domains.types";
   import Icon from "$lib/components/ui/Icon.svelte";
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from "$lib/utils/temp-i18n";
 
   const dispatch = createEventDispatcher();
 
@@ -36,13 +36,13 @@
   const getStatusLabel = (status: string) => {
     switch (status) {
       case "active":
-        return t('common.states.active');
+        return t("common.states.active");
       case "inactive":
-        return t('common.states.inactive');
+        return t("common.states.inactive");
       case "pending":
-        return t('common.states.pending');
+        return t("common.states.pending");
       case "archived":
-        return t('common.states.archived');
+        return t("common.states.archived");
       default:
         return status;
     }
@@ -63,12 +63,9 @@
     }).format(amount);
   };
 
-
-
-
   // Auto-generated variable declarations to fix TypeScript errors
   let error: string | null = null;
-  export let className: string = '';
+  export const className: string = "";
 </script>
 
 <!-- Header avec logo et informations principales -->
@@ -105,13 +102,16 @@
   </div>
   <div class="justify-end flex gap-2">
     <div class="badge bg-accent">
-      {reference?.isPublic ? "Public" : t('common.prive')}
+      {reference?.isPublic ? "Public" : t("common.prive")}
     </div>
   </div>
 </div>
 
 <!-- Statut de la reference -->
-<div role="alert" class="mt-8 mx-auto w-1/3 alert {getStatusBadgeClass(reference.status)}">
+<div
+  role="alert"
+  class="mt-8 mx-auto w-1/3 alert {getStatusBadgeClass(reference.status)}"
+>
   <span>{getStatusLabel(reference.status)}</span>
 </div>
 
@@ -159,7 +159,6 @@
 
     <span class="italic">Afin de répondre aux enjeux suivants :</span>
     <p class="border-l-2 border-accent pl-2">{reference.description}</p>
-
   </div>
 </div>
 
@@ -180,7 +179,9 @@
   <div class="card-body text-white">
     <h3 class="card-title">Témoignage</h3>
     {#if reference.testimonial}
-      <p class="border-l-2 border-accent pl-2 italic text-lg text-justify">{reference.testimonial}</p>
+      <p class="border-l-2 border-accent pl-2 italic text-lg text-justify">
+        {reference.testimonial}
+      </p>
     {/if}
   </div>
 </div>
@@ -229,12 +230,20 @@
 {#if showActions}
   <div class="mt-8 mx-auto w-1/3">
     <div class="flex justify-end gap-2">
-      <button class="btn btn-sm btn-outline btn-primary" on:click={handleEdit} aria-label="Action">
+      <button
+        class="btn btn-sm btn-outline btn-primary"
+        on:click={handleEdit}
+        aria-label="Modifier la référence client"
+      >
         <Icon name="edit" />
         Modifier
       </button>
 
-      <button class="btn btn-sm btn-outline btn-error" on:click={handleDelete} aria-label="Action">
+      <button
+        class="btn btn-sm btn-outline btn-error"
+        on:click={handleDelete}
+        aria-label="Supprimer la référence client"
+      >
         <Icon name="trash" />
         Supprimer
       </button>

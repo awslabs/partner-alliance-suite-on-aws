@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { get } from 'svelte/store';
-import { useErrorHandler, useTabErrorHandler } from './useErrorHandler';
+import { useErrorHandler, useTabErrorHandler, type ErrorHandlerState } from './useErrorHandler';
 import { errorHandlerService } from '$lib/services/error-handler.service';
+import { t } from '$lib/utils/temp-i18n';
 
 // Mock du service
 vi.mock('$lib/services/error-handler.service', () => ({
@@ -33,7 +34,7 @@ describe('useErrorHandler', () => {
   describe('initial state', () => {
     it('should initialize with empty state', () => {
       const { state } = useErrorHandler();
-      const currentState = get(state);
+      const currentState: ErrorHandlerState = get(state);
 
       expect(currentState).toEqual({
         error: null,
@@ -52,8 +53,8 @@ describe('useErrorHandler', () => {
         context: { businessPlanId: 'bp-123' },
         timestamp: new Date(),
         canRetry: true,
-        userMessage: $t('states.erreurDeConnexion'),
-        actionLabel: $t('common.reessayer')
+        userMessage: t('states.erreurDeConnexion'),
+        actionLabel: t('common.reessayer')
       };
 
       (errorHandlerService.enrichError as any).mockReturnValue(mockEnrichedError);
@@ -77,7 +78,7 @@ describe('useErrorHandler', () => {
         maxRetries: 3
       });
 
-      const currentState = get(state);
+      const currentState: ErrorHandlerState = get(state);
       expect(currentState.error).toBe(mockEnrichedError);
     });
 
@@ -89,8 +90,8 @@ describe('useErrorHandler', () => {
         context: {},
         timestamp: new Date(),
         canRetry: true,
-        userMessage: $t('states.erreurDeConnexion'),
-        actionLabel: $t('common.reessayer')
+        userMessage: t('states.erreurDeConnexion'),
+        actionLabel: t('common.reessayer')
       };
 
       (errorHandlerService.enrichError as any).mockReturnValue(mockEnrichedError);
@@ -119,8 +120,8 @@ describe('useErrorHandler', () => {
         context: {},
         timestamp: new Date(),
         canRetry: false,
-        userMessage: $t('common.messages.notFound'),
-        actionLabel: $t('common.actions.create')
+        userMessage: t('common.messages.notFound'),
+        actionLabel: t('common.actions.create')
       };
 
       (errorHandlerService.enrichError as any).mockReturnValue(mockEnrichedError);
@@ -143,7 +144,7 @@ describe('useErrorHandler', () => {
         context: {},
         timestamp: new Date(),
         canRetry: true,
-        userMessage: $t('common.messages.serverError'),
+        userMessage: t('common.messages.serverError'),
         actionLabel: 'Réessayer'
       };
 
@@ -156,7 +157,7 @@ describe('useErrorHandler', () => {
       });
 
       await handleError(
-        new Error('Server error'), 
+        new Error('Server error'),
         mockRetryFunction,
         { operation: 'save', maxRetries: 5 }
       );
@@ -180,7 +181,7 @@ describe('useErrorHandler', () => {
       });
 
       // Simuler un état avec erreur
-      state.update(s => ({
+      state.update((s: ErrorHandlerState) => ({
         ...s,
         error: {
           type: 'NETWORK_ERROR' as const,
@@ -198,7 +199,7 @@ describe('useErrorHandler', () => {
 
       await manualRetry(mockRetryFunction);
 
-      const currentState = get(state);
+      const currentState: ErrorHandlerState = get(state);
       expect(currentState.error).toBeNull();
       expect(currentState.isRetrying).toBe(false);
       expect(mockOnRetrySuccess).toHaveBeenCalled();
@@ -210,7 +211,7 @@ describe('useErrorHandler', () => {
       });
 
       // Simuler un état avec erreur
-      state.update(s => ({
+      state.update((s: ErrorHandlerState) => ({
         ...s,
         error: {
           type: 'NETWORK_ERROR' as const,
@@ -240,7 +241,7 @@ describe('useErrorHandler', () => {
 
       await expect(manualRetry(mockRetryFunction)).rejects.toThrow('Retry failed');
 
-      const currentState = get(state);
+      const currentState: ErrorHandlerState = get(state);
       expect(currentState.error).toBe(mockEnrichedError);
       expect(currentState.isRetrying).toBe(false);
       expect(mockOnRetryFailure).toHaveBeenCalledWith(mockEnrichedError);
@@ -252,7 +253,7 @@ describe('useErrorHandler', () => {
       const { state, clearError } = useErrorHandler();
 
       // Simuler un état avec erreur
-      state.update(s => ({
+      state.update((s: ErrorHandlerState) => ({
         ...s,
         error: {
           type: 'NETWORK_ERROR' as const,
@@ -269,7 +270,7 @@ describe('useErrorHandler', () => {
 
       clearError();
 
-      const currentState = get(state);
+      const currentState: ErrorHandlerState = get(state);
       expect(currentState).toEqual({
         error: null,
         isRetrying: false,
@@ -282,7 +283,7 @@ describe('useErrorHandler', () => {
     it('should return true when error can be retried', () => {
       const { state, canRetry } = useErrorHandler();
 
-      state.update(s => ({
+      state.update((s: ErrorHandlerState) => ({
         ...s,
         error: {
           type: 'NETWORK_ERROR' as const,
@@ -301,7 +302,7 @@ describe('useErrorHandler', () => {
     it('should return false when error cannot be retried', () => {
       const { state, canRetry } = useErrorHandler();
 
-      state.update(s => ({
+      state.update((s: ErrorHandlerState) => ({
         ...s,
         error: {
           type: 'NOT_FOUND' as const,
@@ -310,7 +311,7 @@ describe('useErrorHandler', () => {
           context: {},
           timestamp: new Date(),
           canRetry: false,
-          userMessage: $t('common.ressourceNonTrouvee')
+          userMessage: t('common.ressourceNonTrouvee')
         }
       }));
 
@@ -361,7 +362,7 @@ describe('useErrorHandler', () => {
         context: {},
         timestamp: new Date(),
         canRetry: false,
-        userMessage: $t('common.messages.notFound')
+        userMessage: t('common.messages.notFound')
       };
 
       (errorHandlerService.enrichError as any).mockReturnValue(mockEnrichedError);
@@ -382,8 +383,8 @@ describe('useErrorHandler', () => {
 
 describe('useTabErrorHandler', () => {
   it('should create error handler with tab-specific options', () => {
-    const consoleSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
-    
+    const consoleSpy = vi.spyOn(console, 'info').mockImplementation(() => { });
+
     const { updateOptions } = useTabErrorHandler('bp-123', 'matrix');
 
     // Vérifier que les options par défaut sont correctes

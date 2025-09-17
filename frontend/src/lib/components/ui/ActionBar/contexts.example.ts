@@ -2,8 +2,9 @@
  * Exemples d'utilisation des fonctions utilitaires de contextes d'actions
  */
 
+import { t } from '$lib/utils/temp-i18n';
 import {
-	createListActions,
+  createListActions,
 	createDetailActions,
 	createEditActions,
 	createAdvancedEditActions,
@@ -12,10 +13,11 @@ import {
 	createMatrixActions,
 	createRoadmapActions,
 	createSwotActions
+
 } from './contexts';
 
 // Exemple 1: Page de liste des business plans
-export function getBusinessPlanListActions() {
+export function getBusinessPlanListActions(...args: any[]): any {
 	return createListActions(
 		() => {
 			// Retour au dashboard
@@ -29,10 +31,7 @@ export function getBusinessPlanListActions() {
 }
 
 // Exemple 2: Page de détails d'un business plan
-export function getBusinessPlanDetailActions(
-	businessPlanId: string,
-	deleteLoading: boolean = false
-) {
+export function getBusinessPlanDetailActions(businessPlanId: string, deleteLoading: boolean = false): any {
 	return createDetailActions(
 		() => {
 			// Retour à la liste
@@ -44,7 +43,7 @@ export function getBusinessPlanDetailActions(
 		},
 		async () => {
 			// Supprimer le business plan avec confirmation
-			if (confirm($t('actions.etesVousSurDeVouloirSupprimerCeBusinessPlan'))) {
+			if (confirm(t('actions.etesVousSurDeVouloirSupprimerCeBusinessPlan'))) {
 				// Logique de suppression
 			}
 		},
@@ -55,15 +54,12 @@ export function getBusinessPlanDetailActions(
 }
 
 // Exemple 3: Page d'édition simple d'une référence client
-export function getCustomerReferenceEditActions(
-	saveLoading: boolean = false,
-	hasUnsavedChanges: boolean = false
-) {
+export function getCustomerReferenceEditActions(hasUnsavedChanges: boolean, saveLoading: boolean = false): any {
 	return createEditActions(
 		() => {
 			// Annuler avec vérification des modifications
 			if (hasUnsavedChanges) {
-				if (confirm($t('actions.vousAvezDesModificationsNonSauvegardeesVoulezVousVraimentAnnuler'))) {
+				if (confirm(t('actions.vousAvezDesModificationsNonSauvegardeesVoulezVousVraimentAnnuler'))) {
 					window.history.back();
 				}
 			} else {
@@ -82,7 +78,7 @@ export function getCustomerReferenceEditActions(
 }
 
 // Exemple 4: Page d'édition avancée d'une matrice (avec sauvegarde automatique)
-export function getMatrixAdvancedEditActions() {
+export function getMatrixAdvancedEditActions(...args: any[]): any {
 	return createAdvancedEditActions(() => {
 		// Retour avec sauvegarde automatique
 		window.history.back();
@@ -90,18 +86,11 @@ export function getMatrixAdvancedEditActions() {
 }
 
 // Exemple 5: Actions pour un composant NarrativeBlock
-export function getNarrativeBlockActions(
-	narrativeId: string,
-	states: {
-		deleting: boolean;
-		loadingPrompt: boolean;
-		downloading: boolean;
-	}
-) {
+export function getNarrativeBlockActions(states: any = {}): any {
 	return createNarrativeActions(
 		async () => {
 			// Supprimer le narrative
-			if (confirm($t('actions.supprimerCeNarrativeEtToutesSesVersions'))) {
+			if (confirm(t('actions.supprimerCeNarrativeEtToutesSesVersions'))) {
 			}
 		},
 		() => {
@@ -118,26 +107,19 @@ export function getNarrativeBlockActions(
 }
 
 // Exemple 6: Actions contextuelles pour les références clients
-export function getCustomerReferenceContextActions(
-	context: 'list' | 'detail' | 'edit',
-	referenceId?: string,
-	states?: {
-		saveLoading?: boolean;
-		deleteLoading?: boolean;
-	}
-) {
+export function getCustomerReferenceContextActions(context: 'list' | 'detail' | 'edit', referenceId: string, states: any = {}): any {
 	const handlers = {
 		onBack: () => window.history.back(),
 		onCreate: () => window.location.href = '/dashboard/customer-references/create',
 		onEdit: () => window.location.href = `/dashboard/customer-references/${referenceId}/edit`,
 		onDelete: async () => {
-			if (confirm($t('actions.supprimerCetteReferenceClient'))) {
+			if (confirm(t('actions.supprimerCetteReferenceClient'))) {
 			}
 		},
 		onSave: async () => {
 		},
 		onCancel: () => {
-			if (confirm($t('actions.annulerLesModifications'))) {
+			if (confirm(t('actions.annulerLesModifications'))) {
 				window.history.back();
 			}
 		}
@@ -147,11 +129,7 @@ export function getCustomerReferenceContextActions(
 }
 
 // Exemple 7: Actions pour les roadmaps avec gestion des contextes create/edit
-export function getRoadmapActions(
-	context: 'list' | 'detail' | 'edit' | 'create',
-	roadmapId?: string,
-	matrixId?: string
-) {
+export function getRoadmapActions(context: 'list' | 'detail' | 'edit' | 'create', matrixId: string, roadmapId?: string): any {
 	const handlers = {
 		onBack: () => {
 			if (context === 'create' || context === 'edit') {
@@ -163,13 +141,13 @@ export function getRoadmapActions(
 		onCreate: () => window.location.href = `/dashboard/matrix/${matrixId}/roadmap/create`,
 		onEdit: () => window.location.href = `/dashboard/matrix/${matrixId}/roadmap/${roadmapId}/edit`,
 		onDelete: async () => {
-			if (confirm($t('actions.supprimerCetteRoadmap'))) {
+			if (confirm(t('actions.supprimerCetteRoadmap'))) {
 			}
 		},
 		onSave: async () => {
 		},
 		onCancel: () => {
-			if (confirm($t('actions.annulerLesModifications'))) {
+			if (confirm(t('actions.annulerLesModifications'))) {
 				window.history.back();
 			}
 		}
@@ -179,11 +157,7 @@ export function getRoadmapActions(
 }
 
 // Exemple 8: Actions SWOT avec différents contextes
-export function getSwotActions(
-	context: 'edit' | 'advanced-edit',
-	businessPlanId?: string,
-	saveLoading: boolean = false
-) {
+export function getSwotActions(context: 'edit' | 'advanced-edit', businessPlanId?: string, saveLoading: boolean = false): any {
 	const handlers = {
 		onBack: () => {
 			if (businessPlanId) {
@@ -195,7 +169,7 @@ export function getSwotActions(
 		onSave: async () => {
 		},
 		onCancel: () => {
-			if (confirm($t('actions.annulerLesModificationsDuSwot'))) {
+			if (confirm(t('actions.annulerLesModificationsDuSwot'))) {
 				window.history.back();
 			}
 		}
@@ -208,11 +182,7 @@ export function getSwotActions(
 }
 
 // Exemple 9: Utilisation avec des états réactifs (pour Svelte)
-export function createReactiveActions(
-	context: string,
-	loadingStates: Record<string, boolean>,
-	disabledStates: Record<string, boolean>
-) {
+export function createReactiveActions(loadingStates: any = {}, disabledStates: any = {}): any {
 	// Exemple d'utilisation avec des stores Svelte
 	return createDetailActions(
 		() => console.log('Back'),
@@ -227,7 +197,7 @@ export function createReactiveActions(
 }
 
 // Exemple 10: Actions avec gestion d'erreurs
-export function createActionsWithErrorHandling() {
+export function createActionsWithErrorHandling(...args: any[]): any {
 	return createEditActions(
 		() => {
 			try {
