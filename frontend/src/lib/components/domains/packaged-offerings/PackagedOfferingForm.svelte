@@ -10,16 +10,17 @@
   import { PACKAGED_OFFERING_CATEGORIES } from "$lib/types/domains.types";
   import { customerReferencesService } from "$lib/services/customer-references.service";
   import Icon from "$lib/components/ui/Icon.svelte";
+  import { t } from "$lib/utils/temp-i18n";
 
   const dispatch = createEventDispatcher();
 
   // Props
   export let offering: PackagedOffering | null = null;
-  export let loading = false;
+  export let loading: boolean = false;
   export let error: string | null = null;
 
   // Type pour les données du formulaire avec apn requis
-  interface FormData extends Omit<CreatePackagedOfferingRequest, 'apn'> {
+  interface FormData extends Omit<CreatePackagedOfferingRequest, "apn"> {
     apn: {
       ftr: boolean;
       fieldReadyKit: {
@@ -31,7 +32,9 @@
   }
 
   // Fonction pour initialiser/réinitialiser le formulaire
-  const initializeFormData = (offeringData: PackagedOffering | null): FormData => {
+  const initializeFormData = (
+    offeringData: PackagedOffering | null,
+  ): FormData => {
     return {
       name: offeringData?.name || "",
       description: offeringData?.description || "",
@@ -46,26 +49,27 @@
       duration: offeringData?.duration || {
         min: 1,
         max: 4,
-        unit: "weeks"
+        unit: "weeks",
       },
       pricing: offeringData?.pricing || {
         model: "fixed",
         amount: 0,
-        currency: "EUR"
+        currency: "EUR",
       },
       status: offeringData?.status || "draft",
       tags: offeringData?.tags || [],
       documentationUrl: offeringData?.documentationUrl || "",
       salesSheetUrl: offeringData?.salesSheetUrl || "",
-      primaryCustomerReferenceId: offeringData?.primaryCustomerReferenceId || "",
+      primaryCustomerReferenceId:
+        offeringData?.primaryCustomerReferenceId || "",
       customerReferenceIds: offeringData?.customerReferenceIds || [],
       apn: {
         ftr: offeringData?.apn?.ftr || false,
         fieldReadyKit: {
           salesKitUrl: offeringData?.apn?.fieldReadyKit?.salesKitUrl || "",
-          techKitUrl: offeringData?.apn?.fieldReadyKit?.techKitUrl || ""
+          techKitUrl: offeringData?.apn?.fieldReadyKit?.techKitUrl || "",
         },
-        solutionId: offeringData?.apn?.solutionId || ""
+        solutionId: offeringData?.apn?.solutionId || "",
       },
     };
   };
@@ -102,26 +106,56 @@
     }
   }
 
-
   // Validation errors
   let validationErrors: Record<string, string> = {};
 
   // AWS Services options
   const awsServicesOptions = [
-    "EC2", "S3", "RDS", "Lambda", "API Gateway", "CloudFront", "Route 53",
-    "VPC", "IAM", "CloudWatch", "CloudFormation", "ECS", "EKS", "DynamoDB",
-    "SQS", "SNS", "SES", "Cognito", "ElastiCache", "Redshift", "EMR",
-    "Kinesis", "Glue", "Athena", "QuickSight", "SageMaker", "Rekognition",
-    "Comprehend", "Translate", "Polly", "Lex", "Connect", "AppSync",
-    "Step Functions", "EventBridge", "Systems Manager", "Secrets Manager"
+    "EC2",
+    "S3",
+    "RDS",
+    "Lambda",
+    "API Gateway",
+    "CloudFront",
+    "Route 53",
+    "VPC",
+    "IAM",
+    "CloudWatch",
+    "CloudFormation",
+    "ECS",
+    "EKS",
+    "DynamoDB",
+    "SQS",
+    "SNS",
+    "SES",
+    "Cognito",
+    "ElastiCache",
+    "Redshift",
+    "EMR",
+    "Kinesis",
+    "Glue",
+    "Athena",
+    "QuickSight",
+    "SageMaker",
+    "Rekognition",
+    "Comprehend",
+    "Translate",
+    "Polly",
+    "Lex",
+    "Connect",
+    "AppSync",
+    "Step Functions",
+    "EventBridge",
+    "Systems Manager",
+    "Secrets Manager",
   ];
 
   // Status options
   const statusOptions: { value: PackagedOfferingStatus; label: string }[] = [
-    { value: "draft", label: $t('common.actions.draft') },
-    { value: "active", label: $t('common.states.active') },
-    { value: "deprecated", label: $t('common.deprecie') },
-    { value: "archived", label: $t('common.states.archived') },
+    { value: "draft", label: t("common.actions.draft") },
+    { value: "active", label: t("common.states.active") },
+    { value: "deprecated", label: t("common.deprecie") },
+    { value: "archived", label: t("common.states.archived") },
   ];
 
   // Duration units
@@ -130,7 +164,7 @@
     { value: "days", label: "Jours" },
     { value: "weeks", label: "Semaines" },
     { value: "months", label: "Mois" },
-    { value: "tbd", label: $t('common.aDefinir') },
+    { value: "tbd", label: t("common.aDefinir") },
   ];
 
   // Pricing models
@@ -143,9 +177,17 @@
 
   // Target audience options
   const targetAudienceOptions = [
-    "Startups", "PME", $t('common.grandesEntreprises'), "Secteur public",
-    $t('common.developpeurs'), "Architectes", "DevOps", "CTO/DSI",
-    "Équipes techniques", "Business analysts", "Product managers"
+    "Startups",
+    "PME",
+    t("common.grandesEntreprises"),
+    "Secteur public",
+    t("common.developpeurs"),
+    "Architectes",
+    "DevOps",
+    "CTO/DSI",
+    "Équipes techniques",
+    "Business analysts",
+    "Product managers",
   ];
 
   let selectedAwsServices: string[] = [];
@@ -161,7 +203,7 @@
 
   // Variables pour les références clients
   let customerReferences: CustomerReference[] = [];
-  let loadingCustomerReferences = false;
+  let loadingCustomerReferences: boolean = false;
   let customerReferencesError: string | null = null;
 
   // Charger les références clients au montage du composant
@@ -174,14 +216,16 @@
       loadingCustomerReferences = true;
       customerReferencesError = null;
       const response = await customerReferencesService.getCustomerReferences({
-        limit: 100 // Limite maximale autorisée par l'API
+        limit: 100, // Limite maximale autorisée par l'API
         // Pas de filtre par status pour l'instant car cela peut causer des problèmes
       });
-      
+
       // Le service peut retourner soit response.data soit response.items
       customerReferences = response.data || (response as any).items || [];
     } catch (error) {
-      customerReferencesError = $t('common.impossibleDeChargerLesReferencesClients');
+      customerReferencesError = t(
+        "common.impossibleDeChargerLesReferencesClients",
+      );
       customerReferences = [];
     } finally {
       loadingCustomerReferences = false;
@@ -195,21 +239,25 @@
     if (!formData.name.trim()) {
       validationErrors.name = "Le nom de l'offre est requis";
     } else if (formData.name.trim().length < 2) {
-      validationErrors.name = $t('forms.leNomDoitContenirAuMoins2Caracteres');
+      validationErrors.name = t("forms.leNomDoitContenirAuMoins2Caracteres");
     } else if (formData.name.trim().length > 100) {
-      validationErrors.name = $t('forms.leNomNePeutPasDepasser100Caracteres');
+      validationErrors.name = t("forms.leNomNePeutPasDepasser100Caracteres");
     }
 
     if (!formData.description.trim()) {
       validationErrors.description = "La description est requise";
     } else if (formData.description.trim().length < 10) {
-      validationErrors.description = $t('forms.laDescriptionDoitContenirAuMoins10Caracteres');
+      validationErrors.description = t(
+        "forms.laDescriptionDoitContenirAuMoins10Caracteres",
+      );
     } else if (formData.description.trim().length > 2000) {
-      validationErrors.description = $t('forms.laDescriptionNePeutPasDepasser2000Caracteres');
+      validationErrors.description = t(
+        "forms.laDescriptionNePeutPasDepasser2000Caracteres",
+      );
     }
 
     if (!formData.category.trim()) {
-      validationErrors.category = $t('forms.laCategorieEstRequise');
+      validationErrors.category = t("forms.laCategorieEstRequise");
     }
 
     if (!formData.status) {
@@ -217,83 +265,103 @@
     }
 
     if (selectedAwsServices.length === 0) {
-      validationErrors.services = $t('common.auMoinsUnServiceAwsDoitEtreSelectionne');
+      validationErrors.services = t(
+        "common.auMoinsUnServiceAwsDoitEtreSelectionne",
+      );
     }
 
     // Validation des features
     const features = featuresText
       .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
+      .map((line: any) => line.trim())
+      .filter((line: any) => line.length > 0);
 
     if (features.length === 0) {
-      validationErrors.features = $t('common.auMoinsUneFonctionnaliteDoitEtreSpecifiee');
+      validationErrors.features = t(
+        "common.auMoinsUneFonctionnaliteDoitEtreSpecifiee",
+      );
     }
 
     // Validation des benefits
     const benefits = benefitsText
       .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
+      .map((line: any) => line.trim())
+      .filter((line: any) => line.length > 0);
 
     if (benefits.length === 0) {
-      validationErrors.benefits = $t('common.auMoinsUnBeneficeDoitEtreSpecifie');
+      validationErrors.benefits = t("common.auMoinsUnBeneficeDoitEtreSpecifie");
     }
 
     // Validation des prerequisites
     const prerequisites = prerequisitesText
       .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
+      .map((line: any) => line.trim())
+      .filter((line: any) => line.length > 0);
 
     if (prerequisites.length === 0) {
-      validationErrors.prerequisites = $t('common.auMoinsUnPrerequisDoitEtreSpecifie');
+      validationErrors.prerequisites = t(
+        "common.auMoinsUnPrerequisDoitEtreSpecifie",
+      );
     }
 
     // Validation des deliverables
     const deliverables = deliverablesText
       .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
+      .map((line: any) => line.trim())
+      .filter((line: any) => line.length > 0);
 
     if (deliverables.length === 0) {
-      validationErrors.deliverables = $t('common.auMoinsUnLivrableDoitEtreSpecifie');
+      validationErrors.deliverables = t(
+        "common.auMoinsUnLivrableDoitEtreSpecifie",
+      );
     }
 
     // Validation du target audience
     const targetAudience = targetAudienceText
       .split(",")
-      .map((item) => item.trim())
-      .filter((item) => item.length > 0);
+      .map((item: any) => item.trim())
+      .filter((item: any) => item.length > 0);
 
     if (targetAudience.length === 0) {
-      validationErrors.targetAudience = $t('common.auMoinsUnPublicCibleDoitEtreSpecifie');
+      validationErrors.targetAudience = t(
+        "common.auMoinsUnPublicCibleDoitEtreSpecifie",
+      );
     }
 
     // Validation de la durée (seulement si ce n'est pas "à définir")
     if (formData.duration.unit !== "tbd") {
       if (!formData.duration.min || formData.duration.min < 1) {
-        validationErrors.durationMin = $t('common.laDureeMinimumDoitEtreSuperieureA0');
+        validationErrors.durationMin = t(
+          "common.laDureeMinimumDoitEtreSuperieureA0",
+        );
       }
 
-      if (!formData.duration.max || formData.duration.max < formData.duration.min) {
-        validationErrors.durationMax = $t('common.laDureeMaximumDoitEtreSuperieureOuEgaleALaDureeMinimum');
+      if (
+        !formData.duration.max ||
+        formData.duration.max < formData.duration.min
+      ) {
+        validationErrors.durationMax = t(
+          "common.laDureeMaximumDoitEtreSuperieureOuEgaleALaDureeMinimum",
+        );
       }
     }
 
     // Validation du pricing
-    if (formData.pricing.model !== "custom" && (!formData.pricing.amount || formData.pricing.amount < 0)) {
-      validationErrors.pricingAmount = $t('common.leMontantDoitEtreSuperieurA0');
+    if (
+      formData.pricing.model !== "custom" &&
+      (!formData.pricing.amount || formData.pricing.amount < 0)
+    ) {
+      validationErrors.pricingAmount = t("common.leMontantDoitEtreSuperieurA0");
     }
 
     // Validation des tags
     const tags = tagsText
       .split(",")
-      .map((tag) => tag.trim())
-      .filter((tag) => tag.length > 0);
+      .map((tag: any) => tag.trim())
+      .filter((tag: any) => tag.length > 0);
 
     if (tags.length === 0) {
-      validationErrors.tags = $t('common.auMoinsUnTagDoitEtreSpecifie');
+      validationErrors.tags = t("common.auMoinsUnTagDoitEtreSpecifie");
     }
 
     // Optional validations
@@ -302,16 +370,24 @@
     }
 
     if (formData.salesSheetUrl && !isValidUrl(formData.salesSheetUrl)) {
-      validationErrors.salesSheetUrl = $t('common.urlDeLaFicheCommercialeInvalide');
+      validationErrors.salesSheetUrl = t(
+        "common.urlDeLaFicheCommercialeInvalide",
+      );
     }
 
     // Validation des champs APN (optionnels)
-    if (formData.apn?.fieldReadyKit?.salesKitUrl && !isValidUrl(formData.apn.fieldReadyKit.salesKitUrl)) {
-      validationErrors.apnSalesKitUrl = $t('common.urlDuSalesKitInvalide');
+    if (
+      formData?.apn?.fieldReadyKit.salesKitUrl &&
+      !isValidUrl(formData.apn.fieldReadyKit.salesKitUrl)
+    ) {
+      validationErrors.apnSalesKitUrl = t("common.urlDuSalesKitInvalide");
     }
 
-    if (formData.apn?.fieldReadyKit?.techKitUrl && !isValidUrl(formData.apn.fieldReadyKit.techKitUrl)) {
-      validationErrors.apnTechKitUrl = $t('common.urlDuTechKitInvalide');
+    if (
+      formData?.apn?.fieldReadyKit.techKitUrl &&
+      !isValidUrl(formData.apn.fieldReadyKit.techKitUrl)
+    ) {
+      validationErrors.apnTechKitUrl = t("common.urlDuTechKitInvalide");
     }
 
     return Object.keys(validationErrors).length === 0;
@@ -321,7 +397,7 @@
     try {
       new URL(url);
       return true;
-    } catch {
+    } catch (error) {
       return false;
     }
   };
@@ -331,28 +407,28 @@
     formData.services = selectedAwsServices;
     formData.features = featuresText
       .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
+      .map((line: any) => line.trim())
+      .filter((line: any) => line.length > 0);
     formData.benefits = benefitsText
       .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
+      .map((line: any) => line.trim())
+      .filter((line: any) => line.length > 0);
     formData.prerequisites = prerequisitesText
       .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
+      .map((line: any) => line.trim())
+      .filter((line: any) => line.length > 0);
     formData.deliverables = deliverablesText
       .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
+      .map((line: any) => line.trim())
+      .filter((line: any) => line.length > 0);
     formData.targetAudience = targetAudienceText
       .split(",")
-      .map((item) => item.trim())
-      .filter((item) => item.length > 0);
+      .map((item: any) => item.trim())
+      .filter((item: any) => item.length > 0);
     formData.tags = tagsText
       .split(",")
-      .map((tag) => tag.trim())
-      .filter((tag) => tag.length > 0);
+      .map((tag: any) => tag.trim())
+      .filter((tag: any) => tag.length > 0);
 
     // Gérer le cas "à définir" pour la durée
     if (formData.duration.unit === "tbd") {
@@ -362,17 +438,21 @@
 
     if (validateForm()) {
       // Préparer les données APN (optionnelles dans la requête)
-      const apnData = (formData.apn.ftr ||
-                      formData.apn.fieldReadyKit.salesKitUrl ||
-                      formData.apn.fieldReadyKit.techKitUrl ||
-                      formData.apn.solutionId) ? {
-        ftr: formData.apn.ftr,
-        fieldReadyKit: {
-          salesKitUrl: formData.apn.fieldReadyKit.salesKitUrl || undefined,
-          techKitUrl: formData.apn.fieldReadyKit.techKitUrl || undefined,
-        },
-        solutionId: formData.apn.solutionId || undefined,
-      } : undefined;
+      const apnData =
+        formData.apn.ftr ||
+        formData.apn.fieldReadyKit.salesKitUrl ||
+        formData.apn.fieldReadyKit.techKitUrl ||
+        formData.apn.solutionId
+          ? {
+              ftr: formData.apn.ftr,
+              fieldReadyKit: {
+                salesKitUrl:
+                  formData.apn.fieldReadyKit.salesKitUrl || undefined,
+                techKitUrl: formData.apn.fieldReadyKit.techKitUrl || undefined,
+              },
+              solutionId: formData.apn.solutionId || undefined,
+            }
+          : undefined;
 
       if (offering) {
         // Update mode
@@ -408,7 +488,7 @@
   };
 
   const removeAwsService = (service: string) => {
-    selectedAwsServices = selectedAwsServices.filter((s) => s !== service);
+    selectedAwsServices = selectedAwsServices.filter((s: any) => s !== service);
   };
 
   const toggleAwsService = (service: string) => {
@@ -418,6 +498,8 @@
       selectedAwsServices = [...selectedAwsServices, service];
     }
   };
+
+  export const className: string = "";
 </script>
 
 <form on:submit|preventDefault={handleSubmit} class="mx-auto w-md">
@@ -434,7 +516,7 @@
             type="text"
             class:input-error={validationErrors.name}
             bind:value={formData.name}
-            placeholder=$t('common.exMigrationAwsComplete')
+            placeholder={t("common.exMigrationAwsComplete")}
           />
         </label>
         {#if validationErrors.name}
@@ -472,7 +554,7 @@
             id="subcategory"
             type="text"
             bind:value={formData.subcategory}
-            placeholder=$t('common.exMigrationDeDonnees')
+            placeholder={t("common.exMigrationDeDonnees")}
           />
         </label>
       </div>
@@ -505,7 +587,8 @@
     <div class="card-body w-full">
       <h3 class="card-title">Référence client principale</h3>
       <p class="text-sm text-gray-600 mb-4">
-        Sélectionnez une référence client qui servira d'exemple principal pour cette offre packagée.
+        Sélectionnez une référence client qui servira d'exemple principal pour
+        cette offre packagée.
       </p>
 
       {#if customerReferencesError}
@@ -515,6 +598,7 @@
             type="button"
             class="btn btn-sm btn-outline ml-2"
             on:click={loadCustomerReferences}
+            aria-label="Réessayer le chargement des références"
           >
             Réessayer
           </button>
@@ -541,19 +625,29 @@
             {/if}
           </select>
         </label>
-        
+
         {#if formData.primaryCustomerReferenceId}
-          {@const selectedReference = customerReferences.find(ref => ref.id === formData.primaryCustomerReferenceId)}
+          {@const selectedReference = customerReferences.find(
+            (ref) => ref.id === formData.primaryCustomerReferenceId,
+          )}
           {#if selectedReference}
             <div class="mt-3 p-3 bg-base-200 rounded-lg">
-              <h4 class="font-semibold text-sm mb-2">Aperçu de la référence sélectionnée :</h4>
+              <h4 class="font-semibold text-sm mb-2">
+                Aperçu de la référence sélectionnée :
+              </h4>
               <div class="text-sm space-y-1">
                 <p><strong>Client :</strong> {selectedReference.clientName}</p>
                 <p><strong>Projet :</strong> {selectedReference.projectName}</p>
                 <p><strong>Secteur :</strong> {selectedReference.industry}</p>
                 <p><strong>Région :</strong> {selectedReference.region}</p>
                 {#if selectedReference.description}
-                  <p><strong>Description :</strong> {selectedReference.description.substring(0, 150)}{selectedReference.description.length > 150 ? '...' : ''}</p>
+                  <p>
+                    <strong>Description :</strong>
+                    {selectedReference.description.substring(
+                      0,
+                      150,
+                    )}{selectedReference.description.length > 150 ? "..." : ""}
+                  </p>
                 {/if}
               </div>
             </div>
@@ -566,7 +660,7 @@
   <!-- Description -->
   <div class="card bg-base-100 mb-8 shadow">
     <div class="card-body w-full">
-      <h3 class="card-title"></h3>
+      <h3 class="card-title">Titre</h3>
 
       <div class="mt-2">
         <textarea
@@ -620,6 +714,7 @@
                   type="button"
                   class="btn btn-ghost btn-xs ml-1"
                   on:click={() => removeAwsService(service)}
+                  aria-label="Supprimer {service}"
                 >
                   ×
                 </button>
@@ -636,7 +731,7 @@
             type="text"
             bind:value={newAwsService}
             placeholder="Ajouter un service AWS..."
-            on:keydown={(e) => e.key === "Enter" && addAwsService()}
+            on:keydown={(e: any) => e.key === "Enter" && addAwsService()}
           />
         </label>
         <button
@@ -644,6 +739,7 @@
           class="btn btn-outline join-item"
           on:click={addAwsService}
           disabled={!newAwsService.trim()}
+          aria-label="Ajouter le service AWS"
         >
           Ajouter
         </button>
@@ -683,7 +779,9 @@
           class="textarea textarea-bordered w-full"
           class:textarea-error={validationErrors.features}
           bind:value={featuresText}
-          placeholder={$t('common.exConfigurationAutomatisee10MonitoringIntegre10SauvegardeAutomatique')}
+          placeholder={t(
+            "common.exConfigurationAutomatisee10MonitoringIntegre10SauvegardeAutomatique",
+          )}
           rows="5"
         ></textarea>
         {#if validationErrors.features}
@@ -703,7 +801,9 @@
           class="textarea textarea-bordered w-full"
           class:textarea-error={validationErrors.benefits}
           bind:value={benefitsText}
-          placeholder={$t('common.exReductionDesCoutsDe3010AmeliorationDesPerformances10HauteDisponibiliteGarantie')}
+          placeholder={t(
+            "common.exReductionDesCoutsDe3010AmeliorationDesPerformances10HauteDisponibiliteGarantie",
+          )}
           rows="5"
         ></textarea>
         {#if validationErrors.benefits}
@@ -731,7 +831,7 @@
           class="input input-bordered w-full"
           class:input-error={validationErrors.targetAudience}
           bind:value={targetAudienceText}
-          placeholder=$t('common.exStartupsPmeDeveloppeursCto')
+          placeholder={t("common.exStartupsPmeDeveloppeursCto")}
         />
         {#if validationErrors.targetAudience}
           <div role="alert" class="mt-2 alert alert-soft alert-error">
@@ -747,9 +847,12 @@
                 class="badge badge-outline badge-sm cursor-pointer"
                 on:click={() => {
                   if (!targetAudienceText.includes(audience)) {
-                    targetAudienceText = targetAudienceText ? `${targetAudienceText}, ${audience}` : audience;
+                    targetAudienceText = targetAudienceText
+                      ? `${targetAudienceText}, ${audience}`
+                      : audience;
                   }
                 }}
+                aria-label="Ajouter {audience} au public cible"
               >
                 {audience}
               </button>
@@ -768,7 +871,9 @@
           class="textarea textarea-bordered w-full"
           class:textarea-error={validationErrors.prerequisites}
           bind:value={prerequisitesText}
-          placeholder={$t('common.exCompteAwsActif10AccesAdministrateur10BudgetDefini')}
+          placeholder={t(
+            "common.exCompteAwsActif10AccesAdministrateur10BudgetDefini",
+          )}
           rows="4"
         ></textarea>
         {#if validationErrors.prerequisites}
@@ -795,7 +900,9 @@
           class="textarea textarea-bordered w-full"
           class:textarea-error={validationErrors.deliverables}
           bind:value={deliverablesText}
-          placeholder={$t('common.exInfrastructureAwsConfiguree10DocumentationTechnique10FormationEquipe10Support3Mois')}
+          placeholder={t(
+            "common.exInfrastructureAwsConfiguree10DocumentationTechnique10FormationEquipe10Support3Mois",
+          )}
           rows="5"
         ></textarea>
         {#if validationErrors.deliverables}
@@ -815,7 +922,7 @@
       <!-- Section Durée -->
       <div class="mt-4">
         <h4 class="text-lg font-semibold mb-3">Durée du projet</h4>
-        
+
         <div class="mb-4">
           <label class="select w-full">
             <span class="label w-32">Unité*</span>
@@ -868,7 +975,9 @@
         {:else}
           <div class="alert alert-info">
             <Icon name="info" size="lg" className="shrink-0" />
-            <span>La durée sera définie lors de l'analyse du projet avec le client.</span>
+            <span
+              >La durée sera définie lors de l'analyse du projet avec le client.</span
+            >
           </div>
         {/if}
       </div>
@@ -879,7 +988,7 @@
       <!-- Section Tarification -->
       <div class="mt-4">
         <h4 class="text-lg font-semibold mb-3">Tarification</h4>
-        
+
         <div class="mb-4">
           <label class="select w-full">
             <span class="label w-32">Modèle de prix*</span>
@@ -926,7 +1035,10 @@
         {:else}
           <div class="alert alert-info">
             <Icon name="info" size="lg" className="shrink-0" />
-            <span>Le tarif sera établi sur mesure selon les besoins spécifiques du client.</span>
+            <span
+              >Le tarif sera établi sur mesure selon les besoins spécifiques du
+              client.</span
+            >
           </div>
         {/if}
       </div>
@@ -938,7 +1050,8 @@
     <div class="card-body w-full">
       <h3 class="card-title">APN (AWS Partner Network)</h3>
       <p class="text-sm text-gray-600 mb-4">
-        Informations relatives au programme AWS Partner Network. Ces champs sont optionnels.
+        Informations relatives au programme AWS Partner Network. Ces champs sont
+        optionnels.
       </p>
 
       <!-- FTR (Foundational Technical Review) -->
@@ -951,7 +1064,9 @@
               bind:checked={formData.apn.ftr}
             />
             <div>
-              <span class="label-text font-medium">Foundational Technical Review (FTR)</span>
+              <span class="label-text font-medium"
+                >Foundational Technical Review (FTR)</span
+              >
               <div class="label-text-alt text-gray-500">
                 Indique si l'offre a passé la revue technique fondamentale AWS
               </div>
@@ -966,7 +1081,8 @@
         <div class="alert alert-warning mb-4">
           <Icon name="error" size="lg" className="shrink-0" />
           <span class="text-sm">
-            <strong>Important :</strong> Ces URLs doivent être privées et accessibles uniquement aux équipes internes et aux partenaires AWS autorisés.
+            <strong>Important :</strong> Ces URLs doivent être privées et accessibles
+            uniquement aux équipes internes et aux partenaires AWS autorisés.
           </span>
         </div>
 
@@ -1022,7 +1138,8 @@
         </label>
         <div class="label">
           <span class="label-text-alt text-gray-500">
-            ID de solution attribué par AWS une fois l$t('common.offreEnregistreeDansL') + APN
+            ID de solution attribué par AWS une fois
+            lt('common.offreEnregistreeDansL') + APN
           </span>
         </div>
       </div>
@@ -1120,14 +1237,20 @@
       class="btn btn-outline mx-2"
       on:click={handleCancel}
       disabled={loading}
+      aria-label="Annuler"
     >
       Annuler
     </button>
-    <button type="submit" class="btn btn-primary" disabled={loading}>
+    <button
+      type="submit"
+      class="btn btn-primary"
+      disabled={loading}
+      aria-label={offering ? "Mettre à jour l'offre" : "Créer l'offre"}
+    >
       {#if loading}
         <span class="loading loading-spinner loading-sm"></span>
       {/if}
-      {offering ? $t('common.mettreAJour') : $t('common.actions.create')} l'offre
+      {offering ? t("common.mettreAJour") : t("common.actions.create")} l'offre
     </button>
   </div>
 </form>

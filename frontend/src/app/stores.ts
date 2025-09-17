@@ -1,8 +1,8 @@
 import { writable } from 'svelte/store';
-import { browser } from '$app/environment';
+// import { browser } from '$app/environment'; // TODO: Add proper SvelteKit setup
 
 // Fonction helper pour créer une URL sûre
-function createSafeUrl(url: string) {
+function createSafeUrl(url: string): any {
   if (typeof URL !== 'undefined') {
     try {
       return new URL(url);
@@ -10,7 +10,7 @@ function createSafeUrl(url: string) {
       // Fallback si URL constructor échoue
     }
   }
-  
+
   // Fallback pour l'environnement serveur/test
   return {
     href: url,
@@ -19,10 +19,10 @@ function createSafeUrl(url: string) {
     search: '',
     searchParams: {
       get: () => null,
-      set: () => {},
-      delete: () => {},
+      set: () => { },
+      delete: () => { },
       has: () => false,
-      forEach: () => {},
+      forEach: () => { },
       toString: () => ''
     },
     hash: ''

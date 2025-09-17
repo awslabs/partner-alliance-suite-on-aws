@@ -4,16 +4,17 @@
   import { PACKAGED_OFFERING_CATEGORIES } from "$lib/types/domains.types";
   import Icon from "$lib/components/ui/Icon.svelte";
   import { customerReferencesService } from "$lib/services/customer-references.service";
+  import { t } from '$lib/utils/temp-i18n';
 
   const dispatch = createEventDispatcher();
 
   // Props
   export let offering: PackagedOffering;
-  export let showActions = true;
+  export let showActions: boolean = true;
 
   // Variables pour la référence client
   let primaryCustomerReference: CustomerReference | null = null;
-  let loadingCustomerReference = false;
+  let loadingCustomerReference: boolean = false;
 
   const handleEdit = () => {
     dispatch("edit", offering.id);
@@ -41,13 +42,13 @@
   const getStatusLabel = (status: string) => {
     switch (status) {
       case "active":
-        return $t('common.states.active');
+        return t('common.states.active');
       case "draft":
-        return $t('common.actions.draft');
+        return t('common.actions.draft');
       case "deprecated":
-        return $t('common.deprecie');
+        return t('common.deprecie');
       case "archived":
-        return $t('common.states.archived');
+        return t('common.states.archived');
       default:
         return status;
     }
@@ -74,12 +75,12 @@
   };
 
   const formatDuration = (duration: any) => {
-    if (!duration) return $t('states.nonSpecifiee');
+    if (!duration) return t('states.nonSpecifiee');
     return `${duration.min}-${duration.max} ${duration.unit}`;
   };
 
   const formatPricing = (pricing: any) => {
-    if (!pricing) return $t('states.nonSpecifiee');
+    if (!pricing) return t('states.nonSpecifiee');
     if (pricing.model === 'custom') return 'Sur mesure';
     if (pricing.amount) {
       return formatCurrency(pricing.amount, pricing.currency || 'EUR');
@@ -109,6 +110,10 @@
       loadingCustomerReference = false;
     }
   };
+
+
+
+  export const className: string = '';
 </script>
 
 <!-- Header avec icône et informations principales -->
@@ -152,7 +157,7 @@
 <!-- Description -->
 <div class="card mt-8 mx-auto bg-base-100 shadow-sm w-1/3">
   <div class="card-body">
-    <h3 class="card-title"></h3>
+    <h3 class="card-title">Titre</h3>
     <p class="border-l-2 border-primary pl-2">{offering.description}</p>
   </div>
 </div>
@@ -176,7 +181,7 @@
                 <a
                   href="/dashboard/customer-references/{primaryCustomerReference.id}"
                   class="link link-primary hover:link-hover"
-                  title=$t('common.voirLesDetailsDeLaReferenceClient')
+                  title={t('common.voirLesDetailsDeLaReferenceClient')}
                 >
                   {primaryCustomerReference.clientName}
                 </a>
@@ -227,7 +232,7 @@
               <a
                 href="/dashboard/customer-references/{primaryCustomerReference.id}"
                 class="btn btn-outline btn-sm"
-                title=$t('common.voirLaReferenceComplete')
+                title={t('common.voirLaReferenceComplete')}
               >
                 <Icon name="eye" size="sm" />
                 Voir détails
@@ -412,12 +417,12 @@
 {#if showActions}
   <div class="mt-8 mx-auto w-1/3">
     <div class="flex justify-end gap-2">
-      <button class="btn btn-sm btn-outline btn-primary" on:click={handleEdit}>
-        <Icon name="edit" />
+      <button class="btn btn-sm btn-outline btn-primary" on:click={handleEdit} aria-label="Modifier {offering.name}">
+        <Icon name="pencil" />
         Modifier
       </button>
 
-      <button class="btn btn-sm btn-outline btn-error" on:click={handleDelete}>
+      <button class="btn btn-sm btn-outline btn-error" on:click={handleDelete} aria-label="Supprimer {offering.name}">
         <Icon name="trash" />
         Supprimer
       </button>

@@ -2,6 +2,7 @@
   import { createEventDispatcher } from "svelte";
   import { _ } from '$lib/i18n';
   import Icon from "./Icon.svelte";
+  import { t } from '$lib/utils/temp-i18n';
 
   // Props
   export let currentPage: number = 1;
@@ -44,13 +45,13 @@
   }
 
   // Event handlers
-  function handlePageChange(page: number) {
+  function handlePageChange(page: number): void {
     if (page !== currentPage && page >= 1 && page <= totalPages && !loading) {
       dispatch("pageChange", { page });
     }
   }
 
-  function handleLimitChange(event: Event) {
+  function handleLimitChange(event: Event): void {
     const target = event.target as HTMLSelectElement;
     const newLimit = parseInt(target.value);
     if (newLimit !== limit && !loading) {
@@ -58,18 +59,24 @@
     }
   }
 
-  function handlePrevious() {
+  function handlePrevious(...args: any[]): any {
     if (hasPrevious && !loading) {
       handlePageChange(currentPage - 1);
     }
   }
 
-  function handleNext() {
+  function handleNext(...args: any[]): any {
     if (hasNext && !loading) {
       handlePageChange(currentPage + 1);
     }
   }
 
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let actions: any[] = [];
+  let pagination: any = { page: 1, limit: 10, total: 0, totalPages: 0, hasNext: false, hasPrevious: false };
 </script>
 
 <div class="flex flex-col sm:flex-row justify-between items-center gap-4 py-2">

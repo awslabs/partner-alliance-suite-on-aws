@@ -5,16 +5,20 @@
   avec organisation par catégories et actions de modification/réinitialisation.
 -->
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
-  import Icon from '$lib/components/ui/Icon.svelte';
-  import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
-  import type { Enterprise, EnterpriseDetailsProps } from '$lib/types/enterprise.types';
-  import { ENTERPRISE_SIZES } from '$lib/types/enterprise.types';
+  import { createEventDispatcher } from "svelte";
+  import Icon from "$lib/components/ui/Icon.svelte";
+  import LoadingSpinner from "$lib/components/ui/LoadingSpinner.svelte";
+  import type {
+    Enterprise,
+    EnterpriseDetailsProps,
+  } from "$lib/types/enterprise.types";
+  import { ENTERPRISE_SIZES } from "$lib/types/enterprise.types";
+  import { t } from "$lib/utils/temp-i18n";
 
   // Props
   export let enterprise: Enterprise;
-  export let loading = false;
-  export let className = '';
+  export let loading: boolean = false;
+  export let className: string = "";
 
   // Dispatcher pour les événements
   const dispatch = createEventDispatcher<{
@@ -24,42 +28,65 @@
 
   // Variables réactives
   $: completionStats = getCompletionStats(enterprise);
-  $: hasAIFields = enterprise.aiGeneratedFields && enterprise.aiGeneratedFields.length > 0;
+  $: hasAIFields =
+    enterprise?.aiGeneratedFields && enterprise.aiGeneratedFields.length > 0;
 
   /**
    * Calculer les statistiques de complétude
    */
-  function getCompletionStats(enterprise: Enterprise): { filled: number; total: number; percentage: number } {
+  function getCompletionStats(enterprise: Enterprise): {
+    filled: number;
+    total: number;
+    percentage: number;
+  } {
     const fields = [
-      'name', 'sector', 'size', 'revenue', 'employeeCount', 
-      'headquarters', 'website', 'description', 'strategy'
+      "name",
+      "sector",
+      "size",
+      "revenue",
+      "employeeCount",
+      "headquarters",
+      "website",
+      "description",
+      "strategy",
     ];
-    
-    const filled = fields.filter(field => {
+
+    const filled = fields.filter((field) => {
       const value = enterprise[field as keyof Enterprise];
-      
+
       // Pour les champs numériques, 0 est une valeur valide
-      if (field === 'revenue' || field === 'employeeCount') {
+      if (field === "revenue" || field === "employeeCount") {
         return value !== null && value !== undefined;
       }
-      
+
       // Pour les champs texte, vérifier qu'ils ne sont pas vides
-      return value !== null && value !== undefined && value !== '';
+      return value !== null && value !== undefined && value !== "";
     }).length;
-    
+
     const total = fields.length;
     const percentage = Math.round((filled / total) * 100);
-    
+
     return { filled, total, percentage };
   }
 
   /**
    * Formater le chiffre d'affaires
    */
-  function formatRevenue(revenue: number | undefined, currency: string | undefined): string {
-    return 'Error message';
-  });
-    
+  function formatRevenue(
+    revenue: number | undefined,
+    currency: string | undefined,
+  ): string {
+    if (revenue === null || revenue === undefined) {
+      return "Non renseigné";
+    }
+
+    const formatter = new Intl.NumberFormat("fr-FR", {
+      style: "currency",
+      currency: currency || "EUR",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    });
+
     return formatter.format(revenue);
   }
 
@@ -67,76 +94,81 @@
    * Formater le nombre d'employés
    */
   function formatEmployeeCount(count: number | undefined): string {
-    return 'Error message';
-  } employé${count > 1 ? 's' : ''}`;
+    if (count === null || count === undefined) {
+      return "Non renseigné";
+    }
+
+    return `${count.toLocaleString("fr-FR")} employé${count > 1 ? "s" : ""}`;
   }
 
   /**
    * Obtenir le label d'une taille d'entreprise
    */
   function getSizeLabel(size: string | undefined): string {
-    return 'Error message';
+    if (!size) return "Non renseignée";
+
+    const sizeOption = ENTERPRISE_SIZES.find((s) => s.value === size);
+    return sizeOption ? sizeOption.label : size;
   }
 
   /**
    * Formater une URL pour l'affichage
    */
   function formatWebsiteUrl(url: string | undefined): string {
-    if (!url) return '';
-    
+    if (!url) return "";
+
     // Retirer le protocole pour l'affichage
-    return url.replace(/^https?:\/\//, '');
+    return url.replace(/^https?:\/\//, "");
   }
 
   /**
    * Vérifier si un champ a été généré par l'IA
    */
   function isFieldAIGenerated(fieldName: string): boolean {
-    return enterprise.aiGeneratedFields?.includes(fieldName) || false;
+    return enterprise?.aiGeneratedFields?.includes(fieldName) || false;
   }
-
-
 
   /**
    * Gérer la modification
    */
   function handleEdit(): void {
-    dispatch('edit');
+    dispatch("edit");
   }
 
   /**
    * Gérer la réinitialisation
    */
   function handleReset(): void {
-    return 'Error message';
-  }
+    if (confirm(t("common.confirmations.resetEnterprise"))) {
+      dispatch("reset");
+    }
   }
 
   /**
    * Obtenir la classe CSS pour la barre de progression
    */
   function getProgressBarClass(percentage: number): string {
-    if (percentage >= 80) return 'progress-success';
-    if (percentage >= 60) return 'progress-warning';
-    return 'progress-error';
+    if (percentage >= 80) return "progress-success";
+    if (percentage >= 60) return "progress-warning";
+    return "progress-error";
   }
 
   /**
    * Obtenir l'icône pour la complétude
    */
   function getCompletionIcon(percentage: number): string {
-    if (percentage >= 80) return 'check-circle';
-    if (percentage >= 60) return 'alert-circle';
-    return 'x-circle';
+    if (percentage >= 80) return "check-circle";
+    if (percentage >= 60) return "alert-circle";
+    return "x-circle";
   }
 
   /**
    * Obtenir la couleur pour l'icône de complétude
    */
   function getCompletionIconColor(percentage: number): string {
-    if (percentage >= 80) return 'text-success';
-    if (percentage >= 60) return 'text-warning';
-    return 'text-error';
+    if (percentage >= 80) return "text-success";
+    if (percentage >= 60) return "text-warning";
+    return "text-error";
   }
 </script>
 
@@ -150,26 +182,34 @@
           <Icon name="company" size="sm" className="text-primary" />
           {enterprise.name}
         </h2>
-        
+
         <!-- Actions -->
         <div class="flex gap-2">
-          <div class="tooltip tooltip-bottom" data-tip=$t('common.actions.reset')>
+          <div
+            class="tooltip tooltip-bottom"
+            data-tip={t("common.actions.reset")}
+          >
             <button
               class="btn btn-ghost btn-sm shadow-none hover:bg-error hover:text-error-content"
               on:click={handleReset}
               disabled={loading}
               data-test-id="reset-enterprise-button"
+              aria-label={t("common.actions.reset")}
             >
               <Icon name="refresh" size="sm" className="text-error" />
             </button>
           </div>
-          
-          <div class="tooltip tooltip-bottom" data-tip={$_("common.actions.edit")}>
+
+          <div
+            class="tooltip tooltip-bottom"
+            data-tip={t("common.actions.edit")}
+          >
             <button
               class="btn btn-ghost btn-sm shadow-none hover:bg-primary hover:text-primary-content"
               on:click={handleEdit}
               disabled={loading}
               data-test-id="edit-enterprise-button"
+              aria-label={t("common.actions.edit")}
             >
               {#if loading}
                 <LoadingSpinner size="sm" />
@@ -183,9 +223,9 @@
 
       <!-- Barre de progression de complétude -->
       <div class="flex items-center gap-3 mb-2">
-        <Icon 
-          name={getCompletionIcon(completionStats.percentage)} 
-          size="sm" 
+        <Icon
+          name={getCompletionIcon(completionStats.percentage)}
+          size="sm"
           className={getCompletionIconColor(completionStats.percentage)}
         />
         <div class="flex-1">
@@ -193,14 +233,16 @@
             <span>Profil complété</span>
             <span class="font-medium">{completionStats.percentage}%</span>
           </div>
-          <progress 
-            class="progress {getProgressBarClass(completionStats.percentage)} w-full" 
-            value={completionStats.percentage} 
+          <progress
+            class="progress {getProgressBarClass(
+              completionStats.percentage,
+            )} w-full"
+            value={completionStats.percentage}
             max="100"
           ></progress>
         </div>
       </div>
-      
+
       <p class="text-sm text-base-content/70">
         {completionStats.filled} sur {completionStats.total} champs renseignés
       </p>
@@ -229,8 +271,10 @@
         <!-- Nom -->
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <span class="text-sm font-medium text-base-content/70">Nom de l'entreprise</span>
-            {#if isFieldAIGenerated('name')}
+            <span class="text-sm font-medium text-base-content/70"
+              >Nom de l'entreprise</span
+            >
+            {#if isFieldAIGenerated("name")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
@@ -240,19 +284,23 @@
         <!-- Secteur -->
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <span class="text-sm font-medium text-base-content/70">Secteur d'activité</span>
-            {#if isFieldAIGenerated('sector')}
+            <span class="text-sm font-medium text-base-content/70"
+              >Secteur d'activité</span
+            >
+            {#if isFieldAIGenerated("sector")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
-          <p class="text-base">{enterprise.sector || 'Non renseigné'}</p>
+          <p class="text-base">{enterprise.sector || "Non renseigné"}</p>
         </div>
 
         <!-- Taille -->
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <span class="text-sm font-medium text-base-content/70">Taille de l'entreprise</span>
-            {#if isFieldAIGenerated('size')}
+            <span class="text-sm font-medium text-base-content/70"
+              >Taille de l'entreprise</span
+            >
+            {#if isFieldAIGenerated("size")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
@@ -274,8 +322,10 @@
         <!-- Chiffre d'affaires -->
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <span class="text-sm font-medium text-base-content/70">Chiffre d'affaires annuel</span>
-            {#if isFieldAIGenerated('revenue')}
+            <span class="text-sm font-medium text-base-content/70"
+              >Chiffre d'affaires annuel</span
+            >
+            {#if isFieldAIGenerated("revenue")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
@@ -287,8 +337,10 @@
         <!-- Nombre d'employés -->
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <span class="text-sm font-medium text-base-content/70">Nombre d'employés</span>
-            {#if isFieldAIGenerated('employeeCount')}
+            <span class="text-sm font-medium text-base-content/70"
+              >Nombre d'employés</span
+            >
+            {#if isFieldAIGenerated("employeeCount")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
@@ -312,28 +364,32 @@
         <!-- Siège social -->
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <span class="text-sm font-medium text-base-content/70">Siège social</span>
-            {#if isFieldAIGenerated('headquarters')}
+            <span class="text-sm font-medium text-base-content/70"
+              >Siège social</span
+            >
+            {#if isFieldAIGenerated("headquarters")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
           <p class="text-base whitespace-pre-line">
-            {enterprise.headquarters || 'Non renseigné'}
+            {enterprise.headquarters || "Non renseigné"}
           </p>
         </div>
 
         <!-- Site web -->
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <span class="text-sm font-medium text-base-content/70">Site web</span>
-            {#if isFieldAIGenerated('website')}
+            <span class="text-sm font-medium text-base-content/70"
+              >Site web</span
+            >
+            {#if isFieldAIGenerated("website")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
           {#if enterprise.website}
-            <a 
-              href={enterprise.website} 
-              target="_blank" 
+            <a
+              href={enterprise.website}
+              target="_blank"
               rel="noopener noreferrer"
               class="link link-primary text-base flex items-center gap-1"
             >
@@ -341,7 +397,7 @@
               <Icon name="link" size="xs" />
             </a>
           {:else}
-            <p class="text-base"></p>
+            <p class="text-base">Non renseigné</p>
           {/if}
         </div>
       </div>
@@ -363,13 +419,13 @@
         <div>
           <div class="flex items-center gap-2 mb-2">
             <h4 class="font-semibold text-base">Description de l'entreprise</h4>
-            {#if isFieldAIGenerated('description')}
+            {#if isFieldAIGenerated("description")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
           <div class="prose prose-sm max-w-none">
             <p class="text-base leading-relaxed whitespace-pre-line">
-              {enterprise.description || $t('states.nonRenseignee')}
+              {enterprise.description || t("states.nonRenseignee")}
             </p>
           </div>
         </div>
@@ -378,19 +434,17 @@
         <div>
           <div class="flex items-center gap-2 mb-2">
             <h4 class="font-semibold text-base">Stratégie d'entreprise</h4>
-            {#if isFieldAIGenerated('strategy')}
+            {#if isFieldAIGenerated("strategy")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
           <div class="prose prose-sm max-w-none">
             <p class="text-base leading-relaxed whitespace-pre-line">
-              {enterprise.strategy || 'Non renseignée'}
+              {enterprise.strategy || "Non renseignée"}
             </p>
           </div>
         </div>
       </div>
     </div>
   </div>
-
-
 </div>

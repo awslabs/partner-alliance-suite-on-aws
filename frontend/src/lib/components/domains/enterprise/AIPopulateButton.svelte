@@ -8,13 +8,14 @@
   import { createEventDispatcher } from 'svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import type { AIPopulateButtonProps } from '$lib/types/enterprise.types';
+  import { t } from '$lib/utils/temp-i18n';
 
   // Props
   export let companyName: string;
   export let onPopulate: ((companyName: string) => Promise<void>) | undefined = undefined;
-  export let loading = false;
-  export let disabled = false;
-  export let className = '';
+  export let loading: boolean = false;
+  export let disabled: boolean = false;
+  export let className: string = '';
 
   // Dispatcher pour les événements
   const dispatch = createEventDispatcher<{
@@ -23,7 +24,7 @@
 
   // Variables réactives
   $: canPopulate = companyName.trim().length >= 2 && !loading && !disabled;
-  $: buttonText = loading ? 'Recherche en cours...' : $t('common.prePeuplerAvecL') + IA';
+  $: buttonText = loading ? 'Recherche en cours...' : t('common.prePeuplerAvecL') + 'IA';
   $: tooltipText = getTooltipText();
 
   /**
@@ -35,11 +36,11 @@
     }
     
     if (disabled) {
-      return $t('common.prePeuplementIaNonDisponible');
+      return t('common.prePeuplementIaNonDisponible');
     }
     
     if (companyName.trim().length < 2) {
-      return $t('common.saisissezAuMoins2CaracteresPourUtiliserL') + ' + IA';
+      return t('common.saisissezAuMoins2CaracteresPourUtiliserL') + ' + IA';
     }
     
     return 'Rechercher automatiquement les informations de cette entreprise';
@@ -87,6 +88,8 @@
       return 'text-gray-400';
     }
   }
+
+
 </script>
 
 <!-- Wrapper avec tooltip -->

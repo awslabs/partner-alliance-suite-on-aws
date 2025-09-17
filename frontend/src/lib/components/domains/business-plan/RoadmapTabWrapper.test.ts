@@ -1,7 +1,8 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import type { RoadmapConfig } from '$lib/types/solution-matrix';
+  import { t } from '$lib/utils/temp-i18n';
 
-describe($t('domains.roadmaptabwrapper'), () => {
+describe(t('domains.roadmaptabwrapper'), () => {
   const mockBusinessPlanId = 'bp-123';
   const mockRoadmap: RoadmapConfig = {
     startQuarter: 'Q1 2024',
@@ -62,8 +63,8 @@ describe($t('domains.roadmaptabwrapper'), () => {
     expect(props.loading).toBe(false);
     expect(props.error).toBeUndefined();
     expect(props.roadmap).toBeDefined();
-    expect(props.roadmap?.startQuarter).toBe('Q1 2024');
-    expect(props.roadmap?.endQuarter).toBe('Q4 2024');
+    expect(props?.roadmap.startQuarter).toBe('Q1 2024');
+    expect(props?.roadmap.endQuarter).toBe('Q4 2024');
   });
 
   it('should handle empty state props', () => {

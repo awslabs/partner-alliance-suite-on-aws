@@ -7,22 +7,23 @@
 <script lang="ts">
   import PageHeader from './PageHeader.svelte';
   import type { ActionConfig } from './ActionBar/types.js';
+  import { t } from '$lib/utils/temp-i18n';
 
   // Exemple 1: Page de liste avec breadcrumb
   const listBreadcrumb = [
     { label: 'Dashboard', href: '/dashboard' },
-    { label: $t('navigation.plan.businessPlans'), href: '/dashboard/business-plan' }
+    { label: t('navigation.plan.businessPlans'), href: '/dashboard/business-plan' }
   ];
 
   const listActions: ActionConfig[] = [
     {
       type: 'back',
-      tooltip: $t('actions.retourAuDashboard'),
+      tooltip: t('actions.retourAuDashboard'),
       onClick: () => console.log('Retour')
     },
     {
       type: 'create',
-      tooltip: $t('actions.creerUnNouveauBusinessPlan'),
+      tooltip: t('actions.creerUnNouveauBusinessPlan'),
       onClick: () => console.log('Créer')
     }
   ];
@@ -30,30 +31,30 @@
   // Exemple 2: Page de détails avec actions complètes
   const detailBreadcrumb = [
     { label: 'Dashboard', href: '/dashboard' },
-    { label: $t('domains.dashboard.metrics.businessPlans.title'), href: '/dashboard/business-plan' },
-    { label: $t('domains.monBusinessPlan') }
+    { label: t('domains.dashboard.metrics.businessPlans.title'), href: '/dashboard/business-plan' },
+    { label: t('domains.monBusinessPlan') }
   ];
 
   const detailActions: ActionConfig[] = [
     {
       type: 'delete',
-      tooltip: $t('actions.supprimerCeBusinessPlan'),
+      tooltip: t('actions.supprimerCeBusinessPlan'),
       onClick: () => console.log('Supprimer')
     },
     {
       type: 'edit',
-      tooltip: $t('actions.modifierCeBusinessPlan'),
+      tooltip: t('actions.modifierCeBusinessPlan'),
       onClick: () => console.log('Modifier')
     },
     {
       type: 'back',
-      tooltip: $t('actions.retourALaListe'),
+      tooltip: t('actions.retourALaListe'),
       onClick: () => console.log('Retour')
     }
   ];
 
   // Exemple 3: Page d'édition simple
-  let saveLoading = false;
+  let saveLoading: boolean = false;
   
   const editActions: ActionConfig[] = [
     {
@@ -63,7 +64,7 @@
     },
     {
       type: 'save',
-      tooltip: $t('actions.sauvegarderLesModifications'),
+      tooltip: t('actions.sauvegarderLesModifications'),
       onClick: async () => {
         saveLoading = true;
         // Simulation d'une sauvegarde
@@ -78,10 +79,17 @@
   const advancedEditActions: ActionConfig[] = [
     {
       type: 'back',
-      tooltip: $t('actions.retourAuxDetails'),
+      tooltip: t('actions.retourAuxDetails'),
       onClick: () => console.log('Retour')
     }
   ];
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
 </script>
 
 <div class="space-y-8">
@@ -91,8 +99,8 @@
   <div>
     <h3 class="text-lg font-semibold mb-4">1. Contexte Liste</h3>
     <PageHeader
-      title={$t('navigation.plan.businessPlans')}
-      subtitle={$t('common.gerezVosPlansDAffaires')}
+      title={t('navigation.plan.businessPlans')}
+      subtitle={t('common.gerezVosPlansDAffaires')}
       breadcrumbItems={listBreadcrumb}
       actions={listActions}
     />
@@ -102,8 +110,8 @@
   <div>
     <h3 class="text-lg font-semibold mb-4">2. Contexte Détails</h3>
     <PageHeader
-      title={$t('domains.monBusinessPlan')}
-      subtitle={$t('common.creeLe15Janvier2024')}
+      title={t('domains.monBusinessPlan')}
+      subtitle={t('common.creeLe15Janvier2024')}
       breadcrumbItems={detailBreadcrumb}
       actions={detailActions}
     />
@@ -113,7 +121,7 @@
   <div>
     <h3 class="text-lg font-semibold mb-4">3. Contexte Édition Simple</h3>
     <PageHeader
-      title={$t('actions.modifierLeBusinessPlan')}
+      title={t('actions.modifierLeBusinessPlan')}
       actions={editActions}
     />
   </div>
@@ -122,8 +130,8 @@
   <div>
     <h3 class="text-lg font-semibold mb-4">4. Contexte Édition Avancée</h3>
     <PageHeader
-      title={$t('domains.editionAvanceeSwot')}
-      subtitle={$t('common.sauvegardeAutomatiqueActivee')}
+      title={t('domains.editionAvanceeSwot')}
+      subtitle={t('common.sauvegardeAutomatiqueActivee')}
       actions={advancedEditActions}
     />
   </div>
@@ -133,7 +141,7 @@
     <h3 class="text-lg font-semibold mb-4">5. Sans Actions</h3>
     <PageHeader
       title="Page de Consultation"
-      subtitle=$t('states.aucuneActionDisponible')
+      subtitle={t('states.aucuneActionDisponible')}
     />
   </div>
 

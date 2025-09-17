@@ -7,14 +7,15 @@
     CustomerReferenceStatus,
   } from "$lib/types/domains.types";
   import { _ } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
   const dispatch = createEventDispatcher();
 
   // Props
   export let reference: CustomerReference | null = null;
-  export let loading = false;
+  export let loading: boolean = false;
   export let error: string | null = null;
-  export let showActions = true;
+  export let showActions: boolean = true;
 
   // Form data
   let formData: CreateCustomerReferenceRequest = {
@@ -153,8 +154,8 @@
     // Validation des outcomes
     const outcomes = outcomesText
       .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
+      .map((line: any) => line.trim())
+      .filter((line: any) => line.length > 0);
 
     if (outcomes.length === 0) {
       validationErrors.outcomes = $_('domains.customerReferences.form.validation.outcomesRequired');
@@ -189,7 +190,7 @@
     try {
       new URL(url);
       return true;
-    } catch {
+    } catch (error) {
       return false;
     }
   };
@@ -204,12 +205,12 @@
     formData.services = selectedAwsServices;
     formData.outcomes = outcomesText
       .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
+      .map((line: any) => line.trim())
+      .filter((line: any) => line.length > 0);
     formData.tags = tagsText
       .split(",")
-      .map((tag) => tag.trim())
-      .filter((tag) => tag.length > 0);
+      .map((tag: any) => tag.trim())
+      .filter((tag: any) => tag.length > 0);
 
     // Nettoyer les données de contact si elles sont vides
     if (formData.contactPerson && !formData.contactPerson.name.trim()) {
@@ -251,7 +252,7 @@
   };
 
   const removeAwsService = (service: string) => {
-    selectedAwsServices = selectedAwsServices.filter((s) => s !== service);
+    selectedAwsServices = selectedAwsServices.filter((s: any) => s !== service);
   };
 
   const toggleAwsService = (service: string) => {
@@ -261,6 +262,10 @@
       selectedAwsServices = [...selectedAwsServices, service];
     }
   };
+
+
+
+
 </script>
 
 <form on:submit|preventDefault={handleSubmit} class="mx-auto w-md">
@@ -498,7 +503,7 @@
           class="textarea textarea-bordered w-full"
           class:textarea-error={validationErrors.description}
           bind:value={formData.description}
-          placeholder={$t('common.decrivezLeProjetEtLesSolutionsMisesEnPlaceMinimum10Caracteres')}
+          placeholder={t('common.decrivezLeProjetEtLesSolutionsMisesEnPlaceMinimum10Caracteres')}
           rows="7"
           maxlength="2000"
         ></textarea>
@@ -524,7 +529,7 @@
           id="testimonial"
           class="textarea textarea-bordered w-full"
           bind:value={formData.testimonial}
-          placeholder={$t('common.temoignageOuCitationDuClient')}
+          placeholder={t('common.temoignageOuCitationDuClient')}
           rows="7"
         ></textarea>
       </div>
@@ -538,7 +543,7 @@
           id="outcomes"
           class="textarea textarea-bordered w-full"
           bind:value={outcomesText}
-          placeholder={$t('common.exReductionDesCoutsDe3010AmeliorationDesPerformancesDe5010MigrationReussieEn3Mois')}
+          placeholder={t('common.exReductionDesCoutsDe3010AmeliorationDesPerformancesDe5010MigrationReussieEn3Mois')}
           rows="7"
         ></textarea>
         {#if validationErrors.outcomes}
@@ -577,10 +582,10 @@
         <label class="input w-full">
           <span class="label w-64">Date de publication</span>
           <input
-            id={$t('forms.publisheddate')}
+            id={t('forms.publisheddate')}
             type="date"
             bind:value={formData.publishedDate}
-            placeholder=$t('forms.dateDePublicationDeLaReference')
+            placeholder={t('forms.dateDePublicationDeLaReference')}
           />
         </label>
         <div class="text-sm text-gray-500 mt-1">
@@ -609,10 +614,11 @@
             {#each selectedAwsServices as service}
               <div class="badge badge-primary badge-lg m-1">
                 {service}
-                <button
+                <button 
                   type="button"
                   class="btn btn-ghost btn-xs ml-1"
                   on:click={() => removeAwsService(service)}
+                  aria-label="Supprimer {service}"
                 >
                   ×
                 </button>
@@ -629,14 +635,15 @@
             type="text"
             bind:value={newAwsService}
             placeholder="Ajouter un service AWS..."
-            on:keydown={(e) => e.key === "Enter" && addAwsService()}
+            on:keydown={(e: any) => e.key === "Enter" && addAwsService()}
           />
         </label>
-        <button
+        <button 
           type="button"
           class="btn btn-outline join-item"
           on:click={addAwsService}
           disabled={!newAwsService.trim()}
+          aria-label="Ajouter le service AWS"
         >
           Ajouter
         </button>
@@ -672,15 +679,21 @@
   <!-- Actions (conditionally shown) -->
   {#if showActions}
     <div class="flex justify-end">
-      <button
+      <button 
         type="button"
         class="btn btn-outline mx-2"
         on:click={handleCancel}
         disabled={loading}
+        aria-label={$_('domains.customerReferences.form.actions.cancel')}
       >
         {$_('domains.customerReferences.form.actions.cancel')}
       </button>
-      <button type="submit" class="btn btn-primary" disabled={loading}>
+      <button 
+        type="submit" 
+        class="btn btn-primary" 
+        disabled={loading}
+        aria-label={reference ? $_('domains.customerReferences.form.actions.update') : $_('domains.customerReferences.form.actions.create')}
+      >
         {#if loading}
           <span class="loading loading-spinner loading-sm"></span>
         {/if}

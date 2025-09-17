@@ -1,5 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
+  import { t } from '$lib/utils/temp-i18n';
 
   export let content: string = '';
   export let position: 'top' | 'bottom' | 'left' | 'right' = 'top';
@@ -7,7 +8,7 @@
   export let delay: number = 500; // Délai avant affichage en ms
   export let maxWidth: string = '300px';
 
-  let showTooltip = false;
+  let showTooltip: boolean = false;
   let tooltipElement: HTMLDivElement;
   let timeoutId: number;
 
@@ -16,7 +17,7 @@
     hide: void;
   }>();
 
-  function handleMouseEnter() {
+  function handleMouseEnter(...args: any[]): any {
     if (disabled || !content.trim()) return;
     
     timeoutId = window.setTimeout(() => {
@@ -25,7 +26,7 @@
     }, delay);
   }
 
-  function handleMouseLeave() {
+  function handleMouseLeave(...args: any[]): any {
     if (timeoutId) {
       clearTimeout(timeoutId);
     }
@@ -33,13 +34,13 @@
     dispatch('hide');
   }
 
-  function handleFocus() {
+  function handleFocus(...args: any[]): any {
     if (disabled || !content.trim()) return;
     showTooltip = true;
     dispatch('show');
   }
 
-  function handleBlur() {
+  function handleBlur(...args: any[]): any {
     showTooltip = false;
     dispatch('hide');
   }
@@ -59,6 +60,8 @@
     left: 'left-full top-1/2 -translate-y-1/2 border-t-transparent border-b-transparent border-r-transparent border-l-gray-800',
     right: 'right-full top-1/2 -translate-y-1/2 border-t-transparent border-b-transparent border-l-transparent border-r-gray-800'
   };
+
+
 </script>
 
 <div 

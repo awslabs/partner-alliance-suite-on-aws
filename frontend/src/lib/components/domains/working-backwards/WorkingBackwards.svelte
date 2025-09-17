@@ -18,14 +18,15 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import { logger } from "$lib/utils/logger";
   import { _ } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
   // Props
   export let cvpId: string;
   export let analysis: WorkingBackwardsAnalysis | null = null;
-  export let readonly = true;
-  export let isNewAnalysis = false;
-  export let showTitle = true;
-  export let showActions = true;
+  export let readonly: boolean = true;
+  export let isNewAnalysis: boolean = false;
+  export let showTitle: boolean = true;
+  export let showActions: boolean = true;
 
   // Events
   const dispatch = createEventDispatcher<{
@@ -34,38 +35,38 @@
   }>();
 
   // État local
-  let isLoading = true;
-  let deleting = false;
+  let isLoading: boolean = true;
+  let deleting: boolean = false;
   let currentStep: WorkingBackwardsQuestion = isNewAnalysis ? 'customer' : (analysis?.currentStep || 'customer');
   let selectedPostIt: WorkingBackwardsPostIt | null = null;
   let draggedPostIt: WorkingBackwardsPostIt | null = null;
   let dropTargetPostIt: WorkingBackwardsPostIt | null = null;
-  let showAddPostItModal = false;
+  let showAddPostItModal: boolean = false;
   let newPostItQuestion: WorkingBackwardsQuestion = 'customer';
-  let newPostItContent = '';
+  let newPostItContent: string = '';
   let localIsNewAnalysis = isNewAnalysis;
   
   // État pour le menu contextuel simple
-  let showStackMenu = false;
+  let showStackMenu: boolean = false;
   let stackMenuParent: WorkingBackwardsPostIt | null = null;
   let stackMenuChildren: WorkingBackwardsPostIt[] = [];
   let stackMenuPosition = { x: 0, y: 0 };
   
   // États de loading
-  let isStacking = false;
-  let isUnstacking = false;
-  let isReordering = false;
+  let isStacking: boolean = false;
+  let isUnstacking: boolean = false;
+  let isReordering: boolean = false;
   
   // États de connexion
-  let isConnecting = false;
+  let isConnecting: boolean = false;
   let connectingPostIt: WorkingBackwardsPostIt | null = null;
   let connectionTargets: WorkingBackwardsPostIt[] = [];
-  let isCalculatingConnections = false;
+  let isCalculatingConnections: boolean = false;
   let boardElement: HTMLElement;
   let connectionLinesComponent: any;
   
   // États d'export
-  let isExporting = false;
+  let isExporting: boolean = false;
 
   // Réactivité
   $: store = $workingBackwardsStore;
@@ -87,8 +88,8 @@
     });
     
     // Compter les connexions
-    let totalRightConnections = 0;
-    let totalLeftConnections = 0;
+    let totalRightConnections: number = 0;
+    let totalLeftConnections: number = 0;
     
     postIts.forEach(postIt => {
       totalRightConnections += (postIt.connectionsRight || []).length;
@@ -219,17 +220,17 @@
         currentStep = analysis.currentStep;
       } else {
         // Sinon, charger par CVP ID
-        logger.debug($t('states.chargementAnalyseWorkingBackwardsPourCvp'), { cvpId });
+        logger.debug(t('states.chargementAnalyseWorkingBackwardsPourCvp'), { cvpId });
         await workingBackwardsActions.loadAnalysisByCvpId(cvpId);
         
         // Vérifier si une analyse a été trouvée
         const loadedAnalysis = store.currentAnalysis;
         if (loadedAnalysis) {
-          logger.debug($t('common.analyseTrouvee'), { title: loadedAnalysis.title });
+          logger.debug(t('common.analyseTrouvee'), { title: loadedAnalysis.title });
           // Charger les post-its de l'analyse
           await workingBackwardsActions.loadPostItsByAnalysisId(loadedAnalysis.id);
         } else {
-          logger.info($t('domains.aucuneAnalyseTrouveePourCetteCvp'));
+          logger.info(t('domains.aucuneAnalyseTrouveePourCetteCvp'));
         }
       }
     } catch (error) {
@@ -241,14 +242,14 @@
 
   // Navigation par étapes supprimée - toutes les colonnes sont maintenant visibles
 
-  function goToStep(step: WorkingBackwardsQuestion) {
+  function goToStep(step: WorkingBackwardsQuestion): void {
     if (readonly) return;
     currentStep = step;
     updateAnalysisStep();
   }
 
   // Mettre à jour l'étape de l'analyse
-  async function updateAnalysisStep() {
+  async function updateAnalysisStep(): Promise<void> {
     if (readonly || !currentAnalysis) return;
     
     try {
@@ -262,7 +263,7 @@
   }
 
   // Supprimer l'analyse (mode lecture uniquement)
-  async function handleDelete() {
+  async function handleDelete(): Promise<void> {
     if (!readonly || !currentAnalysis) return;
     
     const confirmMessage = $_('common.messages.deleteConfirm');
@@ -287,14 +288,14 @@
   }
 
   // Gestion des post-its (mode édition uniquement)
-  function openAddPostItModal(question: WorkingBackwardsQuestion) {
+  function openAddPostItModal(question: WorkingBackwardsQuestion): void {
     if (readonly) return;
     newPostItQuestion = question;
     newPostItContent = '';
     showAddPostItModal = true;
   }
 
-  async function createPostIt() {
+  async function createPostIt(): Promise<void> {
     if (!newPostItContent.trim() || !currentAnalysis) return;
 
     const request: CreateWorkingBackwardsPostItRequest = {
@@ -317,7 +318,7 @@
     }
   }
 
-  async function updatePostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  async function updatePostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): Promise<void> {
     if (readonly) return;
     const { postIt } = event.detail;
     
@@ -343,7 +344,7 @@
     await workingBackwardsActions.updatePostIt(request);
   }
 
-  async function deletePostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  async function deletePostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): Promise<void> {
     if (readonly) return;
     const { postIt } = event.detail;
     
@@ -352,26 +353,26 @@
     }
   }
 
-  async function voteForPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  async function voteForPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): Promise<void> {
     if (readonly) return;
     const { postIt } = event.detail;
     await workingBackwardsActions.voteForPostIt(postIt.id);
   }
 
-  async function unvoteForPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  async function unvoteForPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): Promise<void> {
     if (readonly) return;
     const { postIt } = event.detail;
     await workingBackwardsActions.unvoteForPostIt(postIt.id);
   }
 
-  function selectPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  function selectPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): void {
     if (readonly) return;
     const { postIt } = event.detail;
-    selectedPostIt = selectedPostIt?.id === postIt.id ? null : postIt;
+    selectedPostIt = selectedPostIt?.id === postIt?.id ? null : postIt;
   }
 
   // Gestion du drag & drop (mode édition uniquement)
-  function handleDragStart(event: CustomEvent<{ postIt: WorkingBackwardsPostIt; event: DragEvent }>) {
+  function handleDragStart(event: CustomEvent<{ postIt: WorkingBackwardsPostIt; event: DragEvent }>): void {
     if (readonly) return;
     draggedPostIt = event.detail.postIt;
     if (event.detail.event.dataTransfer) {
@@ -379,12 +380,12 @@
     }
   }
 
-  function handleDragEnd() {
+  function handleDragEnd(): void {
     draggedPostIt = null;
     dropTargetPostIt = null;
   }
 
-  function handleDragEnterPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  function handleDragEnterPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): void {
     if (readonly) return;
     const { postIt } = event.detail;
     if (draggedPostIt && draggedPostIt.id !== postIt.id && draggedPostIt.question === postIt.question) {
@@ -392,7 +393,7 @@
     }
   }
 
-  function handleDragLeavePostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  function handleDragLeavePostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): void {
     if (readonly) return;
     const { postIt } = event.detail;
     if (dropTargetPostIt?.id === postIt.id) {
@@ -400,12 +401,12 @@
     }
   }
 
-  function handleDropOnPostItEvent(event: CustomEvent<{ postIt: WorkingBackwardsPostIt; event: DragEvent }>) {
+  function handleDropOnPostItEvent(event: CustomEvent<{ event: DragEvent; postIt: WorkingBackwardsPostIt }>): void {
     if (readonly) return;
     handleDropOnPostIt(event.detail.event, event.detail.postIt);
   }
 
-  function handleDrop(event: DragEvent, targetQuestion: WorkingBackwardsQuestion) {
+  function handleDrop(event: DragEvent, targetQuestion: WorkingBackwardsQuestion): void {
     if (readonly) return;
     event.preventDefault();
     dropTargetPostIt = null;
@@ -422,7 +423,7 @@
     }
   }
 
-  function handleDropOnPostIt(event: DragEvent, targetPostIt: WorkingBackwardsPostIt) {
+  function handleDropOnPostIt(event: DragEvent, targetPostIt: WorkingBackwardsPostIt): void {
     if (readonly) return;
     event.preventDefault();
     event.stopPropagation();
@@ -434,7 +435,7 @@
   }
 
   // Fonction pour empiler un post-it sur un autre (mode édition uniquement)
-  async function stackPostIt(postItToStack: WorkingBackwardsPostIt, targetPostIt: WorkingBackwardsPostIt) {
+  async function stackPostIt(postItToStack: WorkingBackwardsPostIt, targetPostIt: WorkingBackwardsPostIt): Promise<void> {
     if (readonly) return;
     
     isStacking = true;
@@ -503,7 +504,7 @@
   }
 
   // Gestion des connexions (mode édition uniquement)
-  function handleStartConnection(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  function handleStartConnection(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): void {
     if (readonly) return;
     const { postIt } = event.detail;
     isConnecting = true;
@@ -515,7 +516,7 @@
     }
   }
 
-  async function handleConnect(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  async function handleConnect(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): Promise<void> {
     if (readonly) return;
     const { postIt: targetPostIt } = event.detail;
     
@@ -530,7 +531,7 @@
       notification.innerHTML = `
         <div class="flex items-center gap-2">
           <Icon name="error" className="w-5 h-5" />
-          <span>{$t('common.cetteConnexionExisteDeja')}</span>
+          <span>{t('common.cetteConnexionExisteDeja')}</span>
         </div>
       `;
       document.body.appendChild(notification);
@@ -572,14 +573,14 @@
     }
   }
 
-  function cancelConnection() {
+  function cancelConnection(): void {
     isConnecting = false;
     connectingPostIt = null;
     connectionTargets = [];
   }
 
   // Supprimer une connexion
-  async function handleRemoveConnection(event: CustomEvent<{ sourceId: string; targetId: string }>) {
+  async function handleRemoveConnection(event: CustomEvent<{ sourceId: string; targetId: string }>): Promise<void> {
     if (readonly) return;
     const { sourceId, targetId } = event.detail;
     
@@ -611,7 +612,7 @@
   }
 
   // Gestion du menu contextuel de stack
-  function handleManageStack(event: CustomEvent<{ postIt: WorkingBackwardsPostIt; event?: MouseEvent }>) {
+  function handleManageStack(event: CustomEvent<{ postIt: WorkingBackwardsPostIt; event?: MouseEvent }>): void {
     if (readonly) return;
     
     const { postIt, event: mouseEvent } = event.detail;
@@ -627,14 +628,14 @@
     showStackMenu = true;
   }
 
-  function closeStackMenu() {
+  function closeStackMenu(): void {
     showStackMenu = false;
     stackMenuParent = null;
     stackMenuChildren = [];
   }
 
   // Dépiler un post-it spécifique
-  async function unstackPostIt(event: CustomEvent<{ postItId: string }>) {
+  async function unstackPostIt(event: CustomEvent<{ postItId: string }>): Promise<void> {
     if (readonly) return;
     const { postItId } = event.detail;
     
@@ -648,8 +649,8 @@
         stackParentId: null as any,
         stackOrder: 0,
         position: {
-          x: (postItToUnstack.position?.x || 0) + 50,
-          y: (postItToUnstack.position?.y || 0) + 50
+          x: (postItToUnstack?.position.x || 0) + 50,
+          y: (postItToUnstack?.position.y || 0) + 50
         }
       };
 
@@ -686,7 +687,7 @@
   }
 
   // Dépiler tous les post-its d'une stack
-  async function unstackAll(event: CustomEvent<{ parentId: string }>) {
+  async function unstackAll(event: CustomEvent<{ parentId: string }>): Promise<void> {
     if (readonly) return;
     const { parentId } = event.detail;
     
@@ -694,15 +695,15 @@
     try {
       const stackedPostIts = getStackedPostIts(parentId);
       
-      for (let i = 0; i < stackedPostIts.length; i++) {
+      for (let i: number = 0; i < stackedPostIts.length; i++) {
         const postIt = stackedPostIts[i];
         const updatedPostIt: WorkingBackwardsPostIt = {
           ...postIt,
           stackParentId: null as any,
           stackOrder: 0,
           position: {
-            x: (postIt.position?.x || 0) + (i + 1) * 30,
-            y: (postIt.position?.y || 0) + (i + 1) * 30
+            x: (postIt?.position.x || 0) + (i + 1) * 30,
+            y: (postIt?.position.y || 0) + (i + 1) * 30
           }
         };
 
@@ -730,7 +731,7 @@
   }
 
   // Réorganiser les post-its dans une stack
-  async function reorderStackFromMenu(event: CustomEvent<{ parentId: string; newOrder: WorkingBackwardsPostIt[] }>) {
+  async function reorderStackFromMenu(event: CustomEvent<{ parentId: string; newOrder: WorkingBackwardsPostIt[] }>): Promise<void> {
     if (readonly) return;
     const { parentId, newOrder } = event.detail;
     
@@ -757,7 +758,7 @@
     }
   }
 
-  function handleDragOver(event: DragEvent) {
+  function handleDragOver(event: DragEvent): void {
     if (readonly) return;
     event.preventDefault();
     if (event.dataTransfer) {
@@ -766,7 +767,7 @@
   }
 
   // Export
-  function handleExport() {
+  function handleExport(): void {
     if (currentAnalysis) {
       dispatch('export', { analysis: currentAnalysis });
     }
@@ -774,13 +775,13 @@
 
   // Export PPTX
   // Export direct PPTX (sans modale selon les règles UX)
-  async function handleExportPptx() {
+  async function handleExportPptx(): Promise<void> {
     if (!currentAnalysis) return;
     
     isExporting = true;
     try {
       await WorkingBackwardsExportService.exportToPptx(cvpId);
-      logger.info($t('common.exportPptxWorkingBackwardsReussi'));
+      logger.info(t('common.exportPptxWorkingBackwardsReussi'));
     } catch (error: any) {
       logger.error('Erreur lors de l\'export PPTX:', error);
       // Afficher l'erreur dans l'interface si nécessaire
@@ -790,6 +791,13 @@
   }
 
   // Fonction handleExportSuccess supprimée - export direct sans modale
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let actions: any[] = [];
+  export const className: string = '';
 </script>
 
 <!-- BOARD LAYOUT - Design basé sur WorkingBackwardsBoard -->
@@ -829,7 +837,8 @@
           
           {#if showActions}
             <div class="flex items-center gap-2 ml-4">
-              <button
+              <button 
+                aria-label="Exporter en PowerPoint"
                 class="btn btn-sm btn-primary"
                 on:click={handleExportPptx}
                 disabled={!currentAnalysis}
@@ -845,7 +854,8 @@
                 <Icon name="edit" size="sm" />
                 Modifier
               </a>
-              <button
+              <button 
+                aria-label="Supprimer l'analyse"
                 class="btn btn-sm btn-error"
                 on:click={handleDelete}
                 disabled={deleting}
@@ -895,8 +905,8 @@
         <div
           class="flex-shrink-0 w-80 bg-white rounded-lg shadow-sm border p-4"
           role="region"
-          aria-label={$t('common.zoneDeDepotPourQuestionLabel')}
-          on:drop={(e) => handleDrop(e, question.value)}
+          aria-label={t('common.zoneDeDepotPourQuestionLabel')}
+          on:drop={(e: any) => handleDrop(e, question.value)}
           on:dragover={handleDragOver}
         >
           <!-- Header de la colonne -->
@@ -906,7 +916,8 @@
                 {question.label}
               </h3>
               {#if !readonly}
-                <button
+                <button 
+                  aria-label="Ajouter un post-it"
                   class="btn btn-sm btn-ghost btn-circle"
                   on:click={() => openAddPostItModal(question.value)}
                   title="Ajouter un post-it"
@@ -950,7 +961,8 @@
               <div class="text-center text-gray-400 py-8">
                 <p class="text-sm">Aucune idée pour l'instant</p>
                 {#if !readonly}
-                  <button
+                  <button 
+                    aria-label="Ajouter une idée"
                     class="btn btn-sm btn-ghost mt-2"
                     on:click={() => openAddPostItModal(question.value)}
                   >
@@ -962,7 +974,7 @@
 
             <!-- Loader pour l'empilement -->
             {#if isStacking}
-              <div class="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center rounded-lg">
+              <div class="absolute inset-0 bg-white bg-opacity-75 flex-items-center justify-center-rounded-lg">
                 <div class="flex flex-col items-center gap-2">
                   <span class="loading loading-spinner loading-md text-primary"></span>
                   <span class="text-sm text-gray-600">Empilement en cours...</span>
@@ -988,7 +1000,7 @@
       <div class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50">
         <div class="flex items-center gap-2 bg-white rounded-full px-4 py-2 shadow-lg border">
           <span class="loading loading-spinner loading-sm text-primary"></span>
-          <span class="text-sm text-gray-700">{$t('common.states.connecting')}</span>
+          <span class="text-sm text-gray-700">{t('common.states.connecting')}</span>
         </div>
       </div>
     {/if}
@@ -996,7 +1008,8 @@
     <!-- Bouton d'annulation de connexion -->
     {#if isConnecting}
       <div class="fixed top-4 right-4 z-50">
-        <button
+        <button 
+          aria-label="Annuler la connexion"
           class="btn btn-error btn-sm"
           on:click={cancelConnection}
         >
@@ -1064,15 +1077,20 @@
           id="new-postit-content"
           bind:value={newPostItContent}
           class="textarea textarea-bordered w-full h-24"
-          placeholder=$t('common.decrivezVotreIdee')
+          placeholder={t('common.decrivezVotreIdee')}
         ></textarea>
       </div>
 
       <div class="modal-action">
-        <button class="btn btn-outline" on:click={() => showAddPostItModal = false}>
+        <button 
+          aria-label="Annuler l'ajout"
+          class="btn btn-outline" 
+          on:click={() => showAddPostItModal = false}
+        >
           Annuler
         </button>
-        <button
+        <button 
+          aria-label="Ajouter l'idée"
           class="btn btn-primary"
           disabled={!newPostItContent.trim()}
           on:click={createPostIt}

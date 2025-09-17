@@ -13,7 +13,8 @@
   import { NavigationContextService } from "$lib/services/navigation-context.service";
   import { useTabPerformance } from "$lib/hooks/useTabPerformance";
   import { useErrorHandler } from "$lib/hooks/useErrorHandler";
-  import { goto } from "$app/navigation";
+  import { goto } from '$app/navigation';
+  import { t } from '$lib/utils/temp-i18n';
 
   // Props
   export let businessPlan: BusinessPlanWithRelations;
@@ -66,30 +67,30 @@
   };
 
   let previousTab = activeTab;
-  let isInitialized = false;
+  let isInitialized: boolean = false;
 
   // Configuration des onglets
   const tabs = [
     {
       id: 'swot' as const,
-      label: $t('navigation.plan.swot'),
+      label: t('navigation.plan.swot'),
       icon: 'chart-bar',
       hasContent: businessPlan.hasSwot,
-      description: $t('common.analyseDesForcesFaiblessesOpportunitesEtRisques')
+      description: t('common.analyseDesForcesFaiblessesOpportunitesEtRisques')
     },
     {
       id: 'matrix' as const,
-      label: $t('navigation.plan.matrix'),
+      label: t('navigation.plan.matrix'),
       icon: 'table',
       hasContent: businessPlan.hasMatrix,
-      description: $t('domains.matriceDesSolutionsCroisantGammesEtClients')
+      description: t('domains.matriceDesSolutionsCroisantGammesEtClients')
     },
     {
       id: 'roadmap' as const,
-      label: $t('domains.roadmap'),
+      label: t('domains.roadmap'),
       icon: 'calendar',
       hasContent: businessPlan.hasRoadmap,
-      description: $t('common.planificationTemporelleDesInitiatives')
+      description: t('common.planificationTemporelleDesInitiatives')
     }
   ];
 
@@ -150,7 +151,7 @@
   /**
    * Gère le changement d'onglet avec optimisations
    */
-  function handleTabClick(newTabId: 'swot' | 'matrix' | 'roadmap') {
+  function handleTabClick(newTabId: 'swot' | 'matrix' | 'roadmap'): void {
     if (newTabId === activeTab) return;
 
     // Utiliser le debounce pour cette transition spécifique
@@ -222,39 +223,39 @@
   /**
    * Gère les actions de création/édition
    */
-  async function handleMatrixEdit(event: CustomEvent<{ matrixId: string }>) {
+  async function handleMatrixEdit(event: CustomEvent<{ matrixId: string }>): Promise<void> {
     const { matrixId } = event.detail;
     const context = NavigationContextService.createContext(businessPlan.id, 'matrix');
     const editUrl = NavigationContextService.buildEditUrl('matrix', matrixId, context);
     await goto(editUrl);
   }
 
-  async function handleMatrixCreate() {
+  async function handleMatrixCreate(): Promise<void> {
     const context = NavigationContextService.createContext(businessPlan.id, 'matrix');
     const createUrl = NavigationContextService.buildCreateUrl('matrix', context);
     await goto(createUrl);
   }
 
-  async function handleRoadmapEdit() {
+  async function handleRoadmapEdit(): Promise<void> {
     // Navigation vers l'édition de roadmap
   }
 
-  async function handleRoadmapCreate() {
+  async function handleRoadmapCreate(): Promise<void> {
     // Navigation vers la création de roadmap
   }
 
-  async function handleSwotEdit() {
+  async function handleSwotEdit(): Promise<void> {
     dispatch('editSwot');
   }
 
-  async function handleSwotCreate() {
+  async function handleSwotCreate(): Promise<void> {
     dispatch('createSwot');
   }
 
   /**
    * Rafraîchit les données d'un onglet
    */
-  async function refreshTabData(tabId: 'swot' | 'matrix' | 'roadmap') {
+  async function refreshTabData(tabId: 'swot' | 'matrix' | 'roadmap'): Promise<void> {
     // Réinitialiser les données pour forcer le rechargement
     switch (tabId) {
       case 'matrix':
@@ -293,18 +294,23 @@
   $: if (isInitialized && activeTab !== previousTab) {
     handleTabClick(activeTab);
   }
+
+
+
+
 </script>
 
 <div class="business-plan-tabs">
   <!-- Navigation des onglets -->
   <div class="tabs tabs-bordered mb-6">
     {#each tabs as tab}
-      <button
+      <button 
         class="tab tab-lg relative"
         class:tab-active={activeTab === tab.id}
         on:click={() => handleTabClick(tab.id)}
         disabled={$performanceState.isLoading}
         title={tab.description}
+        aria-label="Onglet {tab.label}"
       >
         <Icon name={tab.icon} size="sm" className="mr-2" />
         {tab.label}
@@ -314,7 +320,7 @@
         {/if}
         
         {#if isTabPreloaded(tab.id)}
-          <div class="badge badge-info badge-xs ml-1" title=$t('common.precharge')>⚡</div>
+          <div class="badge badge-info badge-xs ml-1" title={t('common.precharge')}>⚡</div>
         {/if}
 
         {#if $performanceState.isLoading && activeTab === tab.id}
@@ -348,7 +354,7 @@
     {previousTab}
     transitionType="slide"
     duration={300}
-    on:transitionStart={(e) => startTabTransition(e.detail.from, e.detail.to)}
+    on:transitionStart={(e: any) => startTabTransition(e.detail.from, e.detail.to)}
     on:transitionEnd={() => completeTabTransition()}
   >
     {#if activeTab === 'swot'}
@@ -386,11 +392,11 @@
   </TabTransition>
 
   <!-- Métriques de performance (en mode développement) -->
-  {#if (import.meta as any).env?.DEV}
+  {#if (import.meta as any)?.env.DEV}
     <div class="mt-8 p-4 bg-base-200 rounded-lg text-xs">
       <h4 class="font-semibold mb-2">Métriques de performance</h4>
       <div class="grid grid-cols-2 gap-2">
-        <div>Temps moyen: {$performanceState.currentMetrics.averageLoadTime?.toFixed(0) || 0}ms</div>
+        <div>Temps moyen: {$performanceState.currentMetrics?.averageLoadTime.toFixed(0) || 0}ms</div>
         <div>Opérations: {Object.keys($performanceState.currentMetrics).length}</div>
         <div>Preload: {Object.values($performanceState.preloadStatus).filter(s => s === 'loaded').length} onglets</div>
         <div>Performance: {$performanceState.currentMetrics.averageLoadTime < 2000 ? '✅' : '⚠️'}</div>

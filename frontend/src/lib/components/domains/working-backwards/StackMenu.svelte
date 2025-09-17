@@ -4,14 +4,15 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import { workingBackwardsService } from '$lib/services/working-backwards.service';
   import { logger } from "$lib/utils/logger";
+  import { t } from '$lib/utils/temp-i18n';
 
   // Props
-  export let isOpen = false;
+  export let isOpen: boolean = false;
   export let stackParent: WorkingBackwardsPostIt;
   export let stackChildren: WorkingBackwardsPostIt[] = [];
   export let position = { x: 0, y: 0 };
-  export let isUnstacking = false;
-  export let isReordering = false;
+  export let isUnstacking: boolean = false;
+  export let isReordering: boolean = false;
 
   // Events
   const dispatch = createEventDispatcher<{
@@ -29,34 +30,34 @@
   $: allPostIts = [stackParent, ...stackChildren.sort((a, b) => (a.stackOrder || 0) - (b.stackOrder || 0))];
 
   // Couleurs basées sur les votes
-  function getPostItColor(votes: number) {
+  function getPostItColor(votes: number): string {
     return workingBackwardsService.getPostItColor(votes);
   }
 
   // Fermer le menu
-  function closeMenu() {
+  function closeMenu(): void {
     isOpen = false;
     dispatch('close');
   }
 
   // Dépiler un post-it spécifique
-  function unstackPostIt(postItId: string) {
-    logger.debug($t('common.stackmenuUnstackpostitAppelePour'), { postItId });
+  function unstackPostIt(postItId: string): void {
+    logger.debug(t('common.stackmenuUnstackpostitAppelePour'), { postItId });
     dispatch('unstack', { postItId });
     logger.debug("Action performed");
     closeMenu();
   }
 
   // Dépiler tous les post-its
-  function unstackAll() {
-    logger.debug($t('common.stackmenuUnstackallAppelePourParent'), { parentId: stackParent.id });
+  function unstackAll(): void {
+    logger.debug(t('common.stackmenuUnstackallAppelePourParent'), { parentId: stackParent.id });
     dispatch('unstackAll', { parentId: stackParent.id });
     logger.debug("Action performed");
     closeMenu();
   }
 
   // Gestion du drag & drop
-  function handleDragStart(event: DragEvent, postIt: WorkingBackwardsPostIt) {
+  function handleDragStart(event: DragEvent, postIt: WorkingBackwardsPostIt): void {
     draggedItem = postIt;
     if (event.dataTransfer) {
       event.dataTransfer.effectAllowed = 'move';
@@ -64,12 +65,12 @@
     }
   }
 
-  function handleDragEnd() {
+  function handleDragEnd(): void {
     draggedItem = null;
     dragOverIndex = null;
   }
 
-  function handleDragOver(event: DragEvent, index: number) {
+  function handleDragOver(event: DragEvent, index: number): void {
     event.preventDefault();
     dragOverIndex = index;
     if (event.dataTransfer) {
@@ -77,11 +78,11 @@
     }
   }
 
-  function handleDragLeave() {
+  function handleDragLeave(): void {
     dragOverIndex = null;
   }
 
-  function handleDrop(event: DragEvent, targetIndex: number) {
+  function handleDrop(event: DragEvent, targetIndex: number): void {
     event.preventDefault();
     
     if (!draggedItem) return;
@@ -119,14 +120,14 @@
   }
 
   // Gérer les clics à l'extérieur
-  function handleClickOutside(event: MouseEvent) {
+  function handleClickOutside(event: MouseEvent): void {
     if (menuElement && !menuElement.contains(event.target as Node)) {
       closeMenu();
     }
   }
 
   // Gérer la touche Escape
-  function handleKeydown(event: KeyboardEvent) {
+  function handleKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       closeMenu();
     }
@@ -167,6 +168,10 @@
     
     return { x, y };
   })();
+
+
+
+
 </script>
 
 {#if isOpen}
@@ -180,10 +185,11 @@
     <!-- Header -->
     <div class="px-4 py-3 border-b border-gray-100">
       <div class="flex items-center justify-end">
-        <button
+        <button 
+          aria-label={t('common.actions.close')}
           class="btn btn-xs btn-ghost"
           on:click={closeMenu}
-          title=$t('common.actions.close')
+          title={t('common.actions.close')}
         >
           <Icon name="x-mark" size="sm" />
         </button>
@@ -201,11 +207,11 @@
           class:pointer-events-none={isReordering || isUnstacking}
           draggable={!isReordering && !isUnstacking}
           role="listitem"
-          on:dragstart={(e) => !isReordering && !isUnstacking && handleDragStart(e, postIt)}
+          on:dragstart={(e: any) => !isReordering && !isUnstacking && handleDragStart(e, postIt)}
           on:dragend={handleDragEnd}
-          on:dragover={(e) => !isReordering && !isUnstacking && handleDragOver(e, index)}
+          on:dragover={(e: any) => !isReordering && !isUnstacking && handleDragOver(e, index)}
           on:dragleave={handleDragLeave}
-          on:drop={(e) => !isReordering && !isUnstacking && handleDrop(e, index)}
+          on:drop={(e: any) => !isReordering && !isUnstacking && handleDrop(e, index)}
         >
           <div class="flex items-center gap-3">
             <!-- Poignée de drag (grip handle) -->
@@ -224,7 +230,7 @@
             </div>
 
             <!-- Indicateur de position -->
-            <div class="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
+            <div class="flex-shrink-0 w-6 h-6 rounded-full flex-items-center justify-center-text-xs-font-bold"
                  class:bg-blue-500={index === 0}
                  class:text-white={index === 0}
                  class:bg-gray-200={index > 0}
@@ -254,11 +260,12 @@
 
             <!-- Action de dépilage -->
             {#if index > 0}
-              <button
+              <button 
+                aria-label={t('common.depilerCePostIt')}
                 class="btn btn-xs btn-ghost text-orange-600 hover:bg-orange-100"
                 disabled={isUnstacking || isReordering}
                 on:click={() => unstackPostIt(postIt.id)}
-                title=$t('common.depilerCePostIt')
+                title={t('common.depilerCePostIt')}
               >
                 {#if isUnstacking}
                   <span class="loading loading-spinner loading-xs"></span>
@@ -274,11 +281,12 @@
 
     <!-- Actions en bas -->
     <div class="px-4 py-3 border-t border-gray-100">
-      <button
+      <button 
+        aria-label={t('common.depilerTousLesPostIts')}
         class="btn btn-xs btn-error w-full"
         disabled={isUnstacking || isReordering}
         on:click={unstackAll}
-        title=$t('common.depilerTousLesPostIts')
+        title={t('common.depilerTousLesPostIts')}
       >
         {#if isUnstacking}
           <span class="loading loading-spinner loading-xs"></span>

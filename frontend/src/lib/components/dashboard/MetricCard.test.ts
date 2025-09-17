@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+  import { t } from '$lib/utils/temp-i18n';
 
 describe('MetricCard Logic', () => {
   const defaultProps = {
@@ -89,7 +90,7 @@ describe('MetricCard Logic', () => {
 
   it('should validate accessibility attributes', () => {
     const accessibilityProps = {
-      title: $t('common.acceder'),
+      title: t('common.acceder'),
       role: 'link',
       'aria-label': `Accéder à ${defaultProps.title}`
     };

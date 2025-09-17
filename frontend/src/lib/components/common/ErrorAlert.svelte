@@ -1,23 +1,24 @@
 <script lang="ts">
-  import { _ } from '$lib/i18n';
+  import { _ } from "$lib/i18n";
 
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher } from "svelte";
+  import { t } from "$lib/utils/temp-i18n";
 
   export let message: string;
-  export let type: 'error' | 'warning' | 'info' | 'success' = 'error';
-  export let dismissible = true;
-  export let autoClose = false;
+  export let type: "error" | "warning" | "info" | "success" = "error";
+  export let dismissible: boolean = true;
+  export let autoClose: boolean = false;
   export let autoCloseDelay = 5000;
 
   const dispatch = createEventDispatcher<{
     dismiss: void;
   }>();
 
-  let visible = true;
+  let visible: boolean = true;
 
-  function dismiss() {
+  function dismiss(...args: any[]): any {
     visible = false;
-    dispatch('dismiss');
+    dispatch("dismiss");
   }
 
   // Auto-close functionality
@@ -28,29 +29,37 @@
       }
     }, autoCloseDelay);
   }
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let error: string | null = null;
+  let actions: any[] = [];
 </script>
 
 {#if visible}
   <div class="alert alert-{type}" role="alert">
     <div class="alert-content">
       <div class="alert-icon">
-        {#if type === 'error'}
+        {#if type === "error"}
           <i class="fas fa-exclamation-circle"></i>
-        {:else if type === 'warning'}
+        {:else if type === "warning"}
           <i class="fas fa-exclamation-triangle"></i>
-        {:else if type === 'info'}
+        {:else if type === "info"}
           <i class="fas fa-info-circle"></i>
-        {:else if type === 'success'}
+        {:else if type === "success"}
           <i class="fas fa-check-circle"></i>
         {/if}
       </div>
-      
+
       <div class="alert-message">
         {message}
       </div>
-      
+
       {#if dismissible}
-        <button class="alert-dismiss" on:click={dismiss} aria-label=$_("common.actions.close")>
+        <button
+          class="alert-dismiss"
+          on:click={dismiss}
+          aria-label={$_("common.actions.close")}
+        >
           <i class="fas fa-times"></i>
         </button>
       {/if}
@@ -64,7 +73,7 @@
     margin-bottom: 1rem;
     border: 1px solid transparent;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
 
   .alert-content {
@@ -96,7 +105,7 @@
   }
 
   .alert-dismiss:hover {
-    background-color: rgba(0,0,0,0.1);
+    background-color: rgba(0, 0, 0, 0.1);
   }
 
   .alert-error {

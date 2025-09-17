@@ -2,6 +2,7 @@
   import { createEventDispatcher } from 'svelte';
   import type { CompletionStatus } from '$lib/types';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { t } from '$lib/utils/temp-i18n';
 
   export let status: CompletionStatus;
   export let businessPlanId: string;
@@ -13,10 +14,30 @@
 
   // Configuration des icônes et couleurs basée sur la page de détails
   const componentConfig = {
-    swot: { /* Type definition simplified */ },
-    matrix: { /* Type definition simplified */ },
-    roadmap: { /* Type definition simplified */ },
-    narrative: { /* Type definition simplified */ }
+    swot: { 
+      icon: 'shield-check',
+      label: 'SWOT',
+      completedClass: 'btn-success',
+      ghostClass: 'btn-ghost'
+    },
+    matrix: { 
+      icon: 'grid',
+      label: 'Matrice',
+      completedClass: 'btn-info',
+      ghostClass: 'btn-ghost'
+    },
+    roadmap: { 
+      icon: 'map',
+      label: 'Roadmap',
+      completedClass: 'btn-warning',
+      ghostClass: 'btn-ghost'
+    },
+    narrative: { 
+      icon: 'file-text',
+      label: 'Narrative',
+      completedClass: 'btn-primary',
+      ghostClass: 'btn-ghost'
+    }
   };
 
   // Tailles des boutons
@@ -55,7 +76,7 @@
     const config = componentConfig[component];
     switch (component) {
       case 'swot':
-        return `${config.label}: ${status.swot.status === 'complete' ? 'Complet' : status.swot.status === 'partial' ? 'Partiel' : $t('states.vide')}`;
+        return `${config.label}: ${status.swot.status === 'complete' ? 'Complet' : status.swot.status === 'partial' ? 'Partiel' : t('states.vide')}`;
       case 'matrix':
         return `${config.label}: ${status.matrix.status === 'present' ? 'Présente' : 'Absente'}`;
       case 'roadmap':
@@ -68,9 +89,11 @@
   }
 
   // Gestion des clics sur les composants
-  function handleComponentClick(component: 'swot' | 'matrix' | 'roadmap' | 'narrative') {
+  function handleComponentClick(component: keyof typeof componentConfig): void {
     dispatch('componentClick', { component, businessPlanId });
   }
+
+
 </script>
 
 <div class="completion-indicator">
@@ -81,6 +104,7 @@
       <button
         class="join-item {getButtonClasses('swot')}"
         on:click={() => handleComponentClick('swot')}
+        aria-label="Voir le SWOT"
       >
         <Icon name={componentConfig.swot.icon} size="xs" />
       </button>
@@ -91,6 +115,7 @@
       <button
         class="join-item {getButtonClasses('matrix')}"
         on:click={() => handleComponentClick('matrix')}
+        aria-label="Voir la matrice"
       >
         <Icon name={componentConfig.matrix.icon} size="xs" />
       </button>
@@ -101,6 +126,7 @@
       <button
         class="join-item {getButtonClasses('roadmap')}"
         on:click={() => handleComponentClick('roadmap')}
+        aria-label="Voir la roadmap"
       >
         <Icon name={componentConfig.roadmap.icon} size="xs" />
       </button>
@@ -111,6 +137,7 @@
       <button
         class="join-item {getButtonClasses('narrative')}"
         on:click={() => handleComponentClick('narrative')}
+        aria-label="Voir le narrative"
       >
         <Icon name={componentConfig.narrative.icon} size="xs" />
       </button>

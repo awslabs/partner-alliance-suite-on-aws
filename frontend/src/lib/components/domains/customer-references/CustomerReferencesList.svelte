@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { goto } from "$app/navigation";
+  // import { goto } from '$app/navigation'; // Not available in current setup
   import type { CustomerReference } from "$lib/types/domains.types";
   import Icon from "$lib/components/ui/Icon.svelte";
   import ActionBar from "$lib/components/ui/ActionBar/ActionBar.svelte";
@@ -10,7 +10,7 @@
 
   // Props
   export let customerReferences: CustomerReference[] = [];
-  export let loading = false;
+  export let loading: boolean = false;
   export let error: string | null = null;
   export let pagination = {
     page: 1,
@@ -23,9 +23,11 @@
 
   // Events
   import { createEventDispatcher } from "svelte";
+  import { t } from '$lib/utils/temp-i18n';
   const dispatch = createEventDispatcher<{
     refresh: void;
     delete: { id: string };
+    edit: { id: string };
     pageChange: { page: number };
     limitChange: { limit: number };
   }>();
@@ -37,7 +39,7 @@
     const target = event.target as HTMLInputElement;
     if (target.checked) {
       selectedItems = new Set(
-        customerReferences.map((reference) => reference.id),
+        customerReferences.map((reference: any) => reference.id),
       );
     } else {
       selectedItems = new Set();
@@ -76,7 +78,7 @@
       {
         type: 'edit',
         tooltip: $_('common.actions.edit'),
-        onClick: () => goto(`/dashboard/customer-references/${reference.id}/edit`),
+        onClick: () => { dispatch('edit', { id: reference.id }); },
         ariaLabel: $_('common.actions.edit') + ' ' + reference.clientName,
         testId: `edit-reference-${reference.id}`
       },
@@ -89,6 +91,10 @@
       }
     ];
   };
+
+
+
+  export const className: string = '';
 </script>
 
 <div class="card bg-base-100 shadow">
@@ -108,7 +114,7 @@
           <h3 class="font-bold">{$_('domains.customerReferences.messages.loadingError')}</h3>
           <div class="text-xs">{error}</div>
         </div>
-        <button class="btn btn-sm btn-outline" on:click={() => dispatch("refresh")}>
+        <button class="btn btn-sm btn-outline" on:click={() => dispatch("refresh")} aria-label="Actualiser la liste">
           <Icon name="refresh" size="sm" />
           {$_('domains.customerReferences.messages.retry')}
         </button>
@@ -120,7 +126,7 @@
             <Icon name="users" size="xl" className="mx-auto text-base-content/30" />
             <h1 class="text-2xl font-bold">{$_('domains.customerReferences.messages.noReferences')}</h1>
             <p class="py-6 text-base-content/70">
-              {$_($t('forms.domainsCustomerreferencesMessagesNoreferencesdescription'))}
+              {$_(t('forms.domainsCustomerreferencesMessagesNoreferencesdescription'))}
             </p>
             <a href="/dashboard/customer-references/create" class="btn btn-primary">
               <Icon name="plus" size="sm" />
@@ -138,11 +144,11 @@
               <th>{$_('domains.customerReferences.list.headers.companyProject')}</th>
               <th>{$_('domains.customerReferences.list.headers.contact')}</th>
               <th>{$_('domains.customerReferences.list.headers.industry')}</th>
-              <th>{$_($t('common.domainsCustomerreferencesListHeadersAwsservices'))}</th>
+              <th>{$_(t('common.domainsCustomerreferencesListHeadersAwsservices'))}</th>
               <th>{$_('domains.customerReferences.list.headers.status')}</th>
               <th>{$_('domains.customerReferences.list.headers.visibility')}</th>
-              <th>{$_($t('forms.domainsCustomerreferencesListHeadersPublisheddate'))}</th>
-              <th>{$_($t('forms.domainsCustomerreferencesListHeadersCreateddate'))}</th>
+              <th>{$_(t('forms.domainsCustomerreferencesListHeadersPublisheddate'))}</th>
+              <th>{$_(t('forms.domainsCustomerreferencesListHeadersCreateddate'))}</th>
               <th>{$_('domains.customerReferences.list.headers.actions')}</th>
             </tr>
           </thead>
@@ -174,7 +180,7 @@
                       <div class="text-xs opacity-40">{reference.contactPerson.email}</div>
                     </div>
                   {:else}
-                    <div class="text-sm opacity-50">{$_($t('common.domainsCustomerreferencesListNocontact'))}</div>
+                    <div class="text-sm opacity-50">{$_(t('common.domainsCustomerreferencesListNocontact'))}</div>
                   {/if}
                 </td>
                 <td>
@@ -186,7 +192,7 @@
                       <div class="badge badge-outline badge-xs">{service}</div>
                     {/each}
                     {#if reference.services.length > 2}
-                      <div class="badge badge-neutral badge-xs">{$_($t('common.domainsCustomerreferencesListMoreservices'), { values: { count: reference.services.length - 2 } })}</div>
+                      <div class="badge badge-neutral badge-xs">{$_(t('common.domainsCustomerreferencesListMoreservices'), { values: { count: reference.services.length - 2 } })}</div>
                     {/if}
                   </div>
                 </td>
@@ -201,8 +207,8 @@
                   </div>
                 </td>
                 <td>
-                  <div class="badge {reference.isPublic ? 'badge-success' : 'badge-warning'} badge-sm">
-                    {reference.isPublic ? $_('domains.customerReferences.list.visibility.public') : $_('domains.customerReferences.list.visibility.private')}
+                  <div class="badge {reference?.isPublic ? 'badge-success' : 'badge-warning'} badge-sm">
+                    {reference?.isPublic ? $_('domains.customerReferences.list.visibility.public') : $_('domains.customerReferences.list.visibility.private')}
                   </div>
                 </td>
                 <td class="text-sm opacity-70">
@@ -235,8 +241,8 @@
           hasNext={pagination.hasNext}
           hasPrevious={pagination.hasPrevious}
           {loading}
-          on:pageChange={(e) => dispatch('pageChange', e.detail)}
-          on:limitChange={(e) => dispatch('limitChange', e.detail)}
+          on:pageChange={(e: any) => dispatch('pageChange', e.detail)}
+          on:limitChange={(e: any) => dispatch('limitChange', e.detail)}
         />
       </div>
     {/if}

@@ -1,47 +1,60 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { goto } from '$app/navigation';
-  import type { BusinessPlanWithCompletion } from '$lib/types';
-  import { completionService } from '$lib/services/completion.service';
-  import CompletionIndicator from './CompletionIndicator.svelte';
-  import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
+  import { onMount } from "svelte";
+  // Navigation function
+  const goto = (url: string) => {
+    if (typeof window !== "undefined") {
+      window.location.href = url;
+    }
+  };
+  import type { BusinessPlanWithCompletion } from "$lib/types";
+  import { completionService } from "$lib/services/completion.service";
+  import CompletionIndicator from "./CompletionIndicator.svelte";
+  import LoadingSpinner from "$lib/components/ui/LoadingSpinner.svelte";
+  import { t } from "$lib/utils/temp-i18n";
 
   // Props
   export let showCompletion: boolean = true;
   export let sortByCompletion: boolean = false;
-  export let filterLevel: 'all' | 'complete' | 'good' | 'started' | 'empty' = 'all';
+  export let filterLevel: "all" | "complete" | "good" | "started" | "empty" =
+    "all";
 
   // État local
   let businessPlans: BusinessPlanWithCompletion[] = [];
-  let loading = true;
+  let loading: boolean = true;
   let error: string | null = null;
   let statistics: any = null;
 
   // Données filtrées et triées
-  $: filteredBusinessPlans = getFilteredAndSortedBusinessPlans(businessPlans, filterLevel, sortByCompletion);
+  $: filteredBusinessPlans = getFilteredAndSortedBusinessPlans(
+    businessPlans,
+    filterLevel,
+    sortByCompletion,
+  );
 
   /**
    * Charge les Business Plans avec ou sans completion selon la configuration
    */
-  async function loadBusinessPlans() {
+  async function loadBusinessPlans(): Promise<void> {
     try {
       loading = true;
       error = null;
 
       if (showCompletion) {
-        businessPlans = await completionService.getBusinessPlansWithCompletion();
+        businessPlans =
+          await completionService.getBusinessPlansWithCompletion();
         statistics = completionService.getCompletionStatistics(businessPlans);
       } else {
-        const plansWithoutCompletion = await completionService.getBusinessPlansWithoutCompletion();
+        const plansWithoutCompletion =
+          await completionService.getBusinessPlansWithoutCompletion();
         // Ajouter un statut de completion par défaut pour l'affichage
-        businessPlans = plansWithoutCompletion.map(bp => ({
+        businessPlans = plansWithoutCompletion.map((bp) => ({
           ...bp,
-          completionStatus: completionService.getDefaultCompletionStatus()
+          completionStatus: completionService.getDefaultCompletionStatus(),
         }));
       }
-
     } catch (err) {
-      error = err instanceof Error ? err.message : $t('common.messages.unknownError');
+      error =
+        err instanceof Error ? err.message : t("common.messages.unknownError");
     } finally {
       loading = false;
     }
@@ -51,15 +64,18 @@
    * Filtre et trie les Business Plans selon les critères
    */
   function getFilteredAndSortedBusinessPlans(
-    plans: BusinessPlanWithCompletion[], 
-    level: string, 
-    sortByCompletion: boolean
+    plans: BusinessPlanWithCompletion[],
+    level: string,
+    sortByCompletion: boolean,
   ): BusinessPlanWithCompletion[] {
     let filtered = [...plans];
 
     // Filtrage par niveau de completion
-    if (level !== 'all') {
-      filtered = completionService.filterByCompletionLevel(filtered, level as any);
+    if (level !== "all") {
+      filtered = completionService.filterByCompletionLevel(
+        filtered,
+        level as any,
+      );
     }
 
     // Tri par completion si demandé
@@ -67,7 +83,10 @@
       filtered = completionService.sortByCompletionLevel(filtered);
     } else {
       // Tri par date de mise à jour par défaut
-      filtered.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+      filtered.sort(
+        (a, b) =>
+          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+      );
     }
 
     return filtered;
@@ -76,21 +95,21 @@
   /**
    * Gère le clic sur un composant de completion
    */
-  function handleCompletionClick(event: CustomEvent<{ component: string; businessPlanId: string }>) {
+  function handleCompletionClick(event: CustomEvent): void {
     const { component, businessPlanId } = event.detail;
-    
+
     // Navigation vers l'onglet approprié du Business Plan
     switch (component) {
-      case 'swot':
+      case "swot":
         goto(`/business-plans/${businessPlanId}?tab=swot`);
         break;
-      case 'matrix':
+      case "matrix":
         goto(`/business-plans/${businessPlanId}?tab=matrix`);
         break;
-      case 'roadmap':
+      case "roadmap":
         goto(`/business-plans/${businessPlanId}?tab=roadmap`);
         break;
-      case 'narrative':
+      case "narrative":
         goto(`/business-plans/${businessPlanId}?tab=narrative`);
         break;
     }
@@ -99,7 +118,9 @@
   /**
    * Gère le clic sur une ligne de Business Plan
    */
-  function handleBusinessPlanClick(businessPlan: BusinessPlanWithCompletion) {
+  function handleBusinessPlanClick(
+    businessPlan: BusinessPlanWithCompletion,
+  ): void {
     goto(`/business-plans/${businessPlan.id}`);
   }
 
@@ -107,24 +128,32 @@
    * Formate une date pour l'affichage
    */
   function formatDate(dateString: string): string {
-    return new Date(dateString).toLocaleDateString('fr-FR', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
+    return new Date(dateString).toLocaleDateString("fr-FR", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
     });
   }
 
   /**
    * Obtient la classe CSS pour le niveau de completion
    */
-  function getCompletionLevelClass(businessPlan: BusinessPlanWithCompletion): string {
-    const color = completionService.getCompletionLevelColor(businessPlan.completionStatus);
-    
+  function getCompletionLevelClass(
+    businessPlan: BusinessPlanWithCompletion,
+  ): string {
+    const color = completionService.getCompletionLevelColor(
+      businessPlan.completionStatus,
+    );
+
     switch (color) {
-      case 'green': return 'border-l-green-500 bg-green-50';
-      case 'orange': return 'border-l-orange-500 bg-orange-50';
-      case 'red': return 'border-l-red-500 bg-red-50';
-      default: return 'border-l-gray-300 bg-white';
+      case "green":
+        return "border-l-green-500 bg-green-50";
+      case "orange":
+        return "border-l-orange-500 bg-orange-50";
+      case "red":
+        return "border-l-red-500 bg-red-50";
+      default:
+        return "border-l-gray-300 bg-white";
     }
   }
 
@@ -141,20 +170,34 @@
       <h3 class="text-lg font-semibold mb-3">Statistiques de Completion</h3>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="text-center">
-          <div class="text-2xl font-bold text-green-600">{statistics.complete}</div>
-          <div class="text-sm text-gray-600">Complets ({statistics.percentages.complete}%)</div>
+          <div class="text-2xl font-bold text-green-600">
+            {statistics.complete}
+          </div>
+          <div class="text-sm text-gray-600">
+            Complets ({statistics.percentages.complete}%)
+          </div>
         </div>
         <div class="text-center">
-          <div class="text-2xl font-bold text-orange-600">{statistics.good}</div>
-          <div class="text-sm text-gray-600">Bons ({statistics.percentages.good}%)</div>
+          <div class="text-2xl font-bold text-orange-600">
+            {statistics.good}
+          </div>
+          <div class="text-sm text-gray-600">
+            Bons ({statistics.percentages.good}%)
+          </div>
         </div>
         <div class="text-center">
-          <div class="text-2xl font-bold text-blue-600">{statistics.started}</div>
-          <div class="text-sm text-gray-600">Démarrés ({statistics.percentages.started}%)</div>
+          <div class="text-2xl font-bold text-blue-600">
+            {statistics.started}
+          </div>
+          <div class="text-sm text-gray-600">
+            Démarrés ({statistics.percentages.started}%)
+          </div>
         </div>
         <div class="text-center">
           <div class="text-2xl font-bold text-gray-600">{statistics.empty}</div>
-          <div class="text-sm text-gray-600">Vides ({statistics.percentages.empty}%)</div>
+          <div class="text-sm text-gray-600">
+            Vides ({statistics.percentages.empty}%)
+          </div>
         </div>
       </div>
     </div>
@@ -163,9 +206,11 @@
   <!-- Contrôles de filtrage et tri -->
   <div class="mb-4 flex flex-wrap gap-4 items-center">
     <div class="flex items-center gap-2">
-      <label for="filter-level" class="text-sm font-medium text-gray-700">Filtrer:</label>
-      <select 
-        id="filter-level" 
+      <label for="filter-level" class="text-sm font-medium text-gray-700"
+        >Filtrer:</label
+      >
+      <select
+        id="filter-level"
         bind:value={filterLevel}
         class="border border-gray-300 rounded-md px-3 py-1 text-sm"
       >
@@ -178,25 +223,25 @@
     </div>
 
     <div class="flex items-center gap-2">
-      <input 
-        type="checkbox" 
-        id="sort-completion" 
+      <input
+        type="checkbox"
+        id="sort-completion"
         bind:checked={sortByCompletion}
         class="rounded border-gray-300"
-      >
+      />
       <label for="sort-completion" class="text-sm font-medium text-gray-700">
         Trier par completion
       </label>
     </div>
 
     <div class="flex items-center gap-2">
-      <input 
-        type="checkbox" 
-        id="show-completion" 
+      <input
+        type="checkbox"
+        id="show-completion"
         bind:checked={showCompletion}
         on:change={loadBusinessPlans}
         class="rounded border-gray-300"
-      >
+      />
       <label for="show-completion" class="text-sm font-medium text-gray-700">
         Afficher la completion
       </label>
@@ -219,7 +264,7 @@
           <p class="text-red-700 text-sm mt-1">{error}</p>
         </div>
       </div>
-      <button 
+      <button
         on:click={loadBusinessPlans}
         class="mt-3 bg-red-600 text-white px-4 py-2 rounded-md text-sm hover:bg-red-700"
       >
@@ -230,10 +275,12 @@
     <!-- État vide -->
     <div class="text-center py-12">
       <div class="text-gray-400 text-6xl mb-4">📋</div>
-      <h3 class="text-lg font-medium text-gray-900 mb-2">Aucun Business Plan trouvé</h3>
+      <h3 class="text-lg font-medium text-gray-900 mb-2">
+        Aucun Business Plan trouvé
+      </h3>
       <p class="text-gray-600">
-        {filterLevel === 'all' 
-          ? $t('actions.commencezParCreerVotrePremierBusinessPlan') 
+        {filterLevel === "all"
+          ? t("actions.commencezParCreerVotrePremierBusinessPlan")
           : `Aucun Business Plan ne correspond au filtre "${filterLevel}".`}
       </p>
     </div>
@@ -241,14 +288,17 @@
     <!-- Liste des Business Plans -->
     <div class="space-y-3">
       {#each filteredBusinessPlans as businessPlan (businessPlan.id)}
-        <div 
-          class="business-plan-card border-l-4 {getCompletionLevelClass(businessPlan)} 
-                 rounded-lg shadow-sm border border-gray-200 p-4 cursor-pointer 
+        <div
+          class="business-plan-card border-l-4 {getCompletionLevelClass(
+            businessPlan,
+          )} 
+                 rounded-lg shadow-sm border border-gray-200 p-4 cursor-pointer
                  hover:shadow-md transition-shadow"
           on:click={() => handleBusinessPlanClick(businessPlan)}
           role="button"
           tabindex="0"
-          on:keydown={(e) => e.key === 'Enter' && handleBusinessPlanClick(businessPlan)}
+          on:keydown={(e: any) =>
+            e.key === "Enter" && handleBusinessPlanClick(businessPlan)}
         >
           <div class="flex items-center justify-between">
             <!-- Informations du Business Plan -->
@@ -261,7 +311,9 @@
                 <span>🔄 Modifié le {formatDate(businessPlan.updatedAt)}</span>
                 {#if showCompletion}
                   <span class="font-medium">
-                    {completionService.getCompletionLevelDescription(businessPlan.completionStatus)}
+                    {completionService.getCompletionLevelDescription(
+                      businessPlan.completionStatus,
+                    )}
                   </span>
                 {/if}
               </div>
@@ -269,12 +321,12 @@
 
             <!-- Indicateur de completion -->
             {#if showCompletion}
-              <button 
-                class="ml-4 bg-transparent border-none p-0 cursor-pointer" 
+              <button
+                class="ml-4 bg-transparent border-none p-0 cursor-pointer"
                 on:click|stopPropagation
-                aria-label=$t('common.voirLesDetailsDeCompletion')
+                aria-label={t("common.voirLesDetailsDeCompletion")}
               >
-                <CompletionIndicator 
+                <CompletionIndicator
                   status={businessPlan.completionStatus}
                   businessPlanId={businessPlan.id}
                   size="md"
@@ -289,8 +341,11 @@
 
     <!-- Résumé en bas -->
     <div class="mt-6 text-center text-sm text-gray-600">
-      Affichage de {filteredBusinessPlans.length} Business Plan{filteredBusinessPlans.length > 1 ? 's' : ''}
-      {filterLevel !== 'all' ? ` (filtrés sur "${filterLevel}")` : ''}
+      Affichage de {filteredBusinessPlans.length} Business Plan{filteredBusinessPlans.length >
+      1
+        ? "s"
+        : ""}
+      {filterLevel !== "all" ? ` (filtrés sur "${filterLevel}")` : ""}
       sur {businessPlans.length} au total
     </div>
   {/if}

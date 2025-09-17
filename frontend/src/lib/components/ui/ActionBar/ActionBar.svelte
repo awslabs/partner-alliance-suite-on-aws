@@ -8,6 +8,7 @@
   import type { ActionConfig, ExtraActionConfig, ActionType, ActionMapping } from './types.js';
   import { _ } from '$lib/i18n';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { t } from '$lib/utils/temp-i18n';
 
   // Props du composant
   export let actions: ActionConfig[] = [];
@@ -176,13 +177,17 @@
   /**
    * Génère les attributs ARIA appropriés selon l'état de l'action
    */
-  function getAriaAttributes(action: ActionConfig) {
+  function getAriaAttributes(action: ActionConfig): any {
     return {
       'aria-label': getAriaLabel(action),
-      'aria-disabled': action.disabled ? true : undefined,
-      'aria-describedby': action.loading ? getLoadingId(action) : undefined
+      'aria-disabled': action?.disabled ? true : undefined,
+      'aria-describedby': action?.loading ? getLoadingId(action) : undefined
     };
   }
+
+
+
+
 </script>
 
 <!-- 

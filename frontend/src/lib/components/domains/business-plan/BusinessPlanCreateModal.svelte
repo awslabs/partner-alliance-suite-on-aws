@@ -2,10 +2,11 @@
   import { createEventDispatcher } from "svelte";
   import type { CreateBusinessPlanRequest } from "$lib/types/business-plan";
   import Icon from "$lib/components/ui/Icon.svelte";
+  import { t } from "$lib/utils/temp-i18n";
 
   // Props
-  export let show = false;
-  export let loading = false;
+  export let show: boolean = false;
+  export let loading: boolean = false;
 
   // Events
   const dispatch = createEventDispatcher<{
@@ -13,54 +14,54 @@
     cancel: void;
   }>();
 
-  let title = '';
-  let date = new Date().toISOString().split('T')[0]; // Format YYYY-MM-DD
+  let title: string = "";
+  let date = new Date().toISOString().split("T")[0]; // Format YYYY-MM-DD
   let errors: { title?: string; date?: string } = {};
 
   const validateForm = () => {
     errors = {};
-    
+
     if (!title.trim()) {
-      errors.title = 'Le titre est obligatoire';
+      errors.title = "Le titre est obligatoire";
     }
-    
+
     if (!date) {
-      errors.date = 'La date est obligatoire';
+      errors.date = "La date est obligatoire";
     }
-    
+
     return Object.keys(errors).length === 0;
   };
 
   const handleSubmit = () => {
     if (validateForm()) {
-      dispatch('create', {
+      dispatch("create", {
         title: title.trim(),
-        date
+        date,
       });
     }
   };
 
   const handleCancel = () => {
     // Reset form
-    title = '';
-    date = new Date().toISOString().split('T')[0];
+    title = "";
+    date = new Date().toISOString().split("T")[0];
     errors = {};
-    dispatch('cancel');
+    dispatch("cancel");
   };
 
   const handleKeydown = (event: KeyboardEvent) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       handleSubmit();
-    } else if (event.key === 'Escape') {
+    } else if (event.key === "Escape") {
       handleCancel();
     }
   };
 
   // Reset form when modal is shown
   $: if (show) {
-    title = '';
-    date = new Date().toISOString().split('T')[0];
+    title = "";
+    date = new Date().toISOString().split("T")[0];
     errors = {};
   }
 </script>
@@ -72,23 +73,25 @@
         <Icon name="plus" size="sm" className="inline mr-2" />
         Nouveau Business Plan
       </h3>
-      
+
       <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
       <form on:submit|preventDefault={handleSubmit} on:keydown={handleKeydown}>
         <!-- Titre -->
         <div class="form-control w-full mb-4">
           <label class="label" for="title">
-            <span class="label-text$t('domains.titreDuBusinessPlanSpanClass') + text-error">*</span></span>
+            <span class="label-text"
+              >{t("domains.titreDuBusinessPlan")}
+              <span class="text-error">*</span></span
+            >
           </label>
           <input
             id="title"
             type="text"
-            placeholder={$t('common.exPlanStrategique2024')}
+            placeholder={t("common.exPlanStrategique2024")}
             class="input input-bordered w-full"
             class:input-error={errors.title}
             bind:value={title}
             disabled={loading}
-
           />
           {#if errors.title}
             <div class="label">
@@ -100,7 +103,9 @@
         <!-- Date -->
         <div class="form-control w-full mb-6">
           <label class="label" for="date">
-            <span class="label-text$t('forms.dateSpanClass') + text-error">*</span></span>
+            <span class="label-text"
+              >{t("forms.date")} <span class="text-error">*</span></span
+            >
           </label>
           <input
             id="date"
@@ -119,19 +124,15 @@
 
         <!-- Actions -->
         <div class="modal-action">
-          <button 
-            type="button" 
-            class="btn btn-outline" 
+          <button
+            type="button"
+            class="btn btn-outline"
             on:click={handleCancel}
             disabled={loading}
           >
             Annuler
           </button>
-          <button 
-            type="submit" 
-            class="btn btn-primary"
-            disabled={loading}
-          >
+          <button type="submit" class="btn btn-primary" disabled={loading}>
             {#if loading}
               <span class="loading loading-spinner loading-sm"></span>
             {:else}

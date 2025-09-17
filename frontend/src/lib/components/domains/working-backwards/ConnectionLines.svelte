@@ -1,11 +1,12 @@
 <script lang="ts">
   import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
   import { onMount, createEventDispatcher } from 'svelte';
+  import { t } from '$lib/utils/temp-i18n';
 
   // Props
   export let postIts: WorkingBackwardsPostIt[] = [];
   export let containerElement: HTMLElement | null = null;
-  export let readonly = false;
+  export let readonly: boolean = false;
 
   // Events
   const dispatch = createEventDispatcher<{
@@ -23,7 +24,7 @@
   let hoveredConnection: string | null = null;
 
   // Calculer les positions des connexions de manière simplifiée
-  function calculateConnections() {
+  function calculateConnections(): void {
     
     if (!containerElement) {
       return;
@@ -104,16 +105,16 @@
   }
 
   // Supprimer une connexion
-  function removeConnection(sourceId: string, targetId: string) {
+  function removeConnection(sourceId: string, targetId: string): void {
     dispatch('removeConnection', { sourceId, targetId });
   }
 
   // Gestion du survol des connexions
-  function handleConnectionHover(connectionId: string) {
+  function handleConnectionHover(connectionId: string): void {
     hoveredConnection = connectionId;
   }
 
-  function handleConnectionLeave() {
+  function handleConnectionLeave(): void {
     hoveredConnection = null;
   }
 
@@ -125,7 +126,7 @@
     })).sort((a, b) => a.id.localeCompare(b.id)));
   }
 
-  let lastConnectionsHash = '';
+  let lastConnectionsHash: string = '';
 
   // Recalculer quand les données changent
   $: if (postIts && containerElement) {
@@ -148,7 +149,7 @@
   }
 
   // Fonction pour forcer un refresh complet
-  function forceRefresh() {
+  function forceRefresh(): void {
     connections = [];
     lastConnectionsHash = '';
     setTimeout(calculateConnections, 100);
@@ -186,6 +187,10 @@
   if (typeof window !== 'undefined') {
     (window as any).refreshConnections = forceRefresh;
   }
+
+
+
+
 </script>
 
 {#if containerElement && connections.length > 0}
@@ -219,9 +224,9 @@
             class="connection-remove-btn pointer-events-auto cursor-pointer"
             role="button"
             tabindex="0"
-            aria-label={$t('actions.supprimerLaConnexion')}
+            aria-label={t('actions.supprimerLaConnexion')}
             on:click={() => removeConnection(connection.sourceId, connection.targetId)}
-            on:keydown={(e) => e.key === 'Enter' || e.key === ' ' ? removeConnection(connection.sourceId, connection.targetId) : null}
+            on:keydown={(e: any) => e.key === 'Enter' || e.key === ' ' ? removeConnection(connection.sourceId, connection.targetId) : null}
             on:mouseenter={() => handleConnectionHover(connection.id)}
             on:mouseleave={() => handleConnectionLeave()}
           />
@@ -232,9 +237,9 @@
             class="connection-remove-text pointer-events-auto cursor-pointer text-xs fill-red-500"
             role="button"
             tabindex="0"
-            aria-label$t('actions.supprimerLaConnexion')
+            aria-label={t('actions.supprimerLaConnexion')}
             on:click={() => removeConnection(connection.sourceId, connection.targetId)}
-            on:keydown={(e) => e.key === 'Enter' || e.key === ' ' ? removeConnection(connection.sourceId, connection.targetId) : null}
+            on:keydown={(e: any) => e.key === 'Enter' || e.key === ' ' ? removeConnection(connection.sourceId, connection.targetId) : null}
             on:mouseenter={() => handleConnectionHover(connection.id)}
             on:mouseleave={() => handleConnectionLeave()}
           >×</text>

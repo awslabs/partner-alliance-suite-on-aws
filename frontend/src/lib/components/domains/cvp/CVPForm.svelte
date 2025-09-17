@@ -10,12 +10,13 @@
   import { CVP_STATUSES } from '$lib/types/domains.types';
   import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
   import { _ } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
   const dispatch = createEventDispatcher();
 
   // Props
   export let cvp: CVP | null = null;
-  export let loading = false;
+  export let loading: boolean = false;
   export let error: string | null = null;
 
   // Form data
@@ -28,14 +29,14 @@
   // Validation errors
   let validationErrors: Record<string, string> = {};
   let packagedOfferings: PackagedOffering[] = [];
-  let loadingPackagedOfferings = false;
+  let loadingPackagedOfferings: boolean = false;
 
   // Charger les offres packagées au montage
   onMount(async () => {
     await loadPackagedOfferings();
   });
 
-  async function loadPackagedOfferings() {
+  async function loadPackagedOfferings(): Promise<void> {
     try {
       loadingPackagedOfferings = true;
       const response = await packagedOfferingsService.getPackagedOfferings({
@@ -47,6 +48,7 @@
         packagedOfferings = response.data;
       }
     } catch (error) {
+      console.error('Erreur lors du chargement des offres packagées:', error);
     } finally {
       loadingPackagedOfferings = false;
     }
@@ -96,6 +98,8 @@
   const handleCancel = () => {
     dispatch("cancel");
   };
+
+
 </script>
 
 <form on:submit|preventDefault={handleSubmit} class="mx-auto w-md">
@@ -176,15 +180,21 @@
 
   <!-- Actions -->
   <div class="flex justify-end">
-    <button
+    <button 
       type="button"
       class="btn btn-outline mx-2"
       on:click={handleCancel}
       disabled={loading}
+      aria-label={$_('domains.cvp.form.cancel')}
     >
       {$_('domains.cvp.form.cancel')}
     </button>
-    <button type="submit" class="btn btn-primary" disabled={loading}>
+    <button 
+      type="submit" 
+      class="btn btn-primary" 
+      disabled={loading}
+      aria-label={cvp ? $_('domains.cvp.form.update') : $_('domains.cvp.form.create')}
+    >
       {#if loading}
         <span class="loading loading-spinner loading-sm"></span>
       {/if}

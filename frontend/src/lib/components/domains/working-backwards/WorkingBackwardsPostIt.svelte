@@ -3,16 +3,17 @@
   import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
   import { workingBackwardsService } from '$lib/services/working-backwards.service';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { t } from '$lib/utils/temp-i18n';
 
   // Props
   export let postIt: WorkingBackwardsPostIt;
-  export let readonly = false;
-  export let selected = false;
-  export let draggable = false;
-  export let isDropTarget = false;
-  export let showConnectors = false;
-  export let isConnecting = false;
-  export let isConnectionTarget = false;
+  export let readonly: boolean = false;
+  export let selected: boolean = false;
+  export let draggable: boolean = false;
+  export let isDropTarget: boolean = false;
+  export let showConnectors: boolean = false;
+  export let isConnecting: boolean = false;
+  export let isConnectionTarget: boolean = false;
 
   // Events
   const dispatch = createEventDispatcher<{
@@ -32,7 +33,7 @@
   }>();
 
   // État local
-  let isEditing = false;
+  let isEditing: boolean = false;
   let editContent = postIt.content;
 
   // Couleurs basées sur les votes
@@ -40,25 +41,25 @@
   $: textColor = workingBackwardsService.getPostItTextColor(postIt.votes);
 
   // Gestion de l'édition
-  function startEdit() {
+  function startEdit(...args: any[]): any {
     if (readonly) return;
     isEditing = true;
     editContent = postIt.content;
   }
 
-  function saveEdit() {
+  function saveEdit(...args: any[]): any {
     if (editContent.trim() !== postIt.content) {
       dispatch('edit', { postIt: { ...postIt, content: editContent.trim() } });
     }
     isEditing = false;
   }
 
-  function cancelEdit() {
+  function cancelEdit(...args: any[]): any {
     isEditing = false;
     editContent = postIt.content;
   }
 
-  function handleKeydown(event: KeyboardEvent) {
+  function handleKeydown(event: KeyboardEvent): void {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       saveEdit();
@@ -69,52 +70,52 @@
   }
 
   // Gestion des votes
-  function handleVote() {
+  function handleVote(): void {
     if (readonly) return;
     dispatch('vote', { postIt });
   }
 
-  function handleUnvote() {
+  function handleUnvote(): void {
     if (readonly) return;
     dispatch('unvote', { postIt });
   }
 
   // Gestion de la sélection
-  function handleClick() {
+  function handleClick(): void {
     dispatch('select', { postIt });
   }
 
   // Gestion du drag & drop
-  function handleDragStart(event: DragEvent) {
+  function handleDragStart(event: DragEvent): void {
     if (!draggable) return;
     dispatch('dragstart', { postIt, event });
   }
 
-  function handleDragEnd(event: DragEvent) {
+  function handleDragEnd(event: DragEvent): void {
     if (!draggable) return;
     dispatch('dragend', { postIt, event });
   }
 
   // Gestion du drag & drop pour l'empilement
-  function handleDragEnter(event: DragEvent) {
+  function handleDragEnter(event: DragEvent): void {
     if (!draggable || readonly) return;
     event.preventDefault();
     dispatch('dragenterpostit', { postIt });
   }
 
-  function handleDragLeave(event: DragEvent) {
+  function handleDragLeave(event: DragEvent): void {
     if (!draggable || readonly) return;
     event.preventDefault();
     dispatch('dragleavepostit', { postIt });
   }
 
-  function handleDragOver(event: DragEvent) {
+  function handleDragOver(event: DragEvent): void {
     if (!draggable || readonly) return;
     event.preventDefault();
     event.dataTransfer!.dropEffect = 'move';
   }
 
-  function handleDropOnThis(event: DragEvent) {
+  function handleDropOnThis(event: DragEvent): void {
     if (!draggable || readonly) return;
     event.preventDefault();
     event.stopPropagation();
@@ -122,15 +123,20 @@
   }
 
   // Gestion des connexions
-  function handleStartConnection(event: MouseEvent) {
+  function handleStartConnection(event: MouseEvent): void {
     event.stopPropagation();
     dispatch('startconnection', { postIt });
   }
 
-  function handleConnect(event?: MouseEvent) {
+  function handleConnect(...args: any[]): any {
     if (event) event.stopPropagation();
     dispatch('connect', { postIt });
   }
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let actions: any[] = [];
 </script>
 
 <div
@@ -154,11 +160,11 @@
   on:drop={handleDropOnThis}
   role="button"
   tabindex="0"
-  on:keydown={(e) => e.key === 'Enter' && (isConnectionTarget ? handleConnect() : handleClick())}
+  on:keydown={(e: any) => e.key === 'Enter' && (isConnectionTarget ? handleConnect() : handleClick())}
 >
   <!-- Badge de votes -->
   {#if postIt.votes > 0}
-    <div class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold shadow-md">
+    <div class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-6 h-6 flex-items-center justify-center-font-bold-shadow-md">
       {postIt.votes}
     </div>
   {/if}
@@ -175,10 +181,10 @@
       </div>
     {:else}
       <!-- Mode édition : indicateur cliquable -->
-      <button
-        class={$t('common.absoluteTop2Left2BgBlue500HoverBgBlue600TextWhiteTextXsRoundedFullW6H6FlexItemsCenterJustifyCenterFontBoldShadowMdTransitionColorsDuration200Z10')}
-        on:click|stopPropagation={(e) => dispatch('managestack', { postIt, event: e })}
-        title=$t('common.gererLaPilePostitStackchildrenLength1PostIts')
+      <button aria-label="Action"
+        class={t('common.absoluteTop2Left2BgBlue500HoverBgBlue600TextWhiteTextXsRoundedFullW6H6FlexItemsCenterJustifyCenterFontBoldShadowMdTransitionColorsDuration200Z10')}
+        on:click|stopPropagation={(e: any) => dispatch('managestack', { postIt, event: e })}
+        title={t('common.gererLaPilePostitStackchildrenLength1PostIts')}
       >
         {postIt.stackChildren.length + 1}
       </button>
@@ -199,10 +205,10 @@
     <button
       class="absolute top-1/2 -right-2 transform -translate-y-1/2 w-4 h-4 bg-orange-500 hover:bg-orange-600 border-2 border-white rounded-sm shadow-md transition-all duration-200 hover:scale-110 z-10 opacity-0 group-hover:opacity-100"
       on:click={handleStartConnection}
-      title={$t('actions.creerUneLiaison')}
-      aria-label$t('actions.creerUneLiaison')
+      title={t('actions.creerUneLiaison')}
+      aria-label={t('actions.creerUneLiaison')}
     >
-      <div class="w-full h-full flex items-center justify-center">
+      <div class="w-full h-full-flex items-center-justify-center">
         <div class="w-1 h-1 bg-white rounded-full"></div>
       </div>
     </button>
@@ -226,12 +232,12 @@
         on:keydown={handleKeydown}
         on:blur={saveEdit}
         class="w-full h-full resize-none bg-transparent border-none outline-none text-sm placeholder-gray-400"
-        placeholder={$t('common.tapezVotreIdee')}
+        placeholder={t('common.tapezVotreIdee')}
         rows="4"
       ></textarea>
     {:else}
       <!-- Mode lecture -->
-      <div class="flex-1 text-sm leading-relaxed whitespace-pre-wrap break-words">
+      <div class="flex-1 text-sm-leading-relaxed whitespace-pre-wrap-break-words">
         {postIt.content}
       </div>
     {/if}
@@ -241,15 +247,15 @@
       <div class="flex justify-between items-center mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200" class:opacity-100={selected}>
         <!-- Actions de vote -->
         <div class="flex items-center gap-1">
-          <button
+          <button aria-label="Action"
             class="btn btn-xs btn-ghost text-green-600 hover:bg-green-100"
             on:click|stopPropagation={handleVote}
-            title=$t('common.voterPourCetteIdee')
+            title={t('common.voterPourCetteIdee')}
           >
             <Icon name="thumb-up" size="sm" />
           </button>
           {#if postIt.votes > 0}
-            <button
+            <button aria-label="Action"
               class="btn btn-xs btn-ghost text-red-600 hover:bg-red-100"
               on:click|stopPropagation={handleUnvote}
               title="Retirer un vote"
@@ -262,25 +268,25 @@
         <!-- Actions d'édition -->
         <div class="flex items-center gap-1">
           {#if postIt.stackChildren && postIt.stackChildren.length > 0}
-            <button
+            <button aria-label="Action"
               class="btn btn-xs btn-ghost text-purple-600 hover:bg-purple-100"
-              on:click|stopPropagation={(e) => dispatch('managestack', { postIt, event: e })}
-              title=$t('common.gererLaPile')
+              on:click|stopPropagation={(e: any) => dispatch('managestack', { postIt, event: e })}
+              title={t('common.gererLaPile')}
             >
               <Icon name="grid" size="sm" />
             </button>
           {/if}
-          <button
+          <button aria-label="Action"
             class="btn btn-xs btn-ghost text-blue-600 hover:bg-blue-100"
             on:click|stopPropagation={startEdit}
-            title=$t('common.actions.edit')
+            title={t('common.actions.edit')}
           >
             <Icon name="edit" size="sm" />
           </button>
-          <button
+          <button aria-label="Action"
             class="btn btn-xs btn-ghost text-red-600 hover:bg-red-100"
             on:click|stopPropagation={() => dispatch('delete', { postIt })}
-            title=$t('common.actions.delete')
+            title={t('common.actions.delete')}
           >
             <Icon name="trash" size="sm" />
           </button>

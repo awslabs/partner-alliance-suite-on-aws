@@ -11,6 +11,8 @@
   $: displayTitle = title || $_('domains.dashboard.hero.title');
   $: displaySubtitle = subtitle || $_('domains.dashboard.hero.subtitle');
   $: displayDescription = description || $_('domains.dashboard.hero.description');
+
+
 </script>
 
 <div class="bg-gradient-to-br from-blue-50 via-white to-orange-50">

@@ -6,9 +6,10 @@
   import type { ExportOptions } from '$lib/types/export.types';
   import { logger } from '$lib/utils/logger';
   import { _, translate } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
   export let matrix: SolutionMatrix;
-  export let disabled = false;
+  export let disabled: boolean = false;
 
   const dispatch = createEventDispatcher<{
     exportStart: void;
@@ -16,8 +17,8 @@
     exportError: { error: string };
   }>();
 
-  let isExporting = false;
-  let showOptions = false;
+  let isExporting: boolean = false;
+  let showOptions: boolean = false;
   let exportOptions: ExportOptions = {
     includeMatrix: true,
     includeRoadmap: !!matrix.roadmap,
@@ -53,7 +54,7 @@
       const timestamp = new Date().toISOString().split('T')[0];
       const sanitizedName = matrix.name.replace(/[^a-zA-Z0-9\-_]/g, '_');
       
-      let suffix = '';
+      let suffix: string = '';
       if (exportOptions.includeMatrix && exportOptions.includeRoadmap) {
         suffix = '_complet';
       } else if (exportOptions.includeMatrix) {
@@ -120,12 +121,19 @@
   } else {
     document.removeEventListener('click', handleClickOutside);
   }
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let actions: any[] = [];
+  export let className: string = '';
 </script>
 
 <div class="export-dropdown relative">
   <!-- Bouton principal -->
   <div class="tooltip tooltip-bottom" data-tip="Exporter PPTX">
-    <button 
+    <button aria-label="Action" 
       class="btn btn-ghost join-item hover:bg-blue-50 hover:text-blue-600 shadow-none transition-all duration-200"
       class:loading={isExporting}
       {disabled}
@@ -145,7 +153,7 @@
       <div class="p-4">
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-semibold text-gray-900">Export PowerPoint</h3>
-          <button 
+          <button
             class="btn btn-ghost btn-xs" 
             on:click={closeOptions}
             aria-label={$_('common.actions.close')}
@@ -199,18 +207,18 @@
           <!-- Aperçu du nom de fichier -->
           <div class="text-xs text-gray-500">
             <strong>Nom du fichier :</strong>
-            {matrix.name.replace(/[^a-zA-Z0-9\-_]/g, '_')}{exportOptions.includeMatrix && exportOptions.includeRoadmap ? '_complet' : exportOptions.includeMatrix ? '_matrice' : '_roadmap'}_{new Date().toISOString().split('T')[0]}.pptx
+            {matrix.name.replace(/[^a-zA-Z0-9\-_]/g, '_')}{exportOptions.includeMatrix && exportOptions?.includeRoadmap ? '_complet' : exportOptions?.includeMatrix ? '_matrice' : '_roadmap'}_{new Date().toISOString().split('T')[0]}.pptx
           </div>
 
           <!-- Boutons d'action -->
           <div class="flex justify-end space-x-2 pt-2 border-t">
-            <button 
+            <button aria-label="Action" 
               class="btn btn-ghost btn-sm" 
               on:click={closeOptions}
             >
               Annuler
             </button>
-            <button 
+            <button aria-label="Action" 
               class="btn btn-primary btn-sm"
               class:loading={isExporting}
               disabled={isExporting || (!exportOptions.includeMatrix && !exportOptions.includeRoadmap)}

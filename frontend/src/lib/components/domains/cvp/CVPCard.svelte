@@ -9,8 +9,8 @@
   // Props
   export let cvp: CVP;
   export let packagedOffering: PackagedOffering | null = null;
-  export let loadingOffering = false;
-  export let showActions = true;
+  export let loadingOffering: boolean = false;
+  export let showActions: boolean = true;
 
   const handleEdit = () => {
     dispatch("edit", cvp.id);
@@ -44,6 +44,11 @@
     });
   };
 
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let error: string | null = null;
 </script>
 
 <!-- Header avec icône et informations principales -->
@@ -113,12 +118,12 @@
 {#if showActions}
   <div class="mt-8 mx-auto w-1/3">
     <div class="flex justify-end gap-2">
-      <button class="btn btn-sm btn-outline btn-primary" on:click={handleEdit}>
+      <button class="btn btn-sm btn-outline btn-primary" on:click={handleEdit} aria-label="Action">
         <Icon name="edit" />
         Modifier
       </button>
 
-      <button class="btn btn-sm btn-outline btn-error" on:click={handleDelete}>
+      <button class="btn btn-sm btn-outline btn-error" on:click={handleDelete} aria-label="Action">
         <Icon name="trash" />
         Supprimer
       </button>

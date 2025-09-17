@@ -7,6 +7,7 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import ActionBar from '$lib/components/ui/ActionBar/ActionBar.svelte';
   import type { ActionConfig } from '$lib/components/ui/ActionBar/types';
+  import { t } from '$lib/utils/temp-i18n';
 
   // Props
   export let businessPlanId: string;
@@ -50,9 +51,9 @@
   $: actions = swotItems.length > 0 ? [
     {
       type: 'edit',
-      tooltip: 'Modifier l,
+      tooltip: 'Modifier l\'analyse',
       onClick: handleEdit,
-      ariaLabel: 'Modifier l\$t('domains.analyseSwot'),
+      ariaLabel: 'Modifier ' + t('domains.analyseSwot'),
       testId: 'swot-edit-action'
     }
   ] as ActionConfig[] : [];
@@ -74,7 +75,7 @@
         timestamp: new Date(),
         canRetry: true,
         userMessage: error,
-        actionLabel: $t('common.reessayer')
+        actionLabel: t('common.reessayer')
       }
     : error;
 
@@ -93,7 +94,13 @@
       bgColor: 'bg-red-50',
       borderColor: 'border-red-200'
     },
-    opportunities: { /* Type definition simplified */ },
+    opportunities: {
+      title: 'Opportunités',
+      icon: 'lightbulb',
+      color: 'text-blue-600',
+      bgColor: 'bg-blue-50',
+      borderColor: 'border-blue-200'
+    },
     threats: {
       title: 'Menaces',
       icon: 'warning-triangle-1',
@@ -102,6 +109,10 @@
       borderColor: 'border-orange-200'
     }
   };
+
+
+
+  export const className: string = '';
 </script>
 
 {#if loading}
@@ -126,7 +137,7 @@
         <p class="py-4 text-base-content/70 text-sm">
           Créez votre analyse SWOT pour identifier les forces, faiblesses, opportunités et menaces.
         </p>
-        <button class="btn btn-primary" on:click={handleCreate}>
+        <button class="btn btn-primary" on:click={handleCreate} aria-label="Créer une analyse SWOT">
           <Icon name="plus" size="sm" />
           Créer une analyse SWOT
         </button>
@@ -200,7 +211,7 @@
         <div class="stat-value text-error">{swotByCategory.weaknesses.length}</div>
       </div>
       <div class="stat">
-        <div class="stat-title"></div>
+        <div class="stat-title">Opportunités</div>
         <div class="stat-value text-info">{swotByCategory.opportunities.length}</div>
       </div>
       <div class="stat">

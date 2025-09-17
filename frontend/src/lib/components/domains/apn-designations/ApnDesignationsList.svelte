@@ -1,19 +1,27 @@
 <script lang="ts">
-  import { createEventDispatcher, onMount, onDestroy } from 'svelte';
-  import { browser } from '$app/environment';
-  import type { APNDesignation, APNDesignationType, APNDesignationStatus, CustomerReference, PackagedOffering } from '$lib/types/domains.types';
+  import { createEventDispatcher, onMount, onDestroy } from "svelte";
+  // Browser check
+  const browser = typeof window !== "undefined";
+  import type {
+    APNDesignation,
+    APNDesignationType,
+    APNDesignationStatus,
+    CustomerReference,
+    PackagedOffering,
+  } from "$lib/types/domains.types";
   import {
     APN_DESIGNATION_TYPES,
-    APN_DESIGNATION_STATUSES
-  } from '$lib/types/domains.types';
+    APN_DESIGNATION_STATUSES,
+  } from "$lib/types/domains.types";
   import {
     apnDesignationsStore,
-    apnDesignationsActions
-  } from '$lib/stores/apn-designations';
-  import { customerReferencesService } from '$lib/services/customer-references.service';
-  import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
-  import Icon from '$lib/components/ui/Icon.svelte';
-  import Pagination from '$lib/components/ui/Pagination.svelte';
+    apnDesignationsActions,
+  } from "$lib/stores/apn-designations";
+  import { customerReferencesService } from "$lib/services/customer-references.service";
+  import { packagedOfferingsService } from "$lib/services/packaged-offerings.service";
+  import Icon from "$lib/components/ui/Icon.svelte";
+  import Pagination from "$lib/components/ui/Pagination.svelte";
+  import { t } from "$lib/utils/temp-i18n";
 
   // Props pour la pagination
   export let pagination = {
@@ -22,7 +30,7 @@
     total: 0,
     totalPages: 0,
     hasNext: false,
-    hasPrevious: false
+    hasPrevious: false,
   };
 
   // Dispatcher pour les événements
@@ -35,13 +43,13 @@
 
   // État local
   let itemToDelete: APNDesignation | null = null;
-  let showDeleteModal = false;
+  let showDeleteModal: boolean = false;
 
   // Données liées
   let customerReferences: CustomerReference[] = [];
   let packagedOfferings: PackagedOffering[] = [];
-  let loadingRelatedData = false;
-  let relatedDataLoaded = false;
+  let loadingRelatedData: boolean = false;
+  let relatedDataLoaded: boolean = false;
 
   // Variables pour les event listeners
   let handleVisibilityChange: (() => void) | null = null;
@@ -56,26 +64,31 @@
           loadRelatedData();
         }
       };
-      
+
       handleFocus = () => {
         loadRelatedData();
       };
-      
-      document.addEventListener('visibilitychange', handleVisibilityChange);
-      window.addEventListener('focus', handleFocus);
+
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+      window.addEventListener("focus", handleFocus);
     }
   });
 
   // Charger les données liées quand les désignations changent
-  $: if (designations && designations.length > 0 && !loadingRelatedData && !relatedDataLoaded) {
+  $: if (
+    designations &&
+    designations.length > 0 &&
+    !loadingRelatedData &&
+    !relatedDataLoaded
+  ) {
     loadRelatedData();
   }
 
   // Cleanup des event listeners
   onDestroy(() => {
     if (browser && handleVisibilityChange && handleFocus) {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("focus", handleFocus);
     }
   });
 
@@ -90,46 +103,52 @@
 
     try {
       loadingRelatedData = true;
-      
+
       // Collecter tous les IDs nécessaires depuis les désignations
       const neededCustomerRefIds = new Set<string>();
       const neededOfferingIds = new Set<string>();
-      
-      designations.forEach(designation => {
+
+      designations.forEach((designation) => {
         // Ajouter les IDs des références clients
         if (designation.customerReferenceIds) {
-          designation.customerReferenceIds.forEach(id => neededCustomerRefIds.add(id));
+          designation.customerReferenceIds.forEach((id) =>
+            neededCustomerRefIds.add(id),
+          );
         }
-        
+
         // Ajouter l'ID de l'offre packagée
         if (designation.packagedOfferingId) {
           neededOfferingIds.add(designation.packagedOfferingId);
         }
       });
-      
 
-      
       // Charger spécifiquement les données nécessaires par IDs
       const promises: Promise<any>[] = [];
-      
+
       // Charger les références clients nécessaires par IDs
       if (neededCustomerRefIds.size > 0) {
         const customerRefIdsArray = Array.from(neededCustomerRefIds);
-        promises.push(customerReferencesService.getCustomerReferencesByIds(customerRefIdsArray));
+        promises.push(
+          customerReferencesService.getCustomerReferencesByIds(
+            customerRefIdsArray,
+          ),
+        );
       }
-      
+
       // Charger les offres packagées nécessaires par IDs
       if (neededOfferingIds.size > 0) {
         const offeringIdsArray = Array.from(neededOfferingIds);
-        promises.push(packagedOfferingsService.getPackagedOfferingsByIds(offeringIdsArray));
+        promises.push(
+          packagedOfferingsService.getPackagedOfferingsByIds(offeringIdsArray),
+        );
       }
-      
+
       const responses = await Promise.all(promises);
-      
+
       // Traiter les réponses
-      let referencesResponse = null;
-      let offeringsResponse = null;
-      
+      let referencesResponse: any = null;
+      let offeringsResponse: any = null;
+
       if (neededCustomerRefIds.size > 0) {
         referencesResponse = responses[0];
         if (neededOfferingIds.size > 0) {
@@ -138,16 +157,16 @@
       } else if (neededOfferingIds.size > 0) {
         offeringsResponse = responses[0];
       }
-      
+
       // Assigner les données récupérées
       if (referencesResponse) {
         customerReferences = referencesResponse.data || [];
       }
-      
+
       if (offeringsResponse) {
         packagedOfferings = offeringsResponse.data || [];
       }
-      
+
       relatedDataLoaded = true;
     } catch (error) {
     } finally {
@@ -157,85 +176,92 @@
 
   // Fonctions utilitaires pour récupérer les données liées (réactives)
   $: getCustomerReference = (id: string): CustomerReference | undefined => {
-    const found = customerReferences.find(ref => ref.id === id);
+    const found = customerReferences.find((ref) => ref.id === id);
     if (!found && customerReferences.length > 0) {
-      console.debug('Customer reference not found:', {
+      console.debug("Customer reference not found:", {
         searchedId: id,
-        availableIds: customerReferences.slice(0, 5).map(r => r.id),
-        totalReferences: customerReferences.length
+        availableIds: customerReferences.slice(0, 5).map((r) => r.id),
+        totalReferences: customerReferences.length,
       });
     }
     return found;
   };
 
   $: getPackagedOffering = (id: string): PackagedOffering | undefined => {
-    const found = packagedOfferings.find(off => off.id === id);
+    const found = packagedOfferings.find((off) => off.id === id);
     if (!found && packagedOfferings.length > 0) {
-      console.debug('Packaged offering not found:', {
+      console.debug("Packaged offering not found:", {
         searchedId: id,
-        availableIds: packagedOfferings.slice(0, 5).map(o => o.id),
-        totalOfferings: packagedOfferings.length
+        availableIds: packagedOfferings.slice(0, 5).map((o) => o.id),
+        totalOfferings: packagedOfferings.length,
       });
     }
     return found;
   };
 
-
-
-  function handleDelete(designation: APNDesignation) {
+  function handleDelete(designation: APNDesignation): void {
     itemToDelete = designation;
     showDeleteModal = true;
   }
 
-  async function confirmDelete() {
+  async function confirmDelete(): Promise<void> {
     if (!itemToDelete) return;
-    
+
     const designationToDelete = itemToDelete;
-    
+
     try {
       await apnDesignationsActions.deleteApnDesignation(itemToDelete.id);
       showDeleteModal = false;
       itemToDelete = null;
-      dispatch('delete', { designation: designationToDelete });
-    } catch (error) {
-    }
+      dispatch("delete", { designation: designationToDelete });
+    } catch (error) {}
   }
 
-  function cancelDelete() {
+  function cancelDelete(): void {
     showDeleteModal = false;
     itemToDelete = null;
   }
 
   // Utilitaires d'affichage
   function getStatusLabel(status: APNDesignationStatus): string {
-    const statusConfig = APN_DESIGNATION_STATUSES.find(s => s.value === status);
+    const statusConfig = APN_DESIGNATION_STATUSES.find(
+      (s) => s.value === status,
+    );
     return statusConfig?.label || status;
   }
 
   function getStatusBadgeClass(status: APNDesignationStatus): string {
-    const statusConfig = APN_DESIGNATION_STATUSES.find(s => s.value === status);
-    const color = statusConfig?.color || 'gray';
-    
+    const statusConfig = APN_DESIGNATION_STATUSES.find(
+      (s) => s.value === status,
+    );
+    const color = statusConfig?.color || "gray";
+
     const colorMap: Record<string, string> = {
-      gray: 'badge-neutral',
-      blue: 'badge-info',
-      yellow: 'badge-warning',
-      green: 'badge-success',
-      red: 'badge-error'
+      gray: "badge-neutral",
+      blue: "badge-info",
+      yellow: "badge-warning",
+      green: "badge-success",
+      red: "badge-error",
     };
-    
-    return colorMap[color] || 'badge-neutral';
+
+    return colorMap[color] || "badge-neutral";
   }
 
   function getTypeLabel(type: APNDesignationType): string {
-    const typeConfig = APN_DESIGNATION_TYPES.find(t => t.value === type);
+    const typeConfig = APN_DESIGNATION_TYPES.find((t) => t.value === type);
     return typeConfig?.label || type;
   }
 
   function formatDate(dateString?: string): string {
-    return 'Error message';
-  } catch {
-      return $t('common.forms.invalidDate');
+    try {
+      if (!dateString) return "-";
+      return new Date(dateString).toLocaleDateString("fr-FR", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    } catch (error) {
+      return t("common.forms.invalidDate");
     }
   }
 
@@ -247,13 +273,13 @@
 
 <div class="card bg-base-100 shadow">
   <div class="card-body">
-
-
     <!-- État de chargement -->
     {#if loading}
       <div class="flex flex-col items-center justify-center py-12">
         <span class="loading loading-spinner loading-lg"></span>
-        <p class="mt-4 text-base-content/70">Chargement des désignations APN...</p>
+        <p class="mt-4 text-base-content/70">
+          Chargement des désignations APN...
+        </p>
       </div>
     {:else if error}
       <div class="alert alert-error">
@@ -262,7 +288,11 @@
           <h3 class="font-bold">Erreur de chargement</h3>
           <div class="text-xs">{error}</div>
         </div>
-        <button class="btn btn-sm btn-outline" on:click={() => dispatch('refresh')}>
+        <button
+          class="btn btn-sm btn-outline"
+          on:click={() => dispatch("refresh")}
+          aria-label="Action"
+        >
           Réessayer
         </button>
       </div>
@@ -270,12 +300,19 @@
       <div class="hero min-h-96">
         <div class="hero-content text-center">
           <div class="max-w-md">
-            <Icon name="shield-check" size="xl" className="mx-auto text-base-content/30" />
+            <Icon
+              name="shield-check"
+              size="xl"
+              className="mx-auto text-base-content/30"
+            />
             <h1 class="text-2xl font-bold">Aucune désignation APN</h1>
             <p class="py-6 text-base-content/70">
               Commencez par créer votre première désignation APN.
             </p>
-            <a href="/dashboard/apn-designations/create" class="btn btn-primary">
+            <a
+              href="/dashboard/apn-designations/create"
+              class="btn btn-primary"
+            >
               <Icon name="plus" size="sm" />
               Créer une désignation
             </a>
@@ -291,7 +328,7 @@
               <th>Nom de la désignation</th>
               <th>Type</th>
               <th>Désignation</th>
-              <th>{$t('common.forms.status')}</th>
+              <th>{t("common.forms.status")}</th>
               <th>Réf. Client 1</th>
               <th>Réf. Client 2</th>
               <th>Réf. Client 3</th>
@@ -308,7 +345,7 @@
                 <td>
                   <div class="flex items-center gap-3">
                     <div>
-                      <a 
+                      <a
                         href="/dashboard/apn-designations/{designation.id}"
                         class="font-bold text-primary hover:text-primary-focus hover:underline"
                       >
@@ -321,7 +358,9 @@
                   </div>
                 </td>
                 <td>
-                  <span class="badge badge-ghost badge-sm">{getTypeLabel(designation.type)}</span>
+                  <span class="badge badge-ghost badge-sm"
+                    >{getTypeLabel(designation.type)}</span
+                  >
                 </td>
                 <td>
                   <div class="max-w-xs">
@@ -329,7 +368,11 @@
                   </div>
                 </td>
                 <td>
-                  <div class="badge {getStatusBadgeClass(designation.statut)} badge-sm">
+                  <div
+                    class="badge {getStatusBadgeClass(
+                      designation.statut,
+                    )} badge-sm"
+                  >
                     {getStatusLabel(designation.statut)}
                   </div>
                 </td>
@@ -337,14 +380,21 @@
                 {#each Array(4) as _, index}
                   <td>
                     {#if (designation.customerReferenceIds || [])[index]}
-                      {@const refId = (designation.customerReferenceIds || [])[index]}
+                      {@const refId = (designation.customerReferenceIds || [])[
+                        index
+                      ]}
                       {@const reference = getCustomerReference(refId)}
                       {#if reference}
-                        <a href="/dashboard/customer-references/{reference.id}" class="link link-primary text-sm">
+                        <a
+                          href="/dashboard/customer-references/{reference.id}"
+                          class="link link-primary text-sm"
+                        >
                           {reference.clientName}
                         </a>
                       {:else}
-                        <span class="text-error text-sm">Réf. {refId} (introuvable)</span>
+                        <span class="text-error text-sm"
+                          >Réf. {refId} (introuvable)</span
+                        >
                       {/if}
                     {:else}
                       <span class="text-gray-400">-</span>
@@ -353,13 +403,20 @@
                 {/each}
                 <td>
                   {#if designation.packagedOfferingId}
-                    {@const offering = getPackagedOffering(designation.packagedOfferingId)}
+                    {@const offering = getPackagedOffering(
+                      designation.packagedOfferingId,
+                    )}
                     {#if offering}
-                      <a href="/dashboard/packaged-offerings/{offering.id}" class="link link-primary text-sm">
+                      <a
+                        href="/dashboard/packaged-offerings/{offering.id}"
+                        class="link link-primary text-sm"
+                      >
                         {offering.name}
                       </a>
                     {:else}
-                      <span class="text-error text-sm">Offre {designation.packagedOfferingId} (introuvable)</span>
+                      <span class="text-error text-sm"
+                        >Offre {designation.packagedOfferingId} (introuvable)</span
+                      >
                     {/if}
                   {:else}
                     <span class="text-gray-400">-</span>
@@ -376,14 +433,14 @@
                     <a
                       href="/dashboard/apn-designations/{designation.id}/edit"
                       class="btn btn-ghost btn-xs"
-                      title=$t('common.actions.edit')
+                      title={t("common.actions.edit")}
                     >
                       <Icon name="edit" size="sm" />
                     </a>
                     <button
                       class="btn btn-ghost btn-xs text-error"
                       on:click={() => handleDelete(designation)}
-                      title=$t('common.actions.delete')
+                      title={t("common.actions.delete")}
                     >
                       <Icon name="trash" size="sm" />
                     </button>
@@ -404,9 +461,9 @@
           limit={pagination.limit}
           hasNext={pagination.hasNext}
           hasPrevious={pagination.hasPrevious}
-          loading={loading}
-          on:pageChange={(e) => dispatch('pageChange', e.detail)}
-          on:limitChange={(e) => dispatch('limitChange', e.detail)}
+          {loading}
+          on:pageChange={(e: any) => dispatch("pageChange", e.detail)}
+          on:limitChange={(e: any) => dispatch("limitChange", e.detail)}
         />
       </div>
     {/if}
@@ -419,7 +476,9 @@
     <div class="modal-box">
       <h3 class="font-bold text-lg">Confirmer la suppression</h3>
       <p class="py-4">
-        Êtes-vous sûr de vouloir supprimer la désignation APN <strong>{itemToDelete.nom}</strong> ?
+        Êtes-vous sûr de vouloir supprimer la désignation APN <strong
+          >{itemToDelete.nom}</strong
+        > ?
       </p>
       <p class="text-error text-sm"></p>
       <div class="modal-action">

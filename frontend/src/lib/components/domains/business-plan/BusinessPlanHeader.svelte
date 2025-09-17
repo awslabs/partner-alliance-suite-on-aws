@@ -3,6 +3,7 @@
   import type { BusinessPlan, CompletionStatus } from '$lib/types';
   import CompletionIndicator from './CompletionIndicator.svelte';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
+  import { t } from '$lib/utils/temp-i18n';
 
   export let businessPlan: BusinessPlan;
   export let completionStatus: CompletionStatus | null = null;
@@ -30,7 +31,7 @@
   /**
    * Gère le clic sur un composant de completion
    */
-  function handleCompletionClick(event: CustomEvent<{ component: string; businessPlanId: string }>) {
+  function handleCompletionClick(event: CustomEvent): void {
     const { component } = event.detail;
     dispatch('tabChange', { tab: component as any });
   }
@@ -49,7 +50,7 @@
     } else if (score >= 1) {
       return `Business Plan démarré (${score}/4 composants, ${percentage}%)`;
     } else {
-      return $t('actions.businessPlanVideCommencezParCreerVotreAnalyseSwot');
+      return t('actions.businessPlanVideCommencezParCreerVotreAnalyseSwot');
     }
   }
 
@@ -60,29 +61,33 @@
     const suggestions: string[] = [];
     
     if (status.swot.status === 'empty') {
-      suggestions.push($t('domains.creezVotreAnalyseSwotPourIdentifierLesForcesFaiblessesOpportunitesEtMenaces'));
+      suggestions.push(t('domains.creezVotreAnalyseSwotPourIdentifierLesForcesFaiblessesOpportunitesEtMenaces'));
     } else if (status.swot.status === 'partial') {
-      suggestions.push($t('domains.completezVotreAnalyseSwotEnRemplissantToutesLesCategories'));
+      suggestions.push(t('domains.completezVotreAnalyseSwotEnRemplissantToutesLesCategories'));
     }
     
     if (status.matrix.status === 'absent' && status.swot.status !== 'empty') {
-      suggestions.push($t('domains.creezUneMatriceDeSolutionsBaseeSurVotreAnalyseSwot'));
+      suggestions.push(t('domains.creezUneMatriceDeSolutionsBaseeSurVotreAnalyseSwot'));
     }
     
     if (status.roadmap.status === 'absent' && status.matrix.status === 'present') {
-      suggestions.push($t('domains.ajoutezUneRoadmapAVotreMatricePourPlanifierLaMiseEnUvre'));
+      suggestions.push(t('domains.ajoutezUneRoadmapAVotreMatricePourPlanifierLaMiseEnUvre'));
     }
     
     if (status.narrative.status === 'absent' && status.swot.status !== 'empty') {
-      suggestions.push($t('domains.generezUnNarrativePourSynthetiserVotreStrategie'));
+      suggestions.push(t('domains.generezUnNarrativePourSynthetiserVotreStrategie'));
     }
     
     if (suggestions.length === 0) {
-      suggestions.push($t('domains.felicitationsVotreBusinessPlanEstCompletVousPouvezMaintenantL') + exporter ou le partager.');
+      suggestions.push(t('domains.felicitationsVotreBusinessPlanEstCompletVousPouvezMaintenantL') + ' exporter ou le partager.');
     }
     
     return suggestions;
   }
+
+
+
+
 </script>
 
 <div class="business-plan-header bg-white border-b border-gray-200">
@@ -115,12 +120,14 @@
         <div class="ml-4 flex items-center space-x-3">
           <button
             on:click={() => dispatch('edit')}
+            aria-label="Modifier le business plan"
             class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
           >
             ✏️ Modifier
           </button>
           <button
             on:click={() => dispatch('delete')}
+            aria-label="Supprimer le business plan"
             class="inline-flex items-center px-3 py-2 border border-red-300 shadow-sm text-sm leading-4 font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
           >
             🗑️ Supprimer

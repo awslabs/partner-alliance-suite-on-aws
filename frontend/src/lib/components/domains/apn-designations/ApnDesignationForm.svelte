@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { createEventDispatcher, onMount } from 'svelte';
+  import { createEventDispatcher, onMount } from "svelte";
   import type {
     APNDesignation,
     CreateAPNDesignationRequest,
@@ -7,22 +7,23 @@
     APNDesignationType,
     APNDesignationStatus,
     CustomerReference,
-    PackagedOffering
-  } from '$lib/types/domains.types';
+    PackagedOffering,
+  } from "$lib/types/domains.types";
   import {
     APN_DESIGNATION_TYPES,
     APN_DESIGNATION_STATUSES,
-    AVAILABLE_DESIGNATIONS
-  } from '$lib/types/domains.types';
-  import { customerReferencesService } from '$lib/services/customer-references.service';
-  import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
-  import Icon from '$lib/components/ui/Icon.svelte';
+    AVAILABLE_DESIGNATIONS,
+  } from "$lib/types/domains.types";
+  import { customerReferencesService } from "$lib/services/customer-references.service";
+  import { packagedOfferingsService } from "$lib/services/packaged-offerings.service";
+  import Icon from "$lib/components/ui/Icon.svelte";
+  import { t } from "$lib/utils/temp-i18n";
 
   // Props
   export let designation: APNDesignation | null = null;
-  export let loading = false;
+  export let loading: boolean = false;
   export let error: string | null = null;
-  export let showActions = true;
+  export let showActions: boolean = true;
 
   // Dispatcher pour les événements
   const dispatch = createEventDispatcher<{
@@ -34,9 +35,11 @@
   const initializeFormData = (designationData: APNDesignation | null) => {
     return {
       nom: designationData?.nom || "",
-      type: designationData?.type || "Competency" as APNDesignationType,
+      type: designationData?.type || ("Competency" as APNDesignationType),
       designation: designationData?.designation || "",
-      statut: designationData?.statut || $t('common.aDemarrer') as APNDesignationStatus,
+      statut:
+        designationData?.statut ||
+        (t("common.aDemarrer") as APNDesignationStatus),
       dateObtention: designationData?.dateObtention
         ? designationData.dateObtention.split("T")[0]
         : "",
@@ -44,7 +47,7 @@
         ? designationData.dateRenouvellement.split("T")[0]
         : "",
       customerReferenceIds: designationData?.customerReferenceIds || [],
-      packagedOfferingId: designationData?.packagedOfferingId || ""
+      packagedOfferingId: designationData?.packagedOfferingId || "",
     };
   };
 
@@ -73,24 +76,24 @@
   $: availableDesignations = AVAILABLE_DESIGNATIONS[formData.type] || [];
 
   // Réinitialiser la désignation si le type change
-  $: if (formData.type && !availableDesignations.includes(formData.designation)) {
+  $: if (
+    formData.type &&
+    !availableDesignations.includes(formData.designation)
+  ) {
     formData.designation = availableDesignations[0] || "";
   }
 
   // Variables pour les références clients et offres packagées
   let customerReferences: CustomerReference[] = [];
   let packagedOfferings: PackagedOffering[] = [];
-  let loadingCustomerReferences = false;
-  let loadingPackagedOfferings = false;
+  let loadingCustomerReferences: boolean = false;
+  let loadingPackagedOfferings: boolean = false;
   let customerReferencesError: string | null = null;
   let packagedOfferingsError: string | null = null;
 
   // Charger les données au montage du composant
   onMount(async () => {
-    await Promise.all([
-      loadCustomerReferences(),
-      loadPackagedOfferings()
-    ]);
+    await Promise.all([loadCustomerReferences(), loadPackagedOfferings()]);
   });
 
   const loadCustomerReferences = async () => {
@@ -98,11 +101,13 @@
       loadingCustomerReferences = true;
       customerReferencesError = null;
       const response = await customerReferencesService.getCustomerReferences({
-        limit: 100
+        limit: 100,
       });
       customerReferences = response.data || (response as any).items || [];
     } catch (error) {
-      customerReferencesError = $t('common.impossibleDeChargerLesReferencesClients');
+      customerReferencesError = t(
+        "common.impossibleDeChargerLesReferencesClients",
+      );
       customerReferences = [];
     } finally {
       loadingCustomerReferences = false;
@@ -114,11 +119,13 @@
       loadingPackagedOfferings = true;
       packagedOfferingsError = null;
       const response = await packagedOfferingsService.getPackagedOfferings({
-        limit: 100
+        limit: 100,
       });
       packagedOfferings = response.data || (response as any).items || [];
     } catch (error) {
-      packagedOfferingsError = $t('common.impossibleDeChargerLesOffresPackagees');
+      packagedOfferingsError = t(
+        "common.impossibleDeChargerLesOffresPackagees",
+      );
       packagedOfferings = [];
     } finally {
       loadingPackagedOfferings = false;
@@ -130,11 +137,11 @@
 
     // Required fields
     if (!formData.nom.trim()) {
-      validationErrors.nom = $t('forms.leNomDeLaDesignationEstRequis');
+      validationErrors.nom = t("forms.leNomDeLaDesignationEstRequis");
     } else if (formData.nom.trim().length < 2) {
-      validationErrors.nom = $t('forms.leNomDoitContenirAuMoins2Caracteres');
+      validationErrors.nom = t("forms.leNomDoitContenirAuMoins2Caracteres");
     } else if (formData.nom.trim().length > 200) {
-      validationErrors.nom = $t('forms.leNomNePeutPasDepasser200Caracteres');
+      validationErrors.nom = t("forms.leNomNePeutPasDepasser200Caracteres");
     }
 
     if (!formData.type) {
@@ -142,7 +149,7 @@
     }
 
     if (!formData.designation) {
-      validationErrors.designation = $t('common.laDesignationEstRequise');
+      validationErrors.designation = t("common.laDesignationEstRequise");
     }
 
     if (!formData.statut) {
@@ -154,18 +161,24 @@
       const dateObtention = new Date(formData.dateObtention);
       const dateRenouvellement = new Date(formData.dateRenouvellement);
       if (dateRenouvellement <= dateObtention) {
-        validationErrors.dateRenouvellement = $t('forms.laDateDeRenouvellementDoitEtrePosterieureALaDateDObtention');
+        validationErrors.dateRenouvellement = t(
+          "forms.laDateDeRenouvellementDoitEtrePosterieureALaDateDObtention",
+        );
       }
     }
 
     // Validation logique du statut et des dates
-    if (formData.statut === $t('common.passee') && !formData.dateObtention) {
-      validationErrors.dateObtention = $t('forms.uneDateDObtentionEstRequisePourUneDesignationPassee');
+    if (formData.statut === t("common.passee") && !formData.dateObtention) {
+      validationErrors.dateObtention = t(
+        "forms.uneDateDObtentionEstRequisePourUneDesignationPassee",
+      );
     }
 
     // Validation des références clients (maximum 4)
     if ((formData.customerReferenceIds || []).length > 4) {
-      validationErrors.customerReferenceIds = $t('common.maximum4ReferencesClientsAutorisees');
+      validationErrors.customerReferenceIds = t(
+        "common.maximum4ReferencesClientsAutorisees",
+      );
     }
 
     return Object.keys(validationErrors).length === 0;
@@ -181,7 +194,7 @@
         dateObtention: formData.dateObtention || undefined,
         dateRenouvellement: formData.dateRenouvellement || undefined,
         customerReferenceIds: formData.customerReferenceIds || [],
-        packagedOfferingId: formData.packagedOfferingId || undefined
+        packagedOfferingId: formData.packagedOfferingId || undefined,
       };
 
       if (designation) {
@@ -205,29 +218,40 @@
 
   // Obtenir la classe CSS pour un statut
   function getStatusBadgeClass(status: APNDesignationStatus): string {
-    const statusConfig = APN_DESIGNATION_STATUSES.find(s => s.value === status);
-    const color = statusConfig?.color || 'gray';
-    
+    const statusConfig = APN_DESIGNATION_STATUSES.find(
+      (s) => s.value === status,
+    );
+    const color = statusConfig?.color || "gray";
+
     const colorMap: Record<string, string> = {
-      gray: 'badge-neutral',
-      blue: 'badge-info',
-      yellow: 'badge-warning',
-      green: 'badge-success',
-      red: 'badge-error'
+      gray: "badge-neutral",
+      blue: "badge-info",
+      yellow: "badge-warning",
+      green: "badge-success",
+      red: "badge-error",
     };
-    
-    return colorMap[color] || 'badge-neutral';
+
+    return colorMap[color] || "badge-neutral";
   }
 
   // Fonctions pour gérer les références clients
   const addCustomerReference = (referenceId: string) => {
-    if (referenceId && !formData.customerReferenceIds.includes(referenceId) && formData.customerReferenceIds.length < 4) {
-      formData.customerReferenceIds = [...formData.customerReferenceIds, referenceId];
+    if (
+      referenceId &&
+      !formData.customerReferenceIds.includes(referenceId) &&
+      formData.customerReferenceIds.length < 4
+    ) {
+      formData.customerReferenceIds = [
+        ...formData.customerReferenceIds,
+        referenceId,
+      ];
     }
   };
 
   const removeCustomerReference = (referenceId: string) => {
-    formData.customerReferenceIds = formData.customerReferenceIds.filter(id => id !== referenceId);
+    formData.customerReferenceIds = formData.customerReferenceIds.filter(
+      (id) => id !== referenceId,
+    );
   };
 
   // Méthode publique pour soumettre le formulaire depuis l'extérieur
@@ -305,7 +329,11 @@
         {/if}
         <div class="label">
           <span class="label-text-alt text-gray-500">
-            {availableDesignations.length} désignation{availableDesignations.length > 1 ? 's' : ''} disponible{availableDesignations.length > 1 ? 's' : ''} pour ce type
+            {availableDesignations.length} désignation{availableDesignations.length >
+            1
+              ? "s"
+              : ""} disponible{availableDesignations.length > 1 ? "s" : ""} pour
+            ce type
           </span>
         </div>
       </div>
@@ -329,14 +357,16 @@
             {validationErrors.statut}
           </div>
         {/if}
-        
+
         <!-- Aperçu du statut -->
         <div class="mt-2">
           <div class="badge {getStatusBadgeClass(formData.statut)} badge-sm">
-            {APN_DESIGNATION_STATUSES.find(s => s.value === formData.statut)?.label || formData.statut}
+            {APN_DESIGNATION_STATUSES.find((s) => s.value === formData.statut)
+              ?.label || formData.statut}
           </div>
           <p class="text-sm text-gray-500 mt-1">
-            {APN_DESIGNATION_STATUSES.find(s => s.value === formData.statut)?.description}
+            {APN_DESIGNATION_STATUSES.find((s) => s.value === formData.statut)
+              ?.description}
           </p>
         </div>
       </div>
@@ -352,7 +382,9 @@
         <!-- Date d'obtention -->
         <div class="mt-2">
           <label class="input w-full">
-            <span class="label w-64">Date d'obtention{#if formData.statut === $t('common.passee')}*{/if}</span>
+            <span class="label w-64"
+              >Date d'obtention{#if formData.statut === t("common.passee")}*{/if}</span
+            >
             <input
               id="dateObtention"
               type="date"
@@ -388,11 +420,12 @@
         </div>
       </div>
 
-      {#if formData.statut === 'passée' && !formData.dateObtention}
+      {#if formData.statut === "passée" && !formData.dateObtention}
         <div class="alert alert-warning mt-4">
           <Icon name="error" size="lg" className="shrink-0" />
           <span class="text-sm">
-            <strong>Attention :</strong> Une date d'obtention est requise pour une désignation passée.
+            <strong>Attention :</strong> Une date d'obtention est requise pour une
+            désignation passée.
           </span>
         </div>
       {/if}
@@ -402,9 +435,10 @@
   <!-- Références clients -->
   <div class="card bg-base-100 mb-8 shadow">
     <div class="card-body w-full">
-      <h3 class="card-title"></h3>
+      <h3 class="card-title">Titre</h3>
       <p class="text-sm text-gray-600 mb-4">
-        Sélectionnez jusqu'à 4 références clients qui démontrent votre expertise pour cette désignation APN.
+        Sélectionnez jusqu'à 4 références clients qui démontrent votre expertise
+        pour cette désignation APN.
       </p>
 
       {#if customerReferencesError}
@@ -429,20 +463,33 @@
       <!-- Références sélectionnées -->
       {#if formData.customerReferenceIds.length > 0}
         <div class="mb-4">
-          <h4 class="font-semibold mb-2">Références sélectionnées ({formData.customerReferenceIds.length}/4) :</h4>
+          <h4 class="font-semibold mb-2">
+            Références sélectionnées ({formData.customerReferenceIds.length}/4)
+            :
+          </h4>
           <div class="space-y-2">
             {#each formData.customerReferenceIds as referenceId}
-              {@const reference = customerReferences.find(ref => ref.id === referenceId)}
+              {@const reference = customerReferences.find(
+                (ref) => ref.id === referenceId,
+              )}
               {#if reference}
-                <div class="flex items-center justify-between p-3 bg-base-200 rounded-lg">
+                <div
+                  class="flex items-center justify-between p-3 bg-base-200 rounded-lg"
+                >
                   <div class="flex-1">
-                    <div class="font-medium">{reference.clientName} - {reference.projectName}</div>
+                    <div class="font-medium">
+                      {reference.clientName} - {reference.projectName}
+                    </div>
                     <div class="text-sm text-gray-600">
                       {reference.industry} • {reference.region}
                     </div>
                     {#if reference.services.length > 0}
                       <div class="text-sm text-gray-500 mt-1">
-                        Services: {reference.services.slice(0, 3).join(', ')}{reference.services.length > 3 ? '...' : ''}
+                        Services: {reference.services
+                          .slice(0, 3)
+                          .join(", ")}{reference.services.length > 3
+                          ? "..."
+                          : ""}
                       </div>
                     {/if}
                   </div>
@@ -456,8 +503,12 @@
                   </button>
                 </div>
               {:else}
-                <div class="flex items-center justify-between p-3 bg-error/10 rounded-lg">
-                  <div class="text-error">Référence introuvable (ID: {referenceId})</div>
+                <div
+                  class="flex items-center justify-between p-3 bg-error/10 rounded-lg"
+                >
+                  <div class="text-error">
+                    Référence introuvable (ID: {referenceId})
+                  </div>
                   <button
                     type="button"
                     class="btn btn-ghost btn-sm text-error"
@@ -480,11 +531,11 @@
             <span class="label w-64">Ajouter une référence client</span>
             <select
               disabled={loadingCustomerReferences || loading}
-              on:change={(e) => {
+              on:change={(e: any) => {
                 const referenceId = e.currentTarget.value;
                 if (referenceId) {
                   addCustomerReference(referenceId);
-                  e.currentTarget.value = '';
+                  e.currentTarget.value = "";
                 }
               }}
             >
@@ -492,7 +543,7 @@
               {#if loadingCustomerReferences}
                 <option disabled>Chargement des références...</option>
               {:else}
-                {#each customerReferences.filter(ref => !formData.customerReferenceIds.includes(ref.id)) as reference}
+                {#each customerReferences.filter((ref) => !formData.customerReferenceIds.includes(ref.id)) as reference}
                   <option value={reference.id}>
                     {reference.clientName} - {reference.projectName} ({reference.industry})
                   </option>
@@ -515,7 +566,8 @@
     <div class="card-body w-full">
       <h3 class="card-title">Offre packagée associée</h3>
       <p class="text-sm text-gray-600 mb-4">
-        Sélectionnez une offre packagée qui est liée à cette désignation APN (optionnel).
+        Sélectionnez une offre packagée qui est liée à cette désignation APN
+        (optionnel).
       </p>
 
       {#if packagedOfferingsError}
@@ -551,21 +603,38 @@
             {/if}
           </select>
         </label>
-        
+
         {#if formData.packagedOfferingId}
-          {@const selectedOffering = packagedOfferings.find(off => off.id === formData.packagedOfferingId)}
+          {@const selectedOffering = packagedOfferings.find(
+            (off) => off.id === formData.packagedOfferingId,
+          )}
           {#if selectedOffering}
             <div class="mt-3 p-3 bg-base-200 rounded-lg">
-              <h4 class="font-semibold text-sm mb-2">Aperçu de l'offre sélectionnée :</h4>
+              <h4 class="font-semibold text-sm mb-2">
+                Aperçu de l'offre sélectionnée :
+              </h4>
               <div class="text-sm space-y-1">
                 <p><strong>Nom :</strong> {selectedOffering.name}</p>
                 <p><strong>Catégorie :</strong> {selectedOffering.category}</p>
                 <p><strong>Statut :</strong> {selectedOffering.status}</p>
                 {#if selectedOffering.description}
-                  <p><strong>Description :</strong> {selectedOffering.description.substring(0, 150)}{selectedOffering.description.length > 150 ? '...' : ''}</p>
+                  <p>
+                    <strong>Description :</strong>
+                    {selectedOffering.description.substring(
+                      0,
+                      150,
+                    )}{selectedOffering.description.length > 150 ? "..." : ""}
+                  </p>
                 {/if}
                 {#if selectedOffering.services.length > 0}
-                  <p><strong>Services AWS :</strong> {selectedOffering.services.slice(0, 5).join(', ')}{selectedOffering.services.length > 5 ? '...' : ''}</p>
+                  <p>
+                    <strong>Services AWS :</strong>
+                    {selectedOffering.services
+                      .slice(0, 5)
+                      .join(", ")}{selectedOffering.services.length > 5
+                      ? "..."
+                      : ""}
+                  </p>
                 {/if}
               </div>
             </div>
@@ -611,7 +680,7 @@
         {#if loading}
           <span class="loading loading-spinner loading-sm"></span>
         {/if}
-        {designation ? $t('common.mettreAJour') : $t('common.actions.create')} la désignation
+        {designation ? t("common.mettreAJour") : t("common.actions.create")} la désignation
       </button>
     </div>
   {/if}

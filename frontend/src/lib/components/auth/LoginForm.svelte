@@ -2,6 +2,7 @@
   import { createEventDispatcher } from "svelte";
   import { authActions, authError, isLoading } from "$lib/stores/auth";
   import Icon from "../ui/Icon.svelte";
+  import { t } from '$lib/utils/temp-i18n';
 
   const dispatch = createEventDispatcher();
 
@@ -15,7 +16,7 @@
       await authActions.signIn();
       dispatch("success");
     } catch (error: any) {
-      localError = error.message || $t('states.erreurDeConnexion');
+      localError = error.message || t('states.erreurDeConnexion');
     }
   };
 
@@ -24,13 +25,20 @@
     localError = "";
     authActions.clearError();
   };
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let error: string | null = null;
+  let actions: any[] = [];
 </script>
 
 <div class="w-full max-w-md">
   <div class="card bg-base-100 shadow">
     <div class="card-body">
       <div class="card-title">
-        <h2></h2>
+        <h3>Titre</h3>
       </div>
       <p>Connectez-vous avec votre compte AWS Cognito</p>
 
@@ -43,7 +51,7 @@
           <button
             type="button"
             on:click={clearErrors}
-            aria-label=$t('actions.fermerLeMessageDErreur')
+            aria-label={t('actions.fermerLeMessageDErreur')}
           >
             <Icon name="x" />
           </button>

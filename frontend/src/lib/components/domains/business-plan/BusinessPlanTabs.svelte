@@ -13,12 +13,18 @@
   import RoadmapTabWrapper from "./RoadmapTabWrapper.svelte";
   import { tabDataManager } from "$lib/services/tab-data-manager.service";
   import { NavigationContextService } from "$lib/services/navigation-context.service";
-  import { goto } from "$app/navigation";
-  import ActionBar from '$lib/components/ui/ActionBar/ActionBar.svelte';
-  import type { ActionConfig } from '$lib/components/ui/ActionBar/types';
-  import { SwotExportService } from '$lib/services/swot-export.service';
+  // Navigation function
+  const goto = (url: string) => {
+    if (typeof window !== "undefined") {
+      window.location.href = url;
+    }
+  };
+  import ActionBar from "$lib/components/ui/ActionBar/ActionBar.svelte";
+  import type { ActionConfig } from "$lib/components/ui/ActionBar/types";
+  import { SwotExportService } from "$lib/services/swot-export.service";
   import { logger } from "$lib/utils/logger";
-  import { _ } from '$lib/i18n';
+  import { _ } from "$lib/i18n";
+  import { t } from "$lib/utils/temp-i18n";
 
   // Props
   export let businessPlan: BusinessPlanWithRelations;
@@ -52,12 +58,16 @@
   // Data storage
   let matrixData: SolutionMatrix | null = null;
   let roadmapData: RoadmapConfig | null = null;
-  let swotData: SwotData = { strengths: [], weaknesses: [], opportunities: [], threats: [] };
+  let swotData: SwotData = {
+    strengths: [],
+    weaknesses: [],
+    opportunities: [],
+    threats: [],
+  };
 
   // État pour l'export SWOT
-  let swotExportLoading = false;
+  let swotExportLoading: boolean = false;
   let swotItems: SwotItem[] = []; // Stocker les données SWOT originales pour l'export
-
 
   // Track if data has been loaded at least once to avoid flicker
   let dataInitialized = {
@@ -112,24 +122,24 @@
   const tabs = [
     {
       id: "swot" as const,
-      label: $_('domains.businessPlan.tabs.swot'),
+      label: $_("domains.businessPlan.tabs.swot"),
       icon: "swot",
       hasContent: businessPlan.hasSwot,
-      description: $_('domains.swot.title'),
+      description: $_("domains.swot.title"),
     },
     {
       id: "matrix" as const,
-      label: $_('domains.businessPlan.tabs.matrix'),
+      label: $_("domains.businessPlan.tabs.matrix"),
       icon: "grid",
       hasContent: businessPlan.hasMatrix,
-      description: $_('domains.solutionMatrix.title'),
+      description: $_("domains.solutionMatrix.title"),
     },
     {
       id: "roadmap" as const,
-      label: $_('domains.businessPlan.tabs.roadmap'),
+      label: $_("domains.businessPlan.tabs.roadmap"),
       icon: "calendar",
       hasContent: businessPlan.hasRoadmap,
-      description: $_('domains.solutionMatrix.roadmap.title'),
+      description: $_("domains.solutionMatrix.roadmap.title"),
     },
   ];
 
@@ -166,27 +176,31 @@
           roadmapData = data;
           break;
         case "swot":
-          const swotResponse = await tabDataManager.getSwotData(businessPlan.id);
+          const swotResponse = await tabDataManager.getSwotData(
+            businessPlan.id,
+          );
           // Stocker les données SWOT originales pour l'export
           swotItems = swotResponse.items || [];
           // Convertir les SwotItem de l'API vers le format attendu par SwotEditor
           swotData = {
-            strengths: swotResponse.itemsByCategory.strengths.map(item => ({
+            strengths: swotResponse.itemsByCategory.strengths.map((item) => ({
               text: item.title,
-              actionPlan: item.actionPlan || ''
+              actionPlan: item.actionPlan || "",
             })),
-            weaknesses: swotResponse.itemsByCategory.weaknesses.map(item => ({
+            weaknesses: swotResponse.itemsByCategory.weaknesses.map((item) => ({
               text: item.title,
-              actionPlan: item.actionPlan || ''
+              actionPlan: item.actionPlan || "",
             })),
-            opportunities: swotResponse.itemsByCategory.opportunities.map(item => ({
+            opportunities: swotResponse.itemsByCategory.opportunities.map(
+              (item) => ({
+                text: item.title,
+                actionPlan: item.actionPlan || "",
+              }),
+            ),
+            threats: swotResponse.itemsByCategory.threats.map((item) => ({
               text: item.title,
-              actionPlan: item.actionPlan || ''
+              actionPlan: item.actionPlan || "",
             })),
-            threats: swotResponse.itemsByCategory.threats.map(item => ({
-              text: item.title,
-              actionPlan: item.actionPlan || ''
-            }))
           };
           data = swotData;
           break;
@@ -231,7 +245,12 @@
         roadmapData = null;
         break;
       case "swot":
-        swotData = { strengths: [], weaknesses: [], opportunities: [], threats: [] };
+        swotData = {
+          strengths: [],
+          weaknesses: [],
+          opportunities: [],
+          threats: [],
+        };
         swotItems = [];
         break;
     }
@@ -327,7 +346,7 @@
       // Naviguer vers l'édition de roadmap avec contexte
       await goto(editUrl);
     } else {
-      alert('Impossible de modifier la roadmap : matrice non trouvée');
+      alert("Impossible de modifier la roadmap : matrice non trouvée");
     }
   };
 
@@ -342,7 +361,7 @@
   };
 
   const handleSwotDelete = () => {
-    if (confirm($_('domains.swot.messages.deleteConfirm'))) {
+    if (confirm($_("domains.swot.messages.deleteConfirm"))) {
       dispatch("deleteSwot");
     }
   };
@@ -353,16 +372,11 @@
 
     try {
       swotExportLoading = true;
-      await SwotExportService.exportToPptx(
-        businessPlan.id,
-        businessPlan,
-        swotItems,
-        {
-          customTitle: businessPlan.title,
-          includeActionPlans: true
-        }
-      );
-      logger.debug($t('domains.exportSwotPptxReussi'));
+      await SwotExportService.exportToPptx(businessPlan, swotItems, {
+        customTitle: businessPlan.title,
+        includeActionPlans: true,
+      });
+      logger.debug(t("domains.exportSwotPptxReussi"));
     } catch (error: any) {
       logger.error("Erreur lors de l'export SWOT PPTX:", error);
       alert("Erreur lors de l'export PPTX: " + error.message);
@@ -372,38 +386,50 @@
   };
 
   // Actions pour la barre d'actions SWOT standardisée
-  $: swotActions = (swotData && (swotData.strengths?.length > 0 || swotData.weaknesses?.length > 0 || swotData.opportunities?.length > 0 || swotData.threats?.length > 0)) ? [
-    {
-      type: 'delete',
-      tooltip: $_('domains.swot.actions.deleteItem'),
-      onClick: handleSwotDelete,
-      ariaLabel: $_('domains.swot.actions.deleteItem'),
-      testId: 'swot-delete-action'
-    },
-    {
-      type: 'edit',
-      tooltip: $_('domains.swot.actions.editItem'),
-      onClick: handleSwotEdit,
-      ariaLabel: $_('domains.swot.actions.editItem'),
-      testId: 'swot-edit-action'
-    }
-  ] as ActionConfig[] : [];
+  $: swotActions =
+    swotData &&
+    (swotData?.strengths.length > 0 ||
+      swotData?.weaknesses.length > 0 ||
+      swotData?.opportunities.length > 0 ||
+      swotData?.threats.length > 0)
+      ? ([
+          {
+            type: "delete",
+            tooltip: $_("domains.swot.actions.deleteItem"),
+            onClick: handleSwotDelete,
+            ariaLabel: $_("domains.swot.actions.deleteItem"),
+            testId: "swot-delete-action",
+          },
+          {
+            type: "edit",
+            tooltip: $_("domains.swot.actions.editItem"),
+            onClick: handleSwotEdit,
+            ariaLabel: $_("domains.swot.actions.editItem"),
+            testId: "swot-edit-action",
+          },
+        ] as ActionConfig[])
+      : [];
 
   // Actions supplémentaires pour l'export SWOT
-  $: swotExtraActions = (swotData && (swotData.strengths?.length > 0 || swotData.weaknesses?.length > 0 || swotData.opportunities?.length > 0 || swotData.threats?.length > 0)) ? [
-    {
-      icon: 'download',
-      tooltip: $_('domains.swot.actions.exportSwot'),
-      onClick: handleSwotExport,
-      loading: swotExportLoading,
-      colorClass: 'text-blue-500',
-      hoverClass: 'hover:bg-blue-50 hover:text-blue-600',
-      ariaLabel: $_('domains.swot.actions.exportSwot'),
-      testId: 'swot-export-action'
-    }
-  ] : [];
-
-
+  $: swotExtraActions =
+    swotData &&
+    (swotData?.strengths.length > 0 ||
+      swotData?.weaknesses.length > 0 ||
+      swotData?.opportunities.length > 0 ||
+      swotData?.threats.length > 0)
+      ? [
+          {
+            icon: "download",
+            tooltip: $_("domains.swot.actions.exportSwot"),
+            onClick: handleSwotExport,
+            loading: swotExportLoading,
+            colorClass: "text-blue-500",
+            hoverClass: "hover:bg-blue-50 hover:text-blue-600",
+            ariaLabel: $_("domains.swot.actions.exportSwot"),
+            testId: "swot-export-action",
+          },
+        ]
+      : [];
 
   const handleMatrixDelete = async (
     event: CustomEvent<{ matrixId: string }>,
@@ -476,7 +502,6 @@
 
   // Load initial data when component mounts
   onMount(async () => {
-
     // Handle return navigation first
     await handleReturnNavigation();
 
@@ -525,23 +550,24 @@
 
 {#if activeTab === "swot"}
   <!-- SWOT avec en-tête -->
-  {#if swotData && (swotData.strengths?.length > 0 || swotData.weaknesses?.length > 0 || swotData.opportunities?.length > 0 || swotData.threats?.length > 0)}
+  {#if swotData && (swotData?.strengths.length > 0 || swotData?.weaknesses.length > 0 || swotData?.opportunities.length > 0 || swotData?.threats.length > 0)}
     <div class="w-full">
       <div class="flex justify-between items-center mb-4">
         <div>
-          <h4 class="text-lg font-semibold">{$_('domains.swot.title')}</h4>
+          <h4 class="text-lg font-semibold">{$_("domains.swot.title")}</h4>
           <p class="text-sm text-base-content/70">
-            {$_('domains.swot.categories.strengths')}, {$_('domains.swot.categories.weaknesses')}, {$_('domains.swot.categories.opportunities')} et {$_('domains.swot.categories.threats')}
+            {$_("domains.swot.categories.strengths")}, {$_(
+              "domains.swot.categories.weaknesses",
+            )}, {$_("domains.swot.categories.opportunities")} et {$_(
+              "domains.swot.categories.threats",
+            )}
           </p>
         </div>
         {#if swotActions.length > 0 || swotExtraActions.length > 0}
           <ActionBar actions={swotActions} extraActions={swotExtraActions} />
         {/if}
       </div>
-      <SwotEditor 
-        swotData={swotData} 
-        readonly={true}
-      />
+      <SwotEditor {swotData} readonly={true} />
     </div>
   {:else}
     <div class="hero min-h-64">
@@ -552,17 +578,20 @@
             size="xl"
             className="mx-auto text-base-content/30 mb-4"
           />
-          <h4 class="text-lg font-bold">{$_('domains.swot.messages.noItems')}</h4>
+          <h4 class="text-lg font-bold">
+            {$_("domains.swot.messages.noItems")}
+          </h4>
           <p class="py-4 text-base-content/70 text-sm">
-            Créez votre analyse SWOT pour identifier les forces,
-            faiblesses, opportunités et menaces.
+            Créez votre analyse SWOT pour identifier les forces, faiblesses,
+            opportunités et menaces.
           </p>
           <button
             class="btn btn-primary"
             on:click={() => dispatch("createSwot")}
+            aria-label={$_("domains.swot.create")}
           >
             <Icon name="plus" size="sm" />
-            {$_('domains.swot.create')}
+            {$_("domains.swot.create")}
           </button>
         </div>
       </div>

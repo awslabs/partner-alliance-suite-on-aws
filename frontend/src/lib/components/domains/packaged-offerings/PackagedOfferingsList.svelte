@@ -1,15 +1,18 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { goto } from '$app/navigation';
-  import type { PackagedOffering, CustomerReference } from '$lib/types/domains.types';
-  import { PACKAGED_OFFERING_CATEGORIES } from '$lib/types/domains.types';
-  import Icon from '$lib/components/ui/Icon.svelte';
-  import Pagination from '$lib/components/ui/Pagination.svelte';
-  import { customerReferencesService } from '$lib/services/customer-references.service';
-  
+  import { onMount } from "svelte";
+  // import { goto } from '$app/navigation'; // TODO: Add proper SvelteKit setup
+  import type {
+    PackagedOffering,
+    CustomerReference,
+  } from "$lib/types/domains.types";
+  import { PACKAGED_OFFERING_CATEGORIES } from "$lib/types/domains.types";
+  import Icon from "$lib/components/ui/Icon.svelte";
+  import Pagination from "$lib/components/ui/Pagination.svelte";
+  import { customerReferencesService } from "$lib/services/customer-references.service";
+
   // Props
   export let packagedOfferings: PackagedOffering[] = [];
-  export let loading = false;
+  export let loading: boolean = false;
   export let error: string | null = null;
   export let pagination = {
     page: 1,
@@ -17,35 +20,38 @@
     total: 0,
     totalPages: 0,
     hasNext: false,
-    hasPrevious: false
+    hasPrevious: false,
   };
-  
+
   // Events
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher } from "svelte";
+  import { t } from "$lib/utils/temp-i18n";
   const dispatch = createEventDispatcher<{
     refresh: void;
     delete: { id: string };
     pageChange: { page: number };
     limitChange: { limit: number };
   }>();
-  
+
   let selectedItems: Set<string> = new Set();
-  let showDeleteConfirm = false;
+  let showDeleteConfirm: boolean = false;
   let itemToDelete: PackagedOffering | null = null;
-  
+
   // Map pour stocker les références clients par ID
   let customerReferencesMap: Map<string, CustomerReference> = new Map();
-  let loadingCustomerReferences = false;
-  
+  let loadingCustomerReferences: boolean = false;
+
   const handleSelectAll = (event: Event) => {
     const target = event.target as HTMLInputElement;
     if (target.checked) {
-      selectedItems = new Set((packagedOfferings || []).map(offering => offering.id));
+      selectedItems = new Set(
+        (packagedOfferings || []).map((offering) => offering.id),
+      );
     } else {
       selectedItems = new Set();
     }
   };
-  
+
   const handleSelectItem = (id: string) => {
     if (selectedItems.has(id)) {
       selectedItems.delete(id);
@@ -54,66 +60,68 @@
     }
     selectedItems = selectedItems;
   };
-  
+
   const handleDelete = (item: PackagedOffering) => {
     itemToDelete = item;
     showDeleteConfirm = true;
   };
-  
+
   const confirmDelete = () => {
     if (itemToDelete) {
-      dispatch('delete', { id: itemToDelete.id });
+      dispatch("delete", { id: itemToDelete.id });
       showDeleteConfirm = false;
       itemToDelete = null;
     }
   };
-  
+
   const cancelDelete = () => {
     showDeleteConfirm = false;
     itemToDelete = null;
   };
-  
+
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('fr-FR');
+    return new Date(dateString).toLocaleDateString("fr-FR");
   };
-  
+
   const getCategoryLabel = (category: string) => {
-    const categoryOption = PACKAGED_OFFERING_CATEGORIES.find(cat => cat.value === category);
+    const categoryOption = PACKAGED_OFFERING_CATEGORIES.find(
+      (cat) => cat.value === category,
+    );
     return categoryOption ? categoryOption.label : category;
   };
-  
+
   const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
-      'draft': $t('common.actions.draft'),
-      'active': $t('common.states.active'),
-      'deprecated': $t('common.deprecie'),
-      'archived': $t('common.states.archived')
+      draft: t("common.actions.draft"),
+      active: t("common.states.active"),
+      deprecated: t("common.deprecie"),
+      archived: t("common.states.archived"),
     };
     return labels[status] || status;
   };
 
   const getStatusBadgeClass = (status: string) => {
     const classes: Record<string, string> = {
-      'active': 'badge-success',
-      'draft': 'badge-warning',
-      'deprecated': 'badge-error',
-      'archived': 'badge-neutral'
+      active: "badge-success",
+      draft: "badge-warning",
+      deprecated: "badge-error",
+      archived: "badge-neutral",
     };
-    return classes[status] || 'badge-neutral';
+    return classes[status] || "badge-neutral";
   };
 
   const formatDuration = (duration: any) => {
-    if (!duration) return 'N/A';
+    if (!duration) return "N/A";
     return `${duration.min}-${duration.max} ${duration.unit}`;
   };
 
   const formatPricing = (pricing: any) => {
-    if (!pricing) return 'N/A';
-    if (pricing.model === 'custom') return 'Sur mesure';
+    if (!pricing) return "N/A";
+    if (pricing.model === "custom") return "Sur mesure";
     if (pricing.amount) {
-      return `${pricing.amount}€ ${pricing.currency || ''}`;
+      return `${pricing.amount}€ ${pricing.currency || ""}`;
     }
-    return pricing.model || 'N/A';
+    return pricing.model || "N/A";
   };
 
   // Charger les références clients de manière intelligente
@@ -124,29 +132,29 @@
   const loadRelatedData = async () => {
     try {
       loadingCustomerReferences = true;
-      
+
       // Extraire les IDs uniques des références clients depuis les offres packagées
       const customerReferenceIds = new Set<string>();
-      
-      packagedOfferings.forEach(offering => {
+
+      packagedOfferings.forEach((offering) => {
         if (offering.primaryCustomerReferenceId) {
           customerReferenceIds.add(offering.primaryCustomerReferenceId);
         }
       });
-      
+
       const uniqueIds = Array.from(customerReferenceIds);
-      
+
       if (uniqueIds.length > 0) {
         // Utiliser le service batch pour charger seulement les références nécessaires
-        const response = await customerReferencesService.getCustomerReferencesByIds(uniqueIds);
-        
+        const response =
+          await customerReferencesService.getCustomerReferencesByIds(uniqueIds);
+
         // Créer un map pour un accès rapide par ID
         customerReferencesMap = new Map();
         const references = response.data || [];
         references.forEach((ref: CustomerReference) => {
           customerReferencesMap.set(ref.id, ref);
         });
-        
       } else {
         customerReferencesMap = new Map();
       }
@@ -166,28 +174,30 @@
   // Recharger les données liées quand les offres packagées changent
   $: if (packagedOfferings && packagedOfferings.length > 0) {
     packagedOfferings.forEach((offering, index) => {
-      console.debug('Processing offering:', {
+      console.debug("Processing offering:", {
         name: offering.name,
         id: offering.id,
         primaryCustomerReferenceId: offering.primaryCustomerReferenceId,
-        hasProperty: 'primaryCustomerReferenceId' in offering
+        hasProperty: "primaryCustomerReferenceId" in offering,
       });
     });
-    
+
     // Recharger les données liées avec les nouveaux IDs
     loadRelatedData();
   }
+
+  export const className: string = "";
 </script>
 
 <div class="card bg-base-100 shadow">
   <div class="card-body">
-
-
     <!-- État de chargement -->
     {#if loading}
       <div class="flex flex-col items-center justify-center py-12">
         <span class="loading loading-spinner loading-lg"></span>
-        <p class="mt-4 text-base-content/70">Chargement des offres packagées...</p>
+        <p class="mt-4 text-base-content/70">
+          Chargement des offres packagées...
+        </p>
       </div>
     {:else if error}
       <div class="alert alert-error">
@@ -196,7 +206,11 @@
           <h3 class="font-bold">Erreur de chargement</h3>
           <div class="text-xs">{error}</div>
         </div>
-        <button class="btn btn-sm btn-outline" on:click={() => dispatch('refresh')}>
+        <button
+          class="btn btn-sm btn-outline"
+          on:click={() => dispatch("refresh")}
+          aria-label="Actualiser la liste"
+        >
           Réessayer
         </button>
       </div>
@@ -204,12 +218,19 @@
       <div class="hero min-h-96">
         <div class="hero-content text-center">
           <div class="max-w-md">
-            <Icon name="cube" size="xl" className="mx-auto text-base-content/30" />
+            <Icon
+              name="cube"
+              size="xl"
+              className="mx-auto text-base-content/30"
+            />
             <h1 class="text-2xl font-bold">Aucune offre packagée</h1>
             <p class="py-6 text-base-content/70">
               Commencez par créer votre première offre packagée.
             </p>
-            <a href="/dashboard/packaged-offerings/create" class="btn btn-primary">
+            <a
+              href="/dashboard/packaged-offerings/create"
+              class="btn btn-primary"
+            >
               <Icon name="plus" size="sm" />
               Créer une offre
             </a>
@@ -228,18 +249,18 @@
               <th>Services AWS</th>
               <th>Durée</th>
               <th>Tarification</th>
-              <th>{$t('common.forms.status')}</th>
+              <th>{t("common.forms.status")}</th>
               <th>Date de création</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {#each (packagedOfferings || []) as offering}
+            {#each packagedOfferings || [] as offering}
               <tr class="hover:bg-base-200">
                 <td>
                   <div class="flex items-center gap-3">
                     <div>
-                      <a 
+                      <a
                         href="/dashboard/packaged-offerings/{offering.id}"
                         class="font-bold text-primary hover:text-primary-focus hover:underline"
                       >
@@ -247,7 +268,10 @@
                       </a>
                       {#if offering.description}
                         <div class="text-sm opacity-70">
-                          {offering.description.substring(0, 80)}{offering.description.length > 80 ? '...' : ''}
+                          {offering.description.substring(0, 80)}{offering
+                            .description.length > 80
+                            ? "..."
+                            : ""}
                         </div>
                       {/if}
                     </div>
@@ -255,21 +279,27 @@
                 </td>
                 <td>
                   <div>
-                    <span class="badge badge-ghost badge-sm">{getCategoryLabel(offering.category)}</span>
+                    <span class="badge badge-ghost badge-sm"
+                      >{getCategoryLabel(offering.category)}</span
+                    >
                     {#if offering.subcategory}
-                      <div class="text-xs opacity-50 mt-1">{offering.subcategory}</div>
+                      <div class="text-xs opacity-50 mt-1">
+                        {offering.subcategory}
+                      </div>
                     {/if}
                   </div>
                 </td>
                 <td>
                   {#if offering.primaryCustomerReferenceId}
-                    {@const customerRef = getCustomerReferenceInfo(offering.primaryCustomerReferenceId)}
+                    {@const customerRef = getCustomerReferenceInfo(
+                      offering.primaryCustomerReferenceId,
+                    )}
                     {#if customerRef}
                       <div>
                         <a
                           href="/dashboard/customer-references/{customerRef.id}"
                           class="link link-primary font-medium text-sm"
-                          title=$t('common.voirLaReferenceClient')
+                          title={t("common.voirLaReferenceClient")}
                         >
                           {customerRef.clientName}
                         </a>
@@ -283,7 +313,9 @@
                         <span class="text-xs opacity-70"></span>
                       </div>
                     {:else}
-                      <div class="text-xs opacity-50">Référence introuvable</div>
+                      <div class="text-xs opacity-50">
+                        Référence introuvable
+                      </div>
                     {/if}
                   {:else}
                     <div class="text-xs opacity-50">Aucune référence</div>
@@ -295,7 +327,9 @@
                       <div class="badge badge-outline badge-xs">{service}</div>
                     {/each}
                     {#if (offering.services || []).length > 2}
-                      <div class="badge badge-neutral badge-xs">+{offering.services.length - 2}</div>
+                      <div class="badge badge-neutral badge-xs">
+                        +{offering.services.length - 2}
+                      </div>
                     {/if}
                   </div>
                 </td>
@@ -306,24 +340,32 @@
                   {formatPricing(offering.pricing)}
                 </td>
                 <td>
-                  <div class="badge {getStatusBadgeClass(offering.status)} badge-sm">
+                  <div
+                    class="badge {getStatusBadgeClass(
+                      offering.status,
+                    )} badge-sm"
+                  >
                     {getStatusLabel(offering.status)}
                   </div>
                 </td>
-                <td class="text-sm opacity-70">{formatDate(offering.createdAt)}</td>
+                <td class="text-sm opacity-70"
+                  >{formatDate(offering.createdAt)}</td
+                >
                 <td>
                   <div class="flex gap-2">
                     <a
                       href="/dashboard/packaged-offerings/{offering.id}/edit"
                       class="btn btn-ghost btn-xs"
-                      title=$t('common.actions.edit')
+                      title={t("common.actions.edit")}
+                      aria-label="Modifier {offering.name}"
                     >
-                      <Icon name="edit" size="sm" />
+                      <Icon name="pencil" size="sm" />
                     </a>
                     <button
                       class="btn btn-ghost btn-xs text-error"
                       on:click={() => handleDelete(offering)}
-                      title=$t('common.actions.delete')
+                      title={t("common.actions.delete")}
+                      aria-label="Supprimer {offering.name}"
                     >
                       <Icon name="trash" size="sm" />
                     </button>
@@ -345,8 +387,8 @@
           hasNext={pagination.hasNext}
           hasPrevious={pagination.hasPrevious}
           {loading}
-          on:pageChange={(e) => dispatch('pageChange', e.detail)}
-          on:limitChange={(e) => dispatch('limitChange', e.detail)}
+          on:pageChange={(e: any) => dispatch("pageChange", e.detail)}
+          on:limitChange={(e: any) => dispatch("limitChange", e.detail)}
         />
       </div>
     {/if}
@@ -359,12 +401,26 @@
     <div class="modal-box">
       <h3 class="font-bold text-lg">Confirmer la suppression</h3>
       <p class="py-4">
-        Êtes-vous sûr de vouloir supprimer l'offre packagée <strong>{itemToDelete.name}</strong> ?
+        Êtes-vous sûr de vouloir supprimer l'offre packagée <strong
+          >{itemToDelete.name}</strong
+        > ?
       </p>
       <p class="text-error text-sm"></p>
       <div class="modal-action">
-        <button class="btn btn-outline" on:click={cancelDelete}></button>
-        <button class="btn btn-error" on:click={confirmDelete}>{$t('common.actions.delete')}</button>
+        <button
+          class="btn btn-outline"
+          on:click={cancelDelete}
+          aria-label="Annuler la suppression"
+        >
+          Annuler
+        </button>
+        <button
+          class="btn btn-error"
+          on:click={confirmDelete}
+          aria-label="Confirmer la suppression"
+        >
+          {t("common.actions.delete")}
+        </button>
       </div>
     </div>
   </div>

@@ -17,6 +17,8 @@
   export let extraActions: ExtraActionConfig[] = [];
   export let breadcrumbItems: Array<{ label: string; href?: string }> = [];
   export let className: string = '';
+
+
 </script>
 
 <!-- 

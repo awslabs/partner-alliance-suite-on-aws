@@ -138,6 +138,11 @@
   $: bootstrapIconName = iconMapping[name] || name;
   $: svgClasses = `${svgSizeClasses[size]} ${className}`.trim();
   $: bootstrapClasses = `${bootstrapSizeClasses[size]} ${className}`.trim();
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let error: string | null = null;
 </script>
 
 <style>

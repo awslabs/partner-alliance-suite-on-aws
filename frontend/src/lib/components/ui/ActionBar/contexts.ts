@@ -1,6 +1,7 @@
 import type { ActionConfig } from './types';
 import { get } from 'svelte/store';
 import { _ } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Crée les actions pour le contexte de liste d'éléments

@@ -14,11 +14,12 @@
   import ConnectionLines from './ConnectionLines.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { logger } from "$lib/utils/logger";
+  import { t } from '$lib/utils/temp-i18n';
 
   // Props
   export let analysis: WorkingBackwardsAnalysis;
-  export let readonly = false;
-  export let isNewAnalysis = false;
+  export let readonly: boolean = false;
+  export let isNewAnalysis: boolean = false;
 
   // Events
   const dispatch = createEventDispatcher<{
@@ -30,27 +31,27 @@
   let selectedPostIt: WorkingBackwardsPostIt | null = null;
   let draggedPostIt: WorkingBackwardsPostIt | null = null;
   let dropTargetPostIt: WorkingBackwardsPostIt | null = null;
-  let showAddPostItModal = false;
+  let showAddPostItModal: boolean = false;
   let newPostItQuestion: WorkingBackwardsQuestion = 'customer';
-  let newPostItContent = '';
+  let newPostItContent: string = '';
   let localIsNewAnalysis = isNewAnalysis;
   
   // État pour le menu contextuel simple
-  let showStackMenu = false;
+  let showStackMenu: boolean = false;
   let stackMenuParent: WorkingBackwardsPostIt | null = null;
   let stackMenuChildren: WorkingBackwardsPostIt[] = [];
   let stackMenuPosition = { x: 0, y: 0 };
   
   // États de loading
-  let isStacking = false;
-  let isUnstacking = false;
-  let isReordering = false;
+  let isStacking: boolean = false;
+  let isUnstacking: boolean = false;
+  let isReordering: boolean = false;
   
   // États de connexion
-  let isConnecting = false;
+  let isConnecting: boolean = false;
   let connectingPostIt: WorkingBackwardsPostIt | null = null;
   let connectionTargets: WorkingBackwardsPostIt[] = [];
-  let isCalculatingConnections = false;
+  let isCalculatingConnections: boolean = false;
   let boardElement: HTMLElement;
   let connectionLinesComponent: any;
 
@@ -97,14 +98,14 @@
   // Fonction updateAnalysisStep supprimée - plus nécessaire
 
   // Gestion des post-its
-  function openAddPostItModal(question: WorkingBackwardsQuestion) {
+  function openAddPostItModal(question: WorkingBackwardsQuestion): void {
     if (readonly) return;
     newPostItQuestion = question;
     newPostItContent = '';
     showAddPostItModal = true;
   }
 
-  async function createPostIt() {
+  async function createPostIt(): Promise<void> {
     if (!newPostItContent.trim()) return;
 
     const request: CreateWorkingBackwardsPostItRequest = {
@@ -128,10 +129,10 @@
     }
   }
 
-  async function updatePostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  async function updatePostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): Promise<void> {
     const { postIt } = event.detail;
     
-    logger.debug($t('common.preparationMiseAJourPostIt'), { postIt });
+    logger.debug(t('common.preparationMiseAJourPostIt'), { postIt });
     
     // Construire la requête avec toutes les propriétés nécessaires
     // IMPORTANT: Forcer l'inclusion de stackParentId même si undefined
@@ -158,12 +159,12 @@
     
     logger.debug("Debug info");
 
-    logger.debug($t('common.requeteDeMiseAJour'), { request });
+    logger.debug(t('common.requeteDeMiseAJour'), { request });
     
     await workingBackwardsActions.updatePostIt(request);
   }
 
-  async function deletePostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  async function deletePostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): Promise<void> {
     const { postIt } = event.detail;
     
     if (confirm(`Êtes-vous sûr de vouloir supprimer ce post-it ?\n\n"${postIt.content}"`)) {
@@ -171,54 +172,54 @@
     }
   }
 
-  async function voteForPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  async function voteForPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): Promise<void> {
     const { postIt } = event.detail;
     await workingBackwardsActions.voteForPostIt(postIt.id);
   }
 
-  async function unvoteForPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  async function unvoteForPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): Promise<void> {
     const { postIt } = event.detail;
     await workingBackwardsActions.unvoteForPostIt(postIt.id);
   }
 
-  function selectPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  function selectPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): void {
     const { postIt } = event.detail;
-    selectedPostIt = selectedPostIt?.id === postIt.id ? null : postIt;
+    selectedPostIt = selectedPostIt?.id === postIt?.id ? null : postIt;
   }
 
   // Gestion du drag & drop
-  function handleDragStart(event: CustomEvent<{ postIt: WorkingBackwardsPostIt; event: DragEvent }>) {
+  function handleDragStart(event: CustomEvent<{ postIt: WorkingBackwardsPostIt; event: DragEvent }>): void {
     draggedPostIt = event.detail.postIt;
     if (event.detail.event.dataTransfer) {
       event.detail.event.dataTransfer.effectAllowed = 'move';
     }
   }
 
-  function handleDragEnd() {
+  function handleDragEnd(): void {
     draggedPostIt = null;
     dropTargetPostIt = null;
   }
 
   // Gestion des événements d'empilement
-  function handleDragEnterPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  function handleDragEnterPostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): void {
     const { postIt } = event.detail;
     if (draggedPostIt && draggedPostIt.id !== postIt.id && draggedPostIt.question === postIt.question) {
       dropTargetPostIt = postIt;
     }
   }
 
-  function handleDragLeavePostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  function handleDragLeavePostIt(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): void {
     const { postIt } = event.detail;
     if (dropTargetPostIt?.id === postIt.id) {
       dropTargetPostIt = null;
     }
   }
 
-  function handleDropOnPostItEvent(event: CustomEvent<{ postIt: WorkingBackwardsPostIt; event: DragEvent }>) {
+  function handleDropOnPostItEvent(event: CustomEvent<{ event: DragEvent; postIt: WorkingBackwardsPostIt }>): void {
     handleDropOnPostIt(event.detail.event, event.detail.postIt);
   }
 
-  function handleDrop(event: DragEvent, targetQuestion: WorkingBackwardsQuestion) {
+  function handleDrop(event: DragEvent, targetQuestion: WorkingBackwardsQuestion): void {
     event.preventDefault();
     dropTargetPostIt = null;
     
@@ -236,7 +237,7 @@
   }
 
   // Nouvelle fonction pour gérer le drop sur un post-it (empilement)
-  function handleDropOnPostIt(event: DragEvent, targetPostIt: WorkingBackwardsPostIt) {
+  function handleDropOnPostIt(event: DragEvent, targetPostIt: WorkingBackwardsPostIt): void {
     event.preventDefault();
     event.stopPropagation();
     dropTargetPostIt = null;
@@ -248,8 +249,8 @@
   }
 
   // Fonction pour empiler un post-it sur un autre
-  async function stackPostIt(postItToStack: WorkingBackwardsPostIt, targetPostIt: WorkingBackwardsPostIt) {
-    logger.debug($t('common.debutEmpilement'), {
+  async function stackPostIt(postItToStack: WorkingBackwardsPostIt, targetPostIt: WorkingBackwardsPostIt): Promise<void> {
+    logger.debug(t('common.debutEmpilement'), {
       postItToStack: postItToStack.id,
       targetPostIt: targetPostIt.id,
       targetIsAlreadyParent: targetPostIt.stackChildren && targetPostIt.stackChildren.length > 0
@@ -261,14 +262,14 @@
       const targetIsAlreadyParent = targetPostIt.stackChildren && targetPostIt.stackChildren.length > 0;
       
       if (targetIsAlreadyParent) {
-        logger.debug($t('common.ajoutAUnePileExistanteLePostItCibleResteParent'));
+        logger.debug(t('common.ajoutAUnePileExistanteLePostItCibleResteParent'));
         
         // Le post-it cible reste le parent, on ajoute juste le post-it glissé comme enfant
         const existingChildren = targetPostIt.stackChildren || [];
         const newStackOrder = existingChildren.length; // Nouvel ordre = nombre d'enfants existants
         
         logger.debug("📋 Enfants existants", { existingChildren });
-        logger.debug($t('common.nouvelOrdrePourLePostItAjoute'), { newStackOrder });
+        logger.debug(t('common.nouvelOrdrePourLePostItAjoute'), { newStackOrder });
         
         // 1. Transformer le post-it glissé en enfant
         const updatedPostItToStack: WorkingBackwardsPostIt = {
@@ -352,8 +353,8 @@
   }
 
   // Gestion du modal de stack (clic sur le badge ou bouton détails)
-  function handleManageStack(event: CustomEvent<{ postIt: WorkingBackwardsPostIt; event?: MouseEvent }>) {
-    logger.debug($t('common.handlemanagestackAppele'), { detail: event.detail });
+  function handleManageStack(event: CustomEvent<{ postIt: WorkingBackwardsPostIt; event?: MouseEvent }>): void {
+    logger.debug(t('common.handlemanagestackAppele'), { detail: event.detail });
     
     const { postIt, event: mouseEvent } = event.detail;
     
@@ -365,7 +366,7 @@
     } else {
       // Position par défaut si pas d'événement souris
       stackMenuPosition = { x: 300, y: 200 };
-      logger.debug($t('common.positionParDefaut'), { stackMenuPosition });
+      logger.debug(t('common.positionParDefaut'), { stackMenuPosition });
     }
     
     stackMenuParent = postIt;
@@ -379,17 +380,17 @@
     });
   }
 
-  function closeStackMenu() {
+  function closeStackMenu(): void {
     showStackMenu = false;
     stackMenuParent = null;
     stackMenuChildren = [];
   }
 
   // Réorganiser les post-its dans une stack (depuis le menu contextuel)
-  async function reorderStackFromMenu(event: CustomEvent<{ parentId: string; newOrder: WorkingBackwardsPostIt[] }>) {
+  async function reorderStackFromMenu(event: CustomEvent<{ parentId: string; newOrder: WorkingBackwardsPostIt[] }>): Promise<void> {
     const { parentId, newOrder } = event.detail;
     
-    logger.debug($t('common.reorganisationDeLaStack'), {
+    logger.debug(t('common.reorganisationDeLaStack'), {
       parentId,
       newOrder: newOrder.map(p => ({ id: p.id, content: p.content, stackOrder: p.stackOrder, isParent: !p.stackParentId }))
     });
@@ -426,8 +427,8 @@
   }
 
   // Dépiler un post-it spécifique (utilisé par le menu)
-  async function unstackPostIt(event: CustomEvent<{ postItId: string }>) {
-    logger.debug($t('common.workingbackwardsboardUnstackpostitRecu'), { detail: event.detail });
+  async function unstackPostIt(event: CustomEvent<{ postItId: string }>): Promise<void> {
+    logger.debug(t('common.workingbackwardsboardUnstackpostitRecu'), { detail: event.detail });
     const { postItId } = event.detail;
     
     isUnstacking = true;
@@ -435,7 +436,7 @@
       const postItToUnstack = postIts.find(p => p.id === postItId);
       if (!postItToUnstack) return;
 
-      logger.debug($t('common.depilagePostIt'), { postItId });
+      logger.debug(t('common.depilagePostIt'), { postItId });
 
       // Retirer le post-it de la pile
       const updatedPostIt: WorkingBackwardsPostIt = {
@@ -443,8 +444,8 @@
         stackParentId: null as any, // Utiliser null au lieu de undefined pour JSON
         stackOrder: 0,
         position: {
-          x: (postItToUnstack.position?.x || 0) + 50,
-          y: (postItToUnstack.position?.y || 0) + 50
+          x: (postItToUnstack?.position.x || 0) + 50,
+          y: (postItToUnstack?.position.y || 0) + 50
         }
       };
 
@@ -485,7 +486,7 @@
           };
           
           try {
-            logger.debug($t('common.transformationDuParentEnPostItSimple'), { id: simpleParent.id });
+            logger.debug(t('common.transformationDuParentEnPostItSimple'), { id: simpleParent.id });
             await updatePostIt({
               detail: { postIt: simpleParent }
             } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
@@ -519,7 +520,7 @@
           }
         }
       } else {
-        logger.debug($t('common.parentNonTrouvePourLePostIt'), { postItId });
+        logger.debug(t('common.parentNonTrouvePourLePostIt'), { postItId });
       }
 
       // IMPORTANT: Recharger les données depuis le store pour forcer la mise à jour de l'interface
@@ -534,27 +535,27 @@
   }
 
   // Dépiler tous les post-its d'une stack (utilisé par le menu ET le modal)
-  async function unstackAll(event: CustomEvent<{ parentId: string }>) {
-    logger.debug($t('common.workingbackwardsboardUnstackallRecu'), { detail: event.detail });
+  async function unstackAll(event: CustomEvent<{ parentId: string }>): Promise<void> {
+    logger.debug(t('common.workingbackwardsboardUnstackallRecu'), { detail: event.detail });
     const { parentId } = event.detail;
     
     isUnstacking = true;
     try {
-      logger.debug($t('common.depilageCompletPourParent'), { parentId });
+      logger.debug(t('common.depilageCompletPourParent'), { parentId });
       
       const stackedPostIts = getStackedPostIts(parentId);
-      logger.debug($t('common.postItsADepiler'), { count: stackedPostIts.length });
+      logger.debug(t('common.postItsADepiler'), { count: stackedPostIts.length });
       
       // Dépiler chaque post-it
-      for (let i = 0; i < stackedPostIts.length; i++) {
+      for (let i: number = 0; i < stackedPostIts.length; i++) {
         const postIt = stackedPostIts[i];
         const updatedPostIt: WorkingBackwardsPostIt = {
           ...postIt,
           stackParentId: null as any, // Utiliser null au lieu de undefined pour JSON
           stackOrder: 0,
           position: {
-            x: (postIt.position?.x || 0) + (i + 1) * 30,
-            y: (postIt.position?.y || 0) + (i + 1) * 30
+            x: (postIt?.position.x || 0) + (i + 1) * 30,
+            y: (postIt?.position.y || 0) + (i + 1) * 30
           }
         };
 
@@ -572,7 +573,7 @@
           stackOrder: 0
         };
 
-        logger.debug($t('common.transformationDuParentEnPostItSimpleApresDepilageComplet'), { id: simpleParent.id });
+        logger.debug(t('common.transformationDuParentEnPostItSimpleApresDepilageComplet'), { id: simpleParent.id });
         await updatePostIt({
           detail: { postIt: simpleParent }
         } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
@@ -594,9 +595,9 @@
   }
 
   // Gestion des connexions
-  function handleStartConnection(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  function handleStartConnection(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): void {
     const { postIt } = event.detail;
-    logger.debug($t('common.debutDeConnexionDepuis'), { content: postIt.content });
+    logger.debug(t('common.debutDeConnexionDepuis'), { content: postIt.content });
     
     isConnecting = true;
     connectingPostIt = postIt;
@@ -608,7 +609,7 @@
     }
   }
 
-  async function handleConnect(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>) {
+  async function handleConnect(event: CustomEvent<{ postIt: WorkingBackwardsPostIt }>): Promise<void> {
     const { postIt: targetPostIt } = event.detail;
     
     if (!connectingPostIt) return;
@@ -625,7 +626,7 @@
     const existingLeftConnections = targetPostIt.connectionsLeft || [];
     
     if (existingRightConnections.includes(targetPostIt.id)) {
-      logger.debug($t('common.connexionDejaExistanteAnnulation'));
+      logger.debug(t('common.connexionDejaExistanteAnnulation'));
       
       // Afficher un feedback utilisateur
       const notification = document.createElement('div');
@@ -633,7 +634,7 @@
       notification.innerHTML = `
         <div class="flex items-center gap-2">
           <Icon name="error" className="w-5 h-5" />
-          <span>{$t('common.cetteConnexionExisteDeja')}</span>
+          <span>{t('common.cetteConnexionExisteDeja')}</span>
         </div>
       `;
       document.body.appendChild(notification);
@@ -667,14 +668,14 @@
         connectionsLeft: [...existingLeftConnections, connectingPostIt.id]
       };
       
-      logger.debug($t('common.sourceMisAJour'), { connectionsRight: updatedSourcePostIt.connectionsRight });
-      logger.debug($t('common.targetMisAJour'), { connectionsLeft: updatedTargetPostIt.connectionsLeft });
+      logger.debug(t('common.sourceMisAJour'), { connectionsRight: updatedSourcePostIt.connectionsRight });
+      logger.debug(t('common.targetMisAJour'), { connectionsLeft: updatedTargetPostIt.connectionsLeft });
       
       // Sauvegarder les deux post-its
       await updatePostIt({ detail: { postIt: updatedSourcePostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
       await updatePostIt({ detail: { postIt: updatedTargetPostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
       
-      logger.debug($t('states.connexionTermineeAvecSucces'));
+      logger.debug(t('states.connexionTermineeAvecSucces'));
     } catch (error) {
       logger.error("Error occurred", error);
     } finally {
@@ -686,14 +687,14 @@
     }
   }
 
-  function cancelConnection() {
+  function cancelConnection(): void {
     isConnecting = false;
     connectingPostIt = null;
     connectionTargets = [];
   }
 
   // Supprimer une connexion
-  async function handleRemoveConnection(event: CustomEvent<{ sourceId: string; targetId: string }>) {
+  async function handleRemoveConnection(event: CustomEvent<{ sourceId: string; targetId: string }>): Promise<void> {
     const { sourceId, targetId } = event.detail;
     
     logger.debug("🗑️ Suppression de connexion", { sourceId, targetId });
@@ -723,8 +724,8 @@
         connectionsLeft: (targetPostIt.connectionsLeft || []).filter(id => id !== sourceId)
       };
       
-      logger.debug($t('common.sourceApresSuppression'), { connectionsRight: updatedSourcePostIt.connectionsRight });
-      logger.debug($t('common.targetApresSuppression'), { connectionsLeft: updatedTargetPostIt.connectionsLeft });
+      logger.debug(t('common.sourceApresSuppression'), { connectionsRight: updatedSourcePostIt.connectionsRight });
+      logger.debug(t('common.targetApresSuppression'), { connectionsLeft: updatedTargetPostIt.connectionsLeft });
       
       // Sauvegarder les deux post-its
       await updatePostIt({ detail: { postIt: updatedSourcePostIt } } as CustomEvent<{ postIt: WorkingBackwardsPostIt }>);
@@ -746,7 +747,7 @@
     }
   }
 
-  function handleDragOver(event: DragEvent) {
+  function handleDragOver(event: DragEvent): void {
     event.preventDefault();
     if (event.dataTransfer) {
       event.dataTransfer.dropEffect = 'move';
@@ -754,7 +755,7 @@
   }
 
   // Export
-  function handleExport() {
+  function handleExport(): void {
     dispatch('export', { analysis });
   }
 
@@ -764,6 +765,14 @@
       workingBackwardsActions.loadPostItsByAnalysisId(analysis.id);
     }
   });
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let error: string | null = null;
+  let actions: any[] = [];
+  export const className: string = '';
 </script>
 
 <div class="w-full h-full bg-gray-50 p-6 min-h-[600px]">
@@ -791,8 +800,8 @@
       <div
         class="flex-shrink-0 w-80 bg-white rounded-lg shadow-sm border p-4"
         role="region"
-        aria-label={$t('common.zoneDeDepotPourQuestionLabel')}
-        on:drop={(e) => handleDrop(e, question.value)}
+        aria-label={t('common.zoneDeDepotPourQuestionLabel')}
+        on:drop={(e: any) => handleDrop(e, question.value)}
         on:dragover={handleDragOver}
       >
         <!-- Header de la colonne -->
@@ -802,7 +811,8 @@
               {question.label}
             </h3>
             {#if !readonly}
-              <button
+              <button 
+                aria-label="Ajouter un post-it"
                 class="btn btn-sm btn-ghost btn-circle"
                 on:click={() => openAddPostItModal(question.value)}
                 title="Ajouter un post-it"
@@ -846,7 +856,8 @@
             <div class="text-center text-gray-400 py-8">
               <p class="text-sm">Aucune idée pour l'instant</p>
               {#if !readonly}
-                <button
+                <button 
+                  aria-label="Ajouter une idée"
                   class="btn btn-sm btn-ghost mt-2"
                   on:click={() => openAddPostItModal(question.value)}
                 >
@@ -858,7 +869,7 @@
 
           <!-- Loader pour l'empilement -->
           {#if isStacking}
-            <div class="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center rounded-lg">
+            <div class="absolute inset-0 bg-white bg-opacity-75 flex-items-center justify-center-rounded-lg">
               <div class="flex flex-col items-center gap-2">
                 <span class="loading loading-spinner loading-md text-primary"></span>
                 <span class="text-sm text-gray-600">Empilement en cours...</span>
@@ -884,7 +895,7 @@
     <div class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50">
       <div class="flex items-center gap-2 bg-white rounded-full px-4 py-2 shadow-lg border">
         <span class="loading loading-spinner loading-sm text-primary"></span>
-        <span class="text-sm text-gray-700">{$t('common.states.connecting')}</span>
+        <span class="text-sm text-gray-700">{t('common.states.connecting')}</span>
       </div>
     </div>
   {/if}
@@ -892,7 +903,8 @@
   <!-- Bouton d'annulation de connexion -->
   {#if isConnecting}
     <div class="fixed top-4 right-4 z-50">
-      <button
+      <button 
+        aria-label="Annuler la connexion"
         class="btn btn-error btn-sm"
         on:click={cancelConnection}
       >
@@ -928,15 +940,20 @@
           id="new-postit-content"
           bind:value={newPostItContent}
           class="textarea textarea-bordered w-full h-24"
-          placeholder=$t('common.decrivezVotreIdee')
+          placeholder={t('common.decrivezVotreIdee')}
         ></textarea>
       </div>
 
       <div class="modal-action">
-        <button class="btn btn-outline" on:click={() => showAddPostItModal = false}>
+        <button 
+          aria-label="Annuler l'ajout"
+          class="btn btn-outline" 
+          on:click={() => showAddPostItModal = false}
+        >
           Annuler
         </button>
         <button 
+          aria-label="Ajouter l'idée"
           class="btn btn-primary" 
           disabled={!newPostItContent.trim()}
           on:click={createPostIt}

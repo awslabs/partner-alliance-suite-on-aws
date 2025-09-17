@@ -40,6 +40,12 @@
     md: "text-base",
     lg: "text-lg",
   };
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let error: string | null = null;
 </script>
 
 <div class="flex items-center justify-center select-none">

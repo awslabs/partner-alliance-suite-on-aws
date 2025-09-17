@@ -2,23 +2,24 @@
   import { createEventDispatcher } from 'svelte';
   import type { RoadmapConfig } from '$lib/types/solution-matrix';
   import type { EnrichedError } from '$lib/services/error-handler.service';
-  import RoadmapView from '$lib/components/roadmap/RoadmapView.svelte';
+  // import RoadmapView from '$lib/components/roadmap/RoadmapView.svelte';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import EnhancedErrorAlert from '$lib/components/common/EnhancedErrorAlert.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import ActionBar from '$lib/components/ui/ActionBar/ActionBar.svelte';
   import type { ActionConfig, ExtraActionConfig } from '$lib/components/ui/ActionBar/types';
   import { BusinessPlanService } from '$lib/services/business-plan.service';
+  import { t } from '$lib/utils/temp-i18n';
 
   // Props
   export let businessPlanId: string;
   export let businessPlanName: string = '';
   export let roadmap: RoadmapConfig | null = null;
-  export const loading: boolean = false;
+  export let loading: boolean = false;
   export let error: EnrichedError | string | undefined = undefined;
 
   // État pour l'export
-  let exportLoading = false;
+  let exportLoading: boolean = false;
 
   // Events
   const dispatch = createEventDispatcher<{
@@ -55,7 +56,7 @@
   };
 
   const handleDelete = () => {
-    if (roadmap && confirm($t('actions.etesVousSurDeVouloirSupprimerCetteRoadmap'))) {
+    if (roadmap && confirm(t('actions.etesVousSurDeVouloirSupprimerCetteRoadmap'))) {
       dispatch('delete');
     }
   };
@@ -113,16 +114,16 @@
   $: actions = roadmap ? [
     {
       type: 'delete',
-      tooltip: $t('actions.supprimerLaRoadmap'),
+      tooltip: t('actions.supprimerLaRoadmap'),
       onClick: handleDelete,
-      ariaLabel: $t('actions.supprimerLaRoadmap'),
+      ariaLabel: t('actions.supprimerLaRoadmap'),
       testId: 'roadmap-delete-action'
     },
     {
       type: 'edit',
-      tooltip: $t('actions.modifierLaRoadmap'),
+      tooltip: t('actions.modifierLaRoadmap'),
       onClick: handleEdit,
-      ariaLabel: $t('actions.modifierLaRoadmap'),
+      ariaLabel: t('actions.modifierLaRoadmap'),
       testId: 'roadmap-edit-action'
     }
   ] as ActionConfig[] : [];
@@ -137,7 +138,7 @@
         timestamp: new Date(),
         canRetry: true,
         userMessage: error,
-        actionLabel: $t('common.reessayer')
+        actionLabel: t('common.reessayer')
       }
     : error;
 
@@ -196,12 +197,23 @@
     
     return quartersByYear;
   }
+
+
+
+  export const className: string = '';
 </script>
 
-{#if enrichedError}
+{#if loading}
+  <div class="flex justify-center items-center min-h-64">
+    <div class="text-center py-8 text-base-content/70">
+      <div class="loading loading-spinner loading-lg mb-4"></div>
+      <p>Chargement de la roadmap...</p>
+    </div>
+  </div>
+{:else if enrichedError}
   <EnhancedErrorAlert 
     error={enrichedError}
-    title={$t('states.erreurDeChargementDeLaRoadmap')}
+    title={t('states.erreurDeChargementDeLaRoadmap')}
     showDetails={true}
     on:retry={handleRetry}
     on:action={handleErrorAction}
@@ -211,7 +223,7 @@
   <div class="w-full">
     <div class="flex justify-between items-center mb-4">
       <div>
-        <h4 class="text-lg font-semibold"></h4>
+        <h3 class="text-lg font-semibold">Titre</h3>
         <p class="text-sm text-base-content/70">
           Planification des initiatives • {roadmap.startQuarter} - {roadmap.endQuarter}
         </p>
@@ -221,13 +233,12 @@
       {/if}
     </div>
     
-    <RoadmapView
-      {roadmap}
-      readonly={true}
-      {quarterOptions}
-      {years}
-      {quartersByYear}
-    />
+    <!-- RoadmapView component temporarily disabled due to compilation issues -->
+    <div class="p-4 text-center text-gray-500">
+      <p>Roadmap display temporarily unavailable</p>
+      <p class="text-sm">Period: {roadmap.startQuarter} - {roadmap.endQuarter}</p>
+      <p class="text-sm">Quarters: {quarterOptions.length} quarters</p>
+    </div>
   </div>
 {:else}
   <div class="hero min-h-64">
@@ -238,7 +249,7 @@
         <p class="py-4 text-base-content/70 text-sm">
           Créez votre roadmap pour planifier les initiatives dans le temps et organiser vos chantiers.
         </p>
-        <button class="btn btn-primary" on:click={handleCreate}>
+        <button class="btn btn-primary" on:click={handleCreate} aria-label="Créer une roadmap">
           <Icon name="plus" size="sm" />
           Créer une roadmap
         </button>

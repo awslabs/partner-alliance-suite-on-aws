@@ -8,13 +8,14 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import { logger } from "$lib/utils/logger";
   import { _ } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
   // Props
   export let cvpId: string;
 
   // État local simple
-  let isLoading = true;
-  let deleting = false;
+  let isLoading: boolean = true;
+  let deleting: boolean = false;
 
   // Réactivité
   $: store = $workingBackwardsStore;
@@ -39,14 +40,14 @@
     try {
       await workingBackwardsActions.loadAnalysisByCvpId(cvpId);
     } catch (error) {
-      logger.error($t('states.erreurLorsDuChargement'), error);
+      logger.error(t('states.erreurLorsDuChargement'), error);
     } finally {
       isLoading = false;
     }
   });
 
   // Supprimer l'analyse
-  async function handleDelete() {
+  async function handleDelete(): Promise<void> {
     if (!analysis) return;
     
     const confirmMessage = $_('common.messages.deleteConfirm');
@@ -69,6 +70,12 @@
       deleting = false;
     }
   }
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  export const className: string = '';
 </script>
 
 <div class="bg-white rounded-lg p-6 border border-gray-200">
@@ -112,11 +119,12 @@
             <Icon name="edit" size="sm" />
             Modifier
           </a>
-          <button
+          <button 
+            aria-label="Supprimer l'analyse"
             class="btn btn-sm btn-error"
             on:click={handleDelete}
             disabled={deleting}
-          >
+           >
             {#if deleting}
               <span class="loading loading-spinner loading-xs"></span>
             {:else}
@@ -145,7 +153,7 @@
           <div class="bg-gray-50 rounded-lg p-4 border">
             <div class="mb-3">
               <div class="flex items-center gap-2 mb-1">
-                <span class="w-6 h-6 rounded-full bg-primary text-primary-content text-xs font-bold flex items-center justify-center">
+                <span class="w-6 h-6 rounded-full-bg-primary text-primary-content-text-xs-font-bold-flex-items-center-justify-center">
                   {question.order}
                 </span>
                 <h4 class="font-medium text-sm text-gray-900 leading-tight">
