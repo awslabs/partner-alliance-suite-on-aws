@@ -30,7 +30,7 @@ vi.mock('$lib/utils/logger', () => ({
   }
 }));
 
-describe('EnterpriseService Integration Tests', () => {
+describe($t('common.enterpriseserviceIntegrationTests'), () => {
   let enterpriseService: EnterpriseService;
   let mockLocalStorage: { [key: string]: string };
 
@@ -250,7 +250,7 @@ describe('EnterpriseService Integration Tests', () => {
 
       await expect(
         enterpriseService.saveEnterprise(invalidRequest as CreateEnterpriseRequest)
-      ).rejects.toThrow('Le nom doit faire au moins 2 caractères');
+      ).rejects.toThrow($t('forms.leNomDoitFaireAuMoins2Caracteres'));
     });
 
     it('devrait valider le format de l\'URL', async () => {
@@ -261,7 +261,7 @@ describe('EnterpriseService Integration Tests', () => {
 
       await expect(
         enterpriseService.saveEnterprise(invalidRequest as CreateEnterpriseRequest)
-      ).rejects.toThrow('Le format de l\'URL du site web est invalide');
+      ).rejects.toThrow('Le format de l);
     });
 
     it('devrait valider les valeurs numériques', async () => {
@@ -272,7 +272,7 @@ describe('EnterpriseService Integration Tests', () => {
 
       await expect(
         enterpriseService.saveEnterprise(invalidRequest as CreateEnterpriseRequest)
-      ).rejects.toThrow('Le chiffre d\'affaires doit être entre 0 et');
+      ).rejects.toThrow('Le chiffre d);
     });
 
     it('devrait mettre à jour le cache après sauvegarde', async () => {
@@ -393,7 +393,7 @@ describe('EnterpriseService Integration Tests', () => {
     }, 10000);
   });
 
-  describe('Gestion des brouillons', () => {
+  describe($t('common.gestionDesBrouillons'), () => {
     const mockDraft = {
       name: 'Draft Company',
       sector: 'Draft Sector',
@@ -450,7 +450,7 @@ describe('EnterpriseService Integration Tests', () => {
     });
   });
 
-  describe('Gestion du cache', () => {
+  describe($t('common.gestionDuCache'), () => {
     it('devrait invalider le cache manuellement', async () => {
       // Premier appel pour mettre en cache
       await enterpriseService.getEnterprise();
@@ -503,7 +503,7 @@ describe('EnterpriseService Integration Tests', () => {
     });
   });
 
-  describe('Nettoyage des données', () => {
+  describe($t('common.nettoyageDesDonnees'), () => {
     it('devrait nettoyer toutes les données locales', () => {
       enterpriseService.clearAllLocalData();
       
@@ -513,7 +513,7 @@ describe('EnterpriseService Integration Tests', () => {
     });
   });
 
-  describe('Gestion des erreurs avancée', () => {
+  describe($t('states.gestionDesErreursAvancee'), () => {
     it('devrait gérer les erreurs de réseau avec fallback localStorage', async () => {
       // Mettre des données en cache localStorage
       const cachedData = {
@@ -573,7 +573,7 @@ describe('EnterpriseService Integration Tests', () => {
     });
   });
 
-  describe('Validation complète des données', () => {
+  describe($t('common.validationCompleteDesDonnees'), () => {
     it('devrait valider tous les champs avec des limites', async () => {
       const invalidData = {
         name: 'A'.repeat(201), // Trop long
@@ -607,7 +607,7 @@ describe('EnterpriseService Integration Tests', () => {
     });
   });
 
-  describe('Intégration complète', () => {
+  describe($t('common.integrationComplete'), () => {
     it('devrait gérer un workflow complet création -> modification -> réinitialisation', async () => {
       // Clear all mocks and cache before starting
       vi.clearAllMocks();

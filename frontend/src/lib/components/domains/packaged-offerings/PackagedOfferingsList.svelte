@@ -84,10 +84,10 @@
   
   const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
-      'draft': 'Brouillon',
-      'active': 'Actif',
-      'deprecated': 'Déprécié',
-      'archived': 'Archivé'
+      'draft': $t('common.actions.draft'),
+      'active': $t('common.states.active'),
+      'deprecated': $t('common.deprecie'),
+      'archived': $t('common.states.archived')
     };
     return labels[status] || status;
   };
@@ -228,7 +228,7 @@
               <th>Services AWS</th>
               <th>Durée</th>
               <th>Tarification</th>
-              <th>Statut</th>
+              <th>{$t('common.forms.status')}</th>
               <th>Date de création</th>
               <th>Actions</th>
             </tr>
@@ -269,7 +269,7 @@
                         <a
                           href="/dashboard/customer-references/{customerRef.id}"
                           class="link link-primary font-medium text-sm"
-                          title="Voir la référence client"
+                          title=$t('common.voirLaReferenceClient')
                         >
                           {customerRef.clientName}
                         </a>
@@ -280,7 +280,7 @@
                     {:else if loadingCustomerReferences}
                       <div class="flex items-center gap-2">
                         <span class="loading loading-spinner loading-xs"></span>
-                        <span class="text-xs opacity-70">Chargement...</span>
+                        <span class="text-xs opacity-70"></span>
                       </div>
                     {:else}
                       <div class="text-xs opacity-50">Référence introuvable</div>
@@ -316,14 +316,14 @@
                     <a
                       href="/dashboard/packaged-offerings/{offering.id}/edit"
                       class="btn btn-ghost btn-xs"
-                      title="Modifier"
+                      title=$t('common.actions.edit')
                     >
                       <Icon name="edit" size="sm" />
                     </a>
                     <button
                       class="btn btn-ghost btn-xs text-error"
                       on:click={() => handleDelete(offering)}
-                      title="Supprimer"
+                      title=$t('common.actions.delete')
                     >
                       <Icon name="trash" size="sm" />
                     </button>
@@ -361,10 +361,10 @@
       <p class="py-4">
         Êtes-vous sûr de vouloir supprimer l'offre packagée <strong>{itemToDelete.name}</strong> ?
       </p>
-      <p class="text-error text-sm">Cette action est irréversible.</p>
+      <p class="text-error text-sm"></p>
       <div class="modal-action">
-        <button class="btn btn-outline" on:click={cancelDelete}>Annuler</button>
-        <button class="btn btn-error" on:click={confirmDelete}>Supprimer</button>
+        <button class="btn btn-outline" on:click={cancelDelete}></button>
+        <button class="btn btn-error" on:click={confirmDelete}>{$t('common.actions.delete')}</button>
       </div>
     </div>
   </div>

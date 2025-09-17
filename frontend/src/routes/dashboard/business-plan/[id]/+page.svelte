@@ -106,7 +106,7 @@
         // Navigate back to list after successful deletion
         goto('/dashboard/business-plan');
       } catch (error) {
-        logger.error("Erreur lors de la suppression:", error);
+        logger.error($t('states.erreurLorsDeLaSuppression'), error);
         alert($_('common.messages.deleteError'));
       } finally {
         deleteLoading = false;
@@ -136,7 +136,7 @@
 
 <svelte:head>
   <title>
-    {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - Partner Alliance Suite on AWS
+    {$currentBusinessPlan ? $currentBusinessPlan.title : $t('domains.businessPlan')} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
@@ -274,7 +274,7 @@
         sourceName={$currentBusinessPlan.title}
         roadmapData={($currentBusinessPlan as any).roadmap || null}
         onNarrativeGenerated={(narrative) => {
-          logger.debug("Narrative généré pour le BP", { narrative });
+          logger.debug($t('domains.narrativeGenerePourLeBp'), { narrative });
         }}
       />
     {:else}

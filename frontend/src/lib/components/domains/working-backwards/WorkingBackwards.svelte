@@ -219,17 +219,17 @@
         currentStep = analysis.currentStep;
       } else {
         // Sinon, charger par CVP ID
-        logger.debug("Chargement analyse Working Backwards pour CVP", { cvpId });
+        logger.debug($t('states.chargementAnalyseWorkingBackwardsPourCvp'), { cvpId });
         await workingBackwardsActions.loadAnalysisByCvpId(cvpId);
         
         // Vérifier si une analyse a été trouvée
         const loadedAnalysis = store.currentAnalysis;
         if (loadedAnalysis) {
-          logger.debug("Analyse trouvée", { title: loadedAnalysis.title });
+          logger.debug($t('common.analyseTrouvee'), { title: loadedAnalysis.title });
           // Charger les post-its de l'analyse
           await workingBackwardsActions.loadPostItsByAnalysisId(loadedAnalysis.id);
         } else {
-          logger.info("Aucune analyse trouvée pour cette CVP");
+          logger.info($t('domains.aucuneAnalyseTrouveePourCetteCvp'));
         }
       }
     } catch (error) {
@@ -530,7 +530,7 @@
       notification.innerHTML = `
         <div class="flex items-center gap-2">
           <Icon name="error" className="w-5 h-5" />
-          <span>Cette connexion existe déjà</span>
+          <span>{$t('common.cetteConnexionExisteDeja')}</span>
         </div>
       `;
       document.body.appendChild(notification);
@@ -780,7 +780,7 @@
     isExporting = true;
     try {
       await WorkingBackwardsExportService.exportToPptx(cvpId);
-      logger.info('Export PPTX Working Backwards réussi');
+      logger.info($t('common.exportPptxWorkingBackwardsReussi'));
     } catch (error: any) {
       logger.error('Erreur lors de l\'export PPTX:', error);
       // Afficher l'erreur dans l'interface si nécessaire
@@ -895,7 +895,7 @@
         <div
           class="flex-shrink-0 w-80 bg-white rounded-lg shadow-sm border p-4"
           role="region"
-          aria-label="Zone de dépôt pour {question.label}"
+          aria-label={$t('common.zoneDeDepotPourQuestionLabel')}
           on:drop={(e) => handleDrop(e, question.value)}
           on:dragover={handleDragOver}
         >
@@ -988,7 +988,7 @@
       <div class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50">
         <div class="flex items-center gap-2 bg-white rounded-full px-4 py-2 shadow-lg border">
           <span class="loading loading-spinner loading-sm text-primary"></span>
-          <span class="text-sm text-gray-700">Connexion...</span>
+          <span class="text-sm text-gray-700">{$t('common.states.connecting')}</span>
         </div>
       </div>
     {/if}
@@ -1064,7 +1064,7 @@
           id="new-postit-content"
           bind:value={newPostItContent}
           class="textarea textarea-bordered w-full h-24"
-          placeholder="Décrivez votre idée..."
+          placeholder=$t('common.decrivezVotreIdee')
         ></textarea>
       </div>
 

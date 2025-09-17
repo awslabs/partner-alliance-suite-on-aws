@@ -102,10 +102,10 @@
 
   const getRelationsBadges = (businessPlan: BusinessPlanWithRelations) => {
     const badges = [];
-    if (businessPlan.hasSwot) badges.push({ label: 'SWOT', class: 'badge-primary' });
-    if (businessPlan.hasMatrix) badges.push({ label: 'Matrice', class: 'badge-secondary' });
-    if (businessPlan.hasRoadmap) badges.push({ label: 'Roadmap', class: 'badge-accent' });
-    if (businessPlan.hasNarrative) badges.push({ label: 'Narrative', class: 'badge-info' });
+    if (businessPlan.hasSwot) badges.push({ label: $t('navigation.plan.swot'), class: 'badge-primary' });
+    if (businessPlan.hasMatrix) badges.push({ label: $t('navigation.plan.matrix'), class: 'badge-secondary' });
+    if (businessPlan.hasRoadmap) badges.push({ label: $t('domains.roadmap'), class: 'badge-accent' });
+    if (businessPlan.hasNarrative) badges.push({ label: $t('domains.narrative'), class: 'badge-info' });
     return badges;
   };
 
@@ -183,7 +183,7 @@
                     <button 
                       class="flex justify-center bg-transparent border-none p-0 cursor-pointer" 
                       on:click|stopPropagation
-                      aria-label="Voir les détails de completion"
+                      aria-label=$t('common.voirLesDetailsDeCompletion')
                     >
                       <CompletionIndicator 
                         status={businessPlan.completionStatus}

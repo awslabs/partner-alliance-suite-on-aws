@@ -139,16 +139,16 @@
   // Ajouter un plan d'action
   const focusActionPlan = (category: SwotCategory, index: number) => {
     const key = `${category}-${index}`;
-    logger.debug("Ajout plan d'action", { key });
+    logger.debug($t('common.ajoutPlanDAction'), { key });
 
     // Ajouter à la liste des plans d'action actifs
     activeActionPlans.add(key);
     activeActionPlans = new Set(activeActionPlans); // Forcer la réactivité
-    logger.debug("Plans actifs après ajout:", [...activeActionPlans]);
+    logger.debug($t('common.plansActifsApresAjout'), [...activeActionPlans]);
 
     // Initialiser le plan d'action avec un espace pour éviter qu'il soit considéré comme vide
     swot[category][index].actionPlan = " ";
-    logger.debug("Plan d'action initialisé avec espace");
+    logger.debug($t('common.planDActionInitialiseAvecEspace'));
 
     // Focus sur le textarea après un court délai pour laisser le DOM se mettre à jour
     setTimeout(() => {
@@ -161,7 +161,7 @@
         targetTextarea.value = "";
         swot[category][index].actionPlan = "";
         targetTextarea.focus();
-        logger.debug("Focus mis et contenu vidé");
+        logger.debug($t('common.focusMisEtContenuVide'));
       }
     }, 100);
   };
@@ -184,7 +184,7 @@
       key: "weaknesses" as SwotCategory,
       title: $_('domains.swot.categories.weaknesses'),
       subtitle: "Weaknesses",
-      description: "Facteurs internes négatifs",
+      description: $t('common.facteursInternesNegatifs'),
       icon: "minus-circle",
       color: "text-red-700",
       bgColor: "bg-red-50/50",
@@ -204,20 +204,20 @@
       borderColor: "border-blue-200",
       postItColor: "bg-blue-100 border-blue-300",
       hoverColor: "hover:bg-blue-50",
-      actionLabel: "Comment saisir cette opportunité ?",
+      actionLabel: $t('common.commentSaisirCetteOpportunite'),
     },
     {
       key: "threats" as SwotCategory,
       title: $_('domains.swot.categories.threats'),
       subtitle: "Threats",
-      description: "Facteurs externes négatifs",
+      description: $t('common.facteursExternesNegatifs'),
       icon: "error",
       color: "text-orange-700",
       bgColor: "bg-orange-50/50",
       borderColor: "border-orange-200",
       postItColor: "bg-orange-100 border-orange-300",
       hoverColor: "hover:bg-orange-50",
-      actionLabel: "Comment se protéger de cette menace ?",
+      actionLabel: $t('common.commentSeProtegerDeCetteMenace'),
     },
   ];
 
@@ -268,7 +268,7 @@
             : "Complétez l'analyse SWOT pour générer des narratives"}
         >
           <Icon name={showNarratives ? "eye-slash" : "document"} size="sm" />
-          {showNarratives ? $_('common.actions.close') : "Narratives"}
+          {showNarratives ? $_('common.actions.close') : $t('domains.narratives')}
           {#if canGenerateNarrative}
             <span class="badge badge-primary badge-sm ml-1">IA</span>
           {/if}

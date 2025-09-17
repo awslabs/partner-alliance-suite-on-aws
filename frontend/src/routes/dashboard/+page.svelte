@@ -7,7 +7,7 @@
   import { _ } from '$lib/i18n';
 
   onMount(() => {
-    logger.debug("Dashboard chargé avec authentification");
+    logger.debug($t('common.dashboardChargeAvecAuthentification'));
     // Charger toutes les métriques
     dashboardActions.loadAllMetrics();
   });

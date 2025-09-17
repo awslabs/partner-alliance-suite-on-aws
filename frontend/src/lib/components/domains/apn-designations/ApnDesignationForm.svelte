@@ -36,7 +36,7 @@
       nom: designationData?.nom || "",
       type: designationData?.type || "Competency" as APNDesignationType,
       designation: designationData?.designation || "",
-      statut: designationData?.statut || "à démarrer" as APNDesignationStatus,
+      statut: designationData?.statut || $t('common.aDemarrer') as APNDesignationStatus,
       dateObtention: designationData?.dateObtention
         ? designationData.dateObtention.split("T")[0]
         : "",
@@ -102,7 +102,7 @@
       });
       customerReferences = response.data || (response as any).items || [];
     } catch (error) {
-      customerReferencesError = 'Impossible de charger les références clients';
+      customerReferencesError = $t('common.impossibleDeChargerLesReferencesClients');
       customerReferences = [];
     } finally {
       loadingCustomerReferences = false;
@@ -118,7 +118,7 @@
       });
       packagedOfferings = response.data || (response as any).items || [];
     } catch (error) {
-      packagedOfferingsError = 'Impossible de charger les offres packagées';
+      packagedOfferingsError = $t('common.impossibleDeChargerLesOffresPackagees');
       packagedOfferings = [];
     } finally {
       loadingPackagedOfferings = false;
@@ -130,11 +130,11 @@
 
     // Required fields
     if (!formData.nom.trim()) {
-      validationErrors.nom = "Le nom de la désignation est requis";
+      validationErrors.nom = $t('forms.leNomDeLaDesignationEstRequis');
     } else if (formData.nom.trim().length < 2) {
-      validationErrors.nom = "Le nom doit contenir au moins 2 caractères";
+      validationErrors.nom = $t('forms.leNomDoitContenirAuMoins2Caracteres');
     } else if (formData.nom.trim().length > 200) {
-      validationErrors.nom = "Le nom ne peut pas dépasser 200 caractères";
+      validationErrors.nom = $t('forms.leNomNePeutPasDepasser200Caracteres');
     }
 
     if (!formData.type) {
@@ -142,7 +142,7 @@
     }
 
     if (!formData.designation) {
-      validationErrors.designation = "La désignation est requise";
+      validationErrors.designation = $t('common.laDesignationEstRequise');
     }
 
     if (!formData.statut) {
@@ -154,18 +154,18 @@
       const dateObtention = new Date(formData.dateObtention);
       const dateRenouvellement = new Date(formData.dateRenouvellement);
       if (dateRenouvellement <= dateObtention) {
-        validationErrors.dateRenouvellement = "La date de renouvellement doit être postérieure à la date d'obtention";
+        validationErrors.dateRenouvellement = $t('forms.laDateDeRenouvellementDoitEtrePosterieureALaDateDObtention');
       }
     }
 
     // Validation logique du statut et des dates
-    if (formData.statut === 'passée' && !formData.dateObtention) {
-      validationErrors.dateObtention = "Une date d'obtention est requise pour une désignation passée";
+    if (formData.statut === $t('common.passee') && !formData.dateObtention) {
+      validationErrors.dateObtention = $t('forms.uneDateDObtentionEstRequisePourUneDesignationPassee');
     }
 
     // Validation des références clients (maximum 4)
     if ((formData.customerReferenceIds || []).length > 4) {
-      validationErrors.customerReferenceIds = "Maximum 4 références clients autorisées";
+      validationErrors.customerReferenceIds = $t('common.maximum4ReferencesClientsAutorisees');
     }
 
     return Object.keys(validationErrors).length === 0;
@@ -352,7 +352,7 @@
         <!-- Date d'obtention -->
         <div class="mt-2">
           <label class="input w-full">
-            <span class="label w-64">Date d'obtention{#if formData.statut === 'passée'}*{/if}</span>
+            <span class="label w-64">Date d'obtention{#if formData.statut === $t('common.passee')}*{/if}</span>
             <input
               id="dateObtention"
               type="date"
@@ -402,7 +402,7 @@
   <!-- Références clients -->
   <div class="card bg-base-100 mb-8 shadow">
     <div class="card-body w-full">
-      <h3 class="card-title">Références clients</h3>
+      <h3 class="card-title"></h3>
       <p class="text-sm text-gray-600 mb-4">
         Sélectionnez jusqu'à 4 références clients qui démontrent votre expertise pour cette désignation APN.
       </p>
@@ -611,7 +611,7 @@
         {#if loading}
           <span class="loading loading-spinner loading-sm"></span>
         {/if}
-        {designation ? "Mettre à jour" : "Créer"} la désignation
+        {designation ? $t('common.mettreAJour') : $t('common.actions.create')} la désignation
       </button>
     </div>
   {/if}

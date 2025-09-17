@@ -8,6 +8,7 @@
   import { narrativeService } from '$lib/services/narrative.service';
   import { logger } from '$lib/utils/logger';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { _, translate } from '$lib/i18n';
 
   // État local
   let loading = true;
@@ -38,7 +39,7 @@
   // Fonction pour charger le narrative
   async function loadNarrative() {
     if (!narrativeId) {
-      error = 'ID du narrative non spécifié';
+      error = $t('domains.idDuNarrativeNonSpecifie');
       loading = false;
       return;
     }
@@ -64,8 +65,8 @@
       
       sourceName = response.sourceName || 'Source inconnue';
     } catch (err) {
-      logger.error('Erreur lors du chargement du narrative', err, { narrativeId });
-      error = 'Impossible de charger le narrative. Veuillez réessayer.';
+      logger.error($t('states.erreurLorsDuChargementDuNarrative'), err, { narrativeId });
+      error = $t('domains.impossibleDeChargerLeNarrativeVeuillezReessayer');
     } finally {
       loading = false;
     }
@@ -103,8 +104,8 @@
         }, 3000);
       }
     } catch (err) {
-      logger.error('Erreur lors de la sauvegarde du narrative', err, { narrativeId: narrative.id });
-      error = 'Impossible de sauvegarder le narrative. Veuillez réessayer.';
+      logger.error($t('states.erreurLorsDeLaSauvegardeDuNarrative'), err, { narrativeId: narrative.id });
+      error = $t('actions.impossibleDeSauvegarderLeNarrativeVeuillezReessayer');
     } finally {
       saving = false;
     }
@@ -137,7 +138,7 @@
   // Fonction pour réinitialiser le contenu
   function resetContent() {
     if (hasUnsavedChanges) {
-      if (confirm('Êtes-vous sûr de vouloir annuler toutes les modifications et revenir à la version sauvegardée ?')) {
+      if (confirm($t('actions.etesVousSurDeVouloirAnnulerToutesLesModificationsEtRevenirALaVersionSauvegardee'))) {
         content = originalContent;
         hasUnsavedChanges = false;
         if (autoSaveTimeout) {
@@ -183,7 +184,7 @@
     
     const validation = getContentValidation();
     if (!validation.isValid) {
-      logger.warn('Auto-sauvegarde annulée: contenu trop long', { 
+      logger.warn($t('common.autoSauvegardeAnnuleeContenuTropLong'), { 
         contentLength: validation.length, 
         maxLength: validation.maxLength 
       });
@@ -192,9 +193,9 @@
     
     try {
       await saveNarrative();
-      logger.debug('Auto-sauvegarde réussie', { narrativeId: narrative?.id });
+      logger.debug($t('common.autoSauvegardeReussie'), { narrativeId: narrative?.id });
     } catch (error) {
-      logger.warn('Échec de l\'auto-sauvegarde', { error, narrativeId: narrative?.id });
+      logger.warn(translate('common.echecDeLAutoSauvegarde'), { error, narrativeId: narrative?.id });
     }
   }
 
@@ -210,7 +211,7 @@
         promptContent = await narrativeService.getLastPrompt(narrative.id);
       } catch (err) {
         logger.error('Erreur lors de la récupération du prompt', err, { narrativeId: narrative.id });
-        promptContent = "Erreur lors de la récupération du prompt. Veuillez réessayer.";
+        promptContent = $t('states.erreurLorsDeLaRecuperationDuPromptVeuillezReessayer');
       }
     }
     
@@ -233,8 +234,8 @@
         ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class']
       });
     } catch (error) {
-      logger.error('Erreur lors du rendu Markdown', error, { markdownLength: markdown.length });
-      return `<p class="text-red-500">Erreur de rendu Markdown: ${error instanceof Error ? error.message : 'Erreur inconnue'}</p>`;
+      logger.error($t('states.erreurLorsDuRenduMarkdown'), error, { markdownLength: markdown.length });
+      return `<p class="text-red-500">Erreur de rendu Markdown: ${error instanceof Error ? error.message : $t('common.messages.unknownError')}</p>`;
     }
   }
 
@@ -251,7 +252,7 @@
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (hasUnsavedChanges) {
         e.preventDefault();
-        e.returnValue = 'Vous avez des modifications non sauvegardées. Êtes-vous sûr de vouloir quitter ?';
+        e.returnValue = $t('messages.vousAvezDesModificationsNonSauvegardeesEtesVousSurDeVouloirQuitter');
         return e.returnValue;
       }
     };
@@ -296,7 +297,7 @@
         <h1 class="text-3xl font-bold">Édition du Narrative</h1>
         {#if narrative}
           <p class="text-gray-600 mt-1">
-            {sourceType === 'solution-matrix' ? 'Matrice de Solutions' : sourceType === 'business-plan' ? 'Business Plan' : 'CVP'} - Version {narrative.version}
+            {sourceType === 'solution-matrix' ? $t('domains.matriceDeSolutions') : sourceType === 'business-plan' ? $t('domains.businessPlan') : $t('navigation.plan.cvp')} - Version {narrative.version}
           </p>
           {#if lastSavedAt}
             <p class="text-sm text-gray-500 mt-1">
@@ -324,7 +325,7 @@
         </div>
 
         {#if hasUnsavedChanges}
-          <div class="tooltip tooltip-bottom" data-tip="Réinitialiser">
+          <div class="tooltip tooltip-bottom" data-tip={translate('common.actions.reset')}>
             <button 
               class="btn btn-ghost join-item hover:bg-orange-50 hover:text-orange-600 shadow-none transition-all duration-200" 
               on:click={resetContent}
@@ -343,7 +344,7 @@
           </button>
         </div>
         
-        <div class="tooltip tooltip-bottom" data-tip="Sauvegarder">
+        <div class="tooltip tooltip-bottom" data-tip=$t('common.actions.save')>
           <button 
             class="btn btn-ghost join-item hover:bg-green-50 hover:text-green-600 shadow-none transition-all duration-200" 
             on:click={saveNarrative}
@@ -455,7 +456,7 @@
       <div class="bg-white rounded-lg shadow-sm border p-4 mb-4">
         <h3 class="text-lg font-semibold mb-3">Prompt utilisé pour la génération</h3>
         <div class="bg-gray-50 rounded p-3 text-sm font-mono whitespace-pre-wrap max-h-64 overflow-y-auto">
-          {promptContent || 'Chargement du prompt...'}
+          {promptContent || $t('states.chargementDuPrompt')}
         </div>
       </div>
     {/if}
@@ -477,14 +478,14 @@
               bind:value={content}
               on:input={handleContentChange}
               class="w-full h-full p-4 resize-none border-none focus:outline-none font-mono text-sm"
-              placeholder="Commencez à écrire votre narrative..."
+              placeholder=$t('domains.commencezAEcrireVotreNarrative')
             ></textarea>
           </div>
           
           <!-- Aperçu -->
           <div>
             <div class="p-4 border-b border-gray-200 bg-gray-50">
-              <h3 class="font-semibold">Aperçu</h3>
+              <h3 class="font-semibold"></h3>
             </div>
             <div 
               bind:this={previewElement}

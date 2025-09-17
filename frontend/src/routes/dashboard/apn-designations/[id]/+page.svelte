@@ -38,7 +38,7 @@
 
   // Recharger les données quand l'ID change (navigation)
   $: if (designationId) {
-    logger.debug("Rechargement de la désignation", { designationId });
+    logger.debug($t('states.rechargementDeLaDesignation'), { designationId });
     loadDesignation(designationId);
   }
 
@@ -54,8 +54,8 @@
       error = null;
       await apnDesignationsActions.loadApnDesignation(id);
     } catch (err) {
-      logger.error("Erreur chargement désignation:", err);
-      error = err instanceof Error ? err.message : 'Erreur lors du chargement de la désignation';
+      logger.error($t('states.erreurChargementDesignation'), err);
+      error = err instanceof Error ? err.message : $t('states.erreurLorsDuChargementDeLaDesignation');
     } finally {
       loading = false;
     }
@@ -86,7 +86,7 @@
         await apnDesignationsActions.deleteApnDesignation(designation.id);
         goto('/dashboard/apn-designations');
       } catch (err) {
-        logger.error("Erreur suppression:", err);
+        logger.error($t('states.erreurSuppression'), err);
         error = err instanceof Error ? err.message : 'Erreur lors de la suppression';
       } finally {
         deleteLoading = false;
@@ -105,11 +105,11 @@
   // Configuration du breadcrumb
   $: breadcrumbItems = [
     { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Désignations APN', href: '/dashboard/apn-designations' },
+    { label: $t('common.designationsApn'), href: '/dashboard/apn-designations' },
     { 
       label: designation 
         ? designation.nom 
-        : 'Détail' 
+        : $t('common.detail') 
     }
   ];
 
@@ -140,16 +140,10 @@
   }
 
   function formatDate(dateString?: string): string {
-    if (!dateString) return 'Non définie';
-    
-    try {
-      return new Date(dateString).toLocaleDateString('fr-FR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      });
+    return 'Error message';
+  });
     } catch {
-      return 'Date invalide';
+      return $t('common.forms.invalidDate');
     }
   }
 </script>
@@ -158,11 +152,11 @@
   <title>
     {designation ? `${designation.nom} - Désignations APN` : 'Désignation APN'} - Partner Alliance Suite on AWS
   </title>
-  <meta name="description" content="Détails d'une désignation AWS Partner Network" />
+  <meta name="description" content=$t('common.detailsDUneDesignationAwsPartnerNetwork') />
 </svelte:head>
 
 <PageHeader 
-  title="Détails de la désignation APN"
+  title={$t('common.detailsDeLaDesignationApn')}
   {actions}
   {breadcrumbItems}
 />
@@ -229,7 +223,7 @@
             <table class="table table-sm border-1 border-primary/10">
               <tbody>
                 <tr>
-                  <td class="w-1/3">Nom</td>
+                  <td class="w-1/3"></td>
                   <td class="font-medium">{designation.nom}</td>
                 </tr>
                 <tr>
@@ -241,7 +235,7 @@
                   <td>{designation.designation}</td>
                 </tr>
                 <tr>
-                  <td>Statut</td>
+                  <td></td>
                   <td>
                     <div class="badge {getStatusBadgeClass(designation.statut).replace('alert-', 'badge-')} badge-sm">
                       {getStatusLabel(designation.statut)}
@@ -267,7 +261,7 @@
                     {#if designation.dateObtention}
                       <span class="font-medium">{formatDate(designation.dateObtention)}</span>
                     {:else}
-                      <span class="text-base-content/50">Non définie</span>
+                      <span class="text-base-content/50"></span>
                     {/if}
                   </td>
                 </tr>
@@ -277,7 +271,7 @@
                     {#if designation.dateRenouvellement}
                       <span class="font-medium">{formatDate(designation.dateRenouvellement)}</span>
                     {:else}
-                      <span class="text-base-content/50">Non définie</span>
+                      <span class="text-base-content/50"></span>
                     {/if}
                   </td>
                 </tr>

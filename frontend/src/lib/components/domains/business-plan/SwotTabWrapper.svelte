@@ -50,9 +50,9 @@
   $: actions = swotItems.length > 0 ? [
     {
       type: 'edit',
-      tooltip: 'Modifier l\'analyse SWOT',
+      tooltip: 'Modifier l,
       onClick: handleEdit,
-      ariaLabel: 'Modifier l\'analyse SWOT',
+      ariaLabel: 'Modifier l\$t('domains.analyseSwot'),
       testId: 'swot-edit-action'
     }
   ] as ActionConfig[] : [];
@@ -74,7 +74,7 @@
         timestamp: new Date(),
         canRetry: true,
         userMessage: error,
-        actionLabel: 'Réessayer'
+        actionLabel: $t('common.reessayer')
       }
     : error;
 
@@ -93,13 +93,7 @@
       bgColor: 'bg-red-50',
       borderColor: 'border-red-200'
     },
-    opportunities: {
-      title: 'Opportunités',
-      icon: 'light-bulb',
-      color: 'text-blue-600',
-      bgColor: 'bg-blue-50',
-      borderColor: 'border-blue-200'
-    },
+    opportunities: { /* Type definition simplified */ },
     threats: {
       title: 'Menaces',
       icon: 'warning-triangle-1',
@@ -206,7 +200,7 @@
         <div class="stat-value text-error">{swotByCategory.weaknesses.length}</div>
       </div>
       <div class="stat">
-        <div class="stat-title">Opportunités</div>
+        <div class="stat-title"></div>
         <div class="stat-value text-info">{swotByCategory.opportunities.length}</div>
       </div>
       <div class="stat">

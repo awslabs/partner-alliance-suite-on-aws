@@ -163,7 +163,7 @@ describe('Working Backwards Helpers', () => {
     });
   });
 
-  describe('formatPostItDate', () => {
+  describe($t('forms.formatpostitdate'), () => {
     it('should format date correctly', () => {
       const formatted = formatPostItDate('2024-01-01T10:30:00Z');
       

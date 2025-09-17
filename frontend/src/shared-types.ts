@@ -125,7 +125,7 @@ export const INDUSTRIES = [
   'Transportation',
   'Energy',
   'Real Estate',
-  'Non-Profit',
+  'Translation needed',
   'Other'
 ] as const;
 
@@ -808,7 +808,7 @@ export interface SwotResponse {
 /**
  * Enterprise Size - Taille de l'entreprise selon les standards français
  */
-export type EnterpriseSize = 'TPE' | 'PME' | 'ETI' | 'Grande Entreprise';
+export type EnterpriseSize = 'TPE' | 'PME' | 'ETI' | 'Translation needed';
 
 /**
  * Enterprise - Informations de l'entreprise utilisateur
@@ -885,23 +885,23 @@ export interface AIPopulateResponse {
 export const ENTERPRISE_SIZES: { value: EnterpriseSize; label: string; description: string }[] = [
   { 
     value: 'TPE', 
-    label: 'TPE (Très Petite Entreprise)', 
-    description: 'Moins de 10 salariés et CA < 2M€' 
+    label: 'Translation needed', 
+    description: 'Translation needed' 
   },
   { 
     value: 'PME', 
-    label: 'PME (Petite et Moyenne Entreprise)', 
-    description: '10 à 249 salariés et CA < 50M€' 
+    label: 'Translation needed', 
+    description: 'Translation needed' 
   },
   { 
     value: 'ETI', 
-    label: 'ETI (Entreprise de Taille Intermédiaire)', 
-    description: '250 à 4999 salariés et CA < 1,5Md€' 
+    label: 'Translation needed', 
+    description: 'Translation needed' 
   },
   { 
-    value: 'Grande Entreprise', 
+    value: 'Translation needed', 
     label: 'Grande Entreprise', 
-    description: 'Plus de 5000 salariés ou CA > 1,5Md€' 
+    description: 'Translation needed' 
   }
 ];
 
@@ -912,9 +912,9 @@ export const ENTERPRISE_SECTORS = [
   // Secteurs technologiques
   'Technologies de l\'information',
   'Logiciels et services informatiques',
-  'Télécommunications',
+  'Translation needed',
   'Intelligence artificielle',
-  'Cybersécurité',
+  'Translation needed',
   'Cloud computing',
   'Fintech',
   'E-commerce',
@@ -923,14 +923,14 @@ export const ENTERPRISE_SECTORS = [
   'Banque et finance',
   'Assurance',
   'Gestion d\'actifs',
-  'Services financiers',
+  'Translation needed',
   
   // Secteurs industriels
-  'Industrie manufacturière',
+  'Translation needed',
   'Automobile',
-  'Aéronautique et spatial',
+  'Translation needed',
   'Énergie et utilities',
-  'Pétrole et gaz',
+  'Translation needed',
   'Chimie et pharmacie',
   'Agroalimentaire',
   
@@ -940,26 +940,26 @@ export const ENTERPRISE_SECTORS = [
   'Marketing et communication',
   'Transport et logistique',
   'Immobilier',
-  'Tourisme et hôtellerie',
-  'Commerce de détail',
+  'Translation needed',
+  'Translation needed',
   
   // Secteurs publics et sociaux
-  'Santé et médical',
+  'Translation needed',
   'Éducation et formation',
   'Administration publique',
-  'Défense et sécurité',
+  'Translation needed',
   'Associations et ONG',
   
   // Secteurs créatifs
-  'Médias et divertissement',
+  'Translation needed',
   'Arts et culture',
   'Sport et loisirs',
   
   // Autres
   'Agriculture',
   'Construction et BTP',
-  'Environnement et développement durable',
-  'Recherche et développement',
+  'Translation needed',
+  'Translation needed',
   'Autre'
 ] as const;
 

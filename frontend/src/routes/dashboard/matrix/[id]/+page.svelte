@@ -11,7 +11,7 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { createMatrixActions } from '$lib/components/ui/ActionBar/contexts.js';
   import MatrixExportButton from '$lib/components/matrix/MatrixExportButton.svelte';
-  import { _ } from '$lib/i18n';
+  import { _, translate } from '$lib/i18n';
 
   // Paramètres
   $: matrixId = $page.params.id;
@@ -30,10 +30,10 @@
 
     try {
       matrix = await SolutionMatrixService.getById(matrixId);
-      logger.info('Matrice chargée', { matrixId });
+      logger.info(translate('domains.matriceChargee'), { matrixId });
     } catch (err) {
-      logger.error('Erreur lors du chargement de la matrice', err, { matrixId });
-      error = $_('domains.solutionMatrix.messages.loadingError') || 'Impossible de charger la matrice';
+      logger.error(translate('states.erreurLorsDuChargementDeLaMatrice'), err, { matrixId });
+      error = $_('domains.solutionMatrix.messages.loadingError') || translate('domains.impossibleDeChargerLaMatrice');
     } finally {
       isLoading = false;
     }
@@ -62,10 +62,10 @@
     deleteLoading = true;
     try {
       await SolutionMatrixService.delete(matrix.id);
-      logger.info('Matrice supprimée', { matrixId: matrix.id });
+      logger.info(translate('domains.matriceSupprimee'), { matrixId: matrix.id });
       goto('/dashboard/matrix');
     } catch (err) {
-      logger.error('Erreur lors de la suppression de la matrice', err);
+      logger.error(translate('states.erreurLorsDeLaSuppressionDeLaMatrice'), err);
       alert($_('domains.solutionMatrix.messages.deleteError') || 'Erreur lors de la suppression de la matrice');
     } finally {
       deleteLoading = false;
@@ -87,7 +87,7 @@
   };
 
   const handleExportSuccess = (event: CustomEvent<{ fileName: string }>) => {
-    logger.info('Export PPTX matrice réussi', { matrixId, fileName: event.detail.fileName });
+    logger.info(translate('domains.exportPptxMatriceReussi'), { matrixId, fileName: event.detail.fileName });
   };
 
   const handleExportError = (event: CustomEvent<{ error: string }>) => {

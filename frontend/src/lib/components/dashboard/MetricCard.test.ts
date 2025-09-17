@@ -89,7 +89,7 @@ describe('MetricCard Logic', () => {
 
   it('should validate accessibility attributes', () => {
     const accessibilityProps = {
-      title: 'Accéder',
+      title: $t('common.acceder'),
       role: 'link',
       'aria-label': `Accéder à ${defaultProps.title}`
     };

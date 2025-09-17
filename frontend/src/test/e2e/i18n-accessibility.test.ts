@@ -100,7 +100,7 @@ function checkColorContrast(element: Element): { ratio: number; passes: boolean 
   };
 }
 
-describe('Tests d\'Accessibilité i18n', () => {
+describe('Tests d, () => {
   
   beforeAll(async () => {
     await initI18n();
@@ -115,7 +115,7 @@ describe('Tests d\'Accessibilité i18n', () => {
     cleanup();
   });
 
-  describe('1. Aria-labels et Descriptions Traduites', () => {
+  describe($t('forms.1AriaLabelsEtDescriptionsTraduites'), () => {
     
     it('should translate aria-labels when language changes', async () => {
       const component = render(TestAccessibilityComponent, {
@@ -430,7 +430,7 @@ describe('Tests d\'Accessibilité i18n', () => {
     });
   });
 
-  describe('4. Contraste et Lisibilité', () => {
+  describe($t('common.4ContrasteEtLisibilite'), () => {
     
     it('should maintain adequate color contrast in both languages', async () => {
       const component = render(TestI18nComponent, {
@@ -615,7 +615,7 @@ describe('Tests d\'Accessibilité i18n', () => {
     });
   });
 
-  describe('6. Sélecteur de Langue Accessible', () => {
+  describe($t('common.6SelecteurDeLangueAccessible'), () => {
     
     it('should provide accessible language selector', async () => {
       const component = render(TestI18nComponent, {
@@ -679,7 +679,7 @@ describe('Tests d\'Accessibilité i18n', () => {
     });
   });
 
-  describe('7. Tests d\'Intégration avec les Technologies d\'Assistance', () => {
+  describe('7. Tests dAssistance', () => {
     
     it('should work with simulated screen reader navigation', async () => {
       const component = render(TestNavigationComponent, {
@@ -751,7 +751,7 @@ describe('Tests d\'Accessibilité i18n', () => {
     });
   });
 
-  describe('8. Tests de Régression d\'Accessibilité', () => {
+  describe($t('common.8TestsDeRegressionD')', () => {
     
     it('should maintain accessibility after multiple language switches', async () => {
       const component = render(TestFormComponent, {

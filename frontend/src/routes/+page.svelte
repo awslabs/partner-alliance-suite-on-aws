@@ -23,7 +23,7 @@
 </script>
 
 <svelte:head>
-  <title>Partner Alliance Suite on AWS</title>
+  <title>{$t('domains.dashboard.hero.title')}</title>
 </svelte:head>
 
 

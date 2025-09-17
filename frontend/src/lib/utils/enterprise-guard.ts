@@ -1,94 +1,71 @@
-// ============================================================================
-// ENTERPRISE GUARD - MIDDLEWARE DE VÉRIFICATION D'ENTREPRISE
-// ============================================================================
+/**
+ * Enterprise Guard - Utilitaire pour vérifier la configuration d'entreprise
+ * 
+ * Ce module fournit des fonctions pour vérifier si l'entreprise est configurée
+ * et rediriger vers la page de configuration si nécessaire.
+ */
 
 import { goto } from '$app/navigation';
 import { enterpriseService } from '$lib/services/enterprise.service';
 import { logger } from '$lib/utils/logger';
+import { translate } from '$lib/i18n';
 
-/**
- * Options pour le guard d'entreprise
- */
 export interface EnterpriseGuardOptions {
-  /** URL de retour après configuration de l'entreprise */
   returnUrl?: string;
-  /** Forcer la vérification même si le cache est valide */
-  forceCheck?: boolean;
-  /** Timeout pour la vérification (ms) */
-  timeout?: number;
-  /** Message personnalisé à afficher */
   message?: string;
+  forceCheck?: boolean;
+  timeout?: number;
 }
 
-/**
- * Résultat de la vérification d'entreprise
- */
-export interface EnterpriseGuardResult {
-  /** L'entreprise existe et est configurée */
+export interface EnterpriseCheckResult {
   hasEnterprise: boolean;
-  /** L'utilisateur a été redirigé vers la configuration */
   redirected: boolean;
-  /** Erreur éventuelle */
   error?: string;
 }
 
 /**
- * Middleware de vérification d'entreprise
- * 
- * Vérifie si l'utilisateur a configuré son entreprise.
- * Si ce n'est pas le cas, redirige vers la page de configuration
- * avec possibilité de retour automatique.
+ * Classe principale pour la gestion des vérifications d'entreprise
  */
 export class EnterpriseGuard {
-  private static readonly DEFAULT_TIMEOUT = 5000; // 5 secondes
+  private static readonly DEFAULT_TIMEOUT = 5000;
   private static readonly RETURN_URL_PARAM = 'returnUrl';
 
   /**
-   * Vérifier si l'entreprise est configurée
-   * Redirige automatiquement si nécessaire
+   * Vérifie si l'entreprise est configurée et redirige si nécessaire
    */
-  static async checkEnterprise(options: EnterpriseGuardOptions = {}): Promise<EnterpriseGuardResult> {
+  static async checkEnterprise(options: EnterpriseGuardOptions = {}): Promise<EnterpriseCheckResult> {
     try {
-      logger.debug('Vérification de l\'entreprise', { options });
-
-      // Vérifier l'existence de l'entreprise
       const hasEnterprise = await enterpriseService.checkEnterpriseExists({
         cache: !options.forceCheck,
         timeout: options.timeout || this.DEFAULT_TIMEOUT
       });
 
-      if (hasEnterprise) {
-        logger.debug('Entreprise configurée, accès autorisé');
+      if (!hasEnterprise) {
+        await this.redirectToEnterpriseConfig(options.returnUrl, options.message);
         return {
-          hasEnterprise: true,
-          redirected: false
+          hasEnterprise: false,
+          redirected: true
         };
       }
 
-      // Entreprise non configurée, redirection nécessaire
-      logger.info('Entreprise non configurée, redirection vers la configuration');
-      
-      await this.redirectToEnterpriseConfig(options.returnUrl, options.message);
-      
       return {
-        hasEnterprise: false,
-        redirected: true
+        hasEnterprise: true,
+        redirected: false
       };
 
     } catch (error: any) {
-      logger.error('Erreur lors de la vérification d\'entreprise:', error);
+      logger.error(translate('states.erreurLorsDeLaVerificationDEntreprise'), error);
       
       return {
         hasEnterprise: false,
         redirected: false,
-        error: error.message || 'Erreur de vérification'
+        error: error.message || translate('states.erreurDeVerification')
       };
     }
   }
 
   /**
-   * Vérifier l'entreprise sans redirection automatique
-   * Utile pour les vérifications conditionnelles
+   * Vérifie uniquement si l'entreprise existe sans redirection
    */
   static async checkEnterpriseOnly(options: EnterpriseGuardOptions = {}): Promise<boolean> {
     try {
@@ -97,50 +74,50 @@ export class EnterpriseGuard {
         timeout: options.timeout || this.DEFAULT_TIMEOUT
       });
     } catch (error: any) {
-      logger.error('Erreur lors de la vérification d\'entreprise:', error);
+      logger.error(translate('states.erreurLorsDeLaVerificationDEntreprise'), error);
       return false;
     }
   }
 
   /**
-   * Rediriger vers la configuration d'entreprise
+   * Redirige vers la page de configuration d'entreprise
    */
   private static async redirectToEnterpriseConfig(returnUrl?: string, message?: string): Promise<void> {
     const params = new URLSearchParams();
-    
+
     // Ajouter l'URL de retour si fournie
     if (returnUrl) {
       params.set(this.RETURN_URL_PARAM, returnUrl);
     }
-    
+
     // Ajouter le message personnalisé si fourni
     if (message) {
       params.set('message', message);
     }
 
     const configUrl = `/dashboard/enterprise/setup${params.toString() ? '?' + params.toString() : ''}`;
-    
+
     logger.debug('Redirection vers la configuration d\'entreprise:', { configUrl, returnUrl, message });
-    
+
     await goto(configUrl);
   }
 
   /**
-   * Obtenir l'URL de retour depuis les paramètres d'URL
+   * Récupère l'URL de retour depuis les paramètres de recherche
    */
   static getReturnUrl(searchParams: URLSearchParams): string | null {
     return searchParams.get(this.RETURN_URL_PARAM);
   }
 
   /**
-   * Obtenir le message personnalisé depuis les paramètres d'URL
+   * Récupère le message depuis les paramètres de recherche
    */
   static getMessage(searchParams: URLSearchParams): string | null {
     return searchParams.get('message');
   }
 
   /**
-   * Nettoyer les paramètres de redirection de l'URL
+   * Nettoie les paramètres de redirection de l'URL
    */
   static async cleanupRedirectParams(): Promise<void> {
     const url = new URL(window.location.href);
@@ -164,27 +141,31 @@ export class EnterpriseGuard {
   }
 
   /**
-   * Effectuer la redirection de retour après configuration
+   * Gère la redirection de retour après configuration
    */
-  static async handleReturnRedirect(returnUrl: string): Promise<void> {
+  static async handleReturnRedirect(): Promise<boolean> {
     try {
-      logger.debug('Redirection de retour après configuration:', { returnUrl });
+      const returnUrl = this.getReturnUrl(new URLSearchParams(window.location.search));
       
-      // Valider l'URL de retour (sécurité)
-      if (this.isValidReturnUrl(returnUrl)) {
-        await goto(returnUrl);
-      } else {
-        logger.warn('URL de retour invalide, redirection vers le dashboard:', { returnUrl });
-        await goto('/dashboard');
+      if (returnUrl) {
+        // Valider l'URL de retour (sécurité)
+        if (this.isValidReturnUrl(returnUrl)) {
+          await goto(returnUrl);
+        } else {
+          logger.warn('URL de retour invalide, redirection vers le dashboard:', { returnUrl });
+          await goto('/dashboard');
+        }
+        return true;
       }
     } catch (error: any) {
-      logger.error('Erreur lors de la redirection de retour:', error);
+      logger.error(translate('actions.erreurLorsDeLaRedirectionDeRetour'), error);
       await goto('/dashboard');
     }
+    return false;
   }
 
   /**
-   * Valider l'URL de retour pour éviter les redirections malveillantes
+   * Valide une URL de retour pour des raisons de sécurité
    */
   private static isValidReturnUrl(url: string): boolean {
     try {
@@ -210,24 +191,18 @@ export class EnterpriseGuard {
   }
 }
 
-/**
- * Hook Svelte pour la vérification d'entreprise
- * Utilise le guard dans les composants Svelte
- */
-export function useEnterpriseGuard() {
-  return {
-    checkEnterprise: EnterpriseGuard.checkEnterprise,
-    checkEnterpriseOnly: EnterpriseGuard.checkEnterpriseOnly,
-    getReturnUrl: EnterpriseGuard.getReturnUrl,
-    getMessage: EnterpriseGuard.getMessage,
-    cleanupRedirectParams: EnterpriseGuard.cleanupRedirectParams,
-    handleReturnRedirect: EnterpriseGuard.handleReturnRedirect
-  };
-}
+// Export des fonctions utilitaires pour compatibilité
+export const enterpriseGuard = {
+  checkEnterprise: EnterpriseGuard.checkEnterprise,
+  checkEnterpriseOnly: EnterpriseGuard.checkEnterpriseOnly,
+  getReturnUrl: EnterpriseGuard.getReturnUrl,
+  getMessage: EnterpriseGuard.getMessage,
+  cleanupRedirectParams: EnterpriseGuard.cleanupRedirectParams,
+  handleReturnRedirect: EnterpriseGuard.handleReturnRedirect
+};
 
 /**
- * Fonction utilitaire pour vérifier l'entreprise dans les pages
- * Usage simplifié pour les cas courants
+ * Fonction helper pour vérifier l'entreprise avec redirection automatique
  */
 export async function requireEnterprise(returnUrl?: string, message?: string): Promise<boolean> {
   const result = await EnterpriseGuard.checkEnterprise({ returnUrl, message });

@@ -127,14 +127,14 @@ export const cvpActions = {
           pagination: response.pagination || store.pagination
         }));
       } else {
-        throw new Error(response.error || 'Erreur lors du chargement des CVP');
+        throw new Error(response.error || $t('states.erreurLorsDuChargementDesCvp'));
       }
     } catch (error: any) {
-      logger.error("Erreur chargement CVP:", error);
+      logger.error($t('states.erreurChargementCvp'), error);
       cvpStore.update(store => ({
         ...store,
         loading: false,
-        error: error.message || 'Erreur lors du chargement des CVP'
+        error: error.message || $t('states.erreurLorsDuChargementDesCvp')
       }));
     }
   },
@@ -188,7 +188,7 @@ export const cvpActions = {
         throw new Error(response.message || 'Erreur lors de la création de la CVP');
       }
     } catch (error: any) {
-      logger.error("Erreur création CVP:", error);
+      logger.error($t('states.erreurCreationCvp'), error);
       throw error;
     } finally {
       cvpOperations.update(ops => ({ ...ops, creating: false }));
@@ -276,7 +276,7 @@ export const cvpActions = {
         cvpStats.set(response.data);
       }
     } catch (error: any) {
-      logger.error("Erreur chargement statistiques CVP:", error);
+      logger.error($t('states.erreurChargementStatistiquesCvp'), error);
     }
   },
 

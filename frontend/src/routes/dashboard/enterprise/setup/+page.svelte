@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { _ } from '$lib/i18n';
+
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/stores";
@@ -58,7 +60,7 @@
         return;
       }
     } catch (err) {
-      logger.warn("Erreur vérification entreprise existante:", err as Error);
+      logger.warn($t('states.erreurVerificationEntrepriseExistante'), err as Error);
     }
   });
 
@@ -73,12 +75,12 @@
       error = null;
 
       const formData = event.detail;
-      logger.debug("Création entreprise:", { name: formData.name });
+      logger.debug($t('common.creationEntreprise'), { name: formData.name });
 
       // Sauvegarder l'entreprise
       await enterpriseService.saveEnterprise(formData);
 
-      logger.info("Entreprise créée avec succès");
+      logger.info($t('states.entrepriseCreeeAvecSucces'));
 
       // Gérer la redirection de retour si applicable
       if (returnUrl) {
@@ -90,8 +92,8 @@
       // Sinon, rediriger vers la page principale
       await goto("/dashboard/enterprise");
     } catch (err: any) {
-      logger.error("Erreur création entreprise:", err);
-      error = err.message || "Erreur lors de la création";
+      logger.error($t('states.erreurCreationEntreprise'), err);
+      error = err.message || $t('states.erreurLorsDeLaCreation');
     } finally {
       saving = false;
     }
@@ -112,7 +114,7 @@
     event: CustomEvent<{ companyName: string; data: any }>,
   ): void {
     const { companyName, data } = event.detail;
-    logger.info("Pré-peuplement IA réussi:", {
+    logger.info($t('common.prePeuplementIaReussi'), {
       companyName,
       fieldsCount: Object.keys(data).length,
     });
@@ -123,7 +125,7 @@
    */
   function getBreadcrumbItems(): Array<{ label: string; href?: string }> {
     return [
-      { label: "Tableau de bord", href: "/dashboard" },
+      { label: $_("navigation.main.dashboard"), href: "/dashboard" },
       { label: "Configurer mon entreprise" },
     ];
   }
@@ -223,7 +225,7 @@
           responseData: response.data,
         });
 
-        logger.info("Pré-peuplement IA global réussi:", {
+        logger.info($t('common.prePeuplementIaGlobalReussi'), {
           companyName: companyNameForAI,
           fieldsCount: prefilledData.aiGeneratedFields.length,
           foundFields: aiFoundFields,
@@ -231,11 +233,11 @@
         });
       } else {
         error =
-          response.error || "Aucune information trouvée pour cette entreprise";
+          response.error || $t('states.aucuneInformationTrouveePourCetteEntreprise');
       }
     } catch (err: any) {
-      logger.error("Erreur pré-peuplement IA global:", err);
-      error = err.message || "Erreur lors du pré-peuplement IA";
+      logger.error($t('states.erreurPrePeuplementIaGlobal'), err);
+      error = err.message || $t('states.erreurLorsDuPrePeuplementIa');
     } finally {
       globalAILoading = false;
     }
@@ -269,7 +271,7 @@
     <div class="alert alert-error mb-6">
       <Icon name="x-circle" size="sm" />
       <div>
-        <h3 class="font-bold">Erreur</h3>
+        <h3 class="font-bold"></h3>
         <div class="text-xs">{error}</div>
       </div>
       <button class="btn btn-sm btn-ghost" on:click={() => (error = null)}>
@@ -303,7 +305,7 @@
               id="company-name-ai"
               type="text"
               class="input input-bordered join-item flex-1"
-              placeholder="Nom de votre entreprise"
+              placeholder={$t('forms.nomDeVotreEntreprise')}
               bind:value={companyNameForAI}
               on:input={handleCompanyNameChange}
             />

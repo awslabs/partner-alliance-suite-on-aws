@@ -219,7 +219,7 @@
             class="connection-remove-btn pointer-events-auto cursor-pointer"
             role="button"
             tabindex="0"
-            aria-label="Supprimer la connexion"
+            aria-label={$t('actions.supprimerLaConnexion')}
             on:click={() => removeConnection(connection.sourceId, connection.targetId)}
             on:keydown={(e) => e.key === 'Enter' || e.key === ' ' ? removeConnection(connection.sourceId, connection.targetId) : null}
             on:mouseenter={() => handleConnectionHover(connection.id)}
@@ -232,7 +232,7 @@
             class="connection-remove-text pointer-events-auto cursor-pointer text-xs fill-red-500"
             role="button"
             tabindex="0"
-            aria-label="Supprimer la connexion"
+            aria-label$t('actions.supprimerLaConnexion')
             on:click={() => removeConnection(connection.sourceId, connection.targetId)}
             on:keydown={(e) => e.key === 'Enter' || e.key === ' ' ? removeConnection(connection.sourceId, connection.targetId) : null}
             on:mouseenter={() => handleConnectionHover(connection.id)}

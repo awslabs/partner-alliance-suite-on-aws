@@ -14,14 +14,14 @@ import { SwotService } from './swot.service';
 import { apiService } from './api.service';
 import type { SwotItem, CreateSwotItemRequest, UpdateSwotItemRequest } from '$lib/types/domains.types';
 
-describe('SwotService', () => {
+describe($t('domains.swotservice'), () => {
   const mockBusinessPlanId = 'bp-123';
   const mockSwotItem: SwotItem = {
     id: 'swot-1',
     businessPlanId: mockBusinessPlanId,
     category: 'strengths',
     title: 'Force principale',
-    description: 'Description de la force',
+    description: $t('forms.descriptionDeLaForce'),
     actionPlan: 'Plan d\'amplification',
     position: { x: 100, y: 150 },
     createdAt: '2024-01-01T00:00:00Z',
@@ -80,7 +80,7 @@ describe('SwotService', () => {
         businessPlanId: mockBusinessPlanId,
         category: 'strengths',
         title: 'Nouvelle force',
-        description: 'Description',
+        description: $t('common.forms.description'),
         actionPlan: 'Plan d\'action',
         position: { x: 50, y: 75 }
       };
@@ -102,8 +102,8 @@ describe('SwotService', () => {
     it('should update a SWOT item', async () => {
       const updateRequest: UpdateSwotItemRequest = {
         id: 'swot-1',
-        title: 'Titre modifié',
-        description: 'Description modifiée'
+        title: $t('forms.titreModifie'),
+        description: $t('forms.descriptionModifiee')
       };
 
       const updatedItem = { ...mockSwotItem, ...updateRequest };

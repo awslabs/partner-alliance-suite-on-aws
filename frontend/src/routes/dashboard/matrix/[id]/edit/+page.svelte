@@ -11,6 +11,7 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import type { ActionConfig } from '$lib/components/ui/ActionBar/types';
+  import { _, translate } from '$lib/i18n';
 
   $: matrixId = $page.params.id;
   $: currentUrl = $page.url.href;
@@ -18,7 +19,7 @@
   let loading = false;
   let error: string | null = null;
   let returnContext: NavigationContext | null = null;
-  let businessPlanName: string = 'Business Plan'; // Valeur par défaut
+  let businessPlanName: string = translate('domains.businessPlan'); // Valeur par défaut
   
   // Variables locales pour l'édition
   let localName: string = '';
@@ -86,7 +87,7 @@
         goto(`/dashboard/matrix/${savedMatrix.id}`);
       }
     } catch (err: any) {
-      error = err.message || 'Erreur lors de la sauvegarde de la matrice';
+      error = err.message || translate('states.erreurLorsDeLaSauvegardeDeLaMatrice');
     } finally {
       loading = false;
     }
@@ -109,7 +110,7 @@
   async function loadBusinessPlanName(businessPlanId: string) {
     try {
       const businessPlan = await BusinessPlanService.getById(businessPlanId);
-      businessPlanName = businessPlan.title || 'Business Plan';
+      businessPlanName = businessPlan.title || translate('domains.businessPlan');
     } catch (err) {
       console.error('Erreur lors du chargement du Business Plan:', err);
       // Forcer une valeur par défaut
@@ -121,7 +122,7 @@
   $: actions = [
     {
       type: 'cancel' as const,
-      tooltip: 'Annuler',
+      tooltip: translate('common.actions.cancel'),
       onClick: handleMatrixCancel,
       disabled: loading,
       ariaLabel: 'Annuler les modifications',
@@ -129,11 +130,11 @@
     },
     {
       type: 'save' as const,
-      tooltip: 'Sauvegarder',
+      tooltip: translate('common.actions.save'),
       onClick: handleSave,
       disabled: false,
       loading: loading,
-      ariaLabel: 'Sauvegarder la matrice',
+      ariaLabel: translate('actions.sauvegarderLaMatrice'),
       testId: 'matrix-save-action'
     }
   ] as ActionConfig[];
@@ -148,19 +149,19 @@
 {#if $currentMatrix}
   <PageHeader 
     title={returnContext ? 'Modifier la matrice du Business Plan' : `Modifier ${$currentMatrix.name}`}
-    subtitle={returnContext ? 'Modification dans le contexte du Business Plan' : 'Édition avec sauvegarde manuelle'}
+    subtitle={returnContext ? translate('domains.modificationDansLeContexteDuBusinessPlan') : 'Édition avec sauvegarde manuelle'}
     {actions}
     breadcrumbItems={returnContext ? [
       { label: 'Dashboard', href: '/dashboard' },
-      { label: 'Business Plans', href: '/dashboard/business-plan' },
+      { label: translate('navigation.plan.businessPlans'), href: '/dashboard/business-plan' },
       { label: businessPlanName, href: `/dashboard/business-plan/${returnContext.businessPlanId}` },
-      { label: 'Matrice', href: `/dashboard/business-plan/${returnContext.businessPlanId}?tab=matrix` },
-      { label: 'Modifier' }
+      { label: translate('navigation.plan.matrix'), href: `/dashboard/business-plan/${returnContext.businessPlanId}?tab=matrix` },
+      { label: translate('common.actions.edit') }
     ] : [
       { label: 'Dashboard', href: '/dashboard' },
-      { label: 'Matrices de Solutions', href: '/dashboard/matrix' },
+      { label: translate('domains.matricesDeSolutions'), href: '/dashboard/matrix' },
       { label: $currentMatrix.name, href: `/dashboard/matrix/${$currentMatrix.id}` },
-      { label: 'Modifier' }
+      { label: translate('navigation.breadcrumbs.edit') }
     ]}
   />
 {/if}
@@ -170,7 +171,7 @@
     {#if $isLoading && !$currentMatrix}
       <div class="flex flex-col items-center justify-center py-16 gap-4">
         <div class="loading loading-spinner loading-lg"></div>
-        <p class="text-lg text-gray-600">Chargement de la matrice...</p>
+        <p class="text-lg text-gray-600"></p>
       </div>
     {:else if $matrixError}
       <div class="max-w-2xl mx-auto text-center">
@@ -198,7 +199,7 @@
           <div class="alert alert-error">
             <Icon name="exclamation-triangle" size="md" />
             <div>
-              <h3 class="font-bold">Erreur</h3>
+              <h3 class="font-bold">{translate('common.states.error')}</h3>
               <p>{error}</p>
             </div>
           </div>
@@ -212,14 +213,14 @@
             <div class="space-y-6">
               <div class="form-control">
                 <label class="label" for="matrix-name">
-                  <span class="label-text font-medium">Nom de la matrice</span>
+                  <span class="label-text font-medium"></span>
                 </label>
                 <input
                   id="matrix-name"
                   type="text"
                   bind:value={localName}
                   class="input input-bordered w-full"
-                  placeholder="Nom de la matrice"
+                  placeholder={translate('domains.nomDeLaMatrice')}
                   on:input={() => {
                     solutionMatrixStore.markAsDirty();
                   }}
@@ -228,13 +229,13 @@
 
               <div class="form-control">
                 <label class="label" for="matrix-description">
-                  <span class="label-text font-medium">Description</span>
+                  <span class="label-text font-medium"></span>
                 </label>
                 <textarea
                   id="matrix-description"
                   bind:value={localDescription}
                   class="textarea textarea-bordered w-full"
-                  placeholder="Description de la matrice"
+                  placeholder={translate('domains.descriptionDeLaMatrice')}
                   rows="3"
                   on:input={() => {
                     solutionMatrixStore.markAsDirty();
@@ -244,7 +245,7 @@
 
               <div class="form-control">
                 <label class="label" for="matrix-status">
-                  <span class="label-text font-medium">Statut</span>
+                  <span class="label-text font-medium"></span>
                 </label>
                 <select
                   id="matrix-status"
@@ -254,9 +255,9 @@
                     solutionMatrixStore.markAsDirty();
                   }}
                 >
-                  <option value="draft">Brouillon</option>
-                  <option value="published">Publié</option>
-                  <option value="archived">Archivé</option>
+                  <option value="draft"></option>
+                  <option value="published"></option>
+                  <option value="archived"></option>
                 </select>
               </div>
             </div>

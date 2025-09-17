@@ -11,18 +11,18 @@
   // Exemple 1: Page de liste avec breadcrumb
   const listBreadcrumb = [
     { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Business Plans', href: '/dashboard/business-plan' }
+    { label: $t('navigation.plan.businessPlans'), href: '/dashboard/business-plan' }
   ];
 
   const listActions: ActionConfig[] = [
     {
       type: 'back',
-      tooltip: 'Retour au dashboard',
+      tooltip: $t('actions.retourAuDashboard'),
       onClick: () => console.log('Retour')
     },
     {
       type: 'create',
-      tooltip: 'Créer un nouveau business plan',
+      tooltip: $t('actions.creerUnNouveauBusinessPlan'),
       onClick: () => console.log('Créer')
     }
   ];
@@ -30,24 +30,24 @@
   // Exemple 2: Page de détails avec actions complètes
   const detailBreadcrumb = [
     { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Business Plans', href: '/dashboard/business-plan' },
-    { label: 'Mon Business Plan' }
+    { label: $t('domains.dashboard.metrics.businessPlans.title'), href: '/dashboard/business-plan' },
+    { label: $t('domains.monBusinessPlan') }
   ];
 
   const detailActions: ActionConfig[] = [
     {
       type: 'delete',
-      tooltip: 'Supprimer ce business plan',
+      tooltip: $t('actions.supprimerCeBusinessPlan'),
       onClick: () => console.log('Supprimer')
     },
     {
       type: 'edit',
-      tooltip: 'Modifier ce business plan',
+      tooltip: $t('actions.modifierCeBusinessPlan'),
       onClick: () => console.log('Modifier')
     },
     {
       type: 'back',
-      tooltip: 'Retour à la liste',
+      tooltip: $t('actions.retourALaListe'),
       onClick: () => console.log('Retour')
     }
   ];
@@ -63,7 +63,7 @@
     },
     {
       type: 'save',
-      tooltip: 'Sauvegarder les modifications',
+      tooltip: $t('actions.sauvegarderLesModifications'),
       onClick: async () => {
         saveLoading = true;
         // Simulation d'une sauvegarde
@@ -78,7 +78,7 @@
   const advancedEditActions: ActionConfig[] = [
     {
       type: 'back',
-      tooltip: 'Retour aux détails',
+      tooltip: $t('actions.retourAuxDetails'),
       onClick: () => console.log('Retour')
     }
   ];
@@ -91,8 +91,8 @@
   <div>
     <h3 class="text-lg font-semibold mb-4">1. Contexte Liste</h3>
     <PageHeader
-      title="Business Plans"
-      subtitle="Gérez vos plans d'affaires"
+      title={$t('navigation.plan.businessPlans')}
+      subtitle={$t('common.gerezVosPlansDAffaires')}
       breadcrumbItems={listBreadcrumb}
       actions={listActions}
     />
@@ -102,8 +102,8 @@
   <div>
     <h3 class="text-lg font-semibold mb-4">2. Contexte Détails</h3>
     <PageHeader
-      title="Mon Business Plan"
-      subtitle="Créé le 15 janvier 2024"
+      title={$t('domains.monBusinessPlan')}
+      subtitle={$t('common.creeLe15Janvier2024')}
       breadcrumbItems={detailBreadcrumb}
       actions={detailActions}
     />
@@ -113,7 +113,7 @@
   <div>
     <h3 class="text-lg font-semibold mb-4">3. Contexte Édition Simple</h3>
     <PageHeader
-      title="Modifier le Business Plan"
+      title={$t('actions.modifierLeBusinessPlan')}
       actions={editActions}
     />
   </div>
@@ -122,8 +122,8 @@
   <div>
     <h3 class="text-lg font-semibold mb-4">4. Contexte Édition Avancée</h3>
     <PageHeader
-      title="Édition Avancée - SWOT"
-      subtitle="Sauvegarde automatique activée"
+      title={$t('domains.editionAvanceeSwot')}
+      subtitle={$t('common.sauvegardeAutomatiqueActivee')}
       actions={advancedEditActions}
     />
   </div>
@@ -133,7 +133,7 @@
     <h3 class="text-lg font-semibold mb-4">5. Sans Actions</h3>
     <PageHeader
       title="Page de Consultation"
-      subtitle="Aucune action disponible"
+      subtitle=$t('states.aucuneActionDisponible')
     />
   </div>
 

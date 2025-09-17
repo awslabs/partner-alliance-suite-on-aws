@@ -176,9 +176,9 @@
     {:else}
       <!-- Mode édition : indicateur cliquable -->
       <button
-        class="absolute -top-2 -left-2 bg-blue-500 hover:bg-blue-600 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold shadow-md transition-colors duration-200 z-10"
+        class={$t('common.absoluteTop2Left2BgBlue500HoverBgBlue600TextWhiteTextXsRoundedFullW6H6FlexItemsCenterJustifyCenterFontBoldShadowMdTransitionColorsDuration200Z10')}
         on:click|stopPropagation={(e) => dispatch('managestack', { postIt, event: e })}
-        title="Gérer la pile ({postIt.stackChildren.length + 1} post-its)"
+        title=$t('common.gererLaPilePostitStackchildrenLength1PostIts')
       >
         {postIt.stackChildren.length + 1}
       </button>
@@ -199,8 +199,8 @@
     <button
       class="absolute top-1/2 -right-2 transform -translate-y-1/2 w-4 h-4 bg-orange-500 hover:bg-orange-600 border-2 border-white rounded-sm shadow-md transition-all duration-200 hover:scale-110 z-10 opacity-0 group-hover:opacity-100"
       on:click={handleStartConnection}
-      title="Créer une liaison"
-      aria-label="Créer une liaison"
+      title={$t('actions.creerUneLiaison')}
+      aria-label$t('actions.creerUneLiaison')
     >
       <div class="w-full h-full flex items-center justify-center">
         <div class="w-1 h-1 bg-white rounded-full"></div>
@@ -226,7 +226,7 @@
         on:keydown={handleKeydown}
         on:blur={saveEdit}
         class="w-full h-full resize-none bg-transparent border-none outline-none text-sm placeholder-gray-400"
-        placeholder="Tapez votre idée..."
+        placeholder={$t('common.tapezVotreIdee')}
         rows="4"
       ></textarea>
     {:else}
@@ -244,7 +244,7 @@
           <button
             class="btn btn-xs btn-ghost text-green-600 hover:bg-green-100"
             on:click|stopPropagation={handleVote}
-            title="Voter pour cette idée"
+            title=$t('common.voterPourCetteIdee')
           >
             <Icon name="thumb-up" size="sm" />
           </button>
@@ -265,7 +265,7 @@
             <button
               class="btn btn-xs btn-ghost text-purple-600 hover:bg-purple-100"
               on:click|stopPropagation={(e) => dispatch('managestack', { postIt, event: e })}
-              title="Gérer la pile"
+              title=$t('common.gererLaPile')
             >
               <Icon name="grid" size="sm" />
             </button>
@@ -273,14 +273,14 @@
           <button
             class="btn btn-xs btn-ghost text-blue-600 hover:bg-blue-100"
             on:click|stopPropagation={startEdit}
-            title="Modifier"
+            title=$t('common.actions.edit')
           >
             <Icon name="edit" size="sm" />
           </button>
           <button
             class="btn btn-xs btn-ghost text-red-600 hover:bg-red-100"
             on:click|stopPropagation={() => dispatch('delete', { postIt })}
-            title="Supprimer"
+            title=$t('common.actions.delete')
           >
             <Icon name="trash" size="sm" />
           </button>

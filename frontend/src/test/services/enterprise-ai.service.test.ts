@@ -28,7 +28,7 @@ vi.mock('$lib/utils/logger', () => ({
   }
 }));
 
-describe('EnterpriseAIService Integration Tests', () => {
+describe($t('common.enterpriseaiserviceIntegrationTests'), () => {
   let enterpriseAIService: EnterpriseAIService;
   let mockLocalStorage: { [key: string]: string };
 
@@ -51,7 +51,7 @@ describe('EnterpriseAIService Integration Tests', () => {
   const mockAINoDataResponse: AIPopulateResponse = {
     success: true,
     data: undefined,
-    error: 'Aucune information trouvée pour cette entreprise',
+    error: $t('states.aucuneInformationTrouveePourCetteEntreprise'),
     fieldsPopulated: []
   };
 
@@ -214,7 +214,7 @@ describe('EnterpriseAIService Integration Tests', () => {
     it('devrait gérer les erreurs de service indisponible (503)', async () => {
       vi.mocked(apiService.post).mockRejectedValue({
         statusCode: 503,
-        message: 'Service unavailable'
+        message: $t('common.serviceUnavailable')
       });
 
       const result = await enterpriseAIService.populateEnterpriseData(mockCompanyName);
@@ -224,7 +224,7 @@ describe('EnterpriseAIService Integration Tests', () => {
     }, 10000);
   });
 
-  describe('Gestion des champs IA', () => {
+  describe($t('common.gestionDesChampsIa'), () => {
     it('devrait sauvegarder et récupérer les champs générés', () => {
       const fields = ['sector', 'description', 'website'];
       
@@ -306,7 +306,7 @@ describe('EnterpriseAIService Integration Tests', () => {
     });
   });
 
-  describe('Gestion des erreurs avancée', () => {
+  describe($t('states.gestionDesErreursAvancee'), () => {
     it('devrait gérer les erreurs de localStorage gracieusement', async () => {
       // Mock localStorage pour lever des erreurs
       vi.mocked(localStorage.setItem).mockImplementation(() => {
@@ -378,7 +378,7 @@ describe('EnterpriseAIService Integration Tests', () => {
     });
   });
 
-  describe('Intégration complète', () => {
+  describe($t('common.integrationComplete'), () => {
     it('devrait gérer un workflow complet de pré-peuplement', async () => {
       // 1. Vérifier l'état initial
       expect(enterpriseAIService.isRequestInProgress()).toBe(false);

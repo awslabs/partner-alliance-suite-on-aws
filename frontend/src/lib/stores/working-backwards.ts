@@ -128,7 +128,7 @@ export const workingBackwardsActions = {
         workingBackwardsStore.update(state => ({
           ...state,
           loading: false,
-          error: error instanceof Error ? error.message : 'Erreur inconnue',
+          error: error instanceof Error ? error.message : $t('common.messages.unknownError'),
           loadedCvpId: cvpId
         }));
       }
@@ -165,11 +165,11 @@ export const workingBackwardsActions = {
         
         return analysisData;
       } else {
-        log.error('Réponse API invalide lors de la création de l\'analyse', null, { response });
-        throw new Error('Erreur lors de la création de l\'analyse');
+        log.error($t('common.reponseApiInvalideLorsDeLaCreationDeL') + analyse', null, { response });
+        throw new Error($t('states.erreurLorsDeLaCreationDeL') + analyse');
       }
     } catch (error) {
-      log.error('Erreur lors de la création de l\'analyse Working Backwards', error, { request });
+      log.error($t('states.erreurLorsDeLaCreationDeL') + analyse Working Backwards', error, { request });
       
       // Si l'API n'est pas disponible, traiter comme une erreur temporaire
       const isApiNotAvailable = error instanceof Error && (
@@ -184,7 +184,7 @@ export const workingBackwardsActions = {
       workingBackwardsStore.update(state => ({
         ...state,
         loading: false,
-        error: isApiNotAvailable ? 'API Working Backwards temporairement indisponible' : (error instanceof Error ? error.message : 'Erreur inconnue')
+        error: isApiNotAvailable ? 'API Working Backwards temporairement indisponible' : (error instanceof Error ? error.message : $t('states.erreurInconnue'))
       }));
       return null;
     }
@@ -197,7 +197,7 @@ export const workingBackwardsActions = {
     workingBackwardsStore.update(state => ({ ...state, loading: true, error: null }));
 
     try {
-      log.debug('Mise à jour de l\'analyse Working Backwards', { request });
+      log.debug($t('common.miseAJourDeL') + analyse Working Backwards', { request });
       
       const response = await workingBackwardsService.updateAnalysis(request);
       
@@ -212,7 +212,7 @@ export const workingBackwardsActions = {
       }
       
       if (analysisData) {
-        log.info('Analyse Working Backwards mise à jour', { analysisId: analysisData.id });
+        log.info($t('common.analyseWorkingBackwardsMiseAJour'), { analysisId: analysisData.id });
         
         workingBackwardsStore.update(state => ({
           ...state,
@@ -221,15 +221,15 @@ export const workingBackwardsActions = {
           loading: false
         }));
       } else {
-        log.error('Réponse API invalide pour mise à jour analyse', null, { response });
-        throw new Error('Erreur lors de la mise à jour de l\'analyse');
+        log.error($t('common.reponseApiInvalidePourMiseAJourAnalyse'), null, { response });
+        throw new Error($t('states.erreurLorsDeLaMiseAJourDeL') + analyse');
       }
     } catch (error) {
-      log.error('Erreur lors de la mise à jour de l\'analyse Working Backwards', error, { request });
+      log.error($t('states.erreurLorsDeLaMiseAJourDeL') + analyse Working Backwards', error, { request });
       workingBackwardsStore.update(state => ({
         ...state,
         loading: false,
-        error: error instanceof Error ? error.message : 'Erreur inconnue'
+        error: error instanceof Error ? error.message : $t('common.messages.unknownError')
       }));
     }
   },
@@ -246,7 +246,7 @@ export const workingBackwardsActions = {
       const response = await workingBackwardsService.deleteAnalysis(id);
       
       if (response.success) {
-        log.info('Analyse Working Backwards supprimée', { analysisId: id });
+        log.info($t('common.analyseWorkingBackwardsSupprimee'), { analysisId: id });
         
         workingBackwardsStore.update(state => ({
           ...state,
@@ -255,14 +255,14 @@ export const workingBackwardsActions = {
           loading: false
         }));
       } else {
-        throw new Error(response.message || 'Erreur lors de la suppression de l\'analyse');
+        throw new Error(response.message || $t('states.erreurLorsDeLaSuppressionDeL') + analyse');
       }
     } catch (error) {
-      log.error('Erreur lors de la suppression de l\'analyse Working Backwards', error, { analysisId: id });
+      log.error($t('states.erreurLorsDeLaSuppressionDeL') + analyse Working Backwards', error, { analysisId: id });
       workingBackwardsStore.update(state => ({
         ...state,
         loading: false,
-        error: error instanceof Error ? error.message : 'Erreur inconnue'
+        error: error instanceof Error ? error.message : $t('states.erreurInconnue')
       }));
     }
   },
@@ -287,14 +287,14 @@ export const workingBackwardsActions = {
           postIts: response.data // Utiliser directement les données du backend
         }));
       } else {
-        log.debug('Aucun post-it trouvé pour cette analyse', { analysisId });
+        log.debug($t('states.aucunPostItTrouvePourCetteAnalyse'), { analysisId });
         workingBackwardsStore.update(state => ({
           ...state,
           postIts: []
         }));
       }
     } catch (error) {
-      log.error('Erreur lors du chargement des post-its', error, { analysisId });
+      log.error($t('states.erreurLorsDuChargementDesPostIts'), error, { analysisId });
       workingBackwardsStore.update(state => ({
         ...state,
         error: error instanceof Error ? error.message : 'Erreur inconnue'
@@ -305,9 +305,9 @@ export const workingBackwardsActions = {
   /**
    * Créer un nouveau post-it
    */
-  async createPostIt(request: CreateWorkingBackwardsPostItRequest): Promise<WorkingBackwardsPostIt | null> {
-    try {
-      log.debug('Création d\'un nouveau post-it', { request });
+  async createPostIt(): Promise<boolean> {
+    return false;
+  });
       
       const response = await workingBackwardsService.createPostIt(request);
       
@@ -322,7 +322,7 @@ export const workingBackwardsActions = {
       }
       
       if (postItData) {
-        log.info('Post-it créé', { postItId: postItData.id, analysisId: request.analysisId });
+        log.info($t('common.postItCree'), { postItId: postItData.id, analysisId: request.analysisId });
         
         workingBackwardsStore.update(state => {
           // Ajouter le nouveau post-it à la fin (il sera le plus récent)
@@ -335,11 +335,11 @@ export const workingBackwardsActions = {
         
         return postItData;
       } else {
-        log.error('Réponse API invalide pour post-it', null, { response });
-        throw new Error('Erreur lors de la création du post-it');
+        log.error($t('common.reponseApiInvalidePourPostIt'), null, { response });
+        throw new Error($t('states.erreurLorsDeLaCreationDuPostIt'));
       }
     } catch (error) {
-      log.error('Erreur lors de la création du post-it', error, { request });
+      log.error($t('states.erreurLorsDeLaCreationDuPostIt'), error, { request });
       workingBackwardsStore.update(state => ({
         ...state,
         error: error instanceof Error ? error.message : 'Erreur inconnue'
@@ -351,9 +351,9 @@ export const workingBackwardsActions = {
   /**
    * Mettre à jour un post-it
    */
-  async updatePostIt(request: UpdateWorkingBackwardsPostItRequest): Promise<void> {
-    try {
-      log.debug('Mise à jour du post-it', { request });
+  async updatePostIt(): Promise<boolean> {
+    return false;
+  });
       
       const response = await workingBackwardsService.updatePostIt(request);
       
@@ -368,7 +368,7 @@ export const workingBackwardsActions = {
       }
       
       if (postItData) {
-        log.info('Post-it mis à jour', { postItId: postItData.id });
+        log.info($t('common.postItMisAJour'), { postItId: postItData.id });
         
         workingBackwardsStore.update(state => ({
           ...state,
@@ -377,11 +377,11 @@ export const workingBackwardsActions = {
           )
         }));
       } else {
-        log.error('Réponse API invalide pour mise à jour post-it', null, { response });
-        throw new Error('Erreur lors de la mise à jour du post-it');
+        log.error($t('common.reponseApiInvalidePourMiseAJourPostIt'), null, { response });
+        throw new Error($t('states.erreurLorsDeLaMiseAJourDuPostIt'));
       }
     } catch (error) {
-      log.error('Erreur lors de la mise à jour du post-it', error, { request });
+      log.error($t('states.erreurLorsDeLaMiseAJourDuPostIt'), error, { request });
       workingBackwardsStore.update(state => ({
         ...state,
         error: error instanceof Error ? error.message : 'Erreur inconnue'
@@ -392,25 +392,25 @@ export const workingBackwardsActions = {
   /**
    * Supprimer un post-it
    */
-  async deletePostIt(id: string): Promise<void> {
-    try {
-      log.debug('Suppression du post-it', { postItId: id });
+  async deletePostIt(): Promise<boolean> {
+    return false;
+  });
       
       const response = await workingBackwardsService.deletePostIt(id);
       
-      log.debug('Réponse API deletePostIt', { response, responseType: typeof response });
+      log.debug($t('common.reponseApiDeletepostit'), { response, responseType: typeof response });
       
       // Pour les suppressions, l'API retourne généralement un 204 No Content
       // Ce qui se traduit par une réponse vide (null/undefined) côté client
       // C'est un succès normal pour une suppression
-      log.info('Post-it supprimé (204 No Content)', { postItId: id });
+      log.info($t('common.postItSupprime204NoContent'), { postItId: id });
       
       workingBackwardsStore.update(state => ({
         ...state,
         postIts: state.postIts.filter(postIt => postIt.id !== id)
       }));
     } catch (error) {
-      log.error('Erreur lors de la suppression du post-it', error, { postItId: id });
+      log.error($t('states.erreurLorsDeLaSuppressionDuPostIt'), error, { postItId: id });
       workingBackwardsStore.update(state => ({
         ...state,
         error: error instanceof Error ? error.message : 'Erreur inconnue'
@@ -444,11 +444,11 @@ export const workingBackwardsActions = {
           )
         }));
       } else {
-        log.error('Réponse API invalide pour vote', null, { response });
-        throw new Error('Erreur lors du vote');
+        log.error($t('common.reponseApiInvalidePourVote'), null, { response });
+        throw new Error($t('states.erreurLorsDuVote'));
       }
     } catch (error) {
-      log.error('Erreur lors du vote', { error, postItId: id });
+      log.error($t('states.erreurLorsDuVote'), { error, postItId: id });
       workingBackwardsStore.update(state => ({
         ...state,
         error: error instanceof Error ? error.message : 'Erreur inconnue'
@@ -482,11 +482,11 @@ export const workingBackwardsActions = {
           )
         }));
       } else {
-        log.error('Réponse API invalide pour retrait vote', null, { response });
-        throw new Error('Erreur lors du retrait du vote');
+        log.error($t('common.reponseApiInvalidePourRetraitVote'), null, { response });
+        throw new Error($t('states.erreurLorsDuRetraitDuVote'));
       }
     } catch (error) {
-      log.error('Erreur lors du retrait du vote', { error, postItId: id });
+      log.error($t('states.erreurLorsDuRetraitDuVote'), { error, postItId: id });
       workingBackwardsStore.update(state => ({
         ...state,
         error: error instanceof Error ? error.message : 'Erreur inconnue'

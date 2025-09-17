@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { RoadmapConfig } from '$lib/types/solution-matrix';
 
-describe('RoadmapTabWrapper', () => {
+describe($t('domains.roadmaptabwrapper'), () => {
   const mockBusinessPlanId = 'bp-123';
   const mockRoadmap: RoadmapConfig = {
     startQuarter: 'Q1 2024',

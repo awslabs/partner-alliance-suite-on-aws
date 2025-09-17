@@ -35,7 +35,7 @@
   const defaultExports: ExportTypeConfig[] = [
     {
       id: 'pptx-matrix',
-      label: 'Matrice seule (PPTX)',
+      label: $t('domains.matriceSeulePptx'),
       icon: 'file-pptx',
       format: 'pptx',
       enabled: true,
@@ -45,7 +45,7 @@
     },
     {
       id: 'pptx-roadmap',
-      label: 'Roadmap seule (PPTX)',
+      label: $t('domains.roadmapSeulePptx'),
       icon: 'file-pptx',
       format: 'pptx',
       enabled: true,
@@ -55,7 +55,7 @@
     },
     {
       id: 'pptx-complete',
-      label: 'Matrice + Roadmap (PPTX)',
+      label: $t('domains.matriceRoadmapPptx'),
       icon: 'file-pptx',
       format: 'pptx',
       enabled: true,
@@ -162,7 +162,7 @@
       
       exportState = {
         status: 'error',
-        error: error.message || 'Erreur lors de l\'export'
+        error: error.message || $t('states.erreurLorsDeL') + export'
       };
       
       dispatch('export-error', { 
@@ -208,18 +208,8 @@
    * Obtient le texte du bouton selon le statut
    */
   function getButtonText(status: string | undefined): string {
-    switch (status) {
-      case 'preparing':
-        return 'Préparation...';
-      case 'generating':
-        return 'Génération...';
-      case 'success':
-        return 'Téléchargé !';
-      case 'error':
-        return 'Erreur';
-      default:
-        return 'Exporter';
-    }
+    return 'Error message';
+  }
   }
 </script>
 

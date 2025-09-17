@@ -23,24 +23,24 @@ describe('ActionBar Accessibility Implementation', () => {
     mockActions = [
       {
         type: 'back',
-        tooltip: 'Retour',
+        tooltip: $t('common.actions.back'),
         onClick: vi.fn()
       },
       {
         type: 'edit',
-        tooltip: 'Modifier',
+        tooltip: $t('common.actions.edit'),
         onClick: vi.fn(),
-        ariaLabel: 'Modifier cet élément'
+        ariaLabel: $t('actions.modifierCetElement')
       },
       {
         type: 'delete',
-        tooltip: 'Supprimer',
+        tooltip: $t('common.actions.delete'),
         onClick: vi.fn(),
         disabled: true
       },
       {
         type: 'save',
-        tooltip: 'Sauvegarder',
+        tooltip: $t('common.actions.save'),
         onClick: vi.fn(),
         loading: true
       }
@@ -60,7 +60,7 @@ describe('ActionBar Accessibility Implementation', () => {
     });
 
     // Vérifier les labels spécifiques
-    expect(getAriaLabel(mockActions[0])).toBe('Retour'); // Utilise tooltip
+    expect(getAriaLabel(mockActions[0])).toBe($t('actions.retour')); // Utilise tooltip
     expect(getAriaLabel(mockActions[1])).toBe('Modifier cet élément'); // Utilise ariaLabel custom
   });
 
@@ -180,7 +180,7 @@ describe('ActionBar Accessibility Implementation', () => {
     // Test avec ID personnalisé
     const customAction: ActionConfig = {
       type: 'edit',
-      tooltip: 'Modifier',
+      tooltip: $t('navigation.breadcrumbs.edit'),
       onClick: vi.fn(),
       testId: 'custom-edit-button'
     };
@@ -192,7 +192,7 @@ describe('ActionBar Accessibility Implementation', () => {
   test('provides proper group structure for screen readers', () => {
     const groupAttributes = {
       role: 'group',
-      'aria-label': 'Actions disponibles',
+      'aria-label': $t('common.actions.availableActions'),
       'data-test-id': 'action-bar'
     };
 
@@ -253,7 +253,7 @@ describe('ActionBar Accessibility Implementation', () => {
     // Action avec états multiples (disabled ET loading)
     const conflictedAction: ActionConfig = {
       type: 'save',
-      tooltip: 'Sauvegarder',
+      tooltip: $t('common.save'),
       onClick: vi.fn(),
       disabled: true,
       loading: true

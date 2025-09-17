@@ -360,15 +360,15 @@ export function useTabPerformance(options: TabPerformanceOptions = {}) {
     const recommendations: string[] = [];
     
     if (metrics.averageLoadTime > 2000) {
-      recommendations.push('Considérez activer le préchargement pour améliorer les temps de chargement');
+      recommendations.push($t('states.considerezActiverLePrechargementPourAmeliorerLesTempsDeChargement'));
     }
     
     if (metrics.cacheHitRate < 50) {
-      recommendations.push('Le taux de cache est faible, vérifiez la configuration du cache');
+      recommendations.push($t('common.leTauxDeCacheEstFaibleVerifiezLaConfigurationDuCache'));
     }
     
     if (metrics.errorRate > 10) {
-      recommendations.push('Taux d\'erreur élevé, vérifiez la connectivité et la stabilité des services');
+      recommendations.push('Taux d);
     }
     
     return recommendations;

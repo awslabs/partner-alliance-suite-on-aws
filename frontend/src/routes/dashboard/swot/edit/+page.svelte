@@ -6,6 +6,7 @@
   import { useBusinessPlanNavigation } from "$lib/hooks/useNavigation";
   import PageHeader from "$lib/components/ui/PageHeader.svelte";
   import { createSwotActions } from "$lib/components/ui/ActionBar/contexts";
+  import { _, translate } from '$lib/i18n';
   import Icon from "$lib/components/ui/Icon.svelte";
   import { SwotEditor } from "$lib/components/swot";
   import type { SwotData } from "$lib/types/swot.types";
@@ -93,12 +94,12 @@
         })),
       };
 
-      logger.info("Données SWOT chargées pour édition", {
+      logger.info(translate('domains.donneesSwotChargeesPourEdition'), {
         businessPlanId,
         itemCount: swotResponse.items.length,
       });
     } catch (error) {
-      logger.error("Erreur lors du chargement des données SWOT", error, {
+      logger.error(translate('states.erreurLorsDuChargementDesDonneesSwot'), error, {
         businessPlanId,
       });
       swotError = $_('domains.swot.messages.loadingAnalysis');
@@ -131,7 +132,7 @@
 
   onMount(async () => {
     if (!businessPlanId) {
-      logger.error("Business Plan ID manquant");
+      logger.error(translate('domains.businessPlanIdManquant'));
       await goto("/dashboard/business-plan");
       return;
     }
@@ -152,7 +153,7 @@
       return;
     }
 
-    logger.info("💾 Début sauvegarde SWOT", { businessPlanId });
+    logger.info(translate('domains.debutSauvegardeSwot'), { businessPlanId });
 
     try {
       isSaving = true;
@@ -191,7 +192,7 @@
 
           if (existingItem) {
             // Mettre à jour l'élément existant
-            logger.info("🔄 Mise à jour élément SWOT", { 
+            logger.info(translate('domains.miseAJourElementSwot'), { 
               id: existingItem.id, 
               title: item.text,
               url: `${window.location.origin}/api/swot/items/${existingItem.id}`
@@ -201,17 +202,17 @@
               await SwotService.update(existingItem.id, {
                 title: item.text,
                 description: item.text,
-                actionPlan: item.actionPlan && item.actionPlan.trim() ? item.actionPlan : "À définir",
+                actionPlan: item.actionPlan && item.actionPlan.trim() ? item.actionPlan : translate('common.aDefinir'),
                 position: existingItem.position,
               });
-              logger.info("✅ Élément SWOT mis à jour avec succès", { id: existingItem.id });
+              logger.info(translate('states.elementSwotMisAJourAvecSucces'), { id: existingItem.id });
             } catch (updateError) {
-              logger.error("❌ Erreur mise à jour élément SWOT", updateError);
+              logger.error(translate('states.erreurMiseAJourElementSwot'), updateError);
               throw updateError;
             }
           } else {
             // Créer un nouvel élément
-            logger.info("🆕 Création élément SWOT", { 
+            logger.info(translate('domains.creationElementSwot'), { 
               businessPlanId, 
               category: category.key, 
               title: item.text,
@@ -224,12 +225,12 @@
                 category: category.key,
                 title: item.text,
                 description: item.text,
-                actionPlan: item.actionPlan && item.actionPlan.trim() ? item.actionPlan : "À définir",
+                actionPlan: item.actionPlan && item.actionPlan.trim() ? item.actionPlan : translate('common.aDefinir'),
                 position: { x: i * 100, y: 50 },
               });
-              logger.info("✅ Élément SWOT créé avec succès", { id: newItem.id });
+              logger.info(translate('states.elementSwotCreeAvecSucces'), { id: newItem.id });
             } catch (createError) {
-              logger.error("❌ Erreur création élément SWOT", createError);
+              logger.error(translate('states.erreurCreationElementSwot'), createError);
               throw createError;
             }
           }
@@ -241,25 +242,25 @@
             validItems.length,
           );
           for (const itemToDelete of itemsToDelete) {
-            logger.info("🗑️ Suppression élément SWOT", { 
+            logger.info(translate('domains.suppressionElementSwot'), { 
               id: itemToDelete.id,
               url: `${window.location.origin}/api/swot/items/${itemToDelete.id}`
             });
             
             try {
               await SwotService.delete(itemToDelete.id);
-              logger.info("✅ Élément SWOT supprimé avec succès", { id: itemToDelete.id });
+              logger.info(translate('states.elementSwotSupprimeAvecSucces'), { id: itemToDelete.id });
             } catch (deleteError) {
-              logger.error("❌ Erreur suppression élément SWOT", deleteError);
+              logger.error(translate('states.erreurSuppressionElementSwot'), deleteError);
               throw deleteError;
             }
           }
         }
       }
 
-      logger.info("💾 Sauvegarde SWOT réussie", { businessPlanId });
+      logger.info(translate('domains.sauvegardeSwotReussie'), { businessPlanId });
     } catch (error) {
-      logger.error("❌ Erreur lors de la sauvegarde SWOT:", error);
+      logger.error(translate('states.erreurLorsDeLaSauvegardeSwot'), error);
       swotError = $_('common.messages.saveError');
     } finally {
       isSaving = false;
@@ -275,12 +276,12 @@
       // Invalider le cache des données SWOT pour forcer le rechargement
       const { tabDataManager } = await import('$lib/services/tab-data-manager.service');
       tabDataManager.invalidateCache(businessPlanId, 'swot');
-      logger.info("🔄 Cache SWOT invalidé", { businessPlanId });
+      logger.info(translate('domains.cacheSwotInvalide'), { businessPlanId });
       
       // Retourner à la page du business plan après sauvegarde finale
       await handleSaveAndReturn();
     } catch (error) {
-      logger.error("Erreur lors de la sauvegarde finale:", error);
+      logger.error(translate('states.erreurLorsDeLaSauvegardeFinale'), error);
     }
   };
 
@@ -297,7 +298,7 @@
   <PageHeader
     title={$_('domains.swot.title')}
     subtitle={$currentBusinessPlan
-      ? "Analysez les forces, faiblesses, opportunités et menaces de votre business plan"
+      ? translate('domains.analysezLesForcesFaiblessesOpportunitesEtMenacesDeVotreBusinessPlan')
       : ""}
     {breadcrumbItems}
     {actions}

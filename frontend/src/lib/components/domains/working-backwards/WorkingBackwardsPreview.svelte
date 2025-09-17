@@ -39,7 +39,7 @@
     try {
       await workingBackwardsActions.loadAnalysisByCvpId(cvpId);
     } catch (error) {
-      logger.error("Erreur lors du chargement:", error);
+      logger.error($t('states.erreurLorsDuChargement'), error);
     } finally {
       isLoading = false;
     }

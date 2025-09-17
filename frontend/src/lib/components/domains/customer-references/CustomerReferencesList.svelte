@@ -120,7 +120,7 @@
             <Icon name="users" size="xl" className="mx-auto text-base-content/30" />
             <h1 class="text-2xl font-bold">{$_('domains.customerReferences.messages.noReferences')}</h1>
             <p class="py-6 text-base-content/70">
-              {$_('domains.customerReferences.messages.noReferencesDescription')}
+              {$_($t('forms.domainsCustomerreferencesMessagesNoreferencesdescription'))}
             </p>
             <a href="/dashboard/customer-references/create" class="btn btn-primary">
               <Icon name="plus" size="sm" />
@@ -138,11 +138,11 @@
               <th>{$_('domains.customerReferences.list.headers.companyProject')}</th>
               <th>{$_('domains.customerReferences.list.headers.contact')}</th>
               <th>{$_('domains.customerReferences.list.headers.industry')}</th>
-              <th>{$_('domains.customerReferences.list.headers.awsServices')}</th>
+              <th>{$_($t('common.domainsCustomerreferencesListHeadersAwsservices'))}</th>
               <th>{$_('domains.customerReferences.list.headers.status')}</th>
               <th>{$_('domains.customerReferences.list.headers.visibility')}</th>
-              <th>{$_('domains.customerReferences.list.headers.publishedDate')}</th>
-              <th>{$_('domains.customerReferences.list.headers.createdDate')}</th>
+              <th>{$_($t('forms.domainsCustomerreferencesListHeadersPublisheddate'))}</th>
+              <th>{$_($t('forms.domainsCustomerreferencesListHeadersCreateddate'))}</th>
               <th>{$_('domains.customerReferences.list.headers.actions')}</th>
             </tr>
           </thead>
@@ -174,7 +174,7 @@
                       <div class="text-xs opacity-40">{reference.contactPerson.email}</div>
                     </div>
                   {:else}
-                    <div class="text-sm opacity-50">{$_('domains.customerReferences.list.noContact')}</div>
+                    <div class="text-sm opacity-50">{$_($t('common.domainsCustomerreferencesListNocontact'))}</div>
                   {/if}
                 </td>
                 <td>
@@ -186,7 +186,7 @@
                       <div class="badge badge-outline badge-xs">{service}</div>
                     {/each}
                     {#if reference.services.length > 2}
-                      <div class="badge badge-neutral badge-xs">{$_('domains.customerReferences.list.moreServices', { values: { count: reference.services.length - 2 } })}</div>
+                      <div class="badge badge-neutral badge-xs">{$_($t('common.domainsCustomerreferencesListMoreservices'), { values: { count: reference.services.length - 2 } })}</div>
                     {/if}
                   </div>
                 </td>

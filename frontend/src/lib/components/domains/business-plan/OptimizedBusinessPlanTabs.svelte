@@ -72,24 +72,24 @@
   const tabs = [
     {
       id: 'swot' as const,
-      label: 'SWOT',
+      label: $t('navigation.plan.swot'),
       icon: 'chart-bar',
       hasContent: businessPlan.hasSwot,
-      description: 'Analyse des forces, faiblesses, opportunités et risques'
+      description: $t('common.analyseDesForcesFaiblessesOpportunitesEtRisques')
     },
     {
       id: 'matrix' as const,
-      label: 'Matrice',
+      label: $t('navigation.plan.matrix'),
       icon: 'table',
       hasContent: businessPlan.hasMatrix,
-      description: 'Matrice des solutions croisant gammes et clients'
+      description: $t('domains.matriceDesSolutionsCroisantGammesEtClients')
     },
     {
       id: 'roadmap' as const,
-      label: 'Roadmap',
+      label: $t('domains.roadmap'),
       icon: 'calendar',
       hasContent: businessPlan.hasRoadmap,
-      description: 'Planification temporelle des initiatives'
+      description: $t('common.planificationTemporelleDesInitiatives')
     }
   ];
 
@@ -314,7 +314,7 @@
         {/if}
         
         {#if isTabPreloaded(tab.id)}
-          <div class="badge badge-info badge-xs ml-1" title="Préchargé">⚡</div>
+          <div class="badge badge-info badge-xs ml-1" title=$t('common.precharge')>⚡</div>
         {/if}
 
         {#if $performanceState.isLoading && activeTab === tab.id}

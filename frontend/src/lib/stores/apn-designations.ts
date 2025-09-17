@@ -179,11 +179,11 @@ export const apnDesignationsByStatus = derived(
   apnDesignationsStore,
   ($store) => {
     const byStatus: Record<APNDesignationStatus, APNDesignation[]> = {
-      'à démarrer': [],
+      $t('common.aDemarrer'): [],
       'en cours': [],
       'soumise': [],
-      'passée': [],
-      'archivée': []
+      $t('common.passee'): [],
+      $t('common.archivee'): []
     };
 
     $store.items.forEach(item => {
@@ -200,9 +200,9 @@ export const apnDesignationsByType = derived(
   ($store) => {
     const byType: Record<APNDesignationType, APNDesignation[]> = {
       'Competency': [],
-      'Service Delivery': [],
+      $t('common.serviceDelivery'): [],
       'MSP': [],
-      'Service Ready': []
+      $t('common.serviceReady'): []
     };
 
     $store.items.forEach(item => {
@@ -221,7 +221,7 @@ export const apnDesignationsToRenew = derived(
     threeMonthsFromNow.setMonth(threeMonthsFromNow.getMonth() + 3);
 
     return $store.items.filter(item => {
-      if (!item.dateRenouvellement || item.statut !== 'passée') return false;
+      if (!item.dateRenouvellement || item.statut !== $t('common.passee')) return false;
       const renewalDate = new Date(item.dateRenouvellement);
       return renewalDate <= threeMonthsFromNow;
     });
@@ -274,11 +274,11 @@ export const apnDesignationsActions = {
         sortOrder: params?.sortOrder || state.sortOrder
       }));
     } catch (error) {
-      logger.error("Erreur chargement désignations APN:", error);
+      logger.error("Error loading APN designations:", error);
       apnDesignationsStore.update(state => ({
         ...state,
         loading: false,
-        error: error instanceof Error ? error.message : 'Erreur inconnue'
+        error: error instanceof Error ? error.message : $t('common.messages.unknownError')
       }));
     }
   },
@@ -295,7 +295,7 @@ export const apnDesignationsActions = {
         throw new Error('Désignation APN introuvable');
       }
     } catch (error) {
-      logger.error("Erreur chargement désignation APN:", error);
+      logger.error("Error loading APN designation:", error);
       selectedApnDesignation.set(null);
       throw error;
     }
@@ -321,7 +321,7 @@ export const apnDesignationsActions = {
         throw new Error('Erreur lors de la création');
       }
     } catch (error) {
-      logger.error("Erreur création désignation APN:", error);
+      logger.error("Error creating APN designation:", error);
       apnDesignationsOperations.update(ops => ({ ...ops, creating: false }));
       throw error;
     }
@@ -354,7 +354,7 @@ export const apnDesignationsActions = {
         throw new Error('Erreur lors de la mise à jour');
       }
     } catch (error) {
-      logger.error("Erreur mise à jour désignation APN:", error);
+      logger.error("Error updating APN designation:", error);
       apnDesignationsOperations.update(ops => ({ ...ops, updating: false }));
       throw error;
     }
@@ -384,7 +384,7 @@ export const apnDesignationsActions = {
         throw new Error('Erreur lors de la suppression');
       }
     } catch (error) {
-      logger.error("Erreur suppression désignation APN:", error);
+      logger.error("Error deleting APN designation:", error);
       apnDesignationsOperations.update(ops => ({ ...ops, deleting: false }));
       throw error;
     }
@@ -408,7 +408,7 @@ export const apnDesignationsActions = {
         }
       }));
     } catch (error) {
-      logger.error("Erreur recherche désignations APN:", error);
+      logger.error($t('states.erreurRechercheDesignationsApn'), error);
       throw error;
     }
   },
@@ -426,7 +426,7 @@ export const apnDesignationsActions = {
       
       apnDesignationsOperations.update(ops => ({ ...ops, loadingStats: false }));
     } catch (error) {
-      logger.error("Erreur chargement statistiques:", error);
+      logger.error($t('states.erreurChargementStatistiques'), error);
       apnDesignationsOperations.update(ops => ({ ...ops, loadingStats: false }));
     }
   },
@@ -444,7 +444,7 @@ export const apnDesignationsActions = {
       
       apnDesignationsOperations.update(ops => ({ ...ops, loadingMetadata: false }));
     } catch (error) {
-      logger.error("Erreur chargement métadonnées:", error);
+      logger.error($t('states.erreurChargementMetadonnees'), error);
       apnDesignationsOperations.update(ops => ({ ...ops, loadingMetadata: false }));
     }
   },
@@ -468,7 +468,7 @@ export const apnDesignationsActions = {
         throw new Error('Erreur lors du changement de statut');
       }
     } catch (error) {
-      logger.error("Erreur changement statut:", error);
+      logger.error($t('states.erreurChangementStatut'), error);
       throw error;
     }
   },
@@ -492,7 +492,7 @@ export const apnDesignationsActions = {
         throw new Error('Erreur lors de la planification du renouvellement');
       }
     } catch (error) {
-      logger.error("Erreur planification renouvellement:", error);
+      logger.error($t('states.erreurPlanificationRenouvellement'), error);
       throw error;
     }
   },
@@ -500,9 +500,9 @@ export const apnDesignationsActions = {
   // Archiver une désignation
   async archiveApnDesignation(id: string) {
     try {
-      return await this.changeStatus(id, 'archivée');
+      return await this.changeStatus(id, $t('common.archivee'));
     } catch (error) {
-      logger.error("Erreur archivage désignation:", error);
+      logger.error($t('states.erreurArchivageDesignation'), error);
       throw error;
     }
   },
@@ -629,12 +629,9 @@ export const apnDesignationsUtils = {
 
   // Formater une date
   formatDate(dateString?: string): string {
-    if (!dateString) return 'Non définie';
-    
-    try {
-      return new Date(dateString).toLocaleDateString('fr-FR');
-    } catch {
-      return 'Date invalide';
+    return 'Error message';
+  } catch {
+      return $t('common.forms.invalidDate');
     }
   }
 };

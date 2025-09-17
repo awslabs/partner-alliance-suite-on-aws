@@ -17,9 +17,9 @@
         "$lib/components/narrative/NarrativeBlock.svelte"
       );
       NarrativeBlock = module.default;
-      logger.debug("NarrativeBlock chargé avec succès");
+      logger.debug($t('states.narrativeblockChargeAvecSucces'));
     } catch (error) {
-      logger.error("Erreur lors du chargement du NarrativeBlock", error);
+      logger.error($t('states.erreurLorsDuChargementDuNarrativeblock'), error);
     } finally {
       narrativeBlockLoading = false;
     }
@@ -58,7 +58,7 @@
 
   onMount(() => {
     if (cvpId) {
-      logger.debug("Chargement de la page CVP", { cvpId });
+      logger.debug($t('states.chargementDeLaPageCvp'), { cvpId });
       cvpActions.loadCVP(cvpId);
     }
   });
@@ -94,7 +94,7 @@
 
   async function loadPackagedOffering(offeringId: string) {
     if (loadingOffering || loadedOfferingId === offeringId) {
-      logger.debug("Chargement déjà en cours ou déjà chargé pour offering", {
+      logger.debug($t('states.chargementDejaEnCoursOuDejaChargePourOffering'), {
         offeringId,
       });
       return;
@@ -110,14 +110,14 @@
       if (response.success && response.data) {
         packagedOffering = response.data;
         loadedOfferingId = offeringId;
-        logger.info("Offre packagée chargée", {
+        logger.info($t('common.offrePackageeChargee'), {
           offeringId,
           offeringName: response.data.name,
         });
       } else {
         packagedOffering = null;
         loadedOfferingId = offeringId; // Marquer comme tenté même en cas d'échec
-        logger.debug("Aucune offre packagée trouvée", { offeringId });
+        logger.debug($t('states.aucuneOffrePackageeTrouvee'), { offeringId });
       }
     } catch (error) {
       logger.error("Erreur lors du chargement de l'offre packagée", error, {
@@ -156,7 +156,7 @@
         await cvpActions.deleteCVP($selectedCVP.id);
         goto("/dashboard/cvp");
       } catch (error) {
-        logger.error("Erreur lors de la suppression CVP", error, { cvpId });
+        logger.error($t('states.erreurLorsDeLaSuppressionCvp'), error, { cvpId });
       } finally {
         deleteLoading = false;
       }
@@ -198,7 +198,7 @@
     const analysis = $workingBackwardsStore.currentAnalysis;
 
     if (!analysis) {
-      logger.debug("Aucune analyse Working Backwards à supprimer", { cvpId });
+      logger.debug($t('actions.aucuneAnalyseWorkingBackwardsASupprimer'), { cvpId });
       return;
     }
 
@@ -275,7 +275,7 @@
 
   // Callback pour la génération de narrative CVP (simplifié)
   const handleNarrativeGenerated = (narrative: Narrative) => {
-    logger.info("Narrative CVP généré avec succès", {
+    logger.info($t('states.narrativeCvpGenereAvecSucces'), {
       narrativeId: narrative.id,
       narrativeVersion: narrative.version,
       cvpId: $selectedCVP?.id,
@@ -287,7 +287,7 @@
 
   // Callback pour la suppression de narrative CVP (simplifié)
   const handleNarrativeDeleted = () => {
-    logger.info("Narrative CVP supprimé avec succès", {
+    logger.info($t('states.narrativeCvpSupprimeAvecSucces'), {
       cvpId: $selectedCVP?.id,
       cvpTitle: $selectedCVP?.title,
     });
@@ -295,7 +295,7 @@
 
   // Callback pour gérer les erreurs du composant NarrativeBlock
   const handleNarrativeError = (error: string) => {
-    logger.error("Erreur dans le composant NarrativeBlock", {
+    logger.error($t('states.erreurDansLeComposantNarrativeblock'), {
       error,
       cvpId: $selectedCVP?.id,
     });
@@ -303,7 +303,7 @@
 
   // Logging des données disponibles pour le debugging (simplifié)
   $: if ($selectedCVP?.id && $workingBackwardsStore.currentAnalysis) {
-    logger.debug("Données CVP et Working Backwards chargées", {
+    logger.debug($t('domains.donneesCvpEtWorkingBackwardsChargees'), {
       cvpId: $selectedCVP.id,
       cvpTitle: $selectedCVP.title,
       hasWorkingBackwards: !!$workingBackwardsStore.currentAnalysis,
@@ -327,7 +327,7 @@
 
 <svelte:head>
   <title>
-    {$selectedCVP ? `${$selectedCVP.title} - CVP` : "CVP"} - Partner Alliance Suite on AWS
+    {$selectedCVP ? `${$selectedCVP.title} - CVP` : $t('navigation.plan.cvp')} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
@@ -457,7 +457,7 @@
                         >{$_('domains.cvp.narrative.needMoreData')}</strong
                       >
                       <ul class="list-disc list-inside mt-2">
-                        {#if !$selectedCVP}<li>CVP</li>{/if}
+                        {#if !$selectedCVP}<li></li>{/if}
                         {#if !$workingBackwardsStore.currentAnalysis}<li>
                             Analyse Working Backwards
                           </li>{/if}
@@ -469,7 +469,7 @@
                   </p>
                   <div class="flex flex-col sm:flex-row gap-3 justify-center">
                     <a
-                      href="/dashboard/cvp/{$selectedCVP?.id}/working-backwards"
+                      href={$t('domains.dashboardCvpSelectedcvpIdWorkingBackwards')}
                       class="btn btn-primary btn-sm shadow-none"
                     >
                       <Icon name="pencil" size="sm" />
@@ -507,7 +507,7 @@
       <div>
         <h3 class="font-bold">{$_('domains.cvp.messages.notFound')}</h3>
         <div class="text-xs">
-          {$_('domains.cvp.messages.notFoundDescription')}
+          {$_($t('domains.domainsCvpMessagesNotfounddescription'))}
         </div>
       </div>
     </div>

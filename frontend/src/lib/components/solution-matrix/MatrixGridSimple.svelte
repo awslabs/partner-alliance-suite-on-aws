@@ -169,7 +169,7 @@
         <button
           on:click={handleResetVotes}
           class="p-1 text-red-600 hover:bg-red-50 rounded transition-colors text-xs"
-          title="Réinitialiser tous les votes"
+          title=$t('common.reinitialiserTousLesVotes')
         >
           Reset votes
         </button>
@@ -186,12 +186,12 @@
               on:keydown={handleKeydown}
               on:blur={saveVertical}
               class="flex-1 px-2 py-1 text-sm border-2 border-blue-500 rounded focus:outline-none"
-              placeholder="Nom du groupe de clients"
+              placeholder=$t('forms.nomDuGroupeDeClients')
             />
-            <button on:click={saveVertical} class="p-1 text-green-600 hover:bg-green-50 rounded" aria-label="Sauvegarder">
+            <button on:click={saveVertical} class="p-1 text-green-600 hover:bg-green-50 rounded" aria-label=$t('common.actions.save')>
               <Icon name="check" size="xs" />
             </button>
-            <button on:click={cancelVerticalEdit} class="p-1 text-gray-600 hover:bg-gray-50 rounded" aria-label="Annuler">
+            <button on:click={cancelVerticalEdit} class="p-1 text-gray-600 hover:bg-gray-50 rounded" aria-label=$t('common.actions.cancel')>
               <Icon name="x" size="xs" />
             </button>
           </div>
@@ -209,8 +209,8 @@
                   <button
                     on:click={() => startEditingVertical(index)}
                     class="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
-                    title="Modifier"
-                    aria-label="Modifier le groupe de clients"
+                    title={$t('common.actions.edit')}
+                    aria-label=$t('actions.modifierLeGroupeDeClients')
                   >
                     <Icon name="edit" size="xs" />
                   </button>
@@ -218,8 +218,8 @@
                     <button
                       on:click={() => removeVertical(index)}
                       class="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
-                      title="Supprimer"
-                      aria-label="Supprimer le groupe de clients"
+                      title={$t('common.actions.delete')}
+                      aria-label=$t('actions.supprimerLeGroupeDeClients')
                     >
                       <Icon name="trash" size="xs" />
                     </button>
@@ -254,13 +254,13 @@
               on:keydown={handleKeydown}
               on:blur={saveHorizontal}
               class="w-full px-2 py-1 text-sm border-2 border-blue-500 rounded focus:outline-none text-center"
-              placeholder="Nom de la gamme de services"
+              placeholder=$t('forms.nomDeLaGammeDeServices')
             />
             <div class="flex gap-1">
-              <button on:click={saveHorizontal} class="p-1 text-green-600 hover:bg-green-50 rounded" aria-label="Sauvegarder">
+              <button on:click={saveHorizontal} class="p-1 text-green-600 hover:bg-green-50 rounded" aria-label$t('common.actions.save')>
                 <Icon name="check" size="xs" />
               </button>
-              <button on:click={cancelHorizontalEdit} class="p-1 text-gray-600 hover:bg-gray-50 rounded" aria-label="Annuler">
+              <button on:click={cancelHorizontalEdit} class="p-1 text-gray-600 hover:bg-gray-50 rounded" aria-label$t('common.actions.cancel')>
                 <Icon name="x" size="xs" />
               </button>
             </div>
@@ -280,8 +280,8 @@
                   <button
                     on:click={() => startEditingHorizontal(horizontalIndex)}
                     class="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
-                    title="Modifier"
-                    aria-label="Modifier la gamme de services"
+                    title$t('common.actions.edit')
+                    aria-label=$t('actions.modifierLaGammeDeServices')
                   >
                     <Icon name="edit" size="xs" />
                   </button>
@@ -289,8 +289,8 @@
                     <button
                       on:click={() => removeHorizontal(horizontalIndex)}
                       class="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
-                      title="Supprimer"
-                      aria-label="Supprimer la gamme de services"
+                      title$t('common.actions.delete')
+                      aria-label=$t('actions.supprimerLaGammeDeServices')
                     >
                       <Icon name="trash" size="xs" />
                     </button>

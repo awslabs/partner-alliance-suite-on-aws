@@ -92,7 +92,7 @@ export class NavigationService {
     try {
       localStorage.setItem('businessPlan_navigationContext', JSON.stringify(context));
     } catch (error) {
-      logger.error("Impossible de sauvegarder le contexte de navigation:", error);
+      logger.error($t('actions.impossibleDeSauvegarderLeContexteDeNavigation'), error);
     }
   }
 
@@ -116,7 +116,7 @@ export class NavigationService {
       
       return context;
     } catch (error) {
-      logger.error("Impossible de récupérer le contexte de navigation:", error);
+      logger.error($t('common.impossibleDeRecupererLeContexteDeNavigation'), error);
       this.clearBusinessPlanContext();
       return null;
     }
@@ -128,7 +128,7 @@ export class NavigationService {
     try {
       localStorage.removeItem('businessPlan_navigationContext');
     } catch (error) {
-      logger.error("Impossible d'effacer le contexte de navigation:", error);
+      logger.error($t('common.impossibleDEffacerLeContexteDeNavigation'), error);
     }
   }
 
@@ -172,15 +172,15 @@ export class NavigationService {
   static generateBreadcrumb(businessPlanTitle: string, tab?: string): Array<{ label: string; href?: string }> {
     const breadcrumb = [
       { label: 'Dashboard', href: '/dashboard' },
-      { label: 'Business Plans', href: '/dashboard/business-plan' },
+      { label: $t('navigation.plan.businessPlans'), href: '/dashboard/business-plan' },
       { label: businessPlanTitle }
     ];
 
     if (tab) {
       const tabLabels: Record<string, string> = {
-        swot: 'SWOT',
-        matrix: 'Matrice',
-        roadmap: 'Roadmap'
+        swot: $t('navigation.plan.swot'),
+        matrix: $t('navigation.plan.matrix'),
+        roadmap: $t('domains.roadmap')
       };
       breadcrumb.push({ label: tabLabels[tab] || tab.charAt(0).toUpperCase() + tab.slice(1) });
     }

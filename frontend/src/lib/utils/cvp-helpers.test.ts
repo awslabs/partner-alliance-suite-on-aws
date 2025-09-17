@@ -10,10 +10,10 @@ import {
 } from './cvp-helpers';
 import type { CVP, WorkingBackwardsAnalysis, WorkingBackwardsPostIt, WorkingBackwardsQuestion, PackagedOffering } from '$lib/types/domains.types';
 
-describe('CVP Helpers - Narrative Integration Tests', () => {
+describe($t('domains.cvpHelpersNarrativeIntegrationTests'), () => {
   const mockCVP: CVP = {
     id: 'cvp-123',
-    title: 'Test CVP',
+    title: $t('domains.testCvp'),
     status: 'active',
     packagedOfferingId: 'offering-123',
     createdAt: '2024-01-01T00:00:00Z',
@@ -27,7 +27,7 @@ describe('CVP Helpers - Narrative Integration Tests', () => {
     version: '1.0',
     description: 'Test offering description',
     category: 'Migration',
-    services: ['Service 1', 'Service 2'],
+    services: [$t('common.service1'), $t('common.service2')],
     features: ['Feature 1', 'Feature 2'],
     benefits: ['Benefit 1', 'Benefit 2'],
     targetAudience: ['Enterprise'],
@@ -150,7 +150,7 @@ describe('CVP Helpers - Narrative Integration Tests', () => {
     });
   });
 
-  describe('validateCVPNarrativePrerequisites', () => {
+  describe($t('domains.validatecvpnarrativeprerequisites'), () => {
     const completePostIts = [
       createMockPostIt('1', 'customer', 'Enterprise customers with cloud migration needs'),
       createMockPostIt('2', 'problem', 'Complex migration processes taking too long'),

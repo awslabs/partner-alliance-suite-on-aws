@@ -13,6 +13,7 @@
   import { customerReferencesService } from "$lib/services/customer-references.service";
   import { logger } from "$lib/utils/logger";
   import Icon from "$lib/components/ui/Icon.svelte";
+  import { _, translate } from '$lib/i18n';
 
   export let content: CellContent;
   export let verticalIndex: number;
@@ -55,7 +56,7 @@
         availableOfferings = response.data;
       }
     } catch (error) {
-      logger.error("Erreur lors du chargement des offres packagées", { error });
+      logger.error($t('states.erreurLorsDuChargementDesOffresPackagees'), { error });
       availableOfferings = [];
     } finally {
       loadingOfferings = false;
@@ -83,7 +84,7 @@
       }
     } catch (error) {
       logger.error(
-        "Erreur lors de la recherche des références clients",
+        $t('states.erreurLorsDeLaRechercheDesReferencesClients'),
         error,
         { query },
       );
@@ -370,7 +371,7 @@
       on:click|stopPropagation
       on:keydown|stopPropagation
       role="dialog"
-      aria-label="Édition du contenu de la cellule"
+      aria-label={$t('common.editionDuContenuDeLaCellule')}
       tabindex="-1"
     >
       {#if showAddMenu}
@@ -504,8 +505,8 @@
           {:else}
             <div class="text-center py-4 text-gray-500 text-sm">
               {referenceSearchQuery.trim() !== ""
-                ? "Aucune référence trouvée"
-                : "Tapez au moins 2 caractères pour rechercher"}
+                ? $t('states.aucuneReferenceTrouvee')
+                : $t('common.tapezAuMoins2CaracteresPourRechercher')}
             </div>
           {/if}
 
@@ -523,7 +524,7 @@
         <div class="flex flex-col gap-3">
           <h4 class="text-sm font-medium text-gray-700">
             {editingTextId
-              ? "Modifier la description :"
+              ? $t('actions.modifierLaDescription')
               : "Nouvelle description :"}
           </h4>
 
@@ -542,7 +543,7 @@
               on:click|stopPropagation={saveTextChanges}
               class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
             >
-              {editingTextId ? "Modifier" : "Ajouter"}
+              {editingTextId ? $t('common.actions.edit') : "Ajouter"}
             </button>
             <button
               type="button"
@@ -569,8 +570,8 @@
                   <button
                     class="p-1 text-yellow-700 hover:bg-yellow-200 rounded transition-colors"
                     on:click|stopPropagation={() => startEditingText(textItem)}
-                    title="Modifier"
-                    aria-label="Modifier le texte"
+                    title={translate('common.actions.edit')}
+                    aria-label={translate('actions.modifierLeTexte')}
                   >
                     <Icon name="edit" size="xs" />
                   </button>
@@ -578,8 +579,8 @@
                     class="p-1 text-yellow-700 hover:bg-yellow-200 rounded transition-colors"
                     on:click|stopPropagation={() =>
                       removeCustomText(textItem.id)}
-                    title="Supprimer"
-                    aria-label="Supprimer le texte"
+                    title={$t('common.actions.delete')}
+                    aria-label=$t('actions.supprimerLeTexte')
                   >
                     <Icon name="trash" size="xs" />
                   </button>
@@ -607,7 +608,7 @@
                   class="p-1 text-purple-700 hover:bg-purple-200 rounded transition-colors"
                   on:click|stopPropagation={() =>
                     removeLinkedEntity("offering", offering.id)}
-                  title="Supprimer"
+                  title$t('common.actions.delete')
                   aria-label="Supprimer l'offre packagée"
                 >
                   <Icon name="trash" size="xs" />
@@ -635,8 +636,8 @@
                   class="p-1 text-green-700 hover:bg-green-200 rounded transition-colors"
                   on:click|stopPropagation={() =>
                     removeLinkedEntity("reference", reference.id)}
-                  title="Supprimer"
-                  aria-label="Supprimer la référence client"
+                  title={$t('actions.supprimer')}
+                  aria-label=$t('actions.supprimerLaReferenceClient')
                 >
                   <Icon name="trash" size="xs" />
                 </button>

@@ -203,7 +203,7 @@
     switch (fieldName) {
       case 'name':
         if (!value.trim()) return 'Le nom de l\'entreprise est obligatoire';
-        if (value.trim().length < 2) return 'Le nom doit faire au moins 2 caractères';
+        if (value.trim().length < 2) return $t('forms.leNomDoitFaireAuMoins2Caracteres');
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_NAME_LENGTH) {
           return `Le nom ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_NAME_LENGTH} caractères`;
         }
@@ -243,7 +243,7 @@
         if (value) {
           const numValue = parseFloat(value);
           if (isNaN(numValue) || numValue < 0) {
-            return 'Le chiffre d\'affaires doit être un nombre positif';
+            return 'Le chiffre d;
           }
           if (numValue > ENTERPRISE_FORM_CONSTANTS.MAX_REVENUE) {
             return `Le chiffre d\'affaires ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_REVENUE}`;
@@ -255,7 +255,7 @@
         if (value) {
           const numValue = parseInt(value);
           if (isNaN(numValue) || numValue < 1) {
-            return 'Le nombre d\'employés doit être un nombre entier positif';
+            return 'Le nombre d;
           }
           if (numValue > ENTERPRISE_FORM_CONSTANTS.MAX_EMPLOYEES) {
             return `Le nombre d\'employés ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_EMPLOYEES}`;
@@ -405,12 +405,8 @@
    * Obtenir le label d'une taille d'entreprise
    */
   function getSizeLabel(size: EnterpriseSize): string {
-    const labels: Record<EnterpriseSize, string> = {
-      'TPE': 'Très Petite Entreprise (TPE)',
-      'PME': 'Petite et Moyenne Entreprise (PME)',
-      'ETI': 'Entreprise de Taille Intermédiaire (ETI)',
-      'Grande Entreprise': 'Grande Entreprise'
-    };
+    return 'Error message';
+  };
     return labels[size] || size;
   }
 
@@ -418,12 +414,8 @@
    * Obtenir la description d'une taille d'entreprise
    */
   function getSizeDescription(size: EnterpriseSize): string {
-    const descriptions: Record<EnterpriseSize, string> = {
-      'TPE': 'Moins de 10 salariés',
-      'PME': '10 à 249 salariés',
-      'ETI': '250 à 4999 salariés',
-      'Grande Entreprise': '5000 salariés et plus'
-    };
+    return 'Error message';
+  };
     return descriptions[size] || '';
   }
 </script>
@@ -455,7 +447,7 @@
               <input
                 type="text"
                 class="grow"
-                placeholder="Ex: Ma Super Entreprise"
+                placeholder={$t('common.exMaSuperEntreprise')}
                 bind:value={formState.name}
                 on:input={(e) => handleFieldChange('name', e.currentTarget.value)}
                 disabled={formState.isSubmitting || loading}
@@ -640,7 +632,7 @@
               <span class="label-text whitespace-nowrap min-w-48 mt-1">Siège social</span>
               <textarea
                 class="grow resize-none"
-                placeholder="Ex: 123 Rue de la Paix, 75001 Paris, France"
+                placeholder={$t('common.ex123RueDeLaPaix75001ParisFrance')}
                 rows="2"
                 bind:value={formState.headquarters}
                 on:input={(e) => handleFieldChange('headquarters', e.currentTarget.value)}
@@ -706,7 +698,7 @@
               <span class="label-text whitespace-nowrap min-w-48 mt-1">Description de l'entreprise</span>
               <textarea
                 class="grow resize-none"
-                placeholder="Décrivez votre entreprise, ses activités, sa mission..."
+                placeholder={$t('common.decrivezVotreEntrepriseSesActivitesSaMission')}
                 rows="3"
                 maxlength={ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH}
                 bind:value={formState.description}
@@ -737,7 +729,7 @@
               <span class="label-text whitespace-nowrap min-w-48 mt-1">Stratégie d'entreprise</span>
               <textarea
                 class="grow resize-none"
-                placeholder="Ex: Devenir leader des solutions cloud pour PME en France d'ici 2027..."
+                placeholder={$t('common.exDevenirLeaderDesSolutionsCloudPourPmeEnFranceDIci2027')}
                 rows="3"
                 maxlength={ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH}
                 bind:value={formState.strategy}
@@ -783,7 +775,7 @@
       {#if formState.isSubmitting || loading}
         <LoadingSpinner size="sm" />
       {/if}
-      {isEditMode ? 'Modifier' : 'Créer'}
+      {isEditMode ? $t('common.actions.edit') : $t('common.actions.create')}
     </button>
   </div>
 </form>

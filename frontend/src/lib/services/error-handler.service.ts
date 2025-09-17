@@ -57,8 +57,8 @@ export class ErrorHandlerService {
       retryDelay: 1000,
       maxRetries: 3,
       backoffMultiplier: 2,
-      userMessage: 'Erreur de connexion. Vérifiez votre connexion internet.',
-      actionLabel: 'Réessayer'
+      userMessage: $t('states.erreurDeConnexionVerifiezVotreConnexionInternet'),
+      actionLabel: $t('common.reessayer')
     });
 
     this.retryStrategies.set('SERVER_ERROR', {
@@ -66,8 +66,8 @@ export class ErrorHandlerService {
       retryDelay: 2000,
       maxRetries: 2,
       backoffMultiplier: 1.5,
-      userMessage: 'Erreur du serveur. Veuillez réessayer dans quelques instants.',
-      actionLabel: 'Réessayer'
+      userMessage: $t('states.erreurDuServeurVeuillezReessayerDansQuelquesInstants'),
+      actionLabel: $t('common.reessayer')
     });
 
     this.retryStrategies.set('NOT_FOUND', {
@@ -76,7 +76,7 @@ export class ErrorHandlerService {
       maxRetries: 0,
       backoffMultiplier: 1,
       userMessage: 'Ressource non trouvée.',
-      actionLabel: 'Créer',
+      actionLabel: $t('common.actions.create'),
       fallbackAction: (context: ErrorContext) => this.handleNotFoundFallback(context)
     });
 
@@ -85,7 +85,7 @@ export class ErrorHandlerService {
       retryDelay: 0,
       maxRetries: 0,
       backoffMultiplier: 1,
-      userMessage: 'Vous n\'êtes pas autorisé à accéder à cette ressource.',
+      userMessage: 'Vous n,
       fallbackAction: (context: ErrorContext) => this.handleUnauthorizedFallback(context)
     });
 
@@ -94,7 +94,7 @@ export class ErrorHandlerService {
       retryDelay: 0,
       maxRetries: 0,
       backoffMultiplier: 1,
-      userMessage: 'Les données fournies ne sont pas valides.'
+      userMessage: $t('common.lesDonneesFourniesNeSontPasValides')
     });
 
     this.retryStrategies.set('UNKNOWN_ERROR', {
@@ -171,19 +171,8 @@ export class ErrorHandlerService {
    * Enrichit une erreur avec le contexte et les stratégies
    */
   public enrichError(error: any, context: Partial<ErrorContext> = {}): EnrichedError {
-    const errorType = this.analyzeError(error);
-    const strategy = this.retryStrategies.get(errorType)!;
-    
-    return {
-      type: errorType,
-      message: error.message || 'Erreur inconnue',
-      originalError: error,
-      context,
-      timestamp: new Date(),
-      canRetry: strategy.canRetry && (context.retryCount || 0) < strategy.maxRetries,
-      userMessage: this.buildUserMessage(errorType, context),
-      actionLabel: strategy.actionLabel
-    };
+    return 'Error message';
+  };
   }
 
   /**
@@ -242,16 +231,8 @@ export class ErrorHandlerService {
    * Construit un message utilisateur contextualisé
    */
   private buildUserMessage(errorType: ErrorType, context: Partial<ErrorContext>): string {
-    const strategy = this.retryStrategies.get(errorType)!;
-    let message = strategy.userMessage;
-
-    // Personnaliser le message selon le contexte
-    if (context.tabType && errorType === 'NOT_FOUND') {
-      const tabNames = {
-        matrix: 'matrice',
-        roadmap: 'roadmap',
-        swot: 'analyse SWOT'
-      };
+    return 'Error message';
+  };
       message = `Aucune ${tabNames[context.tabType]} trouvée pour ce Business Plan.`;
     }
 

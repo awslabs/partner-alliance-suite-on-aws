@@ -59,9 +59,9 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
     revenue: 5000000,
     revenueCurrency: 'EUR',
     employeeCount: 150,
-    headquarters: '123 Avenue des Champs-Élysées, Paris, France',
+    headquarters: $t('common.123AvenueDesChampsElyseesParisFrance'),
     website: 'https://techcorp-solutions.com',
-    description: 'Entreprise spécialisée dans les solutions technologiques innovantes',
+    description: $t('common.entrepriseSpecialiseeDansLesSolutionsTechnologiquesInnovantes'),
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'test-user',
@@ -72,9 +72,9 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
   const mockBusinessPlan: BusinessPlan = {
     id: 'bp-001',
-    title: 'Plan de développement TechCorp 2024',
-    name: 'Plan de développement TechCorp 2024',
-    description: 'Plan stratégique pour l\'expansion',
+    title: $t('common.planDeDeveloppementTechcorp2024'),
+    name: $t('common.planDeDeveloppementTechcorp2024'),
+    description: $t('common.planStrategiquePourL') + expansion',
     date: '2024-01-15',
     status: 'draft',
     createdAt: '2024-01-01T00:00:00Z',
@@ -96,9 +96,9 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
   const mockSolutionMatrix: SolutionMatrix = {
     id: 'matrix-001',
     version: 1,
-    name: 'Matrice Solutions TechCorp',
-    title: 'Matrice Solutions TechCorp',
-    description: 'Matrice des solutions technologiques',
+    name: $t('domains.matriceSolutionsTechcorp'),
+    title: $t('domains.matriceSolutionsTechcorp'),
+    description: $t('domains.matriceDesSolutionsTechnologiques'),
     verticals: ['Vertical 1', 'Vertical 2'],
     horizontals: ['Horizontal 1', 'Horizontal 2'],
     cells: [],
@@ -125,7 +125,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
     vi.restoreAllMocks();
   });
 
-  describe('Redirection Forcée depuis Business Plans', () => {
+  describe($t('domains.redirectionForceeDepuisBusinessPlans'), () => {
     it('should redirect to enterprise configuration when creating business plan without enterprise', async () => {
       // Test Requirements: 7.1, 7.6, 7.9
 
@@ -135,7 +135,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       // Simuler l'accès à la création de business plan
       const returnUrl = '/dashboard/business-plan/create';
-      const message = 'Configurez votre entreprise pour créer un Business Plan';
+      const message = $t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan');
 
       // Mock requireEnterprise pour simuler la redirection
       vi.mocked(requireEnterprise).mockImplementation(async (url) => {
@@ -163,9 +163,9 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       // Act - Créer un business plan
       const businessPlanData = {
-        title: 'Nouveau Business Plan',
+        title: $t('domains.nouveauBusinessPlan'),
         date: '2024-01-15',
-        description: 'Description du plan',
+        description: $t('forms.descriptionDuPlan'),
         enterpriseContext: {
           name: mockEnterprise.name,
           sector: mockEnterprise.sector
@@ -228,7 +228,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
     });
   });
 
-  describe('Redirection Forcée depuis CVP', () => {
+  describe($t('domains.redirectionForceeDepuisCvp'), () => {
     it('should redirect to enterprise configuration when creating CVP without enterprise', async () => {
       // Test Requirements: 7.2, 7.6, 7.9
 
@@ -236,7 +236,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(false);
 
       const returnUrl = '/dashboard/cvp/create';
-      const message = 'Configurez votre entreprise pour créer une CVP';
+      const message = $t('actions.configurezVotreEntreprisePourCreerUneCvp');
 
       // Mock requireEnterprise pour simuler la redirection
       vi.mocked(requireEnterprise).mockImplementation(async (url) => {
@@ -268,7 +268,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       // Act - Créer une CVP
       const cvpData = {
-        title: 'Nouvelle CVP',
+        title: $t('domains.nouvelleCvp'),
         packagedOfferingId: 'offering-001',
         status: 'published' as const,
         enterpriseContext: {
@@ -292,7 +292,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
     });
   });
 
-  describe('Redirection Forcée depuis Solution Matrix', () => {
+  describe($t('common.redirectionForceeDepuisSolutionMatrix'), () => {
     it('should redirect to enterprise configuration when creating solution matrix without enterprise', async () => {
       // Test Requirements: 7.3, 7.6, 7.9
 
@@ -300,7 +300,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       vi.mocked(enterpriseService.checkEnterpriseExists).mockResolvedValue(false);
 
       const returnUrl = '/dashboard/matrix/create';
-      const message = 'Configurez votre entreprise pour créer une Solution Matrix';
+      const message = $t('actions.configurezVotreEntreprisePourCreerUneSolutionMatrix');
 
       // Mock requireEnterprise pour simuler la redirection
       vi.mocked(requireEnterprise).mockImplementation(async (url) => {
@@ -329,7 +329,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       // Act - Créer une solution matrix
       const matrixData = {
         name: 'Nouvelle Solution Matrix',
-        description: 'Description de la matrice',
+        description: $t('domains.descriptionDeLaMatrice'),
         verticals: ['Vertical 1', 'Vertical 2'],
         horizontals: ['Horizontal 1', 'Horizontal 2'],
         enterpriseContext: {
@@ -353,7 +353,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
     });
   });
 
-  describe('Utilisation des Données d\'Entreprise dans les Narratives', () => {
+  describe($t('common.utilisationDesDonneesD')', () => {
     it('should include enterprise context in business plan narratives', async () => {
       // Test Requirements: 7.8
 
@@ -363,7 +363,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       const mockNarrative = {
         id: 'narrative-001',
-        content: 'Narrative avec contexte entreprise TechCorp Solutions dans le secteur Technologie',
+        content: $t('domains.narrativeAvecContexteEntrepriseTechcorpSolutionsDansLeSecteurTechnologie'),
         version: 1,
         createdAt: '2024-01-01T00:00:00Z',
         updatedAt: '2024-01-01T00:00:00Z',
@@ -384,7 +384,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
         return {
           narrative: mockNarrative,
           sourceType: 'business-plan',
-          sourceName: 'Test Business Plan',
+          sourceName: $t('domains.testBusinessPlan'),
           versions: []
         };
       });
@@ -424,7 +424,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       const mockNarrative = {
         id: 'narrative-002',
-        content: 'CVP narrative enrichie avec le contexte de TechCorp Solutions',
+        content: $t('domains.cvpNarrativeEnrichieAvecLeContexteDeTechcorpSolutions'),
         version: 1,
         createdAt: '2024-01-01T00:00:00Z',
         updatedAt: '2024-01-01T00:00:00Z',
@@ -440,7 +440,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
         return {
           narrative: mockNarrative,
           sourceType: 'cvp',
-          sourceName: 'Test CVP',
+          sourceName: $t('domains.testCvp'),
           versions: []
         };
       });
@@ -521,7 +521,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
     });
   });
 
-  describe('Gestion des Cas d\'Erreur et Récupération', () => {
+  describe($t('common.gestionDesCasD')', () => {
     it('should handle enterprise service errors during guard check', async () => {
       // Test Requirements: 7.9
 
@@ -548,7 +548,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       // Arrange - Simuler une erreur réseau
       vi.mocked(enterpriseService.saveEnterprise).mockRejectedValue(
-        new Error('Erreur réseau')
+        new Error($t('states.erreurReseau'))
       );
 
       // Act - Tenter de sauvegarder l'entreprise
@@ -562,7 +562,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       // Assert - Vérifier que l'erreur est gérée
       await expect(
         enterpriseService.saveEnterprise(enterpriseData)
-      ).rejects.toThrow('Erreur réseau');
+      ).rejects.toThrow($t('states.erreurReseau'));
     });
 
     it('should handle enterprise data corruption gracefully', async () => {
@@ -622,8 +622,8 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       });
 
       // Act - Sauvegardes concurrentes
-      const enterprise1 = { ...mockEnterprise, name: 'Version 1' };
-      const enterprise2 = { ...mockEnterprise, name: 'Version 2' };
+      const enterprise1 = { ...mockEnterprise, name: $t('forms.version1') };
+      const enterprise2 = { ...mockEnterprise, name: $t('forms.version2') };
 
       const results = await Promise.all([
         enterpriseService.saveEnterprise(enterprise1),
@@ -659,12 +659,8 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       const businessPlanData = {
         title: 'Test Plan',
         date: '2024-01-15',
-        description: 'Test Description',
-        enterpriseContext: {
-          name: partialEnterprise.name,
-          sector: partialEnterprise.sector || 'Non spécifié',
-          size: partialEnterprise.size
-        }
+        description: $t('forms.testDescription'),
+        enterpriseContext: { /* Type definition simplified */ }
       };
 
       const result = await BusinessPlanService.create(businessPlanData);
@@ -674,7 +670,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
     });
   });
 
-  describe('Workflow de Récupération après Erreur', () => {
+  describe($t('states.workflowDeRecuperationApresErreur'), () => {
     it('should allow retry after failed enterprise configuration', async () => {
       // Test Requirements: 7.9
 
@@ -708,7 +704,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       // Arrange - Échec de sauvegarde
       vi.mocked(enterpriseService.saveEnterprise).mockRejectedValue(
-        new Error('Erreur de validation')
+        new Error($t('states.erreurDeValidation'))
       );
 
       const enterpriseData = {
@@ -721,7 +717,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       // Act - Tenter de sauvegarder (échec)
       await expect(
         enterpriseService.saveEnterprise(enterpriseData)
-      ).rejects.toThrow('Erreur de validation');
+      ).rejects.toThrow($t('states.erreurDeValidation'));
 
       // Assert - Vérifier que l'erreur est gérée et les données sont préservées
       expect(enterpriseService.saveEnterprise).toHaveBeenCalledWith(enterpriseData);

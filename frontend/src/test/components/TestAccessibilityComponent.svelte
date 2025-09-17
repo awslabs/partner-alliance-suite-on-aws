@@ -34,7 +34,7 @@
 
   function announceLanguageChange(newLocale: string) {
     const announcement = newLocale === 'fr' 
-      ? 'Langue changée vers français'
+      ? $t('common.langueChangeeVersFrancais')
       : 'Language changed to English';
     
     // Simuler une annonce pour lecteur d'écran
@@ -58,7 +58,7 @@
   }
 
   function handleCreate() {
-    const message = currentLocale === 'fr' ? 'Élément créé' : 'Item created';
+    const message = currentLocale === 'fr' ? $t('common.elementCree') : 'Item created';
     
     // Simuler une action de création
     const feedback = document.getElementById('action-feedback');
@@ -110,7 +110,7 @@
 {#if showLandmarks}
   <div class="landmarks-demo">
     <header role="banner">
-      <h1>{$_('accessibility.siteTitle', { default: currentLocale === 'fr' ? 'Titre du site' : 'Site Title' })}</h1>
+      <h1>{$_('accessibility.siteTitle', { default: currentLocale === 'fr' ? $t('forms.titreDuSite') : 'Site Title' })}</h1>
     </header>
     
     <nav role="navigation" aria-label={$_('accessibility.mainNavigation', { default: currentLocale === 'fr' ? 'Navigation principale' : 'Main navigation' })}>
@@ -122,7 +122,7 @@
     
     <main role="main" id="main-content" tabindex="-1">
       <h2>{$_('accessibility.mainContent', { default: currentLocale === 'fr' ? 'Contenu principal' : 'Main Content' })}</h2>
-      <p>{$_('accessibility.mainContentDescription', { default: currentLocale === 'fr' ? 'Ceci est le contenu principal de la page.' : 'This is the main content of the page.' })}</p>
+      <p>{$_($t('forms.accessibilityMaincontentdescription'), { default: currentLocale === 'fr' ? $t('common.ceciEstLeContenuPrincipalDeLaPage') : 'This is the main content of the page.' })}</p>
     </main>
     
     <footer role="contentinfo">
@@ -222,12 +222,12 @@
 {#if showScreenReaderContent}
   <div class="screen-reader-demo">
     <button 
-      aria-label={currentLocale === 'fr' ? 'Créer un nouvel élément' : 'Create new item'}
+      aria-label={currentLocale === 'fr' ? $t('actions.creerUnNouvelElement') : 'Create new item'}
       class="primary-button"
     >
       <span aria-hidden="true">+</span>
       <span class="sr-only">
-        {currentLocale === 'fr' ? 'Créer un nouvel élément' : 'Create new item'}
+        {currentLocale === 'fr' ? $t('actions.creerUnNouvelElement') : 'Create new item'}
       </span>
     </button>
     
@@ -258,14 +258,14 @@
   <div class="voice-commands-demo">
     <button 
       data-voice-command={currentLocale === 'fr' ? 'créer' : 'create'}
-      aria-label={currentLocale === 'fr' ? 'Créer (commande vocale: créer)' : 'Create (voice command: create)'}
+      aria-label={currentLocale === 'fr' ? $t('actions.creerCommandeVocaleCreer') : 'Create (voice command: create)'}
     >
       {$_('common.actions.create')}
     </button>
     
     <button 
       data-voice-command={currentLocale === 'fr' ? 'modifier' : 'edit'}
-      aria-label={currentLocale === 'fr' ? 'Modifier (commande vocale: modifier)' : 'Edit (voice command: edit)'}
+      aria-label={currentLocale === 'fr' ? $t('actions.modifierCommandeVocaleModifier') : 'Edit (voice command: edit)'}
     >
       {$_('common.actions.edit')}
     </button>

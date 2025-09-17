@@ -41,7 +41,7 @@
 
   // Dépiler un post-it spécifique
   function unstackPostIt(postItId: string) {
-    logger.debug("StackMenu: unstackPostIt appelé pour", { postItId });
+    logger.debug($t('common.stackmenuUnstackpostitAppelePour'), { postItId });
     dispatch('unstack', { postItId });
     logger.debug("Action performed");
     closeMenu();
@@ -49,7 +49,7 @@
 
   // Dépiler tous les post-its
   function unstackAll() {
-    logger.debug("StackMenu: unstackAll appelé pour parent", { parentId: stackParent.id });
+    logger.debug($t('common.stackmenuUnstackallAppelePourParent'), { parentId: stackParent.id });
     dispatch('unstackAll', { parentId: stackParent.id });
     logger.debug("Action performed");
     closeMenu();
@@ -183,7 +183,7 @@
         <button
           class="btn btn-xs btn-ghost"
           on:click={closeMenu}
-          title="Fermer"
+          title=$t('common.actions.close')
         >
           <Icon name="x-mark" size="sm" />
         </button>
@@ -258,7 +258,7 @@
                 class="btn btn-xs btn-ghost text-orange-600 hover:bg-orange-100"
                 disabled={isUnstacking || isReordering}
                 on:click={() => unstackPostIt(postIt.id)}
-                title="Dépiler ce post-it"
+                title=$t('common.depilerCePostIt')
               >
                 {#if isUnstacking}
                   <span class="loading loading-spinner loading-xs"></span>
@@ -278,7 +278,7 @@
         class="btn btn-xs btn-error w-full"
         disabled={isUnstacking || isReordering}
         on:click={unstackAll}
-        title="Dépiler tous les post-its"
+        title=$t('common.depilerTousLesPostIts')
       >
         {#if isUnstacking}
           <span class="loading loading-spinner loading-xs"></span>

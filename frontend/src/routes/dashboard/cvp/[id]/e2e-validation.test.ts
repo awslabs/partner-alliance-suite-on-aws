@@ -12,7 +12,7 @@ vi.mock('$lib/services/narrative.service');
 vi.mock('$lib/services/bedrock.service');
 vi.mock('$lib/services/packaged-offerings.service');
 
-describe('CVP Narratives - End-to-End Validation (Service Level)', () => {
+describe($t('domains.cvpNarrativesEndToEndValidationServiceLevel'), () => {
   // Test data setup
   const mockCVP: CVP = {
     id: 'cvp-e2e-validation',
@@ -166,7 +166,7 @@ describe('CVP Narratives - End-to-End Validation (Service Level)', () => {
     customerReferenceIds: ['ref-1', 'ref-2'],
     deliverables: ['Analytics Dashboard', 'ML Models', 'Documentation'],
     duration: { min: 3, max: 6, unit: 'months' },
-    pricing: { model: 'custom', description: 'Contact for pricing' },
+    pricing: { /* Type definition simplified */ },
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'user-e2e-validation'
@@ -266,7 +266,7 @@ For more information about the Enterprise AI Analytics Platform:
     vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
       narratives: [],
       sourceType: 'cvp',
-      sourceName: 'Test CVP'
+      sourceName: $t('domains.testCvp')
     });
     vi.mocked(narrativeService.downloadDocx).mockResolvedValue(undefined);
   });
@@ -275,7 +275,7 @@ For more information about the Enterprise AI Analytics Platform:
     vi.restoreAllMocks();
   });
 
-  describe('Sub-task 1: Créer une CVP de test avec analyse Working Backwards complète', () => {
+  describe($t('actions.subTask1CreerUneCvpDeTestAvecAnalyseWorkingBackwardsComplete'), () => {
     it('should validate complete CVP test data structure', () => {
       // Vérifier la structure de la CVP de test
       expect(mockCVP).toMatchObject({
@@ -374,7 +374,7 @@ For more information about the Enterprise AI Analytics Platform:
     });
   });
 
-  describe('Sub-task 2: Tester la génération de narrative avec différents modèles IA', () => {
+  describe($t('domains.subTask2TesterLaGenerationDeNarrativeAvecDifferentsModelesIa'), () => {
     it('should generate narrative with Claude 3.5 Sonnet v2', async () => {
       const narrativeResponse: NarrativeResponse = {
         narrative: { ...mockPressReleaseNarrative, id: 'narrative-claude-sonnet' },
@@ -386,7 +386,7 @@ For more information about the Enterprise AI Analytics Platform:
         createdBy: 'test-user'
       }],
         sourceType: 'cvp',
-        sourceName: 'Test CVP'
+        sourceName: $t('domains.testCvp')
       };
 
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue(narrativeResponse);
@@ -517,7 +517,7 @@ For more information about the Enterprise AI Analytics Platform:
     });
   });
 
-  describe('Sub-task 3: Vérifier le téléchargement DOCX avec format Press Release', () => {
+  describe($t('states.subTask3VerifierLeTelechargementDocxAvecFormatPressRelease'), () => {
     it('should validate Press Release format in narrative content', () => {
       const content = mockPressReleaseNarrative.content;
       
@@ -543,11 +543,11 @@ For more information about the Enterprise AI Analytics Platform:
     });
 
     it('should download DOCX with correct parameters', async () => {
-      await narrativeService.downloadDocx(mockPressReleaseNarrative, 'Test CVP Name');
+      await narrativeService.downloadDocx(mockPressReleaseNarrative, $t('domains.testCvpName'));
       
       expect(vi.mocked(narrativeService.downloadDocx)).toHaveBeenCalledWith(
         mockPressReleaseNarrative,
-        'Test CVP Name'
+        $t('domains.testCvpName')
       );
     });
 
@@ -571,7 +571,7 @@ For more information about the Enterprise AI Analytics Platform:
     });
   });
 
-  describe('Sub-task 4: Tester la gestion des versions et la navigation entre versions', () => {
+  describe($t('forms.subTask4TesterLaGestionDesVersionsEtLaNavigationEntreVersions'), () => {
     const multiVersionResponse: NarrativeResponse = {
       narrative: mockPressReleaseNarrative,
       versions: [
@@ -689,7 +689,7 @@ For more information about the Enterprise AI Analytics Platform:
     });
   });
 
-  describe('Sub-task 5: Valider la suppression de narratives et de leurs versions', () => {
+  describe($t('actions.subTask5ValiderLaSuppressionDeNarrativesEtDeLeursVersions'), () => {
     it('should delete narrative with all versions', async () => {
       vi.mocked(narrativeService.deleteNarrative).mockResolvedValue(undefined);
 
@@ -741,7 +741,7 @@ For more information about the Enterprise AI Analytics Platform:
 
     it('should validate deletion confirmation requirements', () => {
       // Vérifier que la suppression nécessite une confirmation explicite
-      const confirmationMessage = 'Êtes-vous sûr de vouloir supprimer ce narrative et toutes ses versions ? Cette action est irréversible.';
+      const confirmationMessage = $t('actions.etesVousSurDeVouloirSupprimerCeNarrativeEtToutesSesVersionsCetteActionEstIrreversible');
       
       expect(confirmationMessage).toContain('toutes ses versions');
       expect(confirmationMessage).toContain('irréversible');

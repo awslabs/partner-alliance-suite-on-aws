@@ -208,23 +208,23 @@ export function validateConfig(config: ValidationConfig): string[] {
   
   // Valider les seuils
   if (config.thresholds.minCompleteness < 0 || config.thresholds.minCompleteness > 100) {
-    errors.push('minCompleteness doit être entre 0 et 100');
+    errors.push('Translation needed');
   }
   
   if (config.thresholds.maxMissingKeys < 0) {
-    errors.push('maxMissingKeys doit être >= 0');
+    errors.push('Translation needed');
   }
   
   if (config.thresholds.maxOrphanedKeys < 0) {
-    errors.push('maxOrphanedKeys doit être >= 0');
+    errors.push('Translation needed');
   }
   
   if (config.thresholds.maxLoadTime <= 0) {
-    errors.push('maxLoadTime doit être > 0');
+    errors.push('Translation needed');
   }
   
   if (config.thresholds.maxSwitchTime <= 0) {
-    errors.push('maxSwitchTime doit être > 0');
+    errors.push('Translation needed');
   }
   
   // Valider les formats de rapport

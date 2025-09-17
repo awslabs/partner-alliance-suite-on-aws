@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
-  import { page } from '$app/stores';
   import { SolutionMatrixService } from '$lib/services';
   import { logger } from '$lib/utils/logger';
   import type { SolutionMatrix } from '$lib/types/solution-matrix';
@@ -10,7 +9,7 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { createMatrixActions } from '$lib/components/ui/ActionBar/contexts.js';
-  import { _ } from '$lib/i18n';
+  import { _, translate } from '$lib/i18n';
 
   // État
   let matrices: SolutionMatrix[] = [];
@@ -25,10 +24,10 @@
     try {
       const response = await SolutionMatrixService.list();
       matrices = response.data;
-      logger.info('Matrices chargées', { count: matrices.length });
+      logger.info(translate('domains.matricesChargees'), { count: matrices.length });
     } catch (err) {
-      logger.error('Erreur lors du chargement des matrices', err);
-      error = $_('domains.solutionMatrix.messages.loadingMatrices') || 'Impossible de charger les matrices';
+      logger.error(translate('states.erreurLorsDuChargementDesMatrices'), err);
+      error = $_('domains.solutionMatrix.messages.loadingError') || translate('domains.impossibleDeChargerLesMatrices');
     } finally {
       isLoading = false;
     }
@@ -76,7 +75,7 @@
 <div class="container mx-auto px-4 py-8">
 
   {#if isLoading}
-    <LoadingSpinner size="lg" text={$_('domains.solutionMatrix.messages.loadingMatrices')} />
+    <LoadingSpinner size="lg" text={$_('domains.solutionMatrix.messages.loading')} />
   {:else if error}
     <ErrorMessage message={error} />
     <div class="mt-4">

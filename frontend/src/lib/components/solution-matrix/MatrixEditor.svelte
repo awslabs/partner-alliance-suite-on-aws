@@ -9,6 +9,15 @@
   import type { SolutionMatrix, CellContent } from "$lib/types/solution-matrix";
   import MatrixGrid from "./MatrixGrid.svelte";
   import LoadingSpinner from "../ui/LoadingSpinner.svelte";
+  import { _, translate } from '$lib/i18n';
+    import { t } from "svelte-i18n";
+    import { t } from "svelte-i18n";
+    import { t } from "svelte-i18n";
+    import { t } from "svelte-i18n";
+    import { t } from "svelte-i18n";
+    import { t } from "svelte-i18n";
+    import { t } from "svelte-i18n";
+    import { t } from "svelte-i18n";
 
   // Props
   export let matrixId: string | null = null;
@@ -45,10 +54,10 @@
       const newMatrix: SolutionMatrix = {
         id: "",
         version: 1,
-        name: "Nouvelle Matrice",
+        name: $t('domains.nouvelleMatrice'),
         description: "",
-        verticals: ["Client Group 1", "Client Group 2", "Client Group 3"],
-        horizontals: ["Service Range 1", "Service Range 2", "Service Range 3"],
+        verticals: [$t('common.clientGroup1'), $t('common.clientGroup2'), $t('common.clientGroup3')],
+        horizontals: [$t('common.serviceRange1'), $t('common.serviceRange2'), $t('common.serviceRange3')],
         cells: Array(3)
           .fill(null)
           .map((_, h) =>
@@ -393,7 +402,7 @@
 <div class="matrix-editor">
   {#if $isLoading}
     <div class="loading-container">
-      <LoadingSpinner size="lg" text="Chargement de la matrice..." />
+      <LoadingSpinner size="lg" text={translate('states.chargementDeLaMatrice')} />
     </div>
   {:else if $matrixError}
     <div class="alert alert-error">

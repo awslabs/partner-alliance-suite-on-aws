@@ -124,9 +124,9 @@
 
   const getValidationStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
-      'completed': 'Terminé',
-      'in-progress': 'En cours',
-      'pending': 'En attente'
+      'completed': $t('common.states.completed'),
+      'in-progress': $t('common.states.inProgress'),
+      'pending': $t('common.states.pending')
     };
     return labels[status] || status;
   };
@@ -239,14 +239,14 @@
                 <a
                   href="/dashboard/customer-references/{reference.id}"
                   class="btn btn-ghost btn-sm"
-                  title="Voir la référence client"
+                  title=$t('common.voirLaReferenceClient')
                 >
                   <Icon name="eye" size="sm" />
                 </a>
                 <a
                   href="/dashboard/customer-references/{reference.id}/edit"
                   class="btn btn-ghost btn-sm"
-                  title="Modifier la référence client"
+                  title=$t('actions.modifierLaReferenceClient')
                 >
                   <Icon name="edit" size="sm" />
                 </a>
@@ -342,7 +342,7 @@
             <td>{designation.designation}</td>
           </tr>
           <tr>
-            <td>Statut</td>
+            <td></td>
             <td>
               <span class="badge {getStatusBadgeClassSmall(designation.statut)} badge-sm">
                 {getStatusLabel(designation.statut)}
@@ -367,7 +367,7 @@
             </tr>
           {/if}
           <tr>
-            <td>Références clients</td>
+            <td>{$t('common.referencesClients')}</td>
             <td>
               {(designation.customerReferenceIds || []).length} référence{(designation.customerReferenceIds || []).length > 1 ? 's' : ''}
             </td>
@@ -375,7 +375,7 @@
           <tr>
             <td>Offre packagée</td>
             <td>
-              {designation.packagedOfferingId ? 'Associée' : 'Aucune'}
+              {designation.packagedOfferingId ? $t('common.associee') : $t('states.aucune')}
             </td>
           </tr>
           <tr>

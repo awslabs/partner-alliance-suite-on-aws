@@ -27,7 +27,7 @@
       Roadmap
       {#if hasWorkstreams}
         <span class="badge badge-primary badge-sm ml-2">
-          {hasWorkstreams ? 'Configurée' : 'Vide'}
+          {hasWorkstreams ? $t('common.configuree') : $t('states.vide')}
         </span>
       {/if}
     </h2>
@@ -36,7 +36,7 @@
   {#if !readonly}
     <div class="join">
       <!-- Action d'information/aide -->
-      <div class="tooltip tooltip-bottom" data-tip="Aide sur la roadmap">
+      <div class="tooltip tooltip-bottom" data-tip=$t('navigation.aideSurLaRoadmap')>
         <button
           class="btn btn-ghost btn-sm join-item hover:bg-blue-50 hover:text-blue-600 shadow-none transition-all duration-200"
           on:click={handleShowHelp}

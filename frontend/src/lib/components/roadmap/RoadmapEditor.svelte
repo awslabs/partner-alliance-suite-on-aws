@@ -56,7 +56,7 @@
 
   // Supprimer un chantier
   const deleteWorkstream = (workstreamId: string) => {
-    if (confirm('Êtes-vous sûr de vouloir supprimer ce chantier ?')) {
+    if (confirm($t('actions.etesVousSurDeVouloirSupprimerCeChantier'))) {
       localRoadmap.workstreams = localRoadmap.workstreams.filter((w: RoadmapWorkstream) => w.id !== workstreamId);
     }
   };
@@ -85,7 +85,7 @@
     if (workstream) {
       const newActivity: RoadmapActivity = {
         id: `activity-${Date.now()}`,
-        name: 'Nouvelle activité',
+        name: $t('common.nouvelleActivite'),
         startDate: new Date().toISOString().split('T')[0],
         endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
         startQuarter: 'Q1 2026',
@@ -148,8 +148,8 @@
         workstreams: localRoadmap.workstreams
       });
     } catch (error) {
-      logger.error("Erreur lors de la sauvegarde:", error);
-      saveError = 'Erreur lors de la sauvegarde. Veuillez réessayer.';
+      logger.error($t('states.erreurLorsDeLaSauvegarde'), error);
+      saveError = $t('states.erreurLorsDeLaSauvegardeVeuillezReessayer');
     } finally {
       isSaving = false;
     }
@@ -311,7 +311,7 @@
                     <input 
                       type="text" 
                       class="input input-bordered input-xs w-24"
-                      placeholder="Métrique"
+                      placeholder={$t('common.metrique')}
                       bind:value={milestone.metric}
                     />
                     <button 

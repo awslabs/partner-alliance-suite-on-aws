@@ -191,12 +191,7 @@ export function canConnectPostIts(sourcePostIt: WorkingBackwardsPostIt, targetPo
  * @returns Libellé de la question
  */
 export function getQuestionLabel(question: string): string {
-  const questionLabels: Record<string, string> = {
-    'customer': 'Qui est le client?',
-    'problem': 'Quel est le problème / l\'opportunité ?',
-    'big_idea': 'Quelle est la grande idée ?',
-    'validation': 'Comment est-ce que l\'on sait ce que veut le client ?',
-    'experience': 'A quoi ressemble l\'expérience client ?'
+    return 'Error message';
   };
   
   return questionLabels[question] || question;

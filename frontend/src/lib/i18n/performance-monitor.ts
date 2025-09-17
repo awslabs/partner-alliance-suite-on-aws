@@ -194,14 +194,14 @@ export class I18nPerformanceMonitor {
       thresholdViolations.push(
         `Temps de changement de langue trop élevé: ${summary.averageLanguageSwitchTime.toFixed(2)}ms > ${this.thresholds.maxLanguageSwitchTime}ms`
       );
-      recommendations.push('Optimiser le chargement des fichiers de traduction');
+      recommendations.push('Translation needed');
     }
 
     if (summary.averageTranslationLoadTime > this.thresholds.maxTranslationLoadTime) {
       thresholdViolations.push(
         `Temps de chargement des traductions trop élevé: ${summary.averageTranslationLoadTime.toFixed(2)}ms > ${this.thresholds.maxTranslationLoadTime}ms`
       );
-      recommendations.push('Implémenter le lazy loading des traductions');
+      recommendations.push('Translation needed');
     }
 
     if (summary.averageComponentRenderTime > this.thresholds.maxComponentRenderTime) {
@@ -215,7 +215,7 @@ export class I18nPerformanceMonitor {
       thresholdViolations.push(
         `Taux de hit du cache trop faible: ${summary.cacheHitRate.toFixed(2)}% < ${this.thresholds.minCacheHitRate}%`
       );
-      recommendations.push('Améliorer la stratégie de mise en cache des traductions');
+      recommendations.push('Translation needed');
     }
 
     if (summary.errorRate > this.thresholds.maxErrorRate) {
@@ -226,7 +226,7 @@ export class I18nPerformanceMonitor {
     }
 
     if (summary.memoryTrend === 'increasing') {
-      recommendations.push('Surveiller les fuites mémoire potentielles');
+      recommendations.push('Translation needed');
     }
 
     return {
@@ -285,27 +285,11 @@ export class I18nPerformanceMonitor {
     }
   }
 
-  private checkThresholds(
-    operationType: 'languageSwitch' | 'translationLoad' | 'componentRender',
+  private checkThresholds(operationType: 'languageSwitch' | 'translationLoad' | 'componentRender',
     duration: number
   ): void {
-    let threshold: number;
-    let operationName: string;
-
-    switch (operationType) {
-      case 'languageSwitch':
-        threshold = this.thresholds.maxLanguageSwitchTime;
-        operationName = 'changement de langue';
-        break;
-      case 'translationLoad':
-        threshold = this.thresholds.maxTranslationLoadTime;
-        operationName = 'chargement de traduction';
-        break;
-      case 'componentRender':
-        threshold = this.thresholds.maxComponentRenderTime;
-        operationName = 'rendu de composant';
-        break;
-    }
+    return 'Error message';
+  }
 
     if (duration > threshold) {
       console.warn(

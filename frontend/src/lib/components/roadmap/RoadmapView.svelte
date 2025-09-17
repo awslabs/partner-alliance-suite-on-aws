@@ -3,6 +3,7 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import WorkstreamActions from './WorkstreamActions.svelte';
   import ActivityActions from './ActivityActions.svelte';
+  import { _, translate } from '$lib/i18n';
   import type { RoadmapConfig, RoadmapWorkstream, RoadmapActivity, RoadmapMilestone } from '$lib/types/solution-matrix';
 
   export let roadmap: RoadmapConfig;
@@ -190,7 +191,7 @@
 
   function removeWorkstream(workstreamId: string) {
     if (readonly) return;
-    if (confirm('Êtes-vous sûr de vouloir supprimer ce chantier ?')) {
+    if (confirm(translate('actions.etesVousSurDeVouloirSupprimerCeChantier'))) {
       dispatch('removeWorkstream', { workstreamId });
     }
   }
@@ -203,7 +204,7 @@
 
   function handleDeleteActivity(event: CustomEvent) {
     const { workstreamId, activityId } = event.detail;
-    if (confirm('Êtes-vous sûr de vouloir supprimer cette activité ?')) {
+    if (confirm(translate('actions.etesVousSurDeVouloirSupprimerCetteActivite'))) {
       dispatch('deleteActivity', { workstreamId, activityId });
     }
   }
@@ -324,10 +325,10 @@
   // Fonction pour obtenir le label du statut
   function getStatusLabel(status: string) {
     switch (status) {
-      case 'completed': return 'Terminé';
-      case 'in-progress': return 'En cours';
-      case 'planned': return 'Planifié';
-      case 'blocked': return 'Bloqué';
+      case 'completed': return translate('common.states.completed');
+      case 'in-progress': return translate('common.states.inProgress');
+      case 'planned': return translate('common.planifie');
+      case 'blocked': return translate('common.bloque');
       default: return status;
     }
   }
@@ -573,7 +574,7 @@
               <input
                 type="text"
                 class="input input-bordered input-xs flex-1"
-                placeholder="Nom du nouveau chantier"
+                placeholder={translate('forms.nomDuNouveauChantier')}
                 bind:value={newWorkstreamName}
                 use:focusOnMount
                 on:keydown={(e) => {

@@ -1,4 +1,6 @@
 <script lang="ts" generics="T extends { id: string }">
+  import { _ } from '$lib/i18n';
+
     import { createEventDispatcher } from "svelte";
     import Icon from "./Icon.svelte";
     import ActionBar from "./ActionBar/ActionBar.svelte";
@@ -33,7 +35,7 @@
         hasPrevious: false,
     };
     export let title: string;
-    export let createButtonText = "Créer";
+    export let createButtonText = $_("common.actions.create");
     export let createPath: string;
     export let editPath: (item: T) => string;
     export let viewPath: (item: T) => string;
@@ -133,7 +135,7 @@
     {#if loading}
         <div class="flex justify-center items-center py-12">
             <div class="loading loading-spinner loading-lg"></div>
-            <span class="ml-3 text-lg">Chargement...</span>
+            <span class="ml-3 text-lg">{$t('common.states.loading')}</span>
         </div>
     {:else if error}
         <!-- État d'erreur -->
@@ -173,7 +175,7 @@
                     <span class="ml-3 text-sm text-gray-700">
                         {selectedItems.size > 0
                             ? `${selectedItems.size} sélectionné(s)`
-                            : "Tout sélectionner"}
+                            : $t('common.actions.selectAll')}
                     </span>
                 </div>
             </div>
@@ -235,7 +237,7 @@
                                                 class="btn btn-sm btn-ghost"
                                                 on:click={() =>
                                                     handleEdit(item)}
-                                                title="Modifier"
+                                                title=$_("common.actions.edit")
                                             >
                                                 <Icon name="pencil" size="sm" />
                                             </button>
@@ -243,7 +245,7 @@
                                                 class="btn btn-sm btn-ghost text-error hover:bg-error hover:text-error-content"
                                                 on:click={() =>
                                                     handleDelete(item)}
-                                                title="Supprimer"
+                                                title=$_("common.actions.delete")
                                             >
                                                 <Icon name="trash" size="sm" />
                                             </button>

@@ -64,9 +64,9 @@
         selectedModel = bedrockService.findDefaultModel(availableModels);
       }
     } catch (err) {
-      logger.error("ERREUR CRITIQUE - Impossible de charger les modèles:", err);
+      logger.error($t('states.erreurCritiqueImpossibleDeChargerLesModeles'), err);
       // Pas de fallback - laisser l'erreur visible
-      error = `Impossible de charger les modèles: ${err instanceof Error ? err.message : 'Erreur inconnue'}`;
+      error = `Impossible de charger les modèles: ${err instanceof Error ? err.message : $t('common.messages.unknownError')}`;
       availableModels = [];
       organizedModels = {};
     } finally {
@@ -83,7 +83,7 @@
     error = null;
     
     try {
-      logger.debug("🔄 Début chargement narratives", { sourceType, sourceId });
+      logger.debug($t('states.debutChargementNarratives'), { sourceType, sourceId });
       
       
       const response = await narrativeService.getNarrativesBySourceType(sourceType, sourceId);
@@ -107,7 +107,7 @@
         selectedVersionIndex = 0;
         
         const loadTime = performance.now() - startTime;
-        logger.debug("✅ Narratives chargés avec succès", { 
+        logger.debug($t('states.narrativesChargesAvecSucces'), { 
           sourceType, 
           sourceId, 
           versionsCount: versions.length,
@@ -116,17 +116,17 @@
       } else {
         currentNarrative = null;
         narrativeResponse = null;
-        logger.debug("📭 Aucun narrative trouvé", { sourceType, sourceId });
+        logger.debug($t('domains.aucunNarrativeTrouve'), { sourceType, sourceId });
       }
     } catch (err) {
       const loadTime = performance.now() - startTime;
-      logger.error("❌ Erreur lors du chargement des narratives:", err, {
+      logger.error($t('states.erreurLorsDuChargementDesNarratives'), err, {
         sourceType,
         sourceId,
         loadTime: `${loadTime.toFixed(2)}ms`
       });
       
-      const errorMessage = 'Impossible de charger les narratives. Veuillez réessayer.';
+      const errorMessage = $t('domains.impossibleDeChargerLesNarrativesVeuillezReessayer');
       error = errorMessage;
       currentNarrative = null;
       narrativeResponse = null;
@@ -147,7 +147,7 @@
     error = null;
     
     try {
-      logger.debug("🔄 Chargement version narrative", { id, version });
+      logger.debug($t('states.chargementVersionNarrative'), { id, version });
       
       narrativeResponse = await narrativeService.getNarrativeVersion(id, version);
       currentNarrative = narrativeResponse.narrative;
@@ -161,7 +161,7 @@
       }
       
       const loadTime = performance.now() - startTime;
-      logger.debug("✅ Version narrative chargée", { 
+      logger.debug($t('domains.versionNarrativeChargee'), { 
         id, 
         version,
         contentLength: currentNarrative?.content?.length || 0,
@@ -169,13 +169,13 @@
       });
     } catch (err) {
       const loadTime = performance.now() - startTime;
-      logger.error("❌ Erreur lors du chargement de la version du narrative:", err, {
+      logger.error($t('states.erreurLorsDuChargementDeLaVersionDuNarrative'), err, {
         id,
         version,
         loadTime: `${loadTime.toFixed(2)}ms`
       });
       
-      const errorMessage = 'Impossible de charger cette version du narrative. Veuillez réessayer.';
+      const errorMessage = $t('domains.impossibleDeChargerCetteVersionDuNarrativeVeuillezReessayer');
       error = errorMessage;
       
       // Notifier le parent de l'erreur
@@ -190,7 +190,7 @@
   // Fonction pour générer un nouveau narrative avec optimisations et monitoring
   async function generateNarrative() {
     if (!selectedModel) {
-      const errorMessage = 'Veuillez sélectionner un modèle IA avant de générer.';
+      const errorMessage = $t('common.veuillezSelectionnerUnModeleIaAvantDeGenerer');
       error = errorMessage;
       if (onError) onError(errorMessage);
       return;
@@ -201,7 +201,7 @@
     error = null;
     
     try {
-      logger.debug("🚀 Début génération narrative", { 
+      logger.debug($t('domains.debutGenerationNarrative'), { 
         sourceType, 
         sourceId, 
         modelId: selectedModel.id,
@@ -229,14 +229,14 @@
           displaySourceName = narrativeResponse.sourceName;
         }
         
-        logger.debug('Versions avant tri', { versionsCount: versions.length, versions: versions.map(v => v.version) });
+        logger.debug($t('forms.versionsAvantTri'), { versionsCount: versions.length, versions: versions.map(v => v.version) });
         
         // Trier les versions par numéro décroissant
         versions.sort((a, b) => b.version - a.version);
         selectedVersionIndex = 0; // La nouvelle version est maintenant en première position
         
         const generationTime = performance.now() - startTime;
-        logger.info("✅ Narrative généré avec succès", {
+        logger.info($t('states.narrativeGenereAvecSucces'), {
           sourceType,
           sourceId,
           narrativeId: currentNarrative.id,
@@ -253,7 +253,7 @@
       }
     } catch (err) {
       const generationTime = performance.now() - startTime;
-      logger.error("❌ Erreur lors de la génération du narrative:", err, {
+      logger.error($t('states.erreurLorsDeLaGenerationDuNarrative'), err, {
         sourceType,
         sourceId,
         modelUsed: selectedModel.name,
@@ -280,7 +280,7 @@
     if (!currentNarrative) return;
     
     // Confirmation native du navigateur
-    if (!confirm('Êtes-vous sûr de vouloir supprimer ce narrative et toutes ses versions ? Cette action est irréversible.')) {
+    if (!confirm($t('actions.etesVousSurDeVouloirSupprimerCeNarrativeEtToutesSesVersionsCetteActionEstIrreversible'))) {
       return;
     }
     
@@ -289,7 +289,7 @@
     error = null;
     
     try {
-      logger.debug("🗑️ Début suppression narrative", { 
+      logger.debug($t('domains.debutSuppressionNarrative'), { 
         narrativeId: currentNarrative.id,
         version: currentNarrative.version
       });
@@ -297,7 +297,7 @@
       await narrativeService.deleteNarrative(currentNarrative.id);
       
       const deleteTime = performance.now() - startTime;
-      logger.info("✅ Narrative supprimé avec succès", {
+      logger.info($t('states.narrativeSupprimeAvecSucces'), {
         narrativeId: currentNarrative.id,
         deleteTime: `${deleteTime.toFixed(2)}ms`
       });
@@ -311,12 +311,12 @@
       }
     } catch (err) {
       const deleteTime = performance.now() - startTime;
-      logger.error("❌ Erreur lors de la suppression du narrative:", err, {
+      logger.error($t('states.erreurLorsDeLaSuppressionDuNarrative'), err, {
         narrativeId: currentNarrative?.id,
         deleteTime: `${deleteTime.toFixed(2)}ms`
       });
       
-      const errorMessage = 'Impossible de supprimer le narrative. Veuillez réessayer.';
+      const errorMessage = $t('actions.impossibleDeSupprimerLeNarrativeVeuillezReessayer');
       error = errorMessage;
       
       // Notifier le parent de l'erreur
@@ -340,7 +340,7 @@
     error = null;
     
     try {
-      logger.debug("📥 Début téléchargement DOCX", { 
+      logger.debug($t('states.debutTelechargementDocx'), { 
         narrativeId: currentNarrative.id,
         contentLength: currentNarrative.content?.length || 0
       });
@@ -348,19 +348,19 @@
       await narrativeService.downloadDocx(currentNarrative, displaySourceName);
       
       const downloadTime = performance.now() - startTime;
-      logger.info("✅ DOCX téléchargé avec succès", {
+      logger.info($t('states.docxTelechargeAvecSucces'), {
         narrativeId: currentNarrative.id,
         sourceName: displaySourceName,
         downloadTime: `${downloadTime.toFixed(2)}ms`
       });
     } catch (err) {
       const downloadTime = performance.now() - startTime;
-      logger.error("❌ Erreur lors du téléchargement du DOCX:", err, {
+      logger.error($t('states.erreurLorsDuTelechargementDuDocx'), err, {
         narrativeId: currentNarrative?.id,
         downloadTime: `${downloadTime.toFixed(2)}ms`
       });
       
-      const errorMessage = 'Impossible de télécharger le document DOCX. Veuillez réessayer.';
+      const errorMessage = $t('common.impossibleDeTelechargerLeDocumentDocxVeuillezReessayer');
       error = errorMessage;
       
       // Notifier le parent de l'erreur
@@ -654,7 +654,7 @@
       const startTime = performance.now();
       narrativeLines = calculateWordLines(currentNarrative!.content);
       const calcTime = performance.now() - startTime;
-      logger.debug("📏 Lignes calculées (contenu changé)", { 
+      logger.debug($t('common.lignesCalculeesContenuChange'), { 
         linesCount: narrativeLines.length,
         contentLength: currentNarrative!.content.length,
         calcTime: `${calcTime.toFixed(2)}ms`
@@ -672,7 +672,7 @@
       // Afficher une notification temporaire
       showNotification(`Lien vers la ligne ${lineNumber} copié !`);
     }).catch(err => {
-      logger.error("Erreur lors de la copie du lien:", err);
+      logger.error($t('states.erreurLorsDeLaCopieDuLien'), err);
     });
   }
 
@@ -719,7 +719,7 @@
         const startTime = performance.now();
         narrativeLines = calculateWordLines(currentNarrative!.content);
         const calcTime = performance.now() - startTime;
-        logger.debug("📏 Lignes recalculées", { 
+        logger.debug($t('common.lignesRecalculees'), { 
           linesCount: narrativeLines.length,
           calcTime: `${calcTime.toFixed(2)}ms`
         });
@@ -730,7 +730,7 @@
 
   // Charger les narratives au montage du composant
   onMount(() => {
-    logger.debug("🔧 Montage du composant NarrativeBlock", { sourceType, sourceId });
+    logger.debug($t('domains.montageDuComposantNarrativeblock'), { sourceType, sourceId });
     
     loadNarratives();
     loadAvailableModels();
@@ -751,7 +751,7 @@
     
     // Nettoyer les écouteurs et timeouts lors du démontage
     return () => {
-      logger.debug("🧹 Démontage du composant NarrativeBlock", { sourceType, sourceId });
+      logger.debug($t('domains.demontageDuComposantNarrativeblock'), { sourceType, sourceId });
       
       // Nettoyer les timeouts
       if (recalculateTimeout) {
@@ -777,8 +777,8 @@
         // Passer l'ID du narrative pour récupérer le prompt spécifique
         promptContent = await narrativeService.getLastPrompt(currentNarrative.id);
       } catch (err) {
-        logger.error("Erreur lors de la récupération du prompt:", err);
-        promptContent = "Erreur lors de la récupération du prompt. Veuillez réessayer.";
+        logger.error($t('states.erreurLorsDeLaRecuperationDuPrompt'), err);
+        promptContent = $t('states.erreurLorsDeLaRecuperationDuPromptVeuillezReessayer');
       }
     }
     
@@ -788,7 +788,7 @@
 
 <div class="narrative-one-pager bg-white rounded-lg shadow-md p-6 my-4 border border-gray-200">
   <div class="flex justify-between items-center mb-4">
-    <h2 class="text-xl font-semibold text-gray-800">Narratives</h2>
+    <h2 class="text-xl font-semibold text-gray-800"></h2>
     
     <div class="flex items-center space-x-3">
       <!-- Sélection du modèle IA -->
@@ -799,13 +799,13 @@
           bind:value={selectedModel}
           class="select select-bordered select-sm w-full max-w-xs"
           disabled={loadingModels || generating}
-          title="Sélectionner le modèle IA pour la génération"
+          title=$t('common.selectionnerLeModeleIaPourLaGeneration')
         >
           {#if loadingModels}
             <option>Chargement des modèles...</option>
           {:else}
             {#each Object.entries(organizedModels) as [provider, models]}
-              <optgroup label="{provider} ({models.length} modèles)">
+              <optgroup label=$t('states.providerModelsLengthModeles')>
                 {#each models as model}
                   <option value={model}>
                     {model.name}
@@ -840,7 +840,7 @@
         {:else}
           <Icon name="lightbulb" size="sm" className="mr-1" />
         {/if}
-        {versions.length > 0 ? 'Régénérer' : 'Générer'}
+        {versions.length > 0 ? $t('common.regenerer') : $t('common.generer')}
       </button>
     </div>
   </div>
@@ -865,8 +865,8 @@
             class="btn btn-sm btn-circle btn-ghost shadow-none" 
             on:click={goToPreviousVersion} 
             disabled={selectedVersionIndex >= versions.length - 1}
-            title="Version précédente"
-            aria-label="Version précédente"
+            title={$t('forms.versionPrecedente')}
+            aria-label$t('forms.versionPrecedente')
           >
             <Icon name="chevron-left" size="sm" className="h-4 w-4" />
           </button>
@@ -876,7 +876,7 @@
               class="select select-bordered select-sm bg-white" 
               value={selectedVersionIndex} 
               on:change={handleVersionChange}
-              aria-label="Sélectionner une version"
+              aria-label=$t('forms.selectionnerUneVersion')
             >
               {#each versions as version, i}
                 <option value={i}>
@@ -894,8 +894,8 @@
             class="btn btn-sm btn-circle btn-ghost shadow-none" 
             on:click={goToNextVersion} 
             disabled={selectedVersionIndex <= 0}
-            title="Version suivante"
-            aria-label="Version suivante"
+            title={$t('forms.versionSuivante')}
+            aria-label$t('forms.versionSuivante')
           >
             <Icon name="chevron-right" size="sm" className="h-4 w-4" />
           </button>
@@ -965,7 +965,7 @@
       
       <div class="narrative-footer">
         <div class="narrative-info">
-          {currentNarrative.isGenerated ? 'Généré automatiquement' : 'Modifié manuellement'} 
+          {currentNarrative.isGenerated ? $t('common.genereAutomatiquement') : $t('common.modifieManuellement')} 
           le {new Date(currentNarrative.createdAt).toLocaleDateString()} 
           à {new Date(currentNarrative.createdAt).toLocaleTimeString()}
         </div>
@@ -984,7 +984,7 @@
             <div class="flex justify-center items-center py-12">
               <span class="loading loading-spinner loading-lg"></span>
             </div>
-          {:else if promptContent.includes("Erreur")}
+          {:else if promptContent.includes($t('common.states.error'))}
             <div class="alert alert-warning">
               <Icon name="error" size="lg" className="stroke-current shrink-0 h-6 w-6" />
               <span>Impossible de récupérer le prompt. Veuillez réessayer plus tard.</span>
@@ -1005,7 +1005,7 @@
   {:else}
     <div class="py-8 text-center text-gray-500">
       <p class="mb-4">Aucun narrative n'a encore été généré pour {displaySourceName}.</p>
-      <p>Cliquez sur "Générer" pour créer un narrative basé sur les données actuelles.</p>
+      <p>Cliquez sur $t('common.generer') pour créer un narrative basé sur les données actuelles.</p>
     </div>
   {/if}
   

@@ -53,7 +53,15 @@
 		"test:performance": "npm run test:e2e:i18n:performance && npm run i18n:performance",
 		"test:accessibility": "npm run test:e2e:i18n:accessibility && npm run i18n:accessibility:audit",
 		"i18n:accessibility:audit": "npx tsx scripts/i18n-accessibility-audit.ts",
-		"test:i18n:complete": "npm run test:e2e:i18n && npm run test:performance && npm run test:accessibility"
+		"test:i18n:complete": "npm run test:e2e:i18n && npm run test:performance && npm run test:accessibility",
+		"translation": "npx tsx tools/translation/translation-manager.ts",
+		"translation:status": "npx tsx tools/translation/translation-manager.ts status",
+		"translation:extract": "npx tsx tools/translation/translation-manager.ts extract",
+		"translation:translate": "npx tsx tools/translation/translation-manager.ts translate",
+		"translation:replace": "npx tsx tools/translation/translation-manager.ts replace",
+		"translation:validate": "npx tsx tools/translation/translation-manager.ts validate",
+		"translation:workflow": "npx tsx tools/translation/translation-manager.ts full-workflow",
+		"translation:quick-fix": "npx tsx tools/translation/translation-manager.ts quick-fix"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^6.0.0",

@@ -498,7 +498,7 @@
           class="textarea textarea-bordered w-full"
           class:textarea-error={validationErrors.description}
           bind:value={formData.description}
-          placeholder="Décrivez le projet et les solutions mises en place... (minimum 10 caractères)"
+          placeholder={$t('common.decrivezLeProjetEtLesSolutionsMisesEnPlaceMinimum10Caracteres')}
           rows="7"
           maxlength="2000"
         ></textarea>
@@ -524,7 +524,7 @@
           id="testimonial"
           class="textarea textarea-bordered w-full"
           bind:value={formData.testimonial}
-          placeholder="Témoignage ou citation du client..."
+          placeholder={$t('common.temoignageOuCitationDuClient')}
           rows="7"
         ></textarea>
       </div>
@@ -538,7 +538,7 @@
           id="outcomes"
           class="textarea textarea-bordered w-full"
           bind:value={outcomesText}
-          placeholder="Ex: Réduction des coûts de 30%&#10;Amélioration des performances de 50%&#10;Migration réussie en 3 mois"
+          placeholder={$t('common.exReductionDesCoutsDe3010AmeliorationDesPerformancesDe5010MigrationReussieEn3Mois')}
           rows="7"
         ></textarea>
         {#if validationErrors.outcomes}
@@ -577,10 +577,10 @@
         <label class="input w-full">
           <span class="label w-64">Date de publication</span>
           <input
-            id="publishedDate"
+            id={$t('forms.publisheddate')}
             type="date"
             bind:value={formData.publishedDate}
-            placeholder="Date de publication de la référence"
+            placeholder=$t('forms.dateDePublicationDeLaReference')
           />
         </label>
         <div class="text-sm text-gray-500 mt-1">

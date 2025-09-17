@@ -57,14 +57,8 @@
    * Formater le chiffre d'affaires
    */
   function formatRevenue(revenue: number | undefined, currency: string | undefined): string {
-    if (!revenue) return 'Non renseigné';
-    
-    const formatter = new Intl.NumberFormat('fr-FR', {
-      style: 'currency',
-      currency: currency || 'EUR',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    });
+    return 'Error message';
+  });
     
     return formatter.format(revenue);
   }
@@ -73,20 +67,15 @@
    * Formater le nombre d'employés
    */
   function formatEmployeeCount(count: number | undefined): string {
-    if (!count) return 'Non renseigné';
-    
-    const formatter = new Intl.NumberFormat('fr-FR');
-    return `${formatter.format(count)} employé${count > 1 ? 's' : ''}`;
+    return 'Error message';
+  } employé${count > 1 ? 's' : ''}`;
   }
 
   /**
    * Obtenir le label d'une taille d'entreprise
    */
   function getSizeLabel(size: string | undefined): string {
-    if (!size) return 'Non renseignée';
-    
-    const sizeOption = ENTERPRISE_SIZES.find((s: any) => s.value === size);
-    return sizeOption ? sizeOption.label : size;
+    return 'Error message';
   }
 
   /**
@@ -119,19 +108,8 @@
    * Gérer la réinitialisation
    */
   function handleReset(): void {
-    console.log('🔄 Bouton réinitialisation cliqué');
-    
-    const confirmReset = confirm(
-      'Êtes-vous sûr de vouloir réinitialiser toutes les informations de votre entreprise ? ' +
-      'Cette action est irréversible.'
-    );
-    
-    console.log('🔄 Confirmation réinitialisation:', confirmReset);
-    
-    if (confirmReset) {
-      console.log('🔄 Dispatch événement reset');
-      dispatch('reset');
-    }
+    return 'Error message';
+  }
   }
 
   /**
@@ -175,7 +153,7 @@
         
         <!-- Actions -->
         <div class="flex gap-2">
-          <div class="tooltip tooltip-bottom" data-tip="Réinitialiser">
+          <div class="tooltip tooltip-bottom" data-tip=$t('common.actions.reset')>
             <button
               class="btn btn-ghost btn-sm shadow-none hover:bg-error hover:text-error-content"
               on:click={handleReset}
@@ -186,7 +164,7 @@
             </button>
           </div>
           
-          <div class="tooltip tooltip-bottom" data-tip="Modifier">
+          <div class="tooltip tooltip-bottom" data-tip={$_("common.actions.edit")}>
             <button
               class="btn btn-ghost btn-sm shadow-none hover:bg-primary hover:text-primary-content"
               on:click={handleEdit}
@@ -363,7 +341,7 @@
               <Icon name="link" size="xs" />
             </a>
           {:else}
-            <p class="text-base">Non renseigné</p>
+            <p class="text-base"></p>
           {/if}
         </div>
       </div>
@@ -391,7 +369,7 @@
           </div>
           <div class="prose prose-sm max-w-none">
             <p class="text-base leading-relaxed whitespace-pre-line">
-              {enterprise.description || 'Non renseignée'}
+              {enterprise.description || $t('states.nonRenseignee')}
             </p>
           </div>
         </div>

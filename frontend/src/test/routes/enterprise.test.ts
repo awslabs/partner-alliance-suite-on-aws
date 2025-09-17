@@ -69,7 +69,7 @@ describe('Enterprise Routes Integration', () => {
     mockGoto = vi.mocked((await import('$app/navigation')).goto);
   });
 
-  describe('Enterprise Service Integration', () => {
+  describe($t('common.enterpriseServiceIntegration'), () => {
     it('should load enterprise successfully', async () => {
       // Arrange
       mockGetEnterprise.mockResolvedValue(mockEnterprise);

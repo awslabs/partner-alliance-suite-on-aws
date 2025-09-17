@@ -30,7 +30,7 @@
 
   // Recharger les données quand l'ID change (navigation)
   $: if (designationId) {
-    logger.debug("Rechargement de la désignation", { designationId });
+    logger.debug($t('states.rechargementDeLaDesignation'), { designationId });
     loadDesignation(designationId);
   }
 
@@ -41,8 +41,8 @@
       error = null;
       await apnDesignationsActions.loadApnDesignation(id);
     } catch (err: any) {
-      logger.error("Erreur chargement désignation:", err);
-      error = err.message || 'Erreur lors du chargement de la désignation';
+      logger.error($t('states.erreurChargementDesignation'), err);
+      error = err.message || $t('states.erreurLorsDuChargementDeLaDesignation');
     } finally {
       loading = false;
     }
@@ -73,13 +73,13 @@
     saveLoading = true;
 
     try {
-      logger.debug("Mise à jour de la désignation", { designationId, data: event.detail.data });
+      logger.debug($t('common.miseAJourDeLaDesignation'), { designationId, data: event.detail.data });
       
       // En mode édition, on sait que c'est un UpdateAPNDesignationRequest
       const updateData = event.detail.data as UpdateAPNDesignationRequest;
       const updatedDesignation = await apnDesignationsActions.updateApnDesignation(designationId, updateData);
       
-      logger.debug("Désignation mise à jour", { updatedDesignation });
+      logger.debug($t('common.designationMiseAJour'), { updatedDesignation });
       
       if (updatedDesignation) {
         // Recharger la désignation pour s'assurer d'avoir les dernières données
@@ -89,7 +89,7 @@
         goto(`/dashboard/apn-designations/${updatedDesignation.id}`);
       }
     } catch (err: any) {
-      logger.error("Erreur mise à jour:", err);
+      logger.error($t('states.erreurMiseAJour'), err);
       // L'erreur sera gérée par le store
     } finally {
       saveLoading = false;
@@ -106,14 +106,14 @@
   // Configuration du breadcrumb
   $: breadcrumbItems = [
     { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Désignations APN', href: '/dashboard/apn-designations' },
+    { label: $t('common.designationsApn'), href: '/dashboard/apn-designations' },
     ...$selectedApnDesignation ? [
       { 
         label: $selectedApnDesignation.nom, 
         href: `/dashboard/apn-designations/${$selectedApnDesignation.id}` 
       }
     ] : [],
-    { label: 'Modifier' }
+    { label: $t('common.actions.edit') }
   ];
 </script>
 
@@ -121,12 +121,12 @@
   <title>
     {$selectedApnDesignation ? `Modifier ${$selectedApnDesignation.nom}` : 'Modifier désignation'} - Partner Alliance Suite on AWS
   </title>
-  <meta name="description" content="Modifier une désignation APN existante" />
+  <meta name="description" content=$t('actions.modifierUneDesignationApnExistante') />
 </svelte:head>
 
 <PageHeader 
   title={$selectedApnDesignation ? `Modifier ${$selectedApnDesignation.nom}` : 'Modifier la désignation APN'}
-  subtitle="Modifiez les informations de la désignation APN"
+  subtitle={$t('states.modifiezLesInformationsDeLaDesignationApn')}
   {actions}
   {breadcrumbItems}
 />

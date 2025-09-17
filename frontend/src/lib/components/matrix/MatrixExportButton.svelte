@@ -5,6 +5,7 @@
   import type { SolutionMatrix } from '$lib/types/solution-matrix';
   import type { ExportOptions } from '$lib/types/export.types';
   import { logger } from '$lib/utils/logger';
+  import { _, translate } from '$lib/i18n';
 
   export let matrix: SolutionMatrix;
   export let disabled = false;
@@ -73,7 +74,7 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      logger.info('Export PPTX matrice réussi', { 
+      logger.info(translate('domains.exportPptxMatriceReussi'), { 
         matrixId: matrix.id, 
         fileName,
         fileSize: blob.size 
@@ -147,7 +148,7 @@
           <button 
             class="btn btn-ghost btn-xs" 
             on:click={closeOptions}
-            aria-label="Fermer"
+            aria-label={$_('common.actions.close')}
           >
             <Icon name="x" size="sm" />
           </button>

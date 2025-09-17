@@ -23,10 +23,10 @@
         // Rediriger vers la page de détail de la nouvelle CVP
         goto(`/dashboard/cvp/${newCVP.id}`);
       } else {
-        error = $_('domains.cvp.messages.createError') || "Erreur lors de la création de la CVP";
+        error = $_('domains.cvp.messages.createError') || $t('states.erreurLorsDeLaCreationDeLaCvp');
       }
     } catch (err: any) {
-      error = err.message || $_('domains.cvp.messages.createError') || "Erreur lors de la création de la CVP";
+      error = err.message || $_('domains.cvp.messages.createError') || $t('states.erreurLorsDeLaCreationDeLaCvp');
     } finally {
       loading = false;
     }
@@ -40,7 +40,7 @@
     // Vérifier que l'entreprise est configurée
     const hasEnterprise = await requireEnterprise(
       '/dashboard/cvp/create',
-      $_('domains.cvp.messages.configureEnterprise') || 'Configurez votre entreprise pour créer une CVP'
+      $_('domains.cvp.messages.configureEnterprise') || $t('actions.configurezVotreEntreprisePourCreerUneCvp')
     );
 
     if (!hasEnterprise) {

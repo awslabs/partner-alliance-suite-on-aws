@@ -7,7 +7,7 @@
   import { requireEnterprise } from '$lib/utils/enterprise-guard';
   import type { CreateSolutionMatrixRequest } from '$lib/types/solution-matrix';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import { _ } from '$lib/i18n';
+  import { _, translate } from '$lib/i18n';
 
   // Paramètres
   $: returnContext = NavigationContextService.parseReturnContext($page.url.toString());
@@ -45,7 +45,7 @@
 
     try {
       const newMatrix = await SolutionMatrixService.create(formData);
-      logger.info('Matrice créée', { matrixId: newMatrix.id });
+      logger.info(translate('domains.matriceCreee'), { matrixId: newMatrix.id });
       
       // Retourner au contexte précédent ou à la nouvelle matrice
       if (returnContext) {
@@ -54,8 +54,8 @@
         await goto(`/dashboard/matrix/${newMatrix.id}`);
       }
     } catch (err) {
-      logger.error('Erreur lors de la création', err);
-      error = $_('domains.solutionMatrix.form.createError') || 'Impossible de créer la matrice';
+      logger.error(translate('states.erreurLorsDeLaCreation'), err);
+      error = $_('domains.solutionMatrix.form.createError') || translate('actions.impossibleDeCreerLaMatrice');
     } finally {
       isCreating = false;
     }
@@ -95,7 +95,7 @@
     // Vérifier que l'entreprise est configurée
     const hasEnterprise = await requireEnterprise(
       '/dashboard/matrix/create',
-      $_('domains.solutionMatrix.form.configureEnterprise') || 'Configurez votre entreprise pour créer une Solution Matrix'
+      $_('domains.solutionMatrix.form.configureEnterprise') || translate('actions.configurezVotreEntreprisePourCreerUneSolutionMatrix')
     );
 
     if (!hasEnterprise) {

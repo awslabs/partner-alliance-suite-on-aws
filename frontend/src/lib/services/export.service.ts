@@ -47,7 +47,7 @@ export class ExportService {
       logger.error("Error occurred");
       throw new Error(
         error.response?.data?.message || 
-        'Erreur lors de la génération du fichier PPTX'
+        $t('states.erreurLorsDeLaGenerationDuFichierPptx')
       );
     }
   }
@@ -216,7 +216,7 @@ export class ExportService {
     const errors: string[] = [];
 
     if (!options.includeMatrix && !options.includeRoadmap) {
-      errors.push('Au moins un élément doit être sélectionné pour l\'export');
+      errors.push($t('common.auMoinsUnElementDoitEtreSelectionnePourL') + export');
     }
 
     return errors;

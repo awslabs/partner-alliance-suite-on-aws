@@ -15,7 +15,6 @@ export const SUPPORTED_LOCALES: LocaleConfig[] = [
     flag: '🇫🇷',
     dateFormat: 'dd/MM/yyyy',
     numberFormat: { 
-      locale: 'fr-FR',
       style: 'decimal',
       minimumFractionDigits: 0,
       maximumFractionDigits: 2
@@ -29,7 +28,6 @@ export const SUPPORTED_LOCALES: LocaleConfig[] = [
     fallback: 'fr',
     dateFormat: 'MM/dd/yyyy',
     numberFormat: { 
-      locale: 'en-US',
       style: 'decimal',
       minimumFractionDigits: 0,
       maximumFractionDigits: 2

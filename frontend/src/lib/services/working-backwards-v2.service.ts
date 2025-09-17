@@ -90,7 +90,7 @@ export class WorkingBackwardsV2Service {
       if (error.status === 404) {
         return null;
       }
-      logger.error('Erreur lors de la récupération de l\'analyse', error);
+      logger.error($t('states.erreurLorsDeLaRecuperationDeL') + analyse', error);
       throw error;
     }
   }
@@ -111,7 +111,7 @@ export class WorkingBackwardsV2Service {
       const response = await apiService.post(`${this.baseUrl}/analysis`, request);
       return response.data;
     } catch (error) {
-      logger.error('Erreur lors de la création de l\'analyse', error);
+      logger.error($t('states.erreurLorsDeLaCreationDeL') + analyse', error);
       throw error;
     }
   }
@@ -142,7 +142,7 @@ export class WorkingBackwardsV2Service {
       const response = await apiService.put(`${this.baseUrl}/analysis/${analysisId}`, updates);
       return response.data;
     } catch (error) {
-      logger.error('Erreur lors de la mise à jour de l\'analyse', error);
+      logger.error($t('states.erreurLorsDeLaMiseAJourDeL') + analyse', error);
       throw error;
     }
   }
@@ -168,7 +168,7 @@ export class WorkingBackwardsV2Service {
       await apiService.delete(`${this.baseUrl}/analysis/${analysisId}`);
       return { success: true };
     } catch (error) {
-      logger.error('Erreur lors de la suppression de l\'analyse', error);
+      logger.error($t('states.erreurLorsDeLaSuppressionDeL') + analyse', error);
       throw error;
     }
   }
@@ -189,7 +189,7 @@ export class WorkingBackwardsV2Service {
       const response = await apiService.get(`${this.baseUrl}/analysis/${analysisId}/postits`);
       return response.data || [];
     } catch (error) {
-      logger.error('Erreur lors de la récupération des post-its', error);
+      logger.error($t('states.erreurLorsDeLaRecuperationDesPostIts'), error);
       throw error;
     }
   }
@@ -223,7 +223,7 @@ export class WorkingBackwardsV2Service {
       const response = await apiService.post(`${this.baseUrl}/postit`, request);
       return response.data;
     } catch (error) {
-      logger.error('Erreur lors de la création du post-it', error);
+      logger.error($t('states.erreurLorsDeLaCreationDuPostIt'), error);
       throw error;
     }
   }
@@ -251,7 +251,7 @@ export class WorkingBackwardsV2Service {
       const response = await apiService.put(`${this.baseUrl}/postit/${request.id}`, request);
       return response.data;
     } catch (error) {
-      logger.error('Erreur lors de la mise à jour du post-it', error);
+      logger.error($t('states.erreurLorsDeLaMiseAJourDuPostIt'), error);
       throw error;
     }
   }
@@ -278,7 +278,7 @@ export class WorkingBackwardsV2Service {
       await apiService.delete(`${this.baseUrl}/postit/${postItId}`);
       return { success: true };
     } catch (error) {
-      logger.error('Erreur lors de la suppression du post-it', error);
+      logger.error($t('states.erreurLorsDeLaSuppressionDuPostIt'), error);
       throw error;
     }
   }
@@ -306,7 +306,7 @@ export class WorkingBackwardsV2Service {
       const response = await apiService.post(`${this.baseUrl}/postit/${postItId}/vote`);
       return response.data;
     } catch (error) {
-      logger.error('Erreur lors du vote', error);
+      logger.error($t('states.erreurLorsDuVote'), error);
       throw error;
     }
   }
@@ -334,7 +334,7 @@ export class WorkingBackwardsV2Service {
       const response = await apiService.delete(`${this.baseUrl}/postit/${postItId}/vote`);
       return response.data;
     } catch (error) {
-      logger.error('Erreur lors du retrait de vote', error);
+      logger.error($t('states.erreurLorsDuRetraitDeVote'), error);
       throw error;
     }
   }
@@ -355,7 +355,7 @@ export class WorkingBackwardsV2Service {
       const response = await apiService.get(`${this.baseUrl}/analysis/${analysisId}/connections`);
       return response.data || [];
     } catch (error) {
-      logger.error('Erreur lors de la récupération des connexions', error);
+      logger.error($t('states.erreurLorsDeLaRecuperationDesConnexions'), error);
       throw error;
     }
   }
@@ -382,7 +382,7 @@ export class WorkingBackwardsV2Service {
       const response = await apiService.post(`${this.baseUrl}/connection`, request);
       return response.data;
     } catch (error) {
-      logger.error('Erreur lors de la création de la connexion', error);
+      logger.error($t('states.erreurLorsDeLaCreationDeLaConnexion'), error);
       throw error;
     }
   }
@@ -405,7 +405,7 @@ export class WorkingBackwardsV2Service {
       await apiService.delete(`${this.baseUrl}/connection/${connectionId}`);
       return { success: true };
     } catch (error) {
-      logger.error('Erreur lors de la suppression de la connexion', error);
+      logger.error($t('states.erreurLorsDeLaSuppressionDeLaConnexion'), error);
       throw error;
     }
   }
@@ -424,7 +424,7 @@ export class WorkingBackwardsV2Service {
   ): { valid: boolean; reason?: string } {
     // Vérifier que les post-its sont différents
     if (sourcePostIt.id === targetPostIt.id) {
-      return { valid: false, reason: 'Un post-it ne peut pas se connecter à lui-même' };
+      return { valid: false, reason: $t('common.unPostItNePeutPasSeConnecterALuiMeme') };
     }
 
     // Vérifier que la connexion n'existe pas déjà
@@ -432,7 +432,7 @@ export class WorkingBackwardsV2Service {
       c.sourceId === sourcePostIt.id && c.targetId === targetPostIt.id
     );
     if (existingConnection) {
-      return { valid: false, reason: 'Cette connexion existe déjà' };
+      return { valid: false, reason: $t('common.cetteConnexionExisteDeja') };
     }
 
     // Vérifier les règles métier avec ConnectionUtils

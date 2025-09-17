@@ -23,12 +23,12 @@ describe('Action Contexts', () => {
 			expect(actions).toHaveLength(2);
 			expect(actions[0]).toMatchObject({
 				type: 'back',
-				tooltip: 'Retour',
+				tooltip: $t('common.actions.back'),
 				testId: 'list-back-action'
 			});
 			expect(actions[1]).toMatchObject({
 				type: 'create',
-				tooltip: 'Créer',
+				tooltip: $t('common.actions.create'),
 				testId: 'list-create-action'
 			});
 		});
@@ -112,7 +112,7 @@ describe('Action Contexts', () => {
 		});
 	});
 
-	describe('createNarrativeActions', () => {
+	describe($t('domains.createnarrativeactions'), () => {
 		it('should create correct actions for narrative context', () => {
 			const onDelete = vi.fn();
 			const onViewPrompt = vi.fn();
@@ -215,7 +215,7 @@ describe('Action Contexts', () => {
 		});
 	});
 
-	describe('createRoadmapActions', () => {
+	describe($t('domains.createroadmapactions'), () => {
 		it('should handle create context same as edit', () => {
 			const handlers = {
 				onCancel: vi.fn(),

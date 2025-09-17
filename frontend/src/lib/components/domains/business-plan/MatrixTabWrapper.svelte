@@ -103,7 +103,7 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      logger.info('Export PPTX matrice réussi', { 
+      logger.info($t('domains.exportPptxMatriceReussi'), { 
         matrixId: matrix.id, 
         fileName,
         fileSize: blob.size 
@@ -121,16 +121,16 @@
   $: actions = matrix ? [
     {
       type: 'delete',
-      tooltip: 'Supprimer la matrice',
+      tooltip: $t('actions.supprimerLaMatrice'),
       onClick: handleDelete,
-      ariaLabel: 'Supprimer la matrice',
+      ariaLabel: $t('actions.supprimerLaMatrice'),
       testId: 'matrix-delete-action'
     },
     {
       type: 'edit',
-      tooltip: 'Modifier la matrice',
+      tooltip: $t('actions.modifierLaMatrice'),
       onClick: handleEdit,
-      ariaLabel: 'Modifier la matrice',
+      ariaLabel: $t('actions.modifierLaMatrice'),
       testId: 'matrix-edit-action'
     }
   ] as ActionConfig[] : [];
@@ -159,7 +159,7 @@
         timestamp: new Date(),
         canRetry: true,
         userMessage: error,
-        actionLabel: 'Réessayer'
+        actionLabel: $t('common.reessayer')
       }
     : error;
 
@@ -170,13 +170,13 @@
   <div class="flex justify-center items-center min-h-64">
     <div class="text-center py-8 text-base-content/70">
       <div class="loading loading-spinner loading-lg mb-4"></div>
-      <p>Chargement de la matrice...</p>
+      <p></p>
     </div>
   </div>
 {:else if enrichedError}
   <EnhancedErrorAlert 
     error={enrichedError}
-    title="Erreur de chargement de la matrice"
+    title="{$t('states.erreurDeChargementDeLaMatrice')}"
     showDetails={true}
     on:retry={handleRetry}
     on:action={handleErrorAction}

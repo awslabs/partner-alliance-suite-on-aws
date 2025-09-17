@@ -85,7 +85,7 @@ export const businessPlanStore = {
         isLoading: false
       }));
     } catch (error) {
-      logger.error("Erreur lors du chargement des Business Plans:", error);
+      logger.error($t('states.erreurLorsDuChargementDesBusinessPlans'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors du chargement des Business Plans',
@@ -110,7 +110,7 @@ export const businessPlanStore = {
       
       return businessPlan;
     } catch (error) {
-      logger.error("Erreur lors du chargement du Business Plan:", error);
+      logger.error($t('states.erreurLorsDuChargementDuBusinessPlan'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors du chargement du Business Plan',
@@ -138,7 +138,7 @@ export const businessPlanStore = {
       
       return businessPlan;
     } catch (error) {
-      logger.error("Erreur lors de la création du Business Plan:", error);
+      logger.error($t('states.erreurLorsDeLaCreationDuBusinessPlan'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors de la création du Business Plan',
@@ -166,7 +166,7 @@ export const businessPlanStore = {
       
       return businessPlan;
     } catch (error) {
-      logger.error("Erreur lors de la mise à jour du Business Plan:", error);
+      logger.error($t('states.erreurLorsDeLaMiseAJourDuBusinessPlan'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors de la mise à jour du Business Plan',
@@ -190,7 +190,7 @@ export const businessPlanStore = {
         isLoading: false
       }));
     } catch (error) {
-      logger.error("Erreur lors de la suppression du Business Plan:", error);
+      logger.error($t('states.erreurLorsDeLaSuppressionDuBusinessPlan'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors de la suppression du Business Plan',
@@ -234,7 +234,7 @@ export const businessPlanStore = {
       
       return businessPlan;
     } catch (error) {
-      logger.error("Erreur lors de la mise à jour des données SWOT:", error);
+      logger.error($t('states.erreurLorsDeLaMiseAJourDesDonneesSwot'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors de la mise à jour des données SWOT',

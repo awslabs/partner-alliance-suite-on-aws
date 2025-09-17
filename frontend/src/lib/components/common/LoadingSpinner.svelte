@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { _ } from '$lib/i18n';
+
   export let size: 'xs' | 'sm' | 'md' | 'lg' = 'md';
   export let color: 'primary' | 'secondary' | 'accent' | 'neutral' | 'info' | 'success' | 'warning' | 'error' = 'primary';
   export let text: string = '';
@@ -36,7 +38,7 @@
   <span 
     class="loading loading-spinner {sizeClasses[size]} {colorClasses[color]}"
     role="status"
-    aria-label="Chargement en cours"
+    aria-label=$_("common.states.loading")
   ></span>
   {#if text}
     <span class="{textSizeClasses[size]} text-base-content/70 text-center">

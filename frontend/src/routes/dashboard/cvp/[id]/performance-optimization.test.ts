@@ -13,10 +13,10 @@ vi.mock('$lib/services/narrative.service', () => ({
   }
 }));
 
-describe('CVP Page Performance Optimizations', () => {
+describe($t('domains.cvpPagePerformanceOptimizations'), () => {
   const mockCVP: CVP = {
     id: 'test-cvp-id',
-    title: 'Test CVP',
+    title: $t('domains.testCvp'),
     status: 'active',
     packagedOfferingId: 'test-offering-id',
     createdAt: '2024-01-01T00:00:00Z',
@@ -83,7 +83,7 @@ describe('CVP Page Performance Optimizations', () => {
   });
 });
 
-describe('NarrativeService Performance Optimizations', () => {
+describe($t('domains.narrativeservicePerformanceOptimizations'), () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { _ } from '$lib/i18n';
+
   import { createEventDispatcher } from 'svelte';
   import type { EnrichedError } from '$lib/services/error-handler.service';
 
@@ -53,17 +55,17 @@
       <!-- Icon -->
       <div class="flex-shrink-0 text-xl mt-0.5">
         {#if error.type === 'NETWORK_ERROR'}
-          <i class="fas fa-wifi" title="Erreur réseau"></i>
+          <i class="fas fa-wifi" title=$t('states.erreurReseau')></i>
         {:else if error.type === 'NOT_FOUND'}
-          <i class="fas fa-search" title="Non trouvé"></i>
+          <i class="fas fa-search" title=$t('common.states.notFound')></i>
         {:else if error.type === 'UNAUTHORIZED'}
-          <i class="fas fa-lock" title="Non autorisé"></i>
+          <i class="fas fa-lock" title=$t('common.nonAutorise')></i>
         {:else if error.type === 'VALIDATION_ERROR'}
-          <i class="fas fa-exclamation-triangle" title="Erreur de validation"></i>
+          <i class="fas fa-exclamation-triangle" title=$t('states.erreurDeValidation')></i>
         {:else if error.type === 'SERVER_ERROR'}
-          <i class="fas fa-server" title="Erreur serveur"></i>
+          <i class="fas fa-server" title=$_("common.messages.serverError")></i>
         {:else}
-          <i class="fas fa-exclamation-circle" title="Erreur"></i>
+          <i class="fas fa-exclamation-circle" title=$_("common.states.error")></i>
         {/if}
       </div>
       
@@ -135,8 +137,8 @@
           <button 
             class="btn btn-sm btn-ghost shadow-none" 
             on:click={toggleDetails}
-            aria-label={detailsExpanded ? 'Masquer les détails' : 'Afficher les détails'}
-            title={detailsExpanded ? 'Masquer les détails' : 'Afficher les détails'}
+            aria-label={detailsExpanded ? $t('common.masquerLesDetails') : $t('common.afficherLesDetails')}
+            title={detailsExpanded ? $t('common.masquerLesDetails') : $t('common.afficherLesDetails')}
           >
             <i class="fas fa-{detailsExpanded ? 'chevron-up' : 'dropdown-arrow'}"></i>
           </button>
@@ -146,8 +148,8 @@
           <button 
             class="btn btn-sm btn-ghost btn-circle shadow-none" 
             on:click={dismiss} 
-            aria-label="Fermer"
-            title="Fermer"
+            aria-label=$_("common.actions.close")
+            title=$_("common.actions.close")
           >
             <i class="fas fa-times"></i>
           </button>

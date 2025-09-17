@@ -24,7 +24,7 @@
       // Rediriger vers la liste après succès
       await goto('/dashboard/apn-designations');
     } catch (err) {
-      logger.error("Erreur création désignation:", err);
+      logger.error($t('states.erreurCreationDesignation'), err);
       error = err instanceof Error ? err.message : $_('domains.apnDesignations.messages.createError');
     }
   }

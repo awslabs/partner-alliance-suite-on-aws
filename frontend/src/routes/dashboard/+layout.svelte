@@ -98,11 +98,11 @@
             <img
               class="size-8"
               src="/logo.png"
-              alt="Partner Alliance Suite on AWS"
+              alt=$t('domains.dashboard.hero.title')
             />
           </div>
           <span class="rounded-md px-3 py-2 text-sm font-medium text-white"
-            >Partner Alliance Suite on AWS</span
+            ></span
           >
           <div class="hidden md:block">
             <div class="ml-10 flex items-baseline space-x-4">

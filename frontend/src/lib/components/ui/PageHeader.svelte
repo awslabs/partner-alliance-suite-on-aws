@@ -8,6 +8,7 @@
   import type { ActionConfig, ExtraActionConfig } from './ActionBar/types.js';
   import ActionBar from './ActionBar/ActionBar.svelte';
   import Breadcrumb from './Breadcrumb.svelte';
+  import { _ } from '$lib/i18n';
   
   // Props du composant
   export let title: string;
@@ -30,7 +31,7 @@
     <div class="py-6">
       <!-- Breadcrumb conditionnel -->
       {#if breadcrumbItems.length > 0}
-        <nav aria-label="Fil d'Ariane">
+        <nav aria-label={$_('common.filDAriane')}>
           <Breadcrumb items={breadcrumbItems} />
         </nav>
       {/if}

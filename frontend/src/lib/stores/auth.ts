@@ -63,7 +63,7 @@ export const authActions = {
         });
       }
     } catch (error: any) {
-      logger.error("Erreur initialisation auth:", error);
+      logger.error($t('states.erreurInitialisationAuth'), error);
       authStore.set({
         ...initialAuthState,
         isLoading: false,
@@ -83,7 +83,7 @@ export const authActions = {
       await authService.signIn();
       // La suite se passe dans le callback
     } catch (error: any) {
-      logger.error("Erreur connexion:", error);
+      logger.error($t('states.erreurConnexion'), error);
       authStore.update(state => ({
         ...state,
         isLoading: false,
@@ -131,7 +131,7 @@ export const authActions = {
         goto('/login');
       }
     } catch (error: any) {
-      logger.error("Erreur déconnexion:", error);
+      logger.error($t('states.erreurDeconnexion'), error);
       authStore.update(state => ({
         ...state,
         isLoading: false,
@@ -163,7 +163,7 @@ export const authActions = {
 
       this.emitEvent('tokenRefresh', { tokens });
     } catch (error: any) {
-      logger.error("Erreur rafraîchissement tokens:", error);
+      logger.error($t('states.erreurRafraichissementTokens'), error);
       
       // Si le rafraîchissement échoue, déconnecter l'utilisateur
       await this.signOut();
@@ -200,7 +200,7 @@ export const authActions = {
     try {
       return await this.ensureValidTokens();
     } catch (error) {
-      logger.error("Erreur récupération access token:", error);
+      logger.error($t('states.erreurRecuperationAccessToken'), error);
       return null;
     }
   },
@@ -227,7 +227,7 @@ export const authActions = {
 
       return currentState.tokens.idToken;
     } catch (error) {
-      logger.error("Erreur récupération ID token:", error);
+      logger.error($t('states.erreurRecuperationIdToken'), error);
       return null;
     }
   },

@@ -62,7 +62,7 @@
       // Redirect back to the business plan details
       goto(`/dashboard/business-plan/${$currentBusinessPlan.id}`);
     } catch (error) {
-      logger.error("Erreur lors de la mise à jour:", error);
+      logger.error($t('states.erreurLorsDeLaMiseAJour'), error);
     } finally {
       isSaving = false;
     }
@@ -128,7 +128,7 @@
   <!-- Header avec ActionBar standardisée -->
   <PageHeader 
     title={$_('domains.businessPlan.edit')}
-    subtitle="Créé le {formatDate($currentBusinessPlan.createdAt)} • Modifié le {formatDate($currentBusinessPlan.updatedAt)}"
+    subtitle={$t('forms.creeLeFormatdateCurrentbusinessplanCreatedatModifieLeFormatdateCurrentbusinessplanUpdatedat')}
     {actions}
     {breadcrumbItems}
   />
@@ -145,7 +145,7 @@
             <input
               id="title"
               type="text"
-              placeholder="Ex: Plan Stratégique 2024"
+              placeholder={$t('common.exPlanStrategique2024')}
               class="input input-bordered w-full"
               class:input-error={errors.title}
               bind:value={title}

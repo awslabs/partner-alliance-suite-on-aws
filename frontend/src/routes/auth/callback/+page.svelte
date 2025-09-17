@@ -11,7 +11,7 @@
 
   onMount(async () => {
     try {
-      logger.debug('Traitement du callback d\'authentification...');
+      logger.debug($t('common.traitementDuCallbackD') + authentification...');
       
       // Gérer le callback de connexion
       const { user, tokens } = await authService.handleSigninCallback();
@@ -19,13 +19,13 @@
       // Mettre à jour le store d'authentification
       await authActions.completeSignIn(user, tokens);
       
-      logger.info('Authentification réussie, redirection vers le dashboard...');
+      logger.info($t('common.authentificationReussieRedirectionVersLeDashboard'));
       
       // Rediriger vers le dashboard
       await goto('/dashboard');
     } catch (err: any) {
-      logger.error('Erreur lors du callback d\'authentification', err);
-      error = err.message || 'Erreur lors de l\'authentification';
+      logger.error($t('states.erreurLorsDuCallbackD') + authentification', err);
+      error = err.message || $t('states.erreurLorsDeL') + authentification';
       loading = false;
     }
   });

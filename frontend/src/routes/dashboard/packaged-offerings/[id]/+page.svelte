@@ -13,6 +13,7 @@
   } from "$lib/stores/packaged-offerings";
   import Icon from "$lib/components/ui/Icon.svelte";
   import { logger } from "$lib/utils/logger";
+  import { _, translate } from '$lib/i18n';
   import { _ } from '$lib/i18n';
 
   $: offeringId = $page.params.id;
@@ -61,8 +62,8 @@
   // Configuration du breadcrumb dynamique
   $: breadcrumbItems = [
     { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Offres Packagées', href: '/dashboard/packaged-offerings' },
-    { label: $currentPackagedOffering?.name || 'Détail' }
+    { label: translate('common.offresPackagees'), href: '/dashboard/packaged-offerings' },
+    { label: $currentPackagedOffering?.name || translate('common.detail') }
   ];
 </script>
 
@@ -106,7 +107,7 @@
       <Icon name="error" size="lg" />
       <div>
         <h3 class="font-bold">Offre packagée non trouvée</h3>
-        <div class="text-xs">L'offre packagée demandée n'existe pas ou a été supprimée.</div>
+        <div class="text-xs">L$t('common.offrePackageeDemandeeN') + existe pas ou a été supprimée.</div>
       </div>
     </div>
   {/if}

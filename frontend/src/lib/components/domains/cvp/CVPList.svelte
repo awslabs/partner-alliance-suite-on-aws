@@ -216,7 +216,7 @@
             <Icon name="star" size="xl" className="mx-auto text-base-content/30" />
             <h1 class="text-2xl font-bold">{$_('domains.cvp.messages.noCvps')}</h1>
             <p class="py-6 text-base-content/70">
-              {$_('domains.cvp.messages.createFirstCvp') || 'Commencez par créer votre première Customer Value Proposition.'}
+              {$_('domains.cvp.messages.createFirstCvp') || $t('actions.commencezParCreerVotrePremiereCustomerValueProposition')}
             </p>
             <a href="/dashboard/cvp/create" class="btn btn-primary">
               <Icon name="plus" size="sm" />

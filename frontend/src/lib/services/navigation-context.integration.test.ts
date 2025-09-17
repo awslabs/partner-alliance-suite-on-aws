@@ -8,7 +8,7 @@ vi.mock('$app/navigation');
 
 const mockGoto = vi.mocked(goto);
 
-describe('NavigationContextService - Tests d\'intégration', () => {
+describe($t('common.navigationcontextserviceTestsD')', () => {
   let service: NavigationContextService;
 
   beforeEach(() => {
@@ -29,7 +29,7 @@ describe('NavigationContextService - Tests d\'intégration', () => {
     vi.restoreAllMocks();
   });
 
-  describe('Création de contexte', () => {
+  describe($t('common.creationDeContexte'), () => {
     it('devrait créer un contexte valide pour une matrice', () => {
       const context = NavigationContextService.createContext('bp-123', 'matrix');
       
@@ -61,7 +61,7 @@ describe('NavigationContextService - Tests d\'intégration', () => {
     });
   });
 
-  describe('Construction d\'URLs de création', () => {
+  describe('Construction d, () => {
     const mockContext: NavigationContext = {
       businessPlanId: 'bp-test-123',
       tab: 'matrix',
@@ -113,7 +113,7 @@ describe('NavigationContextService - Tests d\'intégration', () => {
     });
   });
 
-  describe('Construction d\'URLs d\'édition', () => {
+  describe('Construction d\'URLs d, () => {
     const mockContext: NavigationContext = {
       businessPlanId: 'bp-edit-test',
       tab: 'matrix',
@@ -145,7 +145,7 @@ describe('NavigationContextService - Tests d\'intégration', () => {
     });
   });
 
-  describe('Parsing du contexte de retour', () => {
+  describe($t('actions.parsingDuContexteDeRetour'), () => {
     it('devrait parser correctement une URL avec contexte Business Plan', () => {
       const url = 'http://localhost/dashboard/matrix/create?returnTo=business-plan&businessPlanId=bp-123&tab=matrix';
       
@@ -235,7 +235,7 @@ describe('NavigationContextService - Tests d\'intégration', () => {
     });
   });
 
-  describe('Gestion du retour', () => {
+  describe($t('actions.gestionDuRetour'), () => {
     it('devrait naviguer vers l\'URL de retour', async () => {
       const context: NavigationContext = {
         businessPlanId: 'bp-return-test',
@@ -276,7 +276,7 @@ describe('NavigationContextService - Tests d\'intégration', () => {
     });
   });
 
-  describe('Flux complets d\'intégration', () => {
+  describe('Flux complets d, () => {
     it('devrait gérer le flux complet création → sauvegarde → retour', async () => {
       // 1. Créer le contexte depuis Business Plan
       const originalContext = NavigationContextService.createContext('bp-flow-test', 'matrix');
@@ -357,7 +357,7 @@ describe('NavigationContextService - Tests d\'intégration', () => {
     });
   });
 
-  describe('Gestion des cas limites', () => {
+  describe($t('common.gestionDesCasLimites'), () => {
     it('devrait gérer les URLs malformées', () => {
       const malformedUrls = [
         'not-a-url',

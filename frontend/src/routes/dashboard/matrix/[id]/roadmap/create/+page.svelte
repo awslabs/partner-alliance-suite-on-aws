@@ -10,6 +10,18 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { createRoadmapActions } from '$lib/components/ui/ActionBar/contexts.js';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { _, translate } from '$lib/i18n';
+    import { t } from 'svelte-i18n';
+    import { t } from 'svelte-i18n';
+    import { t } from 'svelte-i18n';
+    import { t } from 'svelte-i18n';
+    import { t } from 'svelte-i18n';
+    import { t } from 'svelte-i18n';
+    import { t } from 'svelte-i18n';
+    import { t } from 'svelte-i18n';
+    import { t } from 'svelte-i18n';
+    import { t } from 'svelte-i18n';
+    import { t } from 'svelte-i18n';
 
   // Paramètres
   $: matrixId = $page.params.id;
@@ -36,10 +48,10 @@
 
     try {
       matrix = await SolutionMatrixService.getById(matrixId);
-      logger.info('Matrice chargée pour création roadmap', { matrixId });
+      logger.info($t('domains.matriceChargeePourCreationRoadmap'), { matrixId });
     } catch (err) {
-      logger.error('Erreur lors du chargement de la matrice', err, { matrixId });
-      error = 'Impossible de charger la matrice';
+      logger.error($t('states.erreurLorsDuChargementDeLaMatrice'), err, { matrixId });
+      error = $t('domains.impossibleDeChargerLaMatrice');
     } finally {
       isLoading = false;
     }
@@ -58,7 +70,7 @@
         endQuarter: formData.endQuarter
       });
 
-      logger.info('Roadmap créée', { matrixId: matrix.id });
+      logger.info($t('domains.roadmapCreee'), { matrixId: matrix.id });
       
       // Retourner au contexte précédent ou à la roadmap
       if (returnContext) {
@@ -67,8 +79,8 @@
         await goto(`/dashboard/matrix/${matrix.id}/roadmap`);
       }
     } catch (err) {
-      logger.error('Erreur lors de la création', err, { matrixId: matrix.id });
-      error = 'Impossible de créer la roadmap';
+      logger.error($t('states.erreurLorsDeLaCreation'), err, { matrixId: matrix.id });
+      error = $t('actions.impossibleDeCreerLaRoadmap');
     } finally {
       isCreating = false;
     }
@@ -94,9 +106,9 @@
   // Breadcrumb items
   $: breadcrumbItems = [
     { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Matrices de Solutions', href: '/dashboard/matrix' },
-    { label: matrix?.name || 'Matrice', href: `/dashboard/matrix/${matrixId}` },
-    { label: 'Roadmap', href: `/dashboard/matrix/${matrixId}/roadmap` },
+    { label: $t('domains.matricesDeSolutions'), href: '/dashboard/matrix' },
+    { label: matrix?.name || $t('navigation.plan.matrix'), href: `/dashboard/matrix/${matrixId}` },
+    { label: $t('domains.roadmap'), href: `/dashboard/matrix/${matrixId}/roadmap` },
     { label: 'Nouvelle' }
   ];
 
@@ -106,12 +118,12 @@
 </script>
 
 <svelte:head>
-  <title>Nouvelle Roadmap - {matrix?.name || 'Matrice'} - Dashboard</title>
+  <title>Nouvelle Roadmap - {matrix?.name || $t('domains.matrice')} - Dashboard</title>
 </svelte:head>
 
 <div class="container mx-auto px-4 py-8">
   {#if isLoading}
-    <LoadingSpinner size="lg" text="Chargement de la matrice..." />
+    <LoadingSpinner size="lg" text={translate('states.chargementDeLaMatrice')} />
   {:else if error}
     <ErrorMessage message={error} />
     <div class="flex gap-2 mt-4">

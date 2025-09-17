@@ -55,7 +55,7 @@
   };
 
   const handleDelete = () => {
-    if (roadmap && confirm('Êtes-vous sûr de vouloir supprimer cette roadmap ?')) {
+    if (roadmap && confirm($t('actions.etesVousSurDeVouloirSupprimerCetteRoadmap'))) {
       dispatch('delete');
     }
   };
@@ -113,16 +113,16 @@
   $: actions = roadmap ? [
     {
       type: 'delete',
-      tooltip: 'Supprimer la roadmap',
+      tooltip: $t('actions.supprimerLaRoadmap'),
       onClick: handleDelete,
-      ariaLabel: 'Supprimer la roadmap',
+      ariaLabel: $t('actions.supprimerLaRoadmap'),
       testId: 'roadmap-delete-action'
     },
     {
       type: 'edit',
-      tooltip: 'Modifier la roadmap',
+      tooltip: $t('actions.modifierLaRoadmap'),
       onClick: handleEdit,
-      ariaLabel: 'Modifier la roadmap',
+      ariaLabel: $t('actions.modifierLaRoadmap'),
       testId: 'roadmap-edit-action'
     }
   ] as ActionConfig[] : [];
@@ -137,7 +137,7 @@
         timestamp: new Date(),
         canRetry: true,
         userMessage: error,
-        actionLabel: 'Réessayer'
+        actionLabel: $t('common.reessayer')
       }
     : error;
 
@@ -201,7 +201,7 @@
 {#if enrichedError}
   <EnhancedErrorAlert 
     error={enrichedError}
-    title="Erreur de chargement de la roadmap"
+    title={$t('states.erreurDeChargementDeLaRoadmap')}
     showDetails={true}
     on:retry={handleRetry}
     on:action={handleErrorAction}
@@ -211,7 +211,7 @@
   <div class="w-full">
     <div class="flex justify-between items-center mb-4">
       <div>
-        <h4 class="text-lg font-semibold">Roadmap</h4>
+        <h4 class="text-lg font-semibold"></h4>
         <p class="text-sm text-base-content/70">
           Planification des initiatives • {roadmap.startQuarter} - {roadmap.endQuarter}
         </p>

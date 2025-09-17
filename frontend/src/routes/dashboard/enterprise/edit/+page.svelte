@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { _ } from '$lib/i18n';
+
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
@@ -24,8 +26,8 @@
   // Breadcrumb
   const breadcrumbItems = [
     { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Mon Entreprise', href: '/dashboard/enterprise' },
-    { label: 'Modifier', href: '/dashboard/enterprise/edit' }
+    { label: $t('common.monEntreprise'), href: '/dashboard/enterprise' },
+    { label: $_("common.actions.edit"), href: '/dashboard/enterprise/edit' }
   ];
 
   /**
@@ -43,13 +45,13 @@
       loading = true;
       error = null;
       
-      logger.debug('Chargement de l\'entreprise pour édition');
+      logger.debug('Chargement de l);
       enterprise = await enterpriseService.getEnterprise();
       
-      logger.debug('Entreprise chargée:', { hasEnterprise: enterprise !== null });
+      logger.debug($t('common.entrepriseChargee'), { hasEnterprise: enterprise !== null });
     } catch (err) {
-      logger.error('Erreur lors du chargement de l\'entreprise:', err);
-      error = 'Impossible de charger les données de l\'entreprise';
+      logger.error($t('states.erreurLorsDuChargementDeL') + entreprise:', err);
+      error = $t('common.impossibleDeChargerLesDonneesDeL') + entreprise';
     } finally {
       loading = false;
     }
@@ -69,13 +71,13 @@
       // Sauvegarder l'entreprise
       enterprise = await enterpriseService.saveEnterprise(formData);
       
-      logger.info('Entreprise sauvegardée avec succès');
+      logger.info($t('states.entrepriseSauvegardeeAvecSucces'));
       
       // Rediriger vers la page de détails
       goto('/dashboard/enterprise');
       
     } catch (err) {
-      logger.error('Erreur lors de la sauvegarde:', err);
+      logger.error($t('states.erreurLorsDeLaSauvegarde'), err);
       
       if (err instanceof Error) {
         // Gérer les erreurs de validation

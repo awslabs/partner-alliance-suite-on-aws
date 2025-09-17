@@ -1,0 +1,1666 @@
+{
+  "errors": [],
+  "warnings": [
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.required",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.required (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.invalid",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.invalid (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.tooShort",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.tooShort (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.tooLong",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.tooLong (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.invalidEmail",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.invalidEmail (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.invalidUrl",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.invalidUrl (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.invalidDate",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.invalidDate (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.invalidNumber",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.invalidNumber (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.passwordMismatch",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.passwordMismatch (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.passwordTooWeak",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.passwordTooWeak (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.fileTooBig",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.fileTooBig (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.fileTypeNotAllowed",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.fileTypeNotAllowed (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.duplicateValue",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.duplicateValue (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.minValue",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.minValue (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.maxValue",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.maxValue (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.selectOption",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.selectOption (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.enterValue",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.enterValue (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.chooseFile",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.chooseFile (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.dragDropFile",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.dragDropFile (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.optional",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.optional (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.placeholder.search",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.placeholder.search (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.placeholder.email",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.placeholder.email (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.placeholder.name",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.placeholder.name (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.placeholder.title",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.placeholder.title (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.placeholder.description",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.placeholder.description (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.placeholder.url",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.placeholder.url (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.placeholder.phone",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.placeholder.phone (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.placeholder.address",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.placeholder.address (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.placeholder.city",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.placeholder.city (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.placeholder.country",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.placeholder.country (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.forms.placeholder.zipCode",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.forms.placeholder.zipCode (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.saveSuccess",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.saveSuccess (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.saveError",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.saveError (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.deleteSuccess",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.deleteSuccess (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.deleteError",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.deleteError (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.deleteConfirm",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.deleteConfirm (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.deleteConfirmMultiple",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.deleteConfirmMultiple (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.unsavedChanges",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.unsavedChanges (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.leavePageConfirm",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.leavePageConfirm (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.networkError",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.networkError (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.serverError",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.serverError (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.unauthorized",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.unauthorized (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.forbidden",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.forbidden (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.notFound",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.notFound (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.timeout",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.timeout (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.connectionLost",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.connectionLost (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.tryAgain",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.tryAgain (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.contactSupport",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.contactSupport (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.sessionExpired",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.sessionExpired (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.loginRequired",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.loginRequired (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.accessDenied",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.accessDenied (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.operationSuccess",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.operationSuccess (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.operationFailed",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.operationFailed (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.validationFailed",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.validationFailed (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.dataCorrupted",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.dataCorrupted (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.serviceUnavailable",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.serviceUnavailable (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.messages.maintenanceMode",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.messages.maintenanceMode (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.now",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.now (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.today",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.today (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.yesterday",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.yesterday (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.tomorrow",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.tomorrow (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.thisWeek",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.thisWeek (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.lastWeek",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.lastWeek (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.nextWeek",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.nextWeek (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.thisMonth",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.thisMonth (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.lastMonth",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.lastMonth (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.nextMonth",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.nextMonth (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.thisYear",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.thisYear (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.lastYear",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.lastYear (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.nextYear",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.nextYear (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.seconds",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.seconds (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.minutes",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.minutes (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.hours",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.hours (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.days",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.days (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.weeks",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.weeks (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.months",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.months (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.years",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.years (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.ago",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.ago (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.in",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.in (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.at",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.at (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.on",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.on (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.from",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.from (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.to",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.to (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.until",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.until (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.time.since",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.time.since (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.pagination.page",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.pagination.page (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.pagination.of",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.pagination.of (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.pagination.items",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.pagination.items (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.pagination.itemsPerPage",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.pagination.itemsPerPage (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.pagination.showing",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.pagination.showing (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.pagination.to",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.pagination.to (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.pagination.first",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.pagination.first (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.pagination.last",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.pagination.last (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.pagination.next",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.pagination.next (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.pagination.previous",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.pagination.previous (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.pagination.goToPage",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.pagination.goToPage (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "common.pagination.noItems",
+      "locale": "en",
+      "message": "Clé orpheline dans en: common.pagination.noItems (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "navigation.menu.home",
+      "locale": "en",
+      "message": "Clé orpheline dans en: navigation.menu.home (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "navigation.menu.profile",
+      "locale": "en",
+      "message": "Clé orpheline dans en: navigation.menu.profile (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "navigation.menu.settings",
+      "locale": "en",
+      "message": "Clé orpheline dans en: navigation.menu.settings (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "navigation.menu.help",
+      "locale": "en",
+      "message": "Clé orpheline dans en: navigation.menu.help (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "navigation.menu.about",
+      "locale": "en",
+      "message": "Clé orpheline dans en: navigation.menu.about (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "navigation.menu.contact",
+      "locale": "en",
+      "message": "Clé orpheline dans en: navigation.menu.contact (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "navigation.menu.privacy",
+      "locale": "en",
+      "message": "Clé orpheline dans en: navigation.menu.privacy (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "navigation.menu.terms",
+      "locale": "en",
+      "message": "Clé orpheline dans en: navigation.menu.terms (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "navigation.menu.logout",
+      "locale": "en",
+      "message": "Clé orpheline dans en: navigation.menu.logout (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "navigation.menu.changeLanguage",
+      "locale": "en",
+      "message": "Clé orpheline dans en: navigation.menu.changeLanguage (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.workingBackwards.pressRelease",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.workingBackwards.pressRelease (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.workingBackwards.faq",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.workingBackwards.faq (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.workingBackwards.customerExperience",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.workingBackwards.customerExperience (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.workingBackwards.userManual",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.workingBackwards.userManual (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.workingBackwards.announcement",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.workingBackwards.announcement (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.workingBackwards.vision",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.workingBackwards.vision (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.workingBackwards.benefits",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.workingBackwards.benefits (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.workingBackwards.features",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.workingBackwards.features (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.workingBackwards.target",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.workingBackwards.target (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.workingBackwards.problem",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.workingBackwards.problem (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.workingBackwards.solution",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.workingBackwards.solution (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.workingBackwards.outcome",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.workingBackwards.outcome (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.postIt.title",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.postIt.title (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.postIt.add",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.postIt.add (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.postIt.edit",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.postIt.edit (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.postIt.delete",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.postIt.delete (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.postIt.move",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.postIt.move (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.postIt.color",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.postIt.color (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.postIt.content",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.postIt.content (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.postIt.category",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.postIt.category (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.cvp.postIt.priority",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.cvp.postIt.priority (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.elements.solution",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.elements.solution (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.elements.problem",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.elements.problem (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.elements.benefit",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.elements.benefit (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.elements.feature",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.elements.feature (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.elements.requirement",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.elements.requirement (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.elements.constraint",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.elements.constraint (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.elements.assumption",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.elements.assumption (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.elements.risk",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.elements.risk (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.elements.dependency",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.elements.dependency (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.elements.milestone",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.elements.milestone (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.fields.name",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.fields.name (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.fields.description",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.fields.description (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.fields.type",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.fields.type (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.fields.priority",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.fields.priority (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.fields.status",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.fields.status (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.fields.owner",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.fields.owner (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.fields.effort",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.fields.effort (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.fields.impact",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.fields.impact (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.fields.complexity",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.fields.complexity (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.fields.timeline",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.fields.timeline (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.fields.dependencies",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.fields.dependencies (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.fields.risks",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.fields.risks (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.fields.notes",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.fields.notes (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.grid.row",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.grid.row (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.grid.column",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.grid.column (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.grid.cell",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.grid.cell (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.grid.addRow",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.grid.addRow (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.grid.addColumn",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.grid.addColumn (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.grid.deleteRow",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.grid.deleteRow (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.grid.deleteColumn",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.grid.deleteColumn (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.grid.editCell",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.grid.editCell (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.grid.clearCell",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.grid.clearCell (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.grid.mergeCells",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.grid.mergeCells (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.grid.splitCells",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.grid.splitCells (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.roadmap.title",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.roadmap.title (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.roadmap.phase",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.roadmap.phase (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.roadmap.quarter",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.roadmap.quarter (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.roadmap.month",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.roadmap.month (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.roadmap.week",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.roadmap.week (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.roadmap.milestone",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.roadmap.milestone (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.roadmap.deliverable",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.roadmap.deliverable (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.roadmap.timeline",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.roadmap.timeline (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.roadmap.progress",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.roadmap.progress (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.messages.createSuccess",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.messages.createSuccess (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.messages.updateSuccess",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.messages.updateSuccess (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.messages.deleteSuccess",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.messages.deleteSuccess (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.messages.noMatrices",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.messages.noMatrices (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.messages.savingMatrix",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.messages.savingMatrix (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solutionMatrix.messages.exportSuccess",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solutionMatrix.messages.exportSuccess (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.enterprise.title",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.enterprise.title (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.enterprise.description",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.enterprise.description (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.enterprise.fields.name",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.enterprise.fields.name (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.enterprise.fields.description",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.enterprise.fields.description (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.enterprise.fields.website",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.enterprise.fields.website (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.enterprise.fields.industry",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.enterprise.fields.industry (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.enterprise.fields.size",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.enterprise.fields.size (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.enterprise.fields.location",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.enterprise.fields.location (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.elements.solution",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.elements.solution (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.elements.problem",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.elements.problem (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.elements.benefit",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.elements.benefit (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.elements.feature",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.elements.feature (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.elements.requirement",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.elements.requirement (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.elements.constraint",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.elements.constraint (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.elements.assumption",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.elements.assumption (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.elements.risk",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.elements.risk (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.elements.dependency",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.elements.dependency (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.elements.milestone",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.elements.milestone (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.fields.name",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.fields.name (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.fields.description",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.fields.description (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.fields.type",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.fields.type (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.fields.priority",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.fields.priority (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.fields.status",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.fields.status (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.fields.owner",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.fields.owner (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.fields.effort",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.fields.effort (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.fields.impact",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.fields.impact (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.fields.complexity",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.fields.complexity (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.fields.timeline",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.fields.timeline (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.fields.dependencies",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.fields.dependencies (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.fields.risks",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.fields.risks (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.fields.notes",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.fields.notes (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.grid.row",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.grid.row (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.grid.column",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.grid.column (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.grid.cell",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.grid.cell (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.grid.addRow",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.grid.addRow (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.grid.addColumn",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.grid.addColumn (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.grid.deleteRow",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.grid.deleteRow (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.grid.deleteColumn",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.grid.deleteColumn (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.grid.editCell",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.grid.editCell (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.grid.clearCell",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.grid.clearCell (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.grid.mergeCells",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.grid.mergeCells (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.grid.splitCells",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.grid.splitCells (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.roadmap.title",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.roadmap.title (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.roadmap.phase",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.roadmap.phase (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.roadmap.quarter",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.roadmap.quarter (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.roadmap.month",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.roadmap.month (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.roadmap.week",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.roadmap.week (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.roadmap.milestone",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.roadmap.milestone (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.roadmap.deliverable",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.roadmap.deliverable (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.roadmap.timeline",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.roadmap.timeline (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.roadmap.progress",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.roadmap.progress (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.messages.createSuccess",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.messages.createSuccess (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.messages.updateSuccess",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.messages.updateSuccess (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.messages.deleteSuccess",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.messages.deleteSuccess (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.messages.noMatrices",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.messages.noMatrices (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.messages.savingMatrix",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.messages.savingMatrix (absente de fr)",
+      "severity": "warning"
+    },
+    {
+      "type": "orphaned_key",
+      "key": "domains.solution-matrix.messages.exportSuccess",
+      "locale": "en",
+      "message": "Clé orpheline dans en: domains.solution-matrix.messages.exportSuccess (absente de fr)",
+      "severity": "warning"
+    }
+  ],
+  "info": [],
+  "summary": {
+    "totalKeys": 1265,
+    "translatedKeys": {
+      "fr": 1031,
+      "en": 1265
+    },
+    "completeness": {
+      "fr": 82,
+      "en": 100
+    },
+    "errorsByType": {
+      "orphaned_key": 234
+    }
+  },
+  "metadata": {
+    "generatedAt": "2025-09-16T16:08:37.030Z",
+    "validationDuration": 132,
+    "validatedLocales": [
+      "fr",
+      "en"
+    ]
+  }
+}

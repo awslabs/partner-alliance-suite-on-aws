@@ -1,9 +1,16 @@
 <script lang="ts">
-  export let title: string = "Partner Alliance Suite on AWS";
-  export let subtitle: string = "Plateforme complète de gestion et d'analyse pour les partenaires AWS";
-  export let description: string = "Créez, gérez et optimisez vos business plans, références clients, offres packagées et propositions de valeur avec des outils intégrés d'analyse SWOT, matrices de solutions et roadmaps stratégiques.";
+  import { _ } from '$lib/i18n';
+  
+  export let title: string = "";
+  export let subtitle: string = "";
+  export let description: string = "";
   export let logoSrc: string = "/logo.png";
   export let logoAlt: string = "Logo";
+  
+  // Utiliser les traductions par défaut si aucune valeur n'est fournie
+  $: displayTitle = title || $_('domains.dashboard.hero.title');
+  $: displaySubtitle = subtitle || $_('domains.dashboard.hero.subtitle');
+  $: displayDescription = description || $_('domains.dashboard.hero.description');
 </script>
 
 <div class="bg-gradient-to-br from-blue-50 via-white to-orange-50">
@@ -20,17 +27,17 @@
       
       <!-- Titre principal -->
       <h1 class="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
-        <span class="block">{title}</span>
+        <span class="block">{displayTitle}</span>
       </h1>
       
       <!-- Sous-titre -->
       <p class="mt-6 text-xl text-gray-600 sm:text-2xl max-w-3xl mx-auto">
-        {subtitle}
+        {displaySubtitle}
       </p>
       
       <!-- Description -->
       <p class="mt-6 text-lg text-gray-500 max-w-4xl mx-auto leading-relaxed">
-        {description}
+        {displayDescription}
       </p>
       
       <!-- Badges de fonctionnalités -->
@@ -65,19 +72,19 @@
       <div class="mt-12 grid grid-cols-2 gap-8 sm:grid-cols-4">
         <div class="text-center">
           <div class="text-3xl font-bold text-blue-600">5+</div>
-          <div class="text-sm text-gray-500">Modules intégrés</div>
+          <div class="text-sm text-gray-500">{$_('domains.dashboard.hero.stats.modules')}</div>
         </div>
         <div class="text-center">
           <div class="text-3xl font-bold text-green-600">100%</div>
-          <div class="text-sm text-gray-500">Cloud AWS</div>
+          <div class="text-sm text-gray-500">{$_('domains.dashboard.hero.stats.cloudAws')}</div>
         </div>
         <div class="text-center">
           <div class="text-3xl font-bold text-purple-600">AI</div>
-          <div class="text-sm text-gray-500">Powered</div>
+          <div class="text-sm text-gray-500">{$_('domains.dashboard.hero.stats.aiPowered')}</div>
         </div>
         <div class="text-center">
           <div class="text-3xl font-bold text-orange-600">∞</div>
-          <div class="text-sm text-gray-500">Possibilités</div>
+          <div class="text-sm text-gray-500">{$_('domains.dashboard.hero.stats.possibilities')}</div>
         </div>
       </div>
     </div>

@@ -52,8 +52,8 @@ describe('useErrorHandler', () => {
         context: { businessPlanId: 'bp-123' },
         timestamp: new Date(),
         canRetry: true,
-        userMessage: 'Erreur de connexion',
-        actionLabel: 'Réessayer'
+        userMessage: $t('states.erreurDeConnexion'),
+        actionLabel: $t('common.reessayer')
       };
 
       (errorHandlerService.enrichError as any).mockReturnValue(mockEnrichedError);
@@ -89,8 +89,8 @@ describe('useErrorHandler', () => {
         context: {},
         timestamp: new Date(),
         canRetry: true,
-        userMessage: 'Erreur de connexion',
-        actionLabel: 'Réessayer'
+        userMessage: $t('states.erreurDeConnexion'),
+        actionLabel: $t('common.reessayer')
       };
 
       (errorHandlerService.enrichError as any).mockReturnValue(mockEnrichedError);
@@ -119,8 +119,8 @@ describe('useErrorHandler', () => {
         context: {},
         timestamp: new Date(),
         canRetry: false,
-        userMessage: 'Ressource non trouvée',
-        actionLabel: 'Créer'
+        userMessage: $t('common.messages.notFound'),
+        actionLabel: $t('common.actions.create')
       };
 
       (errorHandlerService.enrichError as any).mockReturnValue(mockEnrichedError);
@@ -143,7 +143,7 @@ describe('useErrorHandler', () => {
         context: {},
         timestamp: new Date(),
         canRetry: true,
-        userMessage: 'Erreur serveur',
+        userMessage: $t('common.messages.serverError'),
         actionLabel: 'Réessayer'
       };
 
@@ -310,7 +310,7 @@ describe('useErrorHandler', () => {
           context: {},
           timestamp: new Date(),
           canRetry: false,
-          userMessage: 'Ressource non trouvée'
+          userMessage: $t('common.ressourceNonTrouvee')
         }
       }));
 
@@ -361,7 +361,7 @@ describe('useErrorHandler', () => {
         context: {},
         timestamp: new Date(),
         canRetry: false,
-        userMessage: 'Ressource non trouvée'
+        userMessage: $t('common.messages.notFound')
       };
 
       (errorHandlerService.enrichError as any).mockReturnValue(mockEnrichedError);

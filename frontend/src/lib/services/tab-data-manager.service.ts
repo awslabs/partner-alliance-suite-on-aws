@@ -159,7 +159,7 @@ export class TabDataManager {
       this.setCachedData(businessPlanId, 'swot', response);
       return response;
     } catch (error) {
-      logger.error("TabDataManager: Error fetching SWOT data:", error);
+      logger.error($t('domains.tabdatamanagerErrorFetchingSwotData'), error);
       
       // Si c'est une erreur 404 ou pas de données, retourner un objet vide au lieu de throw
       if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
@@ -295,7 +295,7 @@ export class TabDataManager {
           case 401:
           case 403:
             errorType = 'UNAUTHORIZED';
-            message = 'Vous n\'êtes pas autorisé à accéder à ces données';
+            message = 'Vous n;
             break;
           case 400:
             errorType = 'VALIDATION_ERROR';
@@ -305,7 +305,7 @@ export class TabDataManager {
           case 502:
           case 503:
             errorType = 'SERVER_ERROR';
-            message = 'Erreur du serveur, veuillez réessayer plus tard';
+            message = $t('states.erreurDuServeurVeuillezReessayerPlusTard');
             break;
           default:
             if (error.status >= 500) {

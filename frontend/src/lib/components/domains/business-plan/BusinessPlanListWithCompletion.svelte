@@ -41,7 +41,7 @@
       }
 
     } catch (err) {
-      error = err instanceof Error ? err.message : 'Erreur inconnue';
+      error = err instanceof Error ? err.message : $t('common.messages.unknownError');
     } finally {
       loading = false;
     }
@@ -233,7 +233,7 @@
       <h3 class="text-lg font-medium text-gray-900 mb-2">Aucun Business Plan trouvé</h3>
       <p class="text-gray-600">
         {filterLevel === 'all' 
-          ? 'Commencez par créer votre premier Business Plan.' 
+          ? $t('actions.commencezParCreerVotrePremierBusinessPlan') 
           : `Aucun Business Plan ne correspond au filtre "${filterLevel}".`}
       </p>
     </div>
@@ -272,7 +272,7 @@
               <button 
                 class="ml-4 bg-transparent border-none p-0 cursor-pointer" 
                 on:click|stopPropagation
-                aria-label="Voir les détails de completion"
+                aria-label=$t('common.voirLesDetailsDeCompletion')
               >
                 <CompletionIndicator 
                   status={businessPlan.completionStatus}

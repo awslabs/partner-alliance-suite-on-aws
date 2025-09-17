@@ -89,7 +89,7 @@ describe('EnterpriseGuard', () => {
     it('should include custom message in redirect', async () => {
       // Arrange
       mockCheckEnterpriseExists.mockResolvedValue(false);
-      const message = 'Configurez votre entreprise pour créer un Business Plan';
+      const message = $t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan');
 
       // Act
       const result = await EnterpriseGuard.checkEnterprise({ message });
@@ -106,7 +106,7 @@ describe('EnterpriseGuard', () => {
 
     it('should handle service errors gracefully', async () => {
       // Arrange
-      const error = new Error('Service unavailable');
+      const error = new Error($t('common.serviceUnavailable'));
       mockCheckEnterpriseExists.mockRejectedValue(error);
 
       // Act
@@ -116,7 +116,7 @@ describe('EnterpriseGuard', () => {
       expect(result).toEqual({
         hasEnterprise: false,
         redirected: false,
-        error: 'Service unavailable'
+        error: $t('common.serviceUnavailable')
       });
       expect(mockGoto).not.toHaveBeenCalled();
     });
@@ -298,7 +298,7 @@ describe('EnterpriseGuard', () => {
   describe('URL validation', () => {
     const testCases = [
       { url: '/dashboard/business-plan/create', valid: true, description: 'valid dashboard URL' },
-      { url: '/dashboard/cvp/create', valid: true, description: 'valid CVP URL' },
+      { url: '/dashboard/cvp/create', valid: true, description: $t('domains.validCvpUrl') },
       { url: '/dashboard/matrix/create', valid: true, description: 'valid matrix URL' },
       { url: '/dashboard/enterprise', valid: false, description: 'enterprise URL (loop prevention)' },
       { url: '/dashboard/enterprise/edit', valid: false, description: 'enterprise edit URL (loop prevention)' },

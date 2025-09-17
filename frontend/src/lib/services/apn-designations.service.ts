@@ -28,7 +28,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.getPaginated<APNDesignation>(this.endpoint, params);
     } catch (error) {
-      logger.error("Erreur récupération désignations APN:", error);
+      logger.error($t('states.erreurRecuperationDesignationsApn'), error);
       throw error;
     }
   }
@@ -55,7 +55,7 @@ export class ApnDesignationsService {
       
       return await apiService.post<APNDesignation>(this.endpoint, data);
     } catch (error) {
-      logger.error("Erreur création désignation APN:", error);
+      logger.error($t('states.erreurCreationDesignationApn'), error);
       throw error;
     }
   }
@@ -102,7 +102,7 @@ export class ApnDesignationsService {
 
       return await apiService.getPaginated<APNDesignation>(this.endpoint, params);
     } catch (error) {
-      logger.error("Erreur recherche désignations APN:", error);
+      logger.error($t('states.erreurRechercheDesignationsApn'), error);
       throw error;
     }
   }
@@ -121,7 +121,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.get<any>(`${this.endpoint}/stats`);
     } catch (error) {
-      logger.error("Erreur récupération statistiques désignations APN:", error);
+      logger.error($t('states.erreurRecuperationStatistiquesDesignationsApn'), error);
       throw error;
     }
   }
@@ -137,7 +137,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.get<any>(`${this.endpoint}/metadata`);
     } catch (error) {
-      logger.error("Erreur récupération métadonnées désignations APN:", error);
+      logger.error($t('states.erreurRecuperationMetadonneesDesignationsApn'), error);
       throw error;
     }
   }
@@ -206,7 +206,7 @@ export class ApnDesignationsService {
     }
 
     // Validation logique du statut
-    if (data.statut === 'passée' && !data.dateObtention) {
+    if (data.statut === $t('common.passee') && !data.dateObtention) {
       throw new Error('Une date d\'obtention est requise pour une désignation passée');
     }
   }
@@ -222,7 +222,7 @@ export class ApnDesignationsService {
       };
 
       // Si on passe au statut "passée", ajouter la date d'obtention si elle n'existe pas
-      if (newStatus === 'passée') {
+      if (newStatus === $t('common.passee')) {
         const designation = await this.getApnDesignation(id);
         if (designation.data && !designation.data.dateObtention) {
           updateData.dateObtention = new Date().toISOString();
@@ -256,7 +256,7 @@ export class ApnDesignationsService {
    */
   async archiveApnDesignation(id: string): Promise<ApiResponse<APNDesignation>> {
     try {
-      return await this.changeStatus(id, 'archivée');
+      return await this.changeStatus(id, $t('common.archivee'));
     } catch (error) {
       logger.error("Erreur archivage désignation APN ${id}:", error);
       throw error;

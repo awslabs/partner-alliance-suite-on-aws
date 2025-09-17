@@ -51,7 +51,7 @@ export function confirmDestructiveAction(actionName: string, consequences?: stri
     message += `\n\n${consequences}`;
   }
   
-  message += '\n\nCette action est irréversible.';
+  message += 'Translation needed';
   
   return confirm(message);
 }

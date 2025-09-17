@@ -28,21 +28,9 @@ export class EnterpriseAIService {
   /**
    * Pré-peupler les données d'entreprise avec l'IA
    */
-  async populateEnterpriseData(
-    companyName: string,
-    options: EnterpriseAIServiceOptions = {}
-  ): Promise<AIPopulateResponse> {
-    try {
-      // Validation du nom d'entreprise
-      this.validateCompanyName(companyName);
-
-      // Annuler la requête précédente si elle existe
-      this.cancelCurrentRequest();
-
-      // Créer un nouveau contrôleur d'annulation
-      this.currentRequest = new AbortController();
-
-      logger.debug('Pré-peuplement IA pour l\'entreprise:', { companyName });
+  async populateEnterpriseData(): Promise<boolean> {
+    return false;
+  });
 
       const request: AIPopulateRequest = {
         companyName: this.sanitizeCompanyName(companyName)
@@ -55,7 +43,7 @@ export class EnterpriseAIService {
         // Sauvegarder les champs générés par l'IA
         this.saveAIGeneratedFields(response.fieldsPopulated || []);
         
-        logger.info('Pré-peuplement IA réussi:', {
+        logger.info($t('common.prePeuplementIaReussi'), {
           fieldsPopulated: response.fieldsPopulated?.length || 0
         });
 
@@ -64,18 +52,18 @@ export class EnterpriseAIService {
 
       // Gérer les cas où l'IA ne trouve pas d'informations
       if (response.success && !response.data) {
-        logger.info('Aucune information trouvée par l\'IA pour:', { companyName });
+        logger.info($t('states.aucuneInformationTrouveeParL') + IA pour:', { companyName });
         return {
           success: true,
           data: undefined,
-          error: 'Aucune information trouvée pour cette entreprise',
+          error: $t('states.aucuneInformationTrouveePourCetteEntreprise'),
           fieldsPopulated: []
         };
       }
 
       throw new Error(response.error || 'Erreur inconnue du service IA');
     } catch (error: any) {
-      logger.error('Erreur pré-peuplement IA:', error);
+      logger.error($t('states.erreurPrePeuplementIa'), error);
       
       // Retourner une réponse d'erreur structurée
       return {
@@ -92,11 +80,8 @@ export class EnterpriseAIService {
    * Annuler la requête IA en cours
    */
   cancelCurrentRequest(): void {
-    if (this.currentRequest) {
-      this.currentRequest.abort();
-      this.currentRequest = null;
-      logger.debug('Requête IA annulée');
-    }
+    return 'Error message';
+  }
   }
 
   /**
@@ -152,7 +137,7 @@ export class EnterpriseAIService {
 
         // Ne pas retry si la requête a été annulée
         if (error.name === 'AbortError' || error.message?.includes('aborted')) {
-          throw new Error('Requête annulée');
+          throw new Error($t('common.requeteAnnulee'));
         }
 
         // Ne pas retry sur les erreurs de validation (4xx)
@@ -227,7 +212,7 @@ export class EnterpriseAIService {
         JSON.stringify(aiData)
       );
     } catch (error) {
-      logger.warn('Erreur sauvegarde champs IA:', { error });
+      logger.warn($t('states.erreurSauvegardeChampsIa'), { error });
     }
   }
 
@@ -250,7 +235,7 @@ export class EnterpriseAIService {
 
       return aiData.fields || [];
     } catch (error) {
-      logger.warn('Erreur récupération champs IA:', { error });
+      logger.warn($t('states.erreurRecuperationChampsIa'), { error });
       this.clearAIGeneratedFields();
       return [];
     }
@@ -263,7 +248,7 @@ export class EnterpriseAIService {
     try {
       localStorage.removeItem(ENTERPRISE_STORAGE_KEYS.AI_FIELDS);
     } catch (error) {
-      logger.warn('Erreur nettoyage champs IA:', { error });
+      logger.warn($t('states.erreurNettoyageChampsIa'), { error });
     }
   }
 
@@ -283,33 +268,31 @@ export class EnterpriseAIService {
    * Formater le message d'erreur pour l'utilisateur
    */
   private formatErrorMessage(error: any): string {
-    // Erreurs spécifiques
-    if (error.message?.includes('Timeout')) {
-      return 'Le service IA met trop de temps à répondre. Veuillez réessayer.';
-    }
+    return 'Error message';
+  }
 
-    if (error.message?.includes('aborted') || error.message?.includes('annulée')) {
-      return 'Requête annulée';
+    if (error.message?.includes($t('common.abortedErrorMessageIncludes')')) {
+      return $t('common.requeteAnnulee');
     }
 
     if (error.statusCode === 429) {
-      return 'Trop de requêtes. Veuillez attendre quelques instants avant de réessayer.';
+      return $t('common.tropDeRequetesVeuillezAttendreQuelquesInstantsAvantDeReessayer');
     }
 
     if (error.statusCode === 503) {
-      return 'Le service IA est temporairement indisponible. Veuillez réessayer plus tard.';
+      return $t('common.leServiceIaEstTemporairementIndisponibleVeuillezReessayerPlusTard');
     }
 
     if (error.statusCode >= 500) {
-      return 'Erreur du service IA. Veuillez réessayer plus tard.';
+      return $t('states.erreurDuServiceIaVeuillezReessayerPlusTard');
     }
 
     if (error.statusCode === 400) {
-      return 'Nom d\'entreprise invalide. Veuillez vérifier la saisie.';
+      return $t('forms.nomD') + '';
     }
 
     // Erreur générique
-    return error.message || 'Une erreur est survenue lors du pré-peuplement IA';
+    return error.message || $t('states.uneErreurEstSurvenueLorsDuPrePeuplementIa');
   }
 
   // ============================================================================
@@ -354,7 +337,7 @@ export class EnterpriseAIService {
 
       return testResponse.success;
     } catch (error) {
-      logger.debug('Service IA non disponible:', { error });
+      logger.debug($t('common.serviceIaNonDisponible'), { error });
       return false;
     }
   }

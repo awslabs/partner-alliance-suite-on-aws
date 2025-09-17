@@ -55,7 +55,7 @@ Object.defineProperty(global, 'localStorage', {
   writable: true,
 });
 
-describe('NavigationService', () => {
+describe($t('common.navigationservice'), () => {
   const mockBusinessPlanId = 'bp-123';
   const mockContext: any = {
     businessPlanId: mockBusinessPlanId,
@@ -100,7 +100,7 @@ describe('NavigationService', () => {
       }).not.toThrow();
 
       expect(loggerSpy).toHaveBeenCalledWith(
-        'Impossible de sauvegarder le contexte de navigation:',
+        $t('actions.impossibleDeSauvegarderLeContexteDeNavigation'),
         expect.any(Error)
       );
     });
@@ -147,7 +147,7 @@ describe('NavigationService', () => {
       expect(result).toBeNull();
       expect(localStorage.removeItem).toHaveBeenCalledWith('businessPlan_navigationContext');
       expect(loggerSpy).toHaveBeenCalledWith(
-        'Impossible de récupérer le contexte de navigation:',
+        $t('common.impossibleDeRecupererLeContexteDeNavigation'),
         expect.any(Error)
       );
     });
@@ -332,12 +332,12 @@ describe('NavigationService', () => {
 
   describe('generateBreadcrumb', () => {
     it('should generate basic breadcrumb without active tab', () => {
-      const result = NavigationService.generateBreadcrumb('Mon Business Plan');
+      const result = NavigationService.generateBreadcrumb($t('domains.monBusinessPlan'));
 
       expect(result).toEqual([
         { label: 'Dashboard', href: '/dashboard' },
-        { label: 'Business Plans', href: '/dashboard/business-plan' },
-        { label: 'Mon Business Plan' }
+        { label: $t('navigation.plan.businessPlans'), href: '/dashboard/business-plan' },
+        { label: $t('domains.monBusinessPlan') }
       ]);
     });
 
@@ -346,25 +346,25 @@ describe('NavigationService', () => {
 
       expect(result).toEqual([
         { label: 'Dashboard', href: '/dashboard' },
-        { label: 'Business Plans', href: '/dashboard/business-plan' },
+        { label: $t('domains.dashboard.metrics.businessPlans.title'), href: '/dashboard/business-plan' },
         { label: 'Mon Business Plan' },
-        { label: 'SWOT' }
+        { label: $t('navigation.plan.swot') }
       ]);
     });
 
     it('should handle different tab types', () => {
       expect(NavigationService.generateBreadcrumb('Test', 'matrix')).toEqual([
         { label: 'Dashboard', href: '/dashboard' },
-        { label: 'Business Plans', href: '/dashboard/business-plan' },
+        { label: $t('domains.businessPlans'), href: '/dashboard/business-plan' },
         { label: 'Test' },
-        { label: 'Matrice' }
+        { label: $t('navigation.plan.matrix') }
       ]);
 
       expect(NavigationService.generateBreadcrumb('Test', 'roadmap')).toEqual([
         { label: 'Dashboard', href: '/dashboard' },
-        { label: 'Business Plans', href: '/dashboard/business-plan' },
+        { label: $t('dashboard.metrics.businessPlans.title'), href: '/dashboard/business-plan' },
         { label: 'Test' },
-        { label: 'Roadmap' }
+        { label: $t('domains.roadmap') }
       ]);
     });
   });
@@ -393,7 +393,7 @@ describe('NavigationService', () => {
     });
   });
 
-  describe('getEditTypeFromUrl', () => {
+  describe($t('forms.getedittypefromurl'), () => {
     it('should identify SWOT edit type', () => {
       expect(NavigationService.getEditTypeFromUrl('/dashboard/business-plan/123/swot/edit')).toBe('swot');
     });

@@ -13,7 +13,7 @@
   import { _ } from '$lib/i18n';
 
   onMount(async () => {
-    logger.debug('Chargement des désignations APN depuis l\'API...');
+    logger.debug($t('states.chargementDesDesignationsApnDepuisL') + API...');
     
     // Charger les désignations APN depuis l'API
     await apnDesignationsActions.loadApnDesignations();

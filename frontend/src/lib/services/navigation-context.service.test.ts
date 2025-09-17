@@ -93,7 +93,7 @@ import { NavigationContextService } from './navigation-context.service';
 import type { NavigationContext } from './navigation-context.service';
 import { goto } from '$app/navigation';
 
-describe('NavigationContextService', () => {
+describe($t('common.navigationcontextservice'), () => {
   const mockBusinessPlanId = 'bp-123';
   const mockContext: NavigationContext = {
     businessPlanId: mockBusinessPlanId,

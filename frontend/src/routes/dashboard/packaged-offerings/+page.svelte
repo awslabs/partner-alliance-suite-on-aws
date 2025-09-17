@@ -9,10 +9,10 @@
     packagedOfferingsLoading,
     packagedOfferingsError,
     packagedOfferingsPagination,
-    packagedOfferingsActions
+    packagedOfferingsActions,
   } from "$lib/stores/packaged-offerings";
   import { logger } from "$lib/utils/logger";
-  import { _ } from '$lib/i18n';
+  import { _, translate } from "$lib/i18n";
 
   // Variables réactives basées sur le store
   $: items = $packagedOfferings || [];
@@ -22,11 +22,11 @@
   let handleFocus: (() => Promise<void>) | null = null;
 
   onMount(async () => {
-    logger.debug('Chargement des offres packagées depuis l\'API...');
-    
+    logger.debug(translate("states.chargementDesOffresPackageesDepuisLAPI"));
+
     // Charger les offres packagées depuis l'API
     await packagedOfferingsActions.loadPackagedOfferings();
-    
+
     // Charger les statistiques
     await packagedOfferingsActions.loadStats();
 
@@ -34,91 +34,47 @@
     handleFocus = async () => {
       await packagedOfferingsActions.refresh();
     };
-    
-    window.addEventListener('focus', handleFocus);
+
+    window.addEventListener("focus", handleFocus);
   });
 
   onDestroy(() => {
-    // Nettoyer les erreurs au démontage du composant
-    packagedOfferingsActions.clearError();
-    
-    // Nettoyer l'event listener
     if (handleFocus) {
-      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener("focus", handleFocus);
     }
   });
 
-  const handleRefresh = async () => {
-    await packagedOfferingsActions.refresh();
-  };
-
-  const handleDelete = async (event: CustomEvent<{ id: string }>) => {
-    const { id } = event.detail;
-    await packagedOfferingsActions.deletePackagedOffering(id);
-  };
-
-  const handlePageChange = async (event: CustomEvent<{ page: number }>) => {
-    const { page } = event.detail;
-    await packagedOfferingsActions.changePage(page);
-  };
-
-  const handleLimitChange = async (event: CustomEvent<{ limit: number }>) => {
-    const { limit } = event.detail;
-    await packagedOfferingsActions.changeLimit(limit);
-  };
-
-  // Actions pour la barre d'actions standardisée
-  const handleBack = () => {
-    goto('/dashboard');
-  };
-
-  const handleCreate = () => {
-    goto('/dashboard/packaged-offerings/create');
-  };
-
-  // Configuration des actions pour le contexte liste
-  $: actions = createPackagedOfferingActions('list', {
-    onBack: handleBack,
-    onCreate: handleCreate
+  // Actions pour la barre d'actions
+  $: actions = createPackagedOfferingActions("list", {
+    onBack: () => goto("/dashboard"),
+    onCreate: () => goto("/dashboard/packaged-offerings/create"),
   });
-
-  // Configuration du breadcrumb
-  $: breadcrumbItems = [
-    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
-    { label: $_('navigation.portfolio.packagedOfferings') }
-  ];
 </script>
 
 <svelte:head>
-  <title>{$_('domains.packagedOfferings.title')} - Partner Alliance Suite on AWS</title>
+  <title>{$_("common.offresPackagees")} - Dashboard</title>
 </svelte:head>
 
 <PageHeader
-  title={$_('domains.packagedOfferings.title')}
-  subtitle={$_('domains.packagedOfferings.detail.subtitle')}
+  title={$_("common.offresPackagees")}
   {actions}
-  breadcrumbItems={breadcrumbItems}
+  breadcrumbItems={[
+    { label: $_("navigation.breadcrumbs.dashboard"), href: "/dashboard" },
+    { label: $_("common.offresPackagees") },
+  ]}
 />
-<main>
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="mt-2 w-full">
-      <PackagedOfferingsList
-        packagedOfferings={items}
-        {loading}
-        {error}
-        pagination={{
-          page: $packagedOfferingsPagination.page,
-          limit: $packagedOfferingsPagination.limit,
-          total: $packagedOfferingsPagination.total,
-          totalPages: $packagedOfferingsPagination.totalPages,
-          hasNext: $packagedOfferingsPagination.page * $packagedOfferingsPagination.limit < $packagedOfferingsPagination.total,
-          hasPrevious: $packagedOfferingsPagination.page > 1
-        }}
-        on:refresh={handleRefresh}
-        on:delete={handleDelete}
-        on:pageChange={handlePageChange}
-        on:limitChange={handleLimitChange}
-      />
-    </div>
-  </div>
-</main>
+
+<div class="container mx-auto px-4 py-8">
+  <PackagedOfferingsList
+    {items}
+    {loading}
+    {error}
+    pagination={$packagedOfferingsPagination}
+    on:refresh={() => packagedOfferingsActions.refresh()}
+    on:loadMore={() => packagedOfferingsActions.loadMore()}
+    on:edit={(event) =>
+      goto(`/dashboard/packaged-offerings/${event.detail.id}/edit`)}
+    on:view={(event) =>
+      goto(`/dashboard/packaged-offerings/${event.detail.id}`)}
+  />
+</div>

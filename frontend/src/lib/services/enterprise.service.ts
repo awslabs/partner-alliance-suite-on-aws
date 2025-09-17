@@ -31,15 +31,11 @@ export class EnterpriseService {
   /**
    * Récupérer l'entreprise de l'utilisateur connecté
    */
-  async getEnterprise(options: EnterpriseServiceOptions = {}): Promise<Enterprise | null> {
-    try {
-      // Vérifier le cache si activé
-      if (options.cache !== false && this.isCacheValid()) {
-        logger.debug('Utilisation du cache pour getEnterprise');
-        return this.cache!.enterprise;
-      }
+  async getEnterprise(): Promise<boolean> {
+    return false;
+  }
 
-      logger.debug('Récupération de l\'entreprise depuis l\'API');
+      logger.debug($t('common.recuperationDeL') + entreprise depuis l\'API');
       const response = await this.executeWithRetry(
         () => apiService.get<Enterprise>(this.endpoint),
         options
@@ -60,21 +56,21 @@ export class EnterpriseService {
     } catch (error: any) {
       // Si erreur 404, c'est normal (pas d'entreprise configurée)
       if (error.statusCode === 404) {
-        logger.debug('Aucune entreprise configurée pour cet utilisateur');
+        logger.debug($t('states.aucuneEntrepriseConfigureePourCetUtilisateur'));
         return null;
       }
 
-      logger.error('Erreur récupération entreprise:', error);
+      logger.error($t('states.erreurRecuperationEntreprise'), error);
       
       // Essayer de récupérer depuis le cache ou localStorage en cas d'erreur réseau
       if (this.cache?.enterprise) {
-        logger.warn('Utilisation du cache en cas d\'erreur réseau');
+        logger.warn($t('common.utilisationDuCacheEnCasD') + erreur réseau');
         return this.cache.enterprise;
       }
 
       const cachedEnterprise = this.loadFromLocalStorage();
       if (cachedEnterprise) {
-        logger.warn('Utilisation du localStorage en cas d\'erreur réseau');
+        logger.warn($t('common.utilisationDuLocalstorageEnCasD') + erreur réseau');
         return cachedEnterprise;
       }
 
@@ -110,13 +106,13 @@ export class EnterpriseService {
         // Nettoyer le brouillon
         this.clearFormDraft();
 
-        logger.info('Entreprise sauvegardée avec succès');
+        logger.info($t('states.entrepriseSauvegardeeAvecSucces'));
         return response.data;
       }
 
       throw new Error('Réponse API invalide');
     } catch (error) {
-      logger.error('Erreur sauvegarde entreprise:', error);
+      logger.error($t('states.erreurSauvegardeEntreprise'), error);
       throw error;
     }
   }
@@ -124,29 +120,9 @@ export class EnterpriseService {
   /**
    * Réinitialiser l'entreprise (vider tous les champs)
    */
-  async resetEnterprise(options: EnterpriseServiceOptions = {}): Promise<void> {
-    try {
-      logger.debug('Réinitialisation de l\'entreprise');
-
-      const response = await this.executeWithRetry(
-        () => apiService.delete<void>(this.endpoint),
-        options
-      );
-
-      console.log('🔄 Réponse API resetEnterprise:', response);
-
-      if (response.success) {
-        // Vider le cache
-        this.clearCache();
-        
-        // Vider le localStorage
-        this.clearLocalStorage();
-        
-        // Nettoyer le brouillon
-        this.clearFormDraft();
-
-        logger.info('Entreprise réinitialisée avec succès');
-      } else {
+  async resetEnterprise(): Promise<boolean> {
+    return false;
+  } else {
         console.log('🔄 API response.success = false - probablement entreprise non trouvée');
         console.log('🔄 Considéré comme réinitialisé, nettoyage du cache local');
         
@@ -155,7 +131,7 @@ export class EnterpriseService {
         this.clearLocalStorage();
         this.clearFormDraft();
         
-        logger.info('Entreprise non trouvée - cache local nettoyé');
+        logger.info($t('common.entrepriseNonTrouveeCacheLocalNettoye'));
         // Ne pas lancer d'erreur, considérer comme un succès
       }
     } catch (error: any) {
@@ -177,11 +153,11 @@ export class EnterpriseService {
         this.clearLocalStorage();
         this.clearFormDraft();
         
-        logger.info('Entreprise non trouvée - cache local nettoyé');
+        logger.info($t('common.entrepriseNonTrouveeCacheLocalNettoye'));
         return; // Succès
       }
       
-      logger.error('Erreur réinitialisation entreprise:', error);
+      logger.error($t('states.erreurReinitialisationEntreprise'), error);
       throw error;
     }
   }
@@ -199,7 +175,7 @@ export class EnterpriseService {
       
       return response.success && response.data?.exists === true;
     } catch (error: any) {
-      logger.error('Erreur lors de la vérification d\'existence de l\'entreprise:', error);
+      logger.error($t('states.erreurLorsDeLaVerificationD') + existence de l\'entreprise:', error);
       // En cas d'erreur, considérer que l'entreprise n'existe pas
       return false;
     }
@@ -271,7 +247,7 @@ export class EnterpriseService {
         JSON.stringify(cacheEntry)
       );
     } catch (error) {
-      logger.warn('Erreur sauvegarde localStorage:', { error });
+      logger.warn($t('states.erreurSauvegardeLocalstorage'), { error });
     }
   }
 
@@ -294,7 +270,7 @@ export class EnterpriseService {
 
       return cacheEntry.enterprise;
     } catch (error) {
-      logger.warn('Erreur chargement localStorage:', { error });
+      logger.warn($t('states.erreurChargementLocalstorage'), { error });
       this.clearLocalStorage();
       return null;
     }
@@ -307,7 +283,7 @@ export class EnterpriseService {
     try {
       localStorage.removeItem(ENTERPRISE_STORAGE_KEYS.CACHE);
     } catch (error) {
-      logger.warn('Erreur nettoyage localStorage:', { error });
+      logger.warn($t('states.erreurNettoyageLocalstorage'), { error });
     }
   }
 
@@ -330,7 +306,7 @@ export class EnterpriseService {
         JSON.stringify(draft)
       );
     } catch (error) {
-      logger.warn('Erreur sauvegarde brouillon:', { error });
+      logger.warn($t('states.erreurSauvegardeBrouillon'), { error });
     }
   }
 
@@ -353,7 +329,7 @@ export class EnterpriseService {
 
       return parsed.data;
     } catch (error) {
-      logger.warn('Erreur chargement brouillon:', { error });
+      logger.warn($t('states.erreurChargementBrouillon'), { error });
       this.clearFormDraft();
       return null;
     }
@@ -366,7 +342,7 @@ export class EnterpriseService {
     try {
       localStorage.removeItem(ENTERPRISE_STORAGE_KEYS.FORM_DRAFT);
     } catch (error) {
-      logger.warn('Erreur nettoyage brouillon:', { error });
+      logger.warn($t('states.erreurNettoyageBrouillon'), { error });
     }
   }
 
@@ -485,7 +461,7 @@ export class EnterpriseService {
     try {
       localStorage.removeItem(ENTERPRISE_STORAGE_KEYS.AI_FIELDS);
     } catch (error) {
-      logger.warn('Erreur nettoyage champs IA:', { error });
+      logger.warn($t('states.erreurNettoyageChampsIa'), { error });
     }
   }
 

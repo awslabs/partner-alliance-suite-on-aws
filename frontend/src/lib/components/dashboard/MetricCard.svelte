@@ -63,7 +63,7 @@
   };
 </script>
 
-<a href={href} class="group block h-full" title="Accéder à {title}">
+<a href={href} class="group block h-full" title=$t('common.accederATitle')>
   <div class="card bg-base-100 shadow-lg hover:shadow-xl hover:scale-[1.02] {colorClasses[color].cardHover} transition-all duration-300 h-full border border-base-200">
     <div class="card-body p-6 relative">
       {#if loading}
@@ -74,23 +74,23 @@
         <!-- Icône d'accès en haut à droite -->
         <div class="absolute top-4 right-4">
           <div class="w-8 h-8 rounded-full bg-gray-100 {colorClasses[color].iconHover} flex items-center justify-center transition-all duration-200">
-            <Icon name="chevron-right" size="sm" className="text-gray-400 group-hover:text-white transition-colors duration-200" />
+            <Icon name="chevron-right" size="sm" className=$t('common.textGray400GroupHoverTextWhiteTransitionColorsDuration200') />
           </div>
         </div>
 
         <!-- Titre en haut -->
-        <div class="text-sm font-medium text-gray-600 group-hover:text-gray-700 mb-4 pr-12 transition-colors duration-200">{title}</div>
+        <div class=$t('common.textSmFontMediumTextGray600GroupHoverTextGray700Mb4Pr12TransitionColorsDuration200')>{title}</div>
         
         <!-- Valeur principale et icône -->
         <div class="flex items-center justify-between mb-4">
-          <div class="stat-value text-4xl font-bold {colorClasses[color].text} transition-colors duration-200">{value}</div>
+          <div class=$t('common.statValueText4xlFontBoldColorclassesColorTextTransitionColorsDuration200')>{value}</div>
           <div class="flex-shrink-0">
-            <Icon name={icon} size="2xl" className="{colorClasses[color].text} transition-colors duration-200" />
+            <Icon name={icon} size="2xl" className=$t('common.colorclassesColorTextTransitionColorsDuration200') />
           </div>
         </div>
         
         <!-- Description en bas -->
-        <div class="text-xs text-gray-500 group-hover:text-gray-600 transition-colors duration-200">{description}</div>
+        <div class=$t('common.textXsTextGray500GroupHoverTextGray600TransitionColorsDuration200')>{description}</div>
       {/if}
     </div>
   </div>

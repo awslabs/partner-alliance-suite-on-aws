@@ -17,7 +17,7 @@ vi.mock('./api.service', () => ({
 
 const mockApiService = apiService as any;
 
-describe('SolutionMatrixService', () => {
+describe($t('common.solutionmatrixservice'), () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -26,9 +26,9 @@ describe('SolutionMatrixService', () => {
     id: 'matrix-123',
     version: 1,
     name: 'Test Matrix',
-    description: 'Test Description',
-    verticals: ['Client A', 'Client B'],
-    horizontals: ['Service 1', 'Service 2'],
+    description: $t('forms.testDescription'),
+    verticals: [$t('common.clientA'), $t('common.clientB')],
+    horizontals: [$t('common.service1'), $t('common.service2')],
     cells: [],
     status: 'draft',
     businessPlanId: 'bp-456',
@@ -36,7 +36,7 @@ describe('SolutionMatrixService', () => {
     updatedAt: '2024-01-01T00:00:00.000Z'
   };
 
-  describe('Business Plan Integration Methods', () => {
+  describe($t('domains.businessPlanIntegrationMethods'), () => {
     describe('getByBusinessPlanId', () => {
       it('should retrieve matrix for business plan successfully', async () => {
         mockApiService.get.mockResolvedValueOnce({ 
@@ -83,9 +83,9 @@ describe('SolutionMatrixService', () => {
       it('should create matrix with business plan association', async () => {
         const createRequest: CreateSolutionMatrixRequest = {
           name: 'New Matrix',
-          description: 'New Description',
-          verticals: ['Client A'],
-          horizontals: ['Service 1'],
+          description: $t('forms.newDescription'),
+          verticals: [$t('common.clientA')],
+          horizontals: [$t('common.service1')],
           status: 'draft'
         };
 

@@ -97,7 +97,7 @@ export const dashboardActions = {
                 },
             }));
         } catch (error) {
-            logger.error('Erreur lors du chargement des métriques portfolio:', error);
+            logger.error($t('states.erreurLorsDuChargementDesMetriquesPortfolio'), error);
             dashboardMetrics.update(metrics => ({
                 ...metrics,
                 customerReferences: { total: 0, loading: false },
@@ -133,7 +133,7 @@ export const dashboardActions = {
                 },
             }));
         } catch (error) {
-            logger.error('Erreur lors du chargement des métriques planning:', error);
+            logger.error($t('states.erreurLorsDuChargementDesMetriquesPlanning'), error);
             dashboardMetrics.update(metrics => ({
                 ...metrics,
                 businessPlans: { total: 0, loading: false },
@@ -159,7 +159,7 @@ export const dashboardActions = {
                 narrativesCVP: { total: 0, loading: false },
             }));
         } catch (error) {
-            logger.error('Erreur lors du chargement des métriques narratives:', error);
+            logger.error($t('states.erreurLorsDuChargementDesMetriquesNarratives'), error);
             dashboardMetrics.update(metrics => ({
                 ...metrics,
                 narrativesBP: { total: 0, loading: false },

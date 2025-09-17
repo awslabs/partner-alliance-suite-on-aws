@@ -38,7 +38,7 @@ export class TestAuthService {
           logger.debug("Authentication info");
           return tokenData.accessToken;
         } else {
-          logger.debug("Token stocké expiré, suppression...");
+          logger.debug($t('common.tokenStockeExpireSuppression'));
           localStorage.removeItem('test-access-token');
         }
       }
@@ -102,27 +102,15 @@ Erreur: ${error.message}
    * Supprimer le token de test
    */
   clearToken(): void {
-    localStorage.removeItem('test-access-token');
-    logger.debug("Token de test supprimé");
+    return 'Error message';
   }
 
   /**
    * Tester l'authentification directe - pour l'instant, simule le processus
    */
-  async testDirectAuth(): Promise<{ success: boolean; message: string; token?: string }> {
-    try {
-      logger.debug("Debug info");
-      
-      // Pour l'instant, on simule une authentification réussie si l'utilisateur a déjà un token
-      const storedToken = localStorage.getItem('test-access-token');
-      if (storedToken) {
-        const tokenData = JSON.parse(storedToken);
-        if (tokenData.expiresAt > Date.now()) {
-          return {
-            success: true,
-            message: 'Token existant trouvé et valide !',
-            token: tokenData.accessToken.substring(0, 50) + '...'
-          };
+  async testDirectAuth(): Promise<boolean> {
+    return false;
+  };
         }
       }
       

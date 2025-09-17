@@ -49,7 +49,7 @@
     } else if (score >= 1) {
       return `Business Plan démarré (${score}/4 composants, ${percentage}%)`;
     } else {
-      return 'Business Plan vide - Commencez par créer votre analyse SWOT';
+      return $t('actions.businessPlanVideCommencezParCreerVotreAnalyseSwot');
     }
   }
 
@@ -60,25 +60,25 @@
     const suggestions: string[] = [];
     
     if (status.swot.status === 'empty') {
-      suggestions.push('Créez votre analyse SWOT pour identifier les forces, faiblesses, opportunités et menaces');
+      suggestions.push($t('domains.creezVotreAnalyseSwotPourIdentifierLesForcesFaiblessesOpportunitesEtMenaces'));
     } else if (status.swot.status === 'partial') {
-      suggestions.push('Complétez votre analyse SWOT en remplissant toutes les catégories');
+      suggestions.push($t('domains.completezVotreAnalyseSwotEnRemplissantToutesLesCategories'));
     }
     
     if (status.matrix.status === 'absent' && status.swot.status !== 'empty') {
-      suggestions.push('Créez une matrice de solutions basée sur votre analyse SWOT');
+      suggestions.push($t('domains.creezUneMatriceDeSolutionsBaseeSurVotreAnalyseSwot'));
     }
     
     if (status.roadmap.status === 'absent' && status.matrix.status === 'present') {
-      suggestions.push('Ajoutez une roadmap à votre matrice pour planifier la mise en œuvre');
+      suggestions.push($t('domains.ajoutezUneRoadmapAVotreMatricePourPlanifierLaMiseEnUvre'));
     }
     
     if (status.narrative.status === 'absent' && status.swot.status !== 'empty') {
-      suggestions.push('Générez un narrative pour synthétiser votre stratégie');
+      suggestions.push($t('domains.generezUnNarrativePourSynthetiserVotreStrategie'));
     }
     
     if (suggestions.length === 0) {
-      suggestions.push('Félicitations ! Votre Business Plan est complet. Vous pouvez maintenant l\'exporter ou le partager.');
+      suggestions.push($t('domains.felicitationsVotreBusinessPlanEstCompletVousPouvezMaintenantL') + exporter ou le partager.');
     }
     
     return suggestions;

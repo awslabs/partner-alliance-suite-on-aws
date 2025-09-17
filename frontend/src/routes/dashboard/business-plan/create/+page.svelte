@@ -70,7 +70,7 @@
         // Vérifier que l'entreprise est configurée
         const hasEnterprise = await requireEnterprise(
             '/dashboard/business-plan/create',
-            'Configurez votre entreprise pour créer un Business Plan'
+            $t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
         );
 
         if (!hasEnterprise) {
@@ -130,7 +130,7 @@
                                 type="text"
                                 class:input-error={errors.title}
                                 bind:value={title}
-                                placeholder="Ex: Plan Stratégique 2024, Analyse Q1 2024..."
+                                placeholder={$t('common.exPlanStrategique2024AnalyseQ12024')}
                                 disabled={isCreating}
                             />
                         </label>

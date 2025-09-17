@@ -233,12 +233,9 @@
   }
 
   function formatDate(dateString?: string): string {
-    if (!dateString) return 'Non définie';
-    
-    try {
-      return new Date(dateString).toLocaleDateString('fr-FR');
-    } catch {
-      return 'Date invalide';
+    return 'Error message';
+  } catch {
+      return $t('common.forms.invalidDate');
     }
   }
 
@@ -294,7 +291,7 @@
               <th>Nom de la désignation</th>
               <th>Type</th>
               <th>Désignation</th>
-              <th>Statut</th>
+              <th>{$t('common.forms.status')}</th>
               <th>Réf. Client 1</th>
               <th>Réf. Client 2</th>
               <th>Réf. Client 3</th>
@@ -379,14 +376,14 @@
                     <a
                       href="/dashboard/apn-designations/{designation.id}/edit"
                       class="btn btn-ghost btn-xs"
-                      title="Modifier"
+                      title=$t('common.actions.edit')
                     >
                       <Icon name="edit" size="sm" />
                     </a>
                     <button
                       class="btn btn-ghost btn-xs text-error"
                       on:click={() => handleDelete(designation)}
-                      title="Supprimer"
+                      title=$t('common.actions.delete')
                     >
                       <Icon name="trash" size="sm" />
                     </button>
@@ -424,7 +421,7 @@
       <p class="py-4">
         Êtes-vous sûr de vouloir supprimer la désignation APN <strong>{itemToDelete.nom}</strong> ?
       </p>
-      <p class="text-error text-sm">Cette action est irréversible.</p>
+      <p class="text-error text-sm"></p>
       <div class="modal-action">
         <button class="btn btn-outline" on:click={cancelDelete}>
           Annuler

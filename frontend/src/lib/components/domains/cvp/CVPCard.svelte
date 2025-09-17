@@ -80,7 +80,7 @@
                 {#if loadingOffering}
                   <div class="flex items-center gap-2">
                     <span class="loading loading-spinner loading-xs"></span>
-                    <span class="text-sm opacity-70">Chargement...</span>
+                    <span class="text-sm opacity-70"></span>
                   </div>
                 {:else if packagedOffering}
                   <div>

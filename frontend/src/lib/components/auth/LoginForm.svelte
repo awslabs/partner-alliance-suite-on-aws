@@ -15,7 +15,7 @@
       await authActions.signIn();
       dispatch("success");
     } catch (error: any) {
-      localError = error.message || "Erreur de connexion";
+      localError = error.message || $t('states.erreurDeConnexion');
     }
   };
 
@@ -30,7 +30,7 @@
   <div class="card bg-base-100 shadow">
     <div class="card-body">
       <div class="card-title">
-        <h2>Connexion</h2>
+        <h2></h2>
       </div>
       <p>Connectez-vous avec votre compte AWS Cognito</p>
 
@@ -43,7 +43,7 @@
           <button
             type="button"
             on:click={clearErrors}
-            aria-label="Fermer le message d'erreur"
+            aria-label=$t('actions.fermerLeMessageDErreur')
           >
             <Icon name="x" />
           </button>

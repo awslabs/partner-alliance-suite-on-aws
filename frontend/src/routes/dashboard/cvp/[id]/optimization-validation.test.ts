@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { checkWorkingBackwardsCompleteness, validateCVPNarrativePrerequisites } from '$lib/utils/cvp-helpers';
 import type { WorkingBackwardsAnalysis, CVP, PackagedOffering } from '$lib/types/domains.types';
 
-describe('CVP Performance Optimizations - Validation Functions', () => {
+describe($t('domains.cvpPerformanceOptimizationsValidationFunctions'), () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -64,10 +64,10 @@ describe('CVP Performance Optimizations - Validation Functions', () => {
     });
   });
 
-  describe('validateCVPNarrativePrerequisites', () => {
+  describe($t('domains.validatecvpnarrativeprerequisites'), () => {
     const validCVP: CVP = {
       id: 'test-cvp-id',
-      title: 'Test CVP',
+      title: $t('domains.testCvp'),
       status: 'active',
       packagedOfferingId: 'test-offering-id'
     } as CVP;
@@ -228,7 +228,7 @@ describe('CVP Performance Optimizations - Validation Functions', () => {
   });
 });
 
-describe('NarrativeService Caching Logic', () => {
+describe($t('domains.narrativeserviceCachingLogic'), () => {
   it('should implement cache key generation correctly', () => {
     // Test de la logique de génération de clés de cache
     const sourceType = 'cvp';
@@ -318,7 +318,7 @@ describe('Error Handling Optimizations', () => {
     const context = {
       sourceType: 'cvp',
       sourceId: 'test-id',
-      operation: 'loadNarratives'
+      operation: $t('domains.loadnarratives')
     };
     
     // Simuler la gestion d'erreur
@@ -330,11 +330,11 @@ describe('Error Handling Optimizations', () => {
 
   it('should provide meaningful error messages', () => {
     const errors = [
-      'Impossible de charger les narratives. Veuillez réessayer.',
-      'Impossible de charger cette version du narrative. Veuillez réessayer.',
-      'Impossible de générer le narrative avec Claude. Veuillez vérifier que toutes les données requises sont complètes.',
-      'Impossible de supprimer le narrative. Veuillez réessayer.',
-      'Impossible de télécharger le document DOCX. Veuillez réessayer.'
+      $t('domains.impossibleDeChargerLesNarrativesVeuillezReessayer'),
+      $t('domains.impossibleDeChargerCetteVersionDuNarrativeVeuillezReessayer'),
+      $t('domains.impossibleDeGenererLeNarrativeAvecClaudeVeuillezVerifierQueToutesLesDonneesRequisesSontCompletes'),
+      $t('actions.impossibleDeSupprimerLeNarrativeVeuillezReessayer'),
+      $t('common.impossibleDeTelechargerLeDocumentDocxVeuillezReessayer')
     ];
     
     errors.forEach(error => {

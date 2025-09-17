@@ -23,7 +23,7 @@
 
   // Variables réactives
   $: canPopulate = companyName.trim().length >= 2 && !loading && !disabled;
-  $: buttonText = loading ? 'Recherche en cours...' : 'Pré-peupler avec l\'IA';
+  $: buttonText = loading ? 'Recherche en cours...' : $t('common.prePeuplerAvecL') + IA';
   $: tooltipText = getTooltipText();
 
   /**
@@ -35,11 +35,11 @@
     }
     
     if (disabled) {
-      return 'Pré-peuplement IA non disponible';
+      return $t('common.prePeuplementIaNonDisponible');
     }
     
     if (companyName.trim().length < 2) {
-      return 'Saisissez au moins 2 caractères pour utiliser l\'IA';
+      return $t('common.saisissezAuMoins2CaracteresPourUtiliserL') + ' + IA';
     }
     
     return 'Rechercher automatiquement les informations de cette entreprise';

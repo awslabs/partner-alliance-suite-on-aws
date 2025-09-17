@@ -82,7 +82,7 @@
       id="description"
       bind:value={formData.description}
       placeholder={$_(`domains.${formType}.placeholders.description`, { 
-        default: $_('common.forms.placeholders.enterDescription') 
+        default: $_($t('forms.commonFormsPlaceholdersEnterdescription')) 
       })}
       class:error={validationErrors.description}
     ></textarea>

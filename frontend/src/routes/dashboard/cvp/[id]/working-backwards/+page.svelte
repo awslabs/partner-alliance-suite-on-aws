@@ -56,11 +56,11 @@
           isNewAnalysis = true;
         } else {
           // Si la création échoue, afficher un message d'information
-          logger.debug('Impossible de créer l\'analyse automatiquement, affichage en mode lecture seule', { cvpId });
+          logger.debug($t('actions.impossibleDeCreerL') + analyse automatiquement, affichage en mode lecture seule', { cvpId });
         }
       }
     } catch (err) {
-      logger.error('Erreur lors du chargement working backwards', err, { cvpId });
+      logger.error($t('states.erreurLorsDuChargementWorkingBackwards'), err, { cvpId });
       error = err instanceof Error ? err.message : $_('common.messages.serverError');
     } finally {
       loading = false;
@@ -80,8 +80,8 @@
         analysis = newAnalysis;
       }
     } catch (err) {
-      logger.error('Erreur lors de la création de l\'analyse', err, { cvpId });
-      error = err instanceof Error ? err.message : $_('domains.cvp.workingBackwards.createError') || 'Erreur lors de la création';
+      logger.error($t('states.erreurLorsDeLaCreationDeL') + analyse', err, { cvpId });
+      error = err instanceof Error ? err.message : $_('domains.cvp.workingBackwards.createError') || $t('states.erreurLorsDeLaCreation');
     }
   }
 
@@ -94,7 +94,7 @@
       logger.debug('Export PPTX de l\'analyse', { analysisId: analysis.id, cvpId });
       alert('Export PPTX - Fonctionnalité à implémenter');
     } catch (err) {
-      logger.error('Erreur lors de l\'export', err, { analysisId: analysis.id, cvpId });
+      logger.error($t('states.erreurLorsDeL') + export', err, { analysisId: analysis.id, cvpId });
       error = err instanceof Error ? err.message : $_('domains.cvp.workingBackwards.exportError');
     }
   }
@@ -102,7 +102,7 @@
   // Gérer la sauvegarde
   function handleSave(event: CustomEvent<{ analysis: WorkingBackwardsAnalysis }>) {
     const { analysis } = event.detail;
-    logger.info('Analyse sauvegardée', { analysisId: analysis.id, cvpId });
+    logger.info($t('common.analyseSauvegardee'), { analysisId: analysis.id, cvpId });
     // Rediriger vers la page de détail de la CVP
     goto(`/dashboard/cvp/${cvpId}`);
   }

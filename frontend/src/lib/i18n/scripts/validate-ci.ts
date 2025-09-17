@@ -146,7 +146,7 @@ class I18nCIValidator {
         console.log(`✅ Audit terminé: ${hardcodedCount} textes détectés`);
         
       } catch (parseError) {
-        this.results.warnings.push('Impossible de parser les résultats d\'audit');
+        this.results.warnings.push($t('common.impossibleDeParserLesResultatsD') + audit');
       }
       
     } catch (error) {
@@ -192,7 +192,7 @@ class I18nCIValidator {
         console.log(`✅ Validation terminée: ${missingKeys} clés manquantes, ${orphanedKeys} clés orphelines`);
         
       } catch (parseError) {
-        this.results.warnings.push('Impossible de parser les résultats de validation');
+        this.results.warnings.push($t('common.impossibleDeParserLesResultatsDeValidation'));
       }
       
     } catch (error) {

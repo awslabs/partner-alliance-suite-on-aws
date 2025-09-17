@@ -85,7 +85,7 @@ Object.defineProperty(window.navigator, 'languages', {
   value: ['fr-FR', 'en-US']
 });
 
-describe('Tests E2E - Système i18n Complet', () => {
+describe($t('common.testsE2eSystemeI18nComplet'), () => {
   
   beforeAll(async () => {
     // Initialiser le système i18n pour les tests
@@ -145,9 +145,9 @@ describe('Tests E2E - Système i18n Complet', () => {
       const component = render(TestI18nComponent);
       
       // Vérifier l'état initial en français
-      expect(screen.getByText('Créer')).toBeInTheDocument();
-      expect(screen.getByText('Modifier')).toBeInTheDocument();
-      expect(screen.getByText('Supprimer')).toBeInTheDocument();
+      expect(screen.getByText($t('common.actions.create'))).toBeInTheDocument();
+      expect(screen.getByText($t('common.actions.edit'))).toBeInTheDocument();
+      expect(screen.getByText($t('common.actions.delete'))).toBeInTheDocument();
       
       // Changer vers l'anglais
       await setLocale('en');
@@ -205,7 +205,7 @@ describe('Tests E2E - Système i18n Complet', () => {
     });
   });
 
-  describe('3. Navigation Complète dans les Deux Langues', () => {
+  describe($t('common.3NavigationCompleteDansLesDeuxLangues'), () => {
     
     const testRoutes = [
       { path: '/dashboard', titleKey: 'navigation.main.dashboard' },
@@ -260,7 +260,7 @@ describe('Tests E2E - Système i18n Complet', () => {
         expect(screen.getByText('Tableau de bord')).toBeInTheDocument();
         expect(screen.getByText('Business Plans')).toBeInTheDocument();
         expect(screen.getByText('Détail')).toBeInTheDocument();
-        expect(screen.getByText('Modifier')).toBeInTheDocument();
+        expect(screen.getByText($t('navigation.breadcrumbs.edit'))).toBeInTheDocument();
       });
 
       // Vérifier les breadcrumbs en anglais
@@ -294,7 +294,7 @@ describe('Tests E2E - Système i18n Complet', () => {
     });
   });
 
-  describe('4. Validation des Textes Traduits', () => {
+  describe($t('common.4ValidationDesTextesTraduits'), () => {
     
     it('should not display any hardcoded French text when in English', async () => {
       const component = render(TestI18nComponent, {
@@ -305,9 +305,9 @@ describe('Tests E2E - Système i18n Complet', () => {
       await waitFor(() => {
         // Vérifier qu'aucun texte français codé en dur n'apparaît
         const frenchTexts = [
-          'Créer', 'Modifier', 'Supprimer', 'Sauvegarder', 'Annuler',
-          'Business Plan', 'Analyse SWOT', 'Matrice de solutions',
-          'Chargement...', 'Erreur', 'Succès'
+          $t('navigation.breadcrumbs.create'), $t('actions.modifier'), $t('actions.supprimer'), $t('common.actions.save'), $t('common.actions.cancel'),
+          $t('domains.businessPlan'), 'Analyse SWOT', 'Matrice de solutions',
+          $t('common.states.loading'), $t('common.states.error'), $t('common.states.success')
         ];
 
         frenchTexts.forEach(text => {
@@ -326,7 +326,7 @@ describe('Tests E2E - Système i18n Complet', () => {
         // Vérifier qu'aucun texte anglais codé en dur n'apparaît
         const englishTexts = [
           'Create', 'Edit', 'Delete', 'Save', 'Cancel',
-          'Business Plan', 'SWOT Analysis', 'Solution Matrix',
+          $t('domains.businessPlan'), 'SWOT Analysis', 'Solution Matrix',
           'Loading...', 'Error', 'Success'
         ];
 
@@ -489,7 +489,7 @@ describe('Tests E2E - Système i18n Complet', () => {
     });
   });
 
-  describe('6. Gestion des États de Chargement', () => {
+  describe($t('states.6GestionDesEtatsDeChargement'), () => {
     
     it('should show loading states in correct language', async () => {
       const component = render(TestI18nComponent, {
@@ -499,7 +499,7 @@ describe('Tests E2E - Système i18n Complet', () => {
       // Test états de chargement en français
       await setLocale('fr');
       await waitFor(() => {
-        expect(screen.getByText('Chargement...')).toBeInTheDocument();
+        expect(screen.getByText($t('states.chargement'))).toBeInTheDocument();
         expect(screen.getByText('Sauvegarde...')).toBeInTheDocument();
         expect(screen.getByText('Suppression...')).toBeInTheDocument();
       });
@@ -530,13 +530,13 @@ describe('Tests E2E - Système i18n Complet', () => {
     });
   });
 
-  describe('7. Tests d\'Intégration avec les Services', () => {
+  describe('7. Tests d, () => {
     
     it('should handle API responses with translated content', async () => {
       // Mock d'une réponse API avec contenu traduit
       const mockBusinessPlan: BusinessPlan = {
         id: 'test-bp-1',
-        title: 'Test Business Plan',
+        title: $t('domains.testBusinessPlan'),
         description: 'Test description',
         status: 'draft',
         createdAt: '2024-01-01T00:00:00Z',
@@ -585,7 +585,7 @@ describe('Tests E2E - Système i18n Complet', () => {
     });
   });
 
-  describe('8. Tests de Robustesse et Gestion d\'Erreurs', () => {
+  describe('8. Tests de Robustesse et Gestion d, () => {
     
     it('should handle translation file loading errors gracefully', async () => {
       // Simuler une erreur de chargement

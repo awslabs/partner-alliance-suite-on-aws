@@ -39,7 +39,7 @@ export abstract class BaseExportService {
       // Téléchargement du fichier
       this.downloadBlob(blob, filename);
       
-      logger.info('Export PPTX terminé avec succès');
+      logger.info($t('states.exportPptxTermineAvecSucces'));
     } catch (error: any) {
       logger.error('Erreur lors de l\'export PPTX:', error);
       throw new Error(`Erreur lors de l'export: ${error.message}`);

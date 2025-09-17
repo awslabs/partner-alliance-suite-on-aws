@@ -51,14 +51,14 @@
 {#if showLanguageSelector}
   <div class="language-selector">
     <label for="language-select">
-      {$_('common.language', { default: 'Langue' })}:
+      {$_('common.language', { default: $t('common.language') })}:
     </label>
     <select 
       id="language-select"
       bind:value={currentLocale}
       on:change={handleLanguageChange}
       role="combobox"
-      aria-label="Sélection de langue"
+      aria-label=$t('common.selectionDeLangue')
     >
       {#each getAvailableLocales() as localeConfig}
         <option value={localeConfig.code}>

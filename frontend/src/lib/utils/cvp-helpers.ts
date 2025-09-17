@@ -47,10 +47,10 @@ export function validateCVPTitle(title: string): string | null {
     return "Le titre est requis";
   }
   if (title.trim().length < 3) {
-    return "Le titre doit contenir au moins 3 caractères";
+    return $t('forms.leTitreDoitContenirAuMoins3Caracteres');
   }
   if (title.trim().length > 200) {
-    return "Le titre ne peut pas dépasser 200 caractères";
+    return $t('forms.leTitreNePeutPasDepasser200Caracteres');
   }
   return null;
 }
@@ -126,26 +126,21 @@ export function checkWorkingBackwardsCompleteness(analysis: WorkingBackwardsAnal
  * @param packagedOffering - L'offre packagée associée (optionnelle)
  * @returns ValidationResult - Résultat de la validation avec erreurs détaillées
  */
-export function validateCVPNarrativePrerequisites(
-  cvp: CVP | null | undefined,
+export function validateCVPNarrativePrerequisites(cvp: CVP | null | undefined,
   workingBackwards: WorkingBackwardsAnalysis | null | undefined,
   packagedOffering?: PackagedOffering | null | undefined
 ): ValidationResult {
-  const errors: string[] = [];
-  
-  // Validation de la CVP
-  if (!cvp) {
-    errors.push("CVP manquante");
-    return { isValid: false, errors };
+    return 'Error message';
+  };
   }
   
   if (!cvp.title || cvp.title.trim().length === 0) {
-    errors.push("Le titre de la CVP est requis");
+    errors.push($t('domains.leTitreDeLaCvpEstRequis'));
   }
   
   // Vérifier que la CVP est dans un état valide
   if (cvp.status !== 'active' && cvp.status !== 'draft') {
-    errors.push("La CVP doit être active ou en brouillon pour générer un narrative");
+    errors.push($t('domains.laCvpDoitEtreActiveOuEnBrouillonPourGenererUnNarrative'));
   }
   
   // Validation de l'analyse Working Backwards
@@ -163,7 +158,7 @@ export function validateCVPNarrativePrerequisites(
     // Recommandations pour améliorer la qualité
     const questionTypes = new Set(workingBackwards.postIts?.map(p => p.question) || []);
     if (!questionTypes.has('customer')) {
-      errors.push("Il est recommandé de définir le client cible pour un narrative de qualité");
+      errors.push($t('domains.ilEstRecommandeDeDefinirLeClientCiblePourUnNarrativeDeQualite'));
     }
   }
   

@@ -4,6 +4,7 @@
   import { redirectIfAuthenticated } from "$lib/stores/auth";
   import { logger } from "$lib/utils/logger";
   import LoginForm from "$lib/components/auth/LoginForm.svelte";
+  import { _, translate } from '$lib/i18n';
 
   let unsubscribe: (() => void) | undefined;
 
@@ -11,7 +12,7 @@
     if (browser) {
       // Rediriger si déjà connecté
       unsubscribe = redirectIfAuthenticated();
-      logger.debug("Page de connexion chargée");
+      logger.debug(translate('common.pageDeConnexionChargee'));
     }
 
     return () => {
@@ -22,7 +23,7 @@
   });
 
   const handleLoginSuccess = () => {
-    logger.info("Connexion réussie");
+    logger.info(translate('common.connexionReussie'));
   };
 </script>
 

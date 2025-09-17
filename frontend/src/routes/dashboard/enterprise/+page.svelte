@@ -57,10 +57,10 @@
       logger.debug('Chargement de l\'entreprise');
       enterprise = await enterpriseService.getEnterprise();
       
-      logger.debug('Entreprise chargée:', { hasEnterprise: enterprise !== null });
+      logger.debug($t('common.entrepriseChargee'), { hasEnterprise: enterprise !== null });
     } catch (err: any) {
-      logger.error('Erreur chargement entreprise:', err);
-      error = err.message || 'Erreur lors du chargement de l\'entreprise';
+      logger.error($t('states.erreurChargementEntreprise'), err);
+      error = err.message || $t('states.erreurLorsDuChargementDeL') + entreprise';
     } finally {
       loading = false;
     }
@@ -86,18 +86,18 @@
       error = null;
       
       console.log('🔄 Début réinitialisation service');
-      logger.debug('Réinitialisation de l\'entreprise');
+      logger.debug($t('common.reinitialisationDeL') + entreprise');
       await enterpriseService.resetEnterprise();
       
       console.log('🔄 Réinitialisation réussie, redirection vers setup');
       // Rediriger vers la page de setup
       await goto('/dashboard/enterprise/setup');
       
-      logger.info('Entreprise réinitialisée avec succès');
+      logger.info($t('states.entrepriseReinitialiseeAvecSucces'));
     } catch (err: any) {
       console.error('🔄 Erreur réinitialisation:', err);
-      logger.error('Erreur réinitialisation entreprise:', err);
-      error = err.message || 'Erreur lors de la réinitialisation';
+      logger.error($t('states.erreurReinitialisationEntreprise'), err);
+      error = err.message || $t('states.erreurLorsDeLaReinitialisation');
     } finally {
       saving = false;
     }
@@ -129,7 +129,7 @@
       <div class="alert alert-error mb-6">
         <Icon name="x-circle" size="sm" />
         <div>
-          <h3 class="font-bold">Erreur</h3>
+          <h3 class="font-bold"></h3>
           <div class="text-xs">{error}</div>
         </div>
         <button class="btn btn-sm btn-ghost" on:click={() => error = null}>

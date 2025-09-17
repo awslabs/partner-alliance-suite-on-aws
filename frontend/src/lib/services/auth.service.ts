@@ -43,11 +43,11 @@ export class AuthService {
     
     // Configuration des événements
     this.userManager.events.addUserLoaded((user) => {
-      logger.debug("Utilisateur chargé", { email: user.profile?.email });
+      logger.debug($t('common.utilisateurCharge'), { email: user.profile?.email });
     });
 
     this.userManager.events.addUserUnloaded(() => {
-      logger.debug("👋 Utilisateur déchargé");
+      logger.debug($t('common.utilisateurDecharge'));
     });
 
     this.userManager.events.addAccessTokenExpiring(() => {
@@ -91,7 +91,7 @@ export class AuthService {
       const user = this.mapOidcUserToUser(oidcUser);
       const tokens = this.mapOidcUserToTokens(oidcUser);
 
-      logger.debug("Connexion réussie pour", { email: user.email });
+      logger.debug($t('common.connexionReussiePour'), { email: user.email });
       return { user, tokens };
     } catch (error: any) {
       logger.error("Error occurred", error);
@@ -102,11 +102,9 @@ export class AuthService {
   /**
    * Déconnexion utilisateur
    */
-  async signOut(): Promise<void> {
-    try {
-      logger.debug("👋 Déconnexion en cours...");
-      await signOutRedirect();
-    } catch (error: any) {
+  async signOut(): Promise<boolean> {
+    return false;
+  } catch (error: any) {
       logger.error("Error occurred", error);
       throw this.handleAuthError(error);
     }
@@ -283,22 +281,19 @@ export class AuthService {
    * Gestion des erreurs d'authentification
    */
   private handleAuthError(error: any): AuthError {
-    const authError: AuthError = {
-      code: error.name || 'AUTH_ERROR',
-      message: error.message || 'Erreur d\'authentification',
-      name: error.name || 'AuthError'
-    };
+    return 'Error message';
+  };
 
     // Mapping des erreurs OIDC communes
     switch (error.name) {
       case 'UserCancelled':
-        authError.message = 'Connexion annulée par l\'utilisateur';
+        authError.message = $t('common.connexionAnnuleeParL') + utilisateur';
         break;
       case 'NetworkError':
-        authError.message = 'Erreur de connexion réseau';
+        authError.message = $t('common.messages.networkError');
         break;
       case 'TokenExpiredError':
-        authError.message = 'Session expirée, veuillez vous reconnecter';
+        authError.message = $t('common.sessionExpireeVeuillezVousReconnecter');
         break;
       default:
         // Garder le message d'erreur original pour les erreurs non mappées

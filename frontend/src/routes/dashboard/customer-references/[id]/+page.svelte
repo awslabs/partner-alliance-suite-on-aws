@@ -119,7 +119,7 @@
       <Icon name="error" size="lg" />
       <div>
         <h3 class="font-bold">{$_('domains.customerReferences.messages.notFound')}</h3>
-        <div class="text-xs">{$_('domains.customerReferences.messages.notFoundDescription')}</div>
+        <div class="text-xs">{$_($t('forms.domainsCustomerreferencesMessagesNotfounddescription'))}</div>
       </div>
     </div>
   {/if}

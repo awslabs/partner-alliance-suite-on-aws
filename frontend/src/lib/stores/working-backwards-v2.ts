@@ -108,7 +108,7 @@ export const workingBackwardsV2Actions = {
 
       return analysis;
     } catch (error: any) {
-      logger.error('Erreur lors du chargement de l\'analyse', error);
+      logger.error($t('states.erreurLorsDuChargementDeL') + analyse', error);
       this.setError(error.message || 'Erreur lors du chargement de l\'analyse');
       return null;
     }
@@ -139,7 +139,7 @@ export const workingBackwardsV2Actions = {
 
       return analysis;
     } catch (error: any) {
-      logger.error('Erreur lors de la création de l\'analyse', error);
+      logger.error($t('states.erreurLorsDeLaCreationDeL') + analyse', error);
       this.setError(error.message || 'Erreur lors de la création de l\'analyse');
       return null;
     }
@@ -168,7 +168,7 @@ export const workingBackwardsV2Actions = {
 
       return updatedAnalysis;
     } catch (error: any) {
-      logger.error('Erreur lors de la mise à jour de l\'analyse', error);
+      logger.error($t('states.erreurLorsDeLaMiseAJourDeL') + analyse', error);
       this.setError(error.message || 'Erreur lors de la mise à jour de l\'analyse');
       return null;
     }
@@ -194,7 +194,7 @@ export const workingBackwardsV2Actions = {
 
       return true;
     } catch (error: any) {
-      logger.error('Erreur lors de la suppression de l\'analyse', error);
+      logger.error($t('states.erreurLorsDeLaSuppressionDeL') + analyse', error);
       this.setError(error.message || 'Erreur lors de la suppression de l\'analyse');
       return false;
     }
@@ -223,7 +223,7 @@ export const workingBackwardsV2Actions = {
 
       return postIts;
     } catch (error: any) {
-      logger.error('Erreur lors du chargement des post-its', error);
+      logger.error($t('states.erreurLorsDuChargementDesPostIts'), error);
       this.setError(error.message || 'Erreur lors du chargement des post-its');
       return [];
     }
@@ -241,7 +241,7 @@ export const workingBackwardsV2Actions = {
 
       return postIt;
     } catch (error: any) {
-      logger.error('Erreur lors de la création du post-it', error);
+      logger.error($t('states.erreurLorsDeLaCreationDuPostIt'), error);
       this.setError(error.message || 'Erreur lors de la création du post-it');
       return null;
     }
@@ -259,7 +259,7 @@ export const workingBackwardsV2Actions = {
 
       return updatedPostIt;
     } catch (error: any) {
-      logger.error('Erreur lors de la mise à jour du post-it', error);
+      logger.error($t('states.erreurLorsDeLaMiseAJourDuPostIt'), error);
       this.setError(error.message || 'Erreur lors de la mise à jour du post-it');
       return null;
     }
@@ -281,7 +281,7 @@ export const workingBackwardsV2Actions = {
 
       return true;
     } catch (error: any) {
-      logger.error('Erreur lors de la suppression du post-it', error);
+      logger.error($t('states.erreurLorsDeLaSuppressionDuPostIt'), error);
       this.setError(error.message || 'Erreur lors de la suppression du post-it');
       return false;
     }
@@ -299,7 +299,7 @@ export const workingBackwardsV2Actions = {
 
       return updatedPostIt;
     } catch (error: any) {
-      logger.error('Erreur lors du vote', error);
+      logger.error($t('states.erreurLorsDuVote'), error);
       this.setError(error.message || 'Erreur lors du vote');
       return null;
     }
@@ -317,7 +317,7 @@ export const workingBackwardsV2Actions = {
 
       return updatedPostIt;
     } catch (error: any) {
-      logger.error('Erreur lors du retrait de vote', error);
+      logger.error($t('states.erreurLorsDuRetraitDeVote'), error);
       this.setError(error.message || 'Erreur lors du retrait de vote');
       return null;
     }
@@ -346,7 +346,7 @@ export const workingBackwardsV2Actions = {
 
       return connections;
     } catch (error: any) {
-      logger.error('Erreur lors du chargement des connexions', error);
+      logger.error($t('states.erreurLorsDuChargementDesConnexions'), error);
       this.setError(error.message || 'Erreur lors du chargement des connexions');
       return [];
     }
@@ -391,7 +391,7 @@ export const workingBackwardsV2Actions = {
 
       return connection;
     } catch (error: any) {
-      logger.error('Erreur lors de la création de la connexion', error);
+      logger.error($t('states.erreurLorsDeLaCreationDeLaConnexion'), error);
       this.setError(error.message || 'Erreur lors de la création de la connexion');
       return null;
     }
@@ -409,7 +409,7 @@ export const workingBackwardsV2Actions = {
 
       return true;
     } catch (error: any) {
-      logger.error('Erreur lors de la suppression de la connexion', error);
+      logger.error($t('states.erreurLorsDeLaSuppressionDeLaConnexion'), error);
       this.setError(error.message || 'Erreur lors de la suppression de la connexion');
       return false;
     }

@@ -44,7 +44,7 @@ export function getBusinessPlanDetailActions(
 		},
 		async () => {
 			// Supprimer le business plan avec confirmation
-			if (confirm('Êtes-vous sûr de vouloir supprimer ce business plan ?')) {
+			if (confirm($t('actions.etesVousSurDeVouloirSupprimerCeBusinessPlan'))) {
 				// Logique de suppression
 			}
 		},
@@ -63,7 +63,7 @@ export function getCustomerReferenceEditActions(
 		() => {
 			// Annuler avec vérification des modifications
 			if (hasUnsavedChanges) {
-				if (confirm('Vous avez des modifications non sauvegardées. Voulez-vous vraiment annuler ?')) {
+				if (confirm($t('actions.vousAvezDesModificationsNonSauvegardeesVoulezVousVraimentAnnuler'))) {
 					window.history.back();
 				}
 			} else {
@@ -101,7 +101,7 @@ export function getNarrativeBlockActions(
 	return createNarrativeActions(
 		async () => {
 			// Supprimer le narrative
-			if (confirm('Supprimer ce narrative et toutes ses versions ?')) {
+			if (confirm($t('actions.supprimerCeNarrativeEtToutesSesVersions'))) {
 			}
 		},
 		() => {
@@ -131,13 +131,13 @@ export function getCustomerReferenceContextActions(
 		onCreate: () => window.location.href = '/dashboard/customer-references/create',
 		onEdit: () => window.location.href = `/dashboard/customer-references/${referenceId}/edit`,
 		onDelete: async () => {
-			if (confirm('Supprimer cette référence client ?')) {
+			if (confirm($t('actions.supprimerCetteReferenceClient'))) {
 			}
 		},
 		onSave: async () => {
 		},
 		onCancel: () => {
-			if (confirm('Annuler les modifications ?')) {
+			if (confirm($t('actions.annulerLesModifications'))) {
 				window.history.back();
 			}
 		}
@@ -163,13 +163,13 @@ export function getRoadmapActions(
 		onCreate: () => window.location.href = `/dashboard/matrix/${matrixId}/roadmap/create`,
 		onEdit: () => window.location.href = `/dashboard/matrix/${matrixId}/roadmap/${roadmapId}/edit`,
 		onDelete: async () => {
-			if (confirm('Supprimer cette roadmap ?')) {
+			if (confirm($t('actions.supprimerCetteRoadmap'))) {
 			}
 		},
 		onSave: async () => {
 		},
 		onCancel: () => {
-			if (confirm('Annuler les modifications ?')) {
+			if (confirm($t('actions.annulerLesModifications'))) {
 				window.history.back();
 			}
 		}
@@ -195,7 +195,7 @@ export function getSwotActions(
 		onSave: async () => {
 		},
 		onCancel: () => {
-			if (confirm('Annuler les modifications du SWOT ?')) {
+			if (confirm($t('actions.annulerLesModificationsDuSwot'))) {
 				window.history.back();
 			}
 		}

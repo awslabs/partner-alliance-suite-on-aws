@@ -362,7 +362,7 @@
           includeActionPlans: true
         }
       );
-      logger.debug("Export SWOT PPTX réussi");
+      logger.debug($t('domains.exportSwotPptxReussi'));
     } catch (error: any) {
       logger.error("Erreur lors de l'export SWOT PPTX:", error);
       alert("Erreur lors de l'export PPTX: " + error.message);

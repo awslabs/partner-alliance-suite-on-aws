@@ -29,31 +29,9 @@ export class SwotExportService extends BaseExportService {
     /**
      * Exporte une analyse SWOT en format PPTX
      */
-    static async exportToPptx(
-        businessPlanId: string,
-        businessPlan: BusinessPlan,
-        swotItems: SwotItem[],
-        options: SwotExportOptions = {}
-    ): Promise<void> {
-        // Validation spécifique SWOT
-        this.validateSwotData(businessPlan, swotItems);
-
-        const filename = this.generateFilename('SWOT_Analysis', businessPlan.title);
-
-        // Obtenir la langue courante si non spécifiée
-        const currentLanguage = options.language || (getCurrentLocale() as 'fr' | 'en') || 'fr';
-
-        // Préparer les données d'export
-        const exportRequest: SwotExportRequest = {
-            businessPlanData: {
-                id: businessPlan.id,
-                title: businessPlan.title,
-                date: businessPlan.date,
-                createdAt: businessPlan.createdAt || new Date().toISOString(),
-                updatedAt: businessPlan.updatedAt || new Date().toISOString(),
-                createdBy: businessPlan.createdBy,
-                updatedBy: businessPlan.createdBy
-            },
+    static async exportToPptx(): Promise<boolean> {
+    return false;
+  },
             swotItemsData: swotItems,
             options: {
                 includeActionPlans: true,

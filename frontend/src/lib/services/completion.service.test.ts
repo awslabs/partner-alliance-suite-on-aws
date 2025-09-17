@@ -19,7 +19,7 @@ vi.mock('./api.service', () => {
 import { CompletionService } from './completion.service';
 import { apiService } from './api.service';
 
-describe('CompletionService', () => {
+describe($t('common.completionservice'), () => {
   let service: CompletionService;
   const mockApiService = vi.mocked(apiService);
 
@@ -54,7 +54,7 @@ describe('CompletionService', () => {
 
   const mockBusinessPlanWithCompletion: BusinessPlanWithCompletion = {
     id: 'bp-1',
-    title: 'Test Business Plan',
+    title: $t('domains.testBusinessPlan'),
     date: '2024-01-01',
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
@@ -92,7 +92,7 @@ describe('CompletionService', () => {
       mockApiService.get.mockRejectedValue(new Error('API Error'));
 
       await expect(service.getBusinessPlanCompletion(businessPlanId))
-        .rejects.toThrow('Impossible de récupérer le statut de completion');
+        .rejects.toThrow($t('forms.impossibleDeRecupererLeStatutDeCompletion'));
     });
   });
 
@@ -120,7 +120,7 @@ describe('CompletionService', () => {
       mockApiService.get.mockRejectedValue(new Error('API Error'));
 
       await expect(service.getBusinessPlansWithCompletion())
-        .rejects.toThrow('Impossible de récupérer les Business Plans avec completion');
+        .rejects.toThrow($t('domains.impossibleDeRecupererLesBusinessPlansAvecCompletion'));
     });
   });
 
@@ -128,7 +128,7 @@ describe('CompletionService', () => {
     it('should fetch business plans without completion status', async () => {
       const mockBusinessPlanWithoutCompletion = {
         id: 'bp-1',
-        title: 'Test Business Plan',
+        title: $t('domains.testBusinessPlan'),
         date: '2024-01-01',
         createdAt: '2024-01-01T00:00:00Z',
         updatedAt: '2024-01-01T00:00:00Z'
@@ -206,14 +206,14 @@ describe('CompletionService', () => {
     });
   });
 
-  describe('getCompletionLevelDescription', () => {
+  describe($t('forms.getcompletionleveldescription'), () => {
     it('should return correct descriptions for different scores', () => {
       const testCases = [
         { score: 4, expected: 'Complet' },
         { score: 3, expected: 'Presque complet' },
-        { score: 2, expected: 'En cours' },
-        { score: 1, expected: 'Démarré' },
-        { score: 0, expected: 'Vide' }
+        { score: 2, expected: $t('common.states.inProgress') },
+        { score: 1, expected: $t('common.demarre') },
+        { score: 0, expected: $t('states.vide') }
       ];
 
       testCases.forEach(({ score, expected }) => {

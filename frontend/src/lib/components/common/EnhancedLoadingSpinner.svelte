@@ -1,10 +1,12 @@
 <script lang="ts">
+  import { _ } from '$lib/i18n';
+
   import { onMount, onDestroy } from 'svelte';
   import { tweened } from 'svelte/motion';
   import { cubicOut } from 'svelte/easing';
 
   export let size: 'sm' | 'md' | 'lg' | 'xl' = 'md';
-  export let text: string = 'Chargement...';
+  export let text: string = $_("common.states.loading");
   export let showProgress: boolean = false;
   export let progress: number = 0;
   export let showEstimatedTime: boolean = false;

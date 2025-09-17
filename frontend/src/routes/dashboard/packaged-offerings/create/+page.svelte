@@ -3,6 +3,7 @@
   import PackagedOfferingForm from "$lib/components/domains/packaged-offerings/PackagedOfferingForm.svelte";
   import PageHeader from "$lib/components/ui/PageHeader.svelte";
   import { createPackagedOfferingActions } from "$lib/components/ui/ActionBar/contexts.js";
+  import { _, translate } from '$lib/i18n';
   import { packagedOfferingsActions } from "$lib/stores/packaged-offerings";
   import type { CreatePackagedOfferingRequest } from "$lib/types/domains.types";
   import { _ } from '$lib/i18n';

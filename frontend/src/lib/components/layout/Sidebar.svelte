@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { _ } from '$lib/i18n';
+
   import { page } from "$app/stores";
   import Icon from "../ui/Icon.svelte";
 
@@ -13,16 +15,16 @@
     description: string;
   }> = [
     {
-      title: "Tableau de bord",
+      title: $_("navigation.main.dashboard"),
       href: "/dashboard",
       icon: "dashboard",
-      description: "Vue d'ensemble",
+      description: $t('common.vueDEnsemble'),
     },
     {
       title: "Customer References",
       href: "/dashboard/customer-references",
       icon: "file-text",
-      description: "Références clients",
+      description: $t('common.referencesClients'),
     },
     {
       title: "Packaged Offerings",
@@ -34,7 +36,7 @@
       title: "APN Designations",
       href: "/dashboard/apn-designations",
       icon: "boxes",
-      description: "Désignations APN",
+      description: $t('common.designationsApn'),
     },
   ];
 
@@ -123,7 +125,7 @@
         <div class="app-version">v1.0.0</div>
         <div class="app-status">
           <div class="status-indicator"></div>
-          <span>En ligne</span>
+          <span>{$t('common.states.online')}</span>
         </div>
       </div>
     </div>

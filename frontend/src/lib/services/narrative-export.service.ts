@@ -29,7 +29,7 @@ export class NarrativeExportService {
       // Créer le document DOCX
       const doc = new Document({
         title: `Narrative - ${sourceName}`,
-        description: 'Document généré automatiquement',
+        description: $t('common.documentGenereAutomatiquement'),
         styles: {
           paragraphStyles: [
             {

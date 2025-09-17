@@ -172,11 +172,11 @@ export const packagedOfferingsActions = {
         }
       }));
     } catch (error: any) {
-      logger.error("Erreur chargement offres packagées:", error);
+      logger.error($t('states.erreurChargementOffresPackagees'), error);
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || 'Erreur lors du chargement des offres packagées'
+        error: error.message || $t('states.erreurLorsDuChargementDesOffresPackagees')
       }));
     }
   },
@@ -217,7 +217,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || 'Erreur lors du chargement de l\'offre packagée'
+        error: error.message || $t('states.erreurLorsDuChargementDeL')'
       }));
     }
   },
@@ -267,11 +267,11 @@ export const packagedOfferingsActions = {
 
       return newItem;
     } catch (error: any) {
-      logger.error("Erreur création offre packagée:", error);
+      logger.error($t('states.erreurCreationOffrePackagee'), error);
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || 'Erreur lors de la création de l\'offre packagée'
+        error: error.message || $t('states.erreurLorsDeLaCreationDeL') + offre packagée'
       }));
       return null;
     }
@@ -313,7 +313,7 @@ export const packagedOfferingsActions = {
           loading: false
         }));
 
-        logger.debug("Store mis à jour avec:", updatedItem);
+        logger.debug($t('common.storeMisAJourAvec'), updatedItem);
       } else {
         packagedOfferingsStore.update(state => ({
           ...state,
@@ -327,7 +327,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || 'Erreur lors de la mise à jour de l\'offre packagée'
+        error: error.message || $t('states.erreurLorsDeLaMiseAJourDeL') + offre packagée'
       }));
       return null;
     }
@@ -365,7 +365,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || 'Erreur lors de la suppression de l\'offre packagée'
+        error: error.message || $t('states.erreurLorsDeLaSuppressionDeL') + offre packagée'
       }));
       return false;
     }
@@ -442,11 +442,11 @@ export const packagedOfferingsActions = {
         pagination
       }));
     } catch (error: any) {
-      logger.error("Erreur recherche offres packagées:", error);
+      logger.error($t('states.erreurRechercheOffresPackagees'), error);
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || 'Erreur lors de la recherche'
+        error: error.message || $t('states.erreurLorsDeLaRecherche')
       }));
     }
   },
@@ -476,7 +476,7 @@ export const packagedOfferingsActions = {
         stats
       }));
     } catch (error: any) {
-      logger.error("Erreur chargement statistiques:", error);
+      logger.error($t('states.erreurChargementStatistiques'), error);
       // Ne pas mettre à jour l'erreur globale pour les stats
     }
   },
@@ -580,10 +580,10 @@ export const packagedOfferingsActions = {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (error: any) {
-      logger.error("Erreur export:", error);
+      logger.error($t('states.erreurExport'), error);
       packagedOfferingsStore.update(state => ({
         ...state,
-        error: error.message || 'Erreur lors de l\'export'
+        error: error.message || $t('states.erreurLorsDeL') + export'
       }));
     }
   }

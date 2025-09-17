@@ -157,7 +157,7 @@ describe('Tests de Performance i18n', () => {
     });
   });
 
-  describe('2. Performance de Rendu des Composants', () => {
+  describe($t('common.2PerformanceDeRenduDesComposants'), () => {
     
     it('should render translated components quickly', async () => {
       const { metrics } = await measurePerformance(async () => {
@@ -237,7 +237,7 @@ describe('Tests de Performance i18n', () => {
     });
   });
 
-  describe('3. Performance de Chargement Initial', () => {
+  describe($t('states.3PerformanceDeChargementInitial'), () => {
     
     it('should initialize i18n system quickly', async () => {
       // Réinitialiser le système pour mesurer le chargement initial
@@ -280,7 +280,7 @@ describe('Tests de Performance i18n', () => {
     });
   });
 
-  describe('4. Utilisation Mémoire', () => {
+  describe($t('common.4UtilisationMemoire'), () => {
     
     it('should not cause memory leaks during language switching', async () => {
       const initialMemory = (performance as any).memory?.usedJSHeapSize || 0;
@@ -404,7 +404,7 @@ describe('Tests de Performance i18n', () => {
     });
   });
 
-  describe('6. Métriques de Performance Globales', () => {
+  describe($t('common.6MetriquesDePerformanceGlobales'), () => {
     
     it('should meet overall performance targets', async () => {
       const performanceTargets = {
@@ -511,7 +511,7 @@ describe('Tests de Performance i18n', () => {
     });
   });
 
-  describe('7. Tests de Régression de Performance', () => {
+  describe($t('common.7TestsDeRegressionDePerformance'), () => {
     
     it('should not degrade performance with additional translations', async () => {
       // Baseline avec traductions actuelles

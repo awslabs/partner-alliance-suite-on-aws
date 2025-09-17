@@ -23,7 +23,7 @@ export class CVPService {
     try {
       return await apiService.getPaginated<CVP>(this.BASE_PATH, params);
     } catch (error) {
-      logger.error("Erreur récupération CVP:", error);
+      logger.error($t('states.erreurRecuperationCvp'), error);
       throw error;
     }
   }
@@ -47,7 +47,7 @@ export class CVPService {
     try {
       return await apiService.post<CVP>(this.BASE_PATH, data);
     } catch (error) {
-      logger.error("Erreur création CVP:", error);
+      logger.error($t('states.erreurCreationCvp'), error);
       throw error;
     }
   }
@@ -89,7 +89,7 @@ export class CVPService {
     try {
       return await apiService.get<any>(`${this.BASE_PATH}/stats`);
     } catch (error) {
-      logger.error("Erreur récupération statistiques CVP:", error);
+      logger.error($t('states.erreurRecuperationStatistiquesCvp'), error);
       throw error;
     }
   }

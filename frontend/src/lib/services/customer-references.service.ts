@@ -30,7 +30,7 @@ export class CustomerReferencesService {
       // Le store gère maintenant cette structure directement
       return response;
     } catch (error) {
-      logger.error("Erreur récupération références clients:", error);
+      logger.error($t('states.erreurRecuperationReferencesClients'), error);
       throw error;
     }
   }
@@ -77,7 +77,7 @@ export class CustomerReferencesService {
         pagination: { total: allReferences.length }
       };
     } catch (error) {
-      logger.error("Erreur récupération références clients par IDs:", error);
+      logger.error($t('states.erreurRecuperationReferencesClientsParIds'), error);
       throw error;
     }
   }
@@ -104,7 +104,7 @@ export class CustomerReferencesService {
       
       return await apiService.post<CustomerReference>(this.endpoint, data);
     } catch (error) {
-      logger.error("Erreur création référence client:", error);
+      logger.error($t('states.erreurCreationReferenceClient'), error);
       throw error;
     }
   }
@@ -156,7 +156,7 @@ export class CustomerReferencesService {
       // Le store gère maintenant cette structure directement
       return response;
     } catch (error) {
-      logger.error("Erreur recherche références clients:", error);
+      logger.error($t('states.erreurRechercheReferencesClients'), error);
       throw error;
     }
   }
@@ -172,7 +172,7 @@ export class CustomerReferencesService {
     try {
       return await apiService.get<any>(`${this.endpoint}/stats`);
     } catch (error) {
-      logger.error("Erreur récupération statistiques références clients:", error);
+      logger.error($t('states.erreurRecuperationStatistiquesReferencesClients'), error);
       throw error;
     }
   }

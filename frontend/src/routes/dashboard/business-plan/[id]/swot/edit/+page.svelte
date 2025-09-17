@@ -73,7 +73,7 @@
   $: extraActions = [
     {
       icon: 'download',
-      tooltip: 'Exporter l\'analyse SWOT en PPTX',
+      tooltip: 'Exporter l,
       onClick: handleExportPPTX,
       loading: exportLoading,
       colorClass: 'text-blue-500',
@@ -139,8 +139,8 @@
       const response = await SwotService.getByBusinessPlanId(businessPlanId);
       swotItems = response.items || [];
     } catch (error) {
-      logger.error("Erreur lors du chargement du SWOT:", error);
-      swotError = 'Impossible de charger les éléments SWOT';
+      logger.error($t('states.erreurLorsDuChargementDuSwot'), error);
+      swotError = $t('domains.impossibleDeChargerLesElementsSwot');
     } finally {
       isLoadingSwot = false;
     }
@@ -156,7 +156,7 @@
       await SwotService.create({
         businessPlanId: businessPlanId!,
         category,
-        title: 'Nouvel élément',
+        title: $t('common.nouvelElement'),
         description: '',
         actionPlan: '',
         position
@@ -165,8 +165,8 @@
       // Recharger les données après création
       await loadSwotItems();
     } catch (error) {
-      logger.error('Erreur lors de la création de l\'élément SWOT', error, { businessPlanId });
-      swotError = 'Impossible de créer l\'élément SWOT';
+      logger.error($t('states.erreurLorsDeLaCreationDeL')', error, { businessPlanId });
+      swotError = $t('actions.impossibleDeCreerL')élément SWOT';
     }
   };
 
@@ -184,8 +184,8 @@
       // Recharger les données après mise à jour
       await loadSwotItems();
     } catch (error) {
-      logger.error('Erreur lors de la mise à jour de l\'élément SWOT', error, { businessPlanId });
-      swotError = 'Impossible de mettre à jour l\'élément SWOT';
+      logger.error($t('states.erreurLorsDeLaMiseAJourDeL')élément SWOT', error, { businessPlanId });
+      swotError = $t('common.impossibleDeMettreAJourL')élément SWOT';
     }
   };
 
@@ -198,8 +198,8 @@
       // Recharger les données après suppression
       await loadSwotItems();
     } catch (error) {
-      logger.error('Erreur lors de la suppression de l\'élément SWOT', error, { businessPlanId });
-      swotError = 'Impossible de supprimer l\'élément SWOT';
+      logger.error($t('states.erreurLorsDeLaSuppressionDeL')élément SWOT', error, { businessPlanId });
+      swotError = $t('actions.impossibleDeSupprimerL')élément SWOT';
     }
   };
 
@@ -215,11 +215,11 @@
 
   // Export event handlers
   const handleExportStart = () => {
-    logger.debug("Export PowerPoint démarré");
+    logger.debug($t('common.exportPowerpointDemarre'));
   };
 
   const handleExportSuccess = () => {
-    logger.debug("Export PowerPoint réussi");
+    logger.debug($t('common.exportPowerpointReussi'));
   };
 
   const handleExportError = (event: CustomEvent<{ error: string }>) => {
@@ -234,7 +234,7 @@
 
 <svelte:head>
   <title>
-    Édition SWOT - {$currentBusinessPlan ? $currentBusinessPlan.title : 'Business Plan'} - Partner Alliance Suite on AWS
+    Édition SWOT - {$currentBusinessPlan ? $currentBusinessPlan.title : $t('domains.businessPlan')} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
@@ -260,8 +260,8 @@
 {:else if $currentBusinessPlan}
   <!-- Header avec ActionBar standardisé -->
   <PageHeader
-    title="Édition SWOT - {$currentBusinessPlan.title}"
-    subtitle="Date: {formatDate($currentBusinessPlan.date)} - Sauvegarde automatique"
+    title={$t('domains.editionSwotCurrentbusinessplanTitle')}
+    subtitle={$t('forms.dateFormatdateCurrentbusinessplanDateSauvegardeAutomatique')}
     breadcrumbItems={$breadcrumbItems}
     {actions}
     {extraActions}

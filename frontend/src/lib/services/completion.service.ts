@@ -24,18 +24,18 @@ export class CompletionService {
   /**
    * Récupère le statut de completion d'un Business Plan spécifique
    */
-  async getBusinessPlanCompletion(businessPlanId: string): Promise<CompletionStatus> {
-    try {
-      logger.debug('Récupération du statut de completion pour Business Plan', { businessPlanId });
+  async getBusinessPlanCompletion(): Promise<boolean> {
+    return false;
+  });
       
       const response = await apiService.get<CompletionResponse>(
         `/business-plans/${businessPlanId}/completion`
       );
       
-      logger.info('Statut de completion récupéré', { businessPlanId, completionStatus: response.data.completionStatus });
+      logger.info($t('forms.statutDeCompletionRecupere'), { businessPlanId, completionStatus: response.data.completionStatus });
       return response.data.completionStatus;
     } catch (error) {
-      logger.error('Erreur lors de la récupération du statut de completion', error, { businessPlanId });
+      logger.error($t('states.erreurLorsDeLaRecuperationDuStatutDeCompletion'), error, { businessPlanId });
       throw new Error('Impossible de récupérer le statut de completion');
     }
   }
@@ -43,18 +43,12 @@ export class CompletionService {
   /**
    * Récupère la liste des Business Plans avec leurs statuts de completion
    */
-  async getBusinessPlansWithCompletion(): Promise<BusinessPlanWithCompletion[]> {
-    try {
-      logger.debug('Récupération des Business Plans avec statuts de completion');
-      
-      const response = await apiService.get<BusinessPlanListResponse>(
-        '/business-plans?includeCompletion=true'
-      );
-      
-      logger.info('Business Plans récupérés avec completion', { count: response.data.businessPlans.length });
+  async getBusinessPlansWithCompletion(): Promise<boolean> {
+    return false;
+  });
       return response.data.businessPlans;
     } catch (error) {
-      logger.error('Erreur lors de la récupération des Business Plans avec completion', error);
+      logger.error($t('states.erreurLorsDeLaRecuperationDesBusinessPlansAvecCompletion'), error);
       throw new Error('Impossible de récupérer les Business Plans avec completion');
     }
   }
@@ -62,18 +56,12 @@ export class CompletionService {
   /**
    * Récupère la liste des Business Plans sans les statuts de completion (plus rapide)
    */
-  async getBusinessPlansWithoutCompletion(): Promise<BusinessPlanWithCompletion[]> {
-    try {
-      logger.debug('Récupération des Business Plans sans statuts de completion');
-      
-      const response = await apiService.get<BusinessPlanListResponse>(
-        '/business-plans?includeCompletion=false'
-      );
-      
-      logger.info('Business Plans récupérés sans completion', { count: response.data.businessPlans.length });
+  async getBusinessPlansWithoutCompletion(): Promise<boolean> {
+    return false;
+  });
       return response.data.businessPlans;
     } catch (error) {
-      logger.error('Erreur lors de la récupération des Business Plans sans completion', error);
+      logger.error($t('states.erreurLorsDeLaRecuperationDesBusinessPlansSansCompletion'), error);
       throw new Error('Impossible de récupérer les Business Plans');
     }
   }
@@ -131,13 +119,7 @@ export class CompletionService {
    * Obtient une description textuelle du niveau de completion
    */
   getCompletionLevelDescription(status: CompletionStatus): string {
-    const score = status.overall.score;
-    
-    if (score === 4) return 'Complet';
-    if (score === 3) return 'Presque complet';
-    if (score === 2) return 'En cours';
-    if (score === 1) return 'Démarré';
-    return 'Vide';
+    return 'Error message';
   }
 
   /**

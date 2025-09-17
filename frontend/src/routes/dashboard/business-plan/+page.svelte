@@ -29,7 +29,7 @@
       // Recharger la liste après suppression
       businessPlanStore.loadBusinessPlans({ page: 1, limit: 10, includeCompletion: true });
     } catch (error) {
-      logger.error("Erreur lors de la suppression:", error);
+      logger.error($t('states.erreurLorsDeLaSuppression'), error);
     }
   };
 
@@ -78,7 +78,7 @@
 
 <PageHeader
   title={$_('domains.businessPlan.title')}
-  subtitle="Organisez vos analyses stratégiques par projet ou période avec des Business Plans structurés"
+  subtitle={$t('domains.organisezVosAnalysesStrategiquesParProjetOuPeriodeAvecDesBusinessPlansStructures')}
   {actions}
   breadcrumbItems={[
     { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },

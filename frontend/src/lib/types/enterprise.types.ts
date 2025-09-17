@@ -224,7 +224,7 @@ export interface EnterpriseNumberFieldProps extends Omit<EnterpriseFieldProps, '
   min?: number;
   max?: number;
   step?: number;
-  suffix?: string;                    // Suffixe (ex: "€", "employés")
+  suffix?: string;                    // Suffixe (ex: "€", $t('common.employes'))
 }
 
 // ============================================================================

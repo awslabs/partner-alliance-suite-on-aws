@@ -11,7 +11,7 @@
       // Vérifier la configuration AWS
       const configValid = validateConfig();
       if (!configValid) {
-        logger.warn("Configuration AWS incomplète. Veuillez mettre à jour src/lib/utils/config.ts avec vos vraies valeurs AWS.");
+        logger.warn($t('common.configurationAwsIncompleteVeuillezMettreAJourSrcLibUtilsConfigTsAvecVosVraiesValeursAws'));
       }
 
       // Initialiser l'authentification
@@ -23,7 +23,7 @@
 <svelte:head>
   <meta
     name="description"
-    content="Application Partner Alliance Suite on AWS - Gestion des domaines métier"
+    content=$t('common.applicationPartnerAllianceSuiteOnAwsGestionDesDomainesMetier')
   />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 </svelte:head>

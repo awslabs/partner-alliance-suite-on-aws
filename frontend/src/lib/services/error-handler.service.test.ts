@@ -13,7 +13,7 @@ vi.mock('$lib/utils/logger', () => ({
 
 import { logger } from '$lib/utils/logger';
 
-describe('ErrorHandlerService', () => {
+describe($t('common.errorhandlerservice'), () => {
   let errorHandler: ErrorHandlerService;
   let mockRetryFunction: ReturnType<typeof vi.fn<[], Promise<void>>>;
 

@@ -78,12 +78,12 @@
         <!-- Titre -->
         <div class="form-control w-full mb-4">
           <label class="label" for="title">
-            <span class="label-text">Titre du Business Plan <span class="text-error">*</span></span>
+            <span class="label-text$t('domains.titreDuBusinessPlanSpanClass') + text-error">*</span></span>
           </label>
           <input
             id="title"
             type="text"
-            placeholder="Ex: Plan Stratégique 2024"
+            placeholder={$t('common.exPlanStrategique2024')}
             class="input input-bordered w-full"
             class:input-error={errors.title}
             bind:value={title}
@@ -100,7 +100,7 @@
         <!-- Date -->
         <div class="form-control w-full mb-6">
           <label class="label" for="date">
-            <span class="label-text">Date <span class="text-error">*</span></span>
+            <span class="label-text$t('forms.dateSpanClass') + text-error">*</span></span>
           </label>
           <input
             id="date"

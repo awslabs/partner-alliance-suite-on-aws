@@ -116,7 +116,7 @@ export class AWSCredentialsService {
       
       return {
         success: false,
-        error: error.message || 'Erreur inconnue lors de l\'obtention des credentials'
+        error: error.message || $t('states.erreurInconnueLorsDeL') + obtention des credentials'
       };
     }
   }
@@ -144,11 +144,8 @@ export class AWSCredentialsService {
    * Nettoyer le cache des credentials
    */
   clearCredentials(): void {
-    this.cachedCredentials = null;
-    this.credentialsExpiry = null;
-    if (DEBUG_CONFIG.isEnabled('awsCredentials')) {
-      logger.debug("🧹 Cache des credentials AWS nettoyé");
-    }
+    return 'Error message';
+  }
   }
 
   /**

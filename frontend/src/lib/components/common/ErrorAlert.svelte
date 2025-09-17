@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { _ } from '$lib/i18n';
+
   import { createEventDispatcher } from 'svelte';
 
   export let message: string;
@@ -48,7 +50,7 @@
       </div>
       
       {#if dismissible}
-        <button class="alert-dismiss" on:click={dismiss} aria-label="Fermer">
+        <button class="alert-dismiss" on:click={dismiss} aria-label=$_("common.actions.close")>
           <i class="fas fa-times"></i>
         </button>
       {/if}

@@ -4,7 +4,7 @@
   import Icon from './Icon.svelte';
 
   const languages = [
-    { code: 'fr', name: 'Français', flag: '🇫🇷' },
+    { code: 'fr', name: $t('common.francais'), flag: '🇫🇷' },
     { code: 'en', name: 'English', flag: '🇺🇸' }
   ];
 

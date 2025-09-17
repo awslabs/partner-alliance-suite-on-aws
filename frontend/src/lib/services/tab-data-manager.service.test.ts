@@ -37,9 +37,9 @@ describe('TabDataManager', () => {
     id: 'matrix-123',
     version: 1,
     name: 'Test Matrix',
-    description: 'Test Description',
-    verticals: ['Client A', 'Client B'],
-    horizontals: ['Service 1', 'Service 2'],
+    description: $t('forms.testDescription'),
+    verticals: [$t('common.clientA'), $t('common.clientB')],
+    horizontals: [$t('common.service1'), $t('common.service2')],
     cells: [],
     status: 'draft',
     businessPlanId: 'bp-456',
@@ -108,7 +108,7 @@ describe('TabDataManager', () => {
     });
   });
 
-  describe('getRoadmapData', () => {
+  describe($t('domains.getroadmapdata'), () => {
     it('should fetch roadmap data from matrix', async () => {
       mockSolutionMatrixService.getByBusinessPlanId.mockResolvedValueOnce(mockMatrix);
 

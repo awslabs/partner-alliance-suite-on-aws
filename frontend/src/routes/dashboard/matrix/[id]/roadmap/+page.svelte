@@ -7,6 +7,7 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { createRoadmapActions } from '$lib/components/ui/ActionBar/contexts.js';
+  import { _, translate } from '$lib/i18n';
 
   $: matrixId = $page.params.id;
 
@@ -48,9 +49,9 @@
   // Breadcrumb items
   $: breadcrumbItems = [
     { label: 'Dashboard', href: '/dashboard' },
-    { label: 'Matrices de Solutions', href: '/dashboard/matrix' },
-    { label: $currentMatrix?.name || 'Matrice', href: `/dashboard/matrix/${matrixId}` },
-    { label: 'Roadmap' }
+    { label: translate('domains.matricesDeSolutions'), href: '/dashboard/matrix' },
+    { label: $currentMatrix?.name || translate('navigation.plan.matrix'), href: `/dashboard/matrix/${matrixId}` },
+    { label: translate('domains.roadmap') }
   ];
 
   // Générer les options de trimestres et années pour le composant
@@ -97,12 +98,12 @@
           ...activity,
           startQuarter: activity.startQuarter || convertDateToQuarter(activity.startDate || ''),
           endQuarter: activity.endQuarter || convertDateToQuarter(activity.endDate || ''),
-          status: activity.status || 'planned', // S'assurer que le statut est préservé
+          status: activity.status || translate('common.planned')
         })),
         milestones: ws.milestones.map((milestone: any) => ({
           ...milestone,
           quarter: milestone.quarter || convertDateToQuarter(milestone.date || ''),
-          status: milestone.status || 'planned', // S'assurer que le statut est préservé
+          status: milestone.status || translate('common.planned')
         }))
       }))
     };
@@ -127,7 +128,7 @@
 
 <svelte:head>
   <title>
-    Roadmap - {$currentMatrix?.name || 'Matrice'} - Partner Alliance Suite on AWS
+    Roadmap - {$currentMatrix?.name || translate('domains.matrice')} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
@@ -194,7 +195,7 @@
       <!-- Grille de roadmap -->
       <div class="card bg-base-100 shadow-xl">
         <div class="card-body">
-          <h2 class="card-title text-xl mb-4">Roadmap</h2>
+          <h2 class="card-title text-xl mb-4"></h2>
           {#if convertedRoadmap}
             <RoadmapView
               roadmap={convertedRoadmap}

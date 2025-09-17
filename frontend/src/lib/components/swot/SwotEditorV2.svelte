@@ -134,7 +134,7 @@
       swot.weaknesses.forEach((_, i) => connectionTargets.push({ category: 'weaknesses', index: i }));
     }
     
-    logger.debug('Démarrage connexion SWOT', { 
+    logger.debug($t('domains.demarrageConnexionSwot'), { 
       from: { category, index }, 
       possibleTargets: connectionTargets.length 
     });
@@ -167,7 +167,7 @@
     };
     
     connections = [...connections, newConnection];
-    logger.debug('✅ Connexion SWOT créée:', newConnection);
+    logger.debug($t('domains.connexionSwotCreee'), newConnection);
     
     cancelConnection();
   }
@@ -270,7 +270,7 @@
       key: "weaknesses" as SwotCategory,
       title: "Faiblesses",
       subtitle: "Weaknesses",
-      description: "Facteurs internes négatifs",
+      description: $t('common.facteursInternesNegatifs'),
       icon: "minus-circle",
       color: "text-red-700",
       bgColor: "bg-red-50/50",
@@ -282,7 +282,7 @@
     },
     {
       key: "opportunities" as SwotCategory,
-      title: "Opportunités",
+      title: $t('common.opportunites'),
       subtitle: "Opportunities",
       description: "Facteurs externes positifs",
       icon: "arrow-trending-up",
@@ -291,21 +291,21 @@
       borderColor: "border-blue-200",
       postItColor: "bg-blue-100 border-blue-300",
       hoverColor: "hover:bg-blue-50",
-      actionLabel: "Comment saisir cette opportunité ?",
+      actionLabel: $t('common.commentSaisirCetteOpportunite'),
       connectionColor: "text-blue-500",
     },
     {
       key: "threats" as SwotCategory,
       title: "Risques",
       subtitle: "Threats",
-      description: "Facteurs externes négatifs",
+      description: $t('common.facteursExternesNegatifs'),
       icon: "error",
       color: "text-orange-700",
       bgColor: "bg-orange-50/50",
       borderColor: "border-orange-200",
       postItColor: "bg-orange-100 border-orange-300",
       hoverColor: "hover:bg-orange-50",
-      actionLabel: "Comment se protéger de cette menace ?",
+      actionLabel: $t('common.commentSeProtegerDeCetteMenace'),
       connectionColor: "text-orange-500",
     },
   ];
@@ -353,7 +353,7 @@
             : "Complétez l'analyse SWOT pour générer des narratives"}
         >
           <Icon name={showNarratives ? "eye-slash" : "document"} size="sm" />
-          {showNarratives ? "Masquer" : "Narratives"}
+          {showNarratives ? "Masquer" : $t('domains.narratives')}
           {#if canGenerateNarrative}
             <span class="badge badge-primary badge-sm ml-1">IA</span>
           {/if}
@@ -416,7 +416,7 @@
                   <button
                     class="btn btn-ghost btn-sm"
                     on:click={() => addItem(category.key)}
-                    title="Ajouter un élément"
+                    title=$t('common.ajouterUnElement')
                   >
                     <Icon name="plus" size="sm" />
                   </button>
@@ -475,8 +475,8 @@
                             : category.connectionColor.replace('text-', 'bg-')} 
                           hover:scale-110 hover:shadow-md"
                         on:click|stopPropagation={() => startConnection(category.key, index)}
-                        title="Créer une connexion"
-                        aria-label="Créer une connexion"
+                        title={$t('actions.creerUneConnexion')}
+                        aria-label$t('actions.creerUneConnexion')
                       >
                       </button>
                     {/if}
@@ -524,7 +524,7 @@
                           <textarea
                             bind:value={swot[category.key][index].text}
                             class="w-full bg-transparent border-none resize-none text-sm leading-relaxed placeholder-gray-500 focus:outline-none font-medium pr-8 min-h-[50px]"
-                            placeholder="Décrivez un élément..."
+                            placeholder={$t('common.decrivezUnElement')}
                             rows="2"
                           ></textarea>
 
@@ -535,7 +535,7 @@
                               <button
                                 class="btn btn-ghost btn-xs text-blue-600"
                                 on:click={() => focusActionPlan(category.key, index)}
-                                title="Ajouter un plan d'action"
+                                title=$t('common.ajouterUnPlanDAction')
                               >
                                 <Icon name="plus" size="xs" />
                               </button>
@@ -546,7 +546,7 @@
                               <button
                                 class="btn btn-ghost btn-xs text-error"
                                 on:click={() => removeItem(category.key, index)}
-                                title="Supprimer cet élément"
+                                title=$t('actions.supprimerCetElement')
                               >
                                 <Icon name="trash" size="xs" />
                               </button>
@@ -570,7 +570,7 @@
                                   <button
                                     class="btn btn-ghost btn-xs text-slate-500 p-0 h-auto min-h-0 opacity-60 hover:opacity-100 hover:text-red-500"
                                     on:click={() => clearActionPlan(category.key, index)}
-                                    title="Supprimer le plan d'action"
+                                    title=$t('actions.supprimerLePlanDAction')
                                   >
                                     <Icon name="x-mark" size="xs" />
                                   </button>

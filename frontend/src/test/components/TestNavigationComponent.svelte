@@ -60,7 +60,7 @@
 
   <!-- Breadcrumbs -->
   {#if breadcrumbs.length > 0}
-    <nav class="breadcrumbs" aria-label="Fil d'Ariane">
+    <nav class="breadcrumbs" aria-label=$t('common.filDAriane')>
       <ol>
         {#each breadcrumbs as crumb, index}
           <li>
@@ -155,7 +155,7 @@
   <!-- Informations de contexte -->
   <div class="context-info">
     <p>
-      <strong>{$_('navigation.currentPage', { default: 'Page actuelle' })}:</strong>
+      <strong>{$_('navigation.currentPage', { default: $t('navigation.currentPage') })}:</strong>
       {$_(getPageTitle(currentRoute))}
     </p>
     <p>

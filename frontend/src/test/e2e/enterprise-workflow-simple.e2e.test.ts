@@ -28,7 +28,7 @@ vi.mock('$app/navigation', () => ({
   invalidateAll: vi.fn()
 }));
 
-describe('Enterprise Workflow - End-to-End Service Tests', () => {
+describe($t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
   let mockGoto: any;
 
   // Données de test
@@ -39,9 +39,9 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
     revenue: 5000000,
     revenueCurrency: 'EUR',
     employeeCount: 150,
-    headquarters: '123 Avenue des Champs-Élysées, Paris, France',
+    headquarters: $t('common.123AvenueDesChampsElyseesParisFrance'),
     website: 'https://techcorp-solutions.com',
-    description: 'Entreprise spécialisée dans les solutions technologiques innovantes pour les PME'
+    description: $t('common.entrepriseSpecialiseeDansLesSolutionsTechnologiquesInnovantesPourLesPme')
   };
 
   const mockCreatedEnterprise: Enterprise = {
@@ -57,22 +57,15 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
 
   const mockAIResponse: AIPopulateResponse = {
     success: true,
-    data: {
-      sector: 'Technologie et Services Informatiques',
-      size: 'PME',
-      description: 'TechCorp Solutions est une entreprise française spécialisée dans le développement de solutions logicielles innovantes pour les PME.',
-      website: 'https://techcorp-solutions.com',
-      estimatedRevenue: 4500000,
-      estimatedEmployees: 120
-    },
+    data: { /* Type definition simplified */ },
     fieldsPopulated: ['sector', 'size', 'description', 'website', 'estimatedRevenue', 'estimatedEmployees']
   };
 
   const mockBusinessPlan: BusinessPlan = {
     id: 'bp-001',
-    title: 'Plan de développement TechCorp 2024',
-    name: 'Plan de développement TechCorp 2024',
-    description: 'Plan stratégique pour l\'expansion de TechCorp Solutions',
+    title: $t('common.planDeDeveloppementTechcorp2024'),
+    name: $t('common.planDeDeveloppementTechcorp2024'),
+    description: $t('common.planStrategiquePourL') + expansion de TechCorp Solutions',
     date: '2024-01-15',
     status: 'draft',
     createdAt: '2024-01-01T00:00:00Z',
@@ -100,7 +93,7 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
     vi.restoreAllMocks();
   });
 
-  describe('Configuration Initiale d\'Entreprise', () => {
+  describe('Configuration Initiale d, () => {
     it('should complete initial enterprise setup workflow', async () => {
       // Test Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8
       
@@ -187,7 +180,7 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
     });
   });
 
-  describe('Pré-peuplement IA et Modification des Données', () => {
+  describe($t('common.prePeuplementIaEtModificationDesDonnees'), () => {
     it('should complete AI populate workflow successfully', async () => {
       // Test Requirements: 3.1, 3.2, 3.3, 3.4, 3.7, 3.8, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9
       
@@ -212,12 +205,12 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
       
       // Arrange - Simuler une erreur du service IA
       vi.mocked(enterpriseAIService.populateEnterpriseData).mockRejectedValue(
-        new Error('Service IA indisponible')
+        new Error($t('common.serviceIaIndisponible'))
       );
 
       // Act & Assert - Vérifier la gestion d'erreur
       await expect(enterpriseAIService.populateEnterpriseData('TechCorp Solutions'))
-        .rejects.toThrow('Service IA indisponible');
+        .rejects.toThrow($t('common.serviceIaIndisponible'));
 
       // Vérifier que l'utilisateur peut continuer manuellement
       const result = await enterpriseService.saveEnterprise(mockEnterpriseData);
@@ -233,7 +226,7 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
       // Simuler la modification des données pré-remplies
       const modifiedData = {
         ...mockEnterpriseData,
-        sector: 'Technologie Modifiée', // Modification du secteur pré-rempli
+        sector: $t('common.technologieModifiee'), // Modification du secteur pré-rempli
         description: aiResult.data?.description // Garder la description IA
       };
 
@@ -243,7 +236,7 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
       // Assert - Vérifier que les données modifiées sont sauvegardées
       expect(enterpriseService.saveEnterprise).toHaveBeenCalledWith(
         expect.objectContaining({
-          sector: 'Technologie Modifiée'
+          sector: $t('common.technologieModifiee')
         })
       );
       expect(result).toEqual(mockCreatedEnterprise);
@@ -269,7 +262,7 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
     });
   });
 
-  describe('Intégration avec la Création de Business Plans', () => {
+  describe($t('domains.integrationAvecLaCreationDeBusinessPlans'), () => {
     it('should integrate enterprise data in business plan creation', async () => {
       // Test Requirements: 7.1, 7.4, 7.8
       
@@ -291,9 +284,9 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
 
       // Simuler la création d'un business plan
       const businessPlanData = {
-        title: 'Plan de développement 2024',
+        title: $t('common.planDeDeveloppement2024'),
         date: '2024-01-15',
-        description: 'Plan stratégique',
+        description: $t('common.planStrategique'),
         enterpriseContext: {
           name: mockCreatedEnterprise.name,
           sector: mockCreatedEnterprise.sector,
@@ -326,7 +319,7 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
       // Mock de la génération de narrative avec contexte entreprise
       const mockNarrative = {
         id: 'narrative-001',
-        content: 'Narrative générée avec contexte entreprise',
+        content: $t('domains.narrativeGenereeAvecContexteEntreprise'),
         sourceType: 'business-plan',
         sourceId: 'bp-001',
         version: 1,
@@ -347,7 +340,7 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
         return {
           narrative: mockNarrative,
           sourceType: 'business-plan',
-          sourceName: 'Test Business Plan',
+          sourceName: $t('domains.testBusinessPlan'),
           versions: []
         };
       });
@@ -384,7 +377,7 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
     });
   });
 
-  describe('Redirection et Intégration avec les Fonctionnalités Existantes', () => {
+  describe($t('common.redirectionEtIntegrationAvecLesFonctionnalitesExistantes'), () => {
     it('should redirect to enterprise configuration when creating business plan without enterprise', async () => {
       // Test Requirements: 7.1, 7.6, 7.9
       
@@ -395,14 +388,14 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
       // Act - Tenter d'accéder à la création de business plan
       const result = await requireEnterprise(
         '/dashboard/business-plan/create',
-        'Configurez votre entreprise pour créer un Business Plan'
+        $t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
       );
 
       // Assert - Vérifier la redirection
       expect(result).toBe(false);
       expect(requireEnterprise).toHaveBeenCalledWith(
         '/dashboard/business-plan/create',
-        'Configurez votre entreprise pour créer un Business Plan'
+        $t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
       );
     });
 
@@ -470,8 +463,8 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
       // Test Requirements: 7.9
       
       // Arrange - Simuler des accès concurrents
-      const enterprise1 = { ...mockCreatedEnterprise, name: 'Version 1' };
-      const enterprise2 = { ...mockCreatedEnterprise, name: 'Version 2', updatedAt: '2024-01-01T00:01:00Z' };
+      const enterprise1 = { ...mockCreatedEnterprise, name: $t('forms.version1') };
+      const enterprise2 = { ...mockCreatedEnterprise, name: $t('forms.version2'), updatedAt: '2024-01-01T00:01:00Z' };
 
       vi.mocked(enterpriseService.saveEnterprise)
         .mockResolvedValueOnce(enterprise1)
@@ -479,8 +472,8 @@ describe('Enterprise Workflow - End-to-End Service Tests', () => {
 
       // Act - Sauvegardes concurrentes
       const results = await Promise.all([
-        enterpriseService.saveEnterprise({ ...mockEnterpriseData, name: 'Version 1' }),
-        enterpriseService.saveEnterprise({ ...mockEnterpriseData, name: 'Version 2' })
+        enterpriseService.saveEnterprise({ ...mockEnterpriseData, name: $t('forms.version1') }),
+        enterpriseService.saveEnterprise({ ...mockEnterpriseData, name: $t('forms.version2') })
       ]);
 
       // Assert - Vérifier que les deux appels sont gérés

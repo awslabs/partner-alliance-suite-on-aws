@@ -5,11 +5,11 @@
 
   onMount(async () => {
     try {
-      logger.debug('Traitement du callback silencieux...');
+      logger.debug($t('common.traitementDuCallbackSilencieux'));
       await authService.handleSilentCallback();
-      logger.debug('Callback silencieux traité avec succès');
+      logger.debug($t('states.callbackSilencieuxTraiteAvecSucces'));
     } catch (error) {
-      logger.error('Erreur lors du callback silencieux', error);
+      logger.error($t('states.erreurLorsDuCallbackSilencieux'), error);
     }
   });
 </script>

@@ -35,13 +35,13 @@
   const getStatusLabel = (status: string) => {
     switch (status) {
       case "active":
-        return "Actif";
+        return $t('common.states.active');
       case "inactive":
-        return "Inactif";
+        return $t('common.states.inactive');
       case "pending":
-        return "En attente";
+        return $t('common.states.pending');
       case "archived":
-        return "Archivé";
+        return $t('common.states.archived');
       default:
         return status;
     }
@@ -98,7 +98,7 @@
   </div>
   <div class="justify-end flex gap-2">
     <div class="badge bg-accent">
-      {reference.isPublic ? "Public" : "Privé"}
+      {reference.isPublic ? "Public" : $t('common.prive')}
     </div>
   </div>
 </div>

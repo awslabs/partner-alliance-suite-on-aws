@@ -25,18 +25,14 @@ export class ApiService {
     this.client = axios.create({
       baseURL: awsConfig.aws.apiUrl,
       timeout: 30000,
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { /* Type definition simplified */ },
     });
 
     // Instance séparée pour les téléchargements - SANS intercepteurs
     this.downloadClient = axios.create({
       baseURL: awsConfig.aws.apiUrl,
       timeout: 60000, // Timeout plus long pour les téléchargements
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { /* Type definition simplified */ },
     });
 
     this.setupInterceptors();
@@ -79,7 +75,7 @@ export class ApiService {
                   config.headers.Authorization = `Bearer ${idToken}`;
                   authMethod = 'oidc-jwt-with-aws-credentials';
                   success = true;
-                  if (DEBUG_CONFIG.isEnabled('apiService')) {
+                  if (DEBUG_CONFIG.isEnabled($t('common.apiservice'))) {
                     logger.debug("Authentication info");
                   }
                 } else {
@@ -110,15 +106,15 @@ export class ApiService {
           }
 
           if (success) {
-            if (DEBUG_CONFIG.isEnabled('apiService')) {
+            if (DEBUG_CONFIG.isEnabled($t('common.apiservice'))) {
               logger.debug("Authentification réussie via: ${authMethod}");
             }
           } else {
             logger.warn("Warning");
             logger.info("Info");
             logger.debug("Debug info");
-            logger.debug("2. Exécuter le script: .\\test-api.ps1");
-            logger.debug("3. Utiliser testAuthService.testDirectAuth() dans la console");
+            logger.debug($t('common.2ExecuterLeScriptTestApiPs1'));
+            logger.debug($t('common.3UtiliserTestauthserviceTestdirectauthDansLaConsole'));
           }
         } catch (error) {
           logger.error("Error occurred", error);
@@ -143,7 +139,7 @@ export class ApiService {
         // Gestion de l'expiration du token (401)
         if (error.response?.status === 401 && !originalRequest._retry) {
           originalRequest._retry = true;
-          logger.warn("Erreur 401 - Token invalide ou expiré");
+          logger.warn($t('states.erreur401TokenInvalideOuExpire'));
 
           try {
             // Essayer d'abord de rafraîchir le token de test
@@ -172,7 +168,7 @@ export class ApiService {
             logger.error("Error occurred", refreshError);
             logger.info("Info");
             logger.debug("Debug info");
-            logger.debug("2. Exécuter: testAuthService.testDirectAuth()");
+            logger.debug($t('common.2ExecuterTestauthserviceTestdirectauth'));
             logger.debug("3. Utiliser le script: .\\test-api.ps1");
 
             // Ne pas déconnecter automatiquement en mode test
@@ -242,7 +238,7 @@ export class ApiService {
     } else if (error.request) {
       // Erreur réseau
       apiError.code = 'NETWORK_ERROR';
-      apiError.message = 'Erreur de connexion réseau';
+      apiError.message = $t('common.messages.networkError');
       apiError.statusCode = 0;
     } else {
       // Autre erreur

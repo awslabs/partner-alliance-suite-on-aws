@@ -27,7 +27,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.getPaginated<PackagedOffering>(this.endpoint, params);
     } catch (error) {
-      logger.error("Erreur récupération offres packagées:", error);
+      logger.error($t('states.erreurRecuperationOffresPackagees'), error);
       throw error;
     }
   }
@@ -92,7 +92,7 @@ export class PackagedOfferingsService {
         }
       } as PaginatedResponse<PackagedOffering>;
     } catch (error) {
-      logger.error("Erreur récupération offres packagées par IDs:", error);
+      logger.error($t('states.erreurRecuperationOffresPackageesParIds'), error);
       throw error;
     }
   }
@@ -119,7 +119,7 @@ export class PackagedOfferingsService {
       
       return await apiService.post<PackagedOffering>(this.endpoint, data);
     } catch (error) {
-      logger.error("Erreur création offre packagée:", error);
+      logger.error($t('states.erreurCreationOffrePackagee'), error);
       throw error;
     }
   }
@@ -167,7 +167,7 @@ export class PackagedOfferingsService {
 
       return await apiService.getPaginated<PackagedOffering>(this.endpoint, params);
     } catch (error) {
-      logger.error("Erreur recherche offres packagées:", error);
+      logger.error($t('states.erreurRechercheOffresPackagees'), error);
       throw error;
     }
   }
@@ -186,7 +186,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<any>(`${this.endpoint}/stats`);
     } catch (error) {
-      logger.error("Erreur récupération statistiques offres packagées:", error);
+      logger.error($t('states.erreurRecuperationStatistiquesOffresPackagees'), error);
       throw error;
     }
   }
@@ -284,7 +284,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<string[]>(`${this.endpoint}/categories`);
     } catch (error) {
-      logger.error("Erreur récupération catégories:", error);
+      logger.error($t('states.erreurRecuperationCategories'), error);
       throw error;
     }
   }
@@ -296,7 +296,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<string[]>(`${this.endpoint}/delivery-methods`);
     } catch (error) {
-      logger.error("Erreur récupération méthodes de livraison:", error);
+      logger.error($t('states.erreurRecuperationMethodesDeLivraison'), error);
       throw error;
     }
   }
@@ -308,7 +308,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<string[]>(`${this.endpoint}/aws-services`);
     } catch (error) {
-      logger.error("Erreur récupération services AWS:", error);
+      logger.error($t('states.erreurRecuperationServicesAws'), error);
       throw error;
     }
   }
