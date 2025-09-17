@@ -35,7 +35,7 @@ export class EnterpriseGuard {
    */
   static async checkEnterprise(options: EnterpriseGuardOptions = {}): Promise<EnterpriseCheckResult> {
     try {
-      const hasEnterprise = await enterpriseService.checkEnterpriseExists({
+      const hasEnterprise = await (enterpriseService as any).checkEnterpriseExists({
         cache: !options.forceCheck,
         timeout: options.timeout || this.DEFAULT_TIMEOUT
       });
@@ -69,7 +69,7 @@ export class EnterpriseGuard {
    */
   static async checkEnterpriseOnly(options: EnterpriseGuardOptions = {}): Promise<boolean> {
     try {
-      return await enterpriseService.checkEnterpriseExists({
+      return await (enterpriseService as any).checkEnterpriseExists({
         cache: !options.forceCheck,
         timeout: options.timeout || this.DEFAULT_TIMEOUT
       });
@@ -121,7 +121,7 @@ export class EnterpriseGuard {
    */
   static async cleanupRedirectParams(): Promise<void> {
     const url = new URL(window.location.href);
-    let hasChanges = false;
+    let hasChanges: boolean = false;
 
     if (url.searchParams.has(this.RETURN_URL_PARAM)) {
       url.searchParams.delete(this.RETURN_URL_PARAM);
@@ -185,7 +185,7 @@ export class EnterpriseGuard {
       }
 
       return true;
-    } catch {
+    } catch (error) {
       return false;
     }
   }

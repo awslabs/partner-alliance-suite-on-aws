@@ -5,6 +5,7 @@ import { ApnDesignationsService } from '$lib/services/apn-designations.service';
 import { BusinessPlanService } from '$lib/services/business-plan.service';
 import { CVPService } from '$lib/services/cvp.service';
 import { logger } from '$lib/utils/logger';
+import { $t as t } from '$lib/utils/temp-i18n';
 
 // Types pour les métriques du dashboard
 export interface DashboardMetrics {
@@ -84,20 +85,20 @@ export const dashboardActions = {
             dashboardMetrics.update(metrics => ({
                 ...metrics,
                 customerReferences: { 
-                    total: customerRefsResponse.pagination?.total || 0, 
+                    total: customerRefsResponse?.pagination.total || 0, 
                     loading: false 
                 },
                 packagedOfferings: { 
-                    total: packagedOfferingsResponse.pagination?.total || 0, 
+                    total: packagedOfferingsResponse?.pagination.total || 0, 
                     loading: false 
                 },
                 apnDesignations: { 
-                    total: apnDesignationsResponse.pagination?.total || 0, 
+                    total: apnDesignationsResponse?.pagination.total || 0, 
                     loading: false 
                 },
             }));
         } catch (error) {
-            logger.error($t('states.erreurLorsDuChargementDesMetriquesPortfolio'), error);
+            logger.error(t('states.erreurLorsDuChargementDesMetriquesPortfolio'), error);
             dashboardMetrics.update(metrics => ({
                 ...metrics,
                 customerReferences: { total: 0, loading: false },
@@ -124,16 +125,16 @@ export const dashboardActions = {
             dashboardMetrics.update(metrics => ({
                 ...metrics,
                 businessPlans: { 
-                    total: businessPlansResponse.pagination?.total || 0, 
+                    total: businessPlansResponse?.pagination.total || 0, 
                     loading: false 
                 },
                 cvp: { 
-                    total: cvpResponse.pagination?.total || 0, 
+                    total: cvpResponse?.pagination.total || 0, 
                     loading: false 
                 },
             }));
         } catch (error) {
-            logger.error($t('states.erreurLorsDuChargementDesMetriquesPlanning'), error);
+            logger.error(t('states.erreurLorsDuChargementDesMetriquesPlanning'), error);
             dashboardMetrics.update(metrics => ({
                 ...metrics,
                 businessPlans: { total: 0, loading: false },
@@ -159,7 +160,7 @@ export const dashboardActions = {
                 narrativesCVP: { total: 0, loading: false },
             }));
         } catch (error) {
-            logger.error($t('states.erreurLorsDuChargementDesMetriquesNarratives'), error);
+            logger.error(t('states.erreurLorsDuChargementDesMetriquesNarratives'), error);
             dashboardMetrics.update(metrics => ({
                 ...metrics,
                 narrativesBP: { total: 0, loading: false },

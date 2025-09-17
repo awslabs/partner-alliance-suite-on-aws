@@ -13,6 +13,7 @@ import { narrativeService } from '$lib/services/narrative.service';
 // Types
 import type { Enterprise, CreateEnterpriseRequest, AIPopulateResponse } from '$lib/types/enterprise.types';
 import type { BusinessPlan } from '$lib/types/business-plan';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Mock des services
 vi.mock('$lib/services/enterprise.service');
@@ -29,7 +30,7 @@ vi.mock('$app/navigation', () => ({
 // Mock des stores
 vi.mock('$app/stores', () => ({
   page: {
-    subscribe: vi.fn((callback) => {
+    subscribe: vi.fn((callback: any) => {
       callback({
         url: new URL('http://localhost:3000/dashboard/enterprise'),
         params: {},
@@ -46,17 +47,17 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
   // Données de test
   const mockEnterpriseData: CreateEnterpriseRequest = {
     name: 'TechCorp Solutions',
-    sector: $t('common.technologieEtServicesInformatiques'),
+    sector: t('common.technologieEtServicesInformatiques'),
     size: 'PME',
-    description: $t('common.entrepriseSpecialiseeDansLesSolutionsLogicielles')
+    description: t('common.entrepriseSpecialiseeDansLesSolutionsLogicielles')
   };
 
   const mockCreatedEnterprise: Enterprise = {
     id: 'ent-001',
     name: 'TechCorp Solutions',
-    sector: $t('common.technologieEtServicesInformatiques'),
+    sector: t('common.technologieEtServicesInformatiques'),
     size: 'PME',
-    description: $t('common.entrepriseSpecialiseeDansLesSolutionsLogicielles'),
+    description: t('common.entrepriseSpecialiseeDansLesSolutionsLogicielles'),
     website: 'https://techcorp-solutions.com',
     revenue: 4500000,
     employeeCount: 120,
@@ -77,15 +78,14 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       website: 'https://techcorp-solutions.com',
       estimatedRevenue: 4500000,
       estimatedEmployees: 120
-    },
-    fieldsPopulated: ['sector', 'size', 'description', 'website', 'estimatedRevenue', 'estimatedEmployees']
+    }
   };
 
   const mockBusinessPlan: BusinessPlan = {
     id: 'bp-001',
-    title: $t('common.planDeDeveloppementTechcorp2024'),
-    name: $t('common.planDeDeveloppementTechcorp2024'),
-    description: $t('common.planStrategiquePourL') + expansion de TechCorp Solutions',
+    title: t('common.planDeDeveloppementTechcorp2024'),
+    name: t('common.planDeDeveloppementTechcorp2024'),
+    description: t('common.planStrategiquePourL') + ' expansion de TechCorp Solutions',
     date: '2024-01-15',
     status: 'draft',
     createdAt: '2024-01-01T00:00:00Z',
@@ -112,7 +112,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
     vi.restoreAllMocks();
   });
 
-  describe('Configuration Initiale d, () => {
+  describe('Configuration Initiale d\'Entreprise', () => {
     it('should complete initial enterprise setup workflow', async () => {
       // Test Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8
       
@@ -166,7 +166,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       
       const updatedData = {
         ...mockCreatedEnterprise,
-        description: $t('forms.descriptionMiseAJour')
+        description: t('forms.descriptionMiseAJour')
       };
       vi.mocked(enterpriseService.saveEnterprise).mockResolvedValue(updatedData);
 
@@ -199,7 +199,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
     });
   });
 
-  describe($t('common.prePeuplementIaEtModificationDesDonnees'), () => {
+  describe(t('common.prePeuplementIaEtModificationDesDonnees'), () => {
     it('should complete AI populate workflow successfully', async () => {
       // Test Requirements: 3.1, 3.2, 3.3, 3.4, 3.7, 3.8, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9
       
@@ -213,8 +213,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
 
       // Assert - Vérifier la réponse IA
       expect(aiResult.success).toBe(true);
-      expect(aiResult.data?.sector).toBe('Technologie et Services Informatiques');
-      expect(aiResult.fieldsPopulated).toContain('sector');
+      expect(aiResult?.data?.sector).toBe('Technologie et Services Informatiques');
       expect(enterpriseAIService.populateEnterpriseData).toHaveBeenCalledWith(companyName);
     });
 
@@ -223,7 +222,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       
       // Arrange - Simuler une erreur du service IA
       vi.mocked(enterpriseAIService.populateEnterpriseData).mockRejectedValue(
-        new Error($t('common.serviceIaIndisponible'))
+        new Error(t('common.serviceIaIndisponible'))
       );
 
       // Act - Tenter d'utiliser le service IA
@@ -231,7 +230,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       
       await expect(
         enterpriseAIService.populateEnterpriseData(companyName)
-      ).rejects.toThrow($t('common.serviceIaIndisponible'));
+      ).rejects.toThrow(t('common.serviceIaIndisponible'));
 
       // Assert - Vérifier que l'erreur est gérée
       expect(enterpriseAIService.populateEnterpriseData).toHaveBeenCalledWith(companyName);
@@ -250,9 +249,9 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       // Modifier les données générées par l'IA
       const modifiedData = {
         name: companyName,
-        sector: $t('common.secteurModifieManuellement'),
-        size: aiResult.data?.size,
-        description: $t('forms.descriptionPersonnalisee')
+        sector: t('common.secteurModifieManuellement'),
+        size: (aiResult?.data?.size as any) || 'PME',
+        description: t('forms.descriptionPersonnalisee')
       };
 
       vi.mocked(enterpriseService.saveEnterprise).mockResolvedValue({
@@ -272,7 +271,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       
       // Arrange - Premier appel échoue, second réussit
       vi.mocked(enterpriseAIService.populateEnterpriseData)
-        .mockRejectedValueOnce(new Error($t('states.erreurTemporaire')))
+        .mockRejectedValueOnce(new Error(t('states.erreurTemporaire')))
         .mockResolvedValueOnce(mockAIResponse);
 
       const companyName = 'TechCorp Solutions';
@@ -280,19 +279,19 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       // Act - Premier appel (échec)
       await expect(
         enterpriseAIService.populateEnterpriseData(companyName)
-      ).rejects.toThrow($t('states.erreurTemporaire'));
+      ).rejects.toThrow(t('states.erreurTemporaire'));
 
       // Act - Retry (succès)
       const result = await enterpriseAIService.populateEnterpriseData(companyName);
 
       // Assert - Vérifier le succès du retry
       expect(result.success).toBe(true);
-      expect(result.data?.sector).toBe('Technologie et Services Informatiques');
+      expect(result?.data?.sector).toBe('Technologie et Services Informatiques');
       expect(enterpriseAIService.populateEnterpriseData).toHaveBeenCalledTimes(2);
     });
   });
 
-  describe($t('domains.integrationAvecLaCreationDeBusinessPlans'), () => {
+  describe(t('domains.integrationAvecLaCreationDeBusinessPlans'), () => {
     it('should integrate enterprise data in business plan creation', async () => {
       // Test Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10
       
@@ -302,9 +301,9 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
 
       // Act - Créer un business plan avec les données d'entreprise
       const businessPlanData = {
-        title: $t('domains.nouveauBusinessPlan'),
+        title: t('domains.nouveauBusinessPlan'),
         date: '2024-01-15',
-        description: $t('forms.descriptionDuPlan'),
+        description: t('forms.descriptionDuPlan'),
         enterpriseContext: {
           name: mockCreatedEnterprise.name,
           sector: mockCreatedEnterprise.sector
@@ -331,9 +330,18 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       // Arrange - Entreprise et business plan configurés
       vi.mocked(enterpriseService.getEnterprise).mockResolvedValue(mockCreatedEnterprise);
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue({
-        narrative: { /* Type definition simplified */ },
+        narrative: {
+          id: 'narrative-001',
+          version: 1,
+          content: 'Test narrative content',
+          createdAt: '2024-01-01T00:00:00Z',
+          updatedAt: '2024-01-01T00:00:00Z',
+          createdBy: 'test-user',
+  
+          isGenerated: true
+        },
         sourceType: 'business-plan',
-        sourceName: $t('domains.testBusinessPlan'),
+        sourceName: t('domains.testBusinessPlan'),
         versions: []
       });
 

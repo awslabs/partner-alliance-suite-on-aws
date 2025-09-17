@@ -107,9 +107,14 @@ async function createTempTsConfig(filesToCheck) {
   }
 
   // Créer une configuration temporaire qui inclut seulement les fichiers ciblés
+  // IMPORTANT: Toujours inclure les mocks SvelteKit pour les types $app/*
   const tempTsConfig = {
     ...originalTsConfig,
-    include: filesToCheck,
+    include: [
+      "src/sveltekit-mocks.d.ts", // Toujours inclure les mocks SvelteKit
+      "src/**/*.d.ts", // Inclure tous les fichiers de définition de types
+      ...filesToCheck
+    ],
     exclude: [] // On ne veut pas exclure nos fichiers ciblés
   };
 

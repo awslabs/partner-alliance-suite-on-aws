@@ -1,9 +1,10 @@
 import type { VotingData } from '$lib/types/solution-matrix';
+  import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Calcule les couleurs pour les lignes et colonnes en fonction des votes
  */
-export function calculateVotingColors(voting?: VotingData) {
+export function calculateVotingColors(voting: any): any {
   if (!voting) {
     return {
       verticalColors: [],
@@ -23,7 +24,7 @@ export function calculateVotingColors(voting?: VotingData) {
   const horizontalThreshold = Math.max(Math.ceil(maxHorizontalVotes * 0.3), 1);
 
   // Calculer les couleurs pour chaque colonne (vertical)
-  const verticalColors = voting.verticalVotes.map(votes => {
+  const verticalColors = voting.verticalVotes.map((votes: number) => {
     if (votes >= verticalThreshold) {
       return 'bg-yellow-100 border-yellow-300'; // Populaire
     }
@@ -31,7 +32,7 @@ export function calculateVotingColors(voting?: VotingData) {
   });
 
   // Calculer les couleurs pour chaque ligne (horizontal)
-  const horizontalColors = voting.horizontalVotes.map(votes => {
+  const horizontalColors = voting.horizontalVotes.map((votes: number) => {
     if (votes >= horizontalThreshold) {
       return 'bg-yellow-100 border-yellow-300'; // Populaire
     }

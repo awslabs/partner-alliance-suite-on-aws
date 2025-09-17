@@ -18,6 +18,7 @@ import type {
   UpdateEnterpriseRequest
 } from '$lib/types/enterprise.types';
 import type { ApiResponse } from '$lib/types/api.types';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Mock des dépendances
 vi.mock('$lib/services/api.service');
@@ -30,7 +31,7 @@ vi.mock('$lib/utils/logger', () => ({
   }
 }));
 
-describe($t('common.enterpriseserviceIntegrationTests'), () => {
+describe(t('common.enterpriseserviceIntegrationTests'), () => {
   let enterpriseService: EnterpriseService;
   let mockLocalStorage: { [key: string]: string };
 
@@ -250,7 +251,7 @@ describe($t('common.enterpriseserviceIntegrationTests'), () => {
 
       await expect(
         enterpriseService.saveEnterprise(invalidRequest as CreateEnterpriseRequest)
-      ).rejects.toThrow($t('forms.leNomDoitFaireAuMoins2Caracteres'));
+      ).rejects.toThrow(t('forms.leNomDoitFaireAuMoins2Caracteres'));
     });
 
     it('devrait valider le format de l\'URL', async () => {
@@ -261,7 +262,7 @@ describe($t('common.enterpriseserviceIntegrationTests'), () => {
 
       await expect(
         enterpriseService.saveEnterprise(invalidRequest as CreateEnterpriseRequest)
-      ).rejects.toThrow('Le format de l);
+      ).rejects.toThrow('Le format de l\'entreprise est invalide');
     });
 
     it('devrait valider les valeurs numériques', async () => {
@@ -272,7 +273,7 @@ describe($t('common.enterpriseserviceIntegrationTests'), () => {
 
       await expect(
         enterpriseService.saveEnterprise(invalidRequest as CreateEnterpriseRequest)
-      ).rejects.toThrow('Le chiffre d);
+      ).rejects.toThrow('Le chiffre d\'affaires doit être positif');
     });
 
     it('devrait mettre à jour le cache après sauvegarde', async () => {
@@ -393,7 +394,7 @@ describe($t('common.enterpriseserviceIntegrationTests'), () => {
     }, 10000);
   });
 
-  describe($t('common.gestionDesBrouillons'), () => {
+  describe(t('common.gestionDesBrouillons'), () => {
     const mockDraft = {
       name: 'Draft Company',
       sector: 'Draft Sector',
@@ -450,7 +451,7 @@ describe($t('common.enterpriseserviceIntegrationTests'), () => {
     });
   });
 
-  describe($t('common.gestionDuCache'), () => {
+  describe(t('common.gestionDuCache'), () => {
     it('devrait invalider le cache manuellement', async () => {
       // Premier appel pour mettre en cache
       await enterpriseService.getEnterprise();
@@ -503,7 +504,7 @@ describe($t('common.enterpriseserviceIntegrationTests'), () => {
     });
   });
 
-  describe($t('common.nettoyageDesDonnees'), () => {
+  describe(t('common.nettoyageDesDonnees'), () => {
     it('devrait nettoyer toutes les données locales', () => {
       enterpriseService.clearAllLocalData();
       
@@ -513,7 +514,7 @@ describe($t('common.enterpriseserviceIntegrationTests'), () => {
     });
   });
 
-  describe($t('states.gestionDesErreursAvancee'), () => {
+  describe(t('states.gestionDesErreursAvancee'), () => {
     it('devrait gérer les erreurs de réseau avec fallback localStorage', async () => {
       // Mettre des données en cache localStorage
       const cachedData = {
@@ -573,7 +574,7 @@ describe($t('common.enterpriseserviceIntegrationTests'), () => {
     });
   });
 
-  describe($t('common.validationCompleteDesDonnees'), () => {
+  describe(t('common.validationCompleteDesDonnees'), () => {
     it('devrait valider tous les champs avec des limites', async () => {
       const invalidData = {
         name: 'A'.repeat(201), // Trop long
@@ -607,7 +608,7 @@ describe($t('common.enterpriseserviceIntegrationTests'), () => {
     });
   });
 
-  describe($t('common.integrationComplete'), () => {
+  describe(t('common.integrationComplete'), () => {
     it('devrait gérer un workflow complet création -> modification -> réinitialisation', async () => {
       // Clear all mocks and cache before starting
       vi.clearAllMocks();

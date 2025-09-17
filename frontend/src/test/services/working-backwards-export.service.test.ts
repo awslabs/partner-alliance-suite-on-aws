@@ -4,6 +4,7 @@ import { WorkingBackwardsExportService } from '$lib/services/working-backwards-e
 import { apiService } from '$lib/services/api.service';
 import { workingBackwardsStore } from '$lib/stores/working-backwards';
 import type { WorkingBackwardsAnalysis, WorkingBackwardsPostIt } from '$lib/types/domains.types';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Mock des dépendances
 vi.mock('$lib/services/api.service', () => ({
@@ -31,7 +32,7 @@ vi.mock('svelte/store', () => ({
   get: vi.fn()
 }));
 
-describe($t('common.workingbackwardsexportservice'), () => {
+describe(t('common.workingbackwardsexportservice'), () => {
   const mockAnalysis: WorkingBackwardsAnalysis = {
     id: 'test-analysis-001',
     cvpId: 'test-cvp-001',
@@ -51,7 +52,7 @@ describe($t('common.workingbackwardsexportservice'), () => {
       id: 'postit-1',
       analysisId: 'test-analysis-001',
       question: 'customer',
-      content: $t('common.clientCibleIdentifie'),
+      content: t('common.clientCibleIdentifie'),
       votes: 5,
       position: { x: 100, y: 200 },
       connections: [],
@@ -67,7 +68,7 @@ describe($t('common.workingbackwardsexportservice'), () => {
       id: 'postit-2',
       analysisId: 'test-analysis-001',
       question: 'problem',
-      content: $t('common.problemeBienDefini'),
+      content: t('common.problemeBienDefini'),
       votes: 8,
       position: { x: 300, y: 200 },
       connections: [],
@@ -154,7 +155,7 @@ describe($t('common.workingbackwardsexportservice'), () => {
       vi.mocked(apiService.postDownloadFile).mockResolvedValue(mockBlob);
 
       const customOptions = {
-        customTitle: $t('forms.titrePersonnalise'),
+        customTitle: t('forms.titrePersonnalise'),
         includeVotes: false,
         includeConnections: false
       };
@@ -165,7 +166,7 @@ describe($t('common.workingbackwardsexportservice'), () => {
         '/cvp/test-cvp-001/working-backwards-export/pptx',
         expect.objectContaining({
           options: expect.objectContaining({
-            customTitle: $t('forms.titrePersonnalise'),
+            customTitle: t('forms.titrePersonnalise'),
             includeVotes: false,
             includeConnections: false
           })
@@ -182,7 +183,7 @@ describe($t('common.workingbackwardsexportservice'), () => {
 
       await expect(
         WorkingBackwardsExportService.exportToPptx('test-cvp-001')
-      ).rejects.toThrow($t('states.aucuneAnalyseWorkingBackwardsChargeePourL') + export');
+      ).rejects.toThrow(t('states.aucuneAnalyseWorkingBackwardsChargeePourL') + ' export');
     });
 
     it('should handle incomplete analysis data', async () => {
@@ -200,7 +201,7 @@ describe($t('common.workingbackwardsexportservice'), () => {
 
       await expect(
         WorkingBackwardsExportService.exportToPptx('test-cvp-001')
-      ).rejects.toThrow($t('common.donneesD') + analyse incomplètes (id ou title manquant)');
+      ).rejects.toThrow(t('common.donneesD') + ' analyse incomplètes (id ou title manquant)');
     });
 
     it('should handle API errors', async () => {
@@ -213,7 +214,7 @@ describe($t('common.workingbackwardsexportservice'), () => {
 
       await expect(
         WorkingBackwardsExportService.exportToPptx('test-cvp-001')
-      ).rejects.toThrow($t('states.erreurLorsDeL') + export: API Error');
+      ).rejects.toThrow(t('states.erreurLorsDeL') + ' export: API Error');
     });
 
     it('should trigger file download', async () => {

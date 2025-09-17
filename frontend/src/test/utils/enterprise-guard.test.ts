@@ -5,6 +5,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { EnterpriseGuard } from '$lib/utils/enterprise-guard';
 import { enterpriseService } from '$lib/services/enterprise.service';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Mock des dépendances
 vi.mock('$app/navigation', () => ({
@@ -89,7 +90,7 @@ describe('EnterpriseGuard', () => {
     it('should include custom message in redirect', async () => {
       // Arrange
       mockCheckEnterpriseExists.mockResolvedValue(false);
-      const message = $t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan');
+      const message = t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan');
 
       // Act
       const result = await EnterpriseGuard.checkEnterprise({ message });
@@ -106,7 +107,7 @@ describe('EnterpriseGuard', () => {
 
     it('should handle service errors gracefully', async () => {
       // Arrange
-      const error = new Error($t('common.serviceUnavailable'));
+      const error = new Error(t('common.serviceUnavailable'));
       mockCheckEnterpriseExists.mockRejectedValue(error);
 
       // Act
@@ -116,7 +117,7 @@ describe('EnterpriseGuard', () => {
       expect(result).toEqual({
         hasEnterprise: false,
         redirected: false,
-        error: $t('common.serviceUnavailable')
+        error: t('common.serviceUnavailable')
       });
       expect(mockGoto).not.toHaveBeenCalled();
     });
@@ -239,9 +240,14 @@ describe('EnterpriseGuard', () => {
     it('should redirect to valid return URL', async () => {
       // Arrange
       const returnUrl = '/dashboard/business-plan/create';
+      // Mock window.location.search pour simuler le returnUrl
+      Object.defineProperty(window, 'location', {
+        value: { search: `?returnUrl=${encodeURIComponent(returnUrl)}` },
+        writable: true
+      });
 
       // Act
-      await EnterpriseGuard.handleReturnRedirect(returnUrl);
+      await EnterpriseGuard.handleReturnRedirect();
 
       // Assert
       expect(mockGoto).toHaveBeenCalledWith(returnUrl);
@@ -250,9 +256,13 @@ describe('EnterpriseGuard', () => {
     it('should redirect to dashboard for invalid URL', async () => {
       // Arrange
       const invalidUrl = 'https://malicious.com';
+      Object.defineProperty(window, 'location', {
+        value: { search: `?returnUrl=${encodeURIComponent(invalidUrl)}` },
+        writable: true
+      });
 
       // Act
-      await EnterpriseGuard.handleReturnRedirect(invalidUrl);
+      await EnterpriseGuard.handleReturnRedirect();
 
       // Assert
       expect(mockGoto).toHaveBeenCalledWith('/dashboard');
@@ -261,9 +271,13 @@ describe('EnterpriseGuard', () => {
     it('should redirect to dashboard for non-dashboard URL', async () => {
       // Arrange
       const invalidUrl = '/other-page';
+      Object.defineProperty(window, 'location', {
+        value: { search: `?returnUrl=${encodeURIComponent(invalidUrl)}` },
+        writable: true
+      });
 
       // Act
-      await EnterpriseGuard.handleReturnRedirect(invalidUrl);
+      await EnterpriseGuard.handleReturnRedirect();
 
       // Assert
       expect(mockGoto).toHaveBeenCalledWith('/dashboard');
@@ -272,9 +286,13 @@ describe('EnterpriseGuard', () => {
     it('should redirect to dashboard for enterprise URL (avoid loops)', async () => {
       // Arrange
       const enterpriseUrl = '/dashboard/enterprise';
+      Object.defineProperty(window, 'location', {
+        value: { search: `?returnUrl=${encodeURIComponent(enterpriseUrl)}` },
+        writable: true
+      });
 
       // Act
-      await EnterpriseGuard.handleReturnRedirect(enterpriseUrl);
+      await EnterpriseGuard.handleReturnRedirect();
 
       // Assert
       expect(mockGoto).toHaveBeenCalledWith('/dashboard');
@@ -283,12 +301,16 @@ describe('EnterpriseGuard', () => {
     it('should handle redirect errors gracefully', async () => {
       // Arrange
       const returnUrl = '/dashboard/business-plan/create';
+      Object.defineProperty(window, 'location', {
+        value: { search: `?returnUrl=${encodeURIComponent(returnUrl)}` },
+        writable: true
+      });
       mockGoto
         .mockRejectedValueOnce(new Error('Navigation error'))
         .mockResolvedValueOnce(undefined);
 
       // Act
-      await EnterpriseGuard.handleReturnRedirect(returnUrl);
+      await EnterpriseGuard.handleReturnRedirect();
 
       // Assert
       expect(mockGoto).toHaveBeenCalledWith('/dashboard');
@@ -298,7 +320,7 @@ describe('EnterpriseGuard', () => {
   describe('URL validation', () => {
     const testCases = [
       { url: '/dashboard/business-plan/create', valid: true, description: 'valid dashboard URL' },
-      { url: '/dashboard/cvp/create', valid: true, description: $t('domains.validCvpUrl') },
+      { url: '/dashboard/cvp/create', valid: true, description: t('domains.validCvpUrl') },
       { url: '/dashboard/matrix/create', valid: true, description: 'valid matrix URL' },
       { url: '/dashboard/enterprise', valid: false, description: 'enterprise URL (loop prevention)' },
       { url: '/dashboard/enterprise/edit', valid: false, description: 'enterprise edit URL (loop prevention)' },
@@ -310,8 +332,14 @@ describe('EnterpriseGuard', () => {
 
     testCases.forEach(({ url, valid, description }) => {
       it(`should ${valid ? 'accept' : 'reject'} ${description}`, async () => {
+        // Arrange
+        Object.defineProperty(window, 'location', {
+          value: { search: `?returnUrl=${encodeURIComponent(url)}` },
+          writable: true
+        });
+
         // Act
-        await EnterpriseGuard.handleReturnRedirect(url);
+        await EnterpriseGuard.handleReturnRedirect();
 
         // Assert
         if (valid) {

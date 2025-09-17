@@ -1,13 +1,14 @@
 import { writable, derived, get } from 'svelte/store';
 import { browser } from '$app/environment';
-import type { 
-  PackagedOffering, 
-  CreatePackagedOfferingRequest, 
-  UpdatePackagedOfferingRequest 
+import type {
+  PackagedOffering,
+  CreatePackagedOfferingRequest,
+  UpdatePackagedOfferingRequest
 } from '$lib/types/domains.types';
 import type { PaginatedResponse } from '$lib/types/api.types';
 import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
 import { logger } from '$lib/utils/logger';
+import { $t as t } from '$lib/utils/temp-i18n';
 
 // Types pour l'état du store
 interface PackagedOfferingsState {
@@ -92,10 +93,10 @@ export const packagedOfferingsActions = {
   }): Promise<void> {
     if (!browser) return;
 
-    packagedOfferingsStore.update(state => ({ 
-      ...state, 
-      loading: true, 
-      error: null 
+    packagedOfferingsStore.update(state => ({
+      ...state,
+      loading: true,
+      error: null
     }));
 
     try {
@@ -172,11 +173,11 @@ export const packagedOfferingsActions = {
         }
       }));
     } catch (error: any) {
-      logger.error($t('states.erreurChargementOffresPackagees'), error);
+      logger.error('Erreur chargement offres packagées', error);
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || $t('states.erreurLorsDuChargementDesOffresPackagees')
+        error: error.message || 'Erreur lors du chargement des offres packagées'
       }));
     }
   },
@@ -187,15 +188,15 @@ export const packagedOfferingsActions = {
   async loadPackagedOffering(id: string): Promise<void> {
     if (!browser) return;
 
-    packagedOfferingsStore.update(state => ({ 
-      ...state, 
-      loading: true, 
-      error: null 
+    packagedOfferingsStore.update(state => ({
+      ...state,
+      loading: true,
+      error: null
     }));
 
     try {
       const response = await packagedOfferingsService.getPackagedOffering(id);
-      
+
       // Gérer la structure de réponse API: {success: true, data: {...}}
       let currentItem: PackagedOffering | null = null;
       if (response) {
@@ -206,7 +207,7 @@ export const packagedOfferingsActions = {
           currentItem = response.data;
         }
       }
-      
+
       packagedOfferingsStore.update(state => ({
         ...state,
         currentItem,
@@ -217,7 +218,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || $t('states.erreurLorsDuChargementDeL')'
+        error: error.message || 'Erreur lors du chargement de l\'offre'
       }));
     }
   },
@@ -228,15 +229,15 @@ export const packagedOfferingsActions = {
   async createPackagedOffering(data: CreatePackagedOfferingRequest): Promise<PackagedOffering | null> {
     if (!browser) return null;
 
-    packagedOfferingsStore.update(state => ({ 
-      ...state, 
-      loading: true, 
-      error: null 
+    packagedOfferingsStore.update(state => ({
+      ...state,
+      loading: true,
+      error: null
     }));
 
     try {
       const response = await packagedOfferingsService.createPackagedOffering(data);
-      
+
       // Gérer la structure de réponse API: {success: true, data: {...}}
       let newItem: PackagedOffering | null = null;
       if (response) {
@@ -267,11 +268,11 @@ export const packagedOfferingsActions = {
 
       return newItem;
     } catch (error: any) {
-      logger.error($t('states.erreurCreationOffrePackagee'), error);
+      logger.error(t('states.erreurCreationOffrePackagee'), error);
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || $t('states.erreurLorsDeLaCreationDeL') + offre packagée'
+        error: error.message || 'Erreur lors de la création de l\'offre packagée'
       }));
       return null;
     }
@@ -283,15 +284,15 @@ export const packagedOfferingsActions = {
   async updatePackagedOffering(id: string, data: UpdatePackagedOfferingRequest): Promise<PackagedOffering | null> {
     if (!browser) return null;
 
-    packagedOfferingsStore.update(state => ({ 
-      ...state, 
-      loading: true, 
-      error: null 
+    packagedOfferingsStore.update(state => ({
+      ...state,
+      loading: true,
+      error: null
     }));
 
     try {
       const response = await packagedOfferingsService.updatePackagedOffering(id, data);
-      
+
       // Gérer la structure de réponse API: {success: true, data: {...}}
       let updatedItem: PackagedOffering | null = null;
       if (response) {
@@ -313,7 +314,7 @@ export const packagedOfferingsActions = {
           loading: false
         }));
 
-        logger.debug($t('common.storeMisAJourAvec'), updatedItem);
+        logger.debug(t('common.storeMisAJourAvec'), updatedItem);
       } else {
         packagedOfferingsStore.update(state => ({
           ...state,
@@ -327,7 +328,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || $t('states.erreurLorsDeLaMiseAJourDeL') + offre packagée'
+        error: error.message || 'Erreur lors de la mise à jour de l\'offre packagée'
       }));
       return null;
     }
@@ -339,15 +340,15 @@ export const packagedOfferingsActions = {
   async deletePackagedOffering(id: string): Promise<boolean> {
     if (!browser) return false;
 
-    packagedOfferingsStore.update(state => ({ 
-      ...state, 
-      loading: true, 
-      error: null 
+    packagedOfferingsStore.update(state => ({
+      ...state,
+      loading: true,
+      error: null
     }));
 
     try {
       await packagedOfferingsService.deletePackagedOffering(id);
-      
+
       packagedOfferingsStore.update(state => ({
         ...state,
         items: state.items.filter(item => item.id !== id),
@@ -365,7 +366,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || $t('states.erreurLorsDeLaSuppressionDeL') + offre packagée'
+        error: error.message || 'Erreur lors de la suppression de l\'offre packagée'
       }));
       return false;
     }
@@ -381,9 +382,9 @@ export const packagedOfferingsActions = {
   }): Promise<void> {
     if (!browser) return;
 
-    packagedOfferingsStore.update(state => ({ 
-      ...state, 
-      loading: true, 
+    packagedOfferingsStore.update(state => ({
+      ...state,
+      loading: true,
       error: null,
       filters: {
         ...state.filters,
@@ -393,7 +394,7 @@ export const packagedOfferingsActions = {
 
     try {
       const response = await packagedOfferingsService.searchPackagedOfferings(query, filters);
-      
+
       // Gérer les différentes structures de réponse possibles
       let items: PackagedOffering[] = [];
       let pagination = {
@@ -442,11 +443,11 @@ export const packagedOfferingsActions = {
         pagination
       }));
     } catch (error: any) {
-      logger.error($t('states.erreurRechercheOffresPackagees'), error);
+      logger.error(t('states.erreurRechercheOffresPackagees'), error);
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || $t('states.erreurLorsDeLaRecherche')
+        error: error.message || t('states.erreurLorsDeLaRecherche')
       }));
     }
   },
@@ -459,9 +460,9 @@ export const packagedOfferingsActions = {
 
     try {
       const response = await packagedOfferingsService.getPackagedOfferingsStats();
-      
+
       // Gérer la structure de réponse API: {success: true, data: {...}}
-      let stats = null;
+      let stats: any = null;
       if (response) {
         if (response.success && response.data) {
           stats = response.data;
@@ -470,13 +471,13 @@ export const packagedOfferingsActions = {
           stats = response.data;
         }
       }
-      
+
       packagedOfferingsStore.update(state => ({
         ...state,
         stats
       }));
     } catch (error: any) {
-      logger.error($t('states.erreurChargementStatistiques'), error);
+      logger.error(t('states.erreurChargementStatistiques'), error);
       // Ne pas mettre à jour l'erreur globale pour les stats
     }
   },
@@ -525,7 +526,7 @@ export const packagedOfferingsActions = {
       ...state,
       filters: initialState.filters
     }));
-    
+
     await this.loadPackagedOfferings();
   },
 
@@ -545,9 +546,9 @@ export const packagedOfferingsActions = {
    * Effacer les erreurs
    */
   clearError(): void {
-    packagedOfferingsStore.update(state => ({ 
-      ...state, 
-      error: null 
+    packagedOfferingsStore.update(state => ({
+      ...state,
+      error: null
     }));
   },
 
@@ -555,9 +556,9 @@ export const packagedOfferingsActions = {
    * Effacer l'élément courant
    */
   clearCurrentItem(): void {
-    packagedOfferingsStore.update(state => ({ 
-      ...state, 
-      currentItem: null 
+    packagedOfferingsStore.update(state => ({
+      ...state,
+      currentItem: null
     }));
   },
 
@@ -569,7 +570,7 @@ export const packagedOfferingsActions = {
 
     try {
       const blob = await packagedOfferingsService.exportPackagedOfferings(format);
-      
+
       // Créer un lien de téléchargement
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -580,10 +581,10 @@ export const packagedOfferingsActions = {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (error: any) {
-      logger.error($t('states.erreurExport'), error);
+      logger.error(t('states.erreurExport'), error);
       packagedOfferingsStore.update(state => ({
         ...state,
-        error: error.message || $t('states.erreurLorsDeL') + export'
+        error: error.message || 'Erreur lors de l\'export'
       }));
     }
   }

@@ -9,11 +9,12 @@ import {
   sanitizeCVPTitle
 } from './cvp-helpers';
 import type { CVP, WorkingBackwardsAnalysis, WorkingBackwardsPostIt, WorkingBackwardsQuestion, PackagedOffering } from '$lib/types/domains.types';
+  import { t } from '$lib/utils/temp-i18n';
 
-describe($t('domains.cvpHelpersNarrativeIntegrationTests'), () => {
+describe(t('domains.cvpHelpersNarrativeIntegrationTests'), () => {
   const mockCVP: CVP = {
     id: 'cvp-123',
-    title: $t('domains.testCvp'),
+    title: t('domains.testCvp'),
     status: 'active',
     packagedOfferingId: 'offering-123',
     createdAt: '2024-01-01T00:00:00Z',
@@ -27,7 +28,7 @@ describe($t('domains.cvpHelpersNarrativeIntegrationTests'), () => {
     version: '1.0',
     description: 'Test offering description',
     category: 'Migration',
-    services: [$t('common.service1'), $t('common.service2')],
+    services: [t('common.service1'), t('common.service2')],
     features: ['Feature 1', 'Feature 2'],
     benefits: ['Benefit 1', 'Benefit 2'],
     targetAudience: ['Enterprise'],
@@ -150,7 +151,7 @@ describe($t('domains.cvpHelpersNarrativeIntegrationTests'), () => {
     });
   });
 
-  describe($t('domains.validatecvpnarrativeprerequisites'), () => {
+  describe(t('domains.validatecvpnarrativeprerequisites'), () => {
     const completePostIts = [
       createMockPostIt('1', 'customer', 'Enterprise customers with cloud migration needs'),
       createMockPostIt('2', 'problem', 'Complex migration processes taking too long'),

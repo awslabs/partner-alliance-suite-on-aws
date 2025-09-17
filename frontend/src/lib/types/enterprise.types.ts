@@ -13,10 +13,12 @@ import type {
   EnterpriseSize
 } from '../../shared-types';
 
+import { t } from '$lib/utils/temp-i18n';
 import {
   ENTERPRISE_SIZES,
   ENTERPRISE_SECTORS,
   ENTERPRISE_VALIDATION
+
 } from '../../shared-types';
 
 // ============================================================================
@@ -224,7 +226,7 @@ export interface EnterpriseNumberFieldProps extends Omit<EnterpriseFieldProps, '
   min?: number;
   max?: number;
   step?: number;
-  suffix?: string;                    // Suffixe (ex: "€", $t('common.employes'))
+  suffix?: string;                    // Suffixe (ex: "€", t('common.employes'))
 }
 
 // ============================================================================

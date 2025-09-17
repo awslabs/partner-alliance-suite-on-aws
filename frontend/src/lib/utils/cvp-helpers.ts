@@ -1,5 +1,6 @@
 import type { CVPStatus, CVP, WorkingBackwardsAnalysis, PackagedOffering } from '$lib/types/domains.types';
 import { CVP_STATUSES } from '$lib/types/domains.types';
+import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Formate une date ISO en format français
@@ -47,10 +48,10 @@ export function validateCVPTitle(title: string): string | null {
     return "Le titre est requis";
   }
   if (title.trim().length < 3) {
-    return $t('forms.leTitreDoitContenirAuMoins3Caracteres');
+    return t('forms.leTitreDoitContenirAuMoins3Caracteres');
   }
   if (title.trim().length > 200) {
-    return $t('forms.leTitreNePeutPasDepasser200Caracteres');
+    return t('forms.leTitreNePeutPasDepasser200Caracteres');
   }
   return null;
 }
@@ -83,15 +84,15 @@ export interface ValidationResult {
  */
 export function checkWorkingBackwardsCompleteness(analysis: WorkingBackwardsAnalysis | null | undefined): boolean {
   if (!analysis) return false;
-  
+
   // Vérifier que l'analyse existe et contient des post-its
   if (!analysis.postIts || analysis.postIts.length === 0) {
     return false;
   }
-  
+
   // Grouper les post-its par question
   const questionGroups = new Map<string, string[]>();
-  
+
   analysis.postIts.forEach(postIt => {
     if (postIt.content && postIt.content.trim().length > 0) {
       const question = postIt.question;
@@ -101,12 +102,12 @@ export function checkWorkingBackwardsCompleteness(analysis: WorkingBackwardsAnal
       questionGroups.get(question)!.push(postIt.content.trim());
     }
   });
-  
+
   // Vérifier qu'il y a au moins 3 questions différentes
   if (questionGroups.size < 3) {
     return false;
   }
-  
+
   // Vérifier que chaque question a du contenu substantiel (au moins 20 caractères)
   for (const [question, contents] of questionGroups) {
     const totalContent = contents.join(' ');
@@ -114,7 +115,7 @@ export function checkWorkingBackwardsCompleteness(analysis: WorkingBackwardsAnal
       return false;
     }
   }
-  
+
   return true;
 }
 
@@ -130,19 +131,26 @@ export function validateCVPNarrativePrerequisites(cvp: CVP | null | undefined,
   workingBackwards: WorkingBackwardsAnalysis | null | undefined,
   packagedOffering?: PackagedOffering | null | undefined
 ): ValidationResult {
-    return 'Error message';
-  };
+  const errors: string[] = [];
+
+  // Vérifier que la CVP existe
+  if (!cvp) {
+    errors.push("CVP manquante");
+    return {
+      isValid: false,
+      errors
+    };
   }
-  
+
   if (!cvp.title || cvp.title.trim().length === 0) {
-    errors.push($t('domains.leTitreDeLaCvpEstRequis'));
+    errors.push(t('domains.leTitreDeLaCvpEstRequis'));
   }
-  
+
   // Vérifier que la CVP est dans un état valide
   if (cvp.status !== 'active' && cvp.status !== 'draft') {
-    errors.push($t('domains.laCvpDoitEtreActiveOuEnBrouillonPourGenererUnNarrative'));
+    errors.push(t('domains.laCvpDoitEtreActiveOuEnBrouillonPourGenererUnNarrative'));
   }
-  
+
   // Validation de l'analyse Working Backwards
   if (!workingBackwards) {
     errors.push("Analyse Working Backwards manquante");
@@ -150,25 +158,25 @@ export function validateCVPNarrativePrerequisites(cvp: CVP | null | undefined,
     if (workingBackwards.cvpId !== cvp.id) {
       errors.push("L'analyse Working Backwards n'est pas associée à cette CVP");
     }
-    
+
     if (!checkWorkingBackwardsCompleteness(workingBackwards)) {
       errors.push("L'analyse Working Backwards doit contenir au moins 3 questions avec du contenu substantiel");
     }
-    
+
     // Recommandations pour améliorer la qualité
-    const questionTypes = new Set(workingBackwards.postIts?.map(p => p.question) || []);
+    const questionTypes = new Set(workingBackwards?.postIts.map(p => p.question) || []);
     if (!questionTypes.has('customer')) {
-      errors.push($t('domains.ilEstRecommandeDeDefinirLeClientCiblePourUnNarrativeDeQualite'));
+      errors.push(t('domains.ilEstRecommandeDeDefinirLeClientCiblePourUnNarrativeDeQualite'));
     }
   }
-  
+
   // Validation de l'offre packagée (si référencée)
   if (cvp.packagedOfferingId && !packagedOffering) {
     errors.push("L'offre packagée associée à la CVP est introuvable");
   } else if (packagedOffering && packagedOffering.status !== 'active') {
     errors.push("L'offre packagée doit être active pour être incluse dans le narrative");
   }
-  
+
   return {
     isValid: errors.length === 0,
     errors

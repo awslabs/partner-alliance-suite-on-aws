@@ -5,6 +5,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { requireEnterprise } from '$lib/utils/enterprise-guard';
 import { enterpriseService } from '$lib/services/enterprise.service';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Mock des dépendances
 vi.mock('$app/navigation', () => ({
@@ -39,7 +40,7 @@ describe('Enterprise Integration', () => {
     vi.restoreAllMocks();
   });
 
-  describe($t('domains.businessPlanCreation'), () => {
+  describe(t('domains.businessPlanCreation'), () => {
     it('should allow access when enterprise is configured', async () => {
       // Arrange
       mockCheckEnterpriseExists.mockResolvedValue(true);
@@ -47,7 +48,7 @@ describe('Enterprise Integration', () => {
       // Act
       const hasEnterprise = await requireEnterprise(
         '/dashboard/business-plan/create',
-        $t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
+        t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
       );
 
       // Assert
@@ -62,7 +63,7 @@ describe('Enterprise Integration', () => {
       // Act
       const hasEnterprise = await requireEnterprise(
         '/dashboard/business-plan/create',
-        $t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
+        t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
       );
 
       // Assert
@@ -74,7 +75,7 @@ describe('Enterprise Integration', () => {
     });
   });
 
-  describe($t('domains.cvpCreation'), () => {
+  describe(t('domains.cvpCreation'), () => {
     it('should allow access when enterprise is configured', async () => {
       // Arrange
       mockCheckEnterpriseExists.mockResolvedValue(true);
@@ -82,7 +83,7 @@ describe('Enterprise Integration', () => {
       // Act
       const hasEnterprise = await requireEnterprise(
         '/dashboard/cvp/create',
-        $t('actions.configurezVotreEntreprisePourCreerUneCvp')
+        t('actions.configurezVotreEntreprisePourCreerUneCvp')
       );
 
       // Assert
@@ -97,7 +98,7 @@ describe('Enterprise Integration', () => {
       // Act
       const hasEnterprise = await requireEnterprise(
         '/dashboard/cvp/create',
-        $t('actions.configurezVotreEntreprisePourCreerUneCvp')
+        t('actions.configurezVotreEntreprisePourCreerUneCvp')
       );
 
       // Assert
@@ -116,7 +117,7 @@ describe('Enterprise Integration', () => {
       // Act
       const hasEnterprise = await requireEnterprise(
         '/dashboard/matrix/create',
-        $t('actions.configurezVotreEntreprisePourCreerUneSolutionMatrix')
+        t('actions.configurezVotreEntreprisePourCreerUneSolutionMatrix')
       );
 
       // Assert
@@ -131,7 +132,7 @@ describe('Enterprise Integration', () => {
       // Act
       const hasEnterprise = await requireEnterprise(
         '/dashboard/matrix/create',
-        $t('actions.configurezVotreEntreprisePourCreerUneSolutionMatrix')
+        t('actions.configurezVotreEntreprisePourCreerUneSolutionMatrix')
       );
 
       // Assert
@@ -206,7 +207,7 @@ describe('Enterprise Integration', () => {
       // Arrange
       mockCheckEnterpriseExists.mockResolvedValue(false);
       const returnUrl = '/dashboard/business-plan/create?param=value&other=test';
-      const message = $t('common.messageAvecDesCaracteresSpeciauxEAC');
+      const message = t('common.messageAvecDesCaracteresSpeciauxEAC');
 
       // Act
       await requireEnterprise(returnUrl, message);

@@ -1,3 +1,4 @@
+  import { t } from '$lib/utils/temp-i18n';
 // ============================================================================
 // TYPES PARTAGÉS - SOURCE UNIQUE DE VÉRITÉ
 // ============================================================================
@@ -198,7 +199,7 @@ export function isValidUrl(url: string): boolean {
   try {
     new URL(url);
     return true;
-  } catch {
+  } catch (error) {
     return false;
   }
 }
@@ -207,7 +208,7 @@ export function isValidUrl(url: string): boolean {
  * Génère un ID unique
  */
 export function generateId(): string {
-  return crypto.randomUUID ? crypto.randomUUID() : 
+  return crypto?.randomUUID ? crypto.randomUUID() : 
     'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
       const r = Math.random() * 16 | 0;
       const v = c == 'x' ? r : (r & 0x3 | 0x8);

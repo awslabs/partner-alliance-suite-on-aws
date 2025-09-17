@@ -1,10 +1,11 @@
 <script lang="ts">
   import { _ } from '$lib/i18n';
   import { createEventDispatcher } from 'svelte';
+  import { t } from '$lib/utils/temp-i18n';
 
   export let currentRoute = '/dashboard';
   export let breadcrumbs: Array<{key: string, href: string | null}> = [];
-  export let showMainMenu = false;
+  export let showMainMenu: boolean = false;
 
   const dispatch = createEventDispatcher();
 
@@ -45,12 +46,17 @@
     return routeMap[route] || 'navigation.main.dashboard';
   }
 
-  function handleNavigation(href: string) {
-    dispatch('navigate', { href });
+  function handleNavigation(targetHref: string): void {
+    dispatch('navigate', { href: targetHref });
   }
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let actions: any[] = [];
 </script>
 
-<nav class="test-navigation" role="navigation" aria-label="Navigation principale">
+<nav class="test-navigation" aria-label="Navigation principale">
   <!-- Titre de la page -->
   <div class="page-header">
     <h1 data-testid="page-title">
@@ -60,14 +66,14 @@
 
   <!-- Breadcrumbs -->
   {#if breadcrumbs.length > 0}
-    <nav class="breadcrumbs" aria-label=$t('common.filDAriane')>
+    <nav class="breadcrumbs" aria-label={t('common.filDAriane')}>
       <ol>
         {#each breadcrumbs as crumb, index}
           <li>
             {#if crumb.href && index < breadcrumbs.length - 1}
               <a 
                 href={crumb.href} 
-                on:click|preventDefault={() => handleNavigation(crumb.href)}
+                on:click|preventDefault={() => handleNavigation(crumb.href || '#')}
               >
                 {$_(crumb.key)}
               </a>
@@ -155,7 +161,7 @@
   <!-- Informations de contexte -->
   <div class="context-info">
     <p>
-      <strong>{$_('navigation.currentPage', { default: $t('navigation.currentPage') })}:</strong>
+      <strong>{$_('navigation.currentPage', { default: t('navigation.currentPage') })}:</strong>
       {$_(getPageTitle(currentRoute))}
     </p>
     <p>
@@ -166,7 +172,7 @@
 
   <!-- Actions de navigation -->
   <div class="navigation-actions">
-    <button 
+    <button aria-label="Action" 
       type="button"
       on:click={() => handleNavigation('/dashboard')}
       class="nav-button"
@@ -174,7 +180,7 @@
       {$_('common.actions.back')} {$_('navigation.main.dashboard')}
     </button>
     
-    <button 
+    <button aria-label="Action" 
       type="button"
       on:click={() => dispatch('refresh')}
       class="nav-button"

@@ -3,6 +3,8 @@
   export let name: string;
   export let size: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" = "md";
   export let className: string = "";
+
+
 </script>
 
 <!-- Rendu simplifié pour les tests -->

@@ -240,7 +240,7 @@ export const PACKAGED_OFFERING_CATEGORIES = [
   { value: 'serverless', label: 'Serverless' },
   { value: 'networking', label: 'Translation needed' },
   { value: 'monitoring', label: 'Translation needed' },
-  { value: 'backup-dr', label: 'Sauvegarde & Reprise d },
+  { value: 'backup-dr', label: 'Sauvegarde & Reprise d\'activité' },
   { value: 'cost-optimization', label: 'Translation needed' },
   { value: 'compliance', label: 'Translation needed' },
   { value: 'training', label: 'Formation & Accompagnement' }
@@ -314,17 +314,17 @@ export interface UpdatePackagedOfferingRequest extends Partial<CreatePackagedOff
 /**
  * Type de désignation APN
  */
-export type APNDesignationType = 'Competency' | 'Translation needed' | 'MSP' | 'Translation needed';
+export type APNDesignationType = 'Competency' | 'Service Delivery' | 'MSP' | 'Service Ready';
 
 /**
  * Statut d'avancement d'une désignation APN
  */
 export type APNDesignationStatus = 
-  | 'Translation needed'     // Pas encore commencé
+  | 'à démarrer'     // Pas encore commencé
   | 'en cours'       // En cours de passage
   | 'soumise'        // Soumise pour validation
-  | 'Translation needed'         // Obtenue avec succès
-  | 'Translation needed';      // Archivée (expirée ou abandonnée)
+  | 'passée'         // Obtenue avec succès
+  | 'archivée';      // Archivée (expirée ou abandonnée)
 
 /**
  * Désignation APN - Nouveau modèle selon vos spécifications
@@ -349,9 +349,9 @@ export interface APNDesignation extends BaseEntity {
  */
 export const APN_DESIGNATION_TYPES: { value: APNDesignationType; label: string }[] = [
   { value: 'Competency', label: 'Competency' },
-  { value: 'Translation needed', label: 'Service Delivery' },
+  { value: 'Service Delivery', label: 'Service Delivery' },
   { value: 'MSP', label: 'MSP' },
-  { value: 'Translation needed', label: 'Service Ready' }
+  { value: 'Service Ready', label: 'Service Ready' }
 ];
 
 /**
@@ -364,16 +364,16 @@ export const APN_DESIGNATION_STATUSES: {
   description: string 
 }[] = [
   { 
-    value: 'Translation needed', 
+    value: 'à démarrer', 
     label: 'À démarrer', 
     color: 'gray', 
-    description: 'Translation needed' 
+    description: 'Désignation pas encore commencée' 
   },
   { 
     value: 'en cours', 
-    label: 'Translation needed', 
+    label: 'En cours', 
     color: 'blue', 
-    description: 'Translation needed' 
+    description: 'Désignation en cours de passage' 
   },
   { 
     value: 'soumise', 
@@ -382,16 +382,16 @@ export const APN_DESIGNATION_STATUSES: {
     description: 'Soumise pour validation AWS' 
   },
   { 
-    value: 'Translation needed', 
+    value: 'passée', 
     label: 'Passée', 
     color: 'green', 
-    description: 'Translation needed' 
+    description: 'Désignation obtenue avec succès' 
   },
   { 
-    value: 'Translation needed', 
+    value: 'archivée', 
     label: 'Archivée', 
     color: 'red', 
-    description: 'Translation needed' 
+    description: 'Désignation archivée ou expirée' 
   }
 ];
 
@@ -651,15 +651,15 @@ export const WORKING_BACKWARDS_QUESTIONS = [
   },
   {
     value: 'problem',
-    label: 'Translation needed' + opportunité ?',
+    label: 'Problème/Opportunité ?',
     order: 2,
-    description: 'Translation needed' + opportunité à adresser'
+    description: 'Problème ou opportunité à adresser'
   },
   {
     value: 'big_idea',
     label: 'Translation needed',
     order: 3,
-    description: 'Translation needed' + idée principale'
+    description: 'Idée principale'
   },
   {
     value: 'validation',
@@ -669,9 +669,9 @@ export const WORKING_BACKWARDS_QUESTIONS = [
   },
   {
     value: 'experience',
-    label: 'A quoi ressemble l,
+    label: 'A quoi ressemble l\'expérience',
     order: 5,
-    description: 'Description de l\'Translation needed'
+    description: 'Description de l\'expérience utilisateur'
   }
 ] as const;
 

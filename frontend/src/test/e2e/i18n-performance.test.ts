@@ -23,6 +23,7 @@ import { _ } from '$lib/i18n';
 import TestI18nComponent from '../components/TestI18nComponent.svelte';
 import TestFormComponent from '../components/TestFormComponent.svelte';
 import TestNavigationComponent from '../components/TestNavigationComponent.svelte';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Mock du localStorage
 const localStorageMock = {
@@ -35,7 +36,7 @@ Object.defineProperty(window, 'localStorage', { value: localStorageMock });
 
 // Mock de performance.now pour les tests de timing
 const originalPerformanceNow = performance.now;
-let mockTime = 0;
+let mockTime: number = 0;
 
 // Utilitaires de mesure de performance
 interface PerformanceMetrics {
@@ -49,13 +50,13 @@ async function measurePerformance<T>(
   operation: () => Promise<T>,
   measureMemory = false
 ): Promise<{ result: T; metrics: PerformanceMetrics }> {
-  const memoryBefore = measureMemory && (performance as any).memory?.usedJSHeapSize;
+  const memoryBefore = measureMemory && (performance as any)?.memory.usedJSHeapSize;
   const startTime = performance.now();
   
   const result = await operation();
   
   const endTime = performance.now();
-  const memoryAfter = measureMemory && (performance as any).memory?.usedJSHeapSize;
+  const memoryAfter = measureMemory && (performance as any)?.memory.usedJSHeapSize;
   
   const metrics: PerformanceMetrics = {
     duration: endTime - startTime,
@@ -67,12 +68,12 @@ async function measurePerformance<T>(
   return { result, metrics };
 }
 
-function simulateSlowNetwork(delay: number = 100) {
+function simulateSlowNetwork(...args: any[]): any {
   // Mock des imports dynamiques pour simuler un réseau lent
   const originalImport = (global as any).__vite_ssr_import__;
   if (originalImport) {
     (global as any).__vite_ssr_import__ = async (path: string) => {
-      await new Promise(resolve => setTimeout(resolve, delay));
+      await new Promise(resolve => setTimeout(resolve, 100));
       return originalImport(path);
     };
   }
@@ -157,7 +158,7 @@ describe('Tests de Performance i18n', () => {
     });
   });
 
-  describe($t('common.2PerformanceDeRenduDesComposants'), () => {
+  describe(t('common.2PerformanceDeRenduDesComposants'), () => {
     
     it('should render translated components quickly', async () => {
       const { metrics } = await measurePerformance(async () => {
@@ -237,7 +238,7 @@ describe('Tests de Performance i18n', () => {
     });
   });
 
-  describe($t('states.3PerformanceDeChargementInitial'), () => {
+  describe(t('states.3PerformanceDeChargementInitial'), () => {
     
     it('should initialize i18n system quickly', async () => {
       // Réinitialiser le système pour mesurer le chargement initial
@@ -280,14 +281,14 @@ describe('Tests de Performance i18n', () => {
     });
   });
 
-  describe($t('common.4UtilisationMemoire'), () => {
+  describe(t('common.4UtilisationMemoire'), () => {
     
     it('should not cause memory leaks during language switching', async () => {
-      const initialMemory = (performance as any).memory?.usedJSHeapSize || 0;
+      const initialMemory = (performance as any)?.memory.usedJSHeapSize || 0;
       
       // Effectuer plusieurs cycles de changement de langue
-      for (let cycle = 0; cycle < 3; cycle++) {
-        for (let i = 0; i < 10; i++) {
+      for (let cycle: number = 0; cycle < 3; cycle++) {
+        for (let i: number = 0; i < 10; i++) {
           await setLocale(i % 2 === 0 ? 'fr' : 'en');
         }
         
@@ -297,7 +298,7 @@ describe('Tests de Performance i18n', () => {
         }
       }
       
-      const finalMemory = (performance as any).memory?.usedJSHeapSize || 0;
+      const finalMemory = (performance as any)?.memory.usedJSHeapSize || 0;
       
       if (initialMemory > 0 && finalMemory > 0) {
         const memoryIncrease = finalMemory - initialMemory;
@@ -309,7 +310,7 @@ describe('Tests de Performance i18n', () => {
     it('should efficiently manage translation cache', async () => {
       const { metrics } = await measurePerformance(async () => {
         // Charger plusieurs fois les mêmes traductions
-        for (let i = 0; i < 5; i++) {
+        for (let i: number = 0; i < 5; i++) {
           await setLocale('fr');
           await setLocale('en');
         }
@@ -324,7 +325,7 @@ describe('Tests de Performance i18n', () => {
     it('should handle component mounting/unmounting without memory leaks', async () => {
       const { metrics } = await measurePerformance(async () => {
         // Monter et démonter plusieurs composants
-        for (let i = 0; i < 5; i++) {
+        for (let i: number = 0; i < 5; i++) {
           const component = render(TestI18nComponent, {
             props: { comprehensive: true }
           });
@@ -394,7 +395,7 @@ describe('Tests de Performance i18n', () => {
         // Effectuer plusieurs actions rapides
         const button = screen.getByRole('button', { name: /sauvegarder|save/i });
         
-        for (let i = 0; i < 5; i++) {
+        for (let i: number = 0; i < 5; i++) {
           await fireEvent.click(button);
           await setLocale(i % 2 === 0 ? 'en' : 'fr');
         }
@@ -404,7 +405,7 @@ describe('Tests de Performance i18n', () => {
     });
   });
 
-  describe($t('common.6MetriquesDePerformanceGlobales'), () => {
+  describe(t('common.6MetriquesDePerformanceGlobales'), () => {
     
     it('should meet overall performance targets', async () => {
       const performanceTargets = {
@@ -511,7 +512,7 @@ describe('Tests de Performance i18n', () => {
     });
   });
 
-  describe($t('common.7TestsDeRegressionDePerformance'), () => {
+  describe(t('common.7TestsDeRegressionDePerformance'), () => {
     
     it('should not degrade performance with additional translations', async () => {
       // Baseline avec traductions actuelles
@@ -549,7 +550,7 @@ describe('Tests de Performance i18n', () => {
       const sessionTimes: number[] = [];
 
       // Simuler plusieurs "sessions" (réinitialisations)
-      for (let session = 0; session < 3; session++) {
+      for (let session: number = 0; session < 3; session++) {
         const { metrics } = await measurePerformance(async () => {
           await initI18n();
           await setLocale('en');

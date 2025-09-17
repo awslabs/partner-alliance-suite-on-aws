@@ -24,6 +24,7 @@ import TestI18nComponent from '../components/TestI18nComponent.svelte';
 import TestFormComponent from '../components/TestFormComponent.svelte';
 import TestNavigationComponent from '../components/TestNavigationComponent.svelte';
 import TestAccessibilityComponent from '../components/TestAccessibilityComponent.svelte';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Mock du localStorage
 const localStorageMock = {
@@ -100,7 +101,7 @@ function checkColorContrast(element: Element): { ratio: number; passes: boolean 
   };
 }
 
-describe('Tests d, () => {
+describe('Tests d\'Accessibilité I18n', () => {
   
   beforeAll(async () => {
     await initI18n();
@@ -115,7 +116,7 @@ describe('Tests d, () => {
     cleanup();
   });
 
-  describe($t('forms.1AriaLabelsEtDescriptionsTraduites'), () => {
+  describe(t('forms.1AriaLabelsEtDescriptionsTraduites'), () => {
     
     it('should translate aria-labels when language changes', async () => {
       const component = render(TestAccessibilityComponent, {
@@ -316,6 +317,7 @@ describe('Tests d, () => {
         expect(skipLink).toBeInTheDocument();
       });
 
+      const skipLink = screen.getByText('Aller au contenu principal');
       await user.click(skipLink);
       const mainContent = screen.getByRole('main');
       expect(document.activeElement).toBe(mainContent);
@@ -430,7 +432,7 @@ describe('Tests d, () => {
     });
   });
 
-  describe($t('common.4ContrasteEtLisibilite'), () => {
+  describe(t('common.4ContrasteEtLisibilite'), () => {
     
     it('should maintain adequate color contrast in both languages', async () => {
       const component = render(TestI18nComponent, {
@@ -615,7 +617,7 @@ describe('Tests d, () => {
     });
   });
 
-  describe($t('common.6SelecteurDeLangueAccessible'), () => {
+  describe(t('common.6SelecteurDeLangueAccessible'), () => {
     
     it('should provide accessible language selector', async () => {
       const component = render(TestI18nComponent, {
@@ -751,7 +753,7 @@ describe('Tests d, () => {
     });
   });
 
-  describe($t('common.8TestsDeRegressionD')', () => {
+  describe(t('common.8TestsDeRegressionD') + 'accessibilité', () => {
     
     it('should maintain accessibility after multiple language switches', async () => {
       const component = render(TestFormComponent, {
@@ -812,7 +814,7 @@ describe('Tests d, () => {
       // Vérifier l'accessibilité des états d'erreur en français
       await setLocale('fr');
       await waitFor(() => {
-        const invalidInputs = screen.getAllByRole('textbox', { invalid: true });
+        const invalidInputs = screen.getAllByRole('textbox');
         invalidInputs.forEach(input => {
           expect(input).toHaveAttribute('aria-invalid', 'true');
           expect(input).toHaveAccessibleDescription();
@@ -822,7 +824,7 @@ describe('Tests d, () => {
       // Vérifier en anglais
       await setLocale('en');
       await waitFor(() => {
-        const invalidInputs = screen.getAllByRole('textbox', { invalid: true });
+        const invalidInputs = screen.getAllByRole('textbox');
         invalidInputs.forEach(input => {
           expect(input).toHaveAttribute('aria-invalid', 'true');
           expect(input).toHaveAccessibleDescription();

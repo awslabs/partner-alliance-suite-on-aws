@@ -10,5 +10,4 @@ export * from './export.types';
 // Re-export enterprise types
 export * from './enterprise.types';
 
-// Import SvelteKit mocks for TypeScript checking
-import './sveltekit-mocks';
+// SvelteKit mocks are automatically loaded via sveltekit-mocks.d.ts

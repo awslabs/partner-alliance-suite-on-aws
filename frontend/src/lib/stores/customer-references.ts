@@ -1,13 +1,14 @@
 import { writable, derived, get } from 'svelte/store';
 import { browser } from '$app/environment';
-import type { 
-  CustomerReference, 
-  CreateCustomerReferenceRequest, 
-  UpdateCustomerReferenceRequest 
+import type {
+  CustomerReference,
+  CreateCustomerReferenceRequest,
+  UpdateCustomerReferenceRequest
 } from '$lib/types/domains.types';
 import type { PaginatedResponse } from '$lib/types/api.types';
 import { customerReferencesService } from '$lib/services/customer-references.service';
 import { logger } from '$lib/utils/logger';
+import { $t as t } from '$lib/utils/temp-i18n';
 
 // Types pour l'état du store
 interface CustomerReferencesState {
@@ -90,10 +91,10 @@ export const customerReferencesActions = {
   }): Promise<void> {
     if (!browser) return;
 
-    customerReferencesStore.update(state => ({ 
-      ...state, 
-      loading: true, 
-      error: null 
+    customerReferencesStore.update(state => ({
+      ...state,
+      loading: true,
+      error: null
     }));
 
     try {
@@ -180,12 +181,12 @@ export const customerReferencesActions = {
         }
       }));
     } catch (error: any) {
-      logger.error($t('states.erreurChargementReferencesClients'), error);
+      logger.error(t('states.erreurChargementReferencesClients'), error);
       customerReferencesStore.update(state => ({
         ...state,
         items: Array.isArray(state.items) ? state.items : [],
         loading: false,
-        error: error.message || $t('states.erreurLorsDuChargementDesReferencesClients')
+        error: error.message || t('states.erreurLorsDuChargementDesReferencesClients')
       }));
     }
   },
@@ -196,15 +197,15 @@ export const customerReferencesActions = {
   async loadCustomerReference(id: string): Promise<void> {
     if (!browser) return;
 
-    customerReferencesStore.update(state => ({ 
-      ...state, 
-      loading: true, 
-      error: null 
+    customerReferencesStore.update(state => ({
+      ...state,
+      loading: true,
+      error: null
     }));
 
     try {
       const response = await customerReferencesService.getCustomerReference(id);
-      
+
       customerReferencesStore.update(state => ({
         ...state,
         currentItem: response.data,
@@ -215,7 +216,7 @@ export const customerReferencesActions = {
       customerReferencesStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || $t('states.erreurLorsDuChargementDeLaReferenceClient')
+        error: error.message || t('states.erreurLorsDuChargementDeLaReferenceClient')
       }));
     }
   },
@@ -226,15 +227,15 @@ export const customerReferencesActions = {
   async createCustomerReference(data: CreateCustomerReferenceRequest): Promise<CustomerReference | null> {
     if (!browser) return null;
 
-    customerReferencesStore.update(state => ({ 
-      ...state, 
-      loading: true, 
-      error: null 
+    customerReferencesStore.update(state => ({
+      ...state,
+      loading: true,
+      error: null
     }));
 
     try {
       const response = await customerReferencesService.createCustomerReference(data);
-      
+
       customerReferencesStore.update(state => ({
         ...state,
         items: [response.data, ...(Array.isArray(state.items) ? state.items : [])],
@@ -247,11 +248,11 @@ export const customerReferencesActions = {
 
       return response.data;
     } catch (error: any) {
-      logger.error($t('states.erreurCreationReferenceClient'), error);
+      logger.error(t('states.erreurCreationReferenceClient'), error);
       customerReferencesStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || $t('states.erreurLorsDeLaCreationDeLaReferenceClient')
+        error: error.message || t('states.erreurLorsDeLaCreationDeLaReferenceClient')
       }));
       return null;
     }
@@ -263,15 +264,15 @@ export const customerReferencesActions = {
   async updateCustomerReference(id: string, data: UpdateCustomerReferenceRequest): Promise<CustomerReference | null> {
     if (!browser) return null;
 
-    customerReferencesStore.update(state => ({ 
-      ...state, 
-      loading: true, 
-      error: null 
+    customerReferencesStore.update(state => ({
+      ...state,
+      loading: true,
+      error: null
     }));
 
     try {
       const response = await customerReferencesService.updateCustomerReference(id, data);
-      
+
       customerReferencesStore.update(state => ({
         ...state,
         items: Array.isArray(state.items) ? state.items.map(item =>
@@ -287,7 +288,7 @@ export const customerReferencesActions = {
       customerReferencesStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || $t('states.erreurLorsDeLaMiseAJourDeLaReferenceClient')
+        error: error.message || t('states.erreurLorsDeLaMiseAJourDeLaReferenceClient')
       }));
       return null;
     }
@@ -299,15 +300,15 @@ export const customerReferencesActions = {
   async deleteCustomerReference(id: string): Promise<boolean> {
     if (!browser) return false;
 
-    customerReferencesStore.update(state => ({ 
-      ...state, 
-      loading: true, 
-      error: null 
+    customerReferencesStore.update(state => ({
+      ...state,
+      loading: true,
+      error: null
     }));
 
     try {
       await customerReferencesService.deleteCustomerReference(id);
-      
+
       customerReferencesStore.update(state => ({
         ...state,
         items: Array.isArray(state.items) ? state.items.filter(item => item.id !== id) : [],
@@ -325,7 +326,7 @@ export const customerReferencesActions = {
       customerReferencesStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || $t('states.erreurLorsDeLaSuppressionDeLaReferenceClient')
+        error: error.message || t('states.erreurLorsDeLaSuppressionDeLaReferenceClient')
       }));
       return false;
     }
@@ -340,9 +341,9 @@ export const customerReferencesActions = {
   }): Promise<void> {
     if (!browser) return;
 
-    customerReferencesStore.update(state => ({ 
-      ...state, 
-      loading: true, 
+    customerReferencesStore.update(state => ({
+      ...state,
+      loading: true,
       error: null,
       filters: {
         ...state.filters,
@@ -352,7 +353,7 @@ export const customerReferencesActions = {
 
     try {
       const response: any = await customerReferencesService.searchCustomerReferences(query, filters);
-      
+
       // Gérer les différentes structures de réponse possibles
       let items: CustomerReference[] = [];
       let pagination = {
@@ -392,7 +393,7 @@ export const customerReferencesActions = {
           }
         }
       }
-      
+
       customerReferencesStore.update(state => ({
         ...state,
         items,
@@ -400,12 +401,12 @@ export const customerReferencesActions = {
         pagination
       }));
     } catch (error: any) {
-      logger.error($t('states.erreurRechercheReferencesClients'), error);
+      logger.error(t('states.erreurRechercheReferencesClients'), error);
       customerReferencesStore.update(state => ({
         ...state,
         items: Array.isArray(state.items) ? state.items : [],
         loading: false,
-        error: error.message || $t('states.erreurLorsDeLaRecherche')
+        error: error.message || t('states.erreurLorsDeLaRecherche')
       }));
     }
   },
@@ -418,7 +419,7 @@ export const customerReferencesActions = {
 
     try {
       const response = await customerReferencesService.getCustomerReferencesStats();
-      
+
       customerReferencesStore.update(state => ({
         ...state,
         stats: {
@@ -430,7 +431,7 @@ export const customerReferencesActions = {
         }
       }));
     } catch (error: any) {
-      logger.error($t('states.erreurChargementStatistiques'), error);
+      logger.error(t('states.erreurChargementStatistiques'), error);
       // Ne pas mettre à jour l'erreur globale pour les stats
     }
   },
@@ -479,7 +480,7 @@ export const customerReferencesActions = {
       ...state,
       filters: initialState.filters
     }));
-    
+
     await this.loadCustomerReferences();
   },
 
@@ -499,9 +500,9 @@ export const customerReferencesActions = {
    * Effacer les erreurs
    */
   clearError(): void {
-    customerReferencesStore.update(state => ({ 
-      ...state, 
-      error: null 
+    customerReferencesStore.update(state => ({
+      ...state,
+      error: null
     }));
   },
 
@@ -509,9 +510,9 @@ export const customerReferencesActions = {
    * Effacer l'élément courant
    */
   clearCurrentItem(): void {
-    customerReferencesStore.update(state => ({ 
-      ...state, 
-      currentItem: null 
+    customerReferencesStore.update(state => ({
+      ...state,
+      currentItem: null
     }));
   },
 
@@ -523,7 +524,7 @@ export const customerReferencesActions = {
 
     try {
       const blob = await customerReferencesService.exportCustomerReferences(format);
-      
+
       // Créer un lien de téléchargement
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -534,10 +535,10 @@ export const customerReferencesActions = {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (error: any) {
-      logger.error($t('states.erreurExport'), error);
+      logger.error(t('states.erreurExport'), error);
       customerReferencesStore.update(state => ({
         ...state,
-        error: error.message || $t('states.erreurLorsDeL') + export'
+        error: error.message || 'Erreur lors de l\'export'
       }));
     }
   }

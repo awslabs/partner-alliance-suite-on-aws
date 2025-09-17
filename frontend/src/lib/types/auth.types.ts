@@ -30,7 +30,8 @@ export interface LoginCredentials {
 export interface AuthError {
   code: string;
   message: string;
-  name: string;
+  name?: string;
+  details?: any;
 }
 
 // Types pour les événements d'authentification

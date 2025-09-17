@@ -1,6 +1,6 @@
 import { writable, derived, get } from 'svelte/store';
-import type { 
-  BusinessPlan, 
+import type {
+  BusinessPlan,
   CreateBusinessPlanRequest,
   UpdateBusinessPlanRequest,
   BusinessPlanWithRelations
@@ -8,6 +8,7 @@ import type {
 import type { BusinessPlanWithCompletion } from '../types';
 import { BusinessPlanService } from '$lib/services/business-plan.service';
 import { logger } from '$lib/utils/logger';
+import { $t as t } from '$lib/utils/temp-i18n';
 
 // Types pour le store
 interface BusinessPlanStore {
@@ -15,12 +16,12 @@ interface BusinessPlanStore {
   businessPlans: BusinessPlanWithRelations[];
   businessPlansWithCompletion: BusinessPlanWithCompletion[];
   currentBusinessPlan: BusinessPlanWithRelations | null;
-  
+
   // États de chargement
   isLoading: boolean;
   isLoadingBusinessPlan: boolean;
   isSaving: boolean;
-  
+
   // Pagination
   pagination: {
     page: number;
@@ -30,15 +31,15 @@ interface BusinessPlanStore {
     hasNext: boolean;
     hasPrevious: boolean;
   } | null;
-  
+
   // Filtres
   filters: {
     search?: string;
   };
-  
+
   // Erreurs
   error: string | null;
-  
+
   // État de modification
   isDirty: boolean;
   lastSaved: string | null;
@@ -65,17 +66,17 @@ const { subscribe, set, update } = writable<BusinessPlanStore>(initialState);
 // Actions du store
 export const businessPlanStore = {
   subscribe,
-  
+
   // Réinitialiser le store
   reset: () => set(initialState),
-  
+
   // Charger la liste des Business Plans
   loadBusinessPlans: async (params?: { page?: number; limit?: number; search?: string; includeCompletion?: boolean }) => {
     update(state => ({ ...state, isLoading: true, error: null }));
-    
+
     try {
       const response = await BusinessPlanService.list(params);
-      
+
       update(state => ({
         ...state,
         businessPlans: params?.includeCompletion ? [] : response.data as BusinessPlanWithRelations[],
@@ -85,7 +86,7 @@ export const businessPlanStore = {
         isLoading: false
       }));
     } catch (error) {
-      logger.error($t('states.erreurLorsDuChargementDesBusinessPlans'), error);
+      logger.error(t('states.erreurLorsDuChargementDesBusinessPlans'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors du chargement des Business Plans',
@@ -93,24 +94,24 @@ export const businessPlanStore = {
       }));
     }
   },
-  
+
   // Charger un Business Plan spécifique
   loadBusinessPlan: async (id: string) => {
     update(state => ({ ...state, isLoadingBusinessPlan: true, error: null }));
-    
+
     try {
       const businessPlan = await BusinessPlanService.getById(id);
-      
+
       update(state => ({
         ...state,
         currentBusinessPlan: businessPlan,
         isLoadingBusinessPlan: false,
         isDirty: false
       }));
-      
+
       return businessPlan;
     } catch (error) {
-      logger.error($t('states.erreurLorsDuChargementDuBusinessPlan'), error);
+      logger.error(t('states.erreurLorsDuChargementDuBusinessPlan'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors du chargement du Business Plan',
@@ -119,14 +120,14 @@ export const businessPlanStore = {
       throw error;
     }
   },
-  
+
   // Créer un nouveau Business Plan
   createBusinessPlan: async (data: CreateBusinessPlanRequest) => {
     update(state => ({ ...state, isSaving: true, error: null }));
-    
+
     try {
       const businessPlan = await BusinessPlanService.create(data);
-      
+
       update(state => ({
         ...state,
         currentBusinessPlan: businessPlan,
@@ -135,10 +136,10 @@ export const businessPlanStore = {
         isDirty: false,
         lastSaved: new Date().toISOString()
       }));
-      
+
       return businessPlan;
     } catch (error) {
-      logger.error($t('states.erreurLorsDeLaCreationDuBusinessPlan'), error);
+      logger.error(t('states.erreurLorsDeLaCreationDuBusinessPlan'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors de la création du Business Plan',
@@ -147,14 +148,14 @@ export const businessPlanStore = {
       throw error;
     }
   },
-  
+
   // Mettre à jour un Business Plan
   updateBusinessPlan: async (id: string, data: UpdateBusinessPlanRequest) => {
     update(state => ({ ...state, isSaving: true, error: null }));
-    
+
     try {
       const businessPlan = await BusinessPlanService.update(id, data);
-      
+
       update(state => ({
         ...state,
         currentBusinessPlan: businessPlan,
@@ -163,10 +164,10 @@ export const businessPlanStore = {
         isDirty: false,
         lastSaved: new Date().toISOString()
       }));
-      
+
       return businessPlan;
     } catch (error) {
-      logger.error($t('states.erreurLorsDeLaMiseAJourDuBusinessPlan'), error);
+      logger.error(t('states.erreurLorsDeLaMiseAJourDuBusinessPlan'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors de la mise à jour du Business Plan',
@@ -175,14 +176,14 @@ export const businessPlanStore = {
       throw error;
     }
   },
-  
+
   // Supprimer un Business Plan
   deleteBusinessPlan: async (id: string) => {
     update(state => ({ ...state, isLoading: true, error: null }));
-    
+
     try {
       await BusinessPlanService.delete(id);
-      
+
       update(state => ({
         ...state,
         businessPlans: state.businessPlans.filter(bp => bp.id !== id),
@@ -190,7 +191,7 @@ export const businessPlanStore = {
         isLoading: false
       }));
     } catch (error) {
-      logger.error($t('states.erreurLorsDeLaSuppressionDuBusinessPlan'), error);
+      logger.error(t('states.erreurLorsDeLaSuppressionDuBusinessPlan'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors de la suppression du Business Plan',
@@ -199,17 +200,17 @@ export const businessPlanStore = {
       throw error;
     }
   },
-  
+
   // Marquer comme modifié
   markAsDirty: () => {
     update(state => ({ ...state, isDirty: true }));
   },
-  
+
   // Effacer les erreurs
   clearError: () => {
     update(state => ({ ...state, error: null }));
   },
-  
+
   // Définir le Business Plan courant
   setCurrentBusinessPlan: (businessPlan: BusinessPlanWithRelations | null) => {
     update(state => ({ ...state, currentBusinessPlan: businessPlan, isDirty: false }));
@@ -218,11 +219,11 @@ export const businessPlanStore = {
   // Mettre à jour les données SWOT
   updateSwotData: async (id: string, swotData: any) => {
     update(state => ({ ...state, isSaving: true, error: null }));
-    
+
     try {
       // Mettre à jour via l'API
       const businessPlan = await BusinessPlanService.update(id, { swotData });
-      
+
       update(state => ({
         ...state,
         currentBusinessPlan: businessPlan,
@@ -231,10 +232,10 @@ export const businessPlanStore = {
         isDirty: false,
         lastSaved: new Date().toISOString()
       }));
-      
+
       return businessPlan;
     } catch (error) {
-      logger.error($t('states.erreurLorsDeLaMiseAJourDesDonneesSwot'), error);
+      logger.error(t('states.erreurLorsDeLaMiseAJourDesDonneesSwot'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors de la mise à jour des données SWOT',

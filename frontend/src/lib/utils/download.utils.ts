@@ -1,3 +1,4 @@
+  import { t } from '$lib/utils/temp-i18n';
 /**
  * Utility functions for file downloads
  */

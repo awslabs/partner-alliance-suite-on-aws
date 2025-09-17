@@ -39,6 +39,7 @@ import type { SolutionMatrix } from '$lib/types/solution-matrix';
 import TestI18nComponent from '../components/TestI18nComponent.svelte';
 import TestFormComponent from '../components/TestFormComponent.svelte';
 import TestNavigationComponent from '../components/TestNavigationComponent.svelte';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Mock des services
 vi.mock('$lib/services/api.service');
@@ -58,7 +59,7 @@ vi.mock('$app/navigation', () => ({
 // Mock des stores SvelteKit
 vi.mock('$app/stores', () => ({
   page: {
-    subscribe: vi.fn((callback) => {
+    subscribe: vi.fn((callback: any) => {
       callback({
         url: new URL('http://localhost:3000/dashboard'),
         params: {},
@@ -85,7 +86,7 @@ Object.defineProperty(window.navigator, 'languages', {
   value: ['fr-FR', 'en-US']
 });
 
-describe($t('common.testsE2eSystemeI18nComplet'), () => {
+describe(t('common.testsE2eSystemeI18nComplet'), () => {
   
   beforeAll(async () => {
     // Initialiser le système i18n pour les tests
@@ -145,9 +146,9 @@ describe($t('common.testsE2eSystemeI18nComplet'), () => {
       const component = render(TestI18nComponent);
       
       // Vérifier l'état initial en français
-      expect(screen.getByText($t('common.actions.create'))).toBeInTheDocument();
-      expect(screen.getByText($t('common.actions.edit'))).toBeInTheDocument();
-      expect(screen.getByText($t('common.actions.delete'))).toBeInTheDocument();
+      expect(screen.getByText(t('common.actions.create'))).toBeInTheDocument();
+      expect(screen.getByText(t('common.actions.edit'))).toBeInTheDocument();
+      expect(screen.getByText(t('common.actions.delete'))).toBeInTheDocument();
       
       // Changer vers l'anglais
       await setLocale('en');
@@ -205,7 +206,7 @@ describe($t('common.testsE2eSystemeI18nComplet'), () => {
     });
   });
 
-  describe($t('common.3NavigationCompleteDansLesDeuxLangues'), () => {
+  describe(t('common.3NavigationCompleteDansLesDeuxLangues'), () => {
     
     const testRoutes = [
       { path: '/dashboard', titleKey: 'navigation.main.dashboard' },
@@ -260,7 +261,7 @@ describe($t('common.testsE2eSystemeI18nComplet'), () => {
         expect(screen.getByText('Tableau de bord')).toBeInTheDocument();
         expect(screen.getByText('Business Plans')).toBeInTheDocument();
         expect(screen.getByText('Détail')).toBeInTheDocument();
-        expect(screen.getByText($t('navigation.breadcrumbs.edit'))).toBeInTheDocument();
+        expect(screen.getByText(t('navigation.breadcrumbs.edit'))).toBeInTheDocument();
       });
 
       // Vérifier les breadcrumbs en anglais
@@ -294,7 +295,7 @@ describe($t('common.testsE2eSystemeI18nComplet'), () => {
     });
   });
 
-  describe($t('common.4ValidationDesTextesTraduits'), () => {
+  describe(t('common.4ValidationDesTextesTraduits'), () => {
     
     it('should not display any hardcoded French text when in English', async () => {
       const component = render(TestI18nComponent, {
@@ -305,9 +306,9 @@ describe($t('common.testsE2eSystemeI18nComplet'), () => {
       await waitFor(() => {
         // Vérifier qu'aucun texte français codé en dur n'apparaît
         const frenchTexts = [
-          $t('navigation.breadcrumbs.create'), $t('actions.modifier'), $t('actions.supprimer'), $t('common.actions.save'), $t('common.actions.cancel'),
-          $t('domains.businessPlan'), 'Analyse SWOT', 'Matrice de solutions',
-          $t('common.states.loading'), $t('common.states.error'), $t('common.states.success')
+          t('navigation.breadcrumbs.create'), t('actions.modifier'), t('actions.supprimer'), t('common.actions.save'), t('common.actions.cancel'),
+          t('domains.businessPlan'), 'Analyse SWOT', 'Matrice de solutions',
+          t('common.states.loading'), t('common.states.error'), t('common.states.success')
         ];
 
         frenchTexts.forEach(text => {
@@ -326,7 +327,7 @@ describe($t('common.testsE2eSystemeI18nComplet'), () => {
         // Vérifier qu'aucun texte anglais codé en dur n'apparaît
         const englishTexts = [
           'Create', 'Edit', 'Delete', 'Save', 'Cancel',
-          $t('domains.businessPlan'), 'SWOT Analysis', 'Solution Matrix',
+          t('domains.businessPlan'), 'SWOT Analysis', 'Solution Matrix',
           'Loading...', 'Error', 'Success'
         ];
 
@@ -489,7 +490,7 @@ describe($t('common.testsE2eSystemeI18nComplet'), () => {
     });
   });
 
-  describe($t('states.6GestionDesEtatsDeChargement'), () => {
+  describe(t('states.6GestionDesEtatsDeChargement'), () => {
     
     it('should show loading states in correct language', async () => {
       const component = render(TestI18nComponent, {
@@ -499,7 +500,7 @@ describe($t('common.testsE2eSystemeI18nComplet'), () => {
       // Test états de chargement en français
       await setLocale('fr');
       await waitFor(() => {
-        expect(screen.getByText($t('states.chargement'))).toBeInTheDocument();
+        expect(screen.getByText(t('states.chargement'))).toBeInTheDocument();
         expect(screen.getByText('Sauvegarde...')).toBeInTheDocument();
         expect(screen.getByText('Suppression...')).toBeInTheDocument();
       });
@@ -514,7 +515,7 @@ describe($t('common.testsE2eSystemeI18nComplet'), () => {
     });
 
     it('should handle translation loading state', async () => {
-      let isLoading = false;
+      let isLoading: boolean = false;
       translationLoading.subscribe(value => isLoading = value);
 
       expect(isLoading).toBe(false);
@@ -530,21 +531,24 @@ describe($t('common.testsE2eSystemeI18nComplet'), () => {
     });
   });
 
-  describe('7. Tests d, () => {
+  describe('7. Tests d\'API', () => {
     
     it('should handle API responses with translated content', async () => {
       // Mock d'une réponse API avec contenu traduit
       const mockBusinessPlan: BusinessPlan = {
         id: 'test-bp-1',
-        title: $t('domains.testBusinessPlan'),
+        title: t('domains.testBusinessPlan'),
+        name: t('domains.testBusinessPlan'),
         description: 'Test description',
+        date: '2024-01-15',
         status: 'draft',
         createdAt: '2024-01-01T00:00:00Z',
         updatedAt: '2024-01-01T00:00:00Z',
-        createdBy: 'test-user'
+        createdBy: 'test-user',
+        updatedBy: 'test-user'
       };
 
-      vi.mocked(BusinessPlanService.prototype.getBusinessPlan)
+      vi.mocked(BusinessPlanService.getById)
         .mockResolvedValue(mockBusinessPlan);
 
       const component = render(TestI18nComponent, {
@@ -585,7 +589,7 @@ describe($t('common.testsE2eSystemeI18nComplet'), () => {
     });
   });
 
-  describe('8. Tests de Robustesse et Gestion d, () => {
+  describe('8. Tests de Robustesse et Gestion d\'Erreurs', () => {
     
     it('should handle translation file loading errors gracefully', async () => {
       // Simuler une erreur de chargement
@@ -653,10 +657,10 @@ describe($t('common.testsE2eSystemeI18nComplet'), () => {
     });
 
     it('should not cause memory leaks during language switching', async () => {
-      const initialMemory = (performance as any).memory?.usedJSHeapSize || 0;
+      const initialMemory = (performance as any)?.memory.usedJSHeapSize || 0;
       
       // Effectuer plusieurs changements de langue
-      for (let i = 0; i < 10; i++) {
+      for (let i: number = 0; i < 10; i++) {
         await setLocale(i % 2 === 0 ? 'fr' : 'en');
       }
       
@@ -665,7 +669,7 @@ describe($t('common.testsE2eSystemeI18nComplet'), () => {
         (global as any).gc();
       }
       
-      const finalMemory = (performance as any).memory?.usedJSHeapSize || 0;
+      const finalMemory = (performance as any)?.memory.usedJSHeapSize || 0;
       
       // La mémoire ne devrait pas augmenter de façon significative
       if (initialMemory > 0 && finalMemory > 0) {

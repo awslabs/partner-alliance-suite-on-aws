@@ -2,6 +2,7 @@ import { writable, derived } from 'svelte/store';
 import { cvpService } from '$lib/services/cvp.service';
 import type { CVP, CreateCVPRequest, UpdateCVPRequest, CVPStatus } from '$lib/types/domains.types';
 import { logger } from '$lib/utils/logger';
+import { $t as t } from '$lib/utils/temp-i18n';
 
 // ============================================================================
 // TYPES POUR LE STORE CVP
@@ -80,7 +81,7 @@ export const cvpStats = writable<CVPStats | null>(null);
 // CVP filtrées selon les critères
 export const filteredCVPs = derived(
   cvpStore,
-  ($cvpStore) => {
+  ($cvpStore: any) => {
     let filtered = [...$cvpStore.items];
 
     // Filtrage par recherche
@@ -127,14 +128,14 @@ export const cvpActions = {
           pagination: response.pagination || store.pagination
         }));
       } else {
-        throw new Error(response.error || $t('states.erreurLorsDuChargementDesCvp'));
+        throw new Error(response.error || t('states.erreurLorsDuChargementDesCvp'));
       }
     } catch (error: any) {
-      logger.error($t('states.erreurChargementCvp'), error);
+      logger.error(t('states.erreurChargementCvp'), error);
       cvpStore.update(store => ({
         ...store,
         loading: false,
-        error: error.message || $t('states.erreurLorsDuChargementDesCvp')
+        error: error.message || t('states.erreurLorsDuChargementDesCvp')
       }));
     }
   },
@@ -188,7 +189,7 @@ export const cvpActions = {
         throw new Error(response.message || 'Erreur lors de la création de la CVP');
       }
     } catch (error: any) {
-      logger.error($t('states.erreurCreationCvp'), error);
+      logger.error(t('states.erreurCreationCvp'), error);
       throw error;
     } finally {
       cvpOperations.update(ops => ({ ...ops, creating: false }));
@@ -276,7 +277,7 @@ export const cvpActions = {
         cvpStats.set(response.data);
       }
     } catch (error: any) {
-      logger.error($t('states.erreurChargementStatistiquesCvp'), error);
+      logger.error(t('states.erreurChargementStatistiquesCvp'), error);
     }
   },
 

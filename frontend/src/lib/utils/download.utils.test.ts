@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { downloadFile, downloadTextFile, downloadJsonFile, supportsDownload } from './download.utils';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Mock DOM APIs
 const mockCreateObjectURL = vi.fn();

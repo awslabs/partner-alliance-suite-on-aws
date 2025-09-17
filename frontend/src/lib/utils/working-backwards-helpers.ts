@@ -1,5 +1,6 @@
 import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
 import { WorkingBackwardsPostItSortingService } from '$lib/services/working-backwards-postit-sorting.service';
+  import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Utilitaires pour les composants Working Backwards
@@ -191,7 +192,12 @@ export function canConnectPostIts(sourcePostIt: WorkingBackwardsPostIt, targetPo
  * @returns Libellé de la question
  */
 export function getQuestionLabel(question: string): string {
-    return 'Error message';
+  const questionLabels: Record<string, string> = {
+    'customer': t('workingBackwards.customer'),
+    'problem': t('workingBackwards.problem'),
+    'big_idea': t('workingBackwards.bigIdea'),
+    'experience': t('workingBackwards.experience'),
+    'validation': t('workingBackwards.validation')
   };
   
   return questionLabels[question] || question;

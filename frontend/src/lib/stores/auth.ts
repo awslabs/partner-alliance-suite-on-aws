@@ -1,9 +1,16 @@
 import { writable, derived, get } from 'svelte/store';
-import { browser } from '$app/environment';
-import { goto } from '$app/navigation';
 import type { AuthState, User, AuthTokens, AuthEvent, AuthEventData } from '$lib/types/auth.types';
+
+// Mocks temporaires pour SvelteKit
+const browser = typeof window !== 'undefined';
+const goto = async (url: string) => {
+  if (browser) {
+    window.location.href = url;
+  }
+};
 import { authService } from '$lib/services/auth.service';
 import { logger } from '$lib/utils/logger';
+  import { t } from '$lib/utils/temp-i18n';
 
 // État initial de l'authentification
 const initialAuthState: AuthState = {
@@ -63,7 +70,7 @@ export const authActions = {
         });
       }
     } catch (error: any) {
-      logger.error($t('states.erreurInitialisationAuth'), error);
+      logger.error('Erreur lors de l\'initialisation de l\'authentification', error);
       authStore.set({
         ...initialAuthState,
         isLoading: false,
@@ -83,7 +90,7 @@ export const authActions = {
       await authService.signIn();
       // La suite se passe dans le callback
     } catch (error: any) {
-      logger.error($t('states.erreurConnexion'), error);
+      logger.error('Erreur lors de la connexion', error);
       authStore.update(state => ({
         ...state,
         isLoading: false,
@@ -131,7 +138,7 @@ export const authActions = {
         goto('/login');
       }
     } catch (error: any) {
-      logger.error($t('states.erreurDeconnexion'), error);
+      logger.error('Erreur lors de la déconnexion', error);
       authStore.update(state => ({
         ...state,
         isLoading: false,
@@ -163,7 +170,7 @@ export const authActions = {
 
       this.emitEvent('tokenRefresh', { tokens });
     } catch (error: any) {
-      logger.error($t('states.erreurRafraichissementTokens'), error);
+      logger.error('Erreur lors du rafraîchissement des tokens', error);
       
       // Si le rafraîchissement échoue, déconnecter l'utilisateur
       await this.signOut();
@@ -187,7 +194,7 @@ export const authActions = {
     if (currentState.tokens.expiresAt <= fiveMinutesFromNow) {
       await this.refreshTokens();
       const updatedState = get(authStore);
-      return updatedState.tokens?.accessToken || null;
+      return updatedState?.tokens?.accessToken || null;
     }
 
     return currentState.tokens.accessToken;
@@ -200,7 +207,7 @@ export const authActions = {
     try {
       return await this.ensureValidTokens();
     } catch (error) {
-      logger.error($t('states.erreurRecuperationAccessToken'), error);
+      logger.error('Erreur lors de la récupération du token d\'accès', error);
       return null;
     }
   },
@@ -222,12 +229,12 @@ export const authActions = {
       if (currentState.tokens.expiresAt <= fiveMinutesFromNow) {
         await this.refreshTokens();
         const updatedState = get(authStore);
-        return updatedState.tokens?.idToken || null;
+        return updatedState?.tokens?.idToken || null;
       }
 
       return currentState.tokens.idToken;
     } catch (error) {
-      logger.error($t('states.erreurRecuperationIdToken'), error);
+      logger.error('Erreur lors de la récupération de l\'ID Token', error);
       return null;
     }
   },

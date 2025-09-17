@@ -5,6 +5,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { enterpriseService } from '$lib/services/enterprise.service';
 import { requireEnterprise } from '$lib/utils/enterprise-guard';
 import type { Enterprise } from '$lib/types/enterprise.types';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Mock des modules SvelteKit
 vi.mock('$app/navigation', () => ({
@@ -69,7 +70,7 @@ describe('Enterprise Routes Integration', () => {
     mockGoto = vi.mocked((await import('$app/navigation')).goto);
   });
 
-  describe($t('common.enterpriseServiceIntegration'), () => {
+  describe(t('common.enterpriseServiceIntegration'), () => {
     it('should load enterprise successfully', async () => {
       // Arrange
       mockGetEnterprise.mockResolvedValue(mockEnterprise);

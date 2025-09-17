@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import '@testing-library/jest-dom';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Ensure DOM is properly set up
 if (typeof document === 'undefined') {
@@ -157,7 +158,7 @@ vi.mock('$app/navigation', () => ({
 
 vi.mock('$app/stores', () => ({
   page: {
-    subscribe: vi.fn((callback) => {
+    subscribe: vi.fn((callback: any) => {
       callback({
         url: new URL('http://localhost/'),
         params: {},
@@ -171,13 +172,13 @@ vi.mock('$app/stores', () => ({
     })
   },
   navigating: {
-    subscribe: vi.fn((callback) => {
+    subscribe: vi.fn((callback: any) => {
       callback(null);
       return () => {};
     })
   },
   updated: {
-    subscribe: vi.fn((callback) => {
+    subscribe: vi.fn((callback: any) => {
       callback(false);
       return () => {};
     })

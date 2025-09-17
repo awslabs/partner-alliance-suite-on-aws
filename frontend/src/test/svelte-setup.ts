@@ -77,7 +77,7 @@ vi.mock('$lib/components/domains/enterprise/AIPopulateButton.svelte', () => {
   return {
     default: {
       render: (props: any) => ({
-        html: `<button class="ai-populate-mock" data-company="${props.companyName || ''}" ${props.loading ? 'data-loading="true"' : ''}>AI Populate</button>`,
+        html: `<button class="ai-populate-mock" data-company="${props.companyName || ''}" ${props?.loading ? 'data-loading="true"' : ''} aria-label="Action">AI Populate</button>`,
         css: { code: '', map: null },
         head: ''
       })

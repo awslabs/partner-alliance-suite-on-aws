@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { WorkingBackwardsPostItSortingService } from '$lib/services/working-backwards-postit-sorting.service';
 import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
+  import { t } from '$lib/utils/temp-i18n';
 
-describe($t('common.workingbackwardspostitsortingserviceFrontend'), () => {
+describe(t('common.workingbackwardspostitsortingserviceFrontend'), () => {
   let mockPostIts: WorkingBackwardsPostIt[];
 
   beforeEach(() => {
@@ -11,7 +12,7 @@ describe($t('common.workingbackwardspostitsortingserviceFrontend'), () => {
       {
         id: 'postit-3',
         analysisId: 'analysis-1',
-        content: $t('common.postIt3PlusRecent'),
+        content: t('common.postIt3PlusRecent'),
         question: 'customer',
         votes: 2,
         position: { x: 100, y: 300 },
@@ -79,7 +80,7 @@ describe($t('common.workingbackwardspostitsortingserviceFrontend'), () => {
     ];
   });
 
-  describe($t('forms.sortpostitsbycreationdate'), () => {
+  describe(t('forms.sortpostitsbycreationdate'), () => {
     it('should sort post-its by creation date (oldest first)', () => {
       const sorted = WorkingBackwardsPostItSortingService.sortPostItsByCreationDate(mockPostIts);
 
