@@ -1,4 +1,5 @@
 import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
+  import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Service centralisé pour le tri des post-its Working Backwards (Frontend)
@@ -170,8 +171,8 @@ export class WorkingBackwardsPostItSortingService {
     postItsByQuestion.forEach((questionPostIts, question) => {
       const sortedQuestionPostIts = questionPostIts.sort((a, b) => {
         // Tri principal par position Y (du haut vers le bas)
-        const posA = a.position?.y || 0;
-        const posB = b.position?.y || 0;
+        const posA = a?.position.y || 0;
+        const posB = b?.position.y || 0;
         if (posA !== posB) {
           return posA - posB;
         }
@@ -208,8 +209,8 @@ export class WorkingBackwardsPostItSortingService {
     // Trier par position Y puis par date de création
     return questionPostIts.sort((a, b) => {
       // Tri principal par position Y (du haut vers le bas)
-      const posA = a.position?.y || 0;
-      const posB = b.position?.y || 0;
+      const posA = a?.position.y || 0;
+      const posB = b?.position.y || 0;
       if (posA !== posB) {
         return posA - posB;
       }

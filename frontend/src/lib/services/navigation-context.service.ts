@@ -1,4 +1,10 @@
-import { goto } from '$app/navigation';
+  import { t } from '$lib/utils/temp-i18n';
+// Mock temporaire pour SvelteKit
+const goto = async (url: string) => {
+  if (typeof window !== 'undefined') {
+    window.location.href = url;
+  }
+};
 
 /**
  * Interface pour le contexte de navigation Business Plan

@@ -41,8 +41,10 @@ vi.mock('$lib/utils/logger', () => ({
 // Now import the service
 import { NavigationService } from './navigation.service';
 import type { NavigationContext } from './navigation.service';
-import { goto } from '$app/navigation';
+// // Mock goto function
+const goto = vi.fn(); // TODO: Add proper SvelteKit setup
 import { logger } from '$lib/utils/logger';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Mock browser environment
 Object.defineProperty(global, 'localStorage', {
@@ -55,7 +57,7 @@ Object.defineProperty(global, 'localStorage', {
   writable: true,
 });
 
-describe($t('common.navigationservice'), () => {
+describe(t('common.navigationservice'), () => {
   const mockBusinessPlanId = 'bp-123';
   const mockContext: any = {
     businessPlanId: mockBusinessPlanId,
@@ -100,7 +102,7 @@ describe($t('common.navigationservice'), () => {
       }).not.toThrow();
 
       expect(loggerSpy).toHaveBeenCalledWith(
-        $t('actions.impossibleDeSauvegarderLeContexteDeNavigation'),
+        t('actions.impossibleDeSauvegarderLeContexteDeNavigation'),
         expect.any(Error)
       );
     });
@@ -147,7 +149,7 @@ describe($t('common.navigationservice'), () => {
       expect(result).toBeNull();
       expect(localStorage.removeItem).toHaveBeenCalledWith('businessPlan_navigationContext');
       expect(loggerSpy).toHaveBeenCalledWith(
-        $t('common.impossibleDeRecupererLeContexteDeNavigation'),
+        t('common.impossibleDeRecupererLeContexteDeNavigation'),
         expect.any(Error)
       );
     });
@@ -332,12 +334,12 @@ describe($t('common.navigationservice'), () => {
 
   describe('generateBreadcrumb', () => {
     it('should generate basic breadcrumb without active tab', () => {
-      const result = NavigationService.generateBreadcrumb($t('domains.monBusinessPlan'));
+      const result = NavigationService.generateBreadcrumb(t('domains.monBusinessPlan'));
 
       expect(result).toEqual([
         { label: 'Dashboard', href: '/dashboard' },
-        { label: $t('navigation.plan.businessPlans'), href: '/dashboard/business-plan' },
-        { label: $t('domains.monBusinessPlan') }
+        { label: t('navigation.plan.businessPlans'), href: '/dashboard/business-plan' },
+        { label: t('domains.monBusinessPlan') }
       ]);
     });
 
@@ -346,25 +348,25 @@ describe($t('common.navigationservice'), () => {
 
       expect(result).toEqual([
         { label: 'Dashboard', href: '/dashboard' },
-        { label: $t('domains.dashboard.metrics.businessPlans.title'), href: '/dashboard/business-plan' },
+        { label: t('domains.dashboard.metrics.businessPlans.title'), href: '/dashboard/business-plan' },
         { label: 'Mon Business Plan' },
-        { label: $t('navigation.plan.swot') }
+        { label: t('navigation.plan.swot') }
       ]);
     });
 
     it('should handle different tab types', () => {
       expect(NavigationService.generateBreadcrumb('Test', 'matrix')).toEqual([
         { label: 'Dashboard', href: '/dashboard' },
-        { label: $t('domains.businessPlans'), href: '/dashboard/business-plan' },
+        { label: t('domains.businessPlans'), href: '/dashboard/business-plan' },
         { label: 'Test' },
-        { label: $t('navigation.plan.matrix') }
+        { label: t('navigation.plan.matrix') }
       ]);
 
       expect(NavigationService.generateBreadcrumb('Test', 'roadmap')).toEqual([
         { label: 'Dashboard', href: '/dashboard' },
-        { label: $t('dashboard.metrics.businessPlans.title'), href: '/dashboard/business-plan' },
+        { label: t('dashboard.metrics.businessPlans.title'), href: '/dashboard/business-plan' },
         { label: 'Test' },
-        { label: $t('domains.roadmap') }
+        { label: t('domains.roadmap') }
       ]);
     });
   });
@@ -393,7 +395,7 @@ describe($t('common.navigationservice'), () => {
     });
   });
 
-  describe($t('forms.getedittypefromurl'), () => {
+  describe(t('forms.getedittypefromurl'), () => {
     it('should identify SWOT edit type', () => {
       expect(NavigationService.getEditTypeFromUrl('/dashboard/business-plan/123/swot/edit')).toBe('swot');
     });

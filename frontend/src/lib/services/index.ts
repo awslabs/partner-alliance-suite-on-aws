@@ -19,7 +19,6 @@ export * from './swot.service';
 export * from './tab-data-manager.service';
 export * from './test-auth.service';
 export * from './working-backwards.service';
-export * from './working-backwards-v2.service';
 export * from './working-backwards-export.service';
 export * from './working-backwards-postit-sorting.service';
 export * from './apn-designations.service';

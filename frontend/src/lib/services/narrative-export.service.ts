@@ -3,6 +3,7 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import type { Narrative } from '../types';
 import { logger } from '$lib/utils/logger';
+  import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Service pour l'export des narratives au format DOCX
@@ -29,7 +30,7 @@ export class NarrativeExportService {
       // Créer le document DOCX
       const doc = new Document({
         title: `Narrative - ${sourceName}`,
-        description: $t('common.documentGenereAutomatiquement'),
+        description: 'Document généré automatiquement',
         styles: {
           paragraphStyles: [
             {

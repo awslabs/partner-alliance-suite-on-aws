@@ -6,6 +6,7 @@ import type {
   BusinessPlanWithRelations
 } from '$lib/types/business-plan';
 import type { BusinessPlanWithCompletion } from '../types';
+  import { t } from '$lib/utils/temp-i18n';
 
 export class BusinessPlanService {
   private static readonly BASE_PATH = '/business-plans';

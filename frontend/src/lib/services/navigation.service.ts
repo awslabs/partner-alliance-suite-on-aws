@@ -1,6 +1,12 @@
-import { goto } from '$app/navigation';
-import { browser } from '$app/environment';
+// Mocks temporaires pour SvelteKit
+const browser = typeof window !== 'undefined';
+const goto = async (url: string) => {
+  if (browser) {
+    window.location.href = url;
+  }
+};
 import { logger } from '$lib/utils/logger';
+  import { t } from '$lib/utils/temp-i18n';
 
 export interface NavigationContext {
   businessPlanId: string;
@@ -92,7 +98,7 @@ export class NavigationService {
     try {
       localStorage.setItem('businessPlan_navigationContext', JSON.stringify(context));
     } catch (error) {
-      logger.error($t('actions.impossibleDeSauvegarderLeContexteDeNavigation'), error);
+      logger.error('Impossible de sauvegarder le contexte de navigation', error);
     }
   }
 
@@ -116,7 +122,7 @@ export class NavigationService {
       
       return context;
     } catch (error) {
-      logger.error($t('common.impossibleDeRecupererLeContexteDeNavigation'), error);
+      logger.error('Impossible de récupérer le contexte de navigation', error);
       this.clearBusinessPlanContext();
       return null;
     }
@@ -128,14 +134,14 @@ export class NavigationService {
     try {
       localStorage.removeItem('businessPlan_navigationContext');
     } catch (error) {
-      logger.error($t('common.impossibleDEffacerLeContexteDeNavigation'), error);
+      logger.error('Impossible d\'effacer le contexte de navigation', error);
     }
   }
 
   static async handleReturnNavigation(): Promise<void> {
     const context = this.getBusinessPlanContext();
     if (context) {
-      await goto(context.returnUrl, { replaceState: true });
+      await goto(context.returnUrl);
       this.clearBusinessPlanContext();
     }
   }
@@ -147,7 +153,7 @@ export class NavigationService {
 
   static async updateActiveTab(businessPlanId: string, tab: 'swot' | 'matrix' | 'roadmap'): Promise<void> {
     const url = `/dashboard/business-plan/${businessPlanId}?tab=${tab}`;
-    await goto(url, { replaceState: true });
+    await goto(url);
   }
 
   static async navigateToEdit(businessPlanId: string, editType: string, returnTab: string): Promise<void> {
@@ -172,15 +178,15 @@ export class NavigationService {
   static generateBreadcrumb(businessPlanTitle: string, tab?: string): Array<{ label: string; href?: string }> {
     const breadcrumb = [
       { label: 'Dashboard', href: '/dashboard' },
-      { label: $t('navigation.plan.businessPlans'), href: '/dashboard/business-plan' },
+      { label: 'Business Plans', href: '/dashboard/business-plan' },
       { label: businessPlanTitle }
     ];
 
     if (tab) {
       const tabLabels: Record<string, string> = {
-        swot: $t('navigation.plan.swot'),
-        matrix: $t('navigation.plan.matrix'),
-        roadmap: $t('domains.roadmap')
+        swot: 'SWOT',
+        matrix: 'Matrice',
+        roadmap: 'Roadmap'
       };
       breadcrumb.push({ label: tabLabels[tab] || tab.charAt(0).toUpperCase() + tab.slice(1) });
     }

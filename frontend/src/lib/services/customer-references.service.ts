@@ -7,6 +7,7 @@ import type {
 import type { ApiResponse, PaginatedResponse } from '$lib/types/api.types';
 import { API_ENDPOINTS } from '$lib/utils/config';
 import { logger } from '$lib/utils/logger';
+  import { t } from '$lib/utils/temp-i18n';
 
 export class CustomerReferencesService {
   private readonly endpoint = API_ENDPOINTS.customerReferences;
@@ -30,7 +31,7 @@ export class CustomerReferencesService {
       // Le store gère maintenant cette structure directement
       return response;
     } catch (error) {
-      logger.error($t('states.erreurRecuperationReferencesClients'), error);
+      logger.error('Erreur lors de la récupération des références clients', error);
       throw error;
     }
   }
@@ -47,13 +48,13 @@ export class CustomerReferencesService {
       
       // Diviser les IDs en chunks de 100 maximum (limite API)
       const chunks = [];
-      for (let i = 0; i < ids.length; i += 100) {
+      for (let i: number = 0; i < ids.length; i += 100) {
         chunks.push(ids.slice(i, i + 100));
       }
       
       // Récupérer chaque chunk via l'endpoint batch
       const allReferences = [];
-      for (let i = 0; i < chunks.length; i++) {
+      for (let i: number = 0; i < chunks.length; i++) {
         const chunk = chunks[i];
         
         try {
@@ -77,7 +78,7 @@ export class CustomerReferencesService {
         pagination: { total: allReferences.length }
       };
     } catch (error) {
-      logger.error($t('states.erreurRecuperationReferencesClientsParIds'), error);
+      logger.error('Erreur lors de la récupération des références clients par IDs', error);
       throw error;
     }
   }
@@ -104,7 +105,7 @@ export class CustomerReferencesService {
       
       return await apiService.post<CustomerReference>(this.endpoint, data);
     } catch (error) {
-      logger.error($t('states.erreurCreationReferenceClient'), error);
+      logger.error('Erreur lors de la création de la référence client', error);
       throw error;
     }
   }
@@ -156,7 +157,7 @@ export class CustomerReferencesService {
       // Le store gère maintenant cette structure directement
       return response;
     } catch (error) {
-      logger.error($t('states.erreurRechercheReferencesClients'), error);
+      logger.error('Erreur lors de la recherche des références clients', error);
       throw error;
     }
   }
@@ -172,7 +173,7 @@ export class CustomerReferencesService {
     try {
       return await apiService.get<any>(`${this.endpoint}/stats`);
     } catch (error) {
-      logger.error($t('states.erreurRecuperationStatistiquesReferencesClients'), error);
+      logger.error('Erreur lors de la récupération des statistiques des références clients', error);
       throw error;
     }
   }

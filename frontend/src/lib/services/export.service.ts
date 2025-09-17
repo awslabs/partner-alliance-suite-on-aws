@@ -13,6 +13,7 @@ import type {
 } from '$lib/types/export.types';
 import type { SolutionMatrix, CellContent, RoadmapConfig } from '$lib/types/solution-matrix';
 import { logger } from '$lib/utils/logger';
+  import { t } from '$lib/utils/temp-i18n';
 
 export class ExportService {
   /**
@@ -28,7 +29,7 @@ export class ExportService {
     // Préparer les données d'export
     const exportRequest: ExportRequest = {
       matrixData: this.formatMatrixData(matrixData),
-      roadmapData: options.includeRoadmap ? this.formatRoadmapData(matrixData.roadmap) : undefined,
+      roadmapData: options?.includeRoadmap ? this.formatRoadmapData(matrixData.roadmap) : undefined,
       options
     };
 
@@ -46,8 +47,8 @@ export class ExportService {
     } catch (error: any) {
       logger.error("Error occurred");
       throw new Error(
-        error.response?.data?.message || 
-        $t('states.erreurLorsDeLaGenerationDuFichierPptx')
+        error?.response?.data.message || 
+        'Erreur lors de la génération du fichier PPTX'
       );
     }
   }
@@ -76,10 +77,10 @@ export class ExportService {
    */
   private static formatCellData(content: CellContent): CellExportData {
     return {
-      customTexts: content.customTexts?.map(item => item.text) || [],
+      customTexts: content?.customTexts.map(item => item.text) || [],
       customNote: content.customNote,
-      linkedReferences: content.linkedReferences?.map(ref => ref.displayName || ref.id) || [],
-      linkedOfferings: content.linkedOfferings?.map(off => off.displayName || off.id) || [],
+      linkedReferences: content?.linkedReferences.map(ref => ref.displayName || ref.id) || [],
+      linkedOfferings: content?.linkedOfferings.map(off => off.displayName || off.id) || [],
       isEmpty: (!content.customTexts || content.customTexts.length === 0) && 
                (!content.customNote || content.customNote.trim() === '') &&
                (!content.linkedReferences || content.linkedReferences.length === 0) &&
@@ -111,8 +112,8 @@ export class ExportService {
     return {
       name: workstream.name,
       color: workstream.color,
-      activities: workstream.activities?.map((activity: any) => this.formatActivityData(activity)) || [],
-      milestones: workstream.milestones?.map((milestone: any) => this.formatMilestoneData(milestone)) || []
+      activities: workstream?.activities.map((activity: any) => this.formatActivityData(activity)) || [],
+      milestones: workstream?.milestones.map((milestone: any) => this.formatMilestoneData(milestone)) || []
     };
   }
 
@@ -179,7 +180,7 @@ export class ExportService {
     const sanitizedName = matrixName.replace(/[^a-zA-Z0-9\-_]/g, '_');
     const timestamp = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
     
-    let suffix = '';
+    let suffix: string = '';
     if (options.includeMatrix && options.includeRoadmap) {
       suffix = '_complet';
     } else if (options.includeMatrix) {
@@ -216,7 +217,7 @@ export class ExportService {
     const errors: string[] = [];
 
     if (!options.includeMatrix && !options.includeRoadmap) {
-      errors.push($t('common.auMoinsUnElementDoitEtreSelectionnePourL') + export');
+      errors.push('Au moins un élément doit être sélectionné pour l\'export');
     }
 
     return errors;
@@ -250,7 +251,7 @@ export class ExportService {
       estimatedSize += 0.2;
       // Ajouter pour les activités et jalons
       const totalItems = matrixData.roadmap.workstreams.reduce((sum, ws) => 
-        sum + (ws.activities?.length || 0) + (ws.milestones?.length || 0), 0
+        sum + (ws?.activities.length || 0) + (ws?.milestones.length || 0), 0
       );
       estimatedSize += totalItems * 0.005;
     }

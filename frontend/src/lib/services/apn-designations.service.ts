@@ -1,7 +1,7 @@
 import { apiService } from './api.service';
-import type { 
-  APNDesignation, 
-  CreateAPNDesignationRequest, 
+import type {
+  APNDesignation,
+  CreateAPNDesignationRequest,
   UpdateAPNDesignationRequest,
   APNDesignationType,
   APNDesignationStatus
@@ -9,6 +9,7 @@ import type {
 import type { ApiResponse, PaginatedResponse } from '$lib/types/api.types';
 import { API_ENDPOINTS } from '$lib/utils/config';
 import { logger } from '$lib/utils/logger';
+  import { t } from '$lib/utils/temp-i18n';
 
 export class ApnDesignationsService {
   private readonly endpoint = API_ENDPOINTS.apnDesignations;
@@ -28,7 +29,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.getPaginated<APNDesignation>(this.endpoint, params);
     } catch (error) {
-      logger.error($t('states.erreurRecuperationDesignationsApn'), error);
+      logger.error('Erreur lors de la récupération des désignations APN', error);
       throw error;
     }
   }
@@ -52,10 +53,10 @@ export class ApnDesignationsService {
     try {
       // Validation des données requises
       this.validateCreateRequest(data);
-      
+
       return await apiService.post<APNDesignation>(this.endpoint, data);
     } catch (error) {
-      logger.error($t('states.erreurCreationDesignationApn'), error);
+      logger.error('Erreur lors de la création de la désignation APN', error);
       throw error;
     }
   }
@@ -102,7 +103,7 @@ export class ApnDesignationsService {
 
       return await apiService.getPaginated<APNDesignation>(this.endpoint, params);
     } catch (error) {
-      logger.error($t('states.erreurRechercheDesignationsApn'), error);
+      logger.error('Erreur lors de la recherche des désignations APN', error);
       throw error;
     }
   }
@@ -121,7 +122,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.get<any>(`${this.endpoint}/stats`);
     } catch (error) {
-      logger.error($t('states.erreurRecuperationStatistiquesDesignationsApn'), error);
+      logger.error('Erreur lors de la récupération des statistiques des désignations APN', error);
       throw error;
     }
   }
@@ -137,7 +138,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.get<any>(`${this.endpoint}/metadata`);
     } catch (error) {
-      logger.error($t('states.erreurRecuperationMetadonneesDesignationsApn'), error);
+      logger.error('Erreur lors de la récupération des métadonnées des désignations APN', error);
       throw error;
     }
   }
@@ -188,14 +189,14 @@ export class ApnDesignationsService {
         throw new Error('La date d\'obtention n\'est pas valide');
       }
     }
-    
+
     if (data.dateRenouvellement) {
       const renewalDate = new Date(data.dateRenouvellement);
       if (isNaN(renewalDate.getTime())) {
         throw new Error('La date de renouvellement n\'est pas valide');
       }
     }
-    
+
     // Validation logique des dates
     if (data.dateObtention && data.dateRenouvellement) {
       const obtainedDate = new Date(data.dateObtention);
@@ -206,7 +207,7 @@ export class ApnDesignationsService {
     }
 
     // Validation logique du statut
-    if (data.statut === $t('common.passee') && !data.dateObtention) {
+    if (data.statut === 'passée' && !data.dateObtention) {
       throw new Error('Une date d\'obtention est requise pour une désignation passée');
     }
   }
@@ -222,7 +223,7 @@ export class ApnDesignationsService {
       };
 
       // Si on passe au statut "passée", ajouter la date d'obtention si elle n'existe pas
-      if (newStatus === $t('common.passee')) {
+      if (newStatus === 'passée') {
         const designation = await this.getApnDesignation(id);
         if (designation.data && !designation.data.dateObtention) {
           updateData.dateObtention = new Date().toISOString();
@@ -256,7 +257,7 @@ export class ApnDesignationsService {
    */
   async archiveApnDesignation(id: string): Promise<ApiResponse<APNDesignation>> {
     try {
-      return await this.changeStatus(id, $t('common.archivee'));
+      return await this.changeStatus(id, 'archivée');
     } catch (error) {
       logger.error("Erreur archivage désignation APN ${id}:", error);
       throw error;

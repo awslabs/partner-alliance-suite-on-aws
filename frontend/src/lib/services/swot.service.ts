@@ -1,8 +1,10 @@
 import { apiService } from './api.service';
+import { t } from '$lib/utils/temp-i18n';
 import type {
   SwotItem,
   CreateSwotItemRequest,
   UpdateSwotItemRequest
+
 } from '$lib/types/domains.types';
 
 export class SwotService {

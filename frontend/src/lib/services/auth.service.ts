@@ -12,12 +12,13 @@ import {
   isDevelopment
 } from '$lib/utils/aws-config';
 import { logger } from '$lib/utils/logger';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Validation de la configuration au démarrage
 if (!validateConfig()) {
-  logger.error("Error occurred");
+  logger.error("Configuration AWS invalide");
   if (isDevelopment()) {
-    logger.info("Info");
+    logger.info("Mode développement activé");
   }
 }
 
@@ -42,24 +43,24 @@ export class AuthService {
     this.userManager = userManager;
     
     // Configuration des événements
-    this.userManager.events.addUserLoaded((user) => {
-      logger.debug($t('common.utilisateurCharge'), { email: user.profile?.email });
+    this.userManager.events.addUserLoaded((user: any) => {
+      logger.debug('Utilisateur chargé', { email: user?.profile.email });
     });
 
     this.userManager.events.addUserUnloaded(() => {
-      logger.debug($t('common.utilisateurDecharge'));
+      logger.debug('Utilisateur déchargé');
     });
 
     this.userManager.events.addAccessTokenExpiring(() => {
-      logger.debug("Debug info");
+      logger.debug("Token d'accès en cours d'expiration");
     });
 
     this.userManager.events.addAccessTokenExpired(() => {
-      logger.debug("Debug info");
+      logger.debug("Token d'accès expiré");
     });
 
-    this.userManager.events.addSilentRenewError((error) => {
-      logger.error("Error occurred", error);
+    this.userManager.events.addSilentRenewError((error: any) => {
+      logger.error("Erreur lors du renouvellement silencieux", error);
     });
   }
 
@@ -71,7 +72,7 @@ export class AuthService {
       logger.debug("🔐 Redirection vers la page de connexion Cognito...");
       await this.userManager.signinRedirect();
     } catch (error: any) {
-      logger.error("Error occurred", error);
+      logger.error("Erreur lors de la connexion", error);
       throw this.handleAuthError(error);
     }
   }
@@ -81,7 +82,7 @@ export class AuthService {
    */
   async handleSigninCallback(): Promise<{ user: User; tokens: AuthTokens }> {
     try {
-      logger.debug("Operation in progress");
+      logger.debug("Traitement du callback de connexion");
       const oidcUser = await this.userManager.signinCallback();
       
       if (!oidcUser) {
@@ -91,10 +92,10 @@ export class AuthService {
       const user = this.mapOidcUserToUser(oidcUser);
       const tokens = this.mapOidcUserToTokens(oidcUser);
 
-      logger.debug($t('common.connexionReussiePour'), { email: user.email });
+      logger.debug('Connexion réussie pour', { email: user.email });
       return { user, tokens };
     } catch (error: any) {
-      logger.error("Error occurred", error);
+      logger.error("Erreur lors du callback de connexion", error);
       throw this.handleAuthError(error);
     }
   }
@@ -103,9 +104,11 @@ export class AuthService {
    * Déconnexion utilisateur
    */
   async signOut(): Promise<boolean> {
-    return false;
-  } catch (error: any) {
-      logger.error("Error occurred", error);
+    try {
+      await this.userManager.signoutRedirect();
+      return true;
+    } catch (error: any) {
+      logger.error("Erreur lors de la déconnexion", error);
       throw this.handleAuthError(error);
     }
   }
@@ -123,7 +126,7 @@ export class AuthService {
 
       return this.mapOidcUserToUser(oidcUser);
     } catch (error: any) {
-      logger.error("Error occurred", error);
+      logger.error("Erreur lors de la récupération de l'utilisateur", error);
       throw this.handleAuthError(error);
     }
   }
@@ -141,7 +144,7 @@ export class AuthService {
 
       return this.mapOidcUserToTokens(oidcUser);
     } catch (error: any) {
-      logger.error("Error occurred", error);
+      logger.error("Erreur lors de la récupération des tokens", error);
       throw this.handleAuthError(error);
     }
   }
@@ -167,7 +170,7 @@ export class AuthService {
       // Utiliser l'ID Token pour l'API Gateway Cognito
       return oidcUser.id_token || oidcUser.access_token;
     } catch (error: any) {
-      logger.error("Error occurred", error);
+      logger.error("Erreur lors de la récupération du token d'accès", error);
       throw this.handleAuthError(error);
     }
   }
@@ -197,7 +200,7 @@ export class AuthService {
 
       return oidcUser.id_token;
     } catch (error: any) {
-      logger.error("Error occurred", error);
+      logger.error("Erreur lors de la récupération de l'ID Token", error);
       throw this.handleAuthError(error);
     }
   }
@@ -209,7 +212,7 @@ export class AuthService {
     try {
       const oidcUser = await this.userManager.getUser();
       return oidcUser !== null && !oidcUser.expired;
-    } catch {
+    } catch (error) {
       return false;
     }
   }
@@ -226,7 +229,7 @@ export class AuthService {
    */
   async refreshTokens(): Promise<AuthTokens> {
     try {
-      logger.debug("Operation in progress");
+      logger.debug("Rafraîchissement des tokens en cours");
       const oidcUser = await this.userManager.signinSilent();
       
       if (!oidcUser) {
@@ -235,7 +238,7 @@ export class AuthService {
 
       return this.mapOidcUserToTokens(oidcUser);
     } catch (error: any) {
-      logger.error("Error occurred", error);
+      logger.error("Erreur lors du rafraîchissement des tokens", error);
       throw this.handleAuthError(error);
     }
   }
@@ -246,9 +249,9 @@ export class AuthService {
   async handleSilentCallback(): Promise<void> {
     try {
       await this.userManager.signinSilentCallback();
-      logger.info("Operation successful");
+      logger.info("Callback silencieux traité avec succès");
     } catch (error: any) {
-      logger.error("Error occurred", error);
+      logger.error("Erreur lors du callback silencieux", error);
       throw this.handleAuthError(error);
     }
   }
@@ -273,7 +276,7 @@ export class AuthService {
       accessToken: oidcUser.access_token,
       idToken: oidcUser.id_token || '',
       refreshToken: oidcUser.refresh_token || '',
-      expiresAt: oidcUser.expires_at ? oidcUser.expires_at * 1000 : Date.now() + 3600000
+      expiresAt: oidcUser?.expires_at ? oidcUser.expires_at * 1000 : Date.now() + 3600000
     };
   }
 
@@ -281,19 +284,22 @@ export class AuthService {
    * Gestion des erreurs d'authentification
    */
   private handleAuthError(error: any): AuthError {
-    return 'Error message';
-  };
+    const authError: AuthError = {
+      code: error.name || 'UNKNOWN_ERROR',
+      message: error.message || 'Erreur inconnue',
+      details: error
+    };
 
     // Mapping des erreurs OIDC communes
     switch (error.name) {
       case 'UserCancelled':
-        authError.message = $t('common.connexionAnnuleeParL') + utilisateur';
+        authError.message = 'Connexion annulée par l\'utilisateur';
         break;
       case 'NetworkError':
-        authError.message = $t('common.messages.networkError');
+        authError.message = 'Erreur réseau lors de la connexion';
         break;
       case 'TokenExpiredError':
-        authError.message = $t('common.sessionExpireeVeuillezVousReconnecter');
+        authError.message = 'Session expirée, veuillez vous reconnecter';
         break;
       default:
         // Garder le message d'erreur original pour les erreurs non mappées

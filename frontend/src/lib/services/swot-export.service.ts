@@ -2,6 +2,7 @@ import { BaseExportService, type BaseExportOptions } from './export-base.service
 import type { SwotItem } from '$lib/types/domains.types';
 import type { BusinessPlan } from '$lib/types/business-plan';
 import { getCurrentLocale } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
 export interface SwotExportOptions extends BaseExportOptions {
     includeActionPlans?: boolean;
@@ -29,9 +30,20 @@ export class SwotExportService extends BaseExportService {
     /**
      * Exporte une analyse SWOT en format PPTX
      */
-    static async exportToPptx(): Promise<boolean> {
-    return false;
-  },
+    static async exportToPptx(
+        businessPlan: BusinessPlan,
+        swotItems: SwotItem[],
+        options: any = {},
+        filename?: string
+    ): Promise<void> {
+        // Validation des données
+        this.validateSwotData(businessPlan, swotItems);
+
+        const businessPlanId = businessPlan.id;
+        const currentLanguage = 'fr'; // ou récupérer depuis les paramètres
+
+        const exportRequest = {
+            businessPlanData: businessPlan,
             swotItemsData: swotItems,
             options: {
                 includeActionPlans: true,
@@ -44,7 +56,7 @@ export class SwotExportService extends BaseExportService {
         await this.performExport(
             `/business-plans/${businessPlanId}/swot-export/pptx`,
             exportRequest,
-            filename
+            filename || `swot-analysis-${businessPlan.title}.pptx`
         );
     }
 

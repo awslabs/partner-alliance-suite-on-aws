@@ -3,6 +3,7 @@ import { SwotService } from './swot.service';
 import type { SolutionMatrix, RoadmapConfig } from '$lib/types/solution-matrix';
 import type { SwotItem } from '$lib/types/domains.types';
 import { logger } from '$lib/utils/logger';
+  import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Interface pour les données mises en cache
@@ -159,7 +160,7 @@ export class TabDataManager {
       this.setCachedData(businessPlanId, 'swot', response);
       return response;
     } catch (error) {
-      logger.error($t('domains.tabdatamanagerErrorFetchingSwotData'), error);
+      logger.error('Erreur lors de la récupération des données SWOT', error);
       
       // Si c'est une erreur 404 ou pas de données, retourner un objet vide au lieu de throw
       if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
@@ -273,7 +274,7 @@ export class TabDataManager {
     
     // Supprimer les 25% les plus anciennes
     const toRemove = Math.floor(entries.length * 0.25);
-    for (let i = 0; i < toRemove; i++) {
+    for (let i: number = 0; i < toRemove; i++) {
       this.cache.delete(entries[i][0]);
     }
   }
@@ -295,7 +296,7 @@ export class TabDataManager {
           case 401:
           case 403:
             errorType = 'UNAUTHORIZED';
-            message = 'Vous n;
+            message = 'Vous n\'êtes pas autorisé à accéder à cette ressource';
             break;
           case 400:
             errorType = 'VALIDATION_ERROR';
@@ -305,7 +306,7 @@ export class TabDataManager {
           case 502:
           case 503:
             errorType = 'SERVER_ERROR';
-            message = $t('states.erreurDuServeurVeuillezReessayerPlusTard');
+            message = 'Erreur du serveur, veuillez réessayer plus tard';
             break;
           default:
             if (error.status >= 500) {
@@ -314,7 +315,7 @@ export class TabDataManager {
               errorType = 'VALIDATION_ERROR';
             }
         }
-      } else if (error.name === 'NetworkError' || error.message?.includes('network')) {
+      } else if (error.name === 'NetworkError' || error?.message.includes('network')) {
         errorType = 'NETWORK_ERROR';
         message = 'Erreur de connexion, vérifiez votre connexion internet';
       }

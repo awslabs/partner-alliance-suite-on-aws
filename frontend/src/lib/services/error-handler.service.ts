@@ -1,5 +1,6 @@
 import type { ApiError } from '$lib/types/api.types';
 import { logger } from '$lib/utils/logger';
+  import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Types d'erreurs pour la gestion centralisée
@@ -57,8 +58,8 @@ export class ErrorHandlerService {
       retryDelay: 1000,
       maxRetries: 3,
       backoffMultiplier: 2,
-      userMessage: $t('states.erreurDeConnexionVerifiezVotreConnexionInternet'),
-      actionLabel: $t('common.reessayer')
+      userMessage: 'Erreur de connexion. Vérifiez votre connexion Internet',
+      actionLabel: 'Réessayer'
     });
 
     this.retryStrategies.set('SERVER_ERROR', {
@@ -66,8 +67,8 @@ export class ErrorHandlerService {
       retryDelay: 2000,
       maxRetries: 2,
       backoffMultiplier: 1.5,
-      userMessage: $t('states.erreurDuServeurVeuillezReessayerDansQuelquesInstants'),
-      actionLabel: $t('common.reessayer')
+      userMessage: 'Erreur du serveur. Veuillez réessayer dans quelques instants',
+      actionLabel: 'Réessayer'
     });
 
     this.retryStrategies.set('NOT_FOUND', {
@@ -76,7 +77,7 @@ export class ErrorHandlerService {
       maxRetries: 0,
       backoffMultiplier: 1,
       userMessage: 'Ressource non trouvée.',
-      actionLabel: $t('common.actions.create'),
+      actionLabel: 'Créer',
       fallbackAction: (context: ErrorContext) => this.handleNotFoundFallback(context)
     });
 
@@ -85,7 +86,7 @@ export class ErrorHandlerService {
       retryDelay: 0,
       maxRetries: 0,
       backoffMultiplier: 1,
-      userMessage: 'Vous n,
+      userMessage: 'Vous n\'êtes pas autorisé à effectuer cette action',
       fallbackAction: (context: ErrorContext) => this.handleUnauthorizedFallback(context)
     });
 
@@ -94,7 +95,7 @@ export class ErrorHandlerService {
       retryDelay: 0,
       maxRetries: 0,
       backoffMultiplier: 1,
-      userMessage: $t('common.lesDonneesFourniesNeSontPasValides')
+      userMessage: 'Les données fournies ne sont pas valides'
     });
 
     this.retryStrategies.set('UNKNOWN_ERROR', {
@@ -154,8 +155,8 @@ export class ErrorHandlerService {
 
     // Erreur réseau
     if (error.name === 'NetworkError' || 
-        error.message?.includes('network') || 
-        error.message?.includes('fetch')) {
+        error?.message.includes('network') || 
+        error?.message.includes('fetch')) {
       return 'NETWORK_ERROR';
     }
 
@@ -168,11 +169,36 @@ export class ErrorHandlerService {
   }
 
   /**
+   * Obtient la stratégie par défaut
+   */
+  private getDefaultStrategy(): ErrorRecoveryStrategy {
+    return {
+      canRetry: false,
+      retryDelay: 1000,
+      maxRetries: 0,
+      backoffMultiplier: 1,
+      userMessage: 'Une erreur est survenue',
+      actionLabel: 'OK'
+    };
+  }
+
+  /**
    * Enrichit une erreur avec le contexte et les stratégies
    */
   public enrichError(error: any, context: Partial<ErrorContext> = {}): EnrichedError {
-    return 'Error message';
-  };
+    const errorType = this.analyzeError(error);
+    const strategy = this.retryStrategies.get(errorType) || this.getDefaultStrategy();
+    
+    return {
+      type: errorType,
+      message: error.message || 'Erreur inconnue',
+      originalError: error,
+      context,
+      timestamp: new Date(),
+      canRetry: strategy.canRetry,
+      userMessage: strategy.userMessage,
+      actionLabel: strategy.actionLabel
+    };
   }
 
   /**
@@ -231,8 +257,15 @@ export class ErrorHandlerService {
    * Construit un message utilisateur contextualisé
    */
   private buildUserMessage(errorType: ErrorType, context: Partial<ErrorContext>): string {
-    return 'Error message';
-  };
+    let message = 'Une erreur est survenue';
+    
+    const tabNames = {
+      matrix: 'matrice de solutions',
+      roadmap: 'roadmap',
+      swot: 'analyse SWOT'
+    };
+
+    if (errorType === 'NOT_FOUND' && context.tabType) {
       message = `Aucune ${tabNames[context.tabType]} trouvée pour ce Business Plan.`;
     }
 

@@ -38,7 +38,7 @@ export class TestAuthService {
           logger.debug("Authentication info");
           return tokenData.accessToken;
         } else {
-          logger.debug($t('common.tokenStockeExpireSuppression'));
+          logger.debug('Token stocké expiré, suppression');
           localStorage.removeItem('test-access-token');
         }
       }
@@ -93,7 +93,7 @@ Erreur: ${error.message}
       
       const tokenData = JSON.parse(storedToken);
       return tokenData.expiresAt > Date.now();
-    } catch {
+    } catch (error) {
       return false;
     }
   }
@@ -102,17 +102,17 @@ Erreur: ${error.message}
    * Supprimer le token de test
    */
   clearToken(): void {
-    return 'Error message';
+    localStorage.removeItem('test-access-token');
+    logger.debug('Token de test supprimé');
   }
 
   /**
    * Tester l'authentification directe - pour l'instant, simule le processus
    */
-  async testDirectAuth(): Promise<boolean> {
-    return false;
-  };
-        }
-      }
+  async testDirectAuth(): Promise<{ success: boolean; message: string; token?: string }> {
+    try {
+      // Pour l'instant, on simule juste le processus
+      // Dans une vraie implémentation, on ferait l'appel à Cognito ici
       
       return {
         success: false,

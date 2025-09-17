@@ -6,6 +6,8 @@ import { awsCredentialsService } from './aws-credentials.service';
 import { awsConfig, validateConfig, isDevelopment } from '$lib/utils/aws-config';
 import { DEBUG_CONFIG } from '$lib/utils/config';
 import { logger } from '$lib/utils/logger';
+import { translate } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
 export class ApiService {
   private client: AxiosInstance;
@@ -44,10 +46,10 @@ export class ApiService {
   private setupInterceptors(): void {
     // Intercepteur de requête - Ajouter l'authentification (JWT ou AWS Signature)
     this.client.interceptors.request.use(
-      async (config) => {
+      async (config: any) => {
         try {
-          let authMethod = '';
-          let success = false;
+          let authMethod: string = '';
+          let success: boolean = false;
 
           // Méthode 1: Essayer d'abord le service de test (JWT)
           if (testAuthService.hasValidToken()) {
@@ -75,7 +77,7 @@ export class ApiService {
                   config.headers.Authorization = `Bearer ${idToken}`;
                   authMethod = 'oidc-jwt-with-aws-credentials';
                   success = true;
-                  if (DEBUG_CONFIG.isEnabled($t('common.apiservice'))) {
+                  if (DEBUG_CONFIG.isEnabled('apiservice')) {
                     logger.debug("Authentication info");
                   }
                 } else {
@@ -106,15 +108,15 @@ export class ApiService {
           }
 
           if (success) {
-            if (DEBUG_CONFIG.isEnabled($t('common.apiservice'))) {
+            if (DEBUG_CONFIG.isEnabled('apiservice')) {
               logger.debug("Authentification réussie via: ${authMethod}");
             }
           } else {
             logger.warn("Warning");
             logger.info("Info");
             logger.debug("Debug info");
-            logger.debug($t('common.2ExecuterLeScriptTestApiPs1'));
-            logger.debug($t('common.3UtiliserTestauthserviceTestdirectauthDansLaConsole'));
+            logger.debug('2. Exécuter le script test-api.ps1');
+            logger.debug('3. Utiliser testAuthService.testDirectAuth() dans la console');
           }
         } catch (error) {
           logger.error("Error occurred", error);
@@ -125,28 +127,28 @@ export class ApiService {
 
         return config;
       },
-      (error) => {
+      (error: any) => {
         return Promise.reject(error);
       }
     );
 
     // Intercepteur de réponse - Gestion des erreurs et retry
     this.client.interceptors.response.use(
-      (response) => response,
-      async (error) => {
+      (response: any) => response,
+      async (error: any) => {
         const originalRequest = error.config;
 
         // Gestion de l'expiration du token (401)
-        if (error.response?.status === 401 && !originalRequest._retry) {
+        if (error?.response.status === 401 && !originalRequest._retry) {
           originalRequest._retry = true;
-          logger.warn($t('states.erreur401TokenInvalideOuExpire'));
+          logger.warn('Erreur 401: Token invalide ou expiré');
 
           try {
             // Essayer d'abord de rafraîchir le token de test
             if (testAuthService.hasValidToken()) {
               logger.debug("Operation in progress");
               const testResult = await testAuthService.testDirectAuth();
-              if (testResult.success && testResult.token) {
+              if (testResult.success) {
                 const newToken = await testAuthService.getAccessToken();
                 originalRequest.headers.Authorization = `Bearer ${newToken}`;
                 logger.info("Operation successful");
@@ -168,7 +170,7 @@ export class ApiService {
             logger.error("Error occurred", refreshError);
             logger.info("Info");
             logger.debug("Debug info");
-            logger.debug($t('common.2ExecuterTestauthserviceTestdirectauth'));
+            logger.debug('2. Exécuter testAuthService.testDirectAuth()');
             logger.debug("3. Utiliser le script: .\\test-api.ps1");
 
             // Ne pas déconnecter automatiquement en mode test
@@ -232,13 +234,13 @@ export class ApiService {
     if (error.response) {
       // Erreur de réponse du serveur
       apiError.statusCode = error.response.status;
-      apiError.message = error.response.data?.message || error.message;
-      apiError.code = error.response.data?.code || `HTTP_${error.response.status}`;
+      apiError.message = error.response?.data.message || error.message;
+      apiError.code = error.response?.data.code || `HTTP_${error.response.status}`;
       apiError.details = error.response.data;
     } else if (error.request) {
       // Erreur réseau
       apiError.code = 'NETWORK_ERROR';
-      apiError.message = $t('common.messages.networkError');
+      apiError.message = 'Erreur réseau';
       apiError.statusCode = 0;
     } else {
       // Autre erreur
@@ -339,7 +341,7 @@ export class ApiService {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
-        onUploadProgress: (progressEvent) => {
+        onUploadProgress: (progressEvent: any) => {
           if (onProgress && progressEvent.total) {
             const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
             onProgress(progress);
@@ -420,10 +422,10 @@ export class ApiService {
       // Données encodées en Base64 - décoder
       try {
         // Traiter par chunks pour éviter le stack overflow
-        let base64String = '';
+        let base64String: string = '';
         const chunkSize = 8192; // 8KB chunks
         
-        for (let i = 0; i < bytes.length; i += chunkSize) {
+        for (let i: number = 0; i < bytes.length; i += chunkSize) {
           const chunk = bytes.slice(i, i + chunkSize);
           base64String += String.fromCharCode(...chunk);
         }
@@ -431,7 +433,7 @@ export class ApiService {
         const binaryString = atob(base64String);
         const decodedBytes = new Uint8Array(binaryString.length);
 
-        for (let i = 0; i < binaryString.length; i++) {
+        for (let i: number = 0; i < binaryString.length; i++) {
           decodedBytes[i] = binaryString.charCodeAt(i);
         }
 
@@ -495,7 +497,7 @@ export class ApiService {
     try {
       await this.client.get('/health');
       return true;
-    } catch {
+    } catch (error) {
       return false;
     }
   }

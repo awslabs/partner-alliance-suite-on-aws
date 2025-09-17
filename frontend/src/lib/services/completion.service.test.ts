@@ -18,8 +18,9 @@ vi.mock('./api.service', () => {
 // Import du service après le mock
 import { CompletionService } from './completion.service';
 import { apiService } from './api.service';
+  import { t } from '$lib/utils/temp-i18n';
 
-describe($t('common.completionservice'), () => {
+describe('CompletionService', () => {
   let service: CompletionService;
   const mockApiService = vi.mocked(apiService);
 
@@ -54,7 +55,7 @@ describe($t('common.completionservice'), () => {
 
   const mockBusinessPlanWithCompletion: BusinessPlanWithCompletion = {
     id: 'bp-1',
-    title: $t('domains.testBusinessPlan'),
+    title: 'Test Business Plan',
     date: '2024-01-01',
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
@@ -92,7 +93,7 @@ describe($t('common.completionservice'), () => {
       mockApiService.get.mockRejectedValue(new Error('API Error'));
 
       await expect(service.getBusinessPlanCompletion(businessPlanId))
-        .rejects.toThrow($t('forms.impossibleDeRecupererLeStatutDeCompletion'));
+        .rejects.toThrow('Impossible de récupérer le statut de completion');
     });
   });
 
@@ -112,7 +113,7 @@ describe($t('common.completionservice'), () => {
 
       const result = await service.getBusinessPlansWithCompletion();
 
-      expect(mockApiService.get).toHaveBeenCalledWith('/business-plans?includeCompletion=true');
+      expect(mockApiService.get).toHaveBeenCalledWith('/business-plans/with-completion');
       expect(result).toEqual([mockBusinessPlanWithCompletion]);
     });
 
@@ -120,7 +121,7 @@ describe($t('common.completionservice'), () => {
       mockApiService.get.mockRejectedValue(new Error('API Error'));
 
       await expect(service.getBusinessPlansWithCompletion())
-        .rejects.toThrow($t('domains.impossibleDeRecupererLesBusinessPlansAvecCompletion'));
+        .rejects.toThrow('Impossible de récupérer les Business Plans avec completion');
     });
   });
 
@@ -128,7 +129,7 @@ describe($t('common.completionservice'), () => {
     it('should fetch business plans without completion status', async () => {
       const mockBusinessPlanWithoutCompletion = {
         id: 'bp-1',
-        title: $t('domains.testBusinessPlan'),
+        title: 'Test Business Plan',
         date: '2024-01-01',
         createdAt: '2024-01-01T00:00:00Z',
         updatedAt: '2024-01-01T00:00:00Z'
@@ -148,7 +149,7 @@ describe($t('common.completionservice'), () => {
 
       const result = await service.getBusinessPlansWithoutCompletion();
 
-      expect(mockApiService.get).toHaveBeenCalledWith('/business-plans?includeCompletion=false');
+      expect(mockApiService.get).toHaveBeenCalledWith('/business-plans');
       expect(result).toEqual([mockBusinessPlanWithoutCompletion]);
     });
   });
@@ -206,14 +207,14 @@ describe($t('common.completionservice'), () => {
     });
   });
 
-  describe($t('forms.getcompletionleveldescription'), () => {
+  describe('getCompletionLevelDescription', () => {
     it('should return correct descriptions for different scores', () => {
       const testCases = [
         { score: 4, expected: 'Complet' },
         { score: 3, expected: 'Presque complet' },
-        { score: 2, expected: $t('common.states.inProgress') },
-        { score: 1, expected: $t('common.demarre') },
-        { score: 0, expected: $t('states.vide') }
+        { score: 2, expected: 'En cours' },
+        { score: 1, expected: 'Démarré' },
+        { score: 0, expected: 'Vide' }
       ];
 
       testCases.forEach(({ score, expected }) => {

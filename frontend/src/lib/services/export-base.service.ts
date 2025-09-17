@@ -1,5 +1,6 @@
 import { apiService } from './api.service';
 import { logger } from '$lib/utils/logger';
+  import { t } from '$lib/utils/temp-i18n';
 
 export interface BaseExportOptions {
   customTitle?: string;
@@ -39,7 +40,7 @@ export abstract class BaseExportService {
       // Téléchargement du fichier
       this.downloadBlob(blob, filename);
       
-      logger.info($t('states.exportPptxTermineAvecSucces'));
+      logger.info('Export PPTX terminé avec succès');
     } catch (error: any) {
       logger.error('Erreur lors de l\'export PPTX:', error);
       throw new Error(`Erreur lors de l'export: ${error.message}`);

@@ -9,6 +9,7 @@ import type {
   NarrativeSource
 } from '../../shared-types';
 import { NarrativeExportService } from './narrative-export.service';
+  import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Service pour la gestion des narratives avec optimisations de performance
@@ -259,7 +260,7 @@ export class NarrativeService {
       );
       
       
-      if (response.data?.sourceName) {
+      if (response?.data.sourceName) {
       }
       
       // Mettre en cache le résultat
@@ -286,7 +287,7 @@ export class NarrativeService {
         try {
           const { enterpriseService } = await import('./enterprise.service');
           const enterprise = await enterpriseService.getEnterprise();
-          if (enterprise) {
+          if (enterprise && typeof enterprise === 'object') {
             request.enterpriseContext = {
               name: enterprise.name,
               sector: enterprise.sector,
@@ -313,7 +314,7 @@ export class NarrativeService {
       );
       
       
-      if (response.data?.sourceName) {
+      if (response?.data.sourceName) {
       }
       
       // Invalider le cache après génération

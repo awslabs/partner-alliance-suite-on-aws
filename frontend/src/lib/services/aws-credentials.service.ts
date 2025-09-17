@@ -6,6 +6,7 @@ import { CognitoIdentityClient, GetIdCommand, GetCredentialsForIdentityCommand }
 import { awsConfig, IDENTITY_POOL_CONFIG, validateConfig, isDevelopment } from '$lib/utils/aws-config';
 import { DEBUG_CONFIG } from '$lib/utils/config';
 import { logger } from '$lib/utils/logger';
+  import { t } from '$lib/utils/temp-i18n';
 
 export interface AWSCredentials {
   accessKeyId: string;
@@ -116,7 +117,7 @@ export class AWSCredentialsService {
       
       return {
         success: false,
-        error: error.message || $t('states.erreurInconnueLorsDeL') + obtention des credentials'
+        error: error.message || 'Erreur inconnue lors de l\'obtention des credentials'
       };
     }
   }
@@ -144,8 +145,9 @@ export class AWSCredentialsService {
    * Nettoyer le cache des credentials
    */
   clearCredentials(): void {
-    return 'Error message';
-  }
+    this.cachedCredentials = null;
+    this.credentialsExpiry = null;
+    logger.debug('Credentials AWS nettoyés');
   }
 
   /**

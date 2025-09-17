@@ -7,6 +7,7 @@ import type {
   UpdateWorkingBackwardsPostItRequest
 } from '$lib/types/domains.types';
 import { apiService } from './api.service';
+  import { t } from '$lib/utils/temp-i18n';
 
 export class WorkingBackwardsService {
   private baseUrl = '/working-backwards-analysis';
@@ -146,8 +147,13 @@ export class WorkingBackwardsService {
    * Obtenir le libellé d'une question
    */
   getQuestionLabel(question: string): string {
-    return 'Error message';
-  };
+    const questionLabels: Record<string, string> = {
+      'customer': 'Client',
+      'problem': 'Problème',
+      'big_idea': 'Grande Idée',
+      'validation': 'Validation',
+      'experience': 'Expérience'
+    };
     
     return questionLabels[question] || question;
   }

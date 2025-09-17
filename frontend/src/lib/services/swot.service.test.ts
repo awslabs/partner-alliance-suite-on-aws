@@ -13,15 +13,16 @@ vi.mock('./api.service', () => ({
 import { SwotService } from './swot.service';
 import { apiService } from './api.service';
 import type { SwotItem, CreateSwotItemRequest, UpdateSwotItemRequest } from '$lib/types/domains.types';
+  import { t } from '$lib/utils/temp-i18n';
 
-describe($t('domains.swotservice'), () => {
+describe('SwotService', () => {
   const mockBusinessPlanId = 'bp-123';
   const mockSwotItem: SwotItem = {
     id: 'swot-1',
     businessPlanId: mockBusinessPlanId,
     category: 'strengths',
     title: 'Force principale',
-    description: $t('forms.descriptionDeLaForce'),
+    description: 'Description de la force',
     actionPlan: 'Plan d\'amplification',
     position: { x: 100, y: 150 },
     createdAt: '2024-01-01T00:00:00Z',
@@ -80,7 +81,7 @@ describe($t('domains.swotservice'), () => {
         businessPlanId: mockBusinessPlanId,
         category: 'strengths',
         title: 'Nouvelle force',
-        description: $t('common.forms.description'),
+        description: 'Description',
         actionPlan: 'Plan d\'action',
         position: { x: 50, y: 75 }
       };
@@ -102,8 +103,8 @@ describe($t('domains.swotservice'), () => {
     it('should update a SWOT item', async () => {
       const updateRequest: UpdateSwotItemRequest = {
         id: 'swot-1',
-        title: $t('forms.titreModifie'),
-        description: $t('forms.descriptionModifiee')
+        title: 'Titre modifié',
+        description: 'Description modifiée'
       };
 
       const updatedItem = { ...mockSwotItem, ...updateRequest };

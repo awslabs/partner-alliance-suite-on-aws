@@ -1,10 +1,12 @@
 import { get } from 'svelte/store';
 import { BaseExportService, type BaseExportOptions } from './export-base.service';
 import { workingBackwardsStore } from '$lib/stores/working-backwards';
-import type { 
+import { t } from '$lib/utils/temp-i18n';
+import type {
   WorkingBackwardsAnalysis, 
   WorkingBackwardsPostIt,
   WorkingBackwardsQuestion
+
 } from '$lib/types/domains.types';
 
 export interface WorkingBackwardsExportOptions extends BaseExportOptions {
@@ -54,7 +56,7 @@ export class WorkingBackwardsExportService extends BaseExportService {
         title: analysisData!.title,
         description: analysisData!.description || '',
         currentStep: analysisData!.currentStep || 'customer',
-        status: (analysisData as any).status || (analysisData!.isCompleted ? 'completed' : 'draft'),
+        status: (analysisData as any).status || (analysisData!?.isCompleted ? 'completed' : 'draft'),
         createdAt: analysisData!.createdAt || new Date().toISOString(),
         updatedAt: analysisData!.updatedAt || new Date().toISOString(),
         createdBy: analysisData!.createdBy,
@@ -114,7 +116,7 @@ export class WorkingBackwardsExportService extends BaseExportService {
 
     // Compter les connexions
     const connectionsCount = postItsData.reduce((sum, postIt) => {
-      return sum + (postIt.connectionsRight?.length || 0);
+      return sum + (postIt?.connectionsRight.length || 0);
     }, 0);
     estimatedSize += connectionsCount * 0.001;
 
