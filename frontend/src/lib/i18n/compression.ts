@@ -1,3 +1,4 @@
+  import { t } from '$lib/utils/temp-i18n';
 /**
  * Utilitaires de compression pour les fichiers de traduction
  * Optimise la taille des fichiers JSON de traduction
@@ -160,8 +161,8 @@ export async function compressTranslationFiles(
 }> {
   const compressed: Record<string, any> = {};
   const fileStats: Record<string, any> = {};
-  let totalOriginalSize = 0;
-  let totalCompressedSize = 0;
+  let totalOriginalSize: number = 0;
+  let totalCompressedSize: number = 0;
 
   for (const [filename, content] of Object.entries(translations)) {
     const compressedContent = compressTranslations(content, options);
@@ -297,12 +298,12 @@ export function generateCompressionReport(
   recommendations: string[];
 } {
   const details: any[] = [];
-  let totalOriginalSize = 0;
-  let totalCompressedSize = 0;
-  let bestSavings = 0;
+  let totalOriginalSize: number = 0;
+  let totalCompressedSize: number = 0;
+  let bestSavings: number = 0;
   let worstSavings = 100;
-  let bestFile = '';
-  let worstFile = '';
+  let bestFile: string = '';
+  let worstFile: string = '';
 
   for (const [filename, content] of Object.entries(originalTranslations)) {
     const compressed = compressTranslations(content, options);

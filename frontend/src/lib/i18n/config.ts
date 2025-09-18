@@ -4,6 +4,7 @@
  */
 
 import type { LocaleConfig, I18nConfig } from './types';
+  import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Langues supportées par l'application

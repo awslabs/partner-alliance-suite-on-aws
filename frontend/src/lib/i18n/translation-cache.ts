@@ -5,6 +5,7 @@
 
 import { writable, derived, get } from 'svelte/store';
 import type { TranslationDomain, DomainTranslations } from './lazy-loader';
+  import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Interface pour les métadonnées de cache
@@ -540,7 +541,7 @@ export function updateCacheStats(): void {
  */
 export const formattedHitRatio = derived(
   cacheStats,
-  ($stats) => `${($stats.hitRatio * 100).toFixed(1)}%`
+  ($stats: any) => `${($stats.hitRatio * 100).toFixed(1)}%`
 );
 
 /**
@@ -548,7 +549,7 @@ export const formattedHitRatio = derived(
  */
 export const formattedCacheSize = derived(
   cacheStats,
-  ($stats) => {
+  ($stats: any) => {
     const size = $stats.totalSize;
     if (size < 1024) return `${size} B`;
     if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;

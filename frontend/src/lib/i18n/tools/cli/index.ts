@@ -9,6 +9,7 @@ import { runAudit } from './audit';
 import { runValidation } from './validate';
 import { runGeneration } from './generate';
 import { runExtraction } from './extract';
+  import { t } from '$lib/utils/temp-i18n';
 
 interface CliCommand {
   name: string;
@@ -20,7 +21,7 @@ const commands: CliCommand[] = [
   {
     name: 'audit',
     description: 'Auditer les textes codés en dur dans le projet',
-    handler: async (args) => {
+    handler: async (args: any) => {
       // Réexécuter le parsing pour cette commande
       process.argv = ['node', 'audit.ts', ...args];
       const { parseArgs } = await import('./audit');
@@ -30,7 +31,7 @@ const commands: CliCommand[] = [
   {
     name: 'validate',
     description: 'Valider la cohérence et complétude des traductions',
-    handler: async (args) => {
+    handler: async (args: any) => {
       process.argv = ['node', 'validate.ts', ...args];
       await runValidation();
     }
@@ -38,7 +39,7 @@ const commands: CliCommand[] = [
   {
     name: 'generate',
     description: 'Générer automatiquement les clés de traduction manquantes',
-    handler: async (args) => {
+    handler: async (args: any) => {
       process.argv = ['node', 'generate.ts', ...args];
       await runGeneration();
     }
@@ -46,14 +47,14 @@ const commands: CliCommand[] = [
   {
     name: 'extract',
     description: 'Extraire les clés de traduction utilisées dans le code',
-    handler: async (args) => {
+    handler: async (args: any) => {
       process.argv = ['node', 'extract.ts', ...args];
       await runExtraction();
     }
   }
 ];
 
-function showHelp() {
+function showHelp(...args: any[]): any {
   console.log(`
 🌐 Outils i18n - Suite complète pour la gestion des traductions
 
@@ -83,11 +84,11 @@ Pour plus d'informations sur une commande spécifique:
   `);
 }
 
-function showVersion() {
+function showVersion(...args: any[]): any {
   console.log('Outils i18n v1.0.0');
 }
 
-async function runWorkflow() {
+async function runWorkflow(...args: any[]): any {
   console.log('🚀 Lancement du workflow complet i18n...\n');
 
   try {
@@ -133,7 +134,7 @@ async function runWorkflow() {
   }
 }
 
-async function main() {
+async function main(...args: any[]): any {
   const args = process.argv.slice(2);
 
   if (args.length === 0) {

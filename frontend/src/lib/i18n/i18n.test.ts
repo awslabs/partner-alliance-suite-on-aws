@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { get } from 'svelte/store';
 import { locale } from 'svelte-i18n';
-import { 
+import { t } from '$lib/utils/temp-i18n';
+import {
   initI18n, 
   setLocale, 
   translate, 
@@ -10,6 +11,7 @@ import {
   getCurrentLocale,
   isLocaleAvailable,
   getAvailableLocales
+
 } from './index';
 
 // Mock localStorage pour les tests

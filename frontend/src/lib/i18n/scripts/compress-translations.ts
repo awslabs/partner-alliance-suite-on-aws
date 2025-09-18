@@ -7,10 +7,12 @@
 
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'fs';
 import { join, extname } from 'path';
-import { 
+import { t } from '$lib/utils/temp-i18n';
+import {
   compressTranslations, 
   generateCompressionReport,
   type CompressionOptions 
+
 } from '../compression';
 
 /**
@@ -52,7 +54,7 @@ const DEFAULT_CONFIG: ScriptConfig = {
 function readTranslationFiles(dir: string): Record<string, any> {
   const files: Record<string, any> = {};
 
-  function readDir(currentDir: string, prefix = '') {
+  function readDir(...args: any[]): any {
     const items = readdirSync(currentDir);
 
     for (const item of items) {
@@ -178,7 +180,7 @@ async function main(): Promise<void> {
   const config = { ...DEFAULT_CONFIG };
 
   // Parser les arguments
-  for (let i = 0; i < args.length; i++) {
+  for (let i: number = 0; i < args.length; i++) {
     const arg = args[i];
     switch (arg) {
       case '--source':

@@ -7,6 +7,7 @@ import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, extname } from 'path';
 import type { TranslationFile, TranslationContext } from '../types';
 import { SUPPORTED_LOCALES } from '../config';
+  import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Interface pour une clé extraite du code
@@ -26,7 +27,7 @@ export interface ExtractedKey {
   fullLine: string;
   /** Paramètres d'interpolation détectés */
   interpolationParams?: string[];
-  /** Fonction de traduction utilisée ($_(), $t(), etc.) */
+  /** Fonction de traduction utilisée ($_(), t(), etc.) */
   translationFunction: string;
 }
 
@@ -228,7 +229,7 @@ export class TranslationExtractor {
       const lines = content.split('\n');
       const extractedKeys: ExtractedKey[] = [];
 
-      for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+      for (let lineIndex: number = 0; lineIndex < lines.length; lineIndex++) {
         const line = lines[lineIndex];
         const lineNumber = lineIndex + 1;
 
@@ -415,7 +416,7 @@ export class TranslationExtractor {
     // Ajouter les clés extraites
     for (const key of result.extractedKeys) {
       const status = result.missingKeys.some(mk => mk.key === key.key) ? 'MISSING' : 'EXISTS';
-      const params = key.interpolationParams ? key.interpolationParams.join(';') : '';
+      const params = key?.interpolationParams key.interpolationParams.join(';') : '';
       
       const row = [
         `"${key.key}"`,

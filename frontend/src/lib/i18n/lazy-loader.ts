@@ -8,6 +8,7 @@ import { locale } from 'svelte-i18n';
 import type { TranslationError } from './types';
 import { translationErrors } from './index';
 import { translationCache as advancedCache, updateCacheStats } from './translation-cache';
+  import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Domaines métier disponibles pour le lazy loading
@@ -61,8 +62,8 @@ export const loadedDomains = writable<Set<string>>(new Set());
  */
 export const isDomainLoaded = derived(
   [loadedDomains],
-  ([$loadedDomains]) => (domain: TranslationDomain, locale?: string) => {
-    const currentLocale = locale || get(locale) || 'fr';
+  ([$loadedDomains]) => (domain: TranslationDomain, targetLocale?: string) => {
+    const currentLocale = targetLocale || get(locale) || 'fr';
     const domainKey = `${currentLocale}-${domain}`;
     return $loadedDomains.has(domainKey);
   }
@@ -73,8 +74,8 @@ export const isDomainLoaded = derived(
  */
 export const isDomainLoading = derived(
   [loadingDomains],
-  ([$loadingDomains]) => (domain: TranslationDomain, locale?: string) => {
-    const currentLocale = locale || get(locale) || 'fr';
+  ([$loadingDomains]) => (domain: TranslationDomain, targetLocale?: string) => {
+    const currentLocale = targetLocale || get(locale) || 'fr';
     const domainKey = `${currentLocale}-${domain}`;
     return $loadingDomains.has(domainKey);
   }
@@ -129,7 +130,7 @@ export async function loadDomainTranslations(
   if (loading.has(domainKey)) {
     // Attendre que le chargement en cours se termine
     return new Promise((resolve, reject) => {
-      const unsubscribe = loadingDomains.subscribe(($loading) => {
+      const unsubscribe = loadingDomains.subscribe(($loading: any) => {
         if (!$loading.has(domainKey)) {
           unsubscribe();
           const updatedCache = get(translationCache);
@@ -215,7 +216,7 @@ export async function loadMultipleDomains(
   const currentLocale = targetLocale || get(locale) || 'fr';
   
   try {
-    const loadPromises = domains.map(async (domain) => {
+    const loadPromises = domains.map(async (domain: any) => {
       const translations = await loadDomainTranslations(domain, currentLocale);
       return { domain, translations };
     });
@@ -224,7 +225,7 @@ export async function loadMultipleDomains(
     
     const domainTranslations: Record<TranslationDomain, DomainTranslations> = {} as any;
     results.forEach(({ domain, translations }) => {
-      domainTranslations[domain] = translations;
+      domainTranslations[domain as keyof typeof domainTranslations] = translations;
     });
     
     return domainTranslations;
@@ -321,7 +322,7 @@ export function getCacheStats(): {
   const loaded = get(loadedDomains);
   
   const domainsByLocale: Record<string, string[]> = {};
-  let totalSize = 0;
+  let totalSize: number = 0;
   
   for (const [locale, domains] of Object.entries(cache)) {
     domainsByLocale[locale] = Object.keys(domains);

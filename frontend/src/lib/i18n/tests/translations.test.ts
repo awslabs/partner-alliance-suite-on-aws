@@ -28,6 +28,7 @@ import {
 } from '../index';
 import { I18N_CONFIG, SUPPORTED_LOCALES } from '../config';
 import type { LocaleConfig, TranslationError } from '../types';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Mock localStorage pour les tests
 const localStorageMock = {
@@ -148,7 +149,7 @@ describe('Système de Traduction i18n - Tests Unitaires', () => {
       const enTranslations = await import('../locales/en.json');
       
       // Fonction récursive pour comparer les structures
-      function compareStructures(frObj: any, enObj: any, path: string = '') {
+      function compareStructures(...args: any[]): any {
         const missingKeys: string[] = [];
         
         Object.keys(frObj).forEach(key => {
@@ -242,7 +243,7 @@ describe('Système de Traduction i18n - Tests Unitaires', () => {
       translationErrorHandler.clearErrorStats();
       
       // Générer beaucoup d'erreurs
-      for (let i = 0; i < 150; i++) {
+      for (let i: number = 0; i < 150; i++) {
         translate(`error.key.${i}`);
       }
       
@@ -486,7 +487,7 @@ describe('Système de Traduction i18n - Tests Unitaires', () => {
     });
 
     it('devrait réagir aux changements de locale', async () => {
-      let configUpdates = 0;
+      let configUpdates: number = 0;
       
       const unsubscribe = currentLocaleConfig.subscribe(() => {
         configUpdates++;
@@ -558,7 +559,7 @@ describe('Système de Traduction i18n - Tests Unitaires', () => {
 
     it('devrait maintenir les performances avec de nombreuses traductions', () => {
       const keys = [];
-      for (let i = 0; i < 100; i++) {
+      for (let i: number = 0; i < 100; i++) {
         keys.push('common.save');
         keys.push('common.cancel');
         keys.push('dashboard.title');

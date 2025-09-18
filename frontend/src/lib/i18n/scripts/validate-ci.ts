@@ -10,6 +10,7 @@ import { writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join } from 'path';
 import { getValidationConfig, validateConfig } from '../config/validation.config';
 import type { ValidationConfig } from '../config/validation.config';
+  import { t } from '$lib/utils/temp-i18n';
 
 interface ValidationResult {
   success: boolean;
@@ -146,7 +147,7 @@ class I18nCIValidator {
         console.log(`✅ Audit terminé: ${hardcodedCount} textes détectés`);
         
       } catch (parseError) {
-        this.results.warnings.push($t('common.impossibleDeParserLesResultatsD') + audit');
+        this.results.warnings.push(t('common.impossibleDeParserLesResultatsD') + audit');
       }
       
     } catch (error) {
@@ -192,7 +193,7 @@ class I18nCIValidator {
         console.log(`✅ Validation terminée: ${missingKeys} clés manquantes, ${orphanedKeys} clés orphelines`);
         
       } catch (parseError) {
-        this.results.warnings.push($t('common.impossibleDeParserLesResultatsDeValidation'));
+        this.results.warnings.push(t('common.impossibleDeParserLesResultatsDeValidation'));
       }
       
     } catch (error) {
@@ -441,13 +442,13 @@ if (require.main === module) {
   validator.run()
     .then(results => {
       console.log('\n📊 Résultats de la validation:');
-      console.log(`- Succès: ${results.success ? '✅' : '❌'}`);
+      console.log(`- Succès: ${results?.success '✅' : '❌'}`);
       console.log(`- Durée: ${results.metrics.duration}ms`);
       console.log(`- Tests: ${results.metrics.testsPassed}/${results.metrics.testsRun}`);
       console.log(`- Erreurs: ${results.errors.length}`);
       console.log(`- Avertissements: ${results.warnings.length}`);
       
-      process.exit(results.success ? 0 : 1);
+      process.exit(results?.success 0 : 1);
     })
     .catch(error => {
       console.error('❌ Erreur fatale:', error);

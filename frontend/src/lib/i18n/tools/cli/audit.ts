@@ -8,6 +8,7 @@
 import { writeFileSync } from 'fs';
 import { join } from 'path';
 import { TranslationAuditor } from '../audit';
+  import { t } from '$lib/utils/temp-i18n';
 
 interface AuditCliOptions {
   rootPath?: string;
@@ -16,7 +17,7 @@ interface AuditCliOptions {
   verbose?: boolean;
 }
 
-async function runAudit(options: AuditCliOptions = {}) {
+async function runAudit(...args: any[]): any {
   const {
     rootPath = 'frontend/src',
     output,
@@ -115,7 +116,7 @@ function parseArgs(): AuditCliOptions {
   const args = process.argv.slice(2);
   const options: AuditCliOptions = {};
 
-  for (let i = 0; i < args.length; i++) {
+  for (let i: number = 0; i < args.length; i++) {
     const arg = args[i];
     
     switch (arg) {

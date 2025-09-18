@@ -11,6 +11,7 @@ import {
   getCacheStats
 } from '../lazy-loader';
 import { translationCache as advancedCache, updateCacheStats } from '../translation-cache';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Mock des imports dynamiques
 vi.mock('../locales/domains/fr/common.json', () => ({
@@ -43,12 +44,12 @@ describe('i18n Integration Tests', () => {
     it('should use advanced cache for subsequent loads', async () => {
       // Premier chargement - devrait utiliser l'import dynamique
       const firstLoad = await loadDomainTranslations(TranslationDomain.COMMON, 'fr');
-      expect(firstLoad.actions.create).toBe($t('navigation.breadcrumbs.create'));
+      expect(firstLoad.actions.create).toBe(t('navigation.breadcrumbs.create'));
 
       // Vérifier que l'entrée est dans le cache avancé
       const cachedData = advancedCache.get(TranslationDomain.COMMON, 'fr');
       expect(cachedData).toBeDefined();
-      expect(cachedData!.actions.create).toBe($t('actions.creer'));
+      expect(cachedData!.actions.create).toBe(t('actions.creer'));
 
       // Deuxième chargement - devrait utiliser le cache avancé
       const secondLoad = await loadDomainTranslations(TranslationDomain.COMMON, 'fr');

@@ -7,6 +7,7 @@
 
 import { writeFileSync } from 'fs';
 import { TranslationValidator } from '../validate';
+  import { t } from '$lib/utils/temp-i18n';
 
 interface ValidateCliOptions {
   localesPath?: string;
@@ -16,7 +17,7 @@ interface ValidateCliOptions {
   locale?: string;
 }
 
-async function runValidation(options: ValidateCliOptions = {}) {
+async function runValidation(...args: any[]): any {
   const {
     localesPath = 'frontend/src/lib/i18n/locales',
     output,
@@ -168,7 +169,7 @@ function parseArgs(): ValidateCliOptions {
   const args = process.argv.slice(2);
   const options: ValidateCliOptions = {};
 
-  for (let i = 0; i < args.length; i++) {
+  for (let i: number = 0; i < args.length; i++) {
     const arg = args[i];
     
     switch (arg) {

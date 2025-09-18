@@ -1,3 +1,4 @@
+  import { t } from '$lib/utils/temp-i18n';
 /**
  * Moniteur de Performance pour le système i18n
  * 
@@ -342,7 +343,7 @@ export async function measureI18nOperation<T>(
 }
 
 // Hook pour intégrer le monitoring dans les composants Svelte
-export function createI18nPerformanceHook() {
+export function createI18nPerformanceHook(...args: any[]): any {
   return {
     measureLanguageSwitch: <T>(operation: () => Promise<T>) =>
       measureI18nOperation('languageSwitch', operation),

@@ -9,6 +9,7 @@ import type { TranslationFile, TranslationContext, TranslationKeyRegistry } from
 import { SUPPORTED_LOCALES } from '../config';
 import { TranslationValidator } from './validate';
 import { TranslationAuditor, type HardcodedText } from './audit';
+  import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Interface pour les options de génération de clés
@@ -187,7 +188,7 @@ export class TranslationManager {
         if (!translationFiles[locale]) continue;
 
         const filePath = join(localesPath, `${locale}.json`);
-        let fileModified = false;
+        let fileModified: boolean = false;
 
         // Créer une sauvegarde si demandé
         if (createBackup && !dryRun && existsSync(filePath)) {
@@ -307,7 +308,7 @@ export class TranslationManager {
     // Nettoyer le texte pour créer une clé
     const cleanText = text
       .toLowerCase()
-      .replace(/[àâäéèêëïîôöùûüÿç]/g, (char) => {
+      .replace(/[àâäéèêëïîôöùûüÿç]/g, (char: any) => {
         const map: Record<string, string> = {
           'à': 'a', 'â': 'a', 'ä': 'a',
           'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e',
@@ -458,7 +459,7 @@ export class TranslationManager {
     let current: any = translationFile;
 
     // Naviguer jusqu'au parent de la clé finale
-    for (let i = 0; i < parts.length - 1; i++) {
+    for (let i: number = 0; i < parts.length - 1; i++) {
       const part = parts[i];
       if (!current[part] || typeof current[part] !== 'object') {
         current[part] = {};
@@ -469,7 +470,7 @@ export class TranslationManager {
     // Ajouter la valeur finale
     const finalKey = parts[parts.length - 1];
     const value = locale === 'fr' ? template.defaultValue : 
-                  template.suggestions?.[locale] || `[TO_TRANSLATE] ${template.defaultValue}`;
+                  template?.suggestions.[locale] || `[TO_TRANSLATE] ${template.defaultValue}`;
     
     current[finalKey] = value;
   }
@@ -507,7 +508,7 @@ export class TranslationManager {
    * Compte toutes les clés dans un fichier de traduction
    */
   private static countAllKeys(obj: any, prefix: string = ''): number {
-    let count = 0;
+    let count: number = 0;
 
     for (const [key, value] of Object.entries(obj)) {
       if (key === 'meta') continue; // Ignorer les métadonnées
@@ -526,7 +527,7 @@ export class TranslationManager {
    * Compte les clés traduites (non vides) dans un fichier de traduction
    */
   private static countTranslatedKeys(obj: any, prefix: string = ''): number {
-    let count = 0;
+    let count: number = 0;
 
     for (const [key, value] of Object.entries(obj)) {
       if (key === 'meta') continue; // Ignorer les métadonnées

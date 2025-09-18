@@ -7,9 +7,10 @@ import { TranslationAuditor } from './audit';
 import { TranslationValidator } from './validate';
 import { TranslationManager } from './translation-manager';
 import { TranslationExtractor } from './extract';
+  import { t } from '$lib/utils/temp-i18n';
 
 // Mock fs pour les tests
-vi.mock('fs', async (importOriginal) => {
+vi.mock('fs', async (importOriginal: any) => {
   const actual = await importOriginal<typeof import('fs')>();
   return {
     ...actual,
@@ -145,7 +146,7 @@ describe('TranslationExtractor', () => {
   });
 
   it('should extract keys from Svelte templates', () => {
-    const line = '<button>{$_("common.actions.save")}</button>';
+    const line = '<button a aria-label="Action"ria-label="Action" on:click={() => {$_("common.actions.save"}}</button>';
     const lineNumber = 1;
     const filePath = 'test.svelte';
     
@@ -165,12 +166,12 @@ describe('Integration Tests', () => {
     vi.mocked(existsSync).mockReturnValue(true);
     vi.mocked(readdirSync).mockReturnValue(['test.svelte'] as any);
     vi.mocked(statSync).mockReturnValue({ isFile: () => true, isDirectory: () => false } as any);
-    vi.mocked(readFileSync).mockReturnValue('<button>Créer un élément</button>');
+    vi.mocked(readFileSync).mockReturnValue('<button a aria-label="Action"ria-label="Action" on:click={() => Créer un élément</button>');
 
     // This would normally run the full audit
     // For testing, we just verify the mocks are called correctly
     expect(vi.mocked(existsSync)).toBeDefined();
-    expect(vi.mocked(readFileSync)).toBeDefined();
+    expect(vi.mocked(readFileSync)).toBeDefined(};
   });
 });
 
@@ -214,7 +215,7 @@ describe('Utility Functions', () => {
     const normalize = (text: string): string => {
       return text
         .toLowerCase()
-        .replace(/[àâäéèêëïîôöùûüÿç]/g, (char) => {
+        .replace(/[àâäéèêëïîôöùûüÿç]/g, (char: any) => {
           const map: Record<string, string> = {
             'à': 'a', 'â': 'a', 'ä': 'a',
             'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e',

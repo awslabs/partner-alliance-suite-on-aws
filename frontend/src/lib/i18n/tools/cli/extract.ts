@@ -7,6 +7,7 @@
 
 import { writeFileSync } from 'fs';
 import { TranslationExtractor } from '../extract';
+  import { t } from '$lib/utils/temp-i18n';
 
 interface ExtractCliOptions {
   rootPath?: string;
@@ -19,7 +20,7 @@ interface ExtractCliOptions {
   verbose?: boolean;
 }
 
-async function runExtraction(options: ExtractCliOptions = {}) {
+async function runExtraction(...args: any[]): any {
   const {
     rootPath = 'frontend/src',
     localesPath = 'frontend/src/lib/i18n/locales',
@@ -182,7 +183,7 @@ function parseArgs(): ExtractCliOptions {
   const args = process.argv.slice(2);
   const options: ExtractCliOptions = {};
 
-  for (let i = 0; i < args.length; i++) {
+  for (let i: number = 0; i < args.length; i++) {
     const arg = args[i];
     
     switch (arg) {

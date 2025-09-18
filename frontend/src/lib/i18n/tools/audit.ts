@@ -6,6 +6,7 @@
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, extname, relative } from 'path';
 import type { TranslationContext } from '../types';
+  import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Interface pour un texte codé en dur détecté
@@ -140,7 +141,7 @@ export class TranslationAuditor {
       const lines = content.split('\n');
       const texts: HardcodedText[] = [];
 
-      for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+      for (let lineIndex: number = 0; lineIndex < lines.length; lineIndex++) {
         const line = lines[lineIndex];
         const lineNumber = lineIndex + 1;
 
@@ -408,7 +409,7 @@ export class TranslationAuditor {
     // Nettoyer le texte pour créer une clé
     const cleanText = text
       .toLowerCase()
-      .replace(/[àâäéèêëïîôöùûüÿç]/g, (char) => {
+      .replace(/[àâäéèêëïîôöùûüÿç]/g, (char: any) => {
         const map: Record<string, string> = {
           'à': 'a', 'â': 'a', 'ä': 'a',
           'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e',

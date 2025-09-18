@@ -7,6 +7,7 @@
 
 import { writeFileSync } from 'fs';
 import { TranslationManager } from '../translation-manager';
+  import { t } from '$lib/utils/temp-i18n';
 
 interface GenerateCliOptions {
   localesPath?: string;
@@ -20,7 +21,7 @@ interface GenerateCliOptions {
   verbose?: boolean;
 }
 
-async function runGeneration(options: GenerateCliOptions = {}) {
+async function runGeneration(...args: any[]): any {
   const {
     localesPath = 'frontend/src/lib/i18n/locales',
     auditPath = 'frontend/src',
@@ -179,7 +180,7 @@ function parseArgs(): GenerateCliOptions {
   const args = process.argv.slice(2);
   const options: GenerateCliOptions = {};
 
-  for (let i = 0; i < args.length; i++) {
+  for (let i: number = 0; i < args.length; i++) {
     const arg = args[i];
     
     switch (arg) {

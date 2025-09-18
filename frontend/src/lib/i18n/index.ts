@@ -11,6 +11,7 @@ import {
 import type { LocaleConfig, TranslationError } from './types';
 
 // Import du système de lazy loading
+import { t } from '$lib/utils/temp-i18n';
 import { 
   preloadEssentialDomains,
   loadTranslationsForRoute,
@@ -30,11 +31,11 @@ export const translationLoading = writable<boolean>(false);
 // Store dérivé pour obtenir la configuration de la langue courante
 export const currentLocaleConfig = derived(
   locale,
-  ($locale) => getLocaleConfig($locale || I18N_CONFIG.defaultLocale)
+  ($locale: any) => getLocaleConfig($locale || I18N_CONFIG.defaultLocale)
 );
 
 // Enregistrement initial des locales supportées
-function registerSupportedLocales() {
+function registerSupportedLocales(...args: any[]): any {
   for (const localeConfig of SUPPORTED_LOCALES) {
     if (localeConfig.enabled) {
       register(localeConfig.code, () => import(`./locales/${localeConfig.code}.json`));
@@ -48,7 +49,7 @@ registerSupportedLocales();
 // Configuration initiale
 init({
   fallbackLocale: I18N_CONFIG.fallbackLocale,
-  initialLocale: I18N_CONFIG.autoDetect ? detectPreferredLocale() : I18N_CONFIG.defaultLocale,
+  initialLocale: I18N_CONFIG?.autoDetect ? detectPreferredLocale() : I18N_CONFIG.defaultLocale,
 });
 
 /**

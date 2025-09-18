@@ -9,8 +9,9 @@ import { TranslationAuditor } from './audit';
 import { TranslationValidator } from './validate';
 import { TranslationManager } from './translation-manager';
 import { TranslationExtractor } from './extract';
+  import { t } from '$lib/utils/temp-i18n';
 
-async function runDemo() {
+async function runDemo(...args: any[]): any {
   console.log('🌐 Démonstration des outils i18n');
   console.log('=' .repeat(50));
 
@@ -48,7 +49,7 @@ async function runDemo() {
     const generateKey = (text: string, domain: string, type: string): string => {
       const cleanText = text
         .toLowerCase()
-        .replace(/[àâäéèêëïîôöùûüÿç]/g, (char) => {
+        .replace(/[àâäéèêëïîôöùûüÿç]/g, (char: any) => {
           const map: Record<string, string> = {
             'à': 'a', 'â': 'a', 'ä': 'a',
             'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e',

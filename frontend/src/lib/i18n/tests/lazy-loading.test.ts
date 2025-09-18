@@ -4,6 +4,7 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { get } from 'svelte/store';
+import { t } from '$lib/utils/temp-i18n';
 import {
   TranslationDomain,
   loadDomainTranslations,
@@ -16,6 +17,7 @@ import {
   translationCache,
   loadedDomains,
   isDomainLoaded
+
 } from '../lazy-loader';
 
 // Mock des imports dynamiques
@@ -84,8 +86,8 @@ describe('Lazy Loading System', () => {
       
       expect(translations).toBeDefined();
       expect(translations.actions).toBeDefined();
-      expect(translations.actions.create).toBe($t('navigation.breadcrumbs.create'));
-      expect(translations.states.loading).toBe($t('states.chargement'));
+      expect(translations.actions.create).toBe(t('navigation.breadcrumbs.create'));
+      expect(translations.states.loading).toBe(t('states.chargement'));
     });
 
     it('should cache loaded translations', async () => {
@@ -116,7 +118,7 @@ describe('Lazy Loading System', () => {
       const frTranslations = await loadDomainTranslations(TranslationDomain.COMMON, 'fr');
       const enTranslations = await loadDomainTranslations(TranslationDomain.COMMON, 'en');
       
-      expect(frTranslations.actions.create).toBe($t('actions.creer'));
+      expect(frTranslations.actions.create).toBe(t('actions.creer'));
       expect(enTranslations.actions.create).toBe('Create');
     });
   });
@@ -129,7 +131,7 @@ describe('Lazy Loading System', () => {
       expect(results[TranslationDomain.COMMON]).toBeDefined();
       expect(results[TranslationDomain.NAVIGATION]).toBeDefined();
       expect(results[TranslationDomain.COMMON].actions.create).toBe('Créer');
-      expect(results[TranslationDomain.NAVIGATION].main.dashboard).toBe($t('domains.dashboard.title'));
+      expect(results[TranslationDomain.NAVIGATION].main.dashboard).toBe(t('domains.dashboard.title'));
     });
   });
 

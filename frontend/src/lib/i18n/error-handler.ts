@@ -8,6 +8,7 @@ import { locale, _ } from 'svelte-i18n';
 import { translationErrors } from './index';
 import { I18N_CONFIG } from './config';
 import type { TranslationError } from './types';
+  import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Classe pour gérer les erreurs de traduction et les fallbacks
@@ -33,28 +34,29 @@ export class TranslationErrorHandler {
    * Gère une clé de traduction manquante
    */
   public handleMissingKey(key: string, currentLocale?: string): string {
-    const locale = currentLocale || get(locale) || I18N_CONFIG.defaultLocale;
+    const targetLocale = currentLocale || get(locale) || I18N_CONFIG.defaultLocale;
     
     // Éviter les doublons dans les logs
-    const errorKey = `${key}-${locale}`;
+    const errorKey = `${key}-${targetLocale}`;
     if (!this.missingKeys.has(errorKey)) {
       this.missingKeys.add(errorKey);
       
-      console.warn(`🔍 Clé de traduction manquante: "${key}" pour la langue: ${locale}`);
+      console.warn(`🔍 Clé de traduction manquante: "${key}" pour la langue: ${targetLocale}`);
       
       // Ajouter l'erreur au store
       this.addError({
         type: 'missing_key',
         key,
-        locale,
+        locale: targetLocale,
         message: `Clé de traduction manquante: ${key}`,
         timestamp: new Date().toISOString(),
-        context: { locale, key }
+        context: { locale: targetLocale, key }
       });
     }
 
     // Essayer la langue de fallback si différente
-    if (locale !== I18N_CONFIG.fallbackLocale) {
+    if (targetLocale !== I18N_CONFIG.fallbackLocale) {
+
       try {
         // Tenter d'obtenir la traduction dans la langue de fallback
         const fallbackTranslation = this.getFallbackTranslation(key, I18N_CONFIG.fallbackLocale);
@@ -106,7 +108,7 @@ export class TranslationErrorHandler {
     }
 
     // Fallback final
-    return I18N_CONFIG.devMode ? `[INTERPOLATION_ERROR: ${key}]` : key;
+    return I18N_CONFIG?.devMode ? `[INTERPOLATION_ERROR: ${key}]` : key;
   }
 
   /**
@@ -212,7 +214,7 @@ export class TranslationErrorHandler {
       
       // Une clé existe si la traduction est différente de la clé elle-même
       return translation !== key;
-    } catch {
+    } catch (error) {
       return false;
     }
   }
@@ -248,10 +250,10 @@ export function safeTranslate(key: string, params?: any, options?: { locale?: st
 /**
  * Hook pour utiliser les traductions avec gestion d'erreur dans les composants Svelte
  */
-export function createSafeTranslator(defaultLocale?: string) {
+export function createSafeTranslator(...args: any[]): any {
   return {
-    t: (key: string, params?: any) => safeTranslate(key, params, { locale: defaultLocale }),
-    exists: (key: string) => translationErrorHandler.keyExists(key, defaultLocale),
+    t: (key: string, params?: any) => safeTranslate(key, params, { locale: I18N_CONFIG.defaultLocale }),
+    exists: (key: string) => translationErrorHandler.keyExists(key, I18N_CONFIG.defaultLocale),
     errors: translationErrors
   };
 }

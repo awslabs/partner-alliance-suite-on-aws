@@ -61,7 +61,11 @@
 		"translation:replace": "npx tsx tools/translation/translation-manager.ts replace",
 		"translation:validate": "npx tsx tools/translation/translation-manager.ts validate",
 		"translation:workflow": "npx tsx tools/translation/translation-manager.ts full-workflow",
-		"translation:quick-fix": "npx tsx tools/translation/translation-manager.ts quick-fix"
+		"translation:quick-fix": "npx tsx tools/translation/translation-manager.ts quick-fix",
+		"i18n:audit-migration": "npx tsx scripts/i18n-audit-migration.ts",
+		"i18n:sync-keys": "npx tsx scripts/i18n-key-sync.ts",
+		"i18n:migrate-batch": "npx tsx scripts/i18n-migration-assistant.ts",
+		"i18n:add-locale": "npx tsx scripts/i18n-add-locale.ts"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^6.0.0",
