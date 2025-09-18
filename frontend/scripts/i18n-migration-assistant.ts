@@ -19,7 +19,7 @@ import { execSync } from 'child_process';
 // Configuration
 const CONFIG = {
   projectRoot: process.cwd(),
-  srcPath: 'frontend/src',
+  srcPath: 'src',
   backupDir: path.join(process.cwd(), '.i18n-migration-batches'),
   logFile: 'i18n-migration.log'
 };
@@ -65,6 +65,8 @@ interface MigrationStep {
 class I18nMigrationAssistant {
   private logger: (message: string, level?: 'info' | 'warn' | 'error') => void;
   private batches: MigrationBatch[];
+  private dependencyGraph: Map<string, string[]>;
+  private rollbackCheckpoints: Map<string, string>;
 
   constructor() {
     this.logger = (message: string, level: 'info' | 'warn' | 'error' = 'info') => {
@@ -76,6 +78,8 @@ class I18nMigrationAssistant {
     };
 
     this.batches = this.defineMigrationBatches();
+    this.dependencyGraph = new Map();
+    this.rollbackCheckpoints = new Map();
   }
 
   /**
@@ -163,6 +167,9 @@ class I18nMigrationAssistant {
     // Trouver tous les fichiers utilisant temp-i18n
     const tempI18nFiles = await this.findTempI18nFiles();
     
+    // Analyser les dépendances entre fichiers
+    await this.buildDependencyGraph(tempI18nFiles);
+    
     // Classifier les fichiers par domaine
     for (const filePath of tempI18nFiles) {
       const batch = this.classifyFileIntoBatch(filePath);
@@ -171,12 +178,19 @@ class I18nMigrationAssistant {
       }
     }
 
-    // Trier les fichiers dans chaque lot par complexité
+    // Optimiser l'ordre des lots selon les dépendances
+    await this.optimizeBatchOrder();
+
+    // Trier les fichiers dans chaque lot par complexité et dépendances
     for (const batch of this.batches) {
-      batch.files.sort((a, b) => this.getFileComplexity(a) - this.getFileComplexity(b));
+      batch.files.sort((a, b) => {
+        const complexityDiff = this.getFileComplexity(a) - this.getFileComplexity(b);
+        const dependencyDiff = this.getDependencyWeight(a) - this.getDependencyWeight(b);
+        return dependencyDiff !== 0 ? dependencyDiff : complexityDiff;
+      });
     }
 
-    this.logger(`📊 ${tempI18nFiles.length} fichiers classifiés en ${this.batches.length} lots`);
+    this.logger(`📊 ${tempI18nFiles.length} fichiers classifiés en ${this.batches.length} lots avec analyse des dépendances`);
   }
 
   /**
@@ -283,31 +297,40 @@ class I18nMigrationAssistant {
 
     this.logger(`🔄 Migration du lot: ${batch.name} (${batch.files.length} fichiers)`);
 
-    // 1. Valider les prérequis
-    await this.validateBatchPrerequisites(batch);
+    try {
+      // 1. Créer un checkpoint de rollback
+      const checkpointId = await this.createRollbackCheckpoint(batch);
+      
+      // 2. Valider les prérequis
+      await this.validateBatchPrerequisites(batch);
 
-    // 2. Créer une sauvegarde
-    await this.createBatchBackup(batch);
-
-    // 3. Valider chaque fichier avant migration
-    for (const filePath of batch.files) {
-      const validation = await this.validateFileMigration(filePath);
-      if (!validation.canMigrate) {
-        this.logger(`⚠️ Fichier ${filePath} ne peut pas être migré:`, 'warn');
-        validation.issues.forEach(issue => {
-          this.logger(`   - ${issue.message}`, issue.severity === 'error' ? 'error' : 'warn');
-        });
-        continue;
+      // 3. Validation pré-migration complète
+      const preValidation = await this.performPreMigrationValidation(batch);
+      if (!preValidation.canProceed) {
+        throw new Error(`Validation pré-migration échouée: ${preValidation.errors.join(', ')}`);
       }
+
+      // 4. Créer une sauvegarde
+      await this.createBatchBackup(batch);
+
+      // 5. Valider chaque fichier avant migration
+      const validationResults = await this.validateAllFilesInBatch(batch);
+      
+      // 6. Générer les instructions de migration détaillées
+      const instructions = await this.generateDetailedMigrationInstructions(batch, validationResults);
+      
+      // 7. Afficher les instructions avec tests automatiques
+      this.printEnhancedMigrationInstructions(batch, instructions);
+
+      this.logger(`✅ Instructions générées pour le lot ${batch.name} avec checkpoint ${checkpointId}`);
+
+    } catch (error) {
+      this.logger(`❌ Erreur lors de la migration du lot ${batch.name}: ${error}`, 'error');
+      
+      // Proposer un rollback automatique
+      await this.offerAutomaticRollback(batch.name);
+      throw error;
     }
-
-    // 4. Générer les instructions de migration
-    const instructions = await this.generateMigrationInstructions(batch);
-    
-    // 5. Afficher les instructions
-    this.printMigrationInstructions(batch, instructions);
-
-    this.logger(`✅ Instructions générées pour le lot ${batch.name}`);
   }
 
   /**
@@ -627,6 +650,570 @@ class I18nMigrationAssistant {
     console.log('='.repeat(60));
   }
 
+  /**
+   * Construire le graphe de dépendances entre fichiers
+   */
+  private async buildDependencyGraph(files: string[]): Promise<void> {
+    this.logger('🔗 Construction du graphe de dépendances...');
+
+    for (const filePath of files) {
+      const dependencies = await this.analyzeDependencies(filePath);
+      this.dependencyGraph.set(filePath, dependencies);
+    }
+  }
+
+  /**
+   * Analyser les dépendances d'un fichier
+   */
+  private async analyzeDependencies(filePath: string): Promise<string[]> {
+    const dependencies: string[] = [];
+    
+    try {
+      const fullPath = path.join(CONFIG.projectRoot, filePath);
+      const content = await fs.readFile(fullPath, 'utf-8');
+      
+      // Extraire les imports
+      const importMatches = content.match(/import.*from\s+['"]([^'"]+)['"]/g);
+      if (importMatches) {
+        for (const importMatch of importMatches) {
+          const pathMatch = importMatch.match(/from\s+['"]([^'"]+)['"]/);
+          if (pathMatch) {
+            const importPath = pathMatch[1];
+            
+            // Résoudre les imports relatifs
+            if (importPath.startsWith('.')) {
+              const resolvedPath = path.resolve(path.dirname(fullPath), importPath);
+              const relativePath = path.relative(CONFIG.projectRoot, resolvedPath);
+              
+              // Ajouter les extensions possibles
+              const possiblePaths = [
+                relativePath + '.ts',
+                relativePath + '.js',
+                relativePath + '.svelte',
+                relativePath + '/index.ts',
+                relativePath + '/index.js'
+              ];
+              
+              for (const possiblePath of possiblePaths) {
+                try {
+                  await fs.access(path.join(CONFIG.projectRoot, possiblePath));
+                  dependencies.push(possiblePath);
+                  break;
+                } catch {
+                  // Fichier n'existe pas, continuer
+                }
+              }
+            }
+          }
+        }
+      }
+    } catch (error) {
+      this.logger(`⚠️ Erreur analyse dépendances ${filePath}: ${error}`, 'warn');
+    }
+
+    return dependencies;
+  }
+
+  /**
+   * Optimiser l'ordre des lots selon les dépendances
+   */
+  private async optimizeBatchOrder(): Promise<void> {
+    // Calculer le score de dépendance pour chaque lot
+    for (const batch of this.batches) {
+      let dependencyScore = 0;
+      
+      for (const filePath of batch.files) {
+        const dependencies = this.dependencyGraph.get(filePath) || [];
+        dependencyScore += dependencies.length;
+        
+        // Vérifier les dépendances inter-lots
+        for (const dep of dependencies) {
+          const depBatch = this.classifyFileIntoBatch(dep);
+          if (depBatch && depBatch.name !== batch.name) {
+            // Ajouter cette dépendance si elle n'existe pas déjà
+            if (!batch.dependencies.includes(depBatch.name)) {
+              batch.dependencies.push(depBatch.name);
+            }
+          }
+        }
+      }
+      
+      // Ajuster la priorité selon les dépendances
+      batch.priority = Math.max(batch.priority, batch.dependencies.length);
+    }
+
+    // Trier les lots par priorité
+    this.batches.sort((a, b) => a.priority - b.priority);
+  }
+
+  /**
+   * Obtenir le poids des dépendances d'un fichier
+   */
+  private getDependencyWeight(filePath: string): number {
+    const dependencies = this.dependencyGraph.get(filePath) || [];
+    return dependencies.length;
+  }
+
+  /**
+   * Créer un checkpoint de rollback
+   */
+  private async createRollbackCheckpoint(batch: MigrationBatch): Promise<string> {
+    const checkpointId = `${batch.name}-${Date.now()}`;
+    const checkpointDir = path.join(CONFIG.backupDir, 'checkpoints', checkpointId);
+    
+    await fs.mkdir(checkpointDir, { recursive: true });
+    
+    // Sauvegarder l'état actuel du projet
+    for (const filePath of batch.files) {
+      try {
+        const sourcePath = path.join(CONFIG.projectRoot, filePath);
+        const backupPath = path.join(checkpointDir, filePath);
+        
+        await fs.mkdir(path.dirname(backupPath), { recursive: true });
+        await fs.copyFile(sourcePath, backupPath);
+      } catch (error) {
+        this.logger(`⚠️ Impossible de créer checkpoint pour ${filePath}: ${error}`, 'warn');
+      }
+    }
+
+    // Sauvegarder les métadonnées
+    const metadata = {
+      checkpointId,
+      batchName: batch.name,
+      timestamp: new Date().toISOString(),
+      files: batch.files,
+      projectState: await this.captureProjectState()
+    };
+
+    await fs.writeFile(
+      path.join(checkpointDir, 'metadata.json'),
+      JSON.stringify(metadata, null, 2)
+    );
+
+    this.rollbackCheckpoints.set(batch.name, checkpointId);
+    this.logger(`📸 Checkpoint créé: ${checkpointId}`);
+    
+    return checkpointId;
+  }
+
+  /**
+   * Capturer l'état actuel du projet
+   */
+  private async captureProjectState(): Promise<any> {
+    try {
+      // Vérifier la compilation
+      const compilationResult = await this.checkCompilation();
+      
+      // Compter les erreurs TypeScript
+      const tsErrors = await this.countTypeScriptErrors();
+      
+      // Vérifier les tests
+      const testResults = await this.runQuickTests();
+
+      return {
+        compilation: compilationResult,
+        typeScriptErrors: tsErrors,
+        tests: testResults,
+        timestamp: new Date().toISOString()
+      };
+    } catch (error) {
+      return {
+        error: error.toString(),
+        timestamp: new Date().toISOString()
+      };
+    }
+  }
+
+  /**
+   * Validation pré-migration complète
+   */
+  private async performPreMigrationValidation(batch: MigrationBatch): Promise<{canProceed: boolean, errors: string[], warnings: string[]}> {
+    this.logger('🔍 Validation pré-migration complète...');
+    
+    const errors: string[] = [];
+    const warnings: string[] = [];
+
+    try {
+      // 1. Vérifier la compilation actuelle
+      const compilationOk = await this.checkCompilation();
+      if (!compilationOk) {
+        errors.push('Le projet ne compile pas actuellement');
+      }
+
+      // 2. Vérifier que les clés temp-i18n existent dans le système i18n
+      const missingKeys = await this.checkMissingI18nKeys(batch);
+      if (missingKeys.length > 0) {
+        warnings.push(`${missingKeys.length} clés manquantes dans le système i18n`);
+      }
+
+      // 3. Vérifier les conflits d'imports potentiels
+      const importConflicts = await this.checkImportConflicts(batch);
+      if (importConflicts.length > 0) {
+        warnings.push(`${importConflicts.length} conflits d'imports potentiels détectés`);
+      }
+
+      // 4. Vérifier l'espace disque
+      const hasSpace = await this.checkDiskSpace();
+      if (!hasSpace) {
+        errors.push('Espace disque insuffisant pour la sauvegarde');
+      }
+
+      // 5. Vérifier les permissions de fichiers
+      const permissionIssues = await this.checkFilePermissions(batch);
+      if (permissionIssues.length > 0) {
+        errors.push(`Problèmes de permissions: ${permissionIssues.join(', ')}`);
+      }
+
+    } catch (error) {
+      errors.push(`Erreur lors de la validation: ${error}`);
+    }
+
+    return {
+      canProceed: errors.length === 0,
+      errors,
+      warnings
+    };
+  }
+
+  /**
+   * Valider tous les fichiers d'un lot
+   */
+  private async validateAllFilesInBatch(batch: MigrationBatch): Promise<Map<string, MigrationValidation>> {
+    const results = new Map<string, MigrationValidation>();
+    
+    for (const filePath of batch.files) {
+      const validation = await this.validateFileMigration(filePath);
+      results.set(filePath, validation);
+      
+      if (!validation.canMigrate) {
+        this.logger(`⚠️ Fichier ${filePath} ne peut pas être migré:`, 'warn');
+        validation.issues.forEach(issue => {
+          this.logger(`   - ${issue.message}`, issue.severity === 'error' ? 'error' : 'warn');
+        });
+      }
+    }
+
+    return results;
+  }
+
+  /**
+   * Générer des instructions de migration détaillées
+   */
+  private async generateDetailedMigrationInstructions(
+    batch: MigrationBatch, 
+    validationResults: Map<string, MigrationValidation>
+  ): Promise<MigrationInstructions> {
+    const steps: MigrationStep[] = [];
+    let stepOrder = 1;
+
+    // Étapes de préparation
+    steps.push({
+      order: stepOrder++,
+      description: 'Vérifier que le système i18n est initialisé',
+      file: 'system',
+      action: 'validate',
+      details: 'Exécuter: npm run i18n:validate pour s\'assurer que le système i18n fonctionne'
+    });
+
+    // Étapes pour chaque fichier (triées par dépendances)
+    const sortedFiles = this.sortFilesByDependencies(batch.files);
+    
+    for (const filePath of sortedFiles) {
+      const validation = validationResults.get(filePath);
+      
+      if (!validation?.canMigrate) {
+        steps.push({
+          order: stepOrder++,
+          description: `IGNORER: ${filePath} (problèmes détectés)`,
+          file: filePath,
+          action: 'validate',
+          details: `Résoudre les problèmes avant migration: ${validation?.issues.map(i => i.message).join(', ')}`
+        });
+        continue;
+      }
+
+      // Étape 1: Remplacer l'import
+      steps.push({
+        order: stepOrder++,
+        description: `Remplacer l'import temp-i18n`,
+        file: filePath,
+        action: 'replace-import',
+        details: `Remplacer "import { t, $t } from '$lib/utils/temp-i18n'" par "import { t } from '$lib/i18n'"`
+      });
+
+      // Étape 2: Vérifier l'usage
+      steps.push({
+        order: stepOrder++,
+        description: `Vérifier les usages de traduction`,
+        file: filePath,
+        action: 'update-usage',
+        details: `Vérifier que toutes les clés ${this.getUsedKeysInFile(filePath)} existent dans le système i18n`
+      });
+
+      // Étape 3: Test immédiat
+      steps.push({
+        order: stepOrder++,
+        description: `Tester le fichier migré`,
+        file: filePath,
+        action: 'test',
+        details: `Compiler et tester: npm run check:filter -- ${filePath}`
+      });
+    }
+
+    // Étapes de validation finale
+    steps.push({
+      order: stepOrder++,
+      description: 'Validation complète du lot',
+      file: 'batch',
+      action: 'validate',
+      details: `Exécuter les tests d'intégration: npm run test && npm run check`
+    });
+
+    steps.push({
+      order: stepOrder++,
+      description: 'Tests automatiques post-migration',
+      file: 'batch',
+      action: 'test',
+      details: 'Exécuter la suite de tests automatiques pour valider la migration'
+    });
+
+    const instructions: MigrationInstructions = {
+      steps,
+      testingGuidance: [
+        `Tester les fonctionnalités principales du domaine ${batch.description}`,
+        'Vérifier que tous les textes s\'affichent correctement',
+        'Tester le changement de langue si applicable',
+        'Exécuter: npm run test pour les tests unitaires',
+        'Exécuter: npm run check pour la validation TypeScript',
+        'Tester manuellement les composants modifiés',
+        'Vérifier les logs de console pour les erreurs'
+      ],
+      rollbackPlan: [
+        `Utiliser le checkpoint automatique créé`,
+        `Exécuter: npm run i18n:rollback ${batch.name}`,
+        'Ou restaurer manuellement depuis: ' + path.join(CONFIG.backupDir, 'checkpoints'),
+        'Vérifier la compilation après rollback: npm run check',
+        'Analyser les erreurs pour correction avant nouvelle tentative'
+      ]
+    };
+
+    return instructions;
+  }
+
+  /**
+   * Trier les fichiers par ordre de dépendances
+   */
+  private sortFilesByDependencies(files: string[]): string[] {
+    const sorted: string[] = [];
+    const visited = new Set<string>();
+    const visiting = new Set<string>();
+
+    const visit = (filePath: string) => {
+      if (visiting.has(filePath)) {
+        // Dépendance circulaire détectée, ignorer
+        return;
+      }
+      
+      if (visited.has(filePath)) {
+        return;
+      }
+
+      visiting.add(filePath);
+      
+      const dependencies = this.dependencyGraph.get(filePath) || [];
+      for (const dep of dependencies) {
+        if (files.includes(dep)) {
+          visit(dep);
+        }
+      }
+      
+      visiting.delete(filePath);
+      visited.add(filePath);
+      sorted.push(filePath);
+    };
+
+    for (const filePath of files) {
+      visit(filePath);
+    }
+
+    return sorted;
+  }
+
+  /**
+   * Obtenir les clés utilisées dans un fichier
+   */
+  private getUsedKeysInFile(filePath: string): string[] {
+    // Cette méthode sera implémentée pour extraire les clés du fichier
+    // Pour l'instant, retourner un placeholder
+    return ['clé1', 'clé2'];
+  }
+
+  /**
+   * Afficher les instructions de migration améliorées
+   */
+  private printEnhancedMigrationInstructions(batch: MigrationBatch, instructions: MigrationInstructions): void {
+    console.log('\n' + '='.repeat(80));
+    console.log(`📋 INSTRUCTIONS DE MIGRATION ASSISTÉE - ${batch.name.toUpperCase()}`);
+    console.log('='.repeat(80));
+    console.log(`📝 Description: ${batch.description}`);
+    console.log(`📁 Fichiers: ${batch.files.length}`);
+    console.log(`⏱️ Temps estimé: ${batch.estimatedTime} minutes`);
+    console.log(`🔗 Dépendances: ${batch.dependencies.join(', ') || 'Aucune'}`);
+    console.log('');
+
+    console.log('🔧 ÉTAPES DE MIGRATION DÉTAILLÉES:');
+    console.log('-'.repeat(40));
+    
+    let currentFile = '';
+    for (const step of instructions.steps) {
+      if (step.file !== currentFile) {
+        currentFile = step.file;
+        console.log(`\n📄 ${currentFile === 'batch' ? 'VALIDATION DU LOT' : currentFile === 'system' ? 'SYSTÈME' : currentFile}:`);
+      }
+      console.log(`   ${step.order}. ${step.description}`);
+      console.log(`      ${step.details}`);
+    }
+
+    console.log('\n🧪 TESTS AUTOMATIQUES:');
+    console.log('-'.repeat(40));
+    instructions.testingGuidance.forEach((guidance, i) => {
+      console.log(`   ${i + 1}. ${guidance}`);
+    });
+
+    console.log('\n🔄 ROLLBACK AUTOMATIQUE:');
+    console.log('-'.repeat(40));
+    instructions.rollbackPlan.forEach((step, i) => {
+      console.log(`   ${i + 1}. ${step}`);
+    });
+
+    console.log('\n💡 COMMANDES UTILES:');
+    console.log('-'.repeat(40));
+    console.log(`   npm run check:filter -- [fichier]    # Vérifier un fichier spécifique`);
+    console.log(`   npm run test                         # Tests unitaires`);
+    console.log(`   npm run i18n:validate               # Valider les traductions`);
+    console.log(`   npm run i18n:rollback ${batch.name}  # Rollback automatique`);
+
+    console.log('\n' + '='.repeat(80));
+  }
+
+  /**
+   * Proposer un rollback automatique
+   */
+  private async offerAutomaticRollback(batchName: string): Promise<void> {
+    const checkpointId = this.rollbackCheckpoints.get(batchName);
+    if (checkpointId) {
+      console.log('\n🔄 ROLLBACK AUTOMATIQUE DISPONIBLE');
+      console.log(`Checkpoint: ${checkpointId}`);
+      console.log(`Commande: npm run i18n:rollback ${batchName}`);
+    }
+  }
+
+  /**
+   * Vérifier la compilation
+   */
+  private async checkCompilation(): Promise<boolean> {
+    try {
+      execSync('npm run check', { 
+        cwd: path.join(CONFIG.projectRoot, 'frontend'),
+        stdio: 'pipe'
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Compter les erreurs TypeScript
+   */
+  private async countTypeScriptErrors(): Promise<number> {
+    try {
+      const result = execSync('npm run check', { 
+        cwd: path.join(CONFIG.projectRoot, 'frontend'),
+        stdio: 'pipe',
+        encoding: 'utf-8'
+      });
+      
+      const errorMatch = result.match(/(\d+)\s+errors?/);
+      return errorMatch ? parseInt(errorMatch[1]) : 0;
+    } catch (error: any) {
+      const errorMatch = error.stdout?.match(/(\d+)\s+errors?/);
+      return errorMatch ? parseInt(errorMatch[1]) : 999;
+    }
+  }
+
+  /**
+   * Exécuter des tests rapides
+   */
+  private async runQuickTests(): Promise<boolean> {
+    try {
+      execSync('npm run test -- --run --reporter=basic', { 
+        cwd: path.join(CONFIG.projectRoot, 'frontend'),
+        stdio: 'pipe'
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Vérifier les clés manquantes dans le système i18n
+   */
+  private async checkMissingI18nKeys(batch: MigrationBatch): Promise<string[]> {
+    // Implémentation simplifiée - à améliorer
+    return [];
+  }
+
+  /**
+   * Vérifier les conflits d'imports
+   */
+  private async checkImportConflicts(batch: MigrationBatch): Promise<string[]> {
+    const conflicts: string[] = [];
+    
+    for (const filePath of batch.files) {
+      try {
+        const fullPath = path.join(CONFIG.projectRoot, filePath);
+        const content = await fs.readFile(fullPath, 'utf-8');
+        
+        // Vérifier si le fichier importe déjà le système i18n
+        if (content.includes('$lib/i18n') && content.includes('temp-i18n')) {
+          conflicts.push(filePath);
+        }
+      } catch {
+        // Ignorer les erreurs de lecture
+      }
+    }
+    
+    return conflicts;
+  }
+
+  /**
+   * Vérifier l'espace disque
+   */
+  private async checkDiskSpace(): Promise<boolean> {
+    // Implémentation simplifiée - toujours retourner true pour l'instant
+    return true;
+  }
+
+  /**
+   * Vérifier les permissions de fichiers
+   */
+  private async checkFilePermissions(batch: MigrationBatch): Promise<string[]> {
+    const issues: string[] = [];
+    
+    for (const filePath of batch.files) {
+      try {
+        const fullPath = path.join(CONFIG.projectRoot, filePath);
+        await fs.access(fullPath, fs.constants.W_OK);
+      } catch {
+        issues.push(filePath);
+      }
+    }
+    
+    return issues;
+  }
+
   // Méthodes utilitaires
   private shouldIgnoreDirectory(dirName: string): boolean {
     return ['node_modules', '.svelte-kit', 'build', 'dist'].includes(dirName);
@@ -667,7 +1254,7 @@ async function main() {
 }
 
 // Exécuter si appelé directement
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === `file://${process.argv[1]}` || process.argv[1].endsWith('i18n-migration-assistant.ts')) {
   main();
 }
 

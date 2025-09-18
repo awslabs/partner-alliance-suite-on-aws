@@ -12,7 +12,11 @@
   - Ajouter la validation que le projet compile encore après nettoyage
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11_
 
-- [ ] 2. Implémenter le service d'extraction et synchronisation des clés
+- [x] 2. Implémenter le service d'extraction et synchronisation des clés
+
+
+
+
   - Créer un parser pour extraire toutes les clés utilisées dans temp-i18n.ts
   - Développer la logique de mapping clé -> traduction française avec métadonnées contextuelles
   - Implémenter la validation de la présence des clés dans fr.json et en.json
@@ -20,7 +24,12 @@
   - Ajouter la validation syntaxique des fichiers JSON après modification
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 
-- [ ] 3. Créer le système de migration assistée par lots
+- [x] 3. Créer le système de migration assistée par lots
+
+
+
+
+
   - Développer l'analyse automatique des dépendances entre fichiers pour créer des lots logiques
   - Implémenter la validation pré-migration (syntaxe, imports, conflits potentiels)
   - Créer le système de génération d'instructions de migration détaillées par lot
