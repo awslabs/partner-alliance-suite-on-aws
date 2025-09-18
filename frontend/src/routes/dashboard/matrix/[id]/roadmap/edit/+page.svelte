@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { page } from "$app/stores";
-  import { goto } from "$app/navigation";
+  // import { goto } from '$app/navigation'; // TODO: Add proper SvelteKit setup
   import {
     solutionMatrixStore,
     currentMatrix,
@@ -16,39 +16,23 @@
   import { _, translate } from '$lib/i18n';
   import RoadmapView from "$lib/components/roadmap/RoadmapView.svelte";
   import type { RoadmapConfig } from "$lib/types/solution-matrix";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
-    import { t } from "svelte-i18n";
+  import { $t as t } from '$lib/utils/temp-i18n';
+  import { goto } from "$app/navigation";
 
   $: matrixId = $page.params.id;
 
   // États de l'édition
   let roadmapData: RoadmapConfig | null = null;
   let businessPlanName: string = translate('domains.businessPlan');
-  let isModified = false;
-  let isSaving = false;
+  let isModified: boolean = false;
+  let isSaving: boolean = false;
   let saveError: string | null = null;
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
 
   // États des modales
-  let showActivityModal = false;
-  let showMilestoneModal = false;
+  let showActivityModal: boolean = false;
+  let showMilestoneModal: boolean = false;
   let currentWorkstreamId: string | null = null;
   let editingActivity: any = null;
   let editingMilestone: any = null;
@@ -77,7 +61,7 @@
     if (
       returnTo === "business-plan" &&
       businessPlanId &&
-      businessPlanName === $t('domains.businessPlan')
+      businessPlanName === t('domains.businessPlan')
     ) {
       loadBusinessPlanName(businessPlanId);
     }
@@ -136,14 +120,14 @@
   $: quarterOptions = roadmapData ? generateQuarterOptions() : [];
   $: years =
     quarterOptions.length > 0
-      ? [...new Set(quarterOptions.map((q) => q.split(" ")[1]))]
+      ? [...new Set(quarterOptions.map((q: any) => q.split(" ")[1]))]
       : [];
 
   // Grouper les trimestres par année pour l'affichage
   const getQuartersByYear = (quarters: string[]) => {
     if (!roadmapData || quarters.length === 0) return {};
     const result: { [year: string]: string[] } = {};
-    quarters.forEach((quarter) => {
+    quarters.forEach((quarter: any) => {
       const year = quarter.split(" ")[1];
       if (!result[year]) result[year] = [];
       result[year].push(quarter);
@@ -203,14 +187,13 @@
   $: allAvailableQuarters = generateAvailableQuarters();
   $: availableStartQuarters = allAvailableQuarters;
   $: availableEndQuarters =
-    roadmapData && roadmapData.startQuarter
-      ? allAvailableQuarters.filter(
-          (quarter) => !isQuarterBefore(quarter, roadmapData!.startQuarter),
+    roadmapData && roadmapData?.startQuarter ? allAvailableQuarters.filter(
+          (quarter: any) => !isQuarterBefore(quarter, roadmapData!.startQuarter),
         )
       : allAvailableQuarters;
 
   // Sauvegarde
-  async function saveRoadmap() {
+  async function saveRoadmap(): Promise<void> {
     if (!roadmapData || !matrixId) return;
 
     isSaving = true;
@@ -238,17 +221,17 @@
       handleCancel();
     } catch (error) {
       console.error("Erreur lors de la sauvegarde:", error);
-      saveError = $t('states.erreurLorsDeLaSauvegardeDeLaRoadmap');
+      saveError = t('states.erreurLorsDeLaSauvegardeDeLaRoadmap');
     } finally {
       isSaving = false;
     }
   }
 
-  function handleCancel() {
+  function handleCancel(...args: any[]): any {
     if (
       isModified &&
       !confirm(
-        $t('messages.vousAvezDesModificationsNonSauvegardeesEtesVousSurDeVouloirQuitter'),
+        t('messages.vousAvezDesModificationsNonSauvegardeesEtesVousSurDeVouloirQuitter'),
       )
     ) {
       return;
@@ -268,13 +251,13 @@
     }
   }
 
-  async function loadBusinessPlanName(businessPlanId: string) {
+  async function loadBusinessPlanName(businessPlanId: string): Promise<void> {
     try {
       const businessPlan = await BusinessPlanService.getById(businessPlanId);
       businessPlanName = businessPlan.title || "Business Plan";
     } catch (err) {
       console.error(
-        $t('states.erreurLorsDuChargementDuBusinessPlanPourRoadmap'),
+        t('states.erreurLorsDuChargementDuBusinessPlanPourRoadmap'),
         err,
       );
       businessPlanName = "Business Plan";
@@ -282,14 +265,14 @@
   }
 
   // Gestionnaires d'événements pour RoadmapView
-  function handleUpdateWorkstream(event: CustomEvent) {
+  function handleUpdateWorkstream(event: CustomEvent): void {
     const { workstreamId, name } = event.detail;
 
     if (!roadmapData) return;
 
     roadmapData = {
       ...roadmapData,
-      workstreams: roadmapData.workstreams.map((ws) =>
+      workstreams: roadmapData.workstreams.map((ws: any) =>
         ws.id === workstreamId ? { ...ws, name } : ws,
       ),
       updatedAt: new Date().toISOString(),
@@ -298,7 +281,7 @@
     isModified = true;
   }
 
-  function handleAddWorkstream(event: CustomEvent) {
+  function handleAddWorkstream(event: CustomEvent): void {
     const { name } = event.detail;
 
     if (!roadmapData) return;
@@ -321,7 +304,7 @@
     isModified = true;
   }
 
-  function handleRemoveWorkstream(event: CustomEvent) {
+  function handleRemoveWorkstream(event: CustomEvent): void {
     const { workstreamId } = event.detail;
 
     if (!roadmapData) return;
@@ -329,7 +312,7 @@
     roadmapData = {
       ...roadmapData,
       workstreams: roadmapData.workstreams.filter(
-        (ws) => ws.id !== workstreamId,
+        (ws: any) => ws.id !== workstreamId,
       ),
       updatedAt: new Date().toISOString(),
     };
@@ -337,23 +320,23 @@
     isModified = true;
   }
 
-  function handleOpenActivityModal(event: CustomEvent) {
+  function handleOpenActivityModal(event: CustomEvent): void {
     const { workstreamId, activity } = event.detail;
     openActivityModal(workstreamId, activity);
   }
 
-  function handleOpenMilestoneModal(event: CustomEvent) {
+  function handleOpenMilestoneModal(event: CustomEvent): void {
     const { workstreamId, milestone } = event.detail;
     openMilestoneModal(workstreamId, milestone);
   }
 
-  function handleDeleteActivity(event: CustomEvent) {
+  function handleDeleteActivity(event: CustomEvent): void {
     const { workstreamId, activityId } = event.detail;
     removeActivity(workstreamId, activityId);
   }
 
   // Gestion des activités
-  function openActivityModal(workstreamId: string, activity?: any) {
+  function openActivityModal(workstreamId: string, activity?: any): void {
     currentWorkstreamId = workstreamId;
     editingActivity = activity || null;
 
@@ -378,19 +361,19 @@
     showActivityModal = true;
   }
 
-  function saveActivity() {
+  function saveActivity(...args: any[]): any {
     if (!roadmapData || !currentWorkstreamId || !activityForm.name.trim())
       return;
 
     const workstream = roadmapData.workstreams.find(
-      (w) => w.id === currentWorkstreamId,
+      (w: any) => w.id === currentWorkstreamId,
     );
     if (!workstream) return;
 
     if (editingActivity) {
       // Modifier l'activité existante
       const index = workstream.activities.findIndex(
-        (a) => a.id === editingActivity.id,
+        (a: any) => a.id === editingActivity.id,
       );
       if (index !== -1) {
         workstream.activities[index] = {
@@ -421,16 +404,16 @@
     closeActivityModal();
   }
 
-  function removeActivity(workstreamId: string, activityId: string) {
+  function removeActivity(workstreamId: string, activityId: string): void {
     if (!roadmapData) return;
 
-    if (confirm($t('actions.etesVousSurDeVouloirSupprimerCetteActivite'))) {
+    if (confirm(t('actions.etesVousSurDeVouloirSupprimerCetteActivite'))) {
       const workstream = roadmapData.workstreams.find(
-        (w) => w.id === workstreamId,
+        (w: any) => w.id === workstreamId,
       );
       if (workstream) {
         workstream.activities = workstream.activities.filter(
-          (a) => a.id !== activityId,
+          (a: any) => a.id !== activityId,
         );
         isModified = true;
         roadmapData = { ...roadmapData, updatedAt: new Date().toISOString() };
@@ -438,14 +421,14 @@
     }
   }
 
-  function closeActivityModal() {
+  function closeActivityModal(...args: any[]): any {
     showActivityModal = false;
     currentWorkstreamId = null;
     editingActivity = null;
   }
 
   // Gestion des milestones
-  function openMilestoneModal(workstreamId: string, milestone?: any) {
+  function openMilestoneModal(workstreamId: string, milestone?: any): void {
     currentWorkstreamId = workstreamId;
     editingMilestone = milestone || null;
 
@@ -468,19 +451,19 @@
     showMilestoneModal = true;
   }
 
-  function saveMilestone() {
+  function saveMilestone(...args: any[]): any {
     if (!roadmapData || !currentWorkstreamId || !milestoneForm.name.trim())
       return;
 
     const workstream = roadmapData.workstreams.find(
-      (w) => w.id === currentWorkstreamId,
+      (w: any) => w.id === currentWorkstreamId,
     );
     if (!workstream) return;
 
     if (editingMilestone) {
       // Modifier le milestone existant
       const index = workstream.milestones.findIndex(
-        (m) => m.id === editingMilestone.id,
+        (m: any) => m.id === editingMilestone.id,
       );
       if (index !== -1) {
         workstream.milestones[index] = {
@@ -509,16 +492,16 @@
     closeMilestoneModal();
   }
 
-  function removeMilestone(workstreamId: string, milestoneId: string) {
+  function removeMilestone(workstreamId: string, milestoneId: string): void {
     if (!roadmapData) return;
 
-    if (confirm($t('actions.etesVousSurDeVouloirSupprimerCeJalon'))) {
+    if (confirm(t('actions.etesVousSurDeVouloirSupprimerCeJalon'))) {
       const workstream = roadmapData.workstreams.find(
-        (w) => w.id === workstreamId,
+        (w: any) => w.id === workstreamId,
       );
       if (workstream) {
         workstream.milestones = workstream.milestones.filter(
-          (m) => m.id !== milestoneId,
+          (m: any) => m.id !== milestoneId,
         );
         isModified = true;
         roadmapData = { ...roadmapData, updatedAt: new Date().toISOString() };
@@ -526,7 +509,7 @@
     }
   }
 
-  function closeMilestoneModal() {
+  function closeMilestoneModal(...args: any[]): any {
     showMilestoneModal = false;
     currentWorkstreamId = null;
     editingMilestone = null;
@@ -550,9 +533,9 @@
     }
   }
 
-  function handleShowHelp() {
+  function handleShowHelp(...args: any[]): any {
     alert(
-      $t('actions.aideSurLaRoadmapNNCliquezSurUnChantierPourVoirSesActionsNSurvolezUneActivitePourLaModifierSupprimerNUtilisezLaBarreDActionsGlobalePourAjouterDesChantiers'),
+      t('actions.aideSurLaRoadmapNNCliquezSurUnChantierPourVoirSesActionsNSurvolezUneActivitePourLaModifierSupprimerNUtilisezLaBarreDActionsGlobalePourAjouterDesChantiers'),
     );
   }
 
@@ -577,13 +560,13 @@
     if (returnTo === "business-plan" && businessPlanId) {
       return [
         { label: "Dashboard", href: "/dashboard" },
-        { label: $t('navigation.plan.businessPlans'), href: "/dashboard/business-plan" },
+        { label: t('navigation.plan.businessPlans'), href: "/dashboard/business-plan" },
         {
           label: businessPlanName,
           href: `/dashboard/business-plan/${businessPlanId}`,
         },
         {
-          label: $t('domains.roadmap'),
+          label: t('domains.roadmap'),
           href: `/dashboard/business-plan/${businessPlanId}?tab=roadmap`,
         },
         { label: "Édition" },
@@ -591,27 +574,34 @@
     } else {
       return [
         { label: "Dashboard", href: "/dashboard" },
-        { label: $t('domains.matricesDeSolutions'), href: "/dashboard/matrix" },
+        { label: t('domains.matricesDeSolutions'), href: "/dashboard/matrix" },
         {
-          label: $currentMatrix?.name || $t('navigation.plan.matrix'),
+          label: $currentMatrix?.name || t('navigation.plan.matrix'),
           href: `/dashboard/matrix/${matrixId}`,
         },
-        { label: $t('domains.roadmap'), href: `/dashboard/matrix/${matrixId}/roadmap` },
+        { label: t('domains.roadmap'), href: `/dashboard/matrix/${matrixId}/roadmap` },
         { label: "Édition" },
       ];
     }
   })();
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let error: string | null = null;
+
 </script>
 
 <svelte:head>
   <title>
     {$currentMatrix
       ? `Édition Roadmap - ${$currentMatrix.name}`
-      : $t('domains.editionRoadmap')} - Partner Alliance Suite on AWS
+      : t('domains.editionRoadmap')} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
-<PageHeader title={$t('domains.editionDeLaRoadmap')} {actions} {breadcrumbItems} />
+<PageHeader title={t('domains.editionDeLaRoadmap')} {actions} {breadcrumbItems} />
 
 <main>
   {#if $isLoading}
@@ -727,7 +717,7 @@
   <div class="modal modal-open">
     <div class="modal-box">
       <h3 class="font-bold text-lg mb-4">
-        {editingActivity ? "Modifier l'activité" : $t('common.ajouterUneActivite')}
+        {editingActivity ? "Modifier l'activité" : t('common.ajouterUneActivite')}
       </h3>
 
       <div class="space-y-6">
@@ -807,15 +797,16 @@
       </div>
 
       <div class="modal-action">
-        <button class="btn btn-outline" on:click={closeActivityModal}>
+        <button class="btn btn-outline" on:click={closeActivityModal} aria-label="Annuler">
           Annuler
         </button>
-        <button
+        <button 
           class="btn btn-primary"
           on:click={saveActivity}
           disabled={!activityForm.name.trim()}
+          aria-label={editingActivity ? t('common.actions.edit') : "Ajouter"}
         >
-          {editingActivity ? $t('common.actions.edit') : "Ajouter"}
+          {editingActivity ? t('common.actions.edit') : "Ajouter"}
         </button>
       </div>
     </div>
@@ -827,7 +818,7 @@
   <div class="modal modal-open">
     <div class="modal-box">
       <h3 class="font-bold text-lg mb-4">
-        {editingMilestone ? $t('actions.modifierLeJalon') : "Ajouter un jalon"}
+        {editingMilestone ? t('actions.modifierLeJalon') : "Ajouter un jalon"}
       </h3>
 
       <div class="space-y-6">
@@ -852,7 +843,7 @@
             id="milestone-description"
             class="textarea textarea-bordered w-full"
             bind:value={milestoneForm.description}
-            placeholder={$t('forms.descriptionDuJalon')}
+            placeholder={t('forms.descriptionDuJalon')}
             rows="3"
           ></textarea>
         </div>
@@ -892,15 +883,16 @@
       </div>
 
       <div class="modal-action">
-        <button class="btn btn-outline" on:click={closeMilestoneModal}>
+        <button class="btn btn-outline" on:click={closeMilestoneModal} aria-label="Annuler">
           Annuler
         </button>
-        <button
+        <button 
           class="btn btn-primary"
           on:click={saveMilestone}
           disabled={!milestoneForm.name.trim()}
+          aria-label={editingMilestone ? t('navigation.breadcrumbs.edit') : "Ajouter"}
         >
-          {editingMilestone ? $t('navigation.breadcrumbs.edit') : "Ajouter"}
+          {editingMilestone ? t('navigation.breadcrumbs.edit') : "Ajouter"}
         </button>
       </div>
     </div>

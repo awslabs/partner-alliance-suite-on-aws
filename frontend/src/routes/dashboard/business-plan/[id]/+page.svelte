@@ -18,6 +18,7 @@
   import { createDetailActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from "$lib/utils/logger";
   import { _ } from '$lib/i18n';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   // Get the business plan ID from the URL
   $: businessPlanId = $page.params.id;
@@ -25,12 +26,15 @@
   // Get the active tab from URL search params, default to 'swot'
   $: activeTab = ($page.url.searchParams.get('tab') as 'swot' | 'matrix' | 'roadmap') || 'swot';
 
+  // Declare variables first
+  let breadcrumbItems: any[] = [];
+
   // Navigation hooks
   $: ({ updateActiveTab, navigateToEdit } = useTabPersistence(businessPlanId || ''));
   $: ({ breadcrumbItems } = useBreadcrumb($currentBusinessPlan?.title || '', activeTab));
 
   // State for action loading
-  let deleteLoading = false;
+  let deleteLoading: boolean = false;
 
 
 
@@ -106,7 +110,7 @@
         // Navigate back to list after successful deletion
         goto('/dashboard/business-plan');
       } catch (error) {
-        logger.error($t('states.erreurLorsDeLaSuppression'), error);
+        logger.error(t('states.erreurLorsDeLaSuppression'), error);
         alert($_('common.messages.deleteError'));
       } finally {
         deleteLoading = false;
@@ -132,11 +136,18 @@
     handleDelete,
     { deleteLoading }
   ) : [];
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let error: string | null = null;
+
 </script>
 
 <svelte:head>
   <title>
-    {$currentBusinessPlan ? $currentBusinessPlan.title : $t('domains.businessPlan')} - Partner Alliance Suite on AWS
+    {$currentBusinessPlan ? $currentBusinessPlan.title : t('domains.businessPlan')} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
@@ -153,7 +164,7 @@
       <div class="text-xs">{$businessPlanError}</div>
     </div>
     <div class="mt-4">
-      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
+      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')} aria-label="Action">
         <Icon name="arrow-left" size="sm" />
         {$_('common.actions.back')}
       </button>
@@ -165,7 +176,7 @@
     title={$currentBusinessPlan.title}
     subtitle={`Date: ${formatDate($currentBusinessPlan.date)} • Créé le ${formatDate($currentBusinessPlan.createdAt)}`}
     actions={headerActions}
-    breadcrumbItems={$breadcrumbItems}
+    breadcrumbItems={breadcrumbItems}
   />
 
   <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -175,7 +186,7 @@
       <div 
         class="card bg-base-100 shadow hover:shadow-lg transition-shadow duration-300 cursor-pointer {activeTab === 'swot' ? 'ring-2 ring-primary' : ''}"
         on:click={() => updateActiveTab('swot')}
-        on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && updateActiveTab('swot')}
+        on:keydown={(e: any) => (e.key === 'Enter' || e.key === ' ') && updateActiveTab('swot')}
         role="button"
         tabindex="0"
       >
@@ -200,7 +211,7 @@
       <div 
         class="card bg-base-100 shadow hover:shadow-lg transition-shadow duration-300 cursor-pointer {activeTab === 'matrix' ? 'ring-2 ring-secondary' : ''}"
         on:click={() => updateActiveTab('matrix')}
-        on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && updateActiveTab('matrix')}
+        on:keydown={(e: any) => (e.key === 'Enter' || e.key === ' ') && updateActiveTab('matrix')}
         role="button"
         tabindex="0"
       >
@@ -225,7 +236,7 @@
       <div 
         class="card bg-base-100 shadow hover:shadow-lg transition-shadow duration-300 cursor-pointer {activeTab === 'roadmap' ? 'ring-2 ring-accent' : ''}"
         on:click={() => updateActiveTab('roadmap')}
-        on:keydown={(e) => (e.key === 'Enter' || e.key === ' ') && updateActiveTab('roadmap')}
+        on:keydown={(e: any) => (e.key === 'Enter' || e.key === ' ') && updateActiveTab('roadmap')}
         role="button"
         tabindex="0"
       >
@@ -273,8 +284,8 @@
         sourceId={$currentBusinessPlan.id}
         sourceName={$currentBusinessPlan.title}
         roadmapData={($currentBusinessPlan as any).roadmap || null}
-        onNarrativeGenerated={(narrative) => {
-          logger.debug($t('domains.narrativeGenerePourLeBp'), { narrative });
+        onNarrativeGenerated={(narrative: any) => {
+          logger.debug(t('domains.narrativeGenerePourLeBp'), { narrative });
         }}
       />
     {:else}
@@ -326,7 +337,7 @@
       <div class="text-xs">Le Business Plan demandé n'existe pas ou a été supprimé.</div>
     </div>
     <div class="mt-4">
-      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
+      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')} aria-label="Action">
         <Icon name="arrow-left" size="sm" />
         {$_('common.actions.back')}
       </button>

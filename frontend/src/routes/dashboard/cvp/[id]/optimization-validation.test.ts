@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { checkWorkingBackwardsCompleteness, validateCVPNarrativePrerequisites } from '$lib/utils/cvp-helpers';
 import type { WorkingBackwardsAnalysis, CVP, PackagedOffering } from '$lib/types/domains.types';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
-describe($t('domains.cvpPerformanceOptimizationsValidationFunctions'), () => {
+describe(t('domains.cvpPerformanceOptimizationsValidationFunctions'), () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -64,10 +65,10 @@ describe($t('domains.cvpPerformanceOptimizationsValidationFunctions'), () => {
     });
   });
 
-  describe($t('domains.validatecvpnarrativeprerequisites'), () => {
+  describe(t('domains.validatecvpnarrativeprerequisites'), () => {
     const validCVP: CVP = {
       id: 'test-cvp-id',
-      title: $t('domains.testCvp'),
+      title: t('domains.testCvp'),
       status: 'active',
       packagedOfferingId: 'test-offering-id'
     } as CVP;
@@ -228,7 +229,7 @@ describe($t('domains.cvpPerformanceOptimizationsValidationFunctions'), () => {
   });
 });
 
-describe($t('domains.narrativeserviceCachingLogic'), () => {
+describe(t('domains.narrativeserviceCachingLogic'), () => {
   it('should implement cache key generation correctly', () => {
     // Test de la logique de génération de clés de cache
     const sourceType = 'cvp';
@@ -277,8 +278,8 @@ describe('Performance Monitoring', () => {
 });
 
 describe('Debouncing Logic', () => {
-  it('should implement debouncing timeout logic', (done) => {
-    let callCount = 0;
+  it('should implement debouncing timeout logic', (done: any) => {
+    let callCount: number = 0;
     let timeoutId: any = null;
     
     const debouncedFunction = () => {
@@ -318,7 +319,7 @@ describe('Error Handling Optimizations', () => {
     const context = {
       sourceType: 'cvp',
       sourceId: 'test-id',
-      operation: $t('domains.loadnarratives')
+      operation: t('domains.loadnarratives')
     };
     
     // Simuler la gestion d'erreur
@@ -330,11 +331,11 @@ describe('Error Handling Optimizations', () => {
 
   it('should provide meaningful error messages', () => {
     const errors = [
-      $t('domains.impossibleDeChargerLesNarrativesVeuillezReessayer'),
-      $t('domains.impossibleDeChargerCetteVersionDuNarrativeVeuillezReessayer'),
-      $t('domains.impossibleDeGenererLeNarrativeAvecClaudeVeuillezVerifierQueToutesLesDonneesRequisesSontCompletes'),
-      $t('actions.impossibleDeSupprimerLeNarrativeVeuillezReessayer'),
-      $t('common.impossibleDeTelechargerLeDocumentDocxVeuillezReessayer')
+      t('domains.impossibleDeChargerLesNarrativesVeuillezReessayer'),
+      t('domains.impossibleDeChargerCetteVersionDuNarrativeVeuillezReessayer'),
+      t('domains.impossibleDeGenererLeNarrativeAvecClaudeVeuillezVerifierQueToutesLesDonneesRequisesSontCompletes'),
+      t('actions.impossibleDeSupprimerLeNarrativeVeuillezReessayer'),
+      t('common.impossibleDeTelechargerLeDocumentDocxVeuillezReessayer')
     ];
     
     errors.forEach(error => {

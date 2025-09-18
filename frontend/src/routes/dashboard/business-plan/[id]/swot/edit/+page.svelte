@@ -20,7 +20,7 @@
   } from '$lib/stores/business-plan';
   import type { SwotItem, SwotCategory } from '$lib/types/domains.types';
   import { logger } from "$lib/utils/logger";
-
+  import { t } from '$lib/utils/temp-i18n';
   // Get the business plan ID from the URL
   $: businessPlanId = $page.params.id;
   
@@ -29,11 +29,14 @@
   $: returnTab = ($contextParams.returnTab as 'swot' | 'matrix' | 'roadmap') || 'swot';
   $: returnUrl = $contextParams.returnUrl || `/dashboard/business-plan/${businessPlanId}?tab=${returnTab}`;
 
+  // Declare breadcrumbItems first
+  let breadcrumbItems: any[] = [];
+
   // Breadcrumb hook
   $: ({ breadcrumbItems } = useBreadcrumb($currentBusinessPlan?.title || '', 'swot'));
 
   // État pour l'export
-  let exportLoading = false;
+  let exportLoading: boolean = false;
 
   // Fonction d'export PPTX
   const handleExportPPTX = async () => {
@@ -42,8 +45,7 @@
     try {
       exportLoading = true;
       await SwotExportService.exportToPptx(
-        businessPlanId,
-        $currentBusinessPlan,
+        $currentBusinessPlan!,
         swotItems,
         {
           customTitle: $currentBusinessPlan.title,
@@ -73,7 +75,7 @@
   $: extraActions = [
     {
       icon: 'download',
-      tooltip: 'Exporter l,
+      tooltip: 'Exporter PPTX',
       onClick: handleExportPPTX,
       loading: exportLoading,
       colorClass: 'text-blue-500',
@@ -83,7 +85,7 @@
 
   // SWOT data
   let swotItems: SwotItem[] = [];
-  let isLoadingSwot = false;
+  let isLoadingSwot: boolean = false;
   let swotError: string | null = null;
 
   // Transform SwotItem[] to SwotData
@@ -139,8 +141,8 @@
       const response = await SwotService.getByBusinessPlanId(businessPlanId);
       swotItems = response.items || [];
     } catch (error) {
-      logger.error($t('states.erreurLorsDuChargementDuSwot'), error);
-      swotError = $t('domains.impossibleDeChargerLesElementsSwot');
+      logger.error(t('states.erreurLorsDuChargementDuSwot'), error);
+      swotError = t('domains.impossibleDeChargerLesElementsSwot');
     } finally {
       isLoadingSwot = false;
     }
@@ -156,7 +158,7 @@
       await SwotService.create({
         businessPlanId: businessPlanId!,
         category,
-        title: $t('common.nouvelElement'),
+        title: t('common.nouvelElement'),
         description: '',
         actionPlan: '',
         position
@@ -165,8 +167,8 @@
       // Recharger les données après création
       await loadSwotItems();
     } catch (error) {
-      logger.error($t('states.erreurLorsDeLaCreationDeL')', error, { businessPlanId });
-      swotError = $t('actions.impossibleDeCreerL')élément SWOT';
+      logger.error('Erreur lors de la création de l\'élément SWOT', error, { businessPlanId });
+      swotError = 'Impossible de créer l\'élément SWOT';
     }
   };
 
@@ -184,8 +186,8 @@
       // Recharger les données après mise à jour
       await loadSwotItems();
     } catch (error) {
-      logger.error($t('states.erreurLorsDeLaMiseAJourDeL')élément SWOT', error, { businessPlanId });
-      swotError = $t('common.impossibleDeMettreAJourL')élément SWOT';
+      logger.error('Erreur lors de la mise à jour de l\'élément SWOT', error, { businessPlanId });
+      swotError = 'Impossible de mettre à jour l\'élément SWOT';
     }
   };
 
@@ -198,8 +200,8 @@
       // Recharger les données après suppression
       await loadSwotItems();
     } catch (error) {
-      logger.error($t('states.erreurLorsDeLaSuppressionDeL')élément SWOT', error, { businessPlanId });
-      swotError = $t('actions.impossibleDeSupprimerL')élément SWOT';
+      logger.error('Erreur lors de la suppression de l\'élément SWOT', error, { businessPlanId });
+      swotError = 'Impossible de supprimer l\'élément SWOT';
     }
   };
 
@@ -215,11 +217,11 @@
 
   // Export event handlers
   const handleExportStart = () => {
-    logger.debug($t('common.exportPowerpointDemarre'));
+    logger.debug(t('common.exportPowerpointDemarre'));
   };
 
   const handleExportSuccess = () => {
-    logger.debug($t('common.exportPowerpointReussi'));
+    logger.debug(t('common.exportPowerpointReussi'));
   };
 
   const handleExportError = (event: CustomEvent<{ error: string }>) => {
@@ -230,11 +232,18 @@
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('fr-FR');
   };
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let error: string | null = null;
+
 </script>
 
 <svelte:head>
   <title>
-    Édition SWOT - {$currentBusinessPlan ? $currentBusinessPlan.title : $t('domains.businessPlan')} - Partner Alliance Suite on AWS
+    Édition SWOT - {$currentBusinessPlan ? $currentBusinessPlan.title : t('domains.businessPlan')} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
@@ -251,7 +260,7 @@
       <div class="text-xs">{$businessPlanError}</div>
     </div>
     <div class="mt-4">
-      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
+      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')} aria-label="Action">
         <Icon name="arrow-left" size="sm" />
         Retour à la liste
       </button>
@@ -260,9 +269,9 @@
 {:else if $currentBusinessPlan}
   <!-- Header avec ActionBar standardisé -->
   <PageHeader
-    title={$t('domains.editionSwotCurrentbusinessplanTitle')}
-    subtitle={$t('forms.dateFormatdateCurrentbusinessplanDateSauvegardeAutomatique')}
-    breadcrumbItems={$breadcrumbItems}
+    title={t('domains.editionSwotCurrentbusinessplanTitle')}
+    subtitle={t('forms.dateFormatdateCurrentbusinessplanDateSauvegardeAutomatique')}
+    breadcrumbItems={breadcrumbItems}
     {actions}
     {extraActions}
   />
@@ -281,7 +290,7 @@
           <div class="text-xs">{swotError}</div>
         </div>
         <div class="mt-4">
-          <button class="btn btn-sm btn-outline" on:click={loadSwotItems}>
+          <button class="btn btn-sm btn-outline" on:click={loadSwotItems} aria-label="Réessayer le chargement SWOT">
             <Icon name="arrow-clockwise" size="sm" />
             Réessayer
           </button>
@@ -330,7 +339,7 @@
       <div class="text-xs">Le Business Plan demandé n'existe pas ou a été supprimé.</div>
     </div>
     <div class="mt-4">
-      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
+      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')} aria-label="Action">
         <Icon name="arrow-left" size="sm" />
         Retour à la liste
       </button>

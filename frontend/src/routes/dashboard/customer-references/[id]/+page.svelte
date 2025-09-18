@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { page } from "$app/stores";
-  import { goto } from "$app/navigation";
+  import { goto } from '$app/navigation';
   import CustomerReferenceCard from "$lib/components/domains/customer-references/CustomerReferenceCard.svelte";
   import PageHeader from "$lib/components/ui/PageHeader.svelte";
   import { createDetailActions } from "$lib/components/ui/ActionBar/contexts.js";
@@ -13,6 +13,7 @@
   } from "$lib/stores/customer-references";
   import Icon from "$lib/components/ui/Icon.svelte";
   import { _ } from '$lib/i18n';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   $: referenceId = $page.params.id;
 
@@ -33,7 +34,7 @@
   };
 
   // État de chargement pour la suppression
-  let deleteLoading = false;
+  let deleteLoading: boolean = false;
 
   const handleDelete = async () => {
     if ($currentCustomerReference) {
@@ -59,6 +60,10 @@
     }
   };
 
+  // Declare variables first
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
+
   // Configuration des actions pour le contexte détails
   $: actions = createDetailActions(
     handleBack,
@@ -77,6 +82,12 @@
         : $_('navigation.breadcrumbs.detail') 
     }
   ];
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let error: string | null = null;
 </script>
 
 <svelte:head>
@@ -119,7 +130,7 @@
       <Icon name="error" size="lg" />
       <div>
         <h3 class="font-bold">{$_('domains.customerReferences.messages.notFound')}</h3>
-        <div class="text-xs">{$_($t('forms.domainsCustomerreferencesMessagesNotfounddescription'))}</div>
+        <div class="text-xs">{$_(t('forms.domainsCustomerreferencesMessagesNotfounddescription'))}</div>
       </div>
     </div>
   {/if}

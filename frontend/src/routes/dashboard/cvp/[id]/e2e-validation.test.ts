@@ -6,13 +6,14 @@ import { packagedOfferingsService } from '$lib/services/packaged-offerings.servi
 import { checkWorkingBackwardsCompleteness, validateCVPNarrativePrerequisites } from '$lib/utils/cvp-helpers';
 import type { CVP, WorkingBackwardsAnalysis, PackagedOffering } from '$lib/types/domains.types';
 import type { Narrative, NarrativeResponse, BedrockModel } from '$lib/types';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
 // Mock services
 vi.mock('$lib/services/narrative.service');
 vi.mock('$lib/services/bedrock.service');
 vi.mock('$lib/services/packaged-offerings.service');
 
-describe($t('domains.cvpNarrativesEndToEndValidationServiceLevel'), () => {
+describe(t('domains.cvpNarrativesEndToEndValidationServiceLevel'), () => {
   // Test data setup
   const mockCVP: CVP = {
     id: 'cvp-e2e-validation',
@@ -166,7 +167,7 @@ describe($t('domains.cvpNarrativesEndToEndValidationServiceLevel'), () => {
     customerReferenceIds: ['ref-1', 'ref-2'],
     deliverables: ['Analytics Dashboard', 'ML Models', 'Documentation'],
     duration: { min: 3, max: 6, unit: 'months' },
-    pricing: { /* Type definition simplified */ },
+    pricing: { model: 'fixed', amount: 10000, currency: 'USD' },
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'user-e2e-validation'
@@ -266,7 +267,7 @@ For more information about the Enterprise AI Analytics Platform:
     vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
       narratives: [],
       sourceType: 'cvp',
-      sourceName: $t('domains.testCvp')
+      sourceName: t('domains.testCvp')
     });
     vi.mocked(narrativeService.downloadDocx).mockResolvedValue(undefined);
   });
@@ -275,7 +276,7 @@ For more information about the Enterprise AI Analytics Platform:
     vi.restoreAllMocks();
   });
 
-  describe($t('actions.subTask1CreerUneCvpDeTestAvecAnalyseWorkingBackwardsComplete'), () => {
+  describe(t('actions.subTask1CreerUneCvpDeTestAvecAnalyseWorkingBackwardsComplete'), () => {
     it('should validate complete CVP test data structure', () => {
       // Vérifier la structure de la CVP de test
       expect(mockCVP).toMatchObject({
@@ -374,7 +375,7 @@ For more information about the Enterprise AI Analytics Platform:
     });
   });
 
-  describe($t('domains.subTask2TesterLaGenerationDeNarrativeAvecDifferentsModelesIa'), () => {
+  describe(t('domains.subTask2TesterLaGenerationDeNarrativeAvecDifferentsModelesIa'), () => {
     it('should generate narrative with Claude 3.5 Sonnet v2', async () => {
       const narrativeResponse: NarrativeResponse = {
         narrative: { ...mockPressReleaseNarrative, id: 'narrative-claude-sonnet' },
@@ -386,7 +387,7 @@ For more information about the Enterprise AI Analytics Platform:
         createdBy: 'test-user'
       }],
         sourceType: 'cvp',
-        sourceName: $t('domains.testCvp')
+        sourceName: t('domains.testCvp')
       };
 
       vi.mocked(narrativeService.generateNarrative).mockResolvedValue(narrativeResponse);
@@ -517,7 +518,7 @@ For more information about the Enterprise AI Analytics Platform:
     });
   });
 
-  describe($t('states.subTask3VerifierLeTelechargementDocxAvecFormatPressRelease'), () => {
+  describe(t('states.subTask3VerifierLeTelechargementDocxAvecFormatPressRelease'), () => {
     it('should validate Press Release format in narrative content', () => {
       const content = mockPressReleaseNarrative.content;
       
@@ -543,11 +544,11 @@ For more information about the Enterprise AI Analytics Platform:
     });
 
     it('should download DOCX with correct parameters', async () => {
-      await narrativeService.downloadDocx(mockPressReleaseNarrative, $t('domains.testCvpName'));
+      await narrativeService.downloadDocx(mockPressReleaseNarrative, t('domains.testCvpName'));
       
       expect(vi.mocked(narrativeService.downloadDocx)).toHaveBeenCalledWith(
         mockPressReleaseNarrative,
-        $t('domains.testCvpName')
+        t('domains.testCvpName')
       );
     });
 
@@ -571,7 +572,7 @@ For more information about the Enterprise AI Analytics Platform:
     });
   });
 
-  describe($t('forms.subTask4TesterLaGestionDesVersionsEtLaNavigationEntreVersions'), () => {
+  describe(t('forms.subTask4TesterLaGestionDesVersionsEtLaNavigationEntreVersions'), () => {
     const multiVersionResponse: NarrativeResponse = {
       narrative: mockPressReleaseNarrative,
       versions: [
@@ -633,12 +634,12 @@ For more information about the Enterprise AI Analytics Platform:
       const versions = multiVersionResponse.versions;
       
       // Vérifier que les versions sont ordonnées par version décroissante
-      for (let i = 0; i < versions.length - 1; i++) {
+      for (let i: number = 0; i < versions.length - 1; i++) {
         expect(versions[i].version).toBeGreaterThan(versions[i + 1].version);
       }
       
       // Vérifier que les dates sont cohérentes
-      for (let i = 0; i < versions.length - 1; i++) {
+      for (let i: number = 0; i < versions.length - 1; i++) {
         const currentDate = new Date(versions[i].createdAt);
         const nextDate = new Date(versions[i + 1].createdAt);
         expect(currentDate.getTime()).toBeGreaterThan(nextDate.getTime());
@@ -670,7 +671,7 @@ For more information about the Enterprise AI Analytics Platform:
         cvpId: 'cvp-e2e-validation'
       });
 
-      expect(result.narrative?.version).toBe(4);
+      expect(result?.narrative?.version).toBe(4);
       expect(result.versions).toHaveLength(4);
       expect(result.versions[0].version).toBe(4); // Newest version first
     });
@@ -689,7 +690,7 @@ For more information about the Enterprise AI Analytics Platform:
     });
   });
 
-  describe($t('actions.subTask5ValiderLaSuppressionDeNarrativesEtDeLeursVersions'), () => {
+  describe(t('actions.subTask5ValiderLaSuppressionDeNarrativesEtDeLeursVersions'), () => {
     it('should delete narrative with all versions', async () => {
       vi.mocked(narrativeService.deleteNarrative).mockResolvedValue(undefined);
 
@@ -741,7 +742,7 @@ For more information about the Enterprise AI Analytics Platform:
 
     it('should validate deletion confirmation requirements', () => {
       // Vérifier que la suppression nécessite une confirmation explicite
-      const confirmationMessage = $t('actions.etesVousSurDeVouloirSupprimerCeNarrativeEtToutesSesVersionsCetteActionEstIrreversible');
+      const confirmationMessage = t('actions.etesVousSurDeVouloirSupprimerCeNarrativeEtToutesSesVersionsCetteActionEstIrreversible');
       
       expect(confirmationMessage).toContain('toutes ses versions');
       expect(confirmationMessage).toContain('irréversible');
@@ -780,7 +781,7 @@ For more information about the Enterprise AI Analytics Platform:
         cvpId: 'cvp-e2e-validation'
       });
 
-      expect(result.narrative?.version).toBe(1);
+      expect(result?.narrative?.version).toBe(1);
       expect(result.versions).toHaveLength(1);
 
       // Phase 3: Generate second version
@@ -814,7 +815,7 @@ For more information about the Enterprise AI Analytics Platform:
         cvpId: 'cvp-e2e-validation'
       });
 
-      expect(result.narrative?.version).toBe(2);
+      expect(result?.narrative?.version).toBe(2);
       expect(result.versions).toHaveLength(2);
 
       // Phase 4: Navigate between versions

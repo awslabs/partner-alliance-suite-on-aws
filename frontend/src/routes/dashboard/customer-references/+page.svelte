@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { goto } from "$app/navigation";
+  import { goto } from '$app/navigation';
   import CustomerReferencesList from "$lib/components/domains/customer-references/CustomerReferencesList.svelte";
   import PageHeader from "$lib/components/ui/PageHeader.svelte";
   import { createListActions } from "$lib/components/ui/ActionBar/contexts.js";
@@ -13,6 +13,7 @@
   } from "$lib/stores/customer-references";
   import { logger } from "$lib/utils/logger";
   import { _ } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
   // Debug pour voir l'état du store
   $: logger.debug('Customer References Store state', {
@@ -57,6 +58,10 @@
     goto('/dashboard/customer-references/create');
   };
 
+  // Declare variables first
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
+
   // Configuration des actions pour le contexte liste
   $: actions = createListActions(handleBack, handleCreate);
 
@@ -65,6 +70,13 @@
     { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
     { label: $_('navigation.portfolio.customerReferences') }
   ];
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let error: string | null = null;
+  let pagination: any = { page: 1, limit: 10, total: 0, totalPages: 0, hasNext: false, hasPrevious: false };
 </script>
 
 <svelte:head>

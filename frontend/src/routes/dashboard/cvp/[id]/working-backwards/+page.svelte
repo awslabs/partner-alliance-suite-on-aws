@@ -11,6 +11,7 @@
   import { logger } from '$lib/utils/logger';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { _ } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
   // Paramètres de la route
   $: cvpId = $page.params.id;
@@ -18,9 +19,9 @@
   // État local
   let cvp: CVP | null = null;
   let analysis: WorkingBackwardsAnalysis | null = null;
-  let loading = true;
+  let loading: boolean = true;
   let error: string | null = null;
-  let isNewAnalysis = false;
+  let isNewAnalysis: boolean = false;
 
   // Réactivité
   $: store = $workingBackwardsStore;
@@ -30,7 +31,7 @@
     await loadData();
   });
 
-  async function loadData() {
+  async function loadData(): Promise<void> {
     loading = true;
     error = null;
 
@@ -56,11 +57,11 @@
           isNewAnalysis = true;
         } else {
           // Si la création échoue, afficher un message d'information
-          logger.debug($t('actions.impossibleDeCreerL') + analyse automatiquement, affichage en mode lecture seule', { cvpId });
+          logger.debug('Impossible de créer l\'analyse automatiquement, affichage en mode lecture seule', { cvpId });
         }
       }
     } catch (err) {
-      logger.error($t('states.erreurLorsDuChargementWorkingBackwards'), err, { cvpId });
+      logger.error('Erreur lors du chargement Working Backwards', err, { cvpId });
       error = err instanceof Error ? err.message : $_('common.messages.serverError');
     } finally {
       loading = false;
@@ -68,7 +69,7 @@
   }
 
   // Créer une nouvelle analyse
-  async function createAnalysis() {
+  async function createAnalysis(): Promise<void> {
     try {
       const newAnalysis = await workingBackwardsActions.createAnalysis({
         cvpId: cvpId,
@@ -80,13 +81,13 @@
         analysis = newAnalysis;
       }
     } catch (err) {
-      logger.error($t('states.erreurLorsDeLaCreationDeL') + analyse', err, { cvpId });
-      error = err instanceof Error ? err.message : $_('domains.cvp.workingBackwards.createError') || $t('states.erreurLorsDeLaCreation');
+      logger.error('Erreur lors de la création de l\'analyse', err, { cvpId });
+      error = err instanceof Error ? err.message : $_('domains.cvp.workingBackwards.createError') || 'Erreur lors de la création';
     }
   }
 
   // Gérer l'export PPTX
-  async function handleExport(event: CustomEvent<{ analysis: WorkingBackwardsAnalysis }>) {
+  async function handleExport(event: CustomEvent): Promise<void> {
     const { analysis } = event.detail;
     
     try {
@@ -94,23 +95,27 @@
       logger.debug('Export PPTX de l\'analyse', { analysisId: analysis.id, cvpId });
       alert('Export PPTX - Fonctionnalité à implémenter');
     } catch (err) {
-      logger.error($t('states.erreurLorsDeL') + export', err, { analysisId: analysis.id, cvpId });
+      logger.error('Erreur lors de l\'export', err, { analysisId: analysis.id, cvpId });
       error = err instanceof Error ? err.message : $_('domains.cvp.workingBackwards.exportError');
     }
   }
 
   // Gérer la sauvegarde
-  function handleSave(event: CustomEvent<{ analysis: WorkingBackwardsAnalysis }>) {
+  function handleSave(event: CustomEvent): void {
     const { analysis } = event.detail;
-    logger.info($t('common.analyseSauvegardee'), { analysisId: analysis.id, cvpId });
+    logger.info('Analyse sauvegardée', { analysisId: analysis.id, cvpId });
     // Rediriger vers la page de détail de la CVP
     goto(`/dashboard/cvp/${cvpId}`);
   }
 
   // Retour à la CVP
-  function goBackToCVP() {
+  function goBackToCVP(): void {
     goto(`/dashboard/cvp/${cvpId}`);
   }
+
+  // Declare variables first
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
 
   // Configuration des actions pour l'ActionBar - contexte édition avancée (sauvegarde automatique)
   $: actions = createAdvancedEditActions(goBackToCVP);
@@ -122,6 +127,10 @@
     { label: cvp?.title || $_('navigation.plan.cvp'), href: `/dashboard/cvp/${cvpId}` },
     { label: $_('domains.cvp.workingBackwards.title') }
   ];
+
+
+
+
 </script>
 
 <svelte:head>
@@ -158,7 +167,8 @@
             </div>
           {/if}
         </div>
-        <button class="btn btn-sm btn-outline" on:click={loadData}>
+        <button class="btn btn-sm btn-outline" on:click={loadData} aria-label={$_('domains.cvp.workingBackwards.retry')}>
+          <Icon name="arrow-clockwise" size="sm" />
           {$_('domains.cvp.workingBackwards.retry')}
         </button>
       </div>

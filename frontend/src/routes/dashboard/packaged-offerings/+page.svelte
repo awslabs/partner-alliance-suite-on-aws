@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from "svelte";
-  import { goto } from "$app/navigation";
+  import { goto } from '$app/navigation';
   import PackagedOfferingsList from "$lib/components/domains/packaged-offerings/PackagedOfferingsList.svelte";
   import PageHeader from "$lib/components/ui/PageHeader.svelte";
   import { createPackagedOfferingActions } from "$lib/components/ui/ActionBar/contexts.js";
@@ -13,13 +13,20 @@
   } from "$lib/stores/packaged-offerings";
   import { logger } from "$lib/utils/logger";
   import { _, translate } from "$lib/i18n";
+  import { t } from '$lib/utils/temp-i18n';
+
+  let handleFocus: (() => Promise<void>) | null = null;
 
   // Variables réactives basées sur le store
   $: items = $packagedOfferings || [];
   $: loading = $packagedOfferingsLoading;
   $: error = $packagedOfferingsError;
 
-  let handleFocus: (() => Promise<void>) | null = null;
+  // Actions pour la barre d'actions
+  $: actions = createPackagedOfferingActions("list", {
+    onBack: () => goto("/dashboard"),
+    onCreate: () => goto("/dashboard/packaged-offerings/create"),
+  });
 
   onMount(async () => {
     logger.debug(translate("states.chargementDesOffresPackageesDepuisLAPI"));
@@ -43,12 +50,6 @@
       window.removeEventListener("focus", handleFocus);
     }
   });
-
-  // Actions pour la barre d'actions
-  $: actions = createPackagedOfferingActions("list", {
-    onBack: () => goto("/dashboard"),
-    onCreate: () => goto("/dashboard/packaged-offerings/create"),
-  });
 </script>
 
 <svelte:head>
@@ -66,15 +67,14 @@
 
 <div class="container mx-auto px-4 py-8">
   <PackagedOfferingsList
-    {items}
+    packagedOfferings={items}
     {loading}
     {error}
-    pagination={$packagedOfferingsPagination}
+    pagination={{...$packagedOfferingsPagination, hasNext: false, hasPrevious: false}}
     on:refresh={() => packagedOfferingsActions.refresh()}
-    on:loadMore={() => packagedOfferingsActions.loadMore()}
-    on:edit={(event) =>
+    on:edit={(event: any) =>
       goto(`/dashboard/packaged-offerings/${event.detail.id}/edit`)}
-    on:view={(event) =>
+    on:view={(event: any) =>
       goto(`/dashboard/packaged-offerings/${event.detail.id}`)}
   />
 </div>

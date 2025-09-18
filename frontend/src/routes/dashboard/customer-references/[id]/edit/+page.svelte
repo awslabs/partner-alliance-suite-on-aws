@@ -14,10 +14,11 @@
   import type { UpdateCustomerReferenceRequest } from '$lib/types/domains.types';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { _ } from '$lib/i18n';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   $: referenceId = $page.params.id;
 
-  let saveLoading = false;
+  let saveLoading: boolean = false;
   let error: string | null = null;
   let formRef: CustomerReferenceForm;
 
@@ -64,6 +65,10 @@
     }
   };
 
+  // Declare variables first
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
+
   // Configuration des actions pour le contexte édition
   $: actions = createEditActions(
     handleCancel,
@@ -75,14 +80,19 @@
   $: breadcrumbItems = [
     { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
     { label: $_('domains.customerReferences.title'), href: '/dashboard/customer-references' },
-    ...$currentCustomerReference ? [
+    ...($currentCustomerReference ? [
       { 
         label: $currentCustomerReference.clientName, 
         href: `/dashboard/customer-references/${$currentCustomerReference.id}` 
       }
-    ] : [],
+    ] : []),
     { label: $_('navigation.breadcrumbs.edit') }
   ];
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
 </script>
 
 <svelte:head>
@@ -133,7 +143,7 @@
         <Icon name="error" size="lg" />
         <div>
           <h3 class="font-bold">{$_('domains.customerReferences.messages.notFound')}</h3>
-          <div class="text-xs">{$_($t('forms.domainsCustomerreferencesMessagesNotfounddescription'))}</div>
+          <div class="text-xs">{$_(t('forms.domainsCustomerreferencesMessagesNotfounddescription'))}</div>
         </div>
       </div>
     {/if}

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { page } from "$app/stores";
-  import { goto } from "$app/navigation";
+  import { goto } from '$app/navigation';
   import PackagedOfferingCard from "$lib/components/domains/packaged-offerings/PackagedOfferingCard.svelte";
   import PageHeader from "$lib/components/ui/PageHeader.svelte";
   import { createPackagedOfferingActions } from "$lib/components/ui/ActionBar/contexts.js";
@@ -14,9 +14,13 @@
   import Icon from "$lib/components/ui/Icon.svelte";
   import { logger } from "$lib/utils/logger";
   import { _, translate } from '$lib/i18n';
-  import { _ } from '$lib/i18n';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   $: offeringId = $page.params.id;
+
+  // Variable declarations
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
 
   onMount(() => {
     if (offeringId) {
@@ -65,6 +69,10 @@
     { label: translate('common.offresPackagees'), href: '/dashboard/packaged-offerings' },
     { label: $currentPackagedOffering?.name || translate('common.detail') }
   ];
+
+
+
+
 </script>
 
 <svelte:head>
@@ -107,7 +115,7 @@
       <Icon name="error" size="lg" />
       <div>
         <h3 class="font-bold">Offre packagée non trouvée</h3>
-        <div class="text-xs">L$t('common.offrePackageeDemandeeN') + existe pas ou a été supprimée.</div>
+        <div class="text-xs">Lt('common.offrePackageeDemandeeN') + existe pas ou a été supprimée.</div>
       </div>
     </div>
   {/if}

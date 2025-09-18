@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
+  import { goto } from '$app/navigation';
   import CustomerReferenceForm from "$lib/components/domains/customer-references/CustomerReferenceForm.svelte";
   import { customerReferencesActions } from "$lib/stores/customer-references";
   import type { CreateCustomerReferenceRequest } from "$lib/types/domains.types";
   import { _ } from '$lib/i18n';
 
-  let loading = false;
+  let loading: boolean = false;
   let error: string | null = null;
 
   const handleCreate = async (
@@ -35,6 +35,8 @@
   const handleCancel = () => {
     goto("/dashboard/customer-references");
   };
+
+
 </script>
 
 <svelte:head>

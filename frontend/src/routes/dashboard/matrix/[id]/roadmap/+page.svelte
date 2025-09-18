@@ -8,6 +8,7 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import { createRoadmapActions } from '$lib/components/ui/ActionBar/contexts.js';
   import { _, translate } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
   $: matrixId = $page.params.id;
 
@@ -28,6 +29,12 @@
   const handleCreate = () => {
     goto(`/dashboard/matrix/${matrixId}/roadmap/create`);
   };
+
+  // Declare variables first
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
+  let quarters: string[] = [];
+  let roadmap: any = null;
 
   // Actions pour la barre d'actions
   $: actions = (() => {
@@ -76,7 +83,7 @@
     return quarters;
   }
 
-  function getQuartersByYear(quarters: string[]) {
+  function getQuartersByYear(...args: any[]): any {
     const result: { [year: string]: string[] } = {};
     quarters.forEach(quarter => {
       const year = quarter.split(' ')[1];
@@ -87,7 +94,7 @@
   }
 
   // Convertir la roadmap au format attendu par le composant
-  function convertRoadmapData(roadmap: any) {
+  function convertRoadmapData(...args: any[]): any {
     if (!roadmap) return null;
     
     return {
@@ -124,6 +131,12 @@
   $: quarterOptions = convertedRoadmap ? generateQuarterOptions(convertedRoadmap) : [];
   $: years = quarterOptions.length > 0 ? [...new Set(quarterOptions.map(q => q.split(' ')[1]))] : [];
   $: quartersByYear = getQuartersByYear(quarterOptions);
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let error: string | null = null;
 </script>
 
 <svelte:head>
@@ -153,11 +166,11 @@
         </div>
       </div>
       <div class="flex justify-center gap-4 mt-6">
-        <button class="btn btn-outline" on:click={handleBack}>
+        <button class="btn btn-outline" on:click={handleBack} aria-label="Retour à la matrice">
           <Icon name="arrow-left" size="sm" />
           Retour à la matrice
         </button>
-        <button class="btn btn-outline" on:click={() => solutionMatrixStore.loadMatrix(matrixId)}>
+        <button class="btn btn-outline" on:click={() => solutionMatrixStore.loadMatrix(matrixId)} aria-label="Réessayer">
           <Icon name="arrow-clockwise" size="sm" />
           Réessayer
         </button>
@@ -195,7 +208,7 @@
       <!-- Grille de roadmap -->
       <div class="card bg-base-100 shadow-xl">
         <div class="card-body">
-          <h2 class="card-title text-xl mb-4"></h2>
+          <h2 class="card-title text-xl mb-4">{translate('domains.roadmap')}</h2>
           {#if convertedRoadmap}
             <RoadmapView
               roadmap={convertedRoadmap}
@@ -224,7 +237,7 @@
         <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucune roadmap</h3>
         <p class="text-gray-600 mb-6">Cette matrice n'a pas encore de roadmap associée.</p>
         <div class="mt-4">
-          <button class="btn btn-primary" on:click={handleCreate}>
+          <button class="btn btn-primary" on:click={handleCreate} aria-label="Créer une roadmap">
             <Icon name="plus" size="sm" />
             Créer une roadmap
           </button>

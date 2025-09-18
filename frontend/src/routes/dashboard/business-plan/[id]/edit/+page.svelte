@@ -13,14 +13,15 @@
   import { createEditActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from "$lib/utils/logger";
   import { _ } from '$lib/i18n';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   // Get the business plan ID from the URL
   $: businessPlanId = $page.params.id;
 
-  let title = '';
-  let date = '';
+  let title: string = '';
+  let date: string = '';
   let errors: { title?: string; date?: string } = {};
-  let isSaving = false;
+  let isSaving: boolean = false;
 
   onMount(() => {
     if (businessPlanId) {
@@ -62,7 +63,7 @@
       // Redirect back to the business plan details
       goto(`/dashboard/business-plan/${$currentBusinessPlan.id}`);
     } catch (error) {
-      logger.error($t('states.erreurLorsDeLaMiseAJour'), error);
+      logger.error(t('states.erreurLorsDeLaMiseAJour'), error);
     } finally {
       isSaving = false;
     }
@@ -79,6 +80,10 @@
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('fr-FR');
   };
+
+  // Declare variables first
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
 
   // Actions pour la barre d'actions standardisée
   $: actions = createEditActions(
@@ -97,6 +102,11 @@
     { label: $currentBusinessPlan.title, href: `/dashboard/business-plan/${$currentBusinessPlan.id}` },
     { label: $_('navigation.breadcrumbs.edit') }
   ] : [];
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
 </script>
 
 <svelte:head>
@@ -118,7 +128,7 @@
       <div class="text-xs">{$businessPlanError}</div>
     </div>
     <div class="mt-4">
-      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
+      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')} aria-label="Action">
         <Icon name="arrow-left" size="sm" />
         {$_('common.actions.back')}
       </button>
@@ -128,7 +138,7 @@
   <!-- Header avec ActionBar standardisée -->
   <PageHeader 
     title={$_('domains.businessPlan.edit')}
-    subtitle={$t('forms.creeLeFormatdateCurrentbusinessplanCreatedatModifieLeFormatdateCurrentbusinessplanUpdatedat')}
+    subtitle={t('forms.creeLeFormatdateCurrentbusinessplanCreatedatModifieLeFormatdateCurrentbusinessplanUpdatedat')}
     {actions}
     {breadcrumbItems}
   />
@@ -145,7 +155,7 @@
             <input
               id="title"
               type="text"
-              placeholder={$t('common.exPlanStrategique2024')}
+              placeholder={t('common.exPlanStrategique2024')}
               class="input input-bordered w-full"
               class:input-error={errors.title}
               bind:value={title}
@@ -191,7 +201,7 @@
       <div class="text-xs">Le Business Plan demandé n'existe pas ou a été supprimé.</div>
     </div>
     <div class="mt-4">
-      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')}>
+      <button class="btn btn-sm btn-outline" on:click={() => goto('/dashboard/business-plan')} aria-label="Action">
         <Icon name="arrow-left" size="sm" />
         {$_('common.actions.back')}
       </button>

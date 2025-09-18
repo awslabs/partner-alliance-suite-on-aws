@@ -5,13 +5,14 @@
   import { authActions } from '$lib/stores/auth';
   import { logger } from '$lib/utils/logger';
   import Icon from '../../../lib/components/ui/Icon.svelte';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
-  let loading = true;
-  let error = '';
+  let loading: boolean = true;
+  let error: string = '';
 
   onMount(async () => {
     try {
-      logger.debug($t('common.traitementDuCallbackD') + authentification...');
+      logger.debug(t('common.traitementDuCallbackD') + ' authentification...');
       
       // Gérer le callback de connexion
       const { user, tokens } = await authService.handleSigninCallback();
@@ -19,16 +20,21 @@
       // Mettre à jour le store d'authentification
       await authActions.completeSignIn(user, tokens);
       
-      logger.info($t('common.authentificationReussieRedirectionVersLeDashboard'));
+      logger.info(t('common.authentificationReussieRedirectionVersLeDashboard'));
       
       // Rediriger vers le dashboard
       await goto('/dashboard');
     } catch (err: any) {
-      logger.error($t('states.erreurLorsDuCallbackD') + authentification', err);
-      error = err.message || $t('states.erreurLorsDeL') + authentification';
+      logger.error('Erreur lors du callback d\'authentification', err);
+      error = err.message || 'Erreur lors de l\'authentification';
       loading = false;
     }
   });
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+
 </script>
 
 <svelte:head>
@@ -61,10 +67,11 @@
               </div>
               <div class="mt-4">
                 <div class="-mx-2 -my-1.5 flex">
-                  <button
+                  <button 
                     type="button"
                     class="bg-red-50 px-2 py-1.5 rounded-md text-sm font-medium text-red-800 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-red-50 focus:ring-red-600"
-                    on:click={() => goto('/login')}
+                    on:click={() => goto('/login')} 
+                    aria-label="Retour à la connexion"
                   >
                     Retour à la connexion
                   </button>

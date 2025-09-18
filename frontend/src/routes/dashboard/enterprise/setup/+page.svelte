@@ -2,23 +2,26 @@
   import { _ } from '$lib/i18n';
 
   import { onMount } from "svelte";
-  import { goto } from "$app/navigation";
+  import { goto } from '$app/navigation';
   import { page } from "$app/stores";
   import Icon from "$lib/components/ui/Icon.svelte";
   import PageHeader from "$lib/components/ui/PageHeader.svelte";
   import EnterpriseForm from "$lib/components/domains/enterprise/EnterpriseForm.svelte";
   import { createListActions } from "$lib/components/ui/ActionBar/contexts";
   import { enterpriseService } from "$lib/services/enterprise.service";
-  import { useEnterpriseGuard } from "$lib/utils/enterprise-guard";
+  import { EnterpriseGuard } from "$lib/utils/enterprise-guard";
   import type {
     CreateEnterpriseRequest,
     UpdateEnterpriseRequest,
   } from "$lib/types/enterprise.types";
   import { logger } from "$lib/utils/logger";
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   // État de la page
-  let saving = false;
+  let saving: boolean = false;
   let error: string | null = null;
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
 
   // Gestion des redirections
   let returnUrl: string | null = null;
@@ -26,12 +29,12 @@
 
   // Gestion IA globale
   let companyNameForAI = "";
-  let globalAILoading = false;
-  let showAIMessage = false;
+  let globalAILoading: boolean = false;
+  let showAIMessage: boolean = false;
   let prefilledData: any = null;
 
   // Services
-  const enterpriseGuard = useEnterpriseGuard();
+  const enterpriseGuard = EnterpriseGuard;
 
   // Variables réactives
   $: pageTitle = redirectMessage || "Configurer mon entreprise";
@@ -60,7 +63,7 @@
         return;
       }
     } catch (err) {
-      logger.warn($t('states.erreurVerificationEntrepriseExistante'), err as Error);
+      logger.warn(t('states.erreurVerificationEntrepriseExistante'), err as Error);
     }
   });
 
@@ -75,25 +78,25 @@
       error = null;
 
       const formData = event.detail;
-      logger.debug($t('common.creationEntreprise'), { name: formData.name });
+      logger.debug(t('common.creationEntreprise'), { name: formData.name });
 
       // Sauvegarder l'entreprise
       await enterpriseService.saveEnterprise(formData);
 
-      logger.info($t('states.entrepriseCreeeAvecSucces'));
+      logger.info(t('states.entrepriseCreeeAvecSucces'));
 
       // Gérer la redirection de retour si applicable
       if (returnUrl) {
         logger.debug("Redirection vers l'URL de retour:", { returnUrl });
-        await enterpriseGuard.handleReturnRedirect(returnUrl);
+        await enterpriseGuard.handleReturnRedirect();
         return;
       }
 
       // Sinon, rediriger vers la page principale
       await goto("/dashboard/enterprise");
     } catch (err: any) {
-      logger.error($t('states.erreurCreationEntreprise'), err);
-      error = err.message || $t('states.erreurLorsDeLaCreation');
+      logger.error(t('states.erreurCreationEntreprise'), err);
+      error = err.message || t('states.erreurLorsDeLaCreation');
     } finally {
       saving = false;
     }
@@ -114,7 +117,7 @@
     event: CustomEvent<{ companyName: string; data: any }>,
   ): void {
     const { companyName, data } = event.detail;
-    logger.info($t('common.prePeuplementIaReussi'), {
+    logger.info(t('common.prePeuplementIaReussi'), {
       companyName,
       fieldsCount: Object.keys(data).length,
     });
@@ -172,10 +175,10 @@
         const aiNotFoundFields: string[] = [];
 
         // Séparer les champs trouvés vs non trouvés
-        allFields.forEach((field) => {
+        allFields.forEach((field: any) => {
           const data = response.data;
-          let hasData = false;
-          let fieldValue = null;
+          let hasData: boolean = false;
+          let fieldValue: any = null;
 
           if (field === "revenue") {
             fieldValue = data?.estimatedRevenue;
@@ -204,14 +207,14 @@
 
         prefilledData = {
           name: companyNameForAI,
-          sector: response.data?.sector || "",
-          size: response.data?.size || "",
-          description: response.data?.description || "",
-          website: response.data?.website || "",
-          headquarters: response.data?.headquarters || "",
-          strategy: response.data?.strategy || "",
-          revenue: response.data?.estimatedRevenue?.toString() || "",
-          employeeCount: response.data?.estimatedEmployees?.toString() || "",
+          sector: response?.data.sector || "",
+          size: response?.data.size || "",
+          description: response?.data.description || "",
+          website: response?.data.website || "",
+          headquarters: response?.data.headquarters || "",
+          strategy: response?.data.strategy || "",
+          revenue: response?.data?.estimatedRevenue.toString() || "",
+          employeeCount: response?.data?.estimatedEmployees.toString() || "",
           aiGeneratedFields: aiFoundFields, // Champs trouvés par l'IA (bleu)
           aiNotFoundFields: aiNotFoundFields, // Champs non trouvés par l'IA (jaune)
         };
@@ -225,7 +228,7 @@
           responseData: response.data,
         });
 
-        logger.info($t('common.prePeuplementIaGlobalReussi'), {
+        logger.info(t('common.prePeuplementIaGlobalReussi'), {
           companyName: companyNameForAI,
           fieldsCount: prefilledData.aiGeneratedFields.length,
           foundFields: aiFoundFields,
@@ -233,15 +236,21 @@
         });
       } else {
         error =
-          response.error || $t('states.aucuneInformationTrouveePourCetteEntreprise');
+          response.error || t('states.aucuneInformationTrouveePourCetteEntreprise');
       }
     } catch (err: any) {
-      logger.error($t('states.erreurPrePeuplementIaGlobal'), err);
-      error = err.message || $t('states.erreurLorsDuPrePeuplementIa');
+      logger.error(t('states.erreurPrePeuplementIaGlobal'), err);
+      error = err.message || t('states.erreurLorsDuPrePeuplementIa');
     } finally {
       globalAILoading = false;
     }
   }
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+
 </script>
 
 <svelte:head>
@@ -271,10 +280,10 @@
     <div class="alert alert-error mb-6">
       <Icon name="x-circle" size="sm" />
       <div>
-        <h3 class="font-bold"></h3>
+        <h3 class="font-bold">Titre</h3>
         <div class="text-xs">{error}</div>
       </div>
-      <button class="btn btn-sm btn-ghost" on:click={() => (error = null)}>
+      <button class="btn btn-sm btn-ghost" on:click={() =>  (error = null)} aria-label="Action">
         <Icon name="x" size="xs" />
       </button>
     </div>
@@ -305,16 +314,16 @@
               id="company-name-ai"
               type="text"
               class="input input-bordered join-item flex-1"
-              placeholder={$t('forms.nomDeVotreEntreprise')}
+              placeholder={t('forms.nomDeVotreEntreprise')}
               bind:value={companyNameForAI}
               on:input={handleCompanyNameChange}
             />
 
-            <button
+            <button 
               class="btn btn-primary join-item gap-2 shadow-none"
               on:click={handleGlobalAIPopulate}
               disabled={!canUseGlobalAI || globalAILoading}
-            >
+              aria-label="Générer avec IA globale">
               {#if globalAILoading}
                 <span class="loading loading-spinner loading-sm"></span>
                 Génération...
@@ -339,9 +348,10 @@
             modifier selon vos besoins.
           </div>
         </div>
-        <button
+        <button 
           class="btn btn-sm btn-ghost"
-          on:click={() => (showAIMessage = false)}
+          on:click={() =>  (showAIMessage = false)} 
+          aria-label="Fermer le message"
         >
           <Icon name="x" size="xs" />
         </button>

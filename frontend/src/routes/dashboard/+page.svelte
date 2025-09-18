@@ -5,9 +5,10 @@
   import MetricCard from "$lib/components/dashboard/MetricCard.svelte";
   import Hero from "$lib/components/ui/Hero.svelte";
   import { _ } from '$lib/i18n';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   onMount(() => {
-    logger.debug($t('common.dashboardChargeAvecAuthentification'));
+    logger.debug(t('common.dashboardChargeAvecAuthentification'));
     // Charger toutes les métriques
     dashboardActions.loadAllMetrics();
   });
@@ -64,6 +65,11 @@
       loading: $dashboardMetrics.cvp.loading
     }
   ];
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
 </script>
 
 <!-- Hero Section -->

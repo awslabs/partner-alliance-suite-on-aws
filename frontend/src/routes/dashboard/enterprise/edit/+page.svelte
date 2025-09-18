@@ -13,11 +13,12 @@
     UpdateEnterpriseRequest
   } from '$lib/types/enterprise.types';
   import { logger } from '$lib/utils/logger';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   // État du composant
   let enterprise: Enterprise | null = null;
-  let loading = true;
-  let saving = false;
+  let loading: boolean = true;
+  let saving: boolean = false;
   let error: string | null = null;
 
   // Actions de la barre d'actions
@@ -26,14 +27,14 @@
   // Breadcrumb
   const breadcrumbItems = [
     { label: 'Dashboard', href: '/dashboard' },
-    { label: $t('common.monEntreprise'), href: '/dashboard/enterprise' },
+    { label: t('common.monEntreprise'), href: '/dashboard/enterprise' },
     { label: $_("common.actions.edit"), href: '/dashboard/enterprise/edit' }
   ];
 
   /**
    * Retour vers la page de détails
    */
-  function handleBack() {
+  function handleBack(): void {
     goto('/dashboard/enterprise');
   }
 
@@ -45,13 +46,13 @@
       loading = true;
       error = null;
       
-      logger.debug('Chargement de l);
+      logger.debug('Chargement de l\'entreprise');
       enterprise = await enterpriseService.getEnterprise();
       
-      logger.debug($t('common.entrepriseChargee'), { hasEnterprise: enterprise !== null });
+      logger.debug(t('common.entrepriseChargee'), { hasEnterprise: enterprise !== null });
     } catch (err) {
-      logger.error($t('states.erreurLorsDuChargementDeL') + entreprise:', err);
-      error = $t('common.impossibleDeChargerLesDonneesDeL') + entreprise';
+      logger.error('Erreur lors du chargement de l\'entreprise', err);
+      error = 'Impossible de charger les données de l\'entreprise';
     } finally {
       loading = false;
     }
@@ -60,24 +61,24 @@
   /**
    * Sauvegarde de l'entreprise
    */
-  async function handleSubmit(event: CustomEvent<CreateEnterpriseRequest | UpdateEnterpriseRequest>) {
+  async function handleSubmit(event: CustomEvent): Promise<void> {
     try {
       saving = true;
       error = null;
       
-      const formData = event.detail;
+      const formData = (event as CustomEvent<UpdateEnterpriseRequest>).detail;
       logger.debug('Sauvegarde de l\'entreprise');
       
       // Sauvegarder l'entreprise
       enterprise = await enterpriseService.saveEnterprise(formData);
       
-      logger.info($t('states.entrepriseSauvegardeeAvecSucces'));
+      logger.info(t('states.entrepriseSauvegardeeAvecSucces'));
       
       // Rediriger vers la page de détails
       goto('/dashboard/enterprise');
       
     } catch (err) {
-      logger.error($t('states.erreurLorsDeLaSauvegarde'), err);
+      logger.error(t('states.erreurLorsDeLaSauvegarde'), err);
       
       if (err instanceof Error) {
         // Gérer les erreurs de validation
@@ -97,9 +98,11 @@
   /**
    * Annulation des modifications
    */
-  function handleCancel() {
+  function handleCancel(): void {
     goto('/dashboard/enterprise');
   }
+
+
 </script>
 
 <svelte:head>

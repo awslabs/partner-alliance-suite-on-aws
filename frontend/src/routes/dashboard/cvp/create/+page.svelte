@@ -1,13 +1,14 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { goto } from "$app/navigation";
+  import { goto } from '$app/navigation';
   import CVPForm from "$lib/components/domains/cvp/CVPForm.svelte";
   import { cvpActions } from "$lib/stores/cvp";
   import { requireEnterprise } from "$lib/utils/enterprise-guard";
   import type { CreateCVPRequest } from "$lib/types/domains.types";
   import { _ } from '$lib/i18n';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
-  let loading = false;
+  let loading: boolean = false;
   let error: string | null = null;
 
   const handleCreate = async (
@@ -23,10 +24,10 @@
         // Rediriger vers la page de détail de la nouvelle CVP
         goto(`/dashboard/cvp/${newCVP.id}`);
       } else {
-        error = $_('domains.cvp.messages.createError') || $t('states.erreurLorsDeLaCreationDeLaCvp');
+        error = $_('domains.cvp.messages.createError') || t('states.erreurLorsDeLaCreationDeLaCvp');
       }
     } catch (err: any) {
-      error = err.message || $_('domains.cvp.messages.createError') || $t('states.erreurLorsDeLaCreationDeLaCvp');
+      error = err.message || $_('domains.cvp.messages.createError') || t('states.erreurLorsDeLaCreationDeLaCvp');
     } finally {
       loading = false;
     }
@@ -40,7 +41,7 @@
     // Vérifier que l'entreprise est configurée
     const hasEnterprise = await requireEnterprise(
       '/dashboard/cvp/create',
-      $_('domains.cvp.messages.configureEnterprise') || $t('actions.configurezVotreEntreprisePourCreerUneCvp')
+      $_('domains.cvp.messages.configureEnterprise') || t('actions.configurezVotreEntreprisePourCreerUneCvp')
     );
 
     if (!hasEnterprise) {
@@ -48,6 +49,11 @@
       return;
     }
   });
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let actions: any[] = [];
 </script>
 
 <svelte:head>

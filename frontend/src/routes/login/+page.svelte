@@ -1,18 +1,18 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { browser } from "$app/environment";
   import { redirectIfAuthenticated } from "$lib/stores/auth";
   import { logger } from "$lib/utils/logger";
   import LoginForm from "$lib/components/auth/LoginForm.svelte";
-  import { _, translate } from '$lib/i18n';
+  import { _, translate } from "$lib/i18n";
+  import { t } from "$lib/utils/temp-i18n";
 
   let unsubscribe: (() => void) | undefined;
 
   onMount(() => {
-    if (browser) {
+    if (typeof window !== 'undefined') {
       // Rediriger si déjà connecté
       unsubscribe = redirectIfAuthenticated();
-      logger.debug(translate('common.pageDeConnexionChargee'));
+      logger.debug(translate("common.pageDeConnexionChargee"));
     }
 
     return () => {
@@ -23,7 +23,7 @@
   });
 
   const handleLoginSuccess = () => {
-    logger.info(translate('common.connexionReussie'));
+    logger.info(translate("common.connexionReussie"));
   };
 </script>
 
@@ -31,6 +31,6 @@
   <title>Connexion - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
-<div class="bg-gray-800 min-h-screen flex items-center justify-center">
+<div class="bg-gray-800 min-h-screen-flex items-center-justify-center">
   <LoginForm on:success={handleLoginSuccess} />
 </div>

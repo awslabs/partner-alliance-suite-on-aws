@@ -10,10 +10,11 @@
   } from '$lib/stores/cvp';
   import type { UpdateCVPRequest } from '$lib/types/domains.types';
   import { _ } from '$lib/i18n';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   $: cvpId = $page.params.id;
 
-  let loading = false;
+  let loading: boolean = false;
   let error: string | null = null;
 
   onMount(() => {
@@ -36,10 +37,10 @@
         // Rediriger vers la page de détail
         goto(`/dashboard/cvp/${updatedCVP.id}`);
       } else {
-        error = $_('domains.cvp.messages.updateError') || $t('states.erreurLorsDeLaMiseAJourDeLaCvp');
+        error = $_('domains.cvp.messages.updateError') || t('states.erreurLorsDeLaMiseAJourDeLaCvp');
       }
     } catch (err: any) {
-      error = err.message || $_('domains.cvp.messages.updateError') || $t('states.erreurLorsDeLaMiseAJourDeLaCvp');
+      error = err.message || $_('domains.cvp.messages.updateError') || t('states.erreurLorsDeLaMiseAJourDeLaCvp');
     } finally {
       loading = false;
     }
@@ -52,11 +53,16 @@
       goto('/dashboard/cvp');
     }
   };
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let actions: any[] = [];
 </script>
 
 <svelte:head>
   <title>
-    {$selectedCVP ? $_('domains.cvp.edit.titleWithName').replace('{name}$t('domains.selectedcvpTitle') + domains.cvp.edit.title')} - Partner Alliance Suite on AWS
+    {$selectedCVP ? `Édition CVP - ${$selectedCVP.title}` : 'Édition CVP'} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
@@ -69,13 +75,13 @@
           <a href="/dashboard/cvp">{$_('navigation.plan.cvp')}</a>
         </li>
         {#if $selectedCVP}
-          <li><a href=$t('domains.dashboardCvpSelectedcvpId')>{$selectedCVP.title}</a></li>
+          <li><a href={t('domains.dashboardCvpSelectedcvpId')}>{$selectedCVP.title}</a></li>
         {/if}
         <li>{$_('domains.cvp.edit.title')}</li>
       </ul>
     </div>
     <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      {$selectedCVP ? $_('domains.cvp.edit.titleWithName').replace('{name}$t('domains.selectedcvpTitle') + domains.cvp.edit.title')}
+      {$selectedCVP ? $_('domains.cvp.edit.titleWithName').replace('{name}', $selectedCVP.title) : $_('domains.cvp.edit.title')}
     </h1>
     <h2 class="text-lg text-base-content/70 mt-2">
       {$_('domains.cvp.edit.subtitle')}
@@ -98,10 +104,10 @@
         <span>{error}</span>
       </div>
       <div class="error-actions">
-        <button class="btn btn-outline" on:click={() => goto('/dashboard/cvp')}>
+        <button class="btn btn-outline" on:click={() => goto('/dashboard/cvp')} aria-label="Action">
           {$_('domains.cvp.edit.backToList')}
         </button>
-        <button class="btn btn-primary" on:click={() => cvpActions.loadCVP(cvpId)}>
+        <button class="btn btn-primary" on:click={() => cvpActions.loadCVP(cvpId)} aria-label="Action">
           {$_('domains.cvp.edit.retry')}
         </button>
       </div>
@@ -119,8 +125,8 @@
     <div class="not-found-container">
       <div class="text-center py-16">
         <h2 class="text-2xl font-bold text-gray-900 mb-4">{$_('domains.cvp.edit.notFound')}</h2>
-        <p>{$_($t('domains.domainsCvpEditNotfounddescription'))}</p>
-        <button class="btn btn-primary" on:click={() => goto('/dashboard/cvp')}>
+        <p>{$_(t('domains.domainsCvpEditNotfounddescription'))}</p>
+        <button class="btn btn-primary" on:click={() => goto('/dashboard/cvp')} aria-label="Action">
           {$_('domains.cvp.edit.backToList')}
         </button>
       </div>

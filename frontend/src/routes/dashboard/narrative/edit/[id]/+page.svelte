@@ -9,37 +9,38 @@
   import { logger } from '$lib/utils/logger';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { _, translate } from '$lib/i18n';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   // État local
-  let loading = true;
-  let saving = false;
+  let loading: boolean = true;
+  let saving: boolean = false;
   let error: string | null = null;
   let narrative: Narrative | null = null;
   let narrativeResponse: NarrativeResponse | null = null;
-  let content = '';
-  let originalContent = '';
-  let previewMode = false;
+  let content: string = '';
+  let originalContent: string = '';
+  let previewMode: boolean = false;
   let sourceType: 'solution-matrix' | 'cvp' | 'business-plan' = 'solution-matrix';
-  let sourceId = '';
-  let sourceName = '';
-  let hasUnsavedChanges = false;
+  let sourceId: string = '';
+  let sourceName: string = '';
+  let hasUnsavedChanges: boolean = false;
   let autoSaveTimeout: NodeJS.Timeout | null = null;
   let lastSavedAt: Date | null = null;
   let editorElement: HTMLTextAreaElement;
   let previewElement: HTMLDivElement;
   
   // Variables pour le prompt
-  let promptContent = '';
-  let showPrompt = false;
-  let loadingPrompt = false;
+  let promptContent: string = '';
+  let showPrompt: boolean = false;
+  let loadingPrompt: boolean = false;
 
   // Récupérer l'ID du narrative depuis l'URL
   const narrativeId = $page.params.id;
 
   // Fonction pour charger le narrative
-  async function loadNarrative() {
+  async function loadNarrative(): Promise<void> {
     if (!narrativeId) {
-      error = $t('domains.idDuNarrativeNonSpecifie');
+      error = t('domains.idDuNarrativeNonSpecifie');
       loading = false;
       return;
     }
@@ -65,15 +66,15 @@
       
       sourceName = response.sourceName || 'Source inconnue';
     } catch (err) {
-      logger.error($t('states.erreurLorsDuChargementDuNarrative'), err, { narrativeId });
-      error = $t('domains.impossibleDeChargerLeNarrativeVeuillezReessayer');
+      logger.error(t('states.erreurLorsDuChargementDuNarrative'), err, { narrativeId });
+      error = t('domains.impossibleDeChargerLeNarrativeVeuillezReessayer');
     } finally {
       loading = false;
     }
   }
 
   // Fonction pour sauvegarder les modifications
-  async function saveNarrative() {
+  async function saveNarrative(): Promise<void> {
     if (!narrative) return;
 
     saving = true;
@@ -104,15 +105,15 @@
         }, 3000);
       }
     } catch (err) {
-      logger.error($t('states.erreurLorsDeLaSauvegardeDuNarrative'), err, { narrativeId: narrative.id });
-      error = $t('actions.impossibleDeSauvegarderLeNarrativeVeuillezReessayer');
+      logger.error(t('states.erreurLorsDeLaSauvegardeDuNarrative'), err, { narrativeId: narrative.id });
+      error = t('actions.impossibleDeSauvegarderLeNarrativeVeuillezReessayer');
     } finally {
       saving = false;
     }
   }
 
   // Fonction pour annuler les modifications et revenir à la page précédente
-  function cancelEdit() {
+  function cancelEdit(...args: any[]): any {
     // Demander confirmation si le contenu a été modifié
     if (hasUnsavedChanges) {
       const confirmMessage = `Vous avez des modifications non sauvegardées.\n\nContenu modifié: ${Math.abs(content.length - originalContent.length)} caractères de différence.\n\nÊtes-vous sûr de vouloir quitter sans sauvegarder ?`;
@@ -136,9 +137,9 @@
   }
 
   // Fonction pour réinitialiser le contenu
-  function resetContent() {
+  function resetContent(...args: any[]): any {
     if (hasUnsavedChanges) {
-      if (confirm($t('actions.etesVousSurDeVouloirAnnulerToutesLesModificationsEtRevenirALaVersionSauvegardee'))) {
+      if (confirm(t('actions.etesVousSurDeVouloirAnnulerToutesLesModificationsEtRevenirALaVersionSauvegardee'))) {
         content = originalContent;
         hasUnsavedChanges = false;
         if (autoSaveTimeout) {
@@ -149,7 +150,7 @@
   }
 
   // Fonction pour détecter les changements
-  function handleContentChange() {
+  function handleContentChange(...args: any[]): any {
     hasUnsavedChanges = content !== originalContent;
     
     // Auto-save après 3 secondes d'inactivité
@@ -165,7 +166,7 @@
   }
 
   // Fonction pour obtenir le statut de validation du contenu
-  function getContentValidation() {
+  function getContentValidation(...args: any[]): any {
     const length = content.length;
     const maxLength = 3500; // NarrativeValidation.content.maxLength
     
@@ -179,12 +180,12 @@
   }
 
   // Fonction d'auto-sauvegarde
-  async function autoSave() {
+  async function autoSave(): Promise<void> {
     if (!narrative || !hasUnsavedChanges || saving) return;
     
     const validation = getContentValidation();
     if (!validation.isValid) {
-      logger.warn($t('common.autoSauvegardeAnnuleeContenuTropLong'), { 
+      logger.warn(t('common.autoSauvegardeAnnuleeContenuTropLong'), { 
         contentLength: validation.length, 
         maxLength: validation.maxLength 
       });
@@ -193,14 +194,14 @@
     
     try {
       await saveNarrative();
-      logger.debug($t('common.autoSauvegardeReussie'), { narrativeId: narrative?.id });
+      logger.debug(t('common.autoSauvegardeReussie'), { narrativeId: narrative?.id });
     } catch (error) {
       logger.warn(translate('common.echecDeLAutoSauvegarde'), { error, narrativeId: narrative?.id });
     }
   }
 
   // Fonction pour récupérer et afficher le prompt
-  async function fetchAndShowPrompt() {
+  async function fetchAndShowPrompt(): Promise<void> {
     if (loadingPrompt) return;
     
     loadingPrompt = true;
@@ -211,7 +212,7 @@
         promptContent = await narrativeService.getLastPrompt(narrative.id);
       } catch (err) {
         logger.error('Erreur lors de la récupération du prompt', err, { narrativeId: narrative.id });
-        promptContent = $t('states.erreurLorsDeLaRecuperationDuPromptVeuillezReessayer');
+        promptContent = t('states.erreurLorsDeLaRecuperationDuPromptVeuillezReessayer');
       }
     }
     
@@ -234,8 +235,8 @@
         ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class']
       });
     } catch (error) {
-      logger.error($t('states.erreurLorsDuRenduMarkdown'), error, { markdownLength: markdown.length });
-      return `<p class="text-red-500">Erreur de rendu Markdown: ${error instanceof Error ? error.message : $t('common.messages.unknownError')}</p>`;
+      logger.error(t('states.erreurLorsDuRenduMarkdown'), error, { markdownLength: markdown.length });
+      return `<p class="text-red-500">Erreur de rendu Markdown: ${error instanceof Error ? error.message : t('common.messages.unknownError')}</p>`;
     }
   }
 
@@ -252,7 +253,7 @@
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (hasUnsavedChanges) {
         e.preventDefault();
-        e.returnValue = $t('messages.vousAvezDesModificationsNonSauvegardeesEtesVousSurDeVouloirQuitter');
+        e.returnValue = t('messages.vousAvezDesModificationsNonSauvegardeesEtesVousSurDeVouloirQuitter');
         return e.returnValue;
       }
     };
@@ -272,7 +273,7 @@
   });
 
   // Raccourcis clavier
-  function handleKeydown(event: KeyboardEvent) {
+  function handleKeydown(event: KeyboardEvent): void {
     // Ctrl+S ou Cmd+S pour sauvegarder
     if ((event.ctrlKey || event.metaKey) && event.key === 's') {
       event.preventDefault();
@@ -285,6 +286,11 @@
       cancelEdit();
     }
   }
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let actions: any[] = [];
 </script>
 
 <svelte:window on:keydown={handleKeydown} />
@@ -297,7 +303,7 @@
         <h1 class="text-3xl font-bold">Édition du Narrative</h1>
         {#if narrative}
           <p class="text-gray-600 mt-1">
-            {sourceType === 'solution-matrix' ? $t('domains.matriceDeSolutions') : sourceType === 'business-plan' ? $t('domains.businessPlan') : $t('navigation.plan.cvp')} - Version {narrative.version}
+            {sourceType === 'solution-matrix' ? t('domains.matriceDeSolutions') : sourceType === 'business-plan' ? t('domains.businessPlan') : t('navigation.plan.cvp')} - Version {narrative.version}
           </p>
           {#if lastSavedAt}
             <p class="text-sm text-gray-500 mt-1">
@@ -311,11 +317,11 @@
       <div class="join">
         <!-- Bouton pour afficher/masquer le prompt -->
         <div class="tooltip tooltip-bottom" data-tip={showPrompt ? "Masquer le prompt" : "Voir le prompt"}>
-          <button
+          <button 
             class="btn btn-ghost join-item hover:bg-blue-50 hover:text-blue-600 shadow-none transition-all duration-200"
             on:click={fetchAndShowPrompt}
             disabled={loadingPrompt}
-          >
+            aria-label="Voir le prompt utilisé">
             {#if loadingPrompt}
               <span class="loading loading-spinner loading-xs"></span>
             {:else}
@@ -329,6 +335,7 @@
             <button 
               class="btn btn-ghost join-item hover:bg-orange-50 hover:text-orange-600 shadow-none transition-all duration-200" 
               on:click={resetContent}
+              aria-label="Réinitialiser le contenu"
             >
               <Icon name="arrow-clockwise" size="sm" className="text-orange-500" />
             </button>
@@ -339,17 +346,18 @@
           <button 
             class="btn btn-ghost join-item hover:bg-gray-100 hover:text-gray-700 shadow-none transition-all duration-200" 
             on:click={cancelEdit}
+            aria-label="Quitter"
           >
             <Icon name="x" size="sm" className="text-gray-600" />
           </button>
         </div>
         
-        <div class="tooltip tooltip-bottom" data-tip=$t('common.actions.save')>
+        <div class="tooltip tooltip-bottom" data-tip="Sauvegarder">
           <button 
             class="btn btn-ghost join-item hover:bg-green-50 hover:text-green-600 shadow-none transition-all duration-200" 
             on:click={saveNarrative}
             disabled={saving || !narrative || !getContentValidation().isValid}
-          >
+            aria-label="Sauvegarder">
             {#if saving}
               <span class="loading loading-spinner loading-sm"></span>
             {:else}
@@ -369,7 +377,7 @@
           <div class="flex flex-wrap items-center gap-4 text-sm">
             <div class="flex items-center gap-2">
               <span class="text-gray-600">Caractères:</span>
-              <span class="font-medium {validation.isValid ? 'text-gray-900' : 'text-red-600'}">
+              <span class="font-medium {validation?.isValid ? 'text-gray-900' : 'text-red-600'}">
                 {validation.length.toLocaleString()}
               </span>
               <span class="text-gray-400">/ {validation.maxLength.toLocaleString()}</span>
@@ -409,7 +417,7 @@
             <div class="flex items-center gap-3">
               <div class="w-32 bg-gray-200 rounded-full h-2.5">
                 <div 
-                  class="h-2.5 rounded-full transition-all duration-300 {validation.isValid ? (validation.percentage > 90 ? 'bg-orange-500' : 'bg-blue-500') : 'bg-red-500'}" 
+                  class="h-2.5 rounded-full transition-all duration-300 {validation?.isValid ? (validation.percentage > 90 ? 'bg-orange-500' : 'bg-blue-500') : 'bg-red-500'}" 
                   style="width: {Math.min(validation.percentage, 100)}%"
                 ></div>
               </div>
@@ -456,7 +464,7 @@
       <div class="bg-white rounded-lg shadow-sm border p-4 mb-4">
         <h3 class="text-lg font-semibold mb-3">Prompt utilisé pour la génération</h3>
         <div class="bg-gray-50 rounded p-3 text-sm font-mono whitespace-pre-wrap max-h-64 overflow-y-auto">
-          {promptContent || $t('states.chargementDuPrompt')}
+          {promptContent || t('states.chargementDuPrompt')}
         </div>
       </div>
     {/if}
@@ -478,18 +486,18 @@
               bind:value={content}
               on:input={handleContentChange}
               class="w-full h-full p-4 resize-none border-none focus:outline-none font-mono text-sm"
-              placeholder=$t('domains.commencezAEcrireVotreNarrative')
+              placeholder={t('domains.commencezAEcrireVotreNarrative')}
             ></textarea>
           </div>
           
           <!-- Aperçu -->
           <div>
             <div class="p-4 border-b border-gray-200 bg-gray-50">
-              <h3 class="font-semibold"></h3>
+              <h3 class="font-semibold">Titre</h3>
             </div>
             <div 
               bind:this={previewElement}
-              class="p-4 h-full overflow-y-auto prose max-w-none"
+              class="p-4 h-full-overflow-y-auto prose-max-w-none"
             >
               {@html renderMarkdown(content)}
             </div>

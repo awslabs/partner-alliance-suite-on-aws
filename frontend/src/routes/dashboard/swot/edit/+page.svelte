@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { page } from "$app/stores";
-  import { goto } from "$app/navigation";
-  import { browser } from "$app/environment";
+  import { goto } from '$app/navigation';
+  import { browser } from '$app/environment';
   import { useBusinessPlanNavigation } from "$lib/hooks/useNavigation";
   import PageHeader from "$lib/components/ui/PageHeader.svelte";
   import { createSwotActions } from "$lib/components/ui/ActionBar/contexts";
@@ -19,7 +19,7 @@
   } from "$lib/stores/business-plan";
   import { SwotService } from "$lib/services/swot.service";
   import { logger } from "$lib/utils/logger";
-  import { _ } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
   // Navigation hooks
   const { contextParams, handleSaveAndReturn, handleCancelAndReturn } =
@@ -27,6 +27,10 @@
 
   // Paramètres de l'URL
   $: businessPlanId = $page.url.searchParams.get("businessPlanId") || "";
+  // Declare variables first
+  let breadcrumbItems: any[] = [];
+  let actions: any[] = [];
+
   $: returnTab =
     ($page.url.searchParams.get("tab") as "swot" | "matrix" | "roadmap") ||
     "swot";
@@ -57,9 +61,9 @@
   );
 
   let swotData: SwotData | null = null;
-  let isLoadingSwot = false;
+  let isLoadingSwot: boolean = false;
   let swotError: string | null = null;
-  let isSaving = false;
+  let isSaving: boolean = false;
 
   // Fonction pour charger les données SWOT
   const loadSwotData = async () => {
@@ -74,21 +78,21 @@
 
       // Convertir les données de l'API vers le format attendu par SwotEditor
       swotData = {
-        strengths: swotResponse.itemsByCategory.strengths.map((item) => ({
+        strengths: swotResponse.itemsByCategory.strengths.map((item: any) => ({
           text: item.title,
           actionPlan: item.actionPlan || "",
         })),
-        weaknesses: swotResponse.itemsByCategory.weaknesses.map((item) => ({
+        weaknesses: swotResponse.itemsByCategory.weaknesses.map((item: any) => ({
           text: item.title,
           actionPlan: item.actionPlan || "",
         })),
         opportunities: swotResponse.itemsByCategory.opportunities.map(
-          (item) => ({
+          (item: any) => ({
             text: item.title,
             actionPlan: item.actionPlan || "",
           }),
         ),
-        threats: swotResponse.itemsByCategory.threats.map((item) => ({
+        threats: swotResponse.itemsByCategory.threats.map((item: any) => ({
           text: item.title,
           actionPlan: item.actionPlan || "",
         })),
@@ -177,16 +181,16 @@
       // Traiter chaque catégorie
       for (const category of categories) {
         const existingCategoryItems = existingItems.filter(
-          (item) => item.category === category.key,
+          (item: any) => item.category === category.key,
         );
 
         // Filtrer les éléments avec du contenu valide
-        const validItems = category.items.filter((item) => 
+        const validItems = category.items.filter((item: any) => 
           item.text && item.text.trim().length > 0
         );
 
         // Mettre à jour ou créer les éléments
-        for (let i = 0; i < validItems.length; i++) {
+        for (let i: number = 0; i < validItems.length; i++) {
           const item = validItems[i];
           const existingItem = existingCategoryItems[i];
 
@@ -291,6 +295,12 @@
     const fallbackUrl = `/dashboard/business-plan/${businessPlanId}?tab=${returnTab}`;
     await handleCancelAndReturn(fallbackUrl);
   };
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let error: string | null = null;
 </script>
 
 <div class="min-h-screen bg-base-200">

@@ -1,15 +1,16 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
+  import { goto } from '$app/navigation';
   import PackagedOfferingForm from "$lib/components/domains/packaged-offerings/PackagedOfferingForm.svelte";
   import PageHeader from "$lib/components/ui/PageHeader.svelte";
   import { createPackagedOfferingActions } from "$lib/components/ui/ActionBar/contexts.js";
   import { _, translate } from '$lib/i18n';
   import { packagedOfferingsActions } from "$lib/stores/packaged-offerings";
   import type { CreatePackagedOfferingRequest } from "$lib/types/domains.types";
-  import { _ } from '$lib/i18n';
 
-  let loading = false;
+  let loading: boolean = false;
   let error: string | null = null;
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
 
   const handleCreate = async (
     event: CustomEvent<CreatePackagedOfferingRequest>,
@@ -57,6 +58,10 @@
     { label: $_('domains.packagedOfferings.title'), href: '/dashboard/packaged-offerings' },
     { label: $_('domains.packagedOfferings.create') }
   ];
+
+
+
+
 </script>
 
 <svelte:head>

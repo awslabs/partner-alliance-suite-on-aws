@@ -13,12 +13,13 @@
   } from '$lib/stores/packaged-offerings';
   import { logger } from '$lib/utils/logger';
   import { _, translate } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
   // Paramètres de la route
   $: offeringId = $page.params.id;
 
   // État local
-  let loading = false;
+  let loading: boolean = false;
   let error: string | null = null;
 
   // Charger l'offre au montage
@@ -69,6 +70,10 @@
     }
   };
 
+  // Declare variables first
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
+
   // Actions pour la barre d'actions
   $: actions = createPackagedOfferingActions('edit', {
     onBack: handleCancel,
@@ -79,11 +84,15 @@
   $: breadcrumbItems = [
     { label: 'Dashboard', href: '/dashboard' },
     { label: translate('common.offresPackagees'), href: '/dashboard/packaged-offerings' },
-    ...$currentPackagedOffering ? [
+    ...($currentPackagedOffering ? [
       { label: $currentPackagedOffering.name, href: `/dashboard/packaged-offerings/${$currentPackagedOffering.id}` }
-    ] : [],
+    ] : []),
     { label: translate('common.actions.edit') }
   ];
+
+
+
+
 </script>
 
 <svelte:head>

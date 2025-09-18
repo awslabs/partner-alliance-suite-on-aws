@@ -1,18 +1,19 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { goto } from "$app/navigation";
+    import { goto } from '$app/navigation';
     import { businessPlanStore } from "$lib/stores/business-plan";
     import { logger } from "$lib/utils/logger";
-    import { requireEnterprise } from "$lib/utils/enterprise-guard";
+  import { requireEnterprise } from "$lib/utils/enterprise-guard";
     import Icon from "$lib/components/ui/Icon.svelte";
     import Breadcrumb from "$lib/components/ui/Breadcrumb.svelte";
 
     let title = "";
     let date = new Date().toISOString().split("T")[0]; // Format YYYY-MM-DD
     let errors: { title?: string; date?: string } = {};
-    let isCreating = false;
+    let isCreating: boolean = false;
 
     import { _ } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
     const breadcrumbItems = [
         { label: $_('navigation.breadcrumbs.dashboard'), href: "/dashboard" },
@@ -70,7 +71,7 @@
         // Vérifier que l'entreprise est configurée
         const hasEnterprise = await requireEnterprise(
             '/dashboard/business-plan/create',
-            $t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
+            t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
         );
 
         if (!hasEnterprise) {
@@ -84,6 +85,12 @@
             titleInput.focus();
         }
     });
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let actions: any[] = [];
 </script>
 
 <svelte:head>
@@ -130,7 +137,7 @@
                                 type="text"
                                 class:input-error={errors.title}
                                 bind:value={title}
-                                placeholder={$t('common.exPlanStrategique2024AnalyseQ12024')}
+                                placeholder={t('common.exPlanStrategique2024AnalyseQ12024')}
                                 disabled={isCreating}
                             />
                         </label>
@@ -177,18 +184,20 @@
 
             <!-- Actions -->
             <div class="flex justify-end">
-                <button
+                <button 
                     type="button"
                     class="btn btn-outline mx-2"
                     on:click={handleCancel}
                     disabled={isCreating}
+                    aria-label={$_('common.actions.cancel')}
                 >
                     {$_('common.actions.cancel')}
                 </button>
-                <button
+                <button 
                     type="submit"
                     class="btn btn-primary shadow-none"
                     disabled={isCreating || !title.trim() || !date}
+                    aria-label={$_('common.actions.create')}
                 >
                     {#if isCreating}
                         <span class="loading loading-spinner loading-sm"></span>

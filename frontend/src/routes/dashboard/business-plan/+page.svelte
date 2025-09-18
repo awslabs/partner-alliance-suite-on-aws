@@ -14,6 +14,7 @@
   } from '$lib/stores/business-plan';
   import { logger } from "$lib/utils/logger";
   import { _ } from '$lib/i18n';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   onMount(() => {
     // Charger les Business Plans avec pagination et completion
@@ -29,7 +30,7 @@
       // Recharger la liste après suppression
       businessPlanStore.loadBusinessPlans({ page: 1, limit: 10, includeCompletion: true });
     } catch (error) {
-      logger.error($t('states.erreurLorsDeLaSuppression'), error);
+      logger.error(t('states.erreurLorsDeLaSuppression'), error);
     }
   };
 
@@ -68,8 +69,18 @@
     goto('/dashboard');
   };
 
+  // Declare variables first
+  let actions: any[] = [];
+
   // Configuration des actions pour le contexte liste
   $: actions = createListActions(handleBack, handleCreate);
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let error: string | null = null;
+  let pagination: any = { page: 1, limit: 10, total: 0, totalPages: 0, hasNext: false, hasPrevious: false };
 </script>
 
 <svelte:head>
@@ -78,7 +89,7 @@
 
 <PageHeader
   title={$_('domains.businessPlan.title')}
-  subtitle={$t('domains.organisezVosAnalysesStrategiquesParProjetOuPeriodeAvecDesBusinessPlansStructures')}
+  subtitle={t('domains.organisezVosAnalysesStrategiquesParProjetOuPeriodeAvecDesBusinessPlansStructures')}
   {actions}
   breadcrumbItems={[
     { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },

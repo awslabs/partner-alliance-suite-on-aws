@@ -16,11 +16,12 @@
   import { _ } from '$lib/i18n';
   import type { Enterprise } from '$lib/types/enterprise.types';
   import { logger } from '$lib/utils/logger';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   // État de la page
   let enterprise: Enterprise | null = null;
-  let loading = true;
-  let saving = false;
+  let loading: boolean = true;
+  let saving: boolean = false;
   let error: string | null = null;
 
 
@@ -29,6 +30,10 @@
 
   // Variables réactives
   $: hasEnterprise = enterprise !== null;
+  // Declare variables first
+  let breadcrumbItems: any[] = [];
+  let actions: any[] = [];
+
   $: pageTitle = hasEnterprise ? 'Mon entreprise' : 'Configurer mon entreprise';
   $: breadcrumbItems = [{ label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' }, { label: $_('domains.enterprise.title') }];
   $: actions = hasEnterprise ? createAdvancedEditActions(() => handleReload(), { backDisabled: loading }) : [];
@@ -57,10 +62,10 @@
       logger.debug('Chargement de l\'entreprise');
       enterprise = await enterpriseService.getEnterprise();
       
-      logger.debug($t('common.entrepriseChargee'), { hasEnterprise: enterprise !== null });
+      logger.debug(t('common.entrepriseChargee'), { hasEnterprise: enterprise !== null });
     } catch (err: any) {
-      logger.error($t('states.erreurChargementEntreprise'), err);
-      error = err.message || $t('states.erreurLorsDuChargementDeL') + entreprise';
+      logger.error(t('states.erreurChargementEntreprise'), err);
+      error = err.message || 'Erreur lors du chargement de l\'entreprise';
     } finally {
       loading = false;
     }
@@ -86,18 +91,18 @@
       error = null;
       
       console.log('🔄 Début réinitialisation service');
-      logger.debug($t('common.reinitialisationDeL') + entreprise');
+      logger.debug('Réinitialisation de l\'entreprise');
       await enterpriseService.resetEnterprise();
       
       console.log('🔄 Réinitialisation réussie, redirection vers setup');
       // Rediriger vers la page de setup
       await goto('/dashboard/enterprise/setup');
       
-      logger.info($t('states.entrepriseReinitialiseeAvecSucces'));
+      logger.info(t('states.entrepriseReinitialiseeAvecSucces'));
     } catch (err: any) {
       console.error('🔄 Erreur réinitialisation:', err);
-      logger.error($t('states.erreurReinitialisationEntreprise'), err);
-      error = err.message || $t('states.erreurLorsDeLaReinitialisation');
+      logger.error(t('states.erreurReinitialisationEntreprise'), err);
+      error = err.message || t('states.erreurLorsDeLaReinitialisation');
     } finally {
       saving = false;
     }
@@ -109,6 +114,10 @@
   async function handleReload(): Promise<void> {
     await loadEnterprise();
   }
+
+
+
+
 
 
 </script>
@@ -129,10 +138,10 @@
       <div class="alert alert-error mb-6">
         <Icon name="x-circle" size="sm" />
         <div>
-          <h3 class="font-bold"></h3>
+          <h3 class="font-bold">Titre</h3>
           <div class="text-xs">{error}</div>
         </div>
-        <button class="btn btn-sm btn-ghost" on:click={() => error = null}>
+        <button class="btn btn-sm btn-ghost" on:click={() => error = null} aria-label="Fermer l'erreur">
           <Icon name="x" size="xs" />
         </button>
       </div>
@@ -169,7 +178,7 @@
           <p class="text-gray-600 mb-4">
             Impossible de charger les informations de votre entreprise.
           </p>
-          <button class="btn btn-primary" on:click={handleReload}>
+          <button class="btn btn-primary" on:click={handleReload} aria-label="Réessayer">
             <Icon name="refresh" size="sm" />
             Réessayer
           </button>

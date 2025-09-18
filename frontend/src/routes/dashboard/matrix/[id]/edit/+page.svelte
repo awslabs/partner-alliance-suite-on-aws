@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
-  import { MatrixEditor } from '$lib/components/solution-matrix';
+  import MatrixEditor from '$lib/components/solution-matrix/MatrixEditor.svelte';
   import { solutionMatrixStore, currentMatrix, isLoading, matrixError } from '$lib/stores/solution-matrix';
   import { NavigationContextService, type NavigationContext } from '$lib/services/navigation-context.service';
   import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
@@ -12,11 +12,12 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import type { ActionConfig } from '$lib/components/ui/ActionBar/types';
   import { _, translate } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
   $: matrixId = $page.params.id;
   $: currentUrl = $page.url.href;
 
-  let loading = false;
+  let loading: boolean = false;
   let error: string | null = null;
   let returnContext: NavigationContext | null = null;
   let businessPlanName: string = translate('domains.businessPlan'); // Valeur par défaut
@@ -25,7 +26,7 @@
   let localName: string = '';
   let localDescription: string = '';
   let localStatus: 'draft' | 'published' | 'archived' = 'draft';
-  let isInitialized = false;
+  let isInitialized: boolean = false;
 
   // Synchroniser les champs locaux avec le store une seule fois au chargement
   $: if ($currentMatrix && !isInitialized) {
@@ -49,7 +50,7 @@
     }
   });
 
-  async function handleSave() {
+  async function handleSave(...args: any[]): Promise<void> {
     if (!$currentMatrix) return;
 
     loading = true;
@@ -93,7 +94,7 @@
     }
   }
 
-  function handleMatrixCancel() {
+  function handleMatrixCancel(...args: any[]): any {
     // If we have a return context, go back to Business Plan
     if (returnContext) {
       NavigationContextService.handleReturn(returnContext);
@@ -107,7 +108,7 @@
     }
   }
 
-  async function loadBusinessPlanName(businessPlanId: string) {
+  async function loadBusinessPlanName(businessPlanId: string): Promise<void> {
     try {
       const businessPlan = await BusinessPlanService.getById(businessPlanId);
       businessPlanName = businessPlan.title || translate('domains.businessPlan');
@@ -138,6 +139,7 @@
       testId: 'matrix-save-action'
     }
   ] as ActionConfig[];
+
 </script>
 
 <svelte:head>
@@ -183,11 +185,11 @@
           </div>
         </div>
         <div class="flex justify-center gap-4 mt-6">
-          <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')}>
+          <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')} aria-label="Action">
             <Icon name="arrow-left" size="sm" />
             Retour à la liste
           </button>
-          <button class="btn btn-outline" on:click={() => solutionMatrixStore.loadMatrix(matrixId)}>
+          <button class="btn btn-outline" on:click={() => solutionMatrixStore.loadMatrix(matrixId)} aria-label="Action">
             <Icon name="arrow-clockwise" size="sm" />
             Réessayer
           </button>
@@ -276,7 +278,7 @@
           <h3 class="text-xl font-semibold text-gray-900 mb-2">Matrice non trouvée</h3>
           <p class="text-gray-600 mb-6">La matrice de solutions que vous tentez de modifier n'existe pas ou a été supprimée.</p>
           <div class="mt-4">
-            <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')}>
+            <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')} aria-label="Action">
               <Icon name="arrow-left" size="sm" />
               Retour à la liste
             </button>

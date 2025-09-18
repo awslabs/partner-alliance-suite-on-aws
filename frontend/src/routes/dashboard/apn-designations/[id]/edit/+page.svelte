@@ -13,12 +13,18 @@
   import { createEditActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from "$lib/utils/logger";
   import Icon from '$lib/components/ui/Icon.svelte';
+  import { $t as t } from '$lib/utils/temp-i18n';
+
+  // Declare variables first
+  let designationId: string;
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
 
   // ID de la désignation depuis l'URL
   $: designationId = $page.params.id;
 
-  let saveLoading = false;
-  let loading = false;
+  let saveLoading: boolean = false;
+  let loading: boolean = false;
   let error: string | null = null;
   let formRef: ApnDesignationForm;
 
@@ -30,7 +36,7 @@
 
   // Recharger les données quand l'ID change (navigation)
   $: if (designationId) {
-    logger.debug($t('states.rechargementDeLaDesignation'), { designationId });
+    logger.debug(t('states.rechargementDeLaDesignation'), { designationId });
     loadDesignation(designationId);
   }
 
@@ -41,8 +47,8 @@
       error = null;
       await apnDesignationsActions.loadApnDesignation(id);
     } catch (err: any) {
-      logger.error($t('states.erreurChargementDesignation'), err);
-      error = err.message || $t('states.erreurLorsDuChargementDeLaDesignation');
+      logger.error(t('states.erreurChargementDesignation'), err);
+      error = err.message || t('states.erreurLorsDuChargementDeLaDesignation');
     } finally {
       loading = false;
     }
@@ -73,13 +79,13 @@
     saveLoading = true;
 
     try {
-      logger.debug($t('common.miseAJourDeLaDesignation'), { designationId, data: event.detail.data });
+      logger.debug(t('common.miseAJourDeLaDesignation'), { designationId, data: event.detail.data });
       
       // En mode édition, on sait que c'est un UpdateAPNDesignationRequest
       const updateData = event.detail.data as UpdateAPNDesignationRequest;
       const updatedDesignation = await apnDesignationsActions.updateApnDesignation(designationId, updateData);
       
-      logger.debug($t('common.designationMiseAJour'), { updatedDesignation });
+      logger.debug(t('common.designationMiseAJour'), { updatedDesignation });
       
       if (updatedDesignation) {
         // Recharger la désignation pour s'assurer d'avoir les dernières données
@@ -89,7 +95,7 @@
         goto(`/dashboard/apn-designations/${updatedDesignation.id}`);
       }
     } catch (err: any) {
-      logger.error($t('states.erreurMiseAJour'), err);
+      logger.error(t('states.erreurMiseAJour'), err);
       // L'erreur sera gérée par le store
     } finally {
       saveLoading = false;
@@ -106,27 +112,32 @@
   // Configuration du breadcrumb
   $: breadcrumbItems = [
     { label: 'Dashboard', href: '/dashboard' },
-    { label: $t('common.designationsApn'), href: '/dashboard/apn-designations' },
-    ...$selectedApnDesignation ? [
+    { label: t('common.designationsApn'), href: '/dashboard/apn-designations' },
+    ...($selectedApnDesignation ? [
       { 
         label: $selectedApnDesignation.nom, 
         href: `/dashboard/apn-designations/${$selectedApnDesignation.id}` 
       }
-    ] : [],
-    { label: $t('common.actions.edit') }
+    ] : []),
+    { label: t('common.actions.edit') }
   ];
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let designation: any = null;
 </script>
 
 <svelte:head>
   <title>
     {$selectedApnDesignation ? `Modifier ${$selectedApnDesignation.nom}` : 'Modifier désignation'} - Partner Alliance Suite on AWS
   </title>
-  <meta name="description" content=$t('actions.modifierUneDesignationApnExistante') />
+  <meta name="description" content={t('actions.modifierUneDesignationApnExistante')} />
 </svelte:head>
 
 <PageHeader 
   title={$selectedApnDesignation ? `Modifier ${$selectedApnDesignation.nom}` : 'Modifier la désignation APN'}
-  subtitle={$t('states.modifiezLesInformationsDeLaDesignationApn')}
+  subtitle={t('states.modifiezLesInformationsDeLaDesignationApn')}
   {actions}
   {breadcrumbItems}
 />

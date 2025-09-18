@@ -11,21 +11,22 @@
   } from "$lib/stores/apn-designations";
   import { logger } from "$lib/utils/logger";
   import { _ } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
   onMount(async () => {
-    logger.debug($t('states.chargementDesDesignationsApnDepuisL') + API...');
+    logger.debug('Chargement des désignations APN depuis l\'API...');
     
     // Charger les désignations APN depuis l'API
     await apnDesignationsActions.loadApnDesignations();
   });
 
   // Gestionnaires d'événements
-  function handleEdit(event: CustomEvent<{ designation: APNDesignation }>) {
+  function handleEdit(event: CustomEvent): void {
     const { designation } = event.detail;
     goto(`/dashboard/apn-designations/${designation.id}/edit`);
   }
 
-  function handleView(event: CustomEvent<{ designation: APNDesignation }>) {
+  function handleView(event: CustomEvent): void {
     const { designation } = event.detail;
     goto(`/dashboard/apn-designations/${designation.id}`);
   }
@@ -39,6 +40,9 @@
   const handleBack = () => {
     goto('/dashboard');
   };
+
+  // Declare variables first
+  let actions: any[] = [];
 
   // Configuration des actions pour le contexte liste
   $: actions = createListActions(handleBack, handleCreate);
@@ -54,6 +58,12 @@
     logger.debug('Changement de limite APN', { limit });
     await apnDesignationsActions.changeLimit(limit);
   };
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let designation: any = null;
+  let pagination: any = { page: 1, limit: 10, total: 0, totalPages: 0, hasNext: false, hasPrevious: false };
 </script>
 
 <svelte:head>

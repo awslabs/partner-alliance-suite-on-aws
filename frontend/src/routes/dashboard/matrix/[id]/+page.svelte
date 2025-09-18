@@ -13,12 +13,13 @@
   import MatrixExportButton from '$lib/components/matrix/MatrixExportButton.svelte';
   import { _, translate } from '$lib/i18n';
 
+
   // Paramètres
   $: matrixId = $page.params.id;
 
   // État
   let matrix: SolutionMatrix | null = null;
-  let isLoading = false;
+  let isLoading: boolean = false;
   let error: string | null = null;
 
   // Charger la matrice
@@ -55,7 +56,7 @@
   };
 
   // Suppression de la matrice
-  let deleteLoading = false;
+  let deleteLoading: boolean = false;
   const handleDelete = async () => {
     if (!matrix || !confirm($_('domains.solutionMatrix.messages.deleteConfirm'))) return;
     
@@ -97,6 +98,7 @@
   onMount(() => {
     loadMatrix();
   });
+
 </script>
 
 <svelte:head>
@@ -111,7 +113,7 @@
   <div class="container mx-auto px-4 py-8">
     <ErrorMessage message={error} />
     <div class="mt-4">
-      <button class="btn btn-outline" on:click={loadMatrix}>
+      <button class="btn btn-outline" on:click={loadMatrix} aria-label={$_('domains.solutionMatrix.messages.retry')}>
         <Icon name="arrow-clockwise" size="sm" />
         {$_('domains.solutionMatrix.messages.retry')}
       </button>
@@ -182,14 +184,14 @@
                         {#if cell?.content?.customTexts && cell.content.customTexts.length > 0}
                           <div class="text-sm">{cell.content.customTexts[0].text}</div>
                         {/if}
-                        {#if cell?.content?.linkedReferences?.length > 0}
+                        {#if cell?.content?.linkedReferences.length > 0}
                           <div class="text-xs text-blue-600">
-                            {cell.content.linkedReferences.length} {$_('domains.solutionMatrix.detail.references')}
+                            {cell.content.linkedReferences.length} {translate('domains.solutionMatrix.detail.references')}
                           </div>
                         {/if}
                         {#if cell?.content?.linkedOfferings?.length > 0}
                           <div class="text-xs text-green-600">
-                            {cell.content.linkedOfferings.length} {$_('domains.solutionMatrix.detail.offerings')}
+                            {cell.content.linkedOfferings.length} {translate('domains.solutionMatrix.detail.offerings')}
                           </div>
                         {/if}
                       </td>
@@ -213,7 +215,11 @@
             <div class="mt-4">
               <p class="font-medium">{matrix.roadmap.workstreams.length} {$_('domains.solutionMatrix.detail.workstreams')}</p>
               <div class="mt-2">
-                <button class="btn btn-sm btn-outline" on:click={handleRoadmap}>
+                <button 
+                  class="btn btn-sm btn-outline" 
+                  on:click={handleRoadmap} 
+                  aria-label="Voir la roadmap complète"
+                >
                   <Icon name="calendar" size="sm" />
                   {$_('domains.solutionMatrix.detail.viewFullRoadmap')}
                 </button>
@@ -231,7 +237,7 @@
       <h3 class="text-lg font-medium text-gray-900 mb-2">{$_('domains.solutionMatrix.messages.matrixNotFound')}</h3>
       <p class="text-gray-500 mb-4">{$_('domains.solutionMatrix.messages.matrixNotFoundDescription')}</p>
       <div class="mt-4">
-        <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')}>
+        <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')} aria-label="Action">
           <Icon name="arrow-left" size="sm" />
           {$_('domains.solutionMatrix.messages.backToMatrices')}
         </button>

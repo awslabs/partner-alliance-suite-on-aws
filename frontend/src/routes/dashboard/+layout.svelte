@@ -1,10 +1,11 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { browser } from "$app/environment";
+  import { browser } from '$app/environment';
   import { requireAuth, authActions, currentUser } from "$lib/stores/auth";
   import { page } from "$app/stores";
   import { _ } from '$lib/i18n';
   import NavbarLanguageSelector from "$lib/components/ui/NavbarLanguageSelector.svelte";
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   let unsubscribe: (() => void) | undefined;
 
@@ -75,6 +76,10 @@
   $: isPlanActive = planItems.some(item => currentPath.startsWith(item.href));
 
   $: currentPath = $page.url.pathname;
+
+
+
+
 </script>
 
 <svelte:head>
@@ -98,7 +103,7 @@
             <img
               class="size-8"
               src="/logo.png"
-              alt=$t('domains.dashboard.hero.title')
+              alt={t('domains.dashboard.hero.title')}
             />
           </div>
           <span class="rounded-md px-3 py-2 text-sm font-medium text-white"
@@ -206,9 +211,10 @@
             <NavbarLanguageSelector />
             
             <!-- Bouton de déconnexion -->
-            <button
-              on:click={() => authActions.signOut()}
+            <button 
+              on:click={() => authActions.signOut()} 
               class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer"
+              aria-label={$_('common.actions.logout')}
               role="menuitem"
               tabindex="-1"
               id="user-menu-item-2">{$_('common.actions.logout')}</button

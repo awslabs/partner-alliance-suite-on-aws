@@ -16,11 +16,17 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { createDetailActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from "$lib/utils/logger";
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   // État local
   let designation: APNDesignation | null = null;
-  let loading = true;
+  let loading: boolean = true;
   let error: string | null = null;
+
+  // Variable declarations
+  let designationId: string;
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
 
   // ID de la désignation depuis l'URL
   $: designationId = $page.params.id;
@@ -38,7 +44,7 @@
 
   // Recharger les données quand l'ID change (navigation)
   $: if (designationId) {
-    logger.debug($t('states.rechargementDeLaDesignation'), { designationId });
+    logger.debug(t('states.rechargementDeLaDesignation'), { designationId });
     loadDesignation(designationId);
   }
 
@@ -48,14 +54,14 @@
   });
 
   // Charger une désignation spécifique
-  async function loadDesignation(id: string) {
+  async function loadDesignation(...args: any[]): Promise<void> {
     try {
       loading = true;
       error = null;
-      await apnDesignationsActions.loadApnDesignation(id);
+      await apnDesignationsActions.loadApnDesignation(designationId);
     } catch (err) {
-      logger.error($t('states.erreurChargementDesignation'), err);
-      error = err instanceof Error ? err.message : $t('states.erreurLorsDuChargementDeLaDesignation');
+      logger.error(t('states.erreurChargementDesignation'), err);
+      error = err instanceof Error ? err.message : t('states.erreurLorsDuChargementDeLaDesignation');
     } finally {
       loading = false;
     }
@@ -73,7 +79,7 @@
   };
 
   // État de chargement pour la suppression
-  let deleteLoading = false;
+  let deleteLoading: boolean = false;
 
   const handleDelete = async () => {
     if (!designation) return;
@@ -86,7 +92,7 @@
         await apnDesignationsActions.deleteApnDesignation(designation.id);
         goto('/dashboard/apn-designations');
       } catch (err) {
-        logger.error($t('states.erreurSuppression'), err);
+        logger.error(t('states.erreurSuppression'), err);
         error = err instanceof Error ? err.message : 'Erreur lors de la suppression';
       } finally {
         deleteLoading = false;
@@ -105,11 +111,11 @@
   // Configuration du breadcrumb
   $: breadcrumbItems = [
     { label: 'Dashboard', href: '/dashboard' },
-    { label: $t('common.designationsApn'), href: '/dashboard/apn-designations' },
+    { label: t('common.designationsApn'), href: '/dashboard/apn-designations' },
     { 
       label: designation 
         ? designation.nom 
-        : $t('common.detail') 
+        : t('common.detail') 
     }
   ];
 
@@ -140,23 +146,28 @@
   }
 
   function formatDate(dateString?: string): string {
-    return 'Error message';
-  });
-    } catch {
-      return $t('common.forms.invalidDate');
+    try {
+      if (!dateString) return t('common.forms.noDate');
+      return new Date(dateString).toLocaleDateString();
+    } catch (error) {
+      return t('common.forms.invalidDate');
     }
   }
+
+
+
+
 </script>
 
 <svelte:head>
   <title>
     {designation ? `${designation.nom} - Désignations APN` : 'Désignation APN'} - Partner Alliance Suite on AWS
   </title>
-  <meta name="description" content=$t('common.detailsDUneDesignationAwsPartnerNetwork') />
+  <meta name="description" content={t('common.detailsDUneDesignationAwsPartnerNetwork')} />
 </svelte:head>
 
 <PageHeader 
-  title={$t('common.detailsDeLaDesignationApn')}
+  title={t('common.detailsDeLaDesignationApn')}
   {actions}
   {breadcrumbItems}
 />
@@ -177,12 +188,14 @@
         </div>
       </div>
       <div class="error-actions">
-        <button class="btn btn-outline" on:click={handleBack}>
+        <button class="btn btn-outline" on:click={handleBack} aria-label="Retour à la liste">
+          <Icon name="arrow-left" size="sm" />
           Retour à la liste
         </button>
-        <button
+        <button 
           class="btn btn-primary"
-          on:click={() => loadDesignation(designationId)}
+          on:click={() => loadDesignation(designationId)} 
+          aria-label="Réessayer"
         >
           Réessayer
         </button>
@@ -334,7 +347,7 @@
         </div>
         <h3>Désignation APN non trouvée</h3>
         <p>La désignation APN demandée n'existe pas ou a été supprimée.</p>
-        <button class="btn btn-primary" on:click={handleBack}>
+        <button class="btn btn-primary" on:click={handleBack} aria-label="Retour à la liste">
           Retour à la liste
         </button>
       </div>

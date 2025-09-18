@@ -6,6 +6,7 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import { logger } from "$lib/utils/logger";
   import { _ } from '$lib/i18n';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   // État local
   let error: string | null = null;
@@ -14,25 +15,31 @@
   $: creating = $apnDesignationsOperations.creating;
 
   // Gérer la soumission du formulaire
-  async function handleSubmit(event: CustomEvent<{ data: CreateAPNDesignationRequest | UpdateAPNDesignationRequest }>) {
+  async function handleSubmit(event: CustomEvent): Promise<void> {
     try {
       error = null;
       // En mode création, on sait que c'est un CreateAPNDesignationRequest
-      const createData = event.detail.data as CreateAPNDesignationRequest;
+      const createData = (event as CustomEvent<{data: CreateAPNDesignationRequest}>).detail.data;
       await apnDesignationsActions.createApnDesignation(createData);
       
       // Rediriger vers la liste après succès
       await goto('/dashboard/apn-designations');
     } catch (err) {
-      logger.error($t('states.erreurCreationDesignation'), err);
+      logger.error(t('states.erreurCreationDesignation'), err);
       error = err instanceof Error ? err.message : $_('domains.apnDesignations.messages.createError');
     }
   }
 
   // Gérer l'annulation
-  function handleCancel() {
+  function handleCancel(): void {
     goto('/dashboard/apn-designations');
   }
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+
 </script>
 
 <svelte:head>

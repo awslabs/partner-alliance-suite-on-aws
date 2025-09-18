@@ -1,5 +1,6 @@
 import { browser } from '$app/environment';
 import { authActions } from '$lib/stores/auth';
+  import { t } from '$lib/utils/temp-i18n';
 
 export const load = async () => {
   if (browser) {

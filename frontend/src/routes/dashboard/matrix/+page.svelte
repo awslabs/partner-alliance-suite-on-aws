@@ -10,11 +10,14 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { createMatrixActions } from '$lib/components/ui/ActionBar/contexts.js';
   import { _, translate } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
   // État
   let matrices: SolutionMatrix[] = [];
-  let isLoading = false;
+  let isLoading: boolean = false;
   let error: string | null = null;
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
 
   // Charger les matrices
   const loadMatrices = async () => {
@@ -57,6 +60,10 @@
   onMount(() => {
     loadMatrices();
   });
+
+
+
+
 </script>
 
 <svelte:head>
@@ -79,7 +86,7 @@
   {:else if error}
     <ErrorMessage message={error} />
     <div class="mt-4">
-      <button class="btn btn-outline" on:click={loadMatrices}>
+      <button class="btn btn-outline" on:click={loadMatrices} aria-label={$_('domains.solutionMatrix.messages.retry')}>
         <Icon name="arrow-clockwise" size="sm" />
         {$_('domains.solutionMatrix.messages.retry')}
       </button>
@@ -90,7 +97,7 @@
       <h3 class="text-lg font-medium text-gray-900 mb-2">{$_('domains.solutionMatrix.messages.noMatricesFound')}</h3>
       <p class="text-gray-500 mb-4">{$_('domains.solutionMatrix.messages.createFirstMatrix')}</p>
       <div class="mt-4">
-        <button class="btn btn-primary" on:click={handleCreate}>
+        <button class="btn btn-primary" on:click={handleCreate} aria-label={$_('domains.solutionMatrix.messages.createMatrix')}>
           <Icon name="plus" size="sm" />
           {$_('domains.solutionMatrix.messages.createMatrix')}
         </button>
@@ -112,7 +119,8 @@
             <div class="card-actions justify-end mt-4">
               <button 
                 class="btn btn-sm btn-outline"
-                on:click={() => handleEdit(matrix.id)}
+                on:click={() => handleEdit(matrix.id)} 
+                aria-label="Modifier la matrice"
               >
                 <Icon name="pencil" size="sm" />
                 {$_('domains.solutionMatrix.messages.modify')}

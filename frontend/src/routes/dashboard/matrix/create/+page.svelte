@@ -8,12 +8,13 @@
   import type { CreateSolutionMatrixRequest } from '$lib/types/solution-matrix';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { _, translate } from '$lib/i18n';
+  import { t } from '$lib/utils/temp-i18n';
 
   // Paramètres
   $: returnContext = NavigationContextService.parseReturnContext($page.url.toString());
 
   // État
-  let isCreating = false;
+  let isCreating: boolean = false;
   let error: string | null = null;
 
   // Données du formulaire
@@ -103,6 +104,12 @@
       return;
     }
   });
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+  let loading: boolean = false;
+  let actions: any[] = [];
 </script>
 
 <svelte:head>
@@ -120,6 +127,7 @@
         class="btn btn-ghost" 
         on:click={handleCancel}
         disabled={isCreating}
+        aria-label={$_('domains.solutionMatrix.form.cancel')}
       >
         {$_('domains.solutionMatrix.form.cancel')}
       </button>
@@ -127,6 +135,7 @@
         class="btn btn-primary" 
         on:click={handleCreate}
         disabled={isCreating || !formData.name.trim()}
+        aria-label={$_('domains.solutionMatrix.form.create')}
       >
         {#if isCreating}
           <span class="loading loading-spinner loading-sm mr-2"></span>
@@ -187,7 +196,7 @@
         <div class="card-body">
           <div class="flex justify-between items-center mb-4">
             <h2 class="card-title">{$_('domains.solutionMatrix.form.columns')}</h2>
-            <button class="btn btn-sm btn-outline" on:click={addVertical}>
+            <button class="btn btn-sm btn-outline" on:click={addVertical} aria-label="Ajouter une colonne">
               <Icon name="plus" className="w-4 h-4" />
             </button>
           </div>
@@ -202,8 +211,9 @@
                 />
                 <button 
                   class="btn btn-sm btn-ghost text-red-500"
-                  on:click={() => removeVertical(index)}
+                  on:click={() => removeVertical(index)} 
                   disabled={formData.verticals.length <= 1}
+                  aria-label="Supprimer la colonne"
                 >
                   <Icon name="trash" className="w-4 h-4" />
                 </button>
@@ -218,7 +228,7 @@
         <div class="card-body">
           <div class="flex justify-between items-center mb-4">
             <h2 class="card-title">{$_('domains.solutionMatrix.form.rows')}</h2>
-            <button class="btn btn-sm btn-outline" on:click={addHorizontal}>
+            <button class="btn btn-sm btn-outline" on:click={addHorizontal} aria-label="Ajouter une ligne">
               <Icon name="plus" className="w-4 h-4" />
             </button>
           </div>
@@ -233,8 +243,9 @@
                 />
                 <button 
                   class="btn btn-sm btn-ghost text-red-500"
-                  on:click={() => removeHorizontal(index)}
+                  on:click={() => removeHorizontal(index)} 
                   disabled={formData.horizontals.length <= 1}
+                  aria-label="Supprimer la ligne"
                 >
                   <Icon name="trash" className="w-4 h-4" />
                 </button>

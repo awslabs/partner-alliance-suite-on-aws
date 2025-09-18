@@ -7,6 +7,8 @@
 <script lang="ts">
   // Pas de logique spécifique pour le moment
   // Ce layout peut être étendu plus tard si nécessaire
+
+
 </script>
 
 <slot />

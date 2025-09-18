@@ -11,17 +11,7 @@
   import { createRoadmapActions } from '$lib/components/ui/ActionBar/contexts.js';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { _, translate } from '$lib/i18n';
-    import { t } from 'svelte-i18n';
-    import { t } from 'svelte-i18n';
-    import { t } from 'svelte-i18n';
-    import { t } from 'svelte-i18n';
-    import { t } from 'svelte-i18n';
-    import { t } from 'svelte-i18n';
-    import { t } from 'svelte-i18n';
-    import { t } from 'svelte-i18n';
-    import { t } from 'svelte-i18n';
-    import { t } from 'svelte-i18n';
-    import { t } from 'svelte-i18n';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   // Paramètres
   $: matrixId = $page.params.id;
@@ -29,9 +19,9 @@
 
   // État
   let matrix: SolutionMatrix | null = null;
-  let isLoading = false;
+  let isLoading: boolean = false;
   let error: string | null = null;
-  let isCreating = false;
+  let isCreating: boolean = false;
 
   // Données du formulaire
   let formData = {
@@ -48,10 +38,10 @@
 
     try {
       matrix = await SolutionMatrixService.getById(matrixId);
-      logger.info($t('domains.matriceChargeePourCreationRoadmap'), { matrixId });
+      logger.info(t('domains.matriceChargeePourCreationRoadmap'), { matrixId });
     } catch (err) {
-      logger.error($t('states.erreurLorsDuChargementDeLaMatrice'), err, { matrixId });
-      error = $t('domains.impossibleDeChargerLaMatrice');
+      logger.error(t('states.erreurLorsDuChargementDeLaMatrice'), err, { matrixId });
+      error = t('domains.impossibleDeChargerLaMatrice');
     } finally {
       isLoading = false;
     }
@@ -70,7 +60,7 @@
         endQuarter: formData.endQuarter
       });
 
-      logger.info($t('domains.roadmapCreee'), { matrixId: matrix.id });
+      logger.info(t('domains.roadmapCreee'), { matrixId: matrix.id });
       
       // Retourner au contexte précédent ou à la roadmap
       if (returnContext) {
@@ -79,8 +69,8 @@
         await goto(`/dashboard/matrix/${matrix.id}/roadmap`);
       }
     } catch (err) {
-      logger.error($t('states.erreurLorsDeLaCreation'), err, { matrixId: matrix.id });
-      error = $t('actions.impossibleDeCreerLaRoadmap');
+      logger.error(t('states.erreurLorsDeLaCreation'), err, { matrixId: matrix.id });
+      error = t('actions.impossibleDeCreerLaRoadmap');
     } finally {
       isCreating = false;
     }
@@ -95,6 +85,10 @@
     }
   };
 
+  // Declare variables first
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
+
   // Actions pour la barre d'actions
   $: actions = createRoadmapActions('create', {
     onCancel: handleCancel,
@@ -106,19 +100,24 @@
   // Breadcrumb items
   $: breadcrumbItems = [
     { label: 'Dashboard', href: '/dashboard' },
-    { label: $t('domains.matricesDeSolutions'), href: '/dashboard/matrix' },
-    { label: matrix?.name || $t('navigation.plan.matrix'), href: `/dashboard/matrix/${matrixId}` },
-    { label: $t('domains.roadmap'), href: `/dashboard/matrix/${matrixId}/roadmap` },
+    { label: t('domains.matricesDeSolutions'), href: '/dashboard/matrix' },
+    { label: matrix?.name || t('navigation.plan.matrix'), href: `/dashboard/matrix/${matrixId}` },
+    { label: t('domains.roadmap'), href: `/dashboard/matrix/${matrixId}/roadmap` },
     { label: 'Nouvelle' }
   ];
 
   onMount(() => {
     loadMatrix();
   });
+
+
+
+  // Auto-generated variable declarations to fix TypeScript errors
+
 </script>
 
 <svelte:head>
-  <title>Nouvelle Roadmap - {matrix?.name || $t('domains.matrice')} - Dashboard</title>
+  <title>Nouvelle Roadmap - {matrix?.name || t('domains.matrice')} - Dashboard</title>
 </svelte:head>
 
 <div class="container mx-auto px-4 py-8">
@@ -127,11 +126,11 @@
   {:else if error}
     <ErrorMessage message={error} />
     <div class="flex gap-2 mt-4">
-      <button class="btn btn-outline" on:click={loadMatrix}>
+      <button class="btn btn-outline" on:click={loadMatrix} aria-label="Recharger la matrice">
         <Icon name="arrow-clockwise" size="sm" />
         Réessayer
       </button>
-      <button class="btn btn-ghost" on:click={handleCancel}>
+      <button class="btn btn-ghost" on:click={handleCancel} aria-label="Annuler">
         <Icon name="arrow-left" size="sm" />
         Retour
       </button>
@@ -188,7 +187,7 @@
       <h3 class="text-lg font-medium text-gray-900 mb-2">Matrice non trouvée</h3>
       <p class="text-gray-500 mb-4">La matrice demandée n'existe pas ou a été supprimée</p>
       <div class="mt-4">
-        <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')}>
+        <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')} aria-label="Action">
           <Icon name="arrow-left" size="sm" />
           Retour aux matrices
         </button>

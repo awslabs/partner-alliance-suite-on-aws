@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import '@testing-library/jest-dom';
 import { narrativeService } from '$lib/services/narrative.service';
 import type { CVP, WorkingBackwardsAnalysis, PackagedOffering } from '$lib/types/domains.types';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
 // Mock des services
 vi.mock('$lib/services/narrative.service', () => ({
@@ -13,10 +14,10 @@ vi.mock('$lib/services/narrative.service', () => ({
   }
 }));
 
-describe($t('domains.cvpPagePerformanceOptimizations'), () => {
+describe(t('domains.cvpPagePerformanceOptimizations'), () => {
   const mockCVP: CVP = {
     id: 'test-cvp-id',
-    title: $t('domains.testCvp'),
+    title: t('domains.testCvp'),
     status: 'active',
     packagedOfferingId: 'test-offering-id',
     createdAt: '2024-01-01T00:00:00Z',
@@ -83,7 +84,7 @@ describe($t('domains.cvpPagePerformanceOptimizations'), () => {
   });
 });
 
-describe($t('domains.narrativeservicePerformanceOptimizations'), () => {
+describe(t('domains.narrativeservicePerformanceOptimizations'), () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

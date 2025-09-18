@@ -3,6 +3,7 @@
   import { goto } from '$app/navigation';
   import { browser } from '$app/environment';
   import { authStore } from '$lib/stores/auth';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
   onMount(() => {
     if (browser) {
@@ -20,10 +21,12 @@
       return unsubscribe;
     }
   });
+
+
 </script>
 
 <svelte:head>
-  <title>{$t('domains.dashboard.hero.title')}</title>
+  <title>{t('domains.dashboard.hero.title')}</title>
 </svelte:head>
 
 

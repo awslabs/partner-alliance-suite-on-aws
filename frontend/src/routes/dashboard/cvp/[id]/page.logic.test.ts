@@ -5,6 +5,7 @@ import { workingBackwardsActions, workingBackwardsStore } from '$lib/stores/work
 import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
 import { checkWorkingBackwardsCompleteness, validateCVPNarrativePrerequisites } from '$lib/utils/cvp-helpers';
 import type { CVP, WorkingBackwardsAnalysis, PackagedOffering } from '$lib/types/domains.types';
+  import { $t as t } from '$lib/utils/temp-i18n';
 
 // Mock des dépendances
 vi.mock('$lib/stores/cvp');
@@ -12,10 +13,10 @@ vi.mock('$lib/stores/working-backwards');
 vi.mock('$lib/services/packaged-offerings.service');
 vi.mock('$lib/utils/cvp-helpers');
 
-describe($t('domains.cvpPageLogicTests'), () => {
+describe(t('domains.cvpPageLogicTests'), () => {
   const mockCVP: CVP = {
     id: 'cvp-123',
-    title: $t('domains.testCvp'),
+    title: t('domains.testCvp'),
     status: 'active',
     packagedOfferingId: 'offering-123',
     createdAt: '2024-01-01T00:00:00Z',
@@ -122,7 +123,7 @@ describe($t('domains.cvpPageLogicTests'), () => {
     name: 'Cloud Migration Accelerator',
     description: 'Complete migration solution',
     status: 'active',
-    services: ['AWS Migration Hub', $t('common.databaseMigrationService')],
+    services: ['AWS Migration Hub', t('common.databaseMigrationService')],
     benefits: ['Faster migration', 'Reduced risk'],
     version: '1.0',
     category: 'Migration',
@@ -133,7 +134,7 @@ describe($t('domains.cvpPageLogicTests'), () => {
     customerReferenceIds: ['ref-1'],
     deliverables: ['Migration Plan'],
     duration: { min: 3, max: 6, unit: 'months' },
-    pricing: { /* Type definition simplified */ },
+    pricing: { model: 'fixed', amount: 10000, currency: 'USD' },
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'user-123'
@@ -189,7 +190,7 @@ describe($t('domains.cvpPageLogicTests'), () => {
       vi.mocked(checkWorkingBackwardsCompleteness).mockReturnValue(false);
       vi.mocked(validateCVPNarrativePrerequisites).mockReturnValue({
         isValid: false,
-        errors: ['L]
+        errors: ['Les prérequis ne sont pas remplis']
       });
 
       const isComplete = checkWorkingBackwardsCompleteness(mockWorkingBackwardsComplete);
@@ -205,7 +206,7 @@ describe($t('domains.cvpPageLogicTests'), () => {
     });
   });
 
-  describe($t('common.serviceIntegration'), () => {
+  describe(t('common.serviceIntegration'), () => {
     it('should load packaged offering successfully', async () => {
       const response = await packagedOfferingsService.getPackagedOffering('offering-123');
       
@@ -247,7 +248,7 @@ describe($t('domains.cvpPageLogicTests'), () => {
     });
   });
 
-  describe($t('domains.narrativePrerequisitesLogic'), () => {
+  describe(t('domains.narrativePrerequisitesLogic'), () => {
     it('should determine narrative availability based on prerequisites', () => {
       // Test avec données complètes
       vi.mocked(checkWorkingBackwardsCompleteness).mockReturnValue(true);
@@ -270,7 +271,7 @@ describe($t('domains.cvpPageLogicTests'), () => {
     it('should handle missing CVP data', () => {
       vi.mocked(validateCVPNarrativePrerequisites).mockReturnValue({
         isValid: false,
-        errors: [$t('domains.cvpDataIsRequired')]
+        errors: [t('domains.cvpDataIsRequired')]
       });
 
       const validation = validateCVPNarrativePrerequisites(
@@ -322,7 +323,7 @@ describe($t('domains.cvpPageLogicTests'), () => {
   describe('Error Scenarios', () => {
     it('should handle validation errors gracefully', () => {
       const errors = [
-        $t('domains.cvpTitleIsRequired'),
+        t('domains.cvpTitleIsRequired'),
         'Working Backwards must have at least 3 complete questions',
         'Packaged offering must be active'
       ];
