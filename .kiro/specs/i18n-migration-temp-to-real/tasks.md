@@ -5,6 +5,7 @@
 
 
 
+
   - Créer un script d'audit qui scanne tout le projet pour identifier les fichiers liés à i18n (temp-i18n, documentation obsolète, scripts temporaires, rapports)
   - Implémenter la logique de classification des fichiers (à conserver, à migrer, à supprimer)
   - Créer un système de sauvegarde sécurisé avant suppression
