@@ -51,7 +51,12 @@
   - Ajouter la gestion d'erreur pour éviter les erreurs de traduction au démarrage
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
 
-- [ ] 5. Développer la suite de tests de non-régression
+- [x] 5. Développer la suite de tests de non-régression
+
+
+
+
+
   - Créer les tests unitaires pour tous les services d'audit, synchronisation et migration
   - Implémenter les tests d'intégration pour valider que la migration ne casse pas la compilation
   - Développer les tests E2E pour valider que toutes les fonctionnalités continuent de marcher

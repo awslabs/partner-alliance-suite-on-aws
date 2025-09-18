@@ -69,7 +69,14 @@
 		"i18n:migrate-batch": "npx tsx scripts/i18n-migration-assistant.ts",
 		"i18n:rollback": "npx tsx scripts/i18n-rollback.ts",
 		"i18n:validate-migration": "npx tsx scripts/i18n-post-migration-validator.ts",
-		"i18n:add-locale": "npx tsx scripts/i18n-add-locale.ts"
+		"i18n:add-locale": "npx tsx scripts/i18n-add-locale.ts",
+		"test:i18n-migration": "vitest run src/test/i18n-migration/ --reporter=verbose",
+		"test:i18n-migration:watch": "vitest src/test/i18n-migration/ --reporter=verbose",
+		"test:i18n-migration:coverage": "vitest run src/test/i18n-migration/ --coverage --reporter=verbose",
+		"test:i18n-migration:ci": "vitest run src/test/i18n-migration/ --reporter=junit --outputFile=test-results/i18n-migration-results.xml",
+		"test:non-regression": "npm run test:i18n-migration && npm run check && npm run build",
+		"test:non-regression:ci": "npm run test:i18n-migration:ci && npm run check && npm run build",
+		"test:migration-suite": "npx tsx scripts/run-i18n-migration-tests.ts"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^6.0.0",
