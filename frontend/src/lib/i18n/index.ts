@@ -55,41 +55,14 @@ init({
 /**
  * Fonction d'initialisation pour SvelteKit avec lazy loading
  * Détecte et configure la langue préférée de l'utilisateur
+ * @deprecated Utiliser initializeI18nRobust() à la place
  */
 export async function initI18n(): Promise<void> {
-  translationLoading.set(true);
+  console.warn('⚠️ initI18n() est déprécié, utilisez initializeI18nRobust() à la place');
   
-  try {
-    if (isBrowser && I18N_CONFIG.autoDetect) {
-      const preferredLocale = detectPreferredLocale();
-      await setLocale(preferredLocale);
-    }
-    
-    // Attendre que la locale soit chargée
-    await waitLocale();
-    
-    // Précharger les domaines essentiels (common, navigation)
-    const currentLocale = getCurrentLocale();
-    await preloadEssentialDomains(currentLocale);
-    
-    console.log('✅ i18n initialisé avec lazy loading');
-  } catch (error) {
-    console.error('Erreur lors de l\'initialisation i18n:', error);
-    
-    // Ajouter l'erreur au store
-    translationErrors.update(errors => [...errors, {
-      type: 'file_load_error',
-      key: 'init',
-      message: `Erreur d'initialisation i18n: ${error}`,
-      timestamp: new Date().toISOString(),
-      context: { error }
-    }]);
-    
-    // Fallback vers la langue par défaut
-    await setLocale(I18N_CONFIG.defaultLocale);
-  } finally {
-    translationLoading.set(false);
-  }
+  // Import dynamique pour éviter les dépendances circulaires
+  const { initializeI18nRobust } = await import('./initialization.service');
+  return initializeI18nRobust();
 }
 
 /**
@@ -232,6 +205,31 @@ export {
   isDomainLoading
 } from './lazy-loader';
 
+// Export du service d'initialisation robuste
+export { 
+  I18nInitializationService,
+  i18nInitService,
+  initializeI18nRobust,
+  waitForI18nReady,
+  InitializationState,
+  initializationState,
+  initializationStats,
+  isI18nReady,
+  isInFallbackMode
+} from './initialization.service';
+
+// Export du service de validation
+export {
+  TranslationValidationService,
+  translationValidator,
+  useTranslationValidation,
+  validateTranslationKeys,
+  hasTranslationKey,
+  getMissingTranslationKeys
+} from './validation.service';
+
 // Export des configurations et types
 export { I18N_CONFIG, SUPPORTED_LOCALES } from './config';
 export type * from './types';
+export type { InitializationConfig, InitializationStats } from './initialization.service';
+export type { ValidationResult, ValidationOptions } from './validation.service';

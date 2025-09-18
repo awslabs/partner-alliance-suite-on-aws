@@ -6,6 +6,8 @@
   import { validateConfig } from "$lib/utils/config";
   import { logger } from "$lib/utils/logger";
   import { $t as t } from '$lib/utils/temp-i18n';
+  import I18nGuard from '$lib/components/i18n/I18nGuard.svelte';
+  import I18nInitializer from '$lib/components/i18n/I18nInitializer.svelte';
 
   onMount(() => {
     if (browser) {
@@ -19,8 +21,6 @@
       authActions.initialize();
     }
   });
-
-
 </script>
 
 <svelte:head>
@@ -31,4 +31,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 </svelte:head>
 
-<slot />
+<!-- Initializer pour afficher le statut d'initialisation -->
+<I18nInitializer 
+  showProgress={true} 
+  showErrors={false} 
+  autoHide={true} 
+  hideDelay={1500} 
+/>
+
+<!-- Guard pour s'assurer que l'i18n est prêt avant de rendre le contenu -->
+<I18nGuard 
+  allowFallbackMode={true}
+  showLoader={true}
+  loaderMessage="Chargement de l'application..."
+  errorMessage="Impossible de charger les traductions. L'application peut ne pas fonctionner correctement."
+  minLoadingTime={300}
+>
+  <slot />
+</I18nGuard>
