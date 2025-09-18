@@ -14,6 +14,25 @@
     "completeness": 100,
     "locale": "fr"
   },
+  "navigation": {
+    "dashboard": "Tableau de bord",
+    "businessPlans": "Plans d'affaires",
+    "customerReferences": "Références clients",
+    "packagedOfferings": "Offres packagées",
+    "profile": "Profil",
+    "settings": "Paramètres"
+  },
+  "examples": {
+    "multiLanguage": {
+      "pageTitle": "Démonstration Multi-langue"
+    },
+    "languageSelector": {
+      "title": "Sélecteur de langue",
+      "description": "Démonstration des différentes variantes du sélecteur de langue et du système multi-langue complet.",
+      "systemStatus": "État du système",
+      "selectors": "Sélecteurs de langue"
+    }
+  },
   "common": {
     "actions": {
       "create": "Créer",
@@ -216,6 +235,7 @@
     },
     "save": "Sauvegarder",
     "language": "Langue",
+    "user": "Utilisateur",
     "dashboardHref": "Dashboard', href:",
     "navigationBreadcrumbsDashboardHref": "navigation.breadcrumbs.dashboard'), href:",
     "dataTestIdTobe": "data-test-id']).toBe(",

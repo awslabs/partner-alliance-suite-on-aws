@@ -14,6 +14,25 @@
     "completeness": 100,
     "locale": "en"
   },
+  "navigation": {
+    "dashboard": "Dashboard",
+    "businessPlans": "Business Plans",
+    "customerReferences": "Customer References",
+    "packagedOfferings": "Packaged Offerings",
+    "profile": "Profile",
+    "settings": "Settings"
+  },
+  "examples": {
+    "multiLanguage": {
+      "pageTitle": "Multi-language Demonstration"
+    },
+    "languageSelector": {
+      "title": "Language Selector",
+      "description": "Demonstration of different language selector variants and the complete multi-language system.",
+      "systemStatus": "System Status",
+      "selectors": "Language Selectors"
+    }
+  },
   "common": {
     "actions": {
       "create": "Create",
@@ -216,6 +235,7 @@
     },
     "save": "Save",
     "language": "Language",
+    "user": "User",
     "passee": "past",
     "reessayer": "Retry",
     "offrePackagee": "packaged offer",

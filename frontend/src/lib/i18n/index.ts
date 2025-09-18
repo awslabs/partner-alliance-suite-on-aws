@@ -228,8 +228,84 @@ export {
   getMissingTranslationKeys
 } from './validation.service';
 
+// Export du service de préférences de langue
+export {
+  LanguagePreferenceService,
+  languagePreferenceService,
+  languagePreference,
+  languageChangeHistory,
+  isLanguageChanging,
+  preferredLocale,
+  initializeLanguagePreferences,
+  changeUserLanguage,
+  addLanguageChangeListener,
+  removeLanguageChangeListener
+} from './services/language-preference.service';
+
+// Export du service de fallback
+export {
+  FallbackService,
+  fallbackService,
+  missingTranslations,
+  fallbackStats,
+  missingByLocale,
+  translateWithFallback,
+  clearFallbackCache,
+  clearMissingTranslations,
+  getFallbackStats
+} from './services/fallback.service';
+
+// Export du service de traduction des formulaires
+export {
+  FormTranslationService,
+  formTranslationService,
+  formTranslations,
+  validationErrors,
+  formLanguage,
+  translateField,
+  translateValidationError,
+  validateFieldWithTranslation,
+  clearFormTranslationCache
+} from './services/form-translation.service';
+
+// Export du service de cohérence de navigation
+export {
+  NavigationConsistencyService,
+  navigationConsistencyService,
+  navigationState,
+  inconsistencyEvents,
+  navigationRules,
+  isNavigationConsistent,
+  initializeNavigationConsistency,
+  addNavigationRule,
+  removeNavigationRule,
+  checkNavigationConsistency,
+  getNavigationStats
+} from './services/navigation-consistency.service';
+
+// Export du service multi-langue principal
+export {
+  MultiLanguageService,
+  multiLanguageService,
+  multiLanguageConfig,
+  multiLanguageState,
+  performanceMetrics,
+  isMultiLanguageReady,
+  initializeMultiLanguage,
+  changeLanguage,
+  getMultiLanguageState,
+  getMultiLanguageHealth,
+  addMultiLanguageListener,
+  removeMultiLanguageListener
+} from './services/multi-language.service';
+
 // Export des configurations et types
 export { I18N_CONFIG, SUPPORTED_LOCALES } from './config';
 export type * from './types';
 export type { InitializationConfig, InitializationStats } from './initialization.service';
 export type { ValidationResult, ValidationOptions } from './validation.service';
+export type { LanguagePreference, LanguageChangeEvent } from './services/language-preference.service';
+export type { FallbackStrategy, FallbackResult, MissingTranslation } from './services/fallback.service';
+export type { FormField, ValidationRule, FormTranslation, ValidationError } from './services/form-translation.service';
+export type { NavigationState, InconsistencyEvent, NavigationRule } from './services/navigation-consistency.service';
+export type { MultiLanguageConfig, MultiLanguageState, PerformanceMetrics } from './services/multi-language.service';

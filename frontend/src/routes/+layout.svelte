@@ -8,9 +8,26 @@
   import { $t as t } from '$lib/utils/temp-i18n';
   import I18nGuard from '$lib/components/i18n/I18nGuard.svelte';
   import I18nInitializer from '$lib/components/i18n/I18nInitializer.svelte';
+  import { initializeMultiLanguage } from '$lib/i18n/services/multi-language.service';
 
-  onMount(() => {
+  onMount(async () => {
     if (browser) {
+      try {
+        // Initialiser le système multi-langue complet
+        await initializeMultiLanguage({
+          enablePreferences: true,
+          enableFallbacks: true,
+          enableFormTranslations: true,
+          enableNavigationConsistency: true,
+          enableRealTimeUpdates: true,
+          enablePerformanceMonitoring: true
+        });
+        
+        console.log('✅ Système multi-langue initialisé avec succès');
+      } catch (error) {
+        console.error('❌ Erreur lors de l\'initialisation du système multi-langue:', error);
+      }
+
       // Vérifier la configuration AWS
       const configValid = validateConfig();
       if (!configValid) {

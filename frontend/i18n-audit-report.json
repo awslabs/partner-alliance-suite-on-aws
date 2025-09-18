@@ -1,0 +1,19 @@
+{
+  "timestamp": "2025-09-18T16:41:24.884Z",
+  "totalFilesScanned": 0,
+  "classifications": {
+    "tempI18nUsage": [],
+    "obsoleteDocs": [],
+    "obsoleteScripts": [],
+    "toKeep": []
+  },
+  "tempI18nKeys": [],
+  "missingKeysInI18n": [],
+  "summary": {
+    "filesToMigrate": 0,
+    "filesToClean": 0,
+    "keysToMigrate": 0,
+    "compilationValid": true
+  },
+  "results": []
+}
