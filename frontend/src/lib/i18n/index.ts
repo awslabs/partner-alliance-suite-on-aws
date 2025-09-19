@@ -11,7 +11,8 @@ import {
 import type { LocaleConfig, TranslationError } from './types';
 
 // Import du système de lazy loading
-import { t } from '$lib/utils/temp-i18n';
+// Note: Using direct svelte-i18n import to avoid circular dependency
+import { _ as t } from 'svelte-i18n';
 import { 
   preloadEssentialDomains,
   loadTranslationsForRoute,
@@ -176,9 +177,9 @@ export { locale } from 'svelte-i18n';
 // Export des fonctions de traduction avec gestion d'erreur
 export { 
   t as _, 
+  t,
   translate, 
   hasTranslation, 
-  translateWithFallback, 
   translateMultiple,
   formatNumber,
   formatDate,
@@ -298,6 +299,20 @@ export {
   addMultiLanguageListener,
   removeMultiLanguageListener
 } from './services/multi-language.service';
+
+// Export du service d'optimisation des performances
+export {
+  PerformanceOptimizationService,
+  performanceOptimizationService,
+  performanceConfig,
+  performanceMetrics as performanceOptimizationMetrics,
+  optimizationRecommendations,
+  performanceStatus,
+  optimizeLanguageSwitch,
+  runPerformanceOptimizations,
+  recordTranslationUsage,
+  generatePerformanceReport
+} from './services/performance-optimization.service';
 
 // Export des configurations et types
 export { I18N_CONFIG, SUPPORTED_LOCALES } from './config';

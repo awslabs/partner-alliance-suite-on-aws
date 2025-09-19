@@ -6,7 +6,6 @@
   import { requireEnterprise } from "$lib/utils/enterprise-guard";
   import type { CreateCVPRequest } from "$lib/types/domains.types";
   import { _ } from '$lib/i18n';
-  import { $t as t } from '$lib/utils/temp-i18n';
 
   let loading: boolean = false;
   let error: string | null = null;
@@ -24,10 +23,10 @@
         // Rediriger vers la page de détail de la nouvelle CVP
         goto(`/dashboard/cvp/${newCVP.id}`);
       } else {
-        error = $_('domains.cvp.messages.createError') || t('states.erreurLorsDeLaCreationDeLaCvp');
+        error = $_('domains.cvp.messages.createError');
       }
     } catch (err: any) {
-      error = err.message || $_('domains.cvp.messages.createError') || t('states.erreurLorsDeLaCreationDeLaCvp');
+      error = err.message || $_('domains.cvp.messages.createError');
     } finally {
       loading = false;
     }
@@ -41,7 +40,7 @@
     // Vérifier que l'entreprise est configurée
     const hasEnterprise = await requireEnterprise(
       '/dashboard/cvp/create',
-      $_('domains.cvp.messages.configureEnterprise') || t('actions.configurezVotreEntreprisePourCreerUneCvp')
+      $_('domains.cvp.messages.configureEnterprise')
     );
 
     if (!hasEnterprise) {

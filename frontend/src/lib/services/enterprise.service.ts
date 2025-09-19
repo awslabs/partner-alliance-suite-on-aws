@@ -15,7 +15,7 @@ import type { ApiResponse } from '$lib/types/api.types';
 import { API_ENDPOINTS } from '$lib/utils/config';
 import { logger } from '$lib/utils/logger';
 import { ENTERPRISE_FORM_CONSTANTS, ENTERPRISE_STORAGE_KEYS } from '$lib/types/enterprise.types';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 /**
  * Service frontend pour la gestion de l'entreprise

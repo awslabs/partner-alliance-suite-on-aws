@@ -3,9 +3,8 @@
   import { browser } from '$app/environment';
   import { requireAuth, authActions, currentUser } from "$lib/stores/auth";
   import { page } from "$app/stores";
-  import { _ } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';
   import NavbarLanguageSelector from "$lib/components/ui/NavbarLanguageSelector.svelte";
-  import { $t as t } from '$lib/utils/temp-i18n';
 
   let unsubscribe: (() => void) | undefined;
 

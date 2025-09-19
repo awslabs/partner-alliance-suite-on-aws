@@ -11,8 +11,7 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import type { ActionConfig } from '$lib/components/ui/ActionBar/types';
-  import { _, translate } from '$lib/i18n';
-  import { t } from '$lib/utils/temp-i18n';
+  import { _, translate, t } from '$lib/i18n';
 
   $: matrixId = $page.params.id;
   $: currentUrl = $page.url.href;

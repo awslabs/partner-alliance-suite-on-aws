@@ -3,7 +3,7 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import type { Narrative } from '../types';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 /**
  * Service pour l'export des narratives au format DOCX

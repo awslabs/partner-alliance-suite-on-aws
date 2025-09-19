@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { get } from 'svelte/store';
 import { locale } from 'svelte-i18n';
-import { t } from '$lib/utils/temp-i18n';
+// Note: Using direct svelte-i18n import to avoid circular dependency
+import { _ as t } from 'svelte-i18n';
 import {
   initI18n, 
   setLocale, 

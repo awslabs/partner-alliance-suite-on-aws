@@ -14,7 +14,7 @@
   import ConnectionLines from './ConnectionLines.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { logger } from "$lib/utils/logger";
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
   // Props
   export let analysis: WorkingBackwardsAnalysis;

@@ -13,7 +13,7 @@
     EnterpriseDetailsProps,
   } from "$lib/types/enterprise.types";
   import { ENTERPRISE_SIZES } from "$lib/types/enterprise.types";
-  import { t } from "$lib/utils/temp-i18n";
+  import { t } from "$lib/i18n";
 
   // Props
   export let enterprise: Enterprise;

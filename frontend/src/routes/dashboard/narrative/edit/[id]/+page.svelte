@@ -8,8 +8,7 @@
   import { narrativeService } from '$lib/services/narrative.service';
   import { logger } from '$lib/utils/logger';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import { _, translate } from '$lib/i18n';
-  import { $t as t } from '$lib/utils/temp-i18n';
+  import { _, translate, t } from '$lib/i18n';
 
   // État local
   let loading: boolean = true;

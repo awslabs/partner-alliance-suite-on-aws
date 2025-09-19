@@ -13,8 +13,7 @@
   } from '$lib/stores/customer-references';
   import type { UpdateCustomerReferenceRequest } from '$lib/types/domains.types';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import { _ } from '$lib/i18n';
-  import { $t as t } from '$lib/utils/temp-i18n';
+  import { _, t } from '$lib/i18n';
 
   $: referenceId = $page.params.id;
 

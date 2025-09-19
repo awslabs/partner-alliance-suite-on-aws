@@ -28,7 +28,7 @@ import {
 } from '../index';
 import { I18N_CONFIG, SUPPORTED_LOCALES } from '../config';
 import type { LocaleConfig, TranslationError } from '../types';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock localStorage pour les tests
 const localStorageMock = {

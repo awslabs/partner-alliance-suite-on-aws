@@ -12,8 +12,7 @@
     customerReferencesActions
   } from "$lib/stores/customer-references";
   import { logger } from "$lib/utils/logger";
-  import { _ } from '$lib/i18n';
-  import { t } from '$lib/utils/temp-i18n';
+  import { _, t } from '$lib/i18n';
 
   // Debug pour voir l'état du store
   $: logger.debug('Customer References Store state', {

@@ -12,8 +12,7 @@
     packagedOfferingsActions,
   } from '$lib/stores/packaged-offerings';
   import { logger } from '$lib/utils/logger';
-  import { _, translate } from '$lib/i18n';
-  import { t } from '$lib/utils/temp-i18n';
+  import { _, translate, t } from '$lib/i18n';
 
   // Paramètres de la route
   $: offeringId = $page.params.id;

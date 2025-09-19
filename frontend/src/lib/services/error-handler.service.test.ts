@@ -12,7 +12,7 @@ vi.mock('$lib/utils/logger', () => ({
 }));
 
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 describe('ErrorHandlerService', () => {
   let errorHandler: ErrorHandlerService;

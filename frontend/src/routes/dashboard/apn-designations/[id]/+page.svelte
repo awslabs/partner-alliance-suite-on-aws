@@ -16,7 +16,7 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { createDetailActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from "$lib/utils/logger";
-  import { $t as t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
   // État local
   let designation: APNDesignation | null = null;

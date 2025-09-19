@@ -6,7 +6,7 @@ const goto = async (url: string) => {
   }
 };
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 export interface NavigationContext {
   businessPlanId: string;

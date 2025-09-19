@@ -12,7 +12,7 @@ import {
   isDevelopment
 } from '$lib/utils/aws-config';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Validation de la configuration au démarrage
 if (!validateConfig()) {

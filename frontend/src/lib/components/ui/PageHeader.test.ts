@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { ActionConfig } from './ActionBar/types.js';
-import { t } from '$lib/utils/temp-i18n';
+import { t } from '$lib/i18n';
 
 // Mock du composant Icon pour les tests
 vi.mock('$lib/components/ui/Icon.svelte', () => ({

@@ -4,7 +4,7 @@
     import ActionBar from "./ActionBar/ActionBar.svelte";
     import Pagination from "./Pagination.svelte";
     import type { ActionConfig } from "./ActionBar/types";
-    import { t } from "$lib/utils/temp-i18n";
+    import { t } from "$lib/i18n";
 
     // Types génériques
     interface ListItem {
@@ -34,7 +34,7 @@
         hasPrevious: false,
     };
     export let title: string;
-    export let createButtonText = t("common.actions.create");
+    export let createButtonText = $t("common.actions.create");
     export let createPath: string;
     export let editPath: (item: T) => string;
     export let viewPath: (item: T) => string;
@@ -137,7 +137,7 @@
     {#if loading}
         <div class="flex justify-center items-center py-12">
             <div class="loading loading-spinner loading-lg"></div>
-            <span class="ml-3 text-lg">{t("common.states.loading")}</span>
+            <span class="ml-3 text-lg">{$t("common.states.loading")}</span>
         </div>
     {:else if error}
         <!-- État d'erreur -->
@@ -185,7 +185,7 @@
                     <span class="ml-3 text-sm text-gray-700">
                         {selectedItems.size > 0
                             ? `${selectedItems.size} sélectionné(s)`
-                            : t("common.actions.selectAll")}
+                            : $t("common.actions.selectAll")}
                     </span>
                 </div>
             </div>
@@ -249,7 +249,7 @@
                                                 on:click={() =>
                                                     handleEdit(item)}
                                                 aria-label="Modifier l'élément"
-                                                title={t("common.actions.edit")}
+                                                title={$t("common.actions.edit")}
                                             >
                                                 <Icon name="pencil" size="sm" />
                                             </button>
@@ -258,7 +258,7 @@
                                                 on:click={() =>
                                                     handleDelete(item)}
                                                 aria-label="Supprimer l'élément"
-                                                title={t(
+                                                title={$t(
                                                     "common.actions.delete",
                                                 )}
                                             >

@@ -7,7 +7,7 @@
 
 import { writeFileSync } from 'fs';
 import { TranslationExtractor } from '../extract';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 interface ExtractCliOptions {
   rootPath?: string;

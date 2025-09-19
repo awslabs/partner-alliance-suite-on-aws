@@ -1,5 +1,5 @@
 import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 /**
  * Service centralisé pour le tri des post-its Working Backwards (Frontend)

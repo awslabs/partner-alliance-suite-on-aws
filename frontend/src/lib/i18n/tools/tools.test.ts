@@ -7,7 +7,7 @@ import { TranslationAuditor } from './audit';
 import { TranslationValidator } from './validate';
 import { TranslationManager } from './translation-manager';
 import { TranslationExtractor } from './extract';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock fs pour les tests
 vi.mock('fs', async (importOriginal: any) => {

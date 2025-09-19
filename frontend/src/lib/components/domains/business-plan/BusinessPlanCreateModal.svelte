@@ -2,7 +2,7 @@
   import { createEventDispatcher } from "svelte";
   import type { CreateBusinessPlanRequest } from "$lib/types/business-plan";
   import Icon from "$lib/components/ui/Icon.svelte";
-  import { t } from "$lib/utils/temp-i18n";
+  import { _ } from "$lib/i18n";
 
   // Props
   export let show: boolean = false;
@@ -80,14 +80,14 @@
         <div class="form-control w-full mb-4">
           <label class="label" for="title">
             <span class="label-text"
-              >{t("domains.titreDuBusinessPlan")}
+              >{$_("domains.businessPlan.fields.businessPlanTitle")}
               <span class="text-error">*</span></span
             >
           </label>
           <input
             id="title"
             type="text"
-            placeholder={t("common.exPlanStrategique2024")}
+            placeholder={$_("domains.businessPlan.placeholders.titleExample")}
             class="input input-bordered w-full"
             class:input-error={errors.title}
             bind:value={title}
@@ -104,7 +104,7 @@
         <div class="form-control w-full mb-6">
           <label class="label" for="date">
             <span class="label-text"
-              >{t("forms.date")} <span class="text-error">*</span></span
+              >{$_("domains.businessPlan.fields.date")} <span class="text-error">*</span></span
             >
           </label>
           <input

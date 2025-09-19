@@ -7,7 +7,7 @@
 
 import { writeFileSync } from 'fs';
 import { TranslationValidator } from '../validate';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 interface ValidateCliOptions {
   localesPath?: string;
@@ -19,7 +19,7 @@ interface ValidateCliOptions {
 
 async function runValidation(...args: any[]): any {
   const {
-    localesPath = 'frontend/src/lib/i18n/locales',
+    localesPath = 'src/lib/i18n/locales',
     output,
     format = 'json',
     verbose = false,
@@ -204,7 +204,7 @@ function parseArgs(): ValidateCliOptions {
 Usage: npx ts-node src/lib/i18n/tools/cli/validate.ts [options]
 
 Options:
-  -l, --locales <path>   Répertoire des fichiers de traduction (défaut: frontend/src/lib/i18n/locales)
+  -l, --locales <path>   Répertoire des fichiers de traduction (défaut: src/lib/i18n/locales)
   -o, --output <file>    Fichier de sortie pour le rapport
   -f, --format <format>  Format du rapport: json, html (défaut: json)
   --locale <locale>      Valider une langue spécifique seulement

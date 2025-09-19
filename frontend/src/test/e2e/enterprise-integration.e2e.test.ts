@@ -17,7 +17,7 @@ import type { Enterprise } from '$lib/types/enterprise.types';
 import type { BusinessPlan } from '$lib/types/business-plan';
 import type { CVP } from '$lib/types/domains.types';
 import type { SolutionMatrix } from '$lib/types/solution-matrix';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock des services
 vi.mock('$lib/services/enterprise.service');

@@ -16,7 +16,7 @@
   import { _, translate } from '$lib/i18n';
   import RoadmapView from "$lib/components/roadmap/RoadmapView.svelte";
   import type { RoadmapConfig } from "$lib/types/solution-matrix";
-  import { $t as t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
   import { goto } from "$app/navigation";
 
   $: matrixId = $page.params.id;

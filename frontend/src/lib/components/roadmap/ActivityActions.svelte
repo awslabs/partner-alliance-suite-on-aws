@@ -6,7 +6,7 @@
   import { createEventDispatcher } from 'svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import type { RoadmapActivity } from '$lib/types/solution-matrix';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
   export let activity: RoadmapActivity;
   export let workstreamId: string;

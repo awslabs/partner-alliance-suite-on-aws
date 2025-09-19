@@ -7,7 +7,7 @@ import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import type { TranslationFile, TranslationContext } from '../types';
 import { SUPPORTED_LOCALES } from '../config';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 /**
  * Interface pour une erreur de validation
@@ -695,7 +695,7 @@ export class TranslationValidator {
             ${report.errors.slice(0, 50).map(error => `
                 <div class="error-item">
                     <span class="error-type">${error.type}</span>
-                    ${error?.locale `<span class="locale-tag">${error.locale}</span>` : ''}
+                    ${error?.locale ? `<span class="locale-tag">${error.locale}</span>` : ''}
                     <strong>${error.key}</strong>: ${error.message}
                 </div>
             `).join('')}
@@ -711,7 +711,7 @@ export class TranslationValidator {
             ${report.warnings.slice(0, 30).map(warning => `
                 <div class="error-item">
                     <span class="error-type">${warning.type}</span>
-                    ${warning?.locale `<span class="locale-tag">${warning.locale}</span>` : ''}
+                    ${warning?.locale ? `<span class="locale-tag">${warning.locale}</span>` : ''}
                     <strong>${warning.key}</strong>: ${warning.message}
                 </div>
             `).join('')}

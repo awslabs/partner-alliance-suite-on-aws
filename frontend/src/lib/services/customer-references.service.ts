@@ -7,7 +7,7 @@ import type {
 import type { ApiResponse, PaginatedResponse } from '$lib/types/api.types';
 import { API_ENDPOINTS } from '$lib/utils/config';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 export class CustomerReferencesService {
   private readonly endpoint = API_ENDPOINTS.customerReferences;

@@ -4,7 +4,7 @@ import { SolutionMatrixService } from './solution-matrix.service';
 import { SwotService } from './swot.service';
 import type { SolutionMatrix, RoadmapConfig } from '$lib/types/solution-matrix';
 import type { SwotItem } from '$lib/types/domains.types';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock des services
 vi.mock('./solution-matrix.service', () => ({

@@ -4,8 +4,7 @@
   import { dashboardMetrics, dashboardActions } from "$lib/stores/dashboard-metrics";
   import MetricCard from "$lib/components/dashboard/MetricCard.svelte";
   import Hero from "$lib/components/ui/Hero.svelte";
-  import { _ } from '$lib/i18n';
-  import { $t as t } from '$lib/utils/temp-i18n';
+  import { _, t } from '$lib/i18n';
 
   onMount(() => {
     logger.debug(t('common.dashboardChargeAvecAuthentification'));

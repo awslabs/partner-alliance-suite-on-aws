@@ -10,7 +10,7 @@ const goto = async (url: string) => {
 };
 import { authService } from '$lib/services/auth.service';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // État initial de l'authentification
 const initialAuthState: AuthState = {

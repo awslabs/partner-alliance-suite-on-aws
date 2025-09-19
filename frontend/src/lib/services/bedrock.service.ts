@@ -1,5 +1,5 @@
 import { apiService } from './api.service';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 /**
  * Interface pour un modèle Bedrock

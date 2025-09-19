@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { SolutionMatrixService } from './solution-matrix.service';
 import { apiService } from './api.service';
 import type { SolutionMatrix, CreateSolutionMatrixRequest } from '$lib/types/solution-matrix';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock du service API
 vi.mock('./api.service', () => ({

@@ -1,6 +1,5 @@
 import type { CVPStatus, CVP, WorkingBackwardsAnalysis, PackagedOffering } from '$lib/types/domains.types';
 import { CVP_STATUSES } from '$lib/types/domains.types';
-import { t } from '$lib/utils/temp-i18n';
 
 /**
  * Formate une date ISO en format français
@@ -48,10 +47,10 @@ export function validateCVPTitle(title: string): string | null {
     return "Le titre est requis";
   }
   if (title.trim().length < 3) {
-    return t('forms.leTitreDoitContenirAuMoins3Caracteres');
+    return "Le titre doit contenir au moins 3 caractères";
   }
   if (title.trim().length > 200) {
-    return t('forms.leTitreNePeutPasDepasser200Caracteres');
+    return "Le titre ne peut pas dépasser 200 caractères";
   }
   return null;
 }
@@ -143,12 +142,12 @@ export function validateCVPNarrativePrerequisites(cvp: CVP | null | undefined,
   }
 
   if (!cvp.title || cvp.title.trim().length === 0) {
-    errors.push(t('domains.leTitreDeLaCvpEstRequis'));
+    errors.push("Le titre de la CVP est requis");
   }
 
   // Vérifier que la CVP est dans un état valide
   if (cvp.status !== 'active' && cvp.status !== 'draft') {
-    errors.push(t('domains.laCvpDoitEtreActiveOuEnBrouillonPourGenererUnNarrative'));
+    errors.push("La CVP doit être active ou en brouillon pour générer un narrative");
   }
 
   // Validation de l'analyse Working Backwards
@@ -166,7 +165,7 @@ export function validateCVPNarrativePrerequisites(cvp: CVP | null | undefined,
     // Recommandations pour améliorer la qualité
     const questionTypes = new Set(workingBackwards?.postIts.map(p => p.question) || []);
     if (!questionTypes.has('customer')) {
-      errors.push(t('domains.ilEstRecommandeDeDefinirLeClientCiblePourUnNarrativeDeQualite'));
+      errors.push("Il est recommandé de définir le client cible pour un narrative de qualité");
     }
   }
 

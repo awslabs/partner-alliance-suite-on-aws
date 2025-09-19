@@ -7,7 +7,7 @@
 
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'fs';
 import { join, extname } from 'path';
-import { t } from '$lib/utils/temp-i18n';
+import { t } from '$lib/i18n';
 import {
   compressTranslations, 
   generateCompressionReport,

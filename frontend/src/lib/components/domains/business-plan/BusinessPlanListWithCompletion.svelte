@@ -10,7 +10,7 @@
   import { completionService } from "$lib/services/completion.service";
   import CompletionIndicator from "./CompletionIndicator.svelte";
   import LoadingSpinner from "$lib/components/ui/LoadingSpinner.svelte";
-  import { t } from "$lib/utils/temp-i18n";
+  import { _ } from "$lib/i18n";
 
   // Props
   export let showCompletion: boolean = true;
@@ -54,7 +54,7 @@
       }
     } catch (err) {
       error =
-        err instanceof Error ? err.message : t("common.messages.unknownError");
+        err instanceof Error ? err.message : $_("domains.common.messages.unknownError");
     } finally {
       loading = false;
     }
@@ -280,7 +280,7 @@
       </h3>
       <p class="text-gray-600">
         {filterLevel === "all"
-          ? t("actions.commencezParCreerVotrePremierBusinessPlan")
+          ? $_("domains.businessPlan.suggestions.createFirstPlan")
           : `Aucun Business Plan ne correspond au filtre "${filterLevel}".`}
       </p>
     </div>
@@ -324,7 +324,7 @@
               <button
                 class="ml-4 bg-transparent border-none p-0 cursor-pointer"
                 on:click|stopPropagation
-                aria-label={t("common.voirLesDetailsDeCompletion")}
+                aria-label={$_("domains.common.messages.viewCompletionDetails")}
               >
                 <CompletionIndicator
                   status={businessPlan.completionStatus}

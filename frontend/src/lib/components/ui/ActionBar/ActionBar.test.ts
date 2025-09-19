@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount } from 'svelte';
 import type { ActionConfig, ActionType } from './types.js';
-import { t } from '$lib/utils/temp-i18n';
+import { t } from '$lib/i18n';
 
 // Mock des dépendances potentiellement circulaires AVANT tout
 vi.mock('$lib/stores/auth', () => ({

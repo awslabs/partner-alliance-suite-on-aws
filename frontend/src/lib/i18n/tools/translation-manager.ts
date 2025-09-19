@@ -9,7 +9,7 @@ import type { TranslationFile, TranslationContext, TranslationKeyRegistry } from
 import { SUPPORTED_LOCALES } from '../config';
 import { TranslationValidator } from './validate';
 import { TranslationAuditor, type HardcodedText } from './audit';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 /**
  * Interface pour les options de génération de clés

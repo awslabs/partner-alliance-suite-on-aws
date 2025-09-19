@@ -1,7 +1,7 @@
 <script lang="ts">
   import { currentUser, authActions } from '$lib/stores/auth';
   import Icon from '../ui/Icon.svelte';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
   
   let showUserMenu: boolean = false;
   

@@ -2,7 +2,7 @@
   import { _ } from "$lib/i18n";
 
   import { createEventDispatcher } from "svelte";
-  import { t } from "$lib/utils/temp-i18n";
+  import { t } from "$lib/i18n";
 
   export let message: string;
   export let type: "error" | "warning" | "info" | "success" = "error";

@@ -3,8 +3,7 @@
   import { redirectIfAuthenticated } from "$lib/stores/auth";
   import { logger } from "$lib/utils/logger";
   import LoginForm from "$lib/components/auth/LoginForm.svelte";
-  import { _, translate } from "$lib/i18n";
-  import { t } from "$lib/utils/temp-i18n";
+  import { _, translate, t } from "$lib/i18n";
 
   let unsubscribe: (() => void) | undefined;
 

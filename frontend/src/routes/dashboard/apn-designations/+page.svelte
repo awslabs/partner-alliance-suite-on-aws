@@ -10,8 +10,7 @@
     apnDesignationsActions
   } from "$lib/stores/apn-designations";
   import { logger } from "$lib/utils/logger";
-  import { _ } from '$lib/i18n';
-  import { t } from '$lib/utils/temp-i18n';
+  import { _, t } from '$lib/i18n';
 
   onMount(async () => {
     logger.debug('Chargement des désignations APN depuis l\'API...');

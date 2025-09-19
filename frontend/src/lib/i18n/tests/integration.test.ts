@@ -11,7 +11,7 @@ import {
   getCacheStats
 } from '../lazy-loader';
 import { translationCache as advancedCache, updateCacheStats } from '../translation-cache';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock des imports dynamiques
 vi.mock('../locales/domains/fr/common.json', () => ({

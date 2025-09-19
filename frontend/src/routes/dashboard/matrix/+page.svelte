@@ -9,8 +9,7 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { createMatrixActions } from '$lib/components/ui/ActionBar/contexts.js';
-  import { _, translate } from '$lib/i18n';
-  import { t } from '$lib/utils/temp-i18n';
+  import { _, translate, t } from '$lib/i18n';
 
   // État
   let matrices: SolutionMatrix[] = [];

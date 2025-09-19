@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { get } from 'svelte/store';
 import { useErrorHandler, useTabErrorHandler, type ErrorHandlerState } from './useErrorHandler';
 import { errorHandlerService } from '$lib/services/error-handler.service';
-import { t } from '$lib/utils/temp-i18n';
+import { t } from '$lib/i18n';
 
 // Mock du service
 vi.mock('$lib/services/error-handler.service', () => ({

@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock URL constructor for tests
 const MockURL = class {

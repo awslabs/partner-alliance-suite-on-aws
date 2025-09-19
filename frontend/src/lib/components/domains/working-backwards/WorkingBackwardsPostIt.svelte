@@ -3,7 +3,7 @@
   import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
   import { workingBackwardsService } from '$lib/services/working-backwards.service';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
   // Props
   export let postIt: WorkingBackwardsPostIt;

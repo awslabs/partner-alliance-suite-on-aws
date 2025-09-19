@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 import { useTabPerformance } from './useTabPerformance';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 describe('useTabPerformance', () => {
   let mockOperation: ReturnType<typeof vi.fn<[], Promise<any>>>;

@@ -10,8 +10,7 @@
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { createRoadmapActions } from '$lib/components/ui/ActionBar/contexts.js';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import { _, translate } from '$lib/i18n';
-  import { $t as t } from '$lib/utils/temp-i18n';
+  import { _, translate, t } from '$lib/i18n';
 
   // Paramètres
   $: matrixId = $page.params.id;

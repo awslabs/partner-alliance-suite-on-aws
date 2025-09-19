@@ -44,7 +44,7 @@ import type { NavigationContext } from './navigation.service';
 // // Mock goto function
 const goto = vi.fn(); // TODO: Add proper SvelteKit setup
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock browser environment
 Object.defineProperty(global, 'localStorage', {

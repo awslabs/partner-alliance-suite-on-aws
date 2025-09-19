@@ -90,5 +90,59 @@
     "notFoundDescription": "The CVP you are trying to edit does not exist or has been deleted.",
     "backToList": "Back to list",
     "retry": "Retry"
+  },
+  "debug": {
+    "storeState": "CVP store state",
+    "pageMountedLoadingCvps": "CVP page mounted, loading CVPs",
+    "deleteRequested": "CVP deletion requested",
+    "pageChangeRequested": "Page change requested",
+    "limitChangeRequested": "Limit change requested",
+    "narrativeBlockLoadedSuccessfully": "NarrativeBlock loaded successfully",
+    "narrativeBlockLoadingError": "Error loading NarrativeBlock",
+    "loadingCvpPage": "Loading CVP page",
+    "loadingAlreadyInProgressOrLoaded": "Loading already in progress or loaded for offering",
+    "packagedOfferingLoaded": "Packaged offering loaded",
+    "noPackagedOfferingFound": "No packaged offering found",
+    "cvpDeletionError": "CVP deletion error",
+    "noWorkingBackwardsAnalysisToDelete": "No Working Backwards analysis to delete",
+    "narrativeGeneratedSuccessfully": "CVP narrative generated successfully",
+    "narrativeDeletedSuccessfully": "CVP narrative deleted successfully",
+    "narrativeBlockError": "Error in NarrativeBlock component",
+    "cvpAndWorkingBackwardsDataLoaded": "CVP and Working Backwards data loaded"
+  },
+  "form": {
+    "basicInfo": "Basic information",
+    "title": "Title",
+    "titlePlaceholder": "Enter CVP title",
+    "titleRequired": "Title is required",
+    "titleTooShort": "Title must contain at least 3 characters",
+    "titleTooLong": "Title cannot exceed 200 characters",
+    "status": "Status",
+    "statusRequired": "Status is required",
+    "packagedOffering": "Packaged offering",
+    "noOfferingSelected": "No offering selected",
+    "loadingOfferings": "Loading offerings...",
+    "create": "Create",
+    "update": "Update",
+    "cancel": "Cancel"
+  },
+  "table": {
+    "title": "Title",
+    "status": "Status",
+    "packagedOffering": "Packaged offering",
+    "createdAt": "Created",
+    "updatedAt": "Updated",
+    "actions": "Actions",
+    "id": "ID",
+    "loading": "Loading...",
+    "notFound": "not found",
+    "none": "None"
+  },
+  "deleteModal": {
+    "title": "Confirm deletion",
+    "message": "Are you sure you want to delete the CVP \"{title}\"?",
+    "warning": "This action is irreversible.",
+    "cancel": "Cancel",
+    "confirm": "Delete"
   }
 }

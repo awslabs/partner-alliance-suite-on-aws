@@ -4,7 +4,7 @@ import { WorkingBackwardsExportService } from '$lib/services/working-backwards-e
 import { apiService } from '$lib/services/api.service';
 import { workingBackwardsStore } from '$lib/stores/working-backwards';
 import type { WorkingBackwardsAnalysis, WorkingBackwardsPostIt } from '$lib/types/domains.types';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock des dépendances
 vi.mock('$lib/services/api.service', () => ({

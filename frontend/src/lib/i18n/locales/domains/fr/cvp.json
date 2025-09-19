@@ -90,5 +90,59 @@
     "notFoundDescription": "La CVP que vous tentez de modifier n'existe pas ou a été supprimée.",
     "backToList": "Retour à la liste",
     "retry": "Réessayer"
+  },
+  "debug": {
+    "storeState": "État du store CVP",
+    "pageMountedLoadingCvps": "Page CVP montée, chargement des CVP",
+    "deleteRequested": "Suppression CVP demandée",
+    "pageChangeRequested": "Changement de page demandé",
+    "limitChangeRequested": "Changement de limite demandé",
+    "narrativeBlockLoadedSuccessfully": "NarrativeBlock chargé avec succès",
+    "narrativeBlockLoadingError": "Erreur lors du chargement du NarrativeBlock",
+    "loadingCvpPage": "Chargement de la page CVP",
+    "loadingAlreadyInProgressOrLoaded": "Chargement déjà en cours ou déjà chargé pour l'offre",
+    "packagedOfferingLoaded": "Offre packagée chargée",
+    "noPackagedOfferingFound": "Aucune offre packagée trouvée",
+    "cvpDeletionError": "Erreur lors de la suppression CVP",
+    "noWorkingBackwardsAnalysisToDelete": "Aucune analyse Working Backwards à supprimer",
+    "narrativeGeneratedSuccessfully": "Narrative CVP généré avec succès",
+    "narrativeDeletedSuccessfully": "Narrative CVP supprimé avec succès",
+    "narrativeBlockError": "Erreur dans le composant NarrativeBlock",
+    "cvpAndWorkingBackwardsDataLoaded": "Données CVP et Working Backwards chargées"
+  },
+  "form": {
+    "basicInfo": "Informations de base",
+    "title": "Titre",
+    "titlePlaceholder": "Entrez le titre de la CVP",
+    "titleRequired": "Le titre est requis",
+    "titleTooShort": "Le titre doit contenir au moins 3 caractères",
+    "titleTooLong": "Le titre ne peut pas dépasser 200 caractères",
+    "status": "Statut",
+    "statusRequired": "Le statut est requis",
+    "packagedOffering": "Offre packagée",
+    "noOfferingSelected": "Aucune offre sélectionnée",
+    "loadingOfferings": "Chargement des offres...",
+    "create": "Créer",
+    "update": "Mettre à jour",
+    "cancel": "Annuler"
+  },
+  "table": {
+    "title": "Titre",
+    "status": "Statut",
+    "packagedOffering": "Offre packagée",
+    "createdAt": "Créé le",
+    "updatedAt": "Modifié le",
+    "actions": "Actions",
+    "id": "ID",
+    "loading": "Chargement...",
+    "notFound": "introuvable",
+    "none": "Aucune"
+  },
+  "deleteModal": {
+    "title": "Confirmer la suppression",
+    "message": "Êtes-vous sûr de vouloir supprimer la CVP \"{title}\" ?",
+    "warning": "Cette action est irréversible.",
+    "cancel": "Annuler",
+    "confirm": "Supprimer"
   }
 }

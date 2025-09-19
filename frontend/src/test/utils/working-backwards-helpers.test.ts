@@ -13,7 +13,7 @@ import {
   getQuestionOrder
 } from '$lib/utils/working-backwards-helpers';
 import type { WorkingBackwardsPostIt, WorkingBackwardsQuestion } from '$lib/types/domains.types';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 describe('Working Backwards Helpers', () => {
   let mockPostIts: WorkingBackwardsPostIt[];

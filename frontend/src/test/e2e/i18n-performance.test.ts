@@ -23,7 +23,7 @@ import { _ } from '$lib/i18n';
 import TestI18nComponent from '../components/TestI18nComponent.svelte';
 import TestFormComponent from '../components/TestFormComponent.svelte';
 import TestNavigationComponent from '../components/TestNavigationComponent.svelte';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock du localStorage
 const localStorageMock = {

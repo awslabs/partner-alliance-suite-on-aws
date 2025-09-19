@@ -18,7 +18,6 @@
   import { createDetailActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from "$lib/utils/logger";
   import { _ } from '$lib/i18n';
-  import { $t as t } from '$lib/utils/temp-i18n';
 
   // Get the business plan ID from the URL
   $: businessPlanId = $page.params.id;
@@ -110,7 +109,7 @@
         // Navigate back to list after successful deletion
         goto('/dashboard/business-plan');
       } catch (error) {
-        logger.error(t('states.erreurLorsDeLaSuppression'), error);
+        logger.error($_('domains.businessPlan.errors.deletingError'), error);
         alert($_('common.messages.deleteError'));
       } finally {
         deleteLoading = false;
@@ -147,7 +146,7 @@
 
 <svelte:head>
   <title>
-    {$currentBusinessPlan ? $currentBusinessPlan.title : t('domains.businessPlan')} - Partner Alliance Suite on AWS
+    {$currentBusinessPlan ? $currentBusinessPlan.title : $_('domains.businessPlan.title')} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
@@ -285,7 +284,7 @@
         sourceName={$currentBusinessPlan.title}
         roadmapData={($currentBusinessPlan as any).roadmap || null}
         onNarrativeGenerated={(narrative: any) => {
-          logger.debug(t('domains.narrativeGenerePourLeBp'), { narrative });
+          logger.debug($_('domains.businessPlan.messages.narrativeGenerated'), { narrative });
         }}
       />
     {:else}

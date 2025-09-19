@@ -24,7 +24,6 @@
   import { SwotExportService } from "$lib/services/swot-export.service";
   import { logger } from "$lib/utils/logger";
   import { _ } from "$lib/i18n";
-  import { t } from "$lib/utils/temp-i18n";
 
   // Props
   export let businessPlan: BusinessPlanWithRelations;
@@ -346,7 +345,7 @@
       // Naviguer vers l'édition de roadmap avec contexte
       await goto(editUrl);
     } else {
-      alert("Impossible de modifier la roadmap : matrice non trouvée");
+      alert($_('domains.solutionMatrix.errors.matrixNotFound'));
     }
   };
 
@@ -376,7 +375,7 @@
         customTitle: businessPlan.title,
         includeActionPlans: true,
       });
-      logger.debug(t("domains.exportSwotPptxReussi"));
+      logger.debug($_('domains.swot.messages.exportSuccess'));
     } catch (error: any) {
       logger.error("Erreur lors de l'export SWOT PPTX:", error);
       alert("Erreur lors de l'export PPTX: " + error.message);

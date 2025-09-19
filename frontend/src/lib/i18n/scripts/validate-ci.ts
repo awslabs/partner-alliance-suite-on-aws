@@ -10,7 +10,7 @@ import { writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join } from 'path';
 import { getValidationConfig, validateConfig } from '../config/validation.config';
 import type { ValidationConfig } from '../config/validation.config';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 interface ValidationResult {
   success: boolean;

@@ -21,7 +21,7 @@
   import { packagedOfferingsService } from "$lib/services/packaged-offerings.service";
   import Icon from "$lib/components/ui/Icon.svelte";
   import Pagination from "$lib/components/ui/Pagination.svelte";
-  import { t } from "$lib/utils/temp-i18n";
+  import { t } from "$lib/i18n";
 
   // Props pour la pagination
   export let pagination = {

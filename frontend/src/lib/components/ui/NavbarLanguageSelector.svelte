@@ -2,10 +2,10 @@
   import { locale } from "$lib/i18n";
   import { setLocale } from "$lib/i18n";
   import Icon from "./Icon.svelte";
-  import { t } from "$lib/utils/temp-i18n";
+  import { t } from "$lib/i18n";
 
   const languages = [
-    { code: "fr", name: t("common.francais"), flag: "🇫🇷" },
+    { code: "fr", name: $t("common.francais"), flag: "🇫🇷" },
     { code: "en", name: "English", flag: "🇺🇸" },
   ];
 
@@ -23,7 +23,7 @@
     tabindex="0"
     role="button"
     class="btn btn-ghost btn-sm text-gray-300 hover:bg-gray-700 hover:text-white border-none"
-    title={t("navigation.menu.changeLanguage")}
+    title={$t("navigation.menu.changeLanguage")}
   >
     <Icon name="globe" size="sm" />
     <span class="hidden sm:inline text-xs">

@@ -1,5 +1,5 @@
 import { apiService } from './api.service';
-import { t } from '$lib/utils/temp-i18n';
+import { _ } from '$lib/i18n';
 import type {
   SwotItem,
   CreateSwotItemRequest,

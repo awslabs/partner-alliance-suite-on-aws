@@ -5,7 +5,6 @@ import { workingBackwardsActions, workingBackwardsStore } from '$lib/stores/work
 import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
 import { checkWorkingBackwardsCompleteness, validateCVPNarrativePrerequisites } from '$lib/utils/cvp-helpers';
 import type { CVP, WorkingBackwardsAnalysis, PackagedOffering } from '$lib/types/domains.types';
-  import { $t as t } from '$lib/utils/temp-i18n';
 
 // Mock des dépendances
 vi.mock('$lib/stores/cvp');
@@ -13,10 +12,10 @@ vi.mock('$lib/stores/working-backwards');
 vi.mock('$lib/services/packaged-offerings.service');
 vi.mock('$lib/utils/cvp-helpers');
 
-describe(t('domains.cvpPageLogicTests'), () => {
+describe('CVP Page Logic Tests', () => {
   const mockCVP: CVP = {
     id: 'cvp-123',
-    title: t('domains.testCvp'),
+    title: 'Test CVP',
     status: 'active',
     packagedOfferingId: 'offering-123',
     createdAt: '2024-01-01T00:00:00Z',
@@ -123,7 +122,7 @@ describe(t('domains.cvpPageLogicTests'), () => {
     name: 'Cloud Migration Accelerator',
     description: 'Complete migration solution',
     status: 'active',
-    services: ['AWS Migration Hub', t('common.databaseMigrationService')],
+    services: ['AWS Migration Hub', 'Database Migration Service'],
     benefits: ['Faster migration', 'Reduced risk'],
     version: '1.0',
     category: 'Migration',
@@ -206,7 +205,7 @@ describe(t('domains.cvpPageLogicTests'), () => {
     });
   });
 
-  describe(t('common.serviceIntegration'), () => {
+  describe('Service Integration', () => {
     it('should load packaged offering successfully', async () => {
       const response = await packagedOfferingsService.getPackagedOffering('offering-123');
       
@@ -248,7 +247,7 @@ describe(t('domains.cvpPageLogicTests'), () => {
     });
   });
 
-  describe(t('domains.narrativePrerequisitesLogic'), () => {
+  describe('Narrative Prerequisites Logic', () => {
     it('should determine narrative availability based on prerequisites', () => {
       // Test avec données complètes
       vi.mocked(checkWorkingBackwardsCompleteness).mockReturnValue(true);
@@ -271,7 +270,7 @@ describe(t('domains.cvpPageLogicTests'), () => {
     it('should handle missing CVP data', () => {
       vi.mocked(validateCVPNarrativePrerequisites).mockReturnValue({
         isValid: false,
-        errors: [t('domains.cvpDataIsRequired')]
+        errors: ['CVP data is required']
       });
 
       const validation = validateCVPNarrativePrerequisites(
@@ -323,7 +322,7 @@ describe(t('domains.cvpPageLogicTests'), () => {
   describe('Error Scenarios', () => {
     it('should handle validation errors gracefully', () => {
       const errors = [
-        t('domains.cvpTitleIsRequired'),
+        'CVP title is required',
         'Working Backwards must have at least 3 complete questions',
         'Packaged offering must be active'
       ];

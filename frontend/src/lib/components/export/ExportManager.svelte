@@ -4,7 +4,7 @@
   import { currentMatrix } from '$lib/stores/solution-matrix';
   import { ExportService } from '$lib/services/export.service';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
   import type {
     ExportType,
     ExportTypeConfig,

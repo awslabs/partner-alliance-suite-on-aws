@@ -7,7 +7,7 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import ActionBar from '$lib/components/ui/ActionBar/ActionBar.svelte';
   import type { ActionConfig } from '$lib/components/ui/ActionBar/types';
-  import { t } from '$lib/utils/temp-i18n';
+  import { _ } from '$lib/i18n';
 
   // Props
   export let businessPlanId: string;
@@ -53,7 +53,7 @@
       type: 'edit',
       tooltip: 'Modifier l\'analyse',
       onClick: handleEdit,
-      ariaLabel: 'Modifier ' + t('domains.analyseSwot'),
+      ariaLabel: 'Modifier ' + $_('domains.swot.title'),
       testId: 'swot-edit-action'
     }
   ] as ActionConfig[] : [];
@@ -75,7 +75,7 @@
         timestamp: new Date(),
         canRetry: true,
         userMessage: error,
-        actionLabel: t('common.reessayer')
+        actionLabel: $_('domains.common.actions.refresh')
       }
     : error;
 

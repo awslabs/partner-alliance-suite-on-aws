@@ -1,4 +1,4 @@
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 // Mock temporaire pour SvelteKit
 const goto = async (url: string) => {
   if (typeof window !== 'undefined') {

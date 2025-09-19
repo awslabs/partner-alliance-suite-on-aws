@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icon from "$lib/components/ui/Icon.svelte";
-  import { t } from "$lib/utils/temp-i18n";
+  import { t } from "$lib/i18n";
 
   export let title: string;
   export let description: string;
@@ -71,7 +71,7 @@
   };
 </script>
 
-<a {href} class="group block h-full" title={t("common.accederATitle")}>
+<a {href} class="group block h-full" title={$t("common.accederATitle")}>
   <div
     class="card bg-base-100 shadow-lg hover:shadow-xl hover:scale-[1.02] {colorClasses[
       color

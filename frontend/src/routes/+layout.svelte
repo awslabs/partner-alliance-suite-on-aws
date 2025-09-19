@@ -5,7 +5,7 @@
   import { authActions, authStore } from "$lib/stores/auth";
   import { validateConfig } from "$lib/utils/config";
   import { logger } from "$lib/utils/logger";
-  import { $t as t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
   import I18nGuard from '$lib/components/i18n/I18nGuard.svelte';
   import I18nInitializer from '$lib/components/i18n/I18nInitializer.svelte';
   import { initializeMultiLanguage } from '$lib/i18n/services/multi-language.service';

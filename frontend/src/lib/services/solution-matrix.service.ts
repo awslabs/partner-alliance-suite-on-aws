@@ -17,7 +17,7 @@ import type {
   CreateMilestoneRequest,
   UpdateMilestoneRequest
 } from '$lib/types/solution-matrix';
-import { t } from '$lib/utils/temp-i18n';
+import { t } from '$lib/i18n';
 import type {
   ExportOptions,
   ExportRequest,

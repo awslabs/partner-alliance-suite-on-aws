@@ -10,7 +10,7 @@
     RoadmapActivity,
     RoadmapMilestone,
   } from "$lib/types/solution-matrix";
-  import { t } from "$lib/utils/temp-i18n";
+  import { t } from "$lib/i18n";
 
   export let roadmap: RoadmapConfig;
   export let readonly: boolean = false;

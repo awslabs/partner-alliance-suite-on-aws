@@ -7,7 +7,7 @@
     CustomerReferenceStatus,
   } from "$lib/types/domains.types";
   import { _ } from '$lib/i18n';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
   const dispatch = createEventDispatcher();
 

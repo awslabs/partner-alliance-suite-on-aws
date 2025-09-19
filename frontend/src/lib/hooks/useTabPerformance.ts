@@ -1,7 +1,7 @@
 import { writable, derived, get } from 'svelte/store';
 // import { browser } from '$app/environment'; // TODO: Add proper SvelteKit setup
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Types
 export interface TabPerformanceOptions {

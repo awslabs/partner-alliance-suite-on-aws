@@ -14,9 +14,9 @@ import * as path from 'path';
 // Configuration
 const CONFIG = {
   projectRoot: process.cwd(),
-  i18nPath: 'frontend/src/lib/i18n',
-  localesPath: 'frontend/src/lib/i18n/locales',
-  configFile: 'frontend/src/lib/i18n/config.ts'
+  i18nPath: 'src/lib/i18n',
+  localesPath: 'src/lib/i18n/locales',
+  configFile: 'src/lib/i18n/config.ts'
 };
 
 interface LocaleConfig {
@@ -393,7 +393,7 @@ async function main() {
 }
 
 // Exécuter si appelé directement
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && process.argv[1].includes('i18n-add-locale.ts')) {
   main();
 }
 

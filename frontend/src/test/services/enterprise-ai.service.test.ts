@@ -16,7 +16,7 @@ import type {
   AIPopulateResponse
 } from '$lib/types/enterprise.types';
 import type { ApiResponse } from '$lib/types/api.types';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock des dépendances
 vi.mock('$lib/services/api.service');

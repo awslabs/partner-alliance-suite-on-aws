@@ -3,7 +3,7 @@ import { SwotService } from './swot.service';
 import type { SolutionMatrix, RoadmapConfig } from '$lib/types/solution-matrix';
 import type { SwotItem } from '$lib/types/domains.types';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 /**
  * Interface pour les données mises en cache

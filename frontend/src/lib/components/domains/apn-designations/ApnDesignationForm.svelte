@@ -17,7 +17,7 @@
   import { customerReferencesService } from "$lib/services/customer-references.service";
   import { packagedOfferingsService } from "$lib/services/packaged-offerings.service";
   import Icon from "$lib/components/ui/Icon.svelte";
-  import { t } from "$lib/utils/temp-i18n";
+  import { t } from "$lib/i18n";
 
   // Props
   export let designation: APNDesignation | null = null;

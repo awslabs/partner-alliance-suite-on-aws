@@ -1,4 +1,5 @@
-  import { t } from '$lib/utils/temp-i18n';
+  // Note: Using direct svelte-i18n import to avoid circular dependency
+  import { _ as t } from 'svelte-i18n';
 /**
  * Moniteur de Performance pour le système i18n
  * 
@@ -286,11 +287,29 @@ export class I18nPerformanceMonitor {
     }
   }
 
-  private checkThresholds(operationType: 'languageSwitch' | 'translationLoad' | 'componentRender',
+  private checkThresholds(
+    operationType: 'languageSwitch' | 'translationLoad' | 'componentRender',
     duration: number
   ): void {
-    return 'Error message';
-  }
+    let threshold: number;
+    let operationName: string;
+
+    switch (operationType) {
+      case 'languageSwitch':
+        threshold = this.thresholds.maxLanguageSwitchTime;
+        operationName = 'Changement de langue';
+        break;
+      case 'translationLoad':
+        threshold = this.thresholds.maxTranslationLoadTime;
+        operationName = 'Chargement des traductions';
+        break;
+      case 'componentRender':
+        threshold = this.thresholds.maxComponentRenderTime;
+        operationName = 'Rendu des composants';
+        break;
+      default:
+        return;
+    }
 
     if (duration > threshold) {
       console.warn(

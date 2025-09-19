@@ -61,6 +61,25 @@
     "noPlans": "No Business Plans found",
     "loadingPlans": "Loading Business Plans...",
     "savingPlan": "Saving Business Plan...",
-    "validationError": "Please correct validation errors"
+    "validationError": "Please correct validation errors",
+    "organizationDescription": "Organize your strategic analyses by project or period with structured Business Plans",
+    "narrativeGenerated": "Narrative generated for BP",
+    "configureEnterpriseMessage": "Configure your enterprise to create a Business Plan"
+  },
+  "placeholders": {
+    "titleExample": "e.g.: Strategic Plan 2024",
+    "titleExampleDetailed": "e.g.: Strategic Plan 2024 - Q1 2024 Analysis"
+  },
+  "errors": {
+    "loadingError": "Loading error",
+    "savingError": "Saving error",
+    "deletingError": "Deletion error",
+    "updateError": "Update error",
+    "loadingPlansError": "Error loading Business Plans",
+    "loadingPlanError": "Error loading Business Plan",
+    "creatingPlanError": "Error creating Business Plan",
+    "updatingPlanError": "Error updating Business Plan",
+    "deletingPlanError": "Error deleting Business Plan",
+    "updatingSwotError": "Error updating SWOT data"
   }
 }

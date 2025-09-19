@@ -2,7 +2,7 @@
   import { createEventDispatcher } from "svelte";
   import { fly, fade, scale } from "svelte/transition";
   import { cubicOut, cubicInOut } from "svelte/easing";
-  import { t } from "$lib/utils/temp-i18n";
+  import { t } from "$lib/i18n";
 
   export let activeTab: string;
   export let previousTab: string = "";

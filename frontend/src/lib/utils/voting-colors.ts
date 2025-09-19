@@ -1,5 +1,5 @@
 import type { VotingData } from '$lib/types/solution-matrix';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 /**
  * Calcule les couleurs pour les lignes et colonnes en fonction des votes

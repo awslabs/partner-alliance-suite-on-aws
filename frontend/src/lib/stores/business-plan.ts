@@ -8,7 +8,7 @@ import type {
 import type { BusinessPlanWithCompletion } from '../types';
 import { BusinessPlanService } from '$lib/services/business-plan.service';
 import { logger } from '$lib/utils/logger';
-import { $t as t } from '$lib/utils/temp-i18n';
+import { _ } from '$lib/i18n';
 
 // Types pour le store
 interface BusinessPlanStore {
@@ -86,7 +86,7 @@ export const businessPlanStore = {
         isLoading: false
       }));
     } catch (error) {
-      logger.error(t('states.erreurLorsDuChargementDesBusinessPlans'), error);
+      logger.error(get(_)('domains.businessPlan.errors.loadingPlansError'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors du chargement des Business Plans',
@@ -111,7 +111,7 @@ export const businessPlanStore = {
 
       return businessPlan;
     } catch (error) {
-      logger.error(t('states.erreurLorsDuChargementDuBusinessPlan'), error);
+      logger.error(get(_)('domains.businessPlan.errors.loadingPlanError'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors du chargement du Business Plan',
@@ -139,7 +139,7 @@ export const businessPlanStore = {
 
       return businessPlan;
     } catch (error) {
-      logger.error(t('states.erreurLorsDeLaCreationDuBusinessPlan'), error);
+      logger.error(get(_)('domains.businessPlan.errors.creatingPlanError'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors de la création du Business Plan',
@@ -167,7 +167,7 @@ export const businessPlanStore = {
 
       return businessPlan;
     } catch (error) {
-      logger.error(t('states.erreurLorsDeLaMiseAJourDuBusinessPlan'), error);
+      logger.error(get(_)('domains.businessPlan.errors.updatingPlanError'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors de la mise à jour du Business Plan',
@@ -191,7 +191,7 @@ export const businessPlanStore = {
         isLoading: false
       }));
     } catch (error) {
-      logger.error(t('states.erreurLorsDeLaSuppressionDuBusinessPlan'), error);
+      logger.error(get(_)('domains.businessPlan.errors.deletingPlanError'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors de la suppression du Business Plan',
@@ -235,7 +235,7 @@ export const businessPlanStore = {
 
       return businessPlan;
     } catch (error) {
-      logger.error(t('states.erreurLorsDeLaMiseAJourDesDonneesSwot'), error);
+      logger.error(get(_)('domains.businessPlan.errors.updatingSwotError'), error);
       update(state => ({
         ...state,
         error: 'Erreur lors de la mise à jour des données SWOT',

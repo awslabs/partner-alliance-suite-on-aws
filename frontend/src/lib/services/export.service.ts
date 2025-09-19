@@ -13,7 +13,7 @@ import type {
 } from '$lib/types/export.types';
 import type { SolutionMatrix, CellContent, RoadmapConfig } from '$lib/types/solution-matrix';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 export class ExportService {
   /**

@@ -50,7 +50,14 @@
     "login": "Connexion",
     "show": "Afficher",
     "info": "Information",
-    "availableActions": "Actions disponibles"
+    "availableActions": "Actions disponibles",
+    "retry": "Réessayer"
+  },
+  "descriptions": {
+    "swotAnalysis": "Analyse des forces, faiblesses, opportunités et risques",
+    "solutionMatrix": "Matrice des solutions croisant gammes et clients",
+    "roadmapPlanning": "Planification temporelle des initiatives",
+    "preloaded": "Préchargé"
   },
   "states": {
     "loading": "Chargement...",
@@ -85,7 +92,8 @@
     "cancelled": "Annulé",
     "expired": "Expiré",
     "valid": "Valide",
-    "invalid": "Invalide"
+    "invalid": "Invalide",
+    "void": "Vide"
   },
   "forms": {
     "required": "Ce champ est requis",
@@ -127,6 +135,12 @@
     "saveError": "Erreur de sauvegarde",
     "deleteSuccess": "Suppression réussie",
     "deleteError": "Erreur de suppression",
+    "createError": "Erreur de création",
+    "updateError": "Erreur de mise à jour",
+    "loadError": "Erreur de chargement",
+    "missingId": "Identifiant manquant",
+    "cacheInvalidated": "Cache invalidé",
+    "autoSave": "Sauvegarde automatique",
     "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cet élément ?",
     "deleteConfirmMultiple": "Êtes-vous sûr de vouloir supprimer ces {count} éléments ?",
     "unsavedChanges": "Vous avez des modifications non sauvegardées",
@@ -148,7 +162,9 @@
     "validationFailed": "Validation échouée",
     "dataCorrupted": "Données corrompues",
     "serviceUnavailable": "Service indisponible",
-    "maintenanceMode": "Mode maintenance"
+    "maintenanceMode": "Mode maintenance",
+    "unknownError": "Erreur inconnue",
+    "viewCompletionDetails": "Voir les détails de complétion"
   },
   "time": {
     "now": "Maintenant",

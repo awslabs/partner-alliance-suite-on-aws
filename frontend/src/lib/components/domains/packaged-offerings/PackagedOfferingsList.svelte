@@ -25,7 +25,7 @@
 
   // Events
   import { createEventDispatcher } from "svelte";
-  import { t } from "$lib/utils/temp-i18n";
+  import { t } from "$lib/i18n";
   const dispatch = createEventDispatcher<{
     refresh: void;
     delete: { id: string };
@@ -92,10 +92,10 @@
 
   const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
-      draft: t("common.actions.draft"),
-      active: t("common.states.active"),
-      deprecated: t("common.deprecie"),
-      archived: t("common.states.archived"),
+      draft: $t("common.actions.draft"),
+      active: $t("common.states.active"),
+      deprecated: $t("common.deprecie"),
+      archived: $t("common.states.archived"),
     };
     return labels[status] || status;
   };
@@ -249,7 +249,7 @@
               <th>Services AWS</th>
               <th>Durée</th>
               <th>Tarification</th>
-              <th>{t("common.forms.status")}</th>
+              <th>{$t("common.forms.status")}</th>
               <th>Date de création</th>
               <th>Actions</th>
             </tr>
@@ -299,7 +299,7 @@
                         <a
                           href="/dashboard/customer-references/{customerRef.id}"
                           class="link link-primary font-medium text-sm"
-                          title={t("common.voirLaReferenceClient")}
+                          title={$t("common.voirLaReferenceClient")}
                         >
                           {customerRef.clientName}
                         </a>
@@ -356,7 +356,7 @@
                     <a
                       href="/dashboard/packaged-offerings/{offering.id}/edit"
                       class="btn btn-ghost btn-xs"
-                      title={t("common.actions.edit")}
+                      title={$t("common.actions.edit")}
                       aria-label="Modifier {offering.name}"
                     >
                       <Icon name="pencil" size="sm" />
@@ -364,7 +364,7 @@
                     <button
                       class="btn btn-ghost btn-xs text-error"
                       on:click={() => handleDelete(offering)}
-                      title={t("common.actions.delete")}
+                      title={$t("common.actions.delete")}
                       aria-label="Supprimer {offering.name}"
                     >
                       <Icon name="trash" size="sm" />
@@ -419,7 +419,7 @@
           on:click={confirmDelete}
           aria-label="Confirmer la suppression"
         >
-          {t("common.actions.delete")}
+          {$t("common.actions.delete")}
         </button>
       </div>
     </div>

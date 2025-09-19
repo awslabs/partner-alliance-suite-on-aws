@@ -5,7 +5,7 @@ import { ApnDesignationsService } from '$lib/services/apn-designations.service';
 import { BusinessPlanService } from '$lib/services/business-plan.service';
 import { CVPService } from '$lib/services/cvp.service';
 import { logger } from '$lib/utils/logger';
-import { $t as t } from '$lib/utils/temp-i18n';
+import { t } from '$lib/i18n';
 
 // Types pour les métriques du dashboard
 export interface DashboardMetrics {

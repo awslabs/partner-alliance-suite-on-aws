@@ -6,7 +6,7 @@
   import type { ExportOptions } from "$lib/types/export.types";
   import { logger } from "$lib/utils/logger";
   import { _, translate } from "$lib/i18n";
-  import { t } from "$lib/utils/temp-i18n";
+  import { t } from "$lib/i18n";
 
   export let matrix: SolutionMatrix;
   export let disabled: boolean = false;

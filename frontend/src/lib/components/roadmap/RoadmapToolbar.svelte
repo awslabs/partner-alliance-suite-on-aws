@@ -5,7 +5,7 @@
 <script lang="ts">
   import { createEventDispatcher } from "svelte";
   import Icon from "$lib/components/ui/Icon.svelte";
-  import { t } from "$lib/utils/temp-i18n";
+  import { t } from "$lib/i18n";
 
   export let readonly: boolean = false;
   export let canAddWorkstream: boolean = true;
@@ -30,7 +30,7 @@
       Roadmap
       {#if hasWorkstreams}
         <span class="badge badge-primary badge-sm ml-2">
-          {hasWorkstreams ? t("common.configuree") : t("states.vide")}
+          {hasWorkstreams ? $t("common.configuree") : $t("states.vide")}
         </span>
       {/if}
     </h2>
@@ -41,7 +41,7 @@
       <!-- Action d'information/aide -->
       <div
         class="tooltip tooltip-bottom"
-        data-tip={t("navigation.aideSurLaRoadmap")}
+        data-tip={$t("navigation.aideSurLaRoadmap")}
       >
         <button
           class="btn btn-ghost btn-sm join-item hover:bg-blue-50 hover:text-blue-600 shadow-none transition-all duration-200"

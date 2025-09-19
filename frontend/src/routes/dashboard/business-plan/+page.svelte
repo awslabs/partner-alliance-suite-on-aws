@@ -14,7 +14,6 @@
   } from '$lib/stores/business-plan';
   import { logger } from "$lib/utils/logger";
   import { _ } from '$lib/i18n';
-  import { $t as t } from '$lib/utils/temp-i18n';
 
   onMount(() => {
     // Charger les Business Plans avec pagination et completion
@@ -30,7 +29,7 @@
       // Recharger la liste après suppression
       businessPlanStore.loadBusinessPlans({ page: 1, limit: 10, includeCompletion: true });
     } catch (error) {
-      logger.error(t('states.erreurLorsDeLaSuppression'), error);
+      logger.error($_('domains.businessPlan.errors.deletingError'), error);
     }
   };
 
@@ -89,7 +88,7 @@
 
 <PageHeader
   title={$_('domains.businessPlan.title')}
-  subtitle={t('domains.organisezVosAnalysesStrategiquesParProjetOuPeriodeAvecDesBusinessPlansStructures')}
+  subtitle={$_('domains.businessPlan.messages.organizationDescription')}
   {actions}
   breadcrumbItems={[
     { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },

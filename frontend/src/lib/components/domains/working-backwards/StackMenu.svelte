@@ -4,7 +4,7 @@
   import Icon from '$lib/components/ui/Icon.svelte';
   import { workingBackwardsService } from '$lib/services/working-backwards.service';
   import { logger } from "$lib/utils/logger";
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
   // Props
   export let isOpen: boolean = false;

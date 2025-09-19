@@ -1,4 +1,4 @@
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 /**
  * Utilitaires de compression pour les fichiers de traduction
  * Optimise la taille des fichiers JSON de traduction

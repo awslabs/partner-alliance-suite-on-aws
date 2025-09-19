@@ -1,0 +1,45 @@
+{
+  "metrics": [
+    {
+      "timestamp": "2025-09-18T17:12:52.532Z",
+      "languageSwitchTime": 7395,
+      "initializationTime": 0,
+      "memoryUsage": 9028976,
+      "bundleSize": 30.72,
+      "cacheHitRate": 0,
+      "translationLoadTime": 0,
+      "lazyLoadingEfficiency": 70,
+      "overallScore": 55
+    }
+  ],
+  "alerts": [
+    {
+      "type": "critical",
+      "metric": "languageSwitchTime",
+      "currentValue": 7395,
+      "threshold": 200,
+      "requirement": "7.4",
+      "message": "Changement de langue trop lent: 7395ms > 200ms",
+      "timestamp": "2025-09-18T17:12:52.533Z"
+    },
+    {
+      "type": "warning",
+      "metric": "memoryUsage",
+      "currentValue": 9028976,
+      "threshold": 5242880,
+      "requirement": "7.5",
+      "message": "Utilisation mémoire élevée: 8.61MB > 5.00MB",
+      "timestamp": "2025-09-18T17:12:52.533Z"
+    },
+    {
+      "type": "warning",
+      "metric": "cacheHitRate",
+      "currentValue": 0,
+      "threshold": 80,
+      "requirement": "7.2",
+      "message": "Taux de hit du cache faible: 0.0% < 80%",
+      "timestamp": "2025-09-18T17:12:52.533Z"
+    }
+  ],
+  "lastUpdate": "2025-09-18T17:12:52.536Z"
+}

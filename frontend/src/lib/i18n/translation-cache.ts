@@ -5,7 +5,8 @@
 
 import { writable, derived, get } from 'svelte/store';
 import type { TranslationDomain, DomainTranslations } from './lazy-loader';
-  import { t } from '$lib/utils/temp-i18n';
+  // Note: Using direct svelte-i18n import to avoid circular dependency
+  import { _ as t } from 'svelte-i18n';
 
 /**
  * Interface pour les métadonnées de cache

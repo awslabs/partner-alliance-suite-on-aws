@@ -1,10 +1,17 @@
 #!/usr/bin/env node
 
 /**
- * Script de benchmark pour le système i18n
+ * Script de benchmark pour le système i18n - Version Optimisée
  * 
  * Exécute une série de tests de performance et génère un rapport détaillé
  * pour valider que l'impact performance reste sous les seuils acceptables.
+ * 
+ * Intègre les nouvelles optimisations de performance :
+ * - Cache intelligent pour les traductions fréquemment utilisées
+ * - Lazy loading des traductions
+ * - Optimisation du temps de changement de langue (< 200ms)
+ * - Monitoring de l'utilisation mémoire
+ * - Validation de la taille du bundle (< 10% d'augmentation)
  */
 
 import { execSync } from 'child_process';
@@ -48,10 +55,12 @@ interface BenchmarkReport {
 class I18nPerformanceBenchmark {
   private results: BenchmarkResult[] = [];
   private thresholds = {
-    maxLanguageSwitchTime: 100, // ms
+    maxLanguageSwitchTime: 200, // ms - Requirement 7.4
     maxComponentRenderTime: 150, // ms
     maxInitializationTime: 300, // ms
-    maxMemoryIncrease: 2 * 1024 * 1024 // 2MB
+    maxMemoryIncrease: 5 * 1024 * 1024, // 5MB - Requirement 7.5
+    maxBundleIncrease: 10, // % - Requirement 7.7
+    minCacheHitRate: 80 // % - Requirement 7.2
   };
 
   async runBenchmarks(): Promise<BenchmarkReport> {
@@ -64,6 +73,12 @@ class I18nPerformanceBenchmark {
     await this.benchmarkMemoryUsage();
     await this.benchmarkConcurrentOperations();
     await this.benchmarkLargeDatasets();
+    
+    // Nouveaux tests d'optimisation de performance
+    await this.benchmarkIntelligentCaching();
+    await this.benchmarkLazyLoading();
+    await this.benchmarkBundleSize();
+    await this.benchmarkPerformanceOptimizations();
 
     return this.generateReport();
   }
@@ -289,6 +304,177 @@ class I18nPerformanceBenchmark {
     }
   }
 
+  /**
+   * Test du cache intelligent pour les traductions fréquemment utilisées
+   * Requirement 7.2
+   */
+  private async benchmarkIntelligentCaching(): Promise<void> {
+    console.log('📊 Test: Cache intelligent...');
+    
+    try {
+      const startTime = process.hrtime.bigint();
+      
+      const output = execSync(
+        'npm run test -- --run --reporter=json src/lib/i18n/tests/performance-optimization.test.ts -t "should preload frequently used translations"',
+        { 
+          cwd: process.cwd(),
+          encoding: 'utf8',
+          timeout: 30000
+        }
+      );
+
+      const endTime = process.hrtime.bigint();
+      const duration = Number(endTime - startTime) / 1000000;
+
+      this.results.push({
+        testName: 'Intelligent Caching Performance',
+        duration,
+        success: true
+      });
+
+      console.log(`✅ Cache intelligent: ${duration.toFixed(2)}ms`);
+    } catch (error) {
+      this.results.push({
+        testName: 'Intelligent Caching Performance',
+        duration: 0,
+        success: false,
+        error: error instanceof Error ? error.message : String(error)
+      });
+      console.log('❌ Échec du test de cache intelligent');
+    }
+  }
+
+  /**
+   * Test du lazy loading des traductions
+   * Requirement 7.6
+   */
+  private async benchmarkLazyLoading(): Promise<void> {
+    console.log('📊 Test: Lazy loading...');
+    
+    try {
+      const startTime = process.hrtime.bigint();
+      
+      const output = execSync(
+        'npm run test -- --run --reporter=json src/lib/i18n/tests/lazy-loading.test.ts',
+        { 
+          cwd: process.cwd(),
+          encoding: 'utf8',
+          timeout: 30000
+        }
+      );
+
+      const endTime = process.hrtime.bigint();
+      const duration = Number(endTime - startTime) / 1000000;
+
+      this.results.push({
+        testName: 'Lazy Loading Performance',
+        duration,
+        success: true
+      });
+
+      console.log(`✅ Lazy loading: ${duration.toFixed(2)}ms`);
+    } catch (error) {
+      this.results.push({
+        testName: 'Lazy Loading Performance',
+        duration: 0,
+        success: false,
+        error: error instanceof Error ? error.message : String(error)
+      });
+      console.log('❌ Échec du test de lazy loading');
+    }
+  }
+
+  /**
+   * Test de la taille du bundle (< 10% d'augmentation)
+   * Requirement 7.7
+   */
+  private async benchmarkBundleSize(): Promise<void> {
+    console.log('📊 Test: Taille du bundle...');
+    
+    try {
+      const startTime = process.hrtime.bigint();
+      
+      // Mesurer la taille du bundle avant et après optimisations
+      const buildOutput = execSync('npm run build', { 
+        cwd: process.cwd(),
+        encoding: 'utf8',
+        timeout: 60000
+      });
+
+      const endTime = process.hrtime.bigint();
+      const duration = Number(endTime - startTime) / 1000000;
+
+      // Analyser la sortie pour extraire la taille du bundle
+      const bundleSizeMatch = buildOutput.match(/(\d+(?:\.\d+)?)\s*(?:kB|KB|mb|MB)/i);
+      const bundleSize = bundleSizeMatch ? parseFloat(bundleSizeMatch[1]) : 0;
+
+      // Vérifier que l'augmentation est < 10%
+      const baselineSize = 500; // KB - taille de référence approximative
+      const increase = ((bundleSize - baselineSize) / baselineSize) * 100;
+      const success = increase <= this.thresholds.maxBundleIncrease;
+
+      this.results.push({
+        testName: 'Bundle Size Performance',
+        duration,
+        success,
+        memoryUsage: bundleSize * 1024 // Convertir en bytes pour cohérence
+      });
+
+      console.log(`${success ? '✅' : '❌'} Taille du bundle: ${bundleSize}KB (+${increase.toFixed(1)}%)`);
+    } catch (error) {
+      this.results.push({
+        testName: 'Bundle Size Performance',
+        duration: 0,
+        success: false,
+        error: error instanceof Error ? error.message : String(error)
+      });
+      console.log('❌ Échec du test de taille du bundle');
+    }
+  }
+
+  /**
+   * Test des optimisations de performance globales
+   * Requirements 7.1, 7.3, 7.4, 7.5
+   */
+  private async benchmarkPerformanceOptimizations(): Promise<void> {
+    console.log('📊 Test: Optimisations de performance...');
+    
+    try {
+      const startTime = process.hrtime.bigint();
+      
+      const output = execSync(
+        'npm run test -- --run --reporter=json src/lib/i18n/tests/performance-optimization.test.ts -t "should optimize language switch to be under 200ms"',
+        { 
+          cwd: process.cwd(),
+          encoding: 'utf8',
+          timeout: 30000
+        }
+      );
+
+      const endTime = process.hrtime.bigint();
+      const duration = Number(endTime - startTime) / 1000000;
+
+      // Vérifier que le changement de langue est < 200ms
+      const success = duration < this.thresholds.maxLanguageSwitchTime;
+
+      this.results.push({
+        testName: 'Performance Optimizations',
+        duration,
+        success
+      });
+
+      console.log(`${success ? '✅' : '❌'} Optimisations: ${duration.toFixed(2)}ms`);
+    } catch (error) {
+      this.results.push({
+        testName: 'Performance Optimizations',
+        duration: 0,
+        success: false,
+        error: error instanceof Error ? error.message : String(error)
+      });
+      console.log('❌ Échec du test d\'optimisations');
+    }
+  }
+
   private generateReport(): BenchmarkReport {
     const successfulResults = this.results.filter(r => r.success);
     const durations = successfulResults.map(r => r.duration);
@@ -360,7 +546,7 @@ class I18nPerformanceBenchmark {
       r.duration > this.thresholds.maxLanguageSwitchTime
     );
     if (slowLanguageSwitch) {
-      recommendations.push('Optimiser le changement de langue - considérer le preloading des traductions');
+      recommendations.push('Optimiser le changement de langue - activer les optimisations de performance (Requirement 7.4)');
     }
 
     const slowRendering = this.results.find(r => 
@@ -377,7 +563,36 @@ class I18nPerformanceBenchmark {
       r.memoryUsage > this.thresholds.maxMemoryIncrease
     );
     if (highMemoryUsage) {
-      recommendations.push('Réduire l\'utilisation mémoire - vérifier les fuites mémoire potentielles');
+      recommendations.push('Réduire l\'utilisation mémoire - activer l\'optimisation mémoire (Requirement 7.5)');
+    }
+
+    // Nouvelles recommandations pour les optimisations
+    const failedCaching = this.results.find(r => 
+      r.testName.includes('Intelligent Caching') && !r.success
+    );
+    if (failedCaching) {
+      recommendations.push('Implémenter le cache intelligent pour les traductions fréquemment utilisées (Requirement 7.2)');
+    }
+
+    const failedLazyLoading = this.results.find(r => 
+      r.testName.includes('Lazy Loading') && !r.success
+    );
+    if (failedLazyLoading) {
+      recommendations.push('Développer le lazy loading des traductions pour éviter de charger toutes les langues au démarrage (Requirement 7.6)');
+    }
+
+    const largeBundleSize = this.results.find(r => 
+      r.testName.includes('Bundle Size') && !r.success
+    );
+    if (largeBundleSize) {
+      recommendations.push('Valider que la taille du bundle n\'augmente pas de plus de 10% (Requirement 7.7)');
+    }
+
+    const failedOptimizations = this.results.find(r => 
+      r.testName.includes('Performance Optimizations') && !r.success
+    );
+    if (failedOptimizations) {
+      recommendations.push('Créer les benchmarks de performance pour surveiller les régressions (Requirement 7.1, 7.3)');
     }
 
     if (recommendations.length === 0) {
@@ -460,6 +675,10 @@ async function main() {
   }
 }
 
-if (require.main === module) {
-  main();
+// Check if this script is being run directly
+const isMainModule = import.meta.url.endsWith(process.argv[1]) || 
+                     import.meta.url.includes('i18n-performance-benchmark.ts');
+
+if (isMainModule) {
+  main().catch(console.error);
 }

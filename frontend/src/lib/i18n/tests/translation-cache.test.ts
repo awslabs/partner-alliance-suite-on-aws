@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { TranslationCache, type CacheConfig } from '../translation-cache';
 import { TranslationDomain } from '../lazy-loader';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock localStorage
 const localStorageMock = {

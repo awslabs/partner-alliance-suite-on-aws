@@ -2,7 +2,7 @@
   import { createEventDispatcher } from 'svelte';
   import type { CompletionStatus } from '$lib/types';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import { t } from '$lib/utils/temp-i18n';
+  import { _ } from '$lib/i18n';
 
   export let status: CompletionStatus;
   export let businessPlanId: string;
@@ -76,7 +76,7 @@
     const config = componentConfig[component];
     switch (component) {
       case 'swot':
-        return `${config.label}: ${status.swot.status === 'complete' ? 'Complet' : status.swot.status === 'partial' ? 'Partiel' : t('states.vide')}`;
+        return `${config.label}: ${status.swot.status === 'complete' ? 'Complet' : status.swot.status === 'partial' ? 'Partiel' : $_('domains.common.states.void')}`;
       case 'matrix':
         return `${config.label}: ${status.matrix.status === 'present' ? 'Présente' : 'Absente'}`;
       case 'roadmap':

@@ -7,7 +7,7 @@
 
 import { writeFileSync } from 'fs';
 import { TranslationManager } from '../translation-manager';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 interface GenerateCliOptions {
   localesPath?: string;

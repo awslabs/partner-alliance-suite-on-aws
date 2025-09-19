@@ -6,8 +6,7 @@ import { awsCredentialsService } from './aws-credentials.service';
 import { awsConfig, validateConfig, isDevelopment } from '$lib/utils/aws-config';
 import { DEBUG_CONFIG } from '$lib/utils/config';
 import { logger } from '$lib/utils/logger';
-import { translate } from '$lib/i18n';
-  import { t } from '$lib/utils/temp-i18n';
+import { translate, t } from '$lib/i18n';
 
 export class ApiService {
   private client: AxiosInstance;

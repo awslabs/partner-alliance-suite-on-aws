@@ -11,7 +11,6 @@
   import { logger } from '$lib/utils/logger';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { _ } from '$lib/i18n';
-  import { t } from '$lib/utils/temp-i18n';
 
   // Paramètres de la route
   $: cvpId = $page.params.id;

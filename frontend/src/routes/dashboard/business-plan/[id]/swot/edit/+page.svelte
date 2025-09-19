@@ -20,7 +20,7 @@
   } from '$lib/stores/business-plan';
   import type { SwotItem, SwotCategory } from '$lib/types/domains.types';
   import { logger } from "$lib/utils/logger";
-  import { t } from '$lib/utils/temp-i18n';
+  import { _ } from '$lib/i18n';
   // Get the business plan ID from the URL
   $: businessPlanId = $page.params.id;
   
@@ -141,8 +141,8 @@
       const response = await SwotService.getByBusinessPlanId(businessPlanId);
       swotItems = response.items || [];
     } catch (error) {
-      logger.error(t('states.erreurLorsDuChargementDuSwot'), error);
-      swotError = t('domains.impossibleDeChargerLesElementsSwot');
+      logger.error($_('common.messages.loadError'), error);
+      swotError = $_('domains.swot.messages.loadingAnalysis');
     } finally {
       isLoadingSwot = false;
     }
@@ -158,7 +158,7 @@
       await SwotService.create({
         businessPlanId: businessPlanId!,
         category,
-        title: t('common.nouvelElement'),
+        title: $_('domains.swot.fields.item'),
         description: '',
         actionPlan: '',
         position
@@ -217,11 +217,11 @@
 
   // Export event handlers
   const handleExportStart = () => {
-    logger.debug(t('common.exportPowerpointDemarre'));
+    logger.debug($_('common.actions.export'));
   };
 
   const handleExportSuccess = () => {
-    logger.debug(t('common.exportPowerpointReussi'));
+    logger.debug($_('domains.swot.messages.exportSuccess'));
   };
 
   const handleExportError = (event: CustomEvent<{ error: string }>) => {
@@ -243,7 +243,7 @@
 
 <svelte:head>
   <title>
-    Édition SWOT - {$currentBusinessPlan ? $currentBusinessPlan.title : t('domains.businessPlan')} - Partner Alliance Suite on AWS
+    {$_('domains.swot.edit')} - {$currentBusinessPlan ? $currentBusinessPlan.title : $_('domains.businessPlan.title')} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
@@ -269,8 +269,8 @@
 {:else if $currentBusinessPlan}
   <!-- Header avec ActionBar standardisé -->
   <PageHeader
-    title={t('domains.editionSwotCurrentbusinessplanTitle')}
-    subtitle={t('forms.dateFormatdateCurrentbusinessplanDateSauvegardeAutomatique')}
+    title={$_('domains.swot.edit')}
+    subtitle={$_('common.messages.autoSave')}
     breadcrumbItems={breadcrumbItems}
     {actions}
     {extraActions}

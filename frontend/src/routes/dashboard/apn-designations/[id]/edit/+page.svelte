@@ -13,7 +13,7 @@
   import { createEditActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from "$lib/utils/logger";
   import Icon from '$lib/components/ui/Icon.svelte';
-  import { $t as t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
   // Declare variables first
   let designationId: string;

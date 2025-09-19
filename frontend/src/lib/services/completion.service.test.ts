@@ -18,7 +18,7 @@ vi.mock('./api.service', () => {
 // Import du service après le mock
 import { CompletionService } from './completion.service';
 import { apiService } from './api.service';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 describe('CompletionService', () => {
   let service: CompletionService;

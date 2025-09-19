@@ -9,7 +9,7 @@ import type {
   NarrativeSource
 } from '../../shared-types';
 import { NarrativeExportService } from './narrative-export.service';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 /**
  * Service pour la gestion des narratives avec optimisations de performance

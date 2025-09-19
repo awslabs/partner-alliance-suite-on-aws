@@ -14,7 +14,7 @@
   import { useTabPerformance } from "$lib/hooks/useTabPerformance";
   import { useErrorHandler } from "$lib/hooks/useErrorHandler";
   import { goto } from '$app/navigation';
-  import { t } from '$lib/utils/temp-i18n';
+  import { _ } from '$lib/i18n';
 
   // Props
   export let businessPlan: BusinessPlanWithRelations;
@@ -73,24 +73,24 @@
   const tabs = [
     {
       id: 'swot' as const,
-      label: t('navigation.plan.swot'),
+      label: $_('domains.swot.title'),
       icon: 'chart-bar',
       hasContent: businessPlan.hasSwot,
-      description: t('common.analyseDesForcesFaiblessesOpportunitesEtRisques')
+      description: $_('domains.common.descriptions.swotAnalysis')
     },
     {
       id: 'matrix' as const,
-      label: t('navigation.plan.matrix'),
+      label: $_('domains.solutionMatrix.title'),
       icon: 'table',
       hasContent: businessPlan.hasMatrix,
-      description: t('domains.matriceDesSolutionsCroisantGammesEtClients')
+      description: $_('domains.common.descriptions.solutionMatrix')
     },
     {
       id: 'roadmap' as const,
-      label: t('domains.roadmap'),
+      label: $_('domains.solutionMatrix.detail.roadmap'),
       icon: 'calendar',
       hasContent: businessPlan.hasRoadmap,
-      description: t('common.planificationTemporelleDesInitiatives')
+      description: $_('domains.common.descriptions.roadmapPlanning')
     }
   ];
 
@@ -320,7 +320,7 @@
         {/if}
         
         {#if isTabPreloaded(tab.id)}
-          <div class="badge badge-info badge-xs ml-1" title={t('common.precharge')}>⚡</div>
+          <div class="badge badge-info badge-xs ml-1" title={$_('domains.common.descriptions.preloaded')}>⚡</div>
         {/if}
 
         {#if $performanceState.isLoading && activeTab === tab.id}

@@ -2,7 +2,7 @@
   import { createEventDispatcher } from "svelte";
   import type { CustomerReference } from "$lib/types/domains.types";
   import Icon from "$lib/components/ui/Icon.svelte";
-  import { t } from "$lib/utils/temp-i18n";
+  import { t } from "$lib/i18n";
 
   const dispatch = createEventDispatcher();
 

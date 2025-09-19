@@ -13,8 +13,7 @@
   } from "$lib/stores/packaged-offerings";
   import Icon from "$lib/components/ui/Icon.svelte";
   import { logger } from "$lib/utils/logger";
-  import { _, translate } from '$lib/i18n';
-  import { $t as t } from '$lib/utils/temp-i18n';
+  import { _, translate, t } from '$lib/i18n';
 
   $: offeringId = $page.params.id;
 

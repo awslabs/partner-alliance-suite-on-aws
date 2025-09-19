@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
   import { onMount, createEventDispatcher } from 'svelte';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
   // Props
   export let postIts: WorkingBackwardsPostIt[] = [];

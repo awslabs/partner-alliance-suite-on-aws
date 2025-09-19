@@ -8,7 +8,7 @@ import type {
 import type { PaginatedResponse } from '$lib/types/api.types';
 import { customerReferencesService } from '$lib/services/customer-references.service';
 import { logger } from '$lib/utils/logger';
-import { $t as t } from '$lib/utils/temp-i18n';
+import { t } from '$lib/i18n';
 
 // Types pour l'état du store
 interface CustomerReferencesState {

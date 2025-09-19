@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
   export let content: string = '';
   export let position: 'top' | 'bottom' | 'left' | 'right' = 'top';

@@ -12,7 +12,6 @@
   import Icon from "$lib/components/ui/Icon.svelte";
   import Pagination from "$lib/components/ui/Pagination.svelte";
   import { _ } from "$lib/i18n";
-  import { t } from "$lib/utils/temp-i18n";
 
   // Props
   export let pagination: {
@@ -237,10 +236,7 @@
               {$_("domains.cvp.messages.noCvps")}
             </h1>
             <p class="py-6 text-base-content/70">
-              {$_("domains.cvp.messages.createFirstCvp") ||
-                t(
-                  "actions.commencezParCreerVotrePremiereCustomerValueProposition",
-                )}
+              {$_("domains.cvp.messages.createFirstCvp")}
             </p>
             <a href="/dashboard/cvp/create" class="btn btn-primary">
               <Icon name="plus" size="sm" />

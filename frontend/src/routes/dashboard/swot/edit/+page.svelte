@@ -19,7 +19,6 @@
   } from "$lib/stores/business-plan";
   import { SwotService } from "$lib/services/swot.service";
   import { logger } from "$lib/utils/logger";
-  import { t } from '$lib/utils/temp-i18n';
 
   // Navigation hooks
   const { contextParams, handleSaveAndReturn, handleCancelAndReturn } =
@@ -98,12 +97,12 @@
         })),
       };
 
-      logger.info(translate('domains.donneesSwotChargeesPourEdition'), {
+      logger.info($_('domains.swot.messages.loadingAnalysis'), {
         businessPlanId,
         itemCount: swotResponse.items.length,
       });
     } catch (error) {
-      logger.error(translate('states.erreurLorsDuChargementDesDonneesSwot'), error, {
+      logger.error($_('common.messages.loadError'), error, {
         businessPlanId,
       });
       swotError = $_('domains.swot.messages.loadingAnalysis');
@@ -136,7 +135,7 @@
 
   onMount(async () => {
     if (!businessPlanId) {
-      logger.error(translate('domains.businessPlanIdManquant'));
+      logger.error($_('common.messages.missingId'));
       await goto("/dashboard/business-plan");
       return;
     }
@@ -157,7 +156,7 @@
       return;
     }
 
-    logger.info(translate('domains.debutSauvegardeSwot'), { businessPlanId });
+    logger.info($_('domains.swot.messages.savingAnalysis'), { businessPlanId });
 
     try {
       isSaving = true;
@@ -196,7 +195,7 @@
 
           if (existingItem) {
             // Mettre à jour l'élément existant
-            logger.info(translate('domains.miseAJourElementSwot'), { 
+            logger.info($_('domains.swot.messages.itemUpdated'), { 
               id: existingItem.id, 
               title: item.text,
               url: `${window.location.origin}/api/swot/items/${existingItem.id}`
@@ -206,17 +205,17 @@
               await SwotService.update(existingItem.id, {
                 title: item.text,
                 description: item.text,
-                actionPlan: item.actionPlan && item.actionPlan.trim() ? item.actionPlan : translate('common.aDefinir'),
+                actionPlan: item.actionPlan && item.actionPlan.trim() ? item.actionPlan : $_('common.forms.placeholder.description'),
                 position: existingItem.position,
               });
-              logger.info(translate('states.elementSwotMisAJourAvecSucces'), { id: existingItem.id });
+              logger.info($_('domains.swot.messages.itemUpdated'), { id: existingItem.id });
             } catch (updateError) {
-              logger.error(translate('states.erreurMiseAJourElementSwot'), updateError);
+              logger.error($_('common.messages.updateError'), updateError);
               throw updateError;
             }
           } else {
             // Créer un nouvel élément
-            logger.info(translate('domains.creationElementSwot'), { 
+            logger.info($_('domains.swot.messages.itemAdded'), { 
               businessPlanId, 
               category: category.key, 
               title: item.text,
@@ -229,12 +228,12 @@
                 category: category.key,
                 title: item.text,
                 description: item.text,
-                actionPlan: item.actionPlan && item.actionPlan.trim() ? item.actionPlan : translate('common.aDefinir'),
+                actionPlan: item.actionPlan && item.actionPlan.trim() ? item.actionPlan : $_('common.forms.placeholder.description'),
                 position: { x: i * 100, y: 50 },
               });
-              logger.info(translate('states.elementSwotCreeAvecSucces'), { id: newItem.id });
+              logger.info($_('domains.swot.messages.itemAdded'), { id: newItem.id });
             } catch (createError) {
-              logger.error(translate('states.erreurCreationElementSwot'), createError);
+              logger.error($_('common.messages.createError'), createError);
               throw createError;
             }
           }
@@ -246,25 +245,25 @@
             validItems.length,
           );
           for (const itemToDelete of itemsToDelete) {
-            logger.info(translate('domains.suppressionElementSwot'), { 
+            logger.info($_('domains.swot.messages.itemDeleted'), { 
               id: itemToDelete.id,
               url: `${window.location.origin}/api/swot/items/${itemToDelete.id}`
             });
             
             try {
               await SwotService.delete(itemToDelete.id);
-              logger.info(translate('states.elementSwotSupprimeAvecSucces'), { id: itemToDelete.id });
+              logger.info($_('domains.swot.messages.itemDeleted'), { id: itemToDelete.id });
             } catch (deleteError) {
-              logger.error(translate('states.erreurSuppressionElementSwot'), deleteError);
+              logger.error($_('common.messages.deleteError'), deleteError);
               throw deleteError;
             }
           }
         }
       }
 
-      logger.info(translate('domains.sauvegardeSwotReussie'), { businessPlanId });
+      logger.info($_('common.messages.saveSuccess'), { businessPlanId });
     } catch (error) {
-      logger.error(translate('states.erreurLorsDeLaSauvegardeSwot'), error);
+      logger.error($_('common.messages.saveError'), error);
       swotError = $_('common.messages.saveError');
     } finally {
       isSaving = false;
@@ -280,12 +279,12 @@
       // Invalider le cache des données SWOT pour forcer le rechargement
       const { tabDataManager } = await import('$lib/services/tab-data-manager.service');
       tabDataManager.invalidateCache(businessPlanId, 'swot');
-      logger.info(translate('domains.cacheSwotInvalide'), { businessPlanId });
+      logger.info($_('common.messages.cacheInvalidated'), { businessPlanId });
       
       // Retourner à la page du business plan après sauvegarde finale
       await handleSaveAndReturn();
     } catch (error) {
-      logger.error(translate('states.erreurLorsDeLaSauvegardeFinale'), error);
+      logger.error($_('common.messages.saveError'), error);
     }
   };
 
@@ -308,7 +307,7 @@
   <PageHeader
     title={$_('domains.swot.title')}
     subtitle={$currentBusinessPlan
-      ? translate('domains.analysezLesForcesFaiblessesOpportunitesEtMenacesDeVotreBusinessPlan')
+      ? $_('domains.swot.title')
       : ""}
     {breadcrumbItems}
     {actions}

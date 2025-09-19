@@ -93,7 +93,7 @@ import { NavigationContextService } from './navigation-context.service';
 import type { NavigationContext } from './navigation-context.service';
 // // Mock goto function
 const goto = vi.fn(); // TODO: Add proper SvelteKit setup
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 describe(t('common.navigationcontextservice'), () => {
   const mockBusinessPlanId = 'bp-123';

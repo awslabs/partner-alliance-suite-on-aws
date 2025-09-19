@@ -11,7 +11,7 @@
   import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
   import type { ExportOptions } from '$lib/types/export.types';
   import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/utils/temp-i18n';
+  import { _ } from '$lib/i18n';
 
   // Props
   export let businessPlanId: string;
@@ -104,7 +104,7 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      logger.info(t('domains.exportPptxMatriceReussi'), { 
+      logger.info($_('domains.solutionMatrix.messages.exportSuccess'), { 
         matrixId: matrix.id, 
         fileName,
         fileSize: blob.size 
@@ -122,16 +122,16 @@
   $: actions = matrix ? [
     {
       type: 'delete',
-      tooltip: t('actions.supprimerLaMatrice'),
+      tooltip: $_('domains.solutionMatrix.actions.deleteMatrix'),
       onClick: handleDelete,
-      ariaLabel: t('actions.supprimerLaMatrice'),
+      ariaLabel: $_('domains.solutionMatrix.actions.deleteMatrix'),
       testId: 'matrix-delete-action'
     },
     {
       type: 'edit',
-      tooltip: t('actions.modifierLaMatrice'),
+      tooltip: $_('domains.solutionMatrix.actions.editMatrix'),
       onClick: handleEdit,
-      ariaLabel: t('actions.modifierLaMatrice'),
+      ariaLabel: $_('domains.solutionMatrix.actions.editMatrix'),
       testId: 'matrix-edit-action'
     }
   ] as ActionConfig[] : [];
@@ -160,7 +160,7 @@
         timestamp: new Date(),
         canRetry: true,
         userMessage: error,
-        actionLabel: t('common.reessayer')
+        actionLabel: $_('domains.solutionMatrix.actions.retry')
       }
     : error;
 
@@ -181,7 +181,7 @@
 {:else if enrichedError}
   <EnhancedErrorAlert 
     error={enrichedError}
-    title="{t('states.erreurDeChargementDeLaMatrice')}"
+    title="{$_('domains.solutionMatrix.messages.loadingMatrixError')}"
     showDetails={true}
     on:retry={handleRetry}
     on:action={handleErrorAction}

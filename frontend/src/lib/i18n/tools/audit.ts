@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, extname, relative } from 'path';
 import type { TranslationContext } from '../types';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 /**
  * Interface pour un texte codé en dur détecté

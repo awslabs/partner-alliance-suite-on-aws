@@ -7,8 +7,7 @@
   import { requireEnterprise } from '$lib/utils/enterprise-guard';
   import type { CreateSolutionMatrixRequest } from '$lib/types/solution-matrix';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import { _, translate } from '$lib/i18n';
-  import { t } from '$lib/utils/temp-i18n';
+  import { _, translate, t } from '$lib/i18n';
 
   // Paramètres
   $: returnContext = NavigationContextService.parseReturnContext($page.url.toString());

@@ -17,9 +17,9 @@
         "$lib/components/narrative/NarrativeBlock.svelte"
       );
       NarrativeBlock = module.default;
-      logger.debug(t('states.narrativeblockChargeAvecSucces'));
+      logger.debug($_('domains.cvp.debug.narrativeBlockLoadedSuccessfully'));
     } catch (error) {
-      logger.error(t('states.erreurLorsDuChargementDuNarrativeblock'), error);
+      logger.error($_('domains.cvp.debug.narrativeBlockLoadingError'), error);
     } finally {
       narrativeBlockLoading = false;
     }
@@ -47,7 +47,6 @@
   import { _ } from '$lib/i18n';
 
   import Icon from "$lib/components/ui/Icon.svelte";
-  import { $t as t } from '$lib/utils/temp-i18n';
 
   $: cvpId = $page.params.id;
   let packagedOffering: PackagedOffering | null = null;
@@ -59,7 +58,7 @@
 
   onMount(() => {
     if (cvpId) {
-      logger.debug(t('states.chargementDeLaPageCvp'), { cvpId });
+      logger.debug($_('domains.cvp.debug.loadingCvpPage'), { cvpId });
       cvpActions.loadCVP(cvpId);
     }
   });
@@ -95,7 +94,7 @@
 
   async function loadPackagedOffering(offeringId: string): Promise<void> {
     if (loadingOffering || loadedOfferingId === offeringId) {
-      logger.debug(t('states.chargementDejaEnCoursOuDejaChargePourOffering'), {
+      logger.debug($_('domains.cvp.debug.loadingAlreadyInProgressOrLoaded'), {
         offeringId,
       });
       return;
@@ -111,14 +110,14 @@
       if (response.success && response.data) {
         packagedOffering = response.data;
         loadedOfferingId = offeringId;
-        logger.info(t('common.offrePackageeChargee'), {
+        logger.info($_('domains.cvp.debug.packagedOfferingLoaded'), {
           offeringId,
           offeringName: response.data.name,
         });
       } else {
         packagedOffering = null;
         loadedOfferingId = offeringId; // Marquer comme tenté même en cas d'échec
-        logger.debug(t('states.aucuneOffrePackageeTrouvee'), { offeringId });
+        logger.debug($_('domains.cvp.debug.noPackagedOfferingFound'), { offeringId });
       }
     } catch (error) {
       logger.error("Erreur lors du chargement de l'offre packagée", error, {
@@ -157,7 +156,7 @@
         await cvpActions.deleteCVP($selectedCVP.id);
         goto("/dashboard/cvp");
       } catch (error) {
-        logger.error(t('states.erreurLorsDeLaSuppressionCvp'), error, { cvpId });
+        logger.error($_('domains.cvp.debug.cvpDeletionError'), error, { cvpId });
       } finally {
         deleteLoading = false;
       }
@@ -199,7 +198,7 @@
     const analysis = $workingBackwardsStore.currentAnalysis;
 
     if (!analysis) {
-      logger.debug(t('actions.aucuneAnalyseWorkingBackwardsASupprimer'), { cvpId });
+      logger.debug($_('domains.cvp.debug.noWorkingBackwardsAnalysisToDelete'), { cvpId });
       return;
     }
 
@@ -280,7 +279,7 @@
 
   // Callback pour la génération de narrative CVP (simplifié)
   const handleNarrativeGenerated = (narrative: Narrative) => {
-    logger.info(t('states.narrativeCvpGenereAvecSucces'), {
+    logger.info($_('domains.cvp.debug.narrativeGeneratedSuccessfully'), {
       narrativeId: narrative.id,
       narrativeVersion: narrative.version,
       cvpId: $selectedCVP?.id,
@@ -292,7 +291,7 @@
 
   // Callback pour la suppression de narrative CVP (simplifié)
   const handleNarrativeDeleted = () => {
-    logger.info(t('states.narrativeCvpSupprimeAvecSucces'), {
+    logger.info($_('domains.cvp.debug.narrativeDeletedSuccessfully'), {
       cvpId: $selectedCVP?.id,
       cvpTitle: $selectedCVP?.title,
     });
@@ -300,7 +299,7 @@
 
   // Callback pour gérer les erreurs du composant NarrativeBlock
   const handleNarrativeError = (error: string) => {
-    logger.error(t('states.erreurDansLeComposantNarrativeblock'), {
+    logger.error($_('domains.cvp.debug.narrativeBlockError'), {
       error,
       cvpId: $selectedCVP?.id,
     });
@@ -308,7 +307,7 @@
 
   // Logging des données disponibles pour le debugging (simplifié)
   $: if ($selectedCVP?.id && $workingBackwardsStore.currentAnalysis) {
-    logger.debug(t('domains.donneesCvpEtWorkingBackwardsChargees'), {
+    logger.debug($_('domains.cvp.debug.cvpAndWorkingBackwardsDataLoaded'), {
       cvpId: $selectedCVP.id,
       cvpTitle: $selectedCVP.title,
       hasWorkingBackwards: !!$workingBackwardsStore.currentAnalysis,
@@ -339,7 +338,7 @@
 
 <svelte:head>
   <title>
-    {$selectedCVP ? `${$selectedCVP.title} - CVP` : t('navigation.plan.cvp')} - Partner Alliance Suite on AWS
+    {$selectedCVP ? `${$selectedCVP.title} - CVP` : $_('navigation.plan.cvp')} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
@@ -481,7 +480,7 @@
                   </p>
                   <div class="flex flex-col sm:flex-row gap-3 justify-center">
                     <a
-                      href={t('domains.dashboardCvpSelectedcvpIdWorkingBackwards')}
+                      href={`/dashboard/cvp/${$selectedCVP.id}/working-backwards`}
                       class="btn btn-primary btn-sm shadow-none"
                     >
                       <Icon name="pencil" size="sm" />
@@ -519,7 +518,7 @@
       <div>
         <h3 class="font-bold">{$_('domains.cvp.messages.notFound')}</h3>
         <div class="text-xs">
-          {$_(t('domains.domainsCvpMessagesNotfounddescription'))}
+          {$_('domains.cvp.messages.notFoundDescription')}
         </div>
       </div>
     </div>

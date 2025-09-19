@@ -3,7 +3,7 @@
   import { locale, getCurrentLocale, setLocale, getAvailableLocales } from '$lib/i18n';
   import { BusinessPlanService } from '$lib/services/business-plan.service';
   import { onMount } from 'svelte';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
   
   // Props pour contrôler les différents modes de test
   export let showLanguageSelector: boolean = false;

@@ -3,7 +3,7 @@
   import type { BusinessPlan, CompletionStatus } from '$lib/types';
   import CompletionIndicator from './CompletionIndicator.svelte';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
-  import { t } from '$lib/utils/temp-i18n';
+  import { _ } from '$lib/i18n';
 
   export let businessPlan: BusinessPlan;
   export let completionStatus: CompletionStatus | null = null;
@@ -50,7 +50,7 @@
     } else if (score >= 1) {
       return `Business Plan démarré (${score}/4 composants, ${percentage}%)`;
     } else {
-      return t('actions.businessPlanVideCommencezParCreerVotreAnalyseSwot');
+      return $_('domains.businessPlan.suggestions.emptyPlan');
     }
   }
 
@@ -61,25 +61,25 @@
     const suggestions: string[] = [];
     
     if (status.swot.status === 'empty') {
-      suggestions.push(t('domains.creezVotreAnalyseSwotPourIdentifierLesForcesFaiblessesOpportunitesEtMenaces'));
+      suggestions.push($_('domains.businessPlan.suggestions.createSwot'));
     } else if (status.swot.status === 'partial') {
-      suggestions.push(t('domains.completezVotreAnalyseSwotEnRemplissantToutesLesCategories'));
+      suggestions.push($_('domains.businessPlan.suggestions.completeSwot'));
     }
     
     if (status.matrix.status === 'absent' && status.swot.status !== 'empty') {
-      suggestions.push(t('domains.creezUneMatriceDeSolutionsBaseeSurVotreAnalyseSwot'));
+      suggestions.push($_('domains.businessPlan.suggestions.createMatrix'));
     }
     
     if (status.roadmap.status === 'absent' && status.matrix.status === 'present') {
-      suggestions.push(t('domains.ajoutezUneRoadmapAVotreMatricePourPlanifierLaMiseEnUvre'));
+      suggestions.push($_('domains.businessPlan.suggestions.addRoadmap'));
     }
     
     if (status.narrative.status === 'absent' && status.swot.status !== 'empty') {
-      suggestions.push(t('domains.generezUnNarrativePourSynthetiserVotreStrategie'));
+      suggestions.push($_('domains.businessPlan.suggestions.generateNarrative'));
     }
     
     if (suggestions.length === 0) {
-      suggestions.push(t('domains.felicitationsVotreBusinessPlanEstCompletVousPouvezMaintenantL') + ' exporter ou le partager.');
+      suggestions.push($_('domains.businessPlan.suggestions.planComplete'));
     }
     
     return suggestions;

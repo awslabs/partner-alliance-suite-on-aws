@@ -13,7 +13,7 @@ import { narrativeService } from '$lib/services/narrative.service';
 // Types
 import type { Enterprise, CreateEnterpriseRequest, AIPopulateResponse } from '$lib/types/enterprise.types';
 import type { BusinessPlan } from '$lib/types/business-plan';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock des services
 vi.mock('$lib/services/enterprise.service');

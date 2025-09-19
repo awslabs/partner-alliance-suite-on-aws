@@ -2,7 +2,7 @@
  * Exemples d'utilisation des fonctions utilitaires de contextes d'actions
  */
 
-import { t } from '$lib/utils/temp-i18n';
+import { t } from '$lib/i18n';
 import {
   createListActions,
 	createDetailActions,

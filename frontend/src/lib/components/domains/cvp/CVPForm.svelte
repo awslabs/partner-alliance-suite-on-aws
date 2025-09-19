@@ -10,7 +10,6 @@
   import { CVP_STATUSES } from '$lib/types/domains.types';
   import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
   import { _ } from '$lib/i18n';
-  import { t } from '$lib/utils/temp-i18n';
 
   const dispatch = createEventDispatcher();
 

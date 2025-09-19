@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, extname } from 'path';
 import type { TranslationFile, TranslationContext } from '../types';
 import { SUPPORTED_LOCALES } from '../config';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 /**
  * Interface pour une clé extraite du code

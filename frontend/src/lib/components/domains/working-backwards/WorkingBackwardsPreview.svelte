@@ -7,8 +7,7 @@
   import PostItComponent from './WorkingBackwardsPostIt.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { logger } from "$lib/utils/logger";
-  import { _ } from '$lib/i18n';
-  import { t } from '$lib/utils/temp-i18n';
+  import { _, t } from '$lib/i18n';
 
   // Props
   export let cvpId: string;

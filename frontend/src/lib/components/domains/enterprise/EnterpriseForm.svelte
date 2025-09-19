@@ -25,7 +25,7 @@
   import { enterpriseService } from '$lib/services/enterprise.service';
   import { enterpriseAIService } from '$lib/services/enterprise-ai.service';
   import { _ } from '$lib/i18n';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
   // Props
   export let mode: EnterpriseFormMode = 'create';

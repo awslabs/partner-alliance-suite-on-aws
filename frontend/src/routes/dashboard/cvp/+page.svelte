@@ -11,10 +11,9 @@
   } from "$lib/stores/cvp";
   import { logger } from "$lib/utils/logger";
   import { _ } from '$lib/i18n';
-  import { $t as t } from '$lib/utils/temp-i18n';
 
   // Debug pour voir l'état du store
-  $: logger.debug(t('domains.cvpStoreState'), {
+  $: logger.debug($_('domains.cvp.debug.storeState'), {
     items: $cvpStore.items,
     loading: $cvpStore.loading,
     error: $cvpStore.error,
@@ -22,7 +21,7 @@
   });
 
   onMount(() => {
-    logger.debug(t('domains.cvpPageMountedLoadingCvps'));
+    logger.debug($_('domains.cvp.debug.pageMountedLoadingCvps'));
     // Forcer le chargement des données
     cvpActions.loadCVPs();
   });
@@ -47,19 +46,19 @@
 
   const handleDelete = async (event: CustomEvent<{ cvp: CVP }>) => {
     const { cvp } = event.detail;
-    logger.debug(t('domains.cvpDeleteRequested'), { cvpId: cvp.id });
+    logger.debug($_('domains.cvp.debug.deleteRequested'), { cvpId: cvp.id });
     // Le composant CVPList gère déjà la suppression
   };
 
   const handlePageChange = async (event: CustomEvent<{ page: number }>) => {
     const { page } = event.detail;
-    logger.debug(t('domains.cvpPageChangeRequested'), { page });
+    logger.debug($_('domains.cvp.debug.pageChangeRequested'), { page });
     await cvpActions.changePage(page);
   };
 
   const handleLimitChange = async (event: CustomEvent<{ limit: number }>) => {
     const { limit } = event.detail;
-    logger.debug(t('domains.cvpLimitChangeRequested'), { limit });
+    logger.debug($_('domains.cvp.debug.limitChangeRequested'), { limit });
     await cvpActions.changeLimit(limit);
   };
 

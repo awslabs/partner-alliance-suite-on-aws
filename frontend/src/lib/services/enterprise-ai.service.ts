@@ -7,8 +7,7 @@
 
 import { apiService } from './api.service';
 import { logger } from '$lib/utils/logger';
-import { translate } from '$lib/i18n';
-  import { t } from '$lib/utils/temp-i18n';
+import { translate, t } from '$lib/i18n';
 
 // Types pour les requêtes et réponses IA
 export interface AIPopulateRequest {

@@ -1,0 +1,31 @@
+{
+  "_metadata": {
+    "domain": "narratives",
+    "version": "1.0.0",
+    "lastUpdated": "2024-01-01T00:00:00Z",
+    "locale": "fr",
+    "description": "Traductions pour le module Narratives"
+  },
+  "title": "Narratives",
+  "create": "Nouvelle Narrative",
+  "edit": "Modifier la Narrative",
+  "delete": "Supprimer la Narrative",
+  "generate": "Générer une Narrative",
+  "fields": {
+    "title": "Titre",
+    "content": "Contenu",
+    "type": "Type",
+    "status": "Statut",
+    "source": "Source",
+    "createdAt": "Créé le",
+    "updatedAt": "Mis à jour le"
+  },
+  "messages": {
+    "generating": "Génération de la narrative...",
+    "generated": "Narrative générée avec succès",
+    "saved": "Narrative sauvegardée",
+    "deleted": "Narrative supprimée",
+    "noNarratives": "Aucune narrative trouvée",
+    "loadingNarratives": "Chargement des narratives..."
+  }
+}

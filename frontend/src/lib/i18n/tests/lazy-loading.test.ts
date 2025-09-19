@@ -4,7 +4,7 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { get } from 'svelte/store';
-import { t } from '$lib/utils/temp-i18n';
+import { t } from '$lib/i18n';
 import {
   TranslationDomain,
   loadDomainTranslations,

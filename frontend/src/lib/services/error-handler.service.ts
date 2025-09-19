@@ -1,6 +1,6 @@
 import type { ApiError } from '$lib/types/api.types';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 /**
  * Types d'erreurs pour la gestion centralisée

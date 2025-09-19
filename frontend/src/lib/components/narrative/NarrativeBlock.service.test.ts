@@ -23,7 +23,7 @@ vi.mock('$lib/services/api.service', () => ({
 import { narrativeService } from '../../services/narrative.service';
 import { bedrockService } from '../../services/bedrock.service';
 import type { Narrative, NarrativeResponse, BedrockModel } from '$lib/types';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock des services
 vi.mock('../../services/narrative.service');

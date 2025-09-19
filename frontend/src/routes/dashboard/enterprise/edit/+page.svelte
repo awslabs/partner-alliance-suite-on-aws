@@ -13,7 +13,7 @@
     UpdateEnterpriseRequest
   } from '$lib/types/enterprise.types';
   import { logger } from '$lib/utils/logger';
-  import { $t as t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
   // État du composant
   let enterprise: Enterprise | null = null;

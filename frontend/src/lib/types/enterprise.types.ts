@@ -13,7 +13,7 @@ import type {
   EnterpriseSize
 } from '../../shared-types';
 
-import { t } from '$lib/utils/temp-i18n';
+import { t } from '$lib/i18n';
 import {
   ENTERPRISE_SIZES,
   ENTERPRISE_SECTORS,

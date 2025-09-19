@@ -9,8 +9,7 @@
   import type { CellContent } from "$lib/types/solution-matrix";
   import MatrixGrid from "./MatrixGrid.svelte";
   import LoadingSpinner from "../ui/LoadingSpinner.svelte";
-  import { _ } from "$lib/i18n";
-  import { t } from "$lib/utils/temp-i18n";
+  import { _, t } from "$lib/i18n";
 
   // Props
   export let matrixId: string | null = null;

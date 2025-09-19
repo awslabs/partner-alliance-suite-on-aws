@@ -11,7 +11,7 @@ import type {
 import { workingBackwardsService } from '$lib/services/working-backwards.service';
 import { WorkingBackwardsPostItSortingService } from '$lib/services/working-backwards-postit-sorting.service';
 import { log } from '$lib/utils/logger';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // ============================================================================
 // TYPES DU STORE

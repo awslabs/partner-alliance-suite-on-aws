@@ -8,7 +8,7 @@
   import type { ActionConfig, ExtraActionConfig, ActionType, ActionMapping } from './types.js';
   import { _ } from '$lib/i18n';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
   // Props du composant
   export let actions: ActionConfig[] = [];

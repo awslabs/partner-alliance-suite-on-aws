@@ -1,8 +1,7 @@
 <script lang="ts">
   import { _ } from "$lib/i18n";
-  import { locale, getCurrentLocale } from "$lib/i18n";
+  import { locale, getCurrentLocale, t } from "$lib/i18n";
   import { createEventDispatcher, onMount } from "svelte";
-  import { t } from "$lib/utils/temp-i18n";
 
   // Props pour contrôler les différents modes de test
   export let showAriaLabels: boolean = false;

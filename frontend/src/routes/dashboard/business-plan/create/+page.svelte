@@ -13,7 +13,6 @@
     let isCreating: boolean = false;
 
     import { _ } from '$lib/i18n';
-  import { t } from '$lib/utils/temp-i18n';
 
     const breadcrumbItems = [
         { label: $_('navigation.breadcrumbs.dashboard'), href: "/dashboard" },
@@ -71,7 +70,7 @@
         // Vérifier que l'entreprise est configurée
         const hasEnterprise = await requireEnterprise(
             '/dashboard/business-plan/create',
-            t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
+            $_('domains.businessPlan.messages.configureEnterpriseMessage')
         );
 
         if (!hasEnterprise) {
@@ -137,7 +136,7 @@
                                 type="text"
                                 class:input-error={errors.title}
                                 bind:value={title}
-                                placeholder={t('common.exPlanStrategique2024AnalyseQ12024')}
+                                placeholder={$_('domains.businessPlan.placeholders.titleExampleDetailed')}
                                 disabled={isCreating}
                             />
                         </label>

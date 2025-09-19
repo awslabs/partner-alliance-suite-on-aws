@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { enterpriseService } from '$lib/services/enterprise.service';
 import { requireEnterprise } from '$lib/utils/enterprise-guard';
 import type { Enterprise } from '$lib/types/enterprise.types';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock des modules SvelteKit
 vi.mock('$app/navigation', () => ({

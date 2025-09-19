@@ -3,7 +3,7 @@
 
   import { createEventDispatcher } from "svelte";
   import type { EnrichedError } from "$lib/services/error-handler.service";
-  import { t } from "$lib/utils/temp-i18n";
+  import { t } from "$lib/i18n";
 
   export let error: EnrichedError | null = null;
   export let title: string = "";

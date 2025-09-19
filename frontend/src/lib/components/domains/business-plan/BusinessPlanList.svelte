@@ -15,7 +15,6 @@
   import Pagination from "$lib/components/ui/Pagination.svelte";
   import CompletionIndicator from "./CompletionIndicator.svelte";
   import { _ } from "$lib/i18n";
-  import { t } from "$lib/utils/temp-i18n";
 
   // Props
   export let businessPlans: BusinessPlanWithRelations[] = [];
@@ -116,16 +115,16 @@
   const getRelationsBadges = (businessPlan: BusinessPlanWithRelations) => {
     const badges = [];
     if (businessPlan.hasSwot)
-      badges.push({ label: t("navigation.plan.swot"), class: "badge-primary" });
+      badges.push({ label: $_("domains.swot.title"), class: "badge-primary" });
     if (businessPlan.hasMatrix)
       badges.push({
-        label: t("navigation.plan.matrix"),
+        label: $_("domains.solutionMatrix.title"),
         class: "badge-secondary",
       });
     if (businessPlan.hasRoadmap)
-      badges.push({ label: t("domains.roadmap"), class: "badge-accent" });
+      badges.push({ label: $_("domains.solutionMatrix.detail.roadmap"), class: "badge-accent" });
     if (businessPlan.hasNarrative)
-      badges.push({ label: t("domains.narrative"), class: "badge-info" });
+      badges.push({ label: $_("domains.narratives.title"), class: "badge-info" });
     return badges;
   };
 
@@ -214,7 +213,7 @@
                     <button
                       class="flex justify-center bg-transparent border-none p-0 cursor-pointer"
                       on:click|stopPropagation
-                      aria-label={t("common.voirLesDetailsDeCompletion")}
+                      aria-label={$_("domains.common.messages.viewCompletionDetails")}
                     >
                       <CompletionIndicator
                         status={businessPlan.completionStatus}

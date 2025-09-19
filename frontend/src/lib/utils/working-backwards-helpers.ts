@@ -1,6 +1,6 @@
 import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
 import { WorkingBackwardsPostItSortingService } from '$lib/services/working-backwards-postit-sorting.service';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 /**
  * Utilitaires pour les composants Working Backwards

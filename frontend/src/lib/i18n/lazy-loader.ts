@@ -8,7 +8,8 @@ import { locale } from 'svelte-i18n';
 import type { TranslationError } from './types';
 import { translationErrors } from './index';
 import { translationCache as advancedCache, updateCacheStats } from './translation-cache';
-  import { t } from '$lib/utils/temp-i18n';
+  // Note: Using direct svelte-i18n import to avoid circular dependency
+  import { _ as t } from 'svelte-i18n';
 
 /**
  * Domaines métier disponibles pour le lazy loading

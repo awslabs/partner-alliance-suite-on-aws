@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { _ } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';
   import { createEventDispatcher } from 'svelte';
-  import { t } from '$lib/utils/temp-i18n';
 
   export let currentRoute = '/dashboard';
   export let breadcrumbs: Array<{key: string, href: string | null}> = [];

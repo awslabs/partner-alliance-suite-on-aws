@@ -7,7 +7,7 @@
 <script lang="ts">
   import PageHeader from './PageHeader.svelte';
   import type { ActionConfig } from './ActionBar/types.js';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
   // Exemple 1: Page de liste avec breadcrumb
   const listBreadcrumb = [

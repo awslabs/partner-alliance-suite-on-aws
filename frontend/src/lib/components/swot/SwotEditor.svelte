@@ -15,7 +15,6 @@
   import { createEventDispatcher } from "svelte";
   import { logger } from "$lib/utils/logger";
   import { _ } from "$lib/i18n";
-  import { t } from "$lib/utils/temp-i18n";
   const dispatch = createEventDispatcher<{
     save: SwotData;
     narrativeGenerated: Narrative;
@@ -142,16 +141,16 @@
   // Ajouter un plan d'action
   const focusActionPlan = (category: SwotCategory, index: number) => {
     const key = `${category}-${index}`;
-    logger.debug(t("common.ajoutPlanDAction"), { key });
+    logger.debug($_("common.actions.create"), { key });
 
     // Ajouter à la liste des plans d'action actifs
     activeActionPlans.add(key);
     activeActionPlans = new Set(activeActionPlans); // Forcer la réactivité
-    logger.debug(t("common.plansActifsApresAjout"), [...activeActionPlans]);
+    logger.debug($_("domains.swot.fields.actionPlan"), [...activeActionPlans]);
 
     // Initialiser le plan d'action avec un espace pour éviter qu'il soit considéré comme vide
     swot[category][index].actionPlan = " ";
-    logger.debug(t("common.planDActionInitialiseAvecEspace"));
+    logger.debug($_("domains.swot.fields.actionPlan"));
 
     // Focus sur le textarea après un court délai pour laisser le DOM se mettre à jour
     setTimeout(() => {
@@ -164,7 +163,7 @@
         targetTextarea.value = "";
         swot[category][index].actionPlan = "";
         targetTextarea.focus();
-        logger.debug(t("common.focusMisEtContenuVide"));
+        logger.debug($_("common.actions.edit"));
       }
     }, 100);
   };
@@ -187,7 +186,7 @@
       key: "weaknesses" as SwotCategory,
       title: $_("domains.swot.categories.weaknesses"),
       subtitle: "Weaknesses",
-      description: t("common.facteursInternesNegatifs"),
+      description: $_("domains.swot.categories.weaknesses"),
       icon: "minus-circle",
       color: "text-red-700",
       bgColor: "bg-red-50/50",
@@ -207,20 +206,20 @@
       borderColor: "border-blue-200",
       postItColor: "bg-blue-100 border-blue-300",
       hoverColor: "hover:bg-blue-50",
-      actionLabel: t("common.commentSaisirCetteOpportunite"),
+      actionLabel: $_("domains.swot.fields.actionPlan"),
     },
     {
       key: "threats" as SwotCategory,
       title: $_("domains.swot.categories.threats"),
       subtitle: "Threats",
-      description: t("common.facteursExternesNegatifs"),
+      description: $_("domains.swot.categories.threats"),
       icon: "error",
       color: "text-orange-700",
       bgColor: "bg-orange-50/50",
       borderColor: "border-orange-200",
       postItColor: "bg-orange-100 border-orange-300",
       hoverColor: "hover:bg-orange-50",
-      actionLabel: t("common.commentSeProtegerDeCetteMenace"),
+      actionLabel: $_("domains.swot.fields.actionPlan"),
     },
   ];
 
@@ -279,7 +278,7 @@
           <Icon name={showNarratives ? "eye-slash" : "document"} size="sm" />
           {showNarratives
             ? $_("common.actions.close")
-            : t("domains.narratives")}
+            : $_("domains.narratives.title")}
           {#if canGenerateNarrative}
             <span class="badge badge-primary badge-sm ml-1">IA</span>
           {/if}

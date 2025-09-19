@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 describe('MetricCard Logic', () => {
   const defaultProps = {

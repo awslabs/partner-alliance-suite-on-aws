@@ -1,7 +1,7 @@
 import { get } from 'svelte/store';
 import { BaseExportService, type BaseExportOptions } from './export-base.service';
 import { workingBackwardsStore } from '$lib/stores/working-backwards';
-import { t } from '$lib/utils/temp-i18n';
+import { t } from '$lib/i18n';
 import type {
   WorkingBackwardsAnalysis, 
   WorkingBackwardsPostIt,

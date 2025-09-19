@@ -9,7 +9,7 @@
   import ActionBar from '$lib/components/ui/ActionBar/ActionBar.svelte';
   import type { ActionConfig, ExtraActionConfig } from '$lib/components/ui/ActionBar/types';
   import { BusinessPlanService } from '$lib/services/business-plan.service';
-  import { t } from '$lib/utils/temp-i18n';
+  import { _ } from '$lib/i18n';
 
   // Props
   export let businessPlanId: string;
@@ -56,7 +56,7 @@
   };
 
   const handleDelete = () => {
-    if (roadmap && confirm(t('actions.etesVousSurDeVouloirSupprimerCetteRoadmap'))) {
+    if (roadmap && confirm($_('domains.solutionMatrix.roadmap.actions.confirmDelete'))) {
       dispatch('delete');
     }
   };
@@ -114,16 +114,16 @@
   $: actions = roadmap ? [
     {
       type: 'delete',
-      tooltip: t('actions.supprimerLaRoadmap'),
+      tooltip: $_('domains.solutionMatrix.roadmap.actions.deleteRoadmap'),
       onClick: handleDelete,
-      ariaLabel: t('actions.supprimerLaRoadmap'),
+      ariaLabel: $_('domains.solutionMatrix.roadmap.actions.deleteRoadmap'),
       testId: 'roadmap-delete-action'
     },
     {
       type: 'edit',
-      tooltip: t('actions.modifierLaRoadmap'),
+      tooltip: $_('domains.solutionMatrix.roadmap.actions.editRoadmap'),
       onClick: handleEdit,
-      ariaLabel: t('actions.modifierLaRoadmap'),
+      ariaLabel: $_('domains.solutionMatrix.roadmap.actions.editRoadmap'),
       testId: 'roadmap-edit-action'
     }
   ] as ActionConfig[] : [];
@@ -138,7 +138,7 @@
         timestamp: new Date(),
         canRetry: true,
         userMessage: error,
-        actionLabel: t('common.reessayer')
+        actionLabel: $_('domains.solutionMatrix.actions.retry')
       }
     : error;
 
@@ -213,7 +213,7 @@
 {:else if enrichedError}
   <EnhancedErrorAlert 
     error={enrichedError}
-    title={t('states.erreurDeChargementDeLaRoadmap')}
+    title={$_('domains.solutionMatrix.roadmap.errors.loadingError')}
     showDetails={true}
     on:retry={handleRetry}
     on:action={handleErrorAction}

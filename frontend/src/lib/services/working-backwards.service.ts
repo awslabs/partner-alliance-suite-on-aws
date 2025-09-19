@@ -7,7 +7,7 @@ import type {
   UpdateWorkingBackwardsPostItRequest
 } from '$lib/types/domains.types';
 import { apiService } from './api.service';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 export class WorkingBackwardsService {
   private baseUrl = '/working-backwards-analysis';

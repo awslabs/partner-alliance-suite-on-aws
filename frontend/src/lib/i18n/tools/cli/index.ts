@@ -9,7 +9,7 @@ import { runAudit } from './audit';
 import { runValidation } from './validate';
 import { runGeneration } from './generate';
 import { runExtraction } from './extract';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 interface CliCommand {
   name: string;

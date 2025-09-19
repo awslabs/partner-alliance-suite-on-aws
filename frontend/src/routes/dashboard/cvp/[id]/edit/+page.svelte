@@ -10,7 +10,6 @@
   } from '$lib/stores/cvp';
   import type { UpdateCVPRequest } from '$lib/types/domains.types';
   import { _ } from '$lib/i18n';
-  import { $t as t } from '$lib/utils/temp-i18n';
 
   $: cvpId = $page.params.id;
 
@@ -37,10 +36,10 @@
         // Rediriger vers la page de détail
         goto(`/dashboard/cvp/${updatedCVP.id}`);
       } else {
-        error = $_('domains.cvp.messages.updateError') || t('states.erreurLorsDeLaMiseAJourDeLaCvp');
+        error = $_('domains.cvp.messages.updateError');
       }
     } catch (err: any) {
-      error = err.message || $_('domains.cvp.messages.updateError') || t('states.erreurLorsDeLaMiseAJourDeLaCvp');
+      error = err.message || $_('domains.cvp.messages.updateError');
     } finally {
       loading = false;
     }
@@ -75,7 +74,7 @@
           <a href="/dashboard/cvp">{$_('navigation.plan.cvp')}</a>
         </li>
         {#if $selectedCVP}
-          <li><a href={t('domains.dashboardCvpSelectedcvpId')}>{$selectedCVP.title}</a></li>
+          <li><a href={`/dashboard/cvp/${$selectedCVP.id}`}>{$selectedCVP.title}</a></li>
         {/if}
         <li>{$_('domains.cvp.edit.title')}</li>
       </ul>
@@ -125,7 +124,7 @@
     <div class="not-found-container">
       <div class="text-center py-16">
         <h2 class="text-2xl font-bold text-gray-900 mb-4">{$_('domains.cvp.edit.notFound')}</h2>
-        <p>{$_(t('domains.domainsCvpEditNotfounddescription'))}</p>
+        <p>{$_('domains.cvp.edit.notFoundDescription')}</p>
         <button class="btn btn-primary" on:click={() => goto('/dashboard/cvp')} aria-label="Action">
           {$_('domains.cvp.edit.backToList')}
         </button>

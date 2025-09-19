@@ -9,7 +9,7 @@
   import Icon from "$lib/components/ui/Icon.svelte";
   import { createEventDispatcher } from "svelte";
   import { logger } from "$lib/utils/logger";
-  import { t } from "$lib/utils/temp-i18n";
+  import { t } from "$lib/i18n";
 
   export let roadmap: RoadmapConfig;
   export const matrixId: string = "";
@@ -73,7 +73,7 @@
 
   // Supprimer un chantier
   const deleteWorkstream = (workstreamId: string) => {
-    if (confirm(t("actions.etesVousSurDeVouloirSupprimerCeChantier"))) {
+    if (confirm($t("actions.etesVousSurDeVouloirSupprimerCeChantier"))) {
       localRoadmap.workstreams = localRoadmap.workstreams.filter(
         (w: RoadmapWorkstream) => w.id !== workstreamId,
       );
@@ -110,7 +110,7 @@
     if (workstream) {
       const newActivity: RoadmapActivity = {
         id: `activity-${Date.now()}`,
-        name: t("common.nouvelleActivite"),
+        name: $t("common.nouvelleActivite"),
         startDate: new Date().toISOString().split("T")[0],
         endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
           .toISOString()
@@ -185,8 +185,8 @@
         workstreams: localRoadmap.workstreams,
       });
     } catch (error) {
-      logger.error(t("states.erreurLorsDeLaSauvegarde"), error);
-      saveError = t("states.erreurLorsDeLaSauvegardeVeuillezReessayer");
+      logger.error($t("states.erreurLorsDeLaSauvegarde"), error);
+      saveError = $t("states.erreurLorsDeLaSauvegardeVeuillezReessayer");
     } finally {
       isSaving = false;
     }
@@ -371,7 +371,7 @@
                     <input
                       type="text"
                       class="input input-bordered input-xs w-24"
-                      placeholder={t("common.metrique")}
+                      placeholder={$t("common.metrique")}
                       bind:value={milestone.metric}
                     />
                     <button

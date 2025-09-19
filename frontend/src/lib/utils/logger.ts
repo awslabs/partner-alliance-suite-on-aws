@@ -1,4 +1,4 @@
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 /**
  * Centralized logging utility for the application
  * Provides structured logging with different levels and environment-aware output

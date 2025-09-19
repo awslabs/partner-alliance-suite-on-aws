@@ -5,7 +5,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { requireEnterprise } from '$lib/utils/enterprise-guard';
 import { enterpriseService } from '$lib/services/enterprise.service';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 // Mock des dépendances
 vi.mock('$app/navigation', () => ({

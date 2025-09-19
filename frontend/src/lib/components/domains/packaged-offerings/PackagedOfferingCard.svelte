@@ -4,7 +4,7 @@
   import { PACKAGED_OFFERING_CATEGORIES } from "$lib/types/domains.types";
   import Icon from "$lib/components/ui/Icon.svelte";
   import { customerReferencesService } from "$lib/services/customer-references.service";
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
   const dispatch = createEventDispatcher();
 

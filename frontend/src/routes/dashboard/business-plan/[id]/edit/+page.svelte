@@ -13,7 +13,6 @@
   import { createEditActions } from '$lib/components/ui/ActionBar/contexts';
   import { logger } from "$lib/utils/logger";
   import { _ } from '$lib/i18n';
-  import { $t as t } from '$lib/utils/temp-i18n';
 
   // Get the business plan ID from the URL
   $: businessPlanId = $page.params.id;
@@ -63,7 +62,7 @@
       // Redirect back to the business plan details
       goto(`/dashboard/business-plan/${$currentBusinessPlan.id}`);
     } catch (error) {
-      logger.error(t('states.erreurLorsDeLaMiseAJour'), error);
+      logger.error($_('domains.businessPlan.errors.updateError'), error);
     } finally {
       isSaving = false;
     }
@@ -138,7 +137,7 @@
   <!-- Header avec ActionBar standardisée -->
   <PageHeader 
     title={$_('domains.businessPlan.edit')}
-    subtitle={t('forms.creeLeFormatdateCurrentbusinessplanCreatedatModifieLeFormatdateCurrentbusinessplanUpdatedat')}
+    subtitle={`Créé le ${$currentBusinessPlan ? formatDate($currentBusinessPlan.createdAt) : ''} - Modifié le ${$currentBusinessPlan ? formatDate($currentBusinessPlan.updatedAt) : ''}`}
     {actions}
     {breadcrumbItems}
   />
@@ -155,7 +154,7 @@
             <input
               id="title"
               type="text"
-              placeholder={t('common.exPlanStrategique2024')}
+              placeholder={$_('domains.businessPlan.placeholders.titleExample')}
               class="input input-bordered w-full"
               class:input-error={errors.title}
               bind:value={title}

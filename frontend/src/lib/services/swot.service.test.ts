@@ -13,7 +13,7 @@ vi.mock('./api.service', () => ({
 import { SwotService } from './swot.service';
 import { apiService } from './api.service';
 import type { SwotItem, CreateSwotItemRequest, UpdateSwotItemRequest } from '$lib/types/domains.types';
-  import { t } from '$lib/utils/temp-i18n';
+import { _ } from '$lib/i18n';
 
 describe('SwotService', () => {
   const mockBusinessPlanId = 'bp-123';

@@ -18,8 +18,7 @@
   import { logger } from "$lib/utils/logger";
   import ActionBar from "$lib/components/ui/ActionBar/ActionBar.svelte";
   import { createNarrativeActions } from "$lib/components/ui/ActionBar/contexts.js";
-  import { locale } from "$lib/i18n";
-  import { t } from "$lib/utils/temp-i18n";
+  import { locale, t } from "$lib/i18n";
 
   // Variables pour le prompt
   let promptContent: string = "";

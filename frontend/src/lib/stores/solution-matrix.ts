@@ -8,8 +8,7 @@ import type {
 } from '$lib/types/solution-matrix';
 import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
 import { logger } from '$lib/utils/logger';
-import { translate } from '$lib/i18n';
-  import { t } from '$lib/utils/temp-i18n';
+import { translate, t } from '$lib/i18n';
 
 // Types pour le store
 interface SolutionMatrixStore {

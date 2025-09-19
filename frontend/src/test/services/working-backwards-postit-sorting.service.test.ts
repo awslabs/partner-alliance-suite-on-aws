@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { WorkingBackwardsPostItSortingService } from '$lib/services/working-backwards-postit-sorting.service';
 import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
-  import { t } from '$lib/utils/temp-i18n';
+  import { t } from '$lib/i18n';
 
 describe(t('common.workingbackwardspostitsortingserviceFrontend'), () => {
   let mockPostIts: WorkingBackwardsPostIt[];
