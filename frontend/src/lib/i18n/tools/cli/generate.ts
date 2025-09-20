@@ -7,7 +7,6 @@
 
 import { writeFileSync } from 'fs';
 import { TranslationManager } from '../translation-manager';
-  import { t } from '$lib/i18n';
 
 interface GenerateCliOptions {
   localesPath?: string;
@@ -21,7 +20,7 @@ interface GenerateCliOptions {
   verbose?: boolean;
 }
 
-async function runGeneration(...args: any[]): any {
+async function runGeneration(options: GenerateCliOptions): Promise<void> {
   const {
     localesPath = 'frontend/src/lib/i18n/locales',
     auditPath = 'frontend/src',
@@ -40,7 +39,7 @@ async function runGeneration(...args: any[]): any {
     console.log(`📁 Répertoire des traductions: ${localesPath}`);
     console.log(`💾 Sauvegarde automatique: ${autoSave ? 'Oui' : 'Non'}`);
     console.log(`🔄 Mode dry-run: ${dryRun ? 'Oui' : 'Non'}`);
-    
+
     if (targetLocales) {
       console.log(`🌐 Langues cibles: ${targetLocales.join(', ')}`);
     }
@@ -67,10 +66,10 @@ async function runGeneration(...args: any[]): any {
     if (Object.keys(result.newKeysByDomain).length > 0) {
       console.log('\n🏷️ Nouvelles clés par domaine:');
       Object.entries(result.newKeysByDomain)
-        .sort(([,a], [,b]) => b.length - a.length)
+        .sort(([, a], [, b]) => b.length - a.length)
         .forEach(([domain, keys]) => {
           console.log(`   ${domain}: ${keys.length} clé(s)`);
-          
+
           if (verbose && keys.length > 0) {
             keys.slice(0, 5).forEach(key => {
               console.log(`     - ${key}`);
@@ -88,7 +87,7 @@ async function runGeneration(...args: any[]): any {
       result.updatedKeys.slice(0, 10).forEach((key, index) => {
         console.log(`   ${index + 1}. ${key}`);
       });
-      
+
       if (result.updatedKeys.length > 10) {
         console.log(`   ... et ${result.updatedKeys.length - 10} autres`);
       }
@@ -140,21 +139,21 @@ async function runGeneration(...args: any[]): any {
 
     // Recommandations
     console.log('\n💡 Recommandations:');
-    
+
     if (dryRun && result.newKeysCount > 0) {
       console.log('   🔄 Relancez sans --dry-run pour appliquer les modifications');
     }
-    
+
     if (!autoSave && result.newKeysCount > 0 && !dryRun) {
       console.log('   💾 Utilisez --auto-save pour sauvegarder automatiquement les fichiers');
     }
-    
+
     if (result.newKeysCount > 0) {
       console.log('   📝 Vérifiez les nouvelles traductions générées');
       console.log('   🌐 Complétez les traductions pour les langues non-référence');
       console.log('   ✅ Lancez la validation pour vérifier la cohérence');
     }
-    
+
     if (result.newKeysCount === 0 && result.updatedKeys.length === 0) {
       console.log('   ✅ Aucune nouvelle clé nécessaire - Toutes les traductions sont à jour !');
     }
@@ -182,7 +181,7 @@ function parseArgs(): GenerateCliOptions {
 
   for (let i: number = 0; i < args.length; i++) {
     const arg = args[i];
-    
+
     switch (arg) {
       case '--locales':
       case '-l':

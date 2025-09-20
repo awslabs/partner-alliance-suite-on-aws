@@ -1,40 +1,39 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { goto } from '$app/navigation';
-  import { authService } from '$lib/services/auth.service';
-  import { authActions } from '$lib/stores/auth';
-  import { logger } from '$lib/utils/logger';
-  import Icon from '../../../lib/components/ui/Icon.svelte';
-  import { t } from '$lib/i18n';
+  import { onMount } from "svelte";
+  import { goto } from "$app/navigation";
+  import { authService } from "$lib/services/auth.service";
+  import { authActions } from "$lib/stores/auth";
+  import { logger } from "$lib/utils/logger";
+  import Icon from "../../../lib/components/ui/Icon.svelte";
+  import { t } from "$lib/i18n";
 
   let loading: boolean = true;
-  let error: string = '';
+  let error: string = "";
 
   onMount(async () => {
     try {
-      logger.debug(t('common.traitementDuCallbackD') + ' authentification...');
-      
+      logger.debug($t("common.traitementDuCallbackD") + " authentification...");
+
       // Gérer le callback de connexion
       const { user, tokens } = await authService.handleSigninCallback();
-      
+
       // Mettre à jour le store d'authentification
       await authActions.completeSignIn(user, tokens);
-      
-      logger.info(t('common.authentificationReussieRedirectionVersLeDashboard'));
-      
+
+      logger.info(
+        $t("common.authentificationReussieRedirectionVersLeDashboard"),
+      );
+
       // Rediriger vers le dashboard
-      await goto('/dashboard');
+      await goto("/dashboard");
     } catch (err: any) {
-      logger.error('Erreur lors du callback d\'authentification', err);
-      error = err.message || 'Erreur lors de l\'authentification';
+      logger.error("Erreur lors du callback d'authentification", err);
+      error = err.message || "Erreur lors de l'authentification";
       loading = false;
     }
   });
 
-
-
   // Auto-generated variable declarations to fix TypeScript errors
-
 </script>
 
 <svelte:head>
@@ -45,7 +44,9 @@
   <div class="max-w-md w-full space-y-8">
     <div class="text-center">
       {#if loading}
-        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+        <div
+          class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"
+        ></div>
         <h2 class="mt-6 text-2xl font-bold text-gray-900">
           Authentification en cours...
         </h2>
@@ -67,10 +68,10 @@
               </div>
               <div class="mt-4">
                 <div class="-mx-2 -my-1.5 flex">
-                  <button 
+                  <button
                     type="button"
                     class="bg-red-50 px-2 py-1.5 rounded-md text-sm font-medium text-red-800 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-red-50 focus:ring-red-600"
-                    on:click={() => goto('/login')} 
+                    on:click={() => goto("/login")}
                     aria-label="Retour à la connexion"
                   >
                     Retour à la connexion

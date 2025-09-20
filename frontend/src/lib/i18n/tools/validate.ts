@@ -7,7 +7,6 @@ import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import type { TranslationFile, TranslationContext } from '../types';
 import { SUPPORTED_LOCALES } from '../config';
-  import { t } from '$lib/i18n';
 
 /**
  * Interface pour une erreur de validation
@@ -101,12 +100,12 @@ export class TranslationValidator {
     try {
       // Charger tous les fichiers de traduction
       const translationFiles: Record<string, TranslationFile> = {};
-      
+
       for (const localeConfig of SUPPORTED_LOCALES) {
         if (!localeConfig.enabled) continue;
-        
+
         const filePath = join(localesPath, `${localeConfig.code}.json`);
-        
+
         try {
           const translationFile = await this.loadTranslationFile(filePath);
           translationFiles[localeConfig.code] = translationFile;
@@ -170,7 +169,7 @@ export class TranslationValidator {
    * Valide une langue spécifique
    */
   static async validateLocale(
-    locale: string, 
+    locale: string,
     translationFile: TranslationFile,
     allTranslationFiles: Record<string, TranslationFile>
   ): Promise<ValidationError[]> {
@@ -226,7 +225,7 @@ export class TranslationValidator {
     // Vérifier que toutes les autres langues ont les mêmes clés
     for (const locale of locales.slice(1)) {
       const localeKeys = this.getAllKeys(translationFiles[locale]);
-      
+
       // Clés manquantes dans cette langue
       for (const key of referenceKeys) {
         if (!localeKeys.has(key)) {
@@ -334,7 +333,7 @@ export class TranslationValidator {
 
     // Vérifier la présence des sections obligatoires
     const requiredSections = ['meta', 'common', 'navigation', 'domains'];
-    
+
     for (const section of requiredSections) {
       if (!translationFile[section]) {
         errors.push({
@@ -349,10 +348,11 @@ export class TranslationValidator {
 
     // Vérifier la structure de la section meta
     if (translationFile.meta) {
-      const requiredMetaFields = ['version', 'lastUpdated', 'completeness', 'locale'];
-      
+      const requiredMetaFields = ['version', 'lastUpdated', 'completeness', 'locale'] as const;
+
       for (const field of requiredMetaFields) {
-        if (!translationFile.meta[field]) {
+        const metaValue = (translationFile.meta as any)[field];
+        if (!metaValue) {
           errors.push({
             type: 'missing_key',
             key: `meta.${field}`,
@@ -437,7 +437,7 @@ export class TranslationValidator {
 
     for (const key of allKeys) {
       const value = this.getValueByKey(translationFile, key);
-      
+
       if (!value || (typeof value === 'string' && value.trim() === '')) {
         errors.push({
           type: 'missing_translation',
@@ -463,7 +463,7 @@ export class TranslationValidator {
     try {
       const content = readFileSync(filePath, 'utf-8');
       const parsed = JSON.parse(content);
-      
+
       // Validation basique de la structure
       if (typeof parsed !== 'object' || parsed === null) {
         throw new Error('Le fichier ne contient pas un objet JSON valide');
@@ -483,12 +483,12 @@ export class TranslationValidator {
 
     for (const [key, value] of Object.entries(obj)) {
       const fullKey = prefix ? `${prefix}.${key}` : key;
-      
+
       // Ignorer les clés de métadonnées qui ne sont pas des traductions
       if (this.isMetadataKey(fullKey)) {
         continue;
       }
-      
+
       if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
         // Récursion pour les objets imbriqués
         const nestedKeys = this.getAllKeys(value, fullKey);
@@ -513,7 +513,7 @@ export class TranslationValidator {
       /.*_comment$/,            // Commentaires contextuels
       /.*_context$/,            // Contextes de traduction
     ];
-    
+
     return metadataPatterns.some(pattern => pattern.test(key));
   }
 
@@ -544,7 +544,7 @@ export class TranslationValidator {
 
     // Réinitialiser le regex
     this.INTERPOLATION_PATTERN.lastIndex = 0;
-    
+
     while ((match = this.INTERPOLATION_PATTERN.exec(text)) !== null) {
       interpolations.push(match[1].trim());
     }
@@ -672,7 +672,7 @@ export class TranslationValidator {
             </thead>
             <tbody>
                 ${Object.entries(report.summary.completeness)
-                  .map(([locale, percentage]) => `
+        .map(([locale, percentage]) => `
                     <tr>
                         <td><span class="locale-tag">${locale}</span></td>
                         <td>${report.summary.translatedKeys[locale] || 0} / ${report.summary.totalKeys}</td>
@@ -732,18 +732,18 @@ export class TranslationValidator {
             </thead>
             <tbody>
                 ${Object.entries(report.summary.errorsByType)
-                  .sort(([,a], [,b]) => b - a)
-                  .map(([type, count]) => {
-                    const total = report.errors.length + report.warnings.length + report.info.length;
-                    const percentage = total > 0 ? ((count / total) * 100).toFixed(1) : '0';
-                    return `
+        .sort(([, a], [, b]) => b - a)
+        .map(([type, count]) => {
+          const total = report.errors.length + report.warnings.length + report.info.length;
+          const percentage = total > 0 ? ((count / total) * 100).toFixed(1) : '0';
+          return `
                       <tr>
                           <td><span class="error-type">${type}</span></td>
                           <td>${count}</td>
                           <td>${percentage}%</td>
                       </tr>
                     `;
-                  }).join('')}
+        }).join('')}
             </tbody>
         </table>
     </div>

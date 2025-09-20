@@ -5,17 +5,18 @@
   d'entreprise via l'IA avec états de chargement et feedback visuel.
 -->
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
-  import Icon from '$lib/components/ui/Icon.svelte';
-  import type { AIPopulateButtonProps } from '$lib/types/enterprise.types';
-  import { t } from '$lib/i18n';
+  import { createEventDispatcher } from "svelte";
+  import Icon from "$lib/components/ui/Icon.svelte";
+  import type { AIPopulateButtonProps } from "$lib/types/enterprise.types";
+  import { t } from "$lib/i18n";
 
   // Props
   export let companyName: string;
-  export let onPopulate: ((companyName: string) => Promise<void>) | undefined = undefined;
+  export let onPopulate: ((companyName: string) => Promise<void>) | undefined =
+    undefined;
   export let loading: boolean = false;
   export let disabled: boolean = false;
-  export let className: string = '';
+  export let className: string = "";
 
   // Dispatcher pour les événements
   const dispatch = createEventDispatcher<{
@@ -24,7 +25,9 @@
 
   // Variables réactives
   $: canPopulate = companyName.trim().length >= 2 && !loading && !disabled;
-  $: buttonText = loading ? 'Recherche en cours...' : t('common.prePeuplerAvecL') + 'IA';
+  $: buttonText = loading
+    ? "Recherche en cours..."
+    : $t("common.prePeuplerAvecL") + "IA";
   $: tooltipText = getTooltipText();
 
   /**
@@ -32,18 +35,18 @@
    */
   function getTooltipText(): string {
     if (loading) {
-      return 'Recherche d\'informations en cours...';
+      return "Recherche d'informations en cours...";
     }
-    
+
     if (disabled) {
-      return t('common.prePeuplementIaNonDisponible');
+      return $t("common.prePeuplementIaNonDisponible");
     }
-    
+
     if (companyName.trim().length < 2) {
-      return t('common.saisissezAuMoins2CaracteresPourUtiliserL') + ' + IA';
+      return $t("common.saisissezAuMoins2CaracteresPourUtiliserL") + " + IA";
     }
-    
-    return 'Rechercher automatiquement les informations de cette entreprise';
+
+    return "Rechercher automatiquement les informations de cette entreprise";
   }
 
   /**
@@ -51,11 +54,11 @@
    */
   async function handleClick(): Promise<void> {
     if (!canPopulate) return;
-    
+
     if (onPopulate) {
       await onPopulate(companyName.trim());
     } else {
-      dispatch('populate', companyName.trim());
+      dispatch("populate", companyName.trim());
     }
   }
 
@@ -63,16 +66,16 @@
    * Obtenir les classes CSS du bouton
    */
   function getButtonClasses(): string {
-    let classes = 'btn btn-outline btn-sm gap-2 shadow-none ' + className;
-    
+    let classes = "btn btn-outline btn-sm gap-2 shadow-none " + className;
+
     if (loading) {
-      classes += ' btn-disabled';
+      classes += " btn-disabled";
     } else if (canPopulate) {
-      classes += ' btn-primary hover:btn-primary';
+      classes += " btn-primary hover:btn-primary";
     } else {
-      classes += ' btn-disabled';
+      classes += " btn-disabled";
     }
-    
+
     return classes.trim();
   }
 
@@ -81,15 +84,13 @@
    */
   function getIconClasses(): string {
     if (loading) {
-      return 'text-gray-400';
+      return "text-gray-400";
     } else if (canPopulate) {
-      return 'text-primary';
+      return "text-primary";
     } else {
-      return 'text-gray-400';
+      return "text-gray-400";
     }
   }
-
-
 </script>
 
 <!-- Wrapper avec tooltip -->
@@ -108,11 +109,7 @@
       <span class="hidden sm:inline">Recherche...</span>
     {:else}
       <!-- Icône IA -->
-      <Icon 
-        name="lightbulb" 
-        size="xs" 
-        className={getIconClasses()}
-      />
+      <Icon name="lightbulb" size="xs" className={getIconClasses()} />
       <span class="hidden sm:inline">IA</span>
     {/if}
   </button>
@@ -123,18 +120,18 @@
   .btn:disabled .loading {
     opacity: 0.7;
   }
-  
+
   /* Amélioration de l'accessibilité */
   .btn:focus-visible {
     outline: 2px solid hsl(var(--p));
     outline-offset: 2px;
   }
-  
+
   /* Transition douce pour les changements d'état */
   .btn {
     transition: all 0.2s ease-in-out;
   }
-  
+
   /* Style spécial pour l'état de chargement */
   .btn.btn-disabled.loading-state {
     background-color: hsl(var(--p) / 0.1);

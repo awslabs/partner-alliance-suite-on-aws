@@ -1,13 +1,16 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { logger } from "$lib/utils/logger";
-  import { dashboardMetrics, dashboardActions } from "$lib/stores/dashboard-metrics";
+  import {
+    dashboardMetrics,
+    dashboardActions,
+  } from "$lib/stores/dashboard-metrics";
   import MetricCard from "$lib/components/dashboard/MetricCard.svelte";
   import Hero from "$lib/components/ui/Hero.svelte";
-  import { _, t } from '$lib/i18n';
+  import { _, t } from "$lib/i18n";
 
   onMount(() => {
-    logger.debug(t('common.dashboardChargeAvecAuthentification'));
+    logger.debug($t("common.dashboardChargeAvecAuthentification"));
     // Charger toutes les métriques
     dashboardActions.loadAllMetrics();
   });
@@ -15,57 +18,55 @@
   // Configuration des cards par ligne selon les spécifications
   $: portfolioCards = [
     {
-      title: $_('dashboard.metrics.customerReferences.title'),
-      description: $_('dashboard.metrics.customerReferences.description'),
+      title: $_("dashboard.metrics.customerReferences.title"),
+      description: $_("dashboard.metrics.customerReferences.description"),
       icon: "people",
       href: "/dashboard/customer-references",
       value: $dashboardMetrics.customerReferences.total,
       color: "primary" as const,
-      loading: $dashboardMetrics.customerReferences.loading
+      loading: $dashboardMetrics.customerReferences.loading,
     },
     {
-      title: $_('dashboard.metrics.packagedOfferings.title'),
-      description: $_('dashboard.metrics.packagedOfferings.description'),
+      title: $_("dashboard.metrics.packagedOfferings.title"),
+      description: $_("dashboard.metrics.packagedOfferings.description"),
       icon: "box",
       href: "/dashboard/packaged-offerings",
       value: $dashboardMetrics.packagedOfferings.total,
       color: "secondary" as const,
-      loading: $dashboardMetrics.packagedOfferings.loading
+      loading: $dashboardMetrics.packagedOfferings.loading,
     },
     {
-      title: $_('dashboard.metrics.apnDesignations.title'),
-      description: $_('dashboard.metrics.apnDesignations.description'),
+      title: $_("dashboard.metrics.apnDesignations.title"),
+      description: $_("dashboard.metrics.apnDesignations.description"),
       icon: "award",
       href: "/dashboard/apn-designations",
       value: $dashboardMetrics.apnDesignations.total,
       color: "accent" as const,
-      loading: $dashboardMetrics.apnDesignations.loading
-    }
+      loading: $dashboardMetrics.apnDesignations.loading,
+    },
   ];
 
   // Business Plans et CVP avec narratives intégrées sur la même ligne
   $: planningCards = [
     {
-      title: $_('dashboard.metrics.businessPlans.title'),
-      description: $_('dashboard.metrics.businessPlans.description'),
+      title: $_("dashboard.metrics.businessPlans.title"),
+      description: $_("dashboard.metrics.businessPlans.description"),
       icon: "briefcase",
       href: "/dashboard/business-plan",
       value: $dashboardMetrics.businessPlans.total,
       color: "primary" as const,
-      loading: $dashboardMetrics.businessPlans.loading
+      loading: $dashboardMetrics.businessPlans.loading,
     },
     {
-      title: $_('dashboard.metrics.cvp.title'),
-      description: $_('dashboard.metrics.cvp.description'),
+      title: $_("dashboard.metrics.cvp.title"),
+      description: $_("dashboard.metrics.cvp.description"),
       icon: "bullseye",
       href: "/dashboard/cvp",
       value: $dashboardMetrics.cvp.total,
       color: "info" as const,
-      loading: $dashboardMetrics.cvp.loading
-    }
+      loading: $dashboardMetrics.cvp.loading,
+    },
   ];
-
-
 
   // Auto-generated variable declarations to fix TypeScript errors
   let loading: boolean = false;
@@ -78,12 +79,13 @@
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
     <!-- Section titre pour les métriques -->
     <div class="mb-8">
-      <h2 class="text-2xl font-bold text-gray-900 mb-2">{$_('dashboard.subtitle')}</h2>
-      <p class="text-gray-600">{$_('dashboard.description')}</p>
+      <h2 class="text-2xl font-bold text-gray-900 mb-2">
+        {$_("dashboard.subtitle")}
+      </h2>
+      <p class="text-gray-600">{$_("dashboard.description")}</p>
     </div>
-    
+
     <div class="container mx-auto max-w-7xl space-y-8">
-      
       <!-- Ligne 1: Portfolio -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {#each portfolioCards as card}
@@ -115,7 +117,6 @@
         <!-- Colonne vide pour maintenir l'alignement -->
         <div class="hidden lg:block"></div>
       </div>
-
     </div>
   </div>
 </main>

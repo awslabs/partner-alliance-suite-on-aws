@@ -5,9 +5,9 @@
   avec intégration du pré-peuplement IA et validation côté client.
 -->
 <script lang="ts">
-  import { createEventDispatcher, onMount } from 'svelte';
-  import Icon from '$lib/components/ui/Icon.svelte';
-  import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
+  import { createEventDispatcher, onMount } from "svelte";
+  import Icon from "$lib/components/ui/Icon.svelte";
+  import LoadingSpinner from "$lib/components/ui/LoadingSpinner.svelte";
   import type {
     Enterprise,
     EnterpriseFormState,
@@ -15,44 +15,44 @@
     EnterpriseFormMode,
     CreateEnterpriseRequest,
     UpdateEnterpriseRequest,
-    EnterpriseSize
-  } from '$lib/types/enterprise.types';
+    EnterpriseSize,
+  } from "$lib/types/enterprise.types";
   import {
     ENTERPRISE_SIZES,
     ENTERPRISE_SECTORS,
-    ENTERPRISE_FORM_CONSTANTS
-  } from '$lib/types/enterprise.types';
-  import { enterpriseService } from '$lib/services/enterprise.service';
-  import { enterpriseAIService } from '$lib/services/enterprise-ai.service';
-  import { _ } from '$lib/i18n';
-  import { t } from '$lib/i18n';
+    ENTERPRISE_FORM_CONSTANTS,
+  } from "$lib/types/enterprise.types";
+  import { enterpriseService } from "$lib/services/enterprise.service";
+  import { enterpriseAIService } from "$lib/services/enterprise-ai.service";
+  import { _ } from "$lib/i18n";
+  import { t } from "$lib/i18n";
 
   // Props
-  export let mode: EnterpriseFormMode = 'create';
+  export let mode: EnterpriseFormMode = "create";
   export let enterprise: Enterprise | null = null;
   export let loading: boolean = false;
-  export let className: string = '';
+  export let className: string = "";
   export let prefilledData: any = null;
 
   // Dispatcher pour les événements
   const dispatch = createEventDispatcher<{
     submit: CreateEnterpriseRequest | UpdateEnterpriseRequest;
     cancel: void;
-    'ai-populate': { companyName: string; data: any };
+    "ai-populate": { companyName: string; data: any };
   }>();
 
   // État du formulaire
   let formState: EnterpriseFormState = {
-    name: '',
-    sector: '',
-    size: '',
-    revenue: '',
-    revenueCurrency: 'EUR',
-    employeeCount: '',
-    headquarters: '',
-    website: '',
-    description: '',
-    strategy: '',
+    name: "",
+    sector: "",
+    size: "",
+    revenue: "",
+    revenueCurrency: "EUR",
+    employeeCount: "",
+    headquarters: "",
+    website: "",
+    description: "",
+    strategy: "",
     isLoading: false,
     isSubmitting: false,
     isDirty: false,
@@ -60,14 +60,15 @@
     aiPopulateLoading: false,
     aiGeneratedFields: [],
     aiNotFoundFields: [],
-    showAIIndicators: true
+    showAIIndicators: true,
   };
 
   // Variables réactives
-  $: isEditMode = mode === 'edit';
-  $: isCreateMode = mode === 'create';
-  $: canSubmit = formState.name.trim().length >= 2 && !formState.isSubmitting && !loading;
-  
+  $: isEditMode = mode === "edit";
+  $: isCreateMode = mode === "create";
+  $: canSubmit =
+    formState.name.trim().length >= 2 && !formState.isSubmitting && !loading;
+
   // Réactivité pour les données pré-remplies
   $: if (prefilledData && isCreateMode) {
     applyPrefilledData();
@@ -87,18 +88,18 @@
     if (enterprise && isEditMode) {
       formState = {
         ...formState,
-        name: enterprise.name || '',
-        sector: enterprise.sector || '',
-        size: enterprise.size || '',
-        revenue: enterprise?.revenue?.toString() || '',
-        revenueCurrency: enterprise.revenueCurrency || 'EUR',
-        employeeCount: enterprise?.employeeCount?.toString() || '',
-        headquarters: enterprise.headquarters || '',
-        website: enterprise.website || '',
-        description: enterprise.description || '',
-        strategy: enterprise.strategy || '',
+        name: enterprise.name || "",
+        sector: enterprise.sector || "",
+        size: enterprise.size || "",
+        revenue: enterprise?.revenue?.toString() || "",
+        revenueCurrency: enterprise.revenueCurrency || "EUR",
+        employeeCount: enterprise?.employeeCount?.toString() || "",
+        headquarters: enterprise.headquarters || "",
+        website: enterprise.website || "",
+        description: enterprise.description || "",
+        strategy: enterprise.strategy || "",
         aiGeneratedFields: enterprise.aiGeneratedFields || [],
-        isDirty: false
+        isDirty: false,
       };
     }
   }
@@ -112,17 +113,17 @@
       if (draft) {
         formState = {
           ...formState,
-          name: draft.name || '',
-          sector: draft.sector || '',
-          size: draft.size || '',
-          revenue: draft?.revenue?.toString() || '',
-          revenueCurrency: draft.revenueCurrency || 'EUR',
-          employeeCount: draft?.employeeCount?.toString() || '',
-          headquarters: draft.headquarters || '',
-          website: draft.website || '',
-          description: draft.description || '',
-          strategy: draft.strategy || '',
-          isDirty: true
+          name: draft.name || "",
+          sector: draft.sector || "",
+          size: draft.size || "",
+          revenue: draft?.revenue?.toString() || "",
+          revenueCurrency: draft.revenueCurrency || "EUR",
+          employeeCount: draft?.employeeCount?.toString() || "",
+          headquarters: draft.headquarters || "",
+          website: draft.website || "",
+          description: draft.description || "",
+          strategy: draft.strategy || "",
+          isDirty: true,
         };
       }
     }
@@ -135,18 +136,18 @@
     if (prefilledData && isCreateMode) {
       formState = {
         ...formState,
-        name: prefilledData.name || '',
-        sector: prefilledData.sector || '',
-        size: prefilledData.size || '',
-        revenue: prefilledData.revenue || '',
-        employeeCount: prefilledData.employeeCount || '',
-        website: prefilledData.website || '',
-        description: prefilledData.description || '',
-        strategy: prefilledData.strategy || '',
-        headquarters: prefilledData.headquarters || '',
+        name: prefilledData.name || "",
+        sector: prefilledData.sector || "",
+        size: prefilledData.size || "",
+        revenue: prefilledData.revenue || "",
+        employeeCount: prefilledData.employeeCount || "",
+        website: prefilledData.website || "",
+        description: prefilledData.description || "",
+        strategy: prefilledData.strategy || "",
+        headquarters: prefilledData.headquarters || "",
         aiGeneratedFields: prefilledData.aiGeneratedFields || [],
         aiNotFoundFields: prefilledData.aiNotFoundFields || [],
-        isDirty: true
+        isDirty: true,
       };
     }
   }
@@ -166,11 +167,14 @@
    */
   function handleFieldChange(fieldName: string, value: string): void {
     // Type assertion pour les champs string
-    if (fieldName in formState && typeof formState[fieldName as keyof EnterpriseFormState] === 'string') {
+    if (
+      fieldName in formState &&
+      typeof formState[fieldName as keyof EnterpriseFormState] === "string"
+    ) {
       (formState as any)[fieldName] = value;
       formState.isDirty = true;
     }
-    
+
     // Nettoyer l'erreur du champ modifié
     const errorKey = fieldName as keyof EnterpriseFormErrors;
     if (formState.errors[errorKey]) {
@@ -180,7 +184,9 @@
 
     // Retirer l'indicateur IA si le champ est modifié manuellement
     if (formState.aiGeneratedFields.includes(fieldName)) {
-      formState.aiGeneratedFields = formState.aiGeneratedFields.filter(f => f !== fieldName);
+      formState.aiGeneratedFields = formState.aiGeneratedFields.filter(
+        (f) => f !== fieldName,
+      );
     }
 
     // Validation en temps réel
@@ -192,7 +198,10 @@
 
     // Sauvegarder le brouillon avec debounce
     clearTimeout(saveTimeout);
-    saveTimeout = setTimeout(saveFormDraft, ENTERPRISE_FORM_CONSTANTS.FORM_SAVE_DEBOUNCE);
+    saveTimeout = setTimeout(
+      saveFormDraft,
+      ENTERPRISE_FORM_CONSTANTS.FORM_SAVE_DEBOUNCE,
+    );
   }
 
   let saveTimeout: NodeJS.Timeout;
@@ -200,51 +209,55 @@
   /**
    * Valider un champ individuel
    */
-  function validateField(fieldName: keyof EnterpriseFormState, value: string): string | undefined {
+  function validateField(
+    fieldName: keyof EnterpriseFormState,
+    value: string,
+  ): string | undefined {
     switch (fieldName) {
-      case 'name':
-        if (!value.trim()) return 'Le nom de l\'entreprise est obligatoire';
-        if (value.trim().length < 2) return t('forms.leNomDoitFaireAuMoins2Caracteres');
+      case "name":
+        if (!value.trim()) return "Le nom de l'entreprise est obligatoire";
+        if (value.trim().length < 2)
+          return $t("forms.leNomDoitFaireAuMoins2Caracteres");
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_NAME_LENGTH) {
           return `Le nom ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_NAME_LENGTH} caractères`;
         }
         break;
 
-      case 'website':
+      case "website":
         if (value && !ENTERPRISE_FORM_CONSTANTS.URL_PATTERN.test(value)) {
-          return 'L\'URL doit commencer par http:// ou https://';
+          return "L'URL doit commencer par http:// ou https://";
         }
         break;
 
-      case 'description':
+      case "description":
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH) {
           return `La description ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH} caractères`;
         }
         break;
 
-      case 'strategy':
+      case "strategy":
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH) {
           return `La stratégie ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH} caractères`;
         }
         break;
 
-      case 'sector':
+      case "sector":
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_SECTOR_LENGTH) {
           return `Le secteur ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_SECTOR_LENGTH} caractères`;
         }
         break;
 
-      case 'headquarters':
+      case "headquarters":
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_HEADQUARTERS_LENGTH) {
           return `Le siège social ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_HEADQUARTERS_LENGTH} caractères`;
         }
         break;
 
-      case 'revenue':
+      case "revenue":
         if (value) {
           const numValue = parseFloat(value);
           if (isNaN(numValue) || numValue < 0) {
-            return 'Le chiffre d\'affaires doit être un nombre positif';
+            return "Le chiffre d'affaires doit être un nombre positif";
           }
           if (numValue > ENTERPRISE_FORM_CONSTANTS.MAX_REVENUE) {
             return `Le chiffre d\'affaires ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_REVENUE}`;
@@ -252,11 +265,11 @@
         }
         break;
 
-      case 'employeeCount':
+      case "employeeCount":
         if (value) {
           const numValue = parseInt(value);
           if (isNaN(numValue) || numValue < 1) {
-            return 'Le nombre d\'employés doit être un nombre entier positif';
+            return "Le nombre d'employés doit être un nombre entier positif";
           }
           if (numValue > ENTERPRISE_FORM_CONSTANTS.MAX_EMPLOYEES) {
             return `Le nombre d\'employés ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_EMPLOYEES}`;
@@ -274,9 +287,20 @@
     const errors: EnterpriseFormErrors = {};
 
     // Valider tous les champs
-    const fieldsToValidate = ['name', 'sector', 'size', 'revenue', 'revenueCurrency', 'employeeCount', 'headquarters', 'website', 'description', 'strategy'];
-    
-    fieldsToValidate.forEach(key => {
+    const fieldsToValidate = [
+      "name",
+      "sector",
+      "size",
+      "revenue",
+      "revenueCurrency",
+      "employeeCount",
+      "headquarters",
+      "website",
+      "description",
+      "strategy",
+    ];
+
+    fieldsToValidate.forEach((key) => {
       const fieldName = key as keyof EnterpriseFormState;
       const value = formState[fieldName] as string;
       const error = validateField(fieldName, value);
@@ -293,18 +317,22 @@
   /**
    * Créer la requête à partir du formulaire
    */
-  function createRequestFromForm(): CreateEnterpriseRequest | UpdateEnterpriseRequest {
+  function createRequestFromForm():
+    | CreateEnterpriseRequest
+    | UpdateEnterpriseRequest {
     const baseData = {
       name: formState.name.trim(),
       sector: formState.sector.trim() || undefined,
       size: (formState.size as EnterpriseSize) || undefined,
       revenue: formState?.revenue ? parseFloat(formState.revenue) : undefined,
       revenueCurrency: formState.revenueCurrency || undefined,
-      employeeCount: formState?.employeeCount ? parseInt(formState.employeeCount) : undefined,
+      employeeCount: formState?.employeeCount
+        ? parseInt(formState.employeeCount)
+        : undefined,
       headquarters: formState.headquarters.trim() || undefined,
       website: formState.website.trim() || undefined,
       description: formState.description.trim() || undefined,
-      strategy: formState?.strategy.trim() || undefined
+      strategy: formState?.strategy.trim() || undefined,
     };
 
     return baseData;
@@ -329,14 +357,14 @@
       const requestData = createRequestFromForm();
 
       // Dispatcher l'événement
-      dispatch('submit', requestData);
+      dispatch("submit", requestData);
 
       // Nettoyer le brouillon en cas de succès
       if (isCreateMode) {
         enterpriseService.clearFormDraft();
       }
     } catch (error: any) {
-      formState.errors.general = error.message || 'Une erreur est survenue';
+      formState.errors.general = error.message || "Une erreur est survenue";
     } finally {
       formState.isSubmitting = false;
     }
@@ -347,27 +375,31 @@
    */
   function handleCancel(): void {
     if (formState.isDirty) {
-      const confirmCancel = confirm($_('common.messages.unsavedChanges'));
+      const confirmCancel = confirm($_("common.messages.unsavedChanges"));
       if (!confirmCancel) return;
     }
 
-    dispatch('cancel');
+    dispatch("cancel");
   }
-
-
 
   /**
    * Vérifier si un champ a été trouvé par l'IA (bleu)
    */
   function isFieldAIGenerated(fieldName: string): boolean {
-    return formState.showAIIndicators && formState.aiGeneratedFields.includes(fieldName);
+    return (
+      formState.showAIIndicators &&
+      formState.aiGeneratedFields.includes(fieldName)
+    );
   }
 
   /**
    * Vérifier si un champ n'a pas été trouvé par l'IA (jaune)
    */
   function isFieldAINotFound(fieldName: string): boolean {
-    return formState.showAIIndicators && formState.aiNotFoundFields.includes(fieldName);
+    return (
+      formState.showAIIndicators &&
+      formState.aiNotFoundFields.includes(fieldName)
+    );
   }
 
   /**
@@ -380,18 +412,18 @@
   /**
    * Obtenir les classes CSS pour un champ
    */
-  function getFieldClasses(fieldName: string, baseClasses = ''): string {
-    let classes = baseClasses || 'input input-bordered w-full';
-    
+  function getFieldClasses(fieldName: string, baseClasses = ""): string {
+    let classes = baseClasses || "input input-bordered w-full";
+
     const errorKey = fieldName as keyof EnterpriseFormErrors;
     if (formState.errors[errorKey]) {
-      classes += ' input-error';
+      classes += " input-error";
     } else if (isFieldAIGenerated(fieldName)) {
-      classes += ' input-info';        // Bleu pour champs trouvés
+      classes += " input-info"; // Bleu pour champs trouvés
     } else if (isFieldAINotFound(fieldName)) {
-      classes += ' input-warning';     // Jaune pour champs non trouvés
+      classes += " input-warning"; // Jaune pour champs non trouvés
     }
-    
+
     return classes;
   }
 
@@ -406,7 +438,7 @@
    * Obtenir le label d'une taille d'entreprise
    */
   function getSizeLabel(size: EnterpriseSize): string {
-    const sizeOption = ENTERPRISE_SIZES.find(s => s.value === size);
+    const sizeOption = ENTERPRISE_SIZES.find((s) => s.value === size);
     return sizeOption ? sizeOption.label : size;
   }
 
@@ -414,13 +446,9 @@
    * Obtenir la description d'une taille d'entreprise
    */
   function getSizeDescription(size: EnterpriseSize): string {
-    const sizeOption = ENTERPRISE_SIZES.find(s => s.value === size);
-    return sizeOption ? sizeOption.description : '';
+    const sizeOption = ENTERPRISE_SIZES.find((s) => s.value === size);
+    return sizeOption ? sizeOption.description : "";
   }
-
-
-
-
 </script>
 
 <!-- Formulaire principal -->
@@ -445,27 +473,39 @@
         <!-- Nom de l'entreprise -->
         <div class="form-control">
           <div class="flex items-center gap-2">
-            <label class="input input-bordered flex items-center gap-2 flex-1 {formState.errors?.name ? 'input-error' : ''} {isFieldAIGenerated('name') ? 'input-info' : ''} {isFieldAINotFound('name') ? 'input-warning' : ''}">
-              <span class="label-text whitespace-nowrap min-w-48">Nom de l'entreprise</span>
+            <label
+              class="input input-bordered flex items-center gap-2 flex-1 {formState
+                .errors?.name
+                ? 'input-error'
+                : ''} {isFieldAIGenerated('name')
+                ? 'input-info'
+                : ''} {isFieldAINotFound('name') ? 'input-warning' : ''}"
+            >
+              <span class="label-text whitespace-nowrap min-w-48"
+                >Nom de l'entreprise</span
+              >
               <input
                 type="text"
                 class="grow"
-                placeholder={t('common.exMaSuperEntreprise')}
+                placeholder={$t("common.exMaSuperEntreprise")}
                 bind:value={formState.name}
-                on:input={(e: any) => handleFieldChange('name', e.currentTarget.value)}
+                on:input={(e: any) =>
+                  handleFieldChange("name", e.currentTarget.value)}
                 disabled={formState.isSubmitting || loading}
                 required
               />
             </label>
-            {#if isFieldAIGenerated('name')}
+            {#if isFieldAIGenerated("name")}
               <Icon name="lightbulb" size="xs" className="text-info" />
-            {:else if isFieldAINotFound('name')}
+            {:else if isFieldAINotFound("name")}
               <Icon name="lightbulb" size="xs" className="text-warning" />
             {/if}
           </div>
           {#if formState.errors.name}
             <div class="label">
-              <span class="label-text-alt text-error">{formState.errors.name}</span>
+              <span class="label-text-alt text-error"
+                >{formState.errors.name}</span
+              >
             </div>
           {/if}
         </div>
@@ -473,21 +513,31 @@
         <!-- Secteur d'activité -->
         <div class="form-control">
           <div class="flex items-center gap-2">
-            <label class="input input-bordered flex items-center gap-2 flex-1 {formState.errors?.sector ? 'input-error' : ''} {isFieldAIGenerated('sector') ? 'input-info' : ''} {isFieldAINotFound('sector') ? 'input-warning' : ''}">
-              <span class="label-text whitespace-nowrap min-w-48">Secteur d'activité</span>
+            <label
+              class="input input-bordered flex items-center gap-2 flex-1 {formState
+                .errors?.sector
+                ? 'input-error'
+                : ''} {isFieldAIGenerated('sector')
+                ? 'input-info'
+                : ''} {isFieldAINotFound('sector') ? 'input-warning' : ''}"
+            >
+              <span class="label-text whitespace-nowrap min-w-48"
+                >Secteur d'activité</span
+              >
               <input
                 type="text"
                 class="grow"
                 placeholder="Ex: Technologies de l'information"
                 bind:value={formState.sector}
-                on:input={(e: any) => handleFieldChange('sector', e.currentTarget.value)}
+                on:input={(e: any) =>
+                  handleFieldChange("sector", e.currentTarget.value)}
                 disabled={formState.isSubmitting || loading}
                 list="sectors-list"
               />
             </label>
-            {#if isFieldAIGenerated('sector')}
+            {#if isFieldAIGenerated("sector")}
               <Icon name="lightbulb" size="xs" className="text-info" />
-            {:else if isFieldAINotFound('sector')}
+            {:else if isFieldAINotFound("sector")}
               <Icon name="lightbulb" size="xs" className="text-warning" />
             {/if}
           </div>
@@ -498,7 +548,9 @@
           </datalist>
           {#if formState.errors.sector}
             <div class="label">
-              <span class="label-text-alt text-error">{formState.errors.sector}</span>
+              <span class="label-text-alt text-error"
+                >{formState.errors.sector}</span
+              >
             </div>
           {/if}
         </div>
@@ -506,11 +558,20 @@
         <!-- Taille de l'entreprise -->
         <div class="form-control">
           <div class="flex items-center gap-2">
-            <label class="select select-bordered flex-1 {formState.errors?.size ? 'select-error' : ''} {isFieldAIGenerated('size') ? 'select-info' : ''} {isFieldAINotFound('size') ? 'select-warning' : ''}">
-              <span class="label-text whitespace-nowrap min-w-48">Taille de l'entreprise</span>
+            <label
+              class="select select-bordered flex-1 {formState.errors?.size
+                ? 'select-error'
+                : ''} {isFieldAIGenerated('size')
+                ? 'select-info'
+                : ''} {isFieldAINotFound('size') ? 'select-warning' : ''}"
+            >
+              <span class="label-text whitespace-nowrap min-w-48"
+                >Taille de l'entreprise</span
+              >
               <select
                 bind:value={formState.size}
-                on:change={(e: any) => handleFieldChange('size', e.currentTarget.value)}
+                on:change={(e: any) =>
+                  handleFieldChange("size", e.currentTarget.value)}
                 disabled={formState.isSubmitting || loading}
               >
                 <option value="">Sélectionner une taille</option>
@@ -521,15 +582,17 @@
                 {/each}
               </select>
             </label>
-            {#if isFieldAIGenerated('size')}
+            {#if isFieldAIGenerated("size")}
               <Icon name="lightbulb" size="xs" className="text-info" />
-            {:else if isFieldAINotFound('size')}
+            {:else if isFieldAINotFound("size")}
               <Icon name="lightbulb" size="xs" className="text-warning" />
             {/if}
           </div>
           {#if formState.errors.size}
             <div class="label">
-              <span class="label-text-alt text-error">{formState.errors.size}</span>
+              <span class="label-text-alt text-error"
+                >{formState.errors.size}</span
+              >
             </div>
           {/if}
         </div>
@@ -550,8 +613,17 @@
         <div class="form-control">
           <div class="flex items-center gap-2">
             <div class="join flex-1">
-              <label class="input input-bordered join-item flex items-center gap-2 flex-1 {formState.errors?.revenue ? 'input-error' : ''} {isFieldAIGenerated('revenue') ? 'input-info' : ''} {isFieldAINotFound('revenue') ? 'input-warning' : ''}">
-                <span class="label-text whitespace-nowrap min-w-48">Chiffre d'affaires annuel</span>
+              <label
+                class="input input-bordered join-item flex items-center gap-2 flex-1 {formState
+                  .errors?.revenue
+                  ? 'input-error'
+                  : ''} {isFieldAIGenerated('revenue')
+                  ? 'input-info'
+                  : ''} {isFieldAINotFound('revenue') ? 'input-warning' : ''}"
+              >
+                <span class="label-text whitespace-nowrap min-w-48"
+                  >Chiffre d'affaires annuel</span
+                >
                 <input
                   type="number"
                   class="grow"
@@ -559,14 +631,16 @@
                   min="0"
                   step="1000"
                   bind:value={formState.revenue}
-                  on:input={(e: any) => handleFieldChange('revenue', e.currentTarget.value)}
+                  on:input={(e: any) =>
+                    handleFieldChange("revenue", e.currentTarget.value)}
                   disabled={formState.isSubmitting || loading}
                 />
               </label>
               <select
                 class="select select-bordered join-item w-20"
                 bind:value={formState.revenueCurrency}
-                on:change={(e: any) => handleFieldChange('revenueCurrency', e.currentTarget.value)}
+                on:change={(e: any) =>
+                  handleFieldChange("revenueCurrency", e.currentTarget.value)}
                 disabled={formState.isSubmitting || loading}
               >
                 <option value="EUR">€</option>
@@ -574,15 +648,17 @@
                 <option value="GBP">£</option>
               </select>
             </div>
-            {#if isFieldAIGenerated('revenue')}
+            {#if isFieldAIGenerated("revenue")}
               <Icon name="lightbulb" size="xs" className="text-info" />
-            {:else if isFieldAINotFound('revenue')}
+            {:else if isFieldAINotFound("revenue")}
               <Icon name="lightbulb" size="xs" className="text-warning" />
             {/if}
           </div>
           {#if formState.errors.revenue}
             <div class="label">
-              <span class="label-text-alt text-error">{formState.errors.revenue}</span>
+              <span class="label-text-alt text-error"
+                >{formState.errors.revenue}</span
+              >
             </div>
           {/if}
         </div>
@@ -590,8 +666,19 @@
         <!-- Nombre d'employés -->
         <div class="form-control">
           <div class="flex items-center gap-2">
-            <label class="input input-bordered flex items-center gap-2 flex-1 {formState.errors?.employeeCount ? 'input-error' : ''} {isFieldAIGenerated('employeeCount') ? 'input-info' : ''} {isFieldAINotFound('employeeCount') ? 'input-warning' : ''}">
-              <span class="label-text whitespace-nowrap min-w-48">Nombre d'employés</span>
+            <label
+              class="input input-bordered flex items-center gap-2 flex-1 {formState
+                .errors?.employeeCount
+                ? 'input-error'
+                : ''} {isFieldAIGenerated('employeeCount')
+                ? 'input-info'
+                : ''} {isFieldAINotFound('employeeCount')
+                ? 'input-warning'
+                : ''}"
+            >
+              <span class="label-text whitespace-nowrap min-w-48"
+                >Nombre d'employés</span
+              >
               <input
                 type="number"
                 class="grow"
@@ -599,19 +686,22 @@
                 min="1"
                 step="1"
                 bind:value={formState.employeeCount}
-                on:input={(e: any) => handleFieldChange('employeeCount', e.currentTarget.value)}
+                on:input={(e: any) =>
+                  handleFieldChange("employeeCount", e.currentTarget.value)}
                 disabled={formState.isSubmitting || loading}
               />
             </label>
-            {#if isFieldAIGenerated('employeeCount')}
+            {#if isFieldAIGenerated("employeeCount")}
               <Icon name="lightbulb" size="xs" className="text-info" />
-            {:else if isFieldAINotFound('employeeCount')}
+            {:else if isFieldAINotFound("employeeCount")}
               <Icon name="lightbulb" size="xs" className="text-warning" />
             {/if}
           </div>
           {#if formState.errors.employeeCount}
             <div class="label">
-              <span class="label-text-alt text-error">{formState.errors.employeeCount}</span>
+              <span class="label-text-alt text-error"
+                >{formState.errors.employeeCount}</span
+              >
             </div>
           {/if}
         </div>
@@ -631,26 +721,40 @@
         <!-- Siège social -->
         <div class="form-control">
           <div class="flex items-start gap-2">
-            <label class="textarea textarea-bordered flex items-start gap-2 flex-1 {formState.errors?.headquarters ? 'textarea-error' : ''} {isFieldAIGenerated('headquarters') ? 'textarea-info' : ''} {isFieldAINotFound('headquarters') ? 'textarea-warning' : ''}">
-              <span class="label-text whitespace-nowrap min-w-48 mt-1">Siège social</span>
+            <label
+              class="textarea textarea-bordered flex items-start gap-2 flex-1 {formState
+                .errors?.headquarters
+                ? 'textarea-error'
+                : ''} {isFieldAIGenerated('headquarters')
+                ? 'textarea-info'
+                : ''} {isFieldAINotFound('headquarters')
+                ? 'textarea-warning'
+                : ''}"
+            >
+              <span class="label-text whitespace-nowrap min-w-48 mt-1"
+                >Siège social</span
+              >
               <textarea
                 class="grow resize-none"
-                placeholder={t('common.ex123RueDeLaPaix75001ParisFrance')}
+                placeholder={$t("common.ex123RueDeLaPaix75001ParisFrance")}
                 rows="2"
                 bind:value={formState.headquarters}
-                on:input={(e: any) => handleFieldChange('headquarters', e.currentTarget.value)}
+                on:input={(e: any) =>
+                  handleFieldChange("headquarters", e.currentTarget.value)}
                 disabled={formState.isSubmitting || loading}
               ></textarea>
             </label>
-            {#if isFieldAIGenerated('headquarters')}
+            {#if isFieldAIGenerated("headquarters")}
               <Icon name="lightbulb" size="xs" className="text-info mt-3" />
-            {:else if isFieldAINotFound('headquarters')}
+            {:else if isFieldAINotFound("headquarters")}
               <Icon name="lightbulb" size="xs" className="text-warning mt-3" />
             {/if}
           </div>
           {#if formState.errors.headquarters}
             <div class="label">
-              <span class="label-text-alt text-error">{formState.errors.headquarters}</span>
+              <span class="label-text-alt text-error"
+                >{formState.errors.headquarters}</span
+              >
             </div>
           {/if}
         </div>
@@ -658,26 +762,37 @@
         <!-- Site web -->
         <div class="form-control">
           <div class="flex items-center gap-2">
-            <label class="input input-bordered flex items-center gap-2 flex-1 {formState.errors?.website ? 'input-error' : ''} {isFieldAIGenerated('website') ? 'input-info' : ''} {isFieldAINotFound('website') ? 'input-warning' : ''}">
-              <span class="label-text whitespace-nowrap min-w-48">Site web</span>
+            <label
+              class="input input-bordered flex items-center gap-2 flex-1 {formState
+                .errors?.website
+                ? 'input-error'
+                : ''} {isFieldAIGenerated('website')
+                ? 'input-info'
+                : ''} {isFieldAINotFound('website') ? 'input-warning' : ''}"
+            >
+              <span class="label-text whitespace-nowrap min-w-48">Site web</span
+              >
               <input
                 type="url"
                 class="grow"
                 placeholder="https://www.monentreprise.com"
                 bind:value={formState.website}
-                on:input={(e: any) => handleFieldChange('website', e.currentTarget.value)}
+                on:input={(e: any) =>
+                  handleFieldChange("website", e.currentTarget.value)}
                 disabled={formState.isSubmitting || loading}
               />
             </label>
-            {#if isFieldAIGenerated('website')}
+            {#if isFieldAIGenerated("website")}
               <Icon name="lightbulb" size="xs" className="text-info" />
-            {:else if isFieldAINotFound('website')}
+            {:else if isFieldAINotFound("website")}
               <Icon name="lightbulb" size="xs" className="text-warning" />
             {/if}
           </div>
           {#if formState.errors.website}
             <div class="label">
-              <span class="label-text-alt text-error">{formState.errors.website}</span>
+              <span class="label-text-alt text-error"
+                >{formState.errors.website}</span
+              >
             </div>
           {/if}
         </div>
@@ -697,30 +812,47 @@
         <!-- Description de l'entreprise -->
         <div class="form-control">
           <div class="flex items-start gap-2">
-            <label class="textarea textarea-bordered flex items-start gap-2 flex-1 {formState.errors?.description ? 'textarea-error' : ''} {isFieldAIGenerated('description') ? 'textarea-info' : ''} {isFieldAINotFound('description') ? 'textarea-warning' : ''}">
-              <span class="label-text whitespace-nowrap min-w-48 mt-1">Description de l'entreprise</span>
+            <label
+              class="textarea textarea-bordered flex items-start gap-2 flex-1 {formState
+                .errors?.description
+                ? 'textarea-error'
+                : ''} {isFieldAIGenerated('description')
+                ? 'textarea-info'
+                : ''} {isFieldAINotFound('description')
+                ? 'textarea-warning'
+                : ''}"
+            >
+              <span class="label-text whitespace-nowrap min-w-48 mt-1"
+                >Description de l'entreprise</span
+              >
               <textarea
                 class="grow resize-none"
-                placeholder={t('common.decrivezVotreEntrepriseSesActivitesSaMission')}
+                placeholder={$t(
+                  "common.decrivezVotreEntrepriseSesActivitesSaMission",
+                )}
                 rows="3"
                 maxlength={ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH}
                 bind:value={formState.description}
-                on:input={(e: any) => handleFieldChange('description', e.currentTarget.value)}
+                on:input={(e: any) =>
+                  handleFieldChange("description", e.currentTarget.value)}
                 disabled={formState.isSubmitting || loading}
               ></textarea>
             </label>
-            {#if isFieldAIGenerated('description')}
+            {#if isFieldAIGenerated("description")}
               <Icon name="lightbulb" size="xs" className="text-info mt-3" />
-            {:else if isFieldAINotFound('description')}
+            {:else if isFieldAINotFound("description")}
               <Icon name="lightbulb" size="xs" className="text-warning mt-3" />
             {/if}
           </div>
           <div class="label">
             <span class="label-text-alt">
-              {formState.description.length} / {ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH} caractères
+              {formState.description.length} / {ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH}
+              caractères
             </span>
             {#if formState.errors.description}
-              <span class="label-text-alt text-error">{formState.errors.description}</span>
+              <span class="label-text-alt text-error"
+                >{formState.errors.description}</span
+              >
             {/if}
           </div>
         </div>
@@ -728,30 +860,45 @@
         <!-- Stratégie d'entreprise -->
         <div class="form-control">
           <div class="flex items-start gap-2">
-            <label class="textarea textarea-bordered flex items-start gap-2 flex-1 {formState.errors?.strategy ? 'textarea-error' : ''} {isFieldAIGenerated('strategy') ? 'textarea-info' : ''} {isFieldAINotFound('strategy') ? 'textarea-warning' : ''}">
-              <span class="label-text whitespace-nowrap min-w-48 mt-1">Stratégie d'entreprise</span>
+            <label
+              class="textarea textarea-bordered flex items-start gap-2 flex-1 {formState
+                .errors?.strategy
+                ? 'textarea-error'
+                : ''} {isFieldAIGenerated('strategy')
+                ? 'textarea-info'
+                : ''} {isFieldAINotFound('strategy') ? 'textarea-warning' : ''}"
+            >
+              <span class="label-text whitespace-nowrap min-w-48 mt-1"
+                >Stratégie d'entreprise</span
+              >
               <textarea
                 class="grow resize-none"
-                placeholder={t('common.exDevenirLeaderDesSolutionsCloudPourPmeEnFranceDIci2027')}
+                placeholder={$t(
+                  "common.exDevenirLeaderDesSolutionsCloudPourPmeEnFranceDIci2027",
+                )}
                 rows="3"
                 maxlength={ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH}
                 bind:value={formState.strategy}
-                on:input={(e: any) => handleFieldChange('strategy', e.currentTarget.value)}
+                on:input={(e: any) =>
+                  handleFieldChange("strategy", e.currentTarget.value)}
                 disabled={formState.isSubmitting || loading}
               ></textarea>
             </label>
-            {#if isFieldAIGenerated('strategy')}
+            {#if isFieldAIGenerated("strategy")}
               <Icon name="lightbulb" size="xs" className="text-info mt-3" />
-            {:else if isFieldAINotFound('strategy')}
+            {:else if isFieldAINotFound("strategy")}
               <Icon name="lightbulb" size="xs" className="text-warning mt-3" />
             {/if}
           </div>
           <div class="label">
             <span class="label-text-alt">
-              {formState?.strategy.length || 0} / {ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH} caractères
+              {formState?.strategy.length || 0} / {ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH}
+              caractères
             </span>
             {#if formState.errors.strategy}
-              <span class="label-text-alt text-error">{formState.errors.strategy}</span>
+              <span class="label-text-alt text-error"
+                >{formState.errors.strategy}</span
+              >
             {/if}
           </div>
         </div>
@@ -761,7 +908,7 @@
 
   <!-- Actions du formulaire -->
   <div class="flex justify-end gap-3 pt-4">
-    <button 
+    <button
       type="button"
       class="btn btn-ghost shadow-none"
       on:click={handleCancel}
@@ -771,16 +918,16 @@
       Annuler
     </button>
 
-    <button 
+    <button
       type="submit"
       class="btn btn-primary shadow-none"
       disabled={!canSubmit}
-      aria-label={isEditMode ? 'Modifier l\'entreprise' : 'Créer l\'entreprise'}
+      aria-label={isEditMode ? "Modifier l'entreprise" : "Créer l'entreprise"}
     >
       {#if formState.isSubmitting || loading}
         <LoadingSpinner size="sm" />
       {/if}
-      {isEditMode ? t('common.actions.edit') : t('common.actions.create')}
+      {isEditMode ? $t("common.actions.edit") : $t("common.actions.create")}
     </button>
   </div>
 </form>

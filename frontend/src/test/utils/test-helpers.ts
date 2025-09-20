@@ -1,6 +1,5 @@
 // Utilitaires pour les tests
 import type { WorkingBackwardsPostIt, WorkingBackwardsQuestion } from '$lib/types/domains.types';
-  import { t } from '$lib/i18n';
 
 /**
  * Crée un mock complet de WorkingBackwardsPostIt avec toutes les propriétés requises

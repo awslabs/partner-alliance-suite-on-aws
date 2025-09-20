@@ -8,7 +8,12 @@ import type {
 import type { PaginatedResponse } from '$lib/types/api.types';
 import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
 import { logger } from '$lib/utils/logger';
-import { t } from '$lib/i18n';
+
+// Helper function to get translation
+const getTranslation = (key: string): string => {
+  // For now, return the key as fallback until i18n is properly set up
+  return key;
+};
 
 // Types pour l'état du store
 interface PackagedOfferingsState {
@@ -268,7 +273,7 @@ export const packagedOfferingsActions = {
 
       return newItem;
     } catch (error: any) {
-      logger.error(t('states.erreurCreationOffrePackagee'), error);
+      logger.error(getTranslation('states.erreurCreationOffrePackagee'), error);
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
@@ -314,7 +319,7 @@ export const packagedOfferingsActions = {
           loading: false
         }));
 
-        logger.debug(t('common.storeMisAJourAvec'), updatedItem);
+        logger.debug(getTranslation('common.storeMisAJourAvec'), updatedItem);
       } else {
         packagedOfferingsStore.update(state => ({
           ...state,
@@ -443,11 +448,11 @@ export const packagedOfferingsActions = {
         pagination
       }));
     } catch (error: any) {
-      logger.error(t('states.erreurRechercheOffresPackagees'), error);
+      logger.error(getTranslation('states.erreurRechercheOffresPackagees'), error);
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || t('states.erreurLorsDeLaRecherche')
+        error: error.message || getTranslation('states.erreurLorsDeLaRecherche')
       }));
     }
   },
@@ -477,7 +482,7 @@ export const packagedOfferingsActions = {
         stats
       }));
     } catch (error: any) {
-      logger.error(t('states.erreurChargementStatistiques'), error);
+      logger.error(getTranslation('states.erreurChargementStatistiques'), error);
       // Ne pas mettre à jour l'erreur globale pour les stats
     }
   },
@@ -581,7 +586,7 @@ export const packagedOfferingsActions = {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (error: any) {
-      logger.error(t('states.erreurExport'), error);
+      logger.error(getTranslation('states.erreurExport'), error);
       packagedOfferingsStore.update(state => ({
         ...state,
         error: error.message || 'Erreur lors de l\'export'

@@ -13,7 +13,11 @@ import { narrativeService } from '$lib/services/narrative.service';
 // Types
 import type { Enterprise, CreateEnterpriseRequest, AIPopulateResponse } from '$lib/types/enterprise.types';
 import type { BusinessPlan } from '$lib/types/business-plan';
-  import { t } from '$lib/i18n';
+import { t } from '$lib/i18n';
+import { get } from 'svelte/store';
+
+// Helper function to get translation
+const getTranslation = (key: string) => get(t)(key);
 
 // Mock des services
 vi.mock('$lib/services/enterprise.service');
@@ -47,17 +51,17 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
   // Données de test
   const mockEnterpriseData: CreateEnterpriseRequest = {
     name: 'TechCorp Solutions',
-    sector: t('common.technologieEtServicesInformatiques'),
+    sector: getTranslation('common.technologieEtServicesInformatiques'),
     size: 'PME',
-    description: t('common.entrepriseSpecialiseeDansLesSolutionsLogicielles')
+    description: getTranslation('common.entrepriseSpecialiseeDansLesSolutionsLogicielles')
   };
 
   const mockCreatedEnterprise: Enterprise = {
     id: 'ent-001',
     name: 'TechCorp Solutions',
-    sector: t('common.technologieEtServicesInformatiques'),
+    sector: getTranslation('common.technologieEtServicesInformatiques'),
     size: 'PME',
-    description: t('common.entrepriseSpecialiseeDansLesSolutionsLogicielles'),
+    description: getTranslation('common.entrepriseSpecialiseeDansLesSolutionsLogicielles'),
     website: 'https://techcorp-solutions.com',
     revenue: 4500000,
     employeeCount: 120,
@@ -83,9 +87,9 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
 
   const mockBusinessPlan: BusinessPlan = {
     id: 'bp-001',
-    title: t('common.planDeDeveloppementTechcorp2024'),
-    name: t('common.planDeDeveloppementTechcorp2024'),
-    description: t('common.planStrategiquePourL') + ' expansion de TechCorp Solutions',
+    title: getTranslation('common.planDeDeveloppementTechcorp2024'),
+    name: getTranslation('common.planDeDeveloppementTechcorp2024'),
+    description: getTranslation('common.planStrategiquePourL') + ' expansion de TechCorp Solutions',
     date: '2024-01-15',
     status: 'draft',
     createdAt: '2024-01-01T00:00:00Z',
@@ -166,7 +170,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       
       const updatedData = {
         ...mockCreatedEnterprise,
-        description: t('forms.descriptionMiseAJour')
+        description: getTranslation('forms.descriptionMiseAJour')
       };
       vi.mocked(enterpriseService.saveEnterprise).mockResolvedValue(updatedData);
 
@@ -199,7 +203,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
     });
   });
 
-  describe(t('common.prePeuplementIaEtModificationDesDonnees'), () => {
+  describe(getTranslation('common.prePeuplementIaEtModificationDesDonnees'), () => {
     it('should complete AI populate workflow successfully', async () => {
       // Test Requirements: 3.1, 3.2, 3.3, 3.4, 3.7, 3.8, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9
       
@@ -222,7 +226,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       
       // Arrange - Simuler une erreur du service IA
       vi.mocked(enterpriseAIService.populateEnterpriseData).mockRejectedValue(
-        new Error(t('common.serviceIaIndisponible'))
+        new Error(getTranslation('common.serviceIaIndisponible'))
       );
 
       // Act - Tenter d'utiliser le service IA
@@ -230,7 +234,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       
       await expect(
         enterpriseAIService.populateEnterpriseData(companyName)
-      ).rejects.toThrow(t('common.serviceIaIndisponible'));
+      ).rejects.toThrow(getTranslation('common.serviceIaIndisponible'));
 
       // Assert - Vérifier que l'erreur est gérée
       expect(enterpriseAIService.populateEnterpriseData).toHaveBeenCalledWith(companyName);
@@ -249,9 +253,9 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       // Modifier les données générées par l'IA
       const modifiedData = {
         name: companyName,
-        sector: t('common.secteurModifieManuellement'),
+        sector: getTranslation('common.secteurModifieManuellement'),
         size: (aiResult?.data?.size as any) || 'PME',
-        description: t('forms.descriptionPersonnalisee')
+        description: getTranslation('forms.descriptionPersonnalisee')
       };
 
       vi.mocked(enterpriseService.saveEnterprise).mockResolvedValue({
@@ -271,7 +275,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       
       // Arrange - Premier appel échoue, second réussit
       vi.mocked(enterpriseAIService.populateEnterpriseData)
-        .mockRejectedValueOnce(new Error(t('states.erreurTemporaire')))
+        .mockRejectedValueOnce(new Error(getTranslation('states.erreurTemporaire')))
         .mockResolvedValueOnce(mockAIResponse);
 
       const companyName = 'TechCorp Solutions';
@@ -279,7 +283,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
       // Act - Premier appel (échec)
       await expect(
         enterpriseAIService.populateEnterpriseData(companyName)
-      ).rejects.toThrow(t('states.erreurTemporaire'));
+      ).rejects.toThrow(getTranslation('states.erreurTemporaire'));
 
       // Act - Retry (succès)
       const result = await enterpriseAIService.populateEnterpriseData(companyName);
@@ -291,7 +295,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
     });
   });
 
-  describe(t('domains.integrationAvecLaCreationDeBusinessPlans'), () => {
+  describe(getTranslation('domains.integrationAvecLaCreationDeBusinessPlans'), () => {
     it('should integrate enterprise data in business plan creation', async () => {
       // Test Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10
       
@@ -301,9 +305,9 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
 
       // Act - Créer un business plan avec les données d'entreprise
       const businessPlanData = {
-        title: t('domains.nouveauBusinessPlan'),
+        title: getTranslation('domains.nouveauBusinessPlan'),
         date: '2024-01-15',
-        description: t('forms.descriptionDuPlan'),
+        description: getTranslation('forms.descriptionDuPlan'),
         enterpriseContext: {
           name: mockCreatedEnterprise.name,
           sector: mockCreatedEnterprise.sector
@@ -341,7 +345,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
           isGenerated: true
         },
         sourceType: 'business-plan',
-        sourceName: t('domains.testBusinessPlan'),
+        sourceName: getTranslation('domains.testBusinessPlan'),
         versions: []
       });
 

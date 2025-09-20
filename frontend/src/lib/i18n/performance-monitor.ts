@@ -1,5 +1,5 @@
-  // Note: Using direct svelte-i18n import to avoid circular dependency
-  import { _ as t } from 'svelte-i18n';
+// Note: Using direct svelte-i18n import to avoid circular dependency
+import { _ as t } from 'svelte-i18n';
 /**
  * Moniteur de Performance pour le système i18n
  * 
@@ -46,8 +46,8 @@ export class I18nPerformanceMonitor {
   };
 
   private constructor() {
-    this.isEnabled = process.env.NODE_ENV === 'development' || 
-                     process.env.NODE_ENV === 'test';
+    this.isEnabled = process.env.NODE_ENV === 'development' ||
+      process.env.NODE_ENV === 'test';
   }
 
   static getInstance(): I18nPerformanceMonitor {
@@ -87,7 +87,7 @@ export class I18nPerformanceMonitor {
 
     try {
       const result = await operation();
-      
+
       const endTime = performance.now();
       const endMemory = this.getMemoryUsage();
       const duration = endTime - startTime;
@@ -182,7 +182,15 @@ export class I18nPerformanceMonitor {
    * Génère un rapport de performance
    */
   generateReport(): {
-    summary: ReturnType<typeof this.getCurrentMetrics>;
+    summary: {
+      averageLanguageSwitchTime: number;
+      averageTranslationLoadTime: number;
+      averageComponentRenderTime: number;
+      cacheHitRate: number;
+      errorRate: number;
+      totalOperations: number;
+      memoryTrend: 'stable' | 'increasing' | 'decreasing';
+    };
     thresholdViolations: string[];
     recommendations: string[];
     rawMetrics: I18nPerformanceMetrics[];
@@ -366,17 +374,17 @@ export function createI18nPerformanceHook(...args: any[]): any {
   return {
     measureLanguageSwitch: <T>(operation: () => Promise<T>) =>
       measureI18nOperation('languageSwitch', operation),
-    
+
     measureTranslationLoad: <T>(operation: () => Promise<T>) =>
       measureI18nOperation('translationLoad', operation),
-    
+
     measureComponentRender: <T>(operation: () => Promise<T>) =>
       measureI18nOperation('componentRender', operation),
-    
+
     recordCacheHit: () => i18nPerformanceMonitor.recordCacheHit(),
     recordCacheMiss: () => i18nPerformanceMonitor.recordCacheMiss(),
     recordError: () => i18nPerformanceMonitor.recordError(),
-    
+
     getMetrics: () => i18nPerformanceMonitor.getCurrentMetrics(),
     generateReport: () => i18nPerformanceMonitor.generateReport()
   };

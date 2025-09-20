@@ -7,7 +7,6 @@
 
 import { writeFileSync } from 'fs';
 import { TranslationExtractor } from '../extract';
-  import { t } from '$lib/i18n';
 
 interface ExtractCliOptions {
   rootPath?: string;
@@ -20,7 +19,7 @@ interface ExtractCliOptions {
   verbose?: boolean;
 }
 
-async function runExtraction(...args: any[]): any {
+async function runExtraction(options: ExtractCliOptions): Promise<void> {
   const {
     rootPath = 'frontend/src',
     localesPath = 'frontend/src/lib/i18n/locales',
@@ -38,7 +37,7 @@ async function runExtraction(...args: any[]): any {
     console.log(`📁 Répertoire des traductions: ${localesPath}`);
     console.log(`📄 Extensions: ${extensions.join(', ')}`);
     console.log(`🔍 Inclure clés orphelines: ${includeExisting ? 'Oui' : 'Non'}`);
-    
+
     if (excludeDirs) {
       console.log(`🚫 Répertoires exclus: ${excludeDirs.join(', ')}`);
     }
@@ -64,7 +63,7 @@ async function runExtraction(...args: any[]): any {
     if (Object.keys(result.functionStats).length > 0) {
       console.log('\n📈 Utilisation des fonctions de traduction:');
       Object.entries(result.functionStats)
-        .sort(([,a], [,b]) => b - a)
+        .sort(([, a], [, b]) => b - a)
         .forEach(([func, count]) => {
           const percentage = ((count / result.totalKeys) * 100).toFixed(1);
           console.log(`   ${func}: ${count} (${percentage}%)`);
@@ -75,10 +74,10 @@ async function runExtraction(...args: any[]): any {
     if (Object.keys(result.keysByFile).length > 0) {
       console.log('\n📁 Fichiers avec le plus de clés:');
       Object.entries(result.keysByFile)
-        .sort(([,a], [,b]) => b.length - a.length)
+        .sort(([, a], [, b]) => b.length - a.length)
         .slice(0, 10)
         .forEach(([file, keys]) => {
-          const missingCount = keys.filter(k => 
+          const missingCount = keys.filter(k =>
             result.missingKeys.some(mk => mk.key === k.key)
           ).length;
           const fileName = file.split('/').pop();
@@ -93,7 +92,7 @@ async function runExtraction(...args: any[]): any {
         const fileName = key.file.split('/').pop();
         console.log(`   ${index + 1}. ${key.key} (${fileName}:${key.line})`);
       });
-      
+
       if (result.missingKeys.length > 15) {
         console.log(`   ... et ${result.missingKeys.length - 15} autres`);
       }
@@ -105,7 +104,7 @@ async function runExtraction(...args: any[]): any {
       result.orphanedKeys.slice(0, 10).forEach((key, index) => {
         console.log(`   ${index + 1}. ${key}`);
       });
-      
+
       if (result.orphanedKeys.length > 10) {
         console.log(`   ... et ${result.orphanedKeys.length - 10} autres`);
       }
@@ -144,21 +143,21 @@ async function runExtraction(...args: any[]): any {
 
     // Recommandations
     console.log('\n💡 Recommandations:');
-    
+
     if (result.missingKeys.length > 0) {
       console.log('   ❌ Utilisez le script de génération pour créer les clés manquantes');
       console.log('   📝 Vérifiez que toutes les clés utilisées sont bien définies');
     }
-    
+
     if (includeExisting && result.orphanedKeys.length > 0) {
       console.log('   🗑️ Considérez supprimer les clés orphelines non utilisées');
       console.log('   🔍 Vérifiez que les clés orphelines ne sont pas utilisées dans des templates dynamiques');
     }
-    
+
     if (coverage.coverage < 100) {
       console.log(`   📈 Améliorez la couverture des traductions (actuellement ${coverage.coverage}%)`);
     }
-    
+
     if (coverage.coverage === 100 && result.orphanedKeys.length === 0) {
       console.log('   ✅ Excellente couverture des traductions - Toutes les clés sont utilisées !');
     }
@@ -185,7 +184,7 @@ function parseArgs(): ExtractCliOptions {
 
   for (let i: number = 0; i < args.length; i++) {
     const arg = args[i];
-    
+
     switch (arg) {
       case '--root':
       case '-r':

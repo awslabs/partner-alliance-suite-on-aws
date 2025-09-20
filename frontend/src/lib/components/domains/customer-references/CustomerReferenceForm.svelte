@@ -6,8 +6,12 @@
     UpdateCustomerReferenceRequest,
     CustomerReferenceStatus,
   } from "$lib/types/domains.types";
-  import { _ } from '$lib/i18n';
-  import { t } from '$lib/i18n';
+  import { _ } from "$lib/i18n";
+  import { t } from "$lib/i18n";
+  import { get } from "svelte/store";
+
+  // Helper function to get translation
+  const getTranslation = (key: string) => get(t)(key);
 
   const dispatch = createEventDispatcher();
 
@@ -31,7 +35,7 @@
       name: "",
       title: "",
       email: "",
-      phone: ""
+      phone: "",
     },
     status: reference?.status || "active",
     isPublic: reference?.isPublic || true,
@@ -82,30 +86,87 @@
 
   // Industry options
   const industryOptions = [
-    { value: "technology", label: $_('domains.customerReferences.industries.technology') },
-    { value: "finance", label: $_('domains.customerReferences.industries.finance') },
-    { value: "healthcare", label: $_('domains.customerReferences.industries.healthcare') },
-    { value: "ecommerce", label: $_('domains.customerReferences.industries.ecommerce') },
-    { value: "education", label: $_('domains.customerReferences.industries.education') },
-    { value: "media", label: $_('domains.customerReferences.industries.media') },
-    { value: "automotive", label: $_('domains.customerReferences.industries.automotive') },
-    { value: "energy", label: $_('domains.customerReferences.industries.energy') },
-    { value: "telecommunications", label: $_('domains.customerReferences.industries.telecommunications') },
-    { value: "government", label: $_('domains.customerReferences.industries.government') },
-    { value: "retail", label: $_('domains.customerReferences.industries.retail') },
-    { value: "manufacturing", label: $_('domains.customerReferences.industries.manufacturing') },
-    { value: "realEstate", label: $_('domains.customerReferences.industries.realEstate') },
-    { value: "transport", label: $_('domains.customerReferences.industries.transport') },
-    { value: "agriculture", label: $_('domains.customerReferences.industries.agriculture') },
-    { value: "other", label: $_('domains.customerReferences.industries.other') },
+    {
+      value: "technology",
+      label: $_("domains.customerReferences.industries.technology"),
+    },
+    {
+      value: "finance",
+      label: $_("domains.customerReferences.industries.finance"),
+    },
+    {
+      value: "healthcare",
+      label: $_("domains.customerReferences.industries.healthcare"),
+    },
+    {
+      value: "ecommerce",
+      label: $_("domains.customerReferences.industries.ecommerce"),
+    },
+    {
+      value: "education",
+      label: $_("domains.customerReferences.industries.education"),
+    },
+    {
+      value: "media",
+      label: $_("domains.customerReferences.industries.media"),
+    },
+    {
+      value: "automotive",
+      label: $_("domains.customerReferences.industries.automotive"),
+    },
+    {
+      value: "energy",
+      label: $_("domains.customerReferences.industries.energy"),
+    },
+    {
+      value: "telecommunications",
+      label: $_("domains.customerReferences.industries.telecommunications"),
+    },
+    {
+      value: "government",
+      label: $_("domains.customerReferences.industries.government"),
+    },
+    {
+      value: "retail",
+      label: $_("domains.customerReferences.industries.retail"),
+    },
+    {
+      value: "manufacturing",
+      label: $_("domains.customerReferences.industries.manufacturing"),
+    },
+    {
+      value: "realEstate",
+      label: $_("domains.customerReferences.industries.realEstate"),
+    },
+    {
+      value: "transport",
+      label: $_("domains.customerReferences.industries.transport"),
+    },
+    {
+      value: "agriculture",
+      label: $_("domains.customerReferences.industries.agriculture"),
+    },
+    {
+      value: "other",
+      label: $_("domains.customerReferences.industries.other"),
+    },
   ];
 
   // Status options
   const statusOptions: { value: CustomerReferenceStatus; label: string }[] = [
-    { value: "active", label: $_('domains.customerReferences.status.active') },
-    { value: "inactive", label: $_('domains.customerReferences.status.inactive') },
-    { value: "pending", label: $_('domains.customerReferences.status.pending') },
-    { value: "archived", label: $_('domains.customerReferences.status.archived') },
+    { value: "active", label: $_("domains.customerReferences.status.active") },
+    {
+      value: "inactive",
+      label: $_("domains.customerReferences.status.inactive"),
+    },
+    {
+      value: "pending",
+      label: $_("domains.customerReferences.status.pending"),
+    },
+    {
+      value: "archived",
+      label: $_("domains.customerReferences.status.archived"),
+    },
   ];
 
   let selectedAwsServices: string[] = [...formData.services];
@@ -120,35 +181,53 @@
 
     // Required fields
     if (!formData.clientName.trim()) {
-      validationErrors.clientName = $_('domains.customerReferences.form.validation.clientNameRequired');
+      validationErrors.clientName = $_(
+        "domains.customerReferences.form.validation.clientNameRequired",
+      );
     }
 
     if (!formData.projectName.trim()) {
-      validationErrors.projectName = $_('domains.customerReferences.form.validation.projectNameRequired');
+      validationErrors.projectName = $_(
+        "domains.customerReferences.form.validation.projectNameRequired",
+      );
     }
 
     if (!formData.description.trim()) {
-      validationErrors.description = $_('domains.customerReferences.form.validation.descriptionRequired');
+      validationErrors.description = $_(
+        "domains.customerReferences.form.validation.descriptionRequired",
+      );
     } else if (formData.description.trim().length < 10) {
-      validationErrors.description = $_('domains.customerReferences.form.validation.descriptionMinLength');
+      validationErrors.description = $_(
+        "domains.customerReferences.form.validation.descriptionMinLength",
+      );
     } else if (formData.description.trim().length > 2000) {
-      validationErrors.description = $_('domains.customerReferences.form.validation.descriptionMaxLength');
+      validationErrors.description = $_(
+        "domains.customerReferences.form.validation.descriptionMaxLength",
+      );
     }
 
     if (!formData.industry.trim()) {
-      validationErrors.industry = $_('domains.customerReferences.form.validation.industryRequired');
+      validationErrors.industry = $_(
+        "domains.customerReferences.form.validation.industryRequired",
+      );
     }
 
     if (!formData.region.trim()) {
-      validationErrors.region = $_('domains.customerReferences.form.validation.regionRequired');
+      validationErrors.region = $_(
+        "domains.customerReferences.form.validation.regionRequired",
+      );
     }
 
     if (!formData.status) {
-      validationErrors.status = $_('domains.customerReferences.form.validation.statusRequired');
+      validationErrors.status = $_(
+        "domains.customerReferences.form.validation.statusRequired",
+      );
     }
 
     if (selectedAwsServices.length === 0) {
-      validationErrors.services = $_('domains.customerReferences.form.validation.servicesRequired');
+      validationErrors.services = $_(
+        "domains.customerReferences.form.validation.servicesRequired",
+      );
     }
 
     // Validation des outcomes
@@ -158,28 +237,40 @@
       .filter((line: any) => line.length > 0);
 
     if (outcomes.length === 0) {
-      validationErrors.outcomes = $_('domains.customerReferences.form.validation.outcomesRequired');
+      validationErrors.outcomes = $_(
+        "domains.customerReferences.form.validation.outcomesRequired",
+      );
     }
 
     // Optional validations
     if (formData.logoUrl && !isValidUrl(formData.logoUrl)) {
-      validationErrors.logoUrl = $_('domains.customerReferences.form.validation.logoUrlInvalid');
+      validationErrors.logoUrl = $_(
+        "domains.customerReferences.form.validation.logoUrlInvalid",
+      );
     }
 
     if (formData.caseStudyUrl && !isValidUrl(formData.caseStudyUrl)) {
-      validationErrors.caseStudyUrl = $_('domains.customerReferences.form.validation.caseStudyUrlInvalid');
+      validationErrors.caseStudyUrl = $_(
+        "domains.customerReferences.form.validation.caseStudyUrlInvalid",
+      );
     }
 
     // Validation du contact (si fourni)
     if (formData.contactPerson && formData.contactPerson.name.trim()) {
       if (!formData.contactPerson.email.trim()) {
-        validationErrors.contactEmail = $_('domains.customerReferences.form.validation.contactEmailRequired');
+        validationErrors.contactEmail = $_(
+          "domains.customerReferences.form.validation.contactEmailRequired",
+        );
       } else if (!isValidEmail(formData.contactPerson.email)) {
-        validationErrors.contactEmail = $_('domains.customerReferences.form.validation.contactEmailInvalid');
+        validationErrors.contactEmail = $_(
+          "domains.customerReferences.form.validation.contactEmailInvalid",
+        );
       }
-      
+
       if (!formData.contactPerson.title.trim()) {
-        validationErrors.contactTitle = $_('domains.customerReferences.form.validation.contactTitleRequired');
+        validationErrors.contactTitle = $_(
+          "domains.customerReferences.form.validation.contactTitleRequired",
+        );
       }
     }
 
@@ -262,27 +353,29 @@
       selectedAwsServices = [...selectedAwsServices, service];
     }
   };
-
-
-
-
 </script>
 
 <form on:submit|preventDefault={handleSubmit} class="mx-auto w-md">
   <!-- Informations de l'entreprise -->
   <div class="card bg-base-100 mb-8 shadow">
     <div class="card-body w-full">
-      <h3 class="card-title">{$_('domains.customerReferences.form.sections.companyInfo')}</h3>
+      <h3 class="card-title">
+        {$_("domains.customerReferences.form.sections.companyInfo")}
+      </h3>
 
       <div class="mt-2">
         <label class="input w-full">
-          <span class="label w-64">{$_('domains.customerReferences.fields.clientName')}*</span>
+          <span class="label w-64"
+            >{$_("domains.customerReferences.fields.clientName")}*</span
+          >
           <input
             id="clientName"
             type="text"
             class:input-error={validationErrors.clientName}
             bind:value={formData.clientName}
-            placeholder={$_('domains.customerReferences.form.placeholders.clientName')}
+            placeholder={$_(
+              "domains.customerReferences.form.placeholders.clientName",
+            )}
           />
         </label>
         {#if validationErrors.clientName}
@@ -294,13 +387,19 @@
 
       <div class="mt-2">
         <label class="select w-full">
-          <span class="label w-64">{$_('domains.customerReferences.fields.industry')} *</span>
+          <span class="label w-64"
+            >{$_("domains.customerReferences.fields.industry")} *</span
+          >
           <select
             id="industry"
             class:select-error={validationErrors.industry}
             bind:value={formData.industry}
           >
-            <option value="">{$_('domains.customerReferences.form.labels.selectIndustry')}</option>
+            <option value=""
+              >{$_(
+                "domains.customerReferences.form.labels.selectIndustry",
+              )}</option
+            >
             {#each industryOptions as industry}
               <option value={industry.value}>{industry.label}</option>
             {/each}
@@ -315,13 +414,17 @@
 
       <div class="mt-2">
         <label class="input w-full">
-          <span class="label w-64">{$_('domains.customerReferences.fields.logoUrl')}</span>
+          <span class="label w-64"
+            >{$_("domains.customerReferences.fields.logoUrl")}</span
+          >
           <input
             id="logoUrl"
             type="url"
             class:input-error={validationErrors.logoUrl}
             bind:value={formData.logoUrl}
-            placeholder={$_('domains.customerReferences.form.placeholders.logoUrl')}
+            placeholder={$_(
+              "domains.customerReferences.form.placeholders.logoUrl",
+            )}
           />
         </label>
         {#if validationErrors.logoUrl}
@@ -333,13 +436,17 @@
 
       <div class="mt-2">
         <label class="input w-full">
-          <span class="label w-64">{$_('domains.customerReferences.fields.caseStudyUrl')}</span>
+          <span class="label w-64"
+            >{$_("domains.customerReferences.fields.caseStudyUrl")}</span
+          >
           <input
             id="caseStudyUrl"
             type="url"
             class:input-error={validationErrors.caseStudyUrl}
             bind:value={formData.caseStudyUrl}
-            placeholder={$_('domains.customerReferences.form.placeholders.caseStudyUrl')}
+            placeholder={$_(
+              "domains.customerReferences.form.placeholders.caseStudyUrl",
+            )}
           />
         </label>
         {#if validationErrors.caseStudyUrl}
@@ -354,9 +461,11 @@
   <!-- Informations de contact -->
   <div class="card bg-base-100 mb-8 shadow">
     <div class="card-body w-full">
-      <h3 class="card-title">{$_('domains.customerReferences.form.sections.contactInfo')}</h3>
+      <h3 class="card-title">
+        {$_("domains.customerReferences.form.sections.contactInfo")}
+      </h3>
       <p class="text-sm text-gray-600 mb-4">
-        {$_('domains.customerReferences.form.labels.contactOptional')}
+        {$_("domains.customerReferences.form.labels.contactOptional")}
       </p>
 
       <div class="mt-2">
@@ -503,7 +612,9 @@
           class="textarea textarea-bordered w-full"
           class:textarea-error={validationErrors.description}
           bind:value={formData.description}
-          placeholder={t('common.decrivezLeProjetEtLesSolutionsMisesEnPlaceMinimum10Caracteres')}
+          placeholder={getTranslation(
+            "common.decrivezLeProjetEtLesSolutionsMisesEnPlaceMinimum10Caracteres",
+          )}
           rows="7"
           maxlength="2000"
         ></textarea>
@@ -529,7 +640,7 @@
           id="testimonial"
           class="textarea textarea-bordered w-full"
           bind:value={formData.testimonial}
-          placeholder={t('common.temoignageOuCitationDuClient')}
+          placeholder={getTranslation("common.temoignageOuCitationDuClient")}
           rows="7"
         ></textarea>
       </div>
@@ -543,7 +654,9 @@
           id="outcomes"
           class="textarea textarea-bordered w-full"
           bind:value={outcomesText}
-          placeholder={t('common.exReductionDesCoutsDe3010AmeliorationDesPerformancesDe5010MigrationReussieEn3Mois')}
+          placeholder={getTranslation(
+            "common.exReductionDesCoutsDe3010AmeliorationDesPerformancesDe5010MigrationReussieEn3Mois",
+          )}
           rows="7"
         ></textarea>
         {#if validationErrors.outcomes}
@@ -582,10 +695,10 @@
         <label class="input w-full">
           <span class="label w-64">Date de publication</span>
           <input
-            id={t('forms.publisheddate')}
+            id={getTranslation("forms.publisheddate")}
             type="date"
             bind:value={formData.publishedDate}
-            placeholder={t('forms.dateDePublicationDeLaReference')}
+            placeholder={getTranslation("forms.dateDePublicationDeLaReference")}
           />
         </label>
         <div class="text-sm text-gray-500 mt-1">
@@ -614,7 +727,7 @@
             {#each selectedAwsServices as service}
               <div class="badge badge-primary badge-lg m-1">
                 {service}
-                <button 
+                <button
                   type="button"
                   class="btn btn-ghost btn-xs ml-1"
                   on:click={() => removeAwsService(service)}
@@ -638,7 +751,7 @@
             on:keydown={(e: any) => e.key === "Enter" && addAwsService()}
           />
         </label>
-        <button 
+        <button
           type="button"
           class="btn btn-outline join-item"
           on:click={addAwsService}
@@ -679,25 +792,29 @@
   <!-- Actions (conditionally shown) -->
   {#if showActions}
     <div class="flex justify-end">
-      <button 
+      <button
         type="button"
         class="btn btn-outline mx-2"
         on:click={handleCancel}
         disabled={loading}
-        aria-label={$_('domains.customerReferences.form.actions.cancel')}
+        aria-label={$_("domains.customerReferences.form.actions.cancel")}
       >
-        {$_('domains.customerReferences.form.actions.cancel')}
+        {$_("domains.customerReferences.form.actions.cancel")}
       </button>
-      <button 
-        type="submit" 
-        class="btn btn-primary" 
+      <button
+        type="submit"
+        class="btn btn-primary"
         disabled={loading}
-        aria-label={reference ? $_('domains.customerReferences.form.actions.update') : $_('domains.customerReferences.form.actions.create')}
+        aria-label={reference
+          ? $_("domains.customerReferences.form.actions.update")
+          : $_("domains.customerReferences.form.actions.create")}
       >
         {#if loading}
           <span class="loading loading-spinner loading-sm"></span>
         {/if}
-        {reference ? $_('domains.customerReferences.form.actions.update') : $_('domains.customerReferences.form.actions.create')}
+        {reference
+          ? $_("domains.customerReferences.form.actions.update")
+          : $_("domains.customerReferences.form.actions.create")}
       </button>
     </div>
   {/if}

@@ -1,6 +1,10 @@
 <script lang="ts">
   import { _, t } from '$lib/i18n';
   import { createEventDispatcher } from 'svelte';
+  import { get } from 'svelte/store';
+  
+  // Helper function to get translation
+  const getTranslation = (key: string) => get(t)(key);
 
   export let formType = 'businessPlan';
   export let showValidationErrors: boolean = false;
@@ -90,7 +94,7 @@
       id="description"
       bind:value={formData.description}
       placeholder={$_(`domains.${formType}.placeholders.description`, { 
-        default: $_(t('forms.commonFormsPlaceholdersEnterdescription')) 
+        default: $_(getTranslation('forms.commonFormsPlaceholdersEnterdescription')) 
       })}
       class:error={validationErrors.description}
     ></textarea>

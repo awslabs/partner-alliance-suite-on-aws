@@ -23,7 +23,11 @@ import { _ } from '$lib/i18n';
 import TestI18nComponent from '../components/TestI18nComponent.svelte';
 import TestFormComponent from '../components/TestFormComponent.svelte';
 import TestNavigationComponent from '../components/TestNavigationComponent.svelte';
-  import { t } from '$lib/i18n';
+import { t } from '$lib/i18n';
+import { get } from 'svelte/store';
+
+// Helper function to get translation
+const getTranslation = (key: string) => get(t)(key);
 
 // Mock du localStorage
 const localStorageMock = {
@@ -158,7 +162,7 @@ describe('Tests de Performance i18n', () => {
     });
   });
 
-  describe(t('common.2PerformanceDeRenduDesComposants'), () => {
+  describe(getTranslation('common.2PerformanceDeRenduDesComposants'), () => {
     
     it('should render translated components quickly', async () => {
       const { metrics } = await measurePerformance(async () => {
@@ -238,7 +242,7 @@ describe('Tests de Performance i18n', () => {
     });
   });
 
-  describe(t('states.3PerformanceDeChargementInitial'), () => {
+  describe(getTranslation('states.3PerformanceDeChargementInitial'), () => {
     
     it('should initialize i18n system quickly', async () => {
       // Réinitialiser le système pour mesurer le chargement initial
@@ -281,7 +285,7 @@ describe('Tests de Performance i18n', () => {
     });
   });
 
-  describe(t('common.4UtilisationMemoire'), () => {
+  describe(getTranslation('common.4UtilisationMemoire'), () => {
     
     it('should not cause memory leaks during language switching', async () => {
       const initialMemory = (performance as any)?.memory.usedJSHeapSize || 0;
@@ -405,7 +409,7 @@ describe('Tests de Performance i18n', () => {
     });
   });
 
-  describe(t('common.6MetriquesDePerformanceGlobales'), () => {
+  describe(getTranslation('common.6MetriquesDePerformanceGlobales'), () => {
     
     it('should meet overall performance targets', async () => {
       const performanceTargets = {
@@ -512,7 +516,7 @@ describe('Tests de Performance i18n', () => {
     });
   });
 
-  describe(t('common.7TestsDeRegressionDePerformance'), () => {
+  describe(getTranslation('common.7TestsDeRegressionDePerformance'), () => {
     
     it('should not degrade performance with additional translations', async () => {
       // Baseline avec traductions actuelles

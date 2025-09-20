@@ -139,7 +139,7 @@
    * Gérer la réinitialisation
    */
   function handleReset(): void {
-    if (confirm(t("common.confirmations.resetEnterprise"))) {
+    if (confirm($t("common.confirmations.resetEnterprise"))) {
       dispatch("reset");
     }
   }
@@ -187,14 +187,14 @@
         <div class="flex gap-2">
           <div
             class="tooltip tooltip-bottom"
-            data-tip={t("common.actions.reset")}
+            data-tip={$t("common.actions.reset")}
           >
             <button
               class="btn btn-ghost btn-sm shadow-none hover:bg-error hover:text-error-content"
               on:click={handleReset}
               disabled={loading}
               data-test-id="reset-enterprise-button"
-              aria-label={t("common.actions.reset")}
+              aria-label={$t("common.actions.reset")}
             >
               <Icon name="refresh" size="sm" className="text-error" />
             </button>
@@ -202,14 +202,14 @@
 
           <div
             class="tooltip tooltip-bottom"
-            data-tip={t("common.actions.edit")}
+            data-tip={$t("common.actions.edit")}
           >
             <button
               class="btn btn-ghost btn-sm shadow-none hover:bg-primary hover:text-primary-content"
               on:click={handleEdit}
               disabled={loading}
               data-test-id="edit-enterprise-button"
-              aria-label={t("common.actions.edit")}
+              aria-label={$t("common.actions.edit")}
             >
               {#if loading}
                 <LoadingSpinner size="sm" />
@@ -425,7 +425,7 @@
           </div>
           <div class="prose prose-sm max-w-none">
             <p class="text-base leading-relaxed whitespace-pre-line">
-              {enterprise.description || t("states.nonRenseignee")}
+              {enterprise.description || $t("states.nonRenseignee")}
             </p>
           </div>
         </div>

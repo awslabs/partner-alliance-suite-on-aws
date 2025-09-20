@@ -116,7 +116,8 @@ class MockI18nMigrationIntegration implements I18nMigrationIntegration {
 
     } catch (error) {
       result.success = false;
-      result.errors.push(`Erreur workflow: ${error}`);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      result.errors.push(`Erreur workflow: ${errorMessage}`);
     }
 
     return result;
@@ -134,7 +135,7 @@ class MockI18nMigrationIntegration implements I18nMigrationIntegration {
     try {
       // Test compilation TypeScript
       this.mockExecSync.mockReturnValue(Buffer.from('Compilation successful'));
-      
+
       // Test compilation Svelte
       this.mockExecSync.mockReturnValue(Buffer.from('svelte-check passed'));
 
@@ -142,16 +143,17 @@ class MockI18nMigrationIntegration implements I18nMigrationIntegration {
 
     } catch (error) {
       result.success = false;
-      result.errors.push(`Erreur compilation: ${error}`);
-      
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      result.errors.push(`Erreur compilation: ${errorMessage}`);
+
       // Analyser les erreurs TypeScript
-      if (error.toString().includes('TS')) {
-        result.typeScriptErrors = this.countTypeScriptErrors(error.toString());
+      if (errorMessage.includes('TS')) {
+        result.typeScriptErrors = this.countTypeScriptErrors(errorMessage);
       }
-      
+
       // Analyser les erreurs Svelte
-      if (error.toString().includes('svelte')) {
-        result.svelteErrors = this.countSvelteErrors(error.toString());
+      if (errorMessage.includes('svelte')) {
+        result.svelteErrors = this.countSvelteErrors(errorMessage);
       }
     }
 
@@ -171,7 +173,7 @@ class MockI18nMigrationIntegration implements I18nMigrationIntegration {
       // Vérifier les fichiers de traduction
       const frContent = await this.mockFs.readFile('fr.json', 'utf-8') as string;
       const enContent = await this.mockFs.readFile('en.json', 'utf-8') as string;
-      
+
       const frTranslations = JSON.parse(frContent);
       const enTranslations = JSON.parse(enContent);
 
@@ -185,7 +187,7 @@ class MockI18nMigrationIntegration implements I18nMigrationIntegration {
       // Vérifier l'usage des clés dans le code
       const usedKeys = await this.findUsedKeys();
       const unusedKeys = frKeys.filter(key => !usedKeys.includes(key));
-      
+
       if (unusedKeys.length > 0) {
         result.consistencyIssues.push(`${unusedKeys.length} clés inutilisées détectées`);
       }
@@ -194,7 +196,8 @@ class MockI18nMigrationIntegration implements I18nMigrationIntegration {
 
     } catch (error) {
       result.isValid = false;
-      result.structureErrors.push(`Erreur intégrité: ${error}`);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      result.structureErrors.push(`Erreur intégrité: ${errorMessage}`);
     }
 
     return result;
@@ -220,14 +223,15 @@ class MockI18nMigrationIntegration implements I18nMigrationIntegration {
       result.passed = 45;
       result.failed = 2;
       result.coverage = 85.5;
-      
+
       if (result.failed > 0) {
         result.failedTests = ['i18n-migration.test.ts', 'key-sync.test.ts'];
       }
 
     } catch (error) {
       result.failed = 999; // Erreur critique
-      result.failedTests.push(`Test execution failed: ${error}`);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      result.failedTests.push(`Test execution failed: ${errorMessage}`);
     }
 
     return result;
@@ -281,8 +285,9 @@ class MockI18nMigrationIntegration implements I18nMigrationIntegration {
 
   private async syncKeys(): Promise<void> {
     // Simuler la synchronisation des clés
-    this.mockFs.readFile.mockImplementation((filePath: string) => {
-      if (filePath.includes('temp-i18n')) {
+    this.mockFs.readFile.mockImplementation((filePath: any) => {
+      const pathStr = String(filePath);
+      if (pathStr.includes('temp-i18n')) {
         return Promise.resolve(`
           const translations = {
             'common.actions.create': 'Créer',
@@ -290,7 +295,7 @@ class MockI18nMigrationIntegration implements I18nMigrationIntegration {
           };
         `);
       }
-      if (filePath.includes('fr.json')) {
+      if (pathStr.includes('fr.json')) {
         return Promise.resolve('{"common": {"actions": {"create": "Créer"}}}');
       }
       return Promise.resolve('{}');
@@ -302,12 +307,12 @@ class MockI18nMigrationIntegration implements I18nMigrationIntegration {
   private async migrateBatches(): Promise<void> {
     // Simuler la migration par lots
     const batches = ['ui-components', 'cvp-components', 'swot-components'];
-    
+
     for (const batch of batches) {
       // Créer sauvegarde
       this.mockFs.mkdir.mockResolvedValue(undefined);
       this.mockFs.copyFile.mockResolvedValue(undefined);
-      
+
       // Valider compilation après chaque lot
       this.mockExecSync.mockReturnValue(Buffer.from('Compilation successful'));
     }
@@ -362,10 +367,10 @@ describe('I18n Migration Integration Tests', () => {
   });
 
   describe('1. Workflow complet de migration', () => {
-    
+
     it('should execute full migration workflow successfully', async () => {
       const result = await migrationIntegration.runFullMigrationWorkflow();
-      
+
       expect(result.success).toBe(true);
       expect(result.completedSteps).toContain('audit-initial');
       expect(result.completedSteps).toContain('key-synchronization');
@@ -380,7 +385,7 @@ describe('I18n Migration Integration Tests', () => {
       mockFs.readFile.mockRejectedValue(new Error('File access denied'));
 
       const result = await migrationIntegration.runFullMigrationWorkflow();
-      
+
       expect(result.success).toBe(false);
       expect(result.errors.length).toBeGreaterThan(0);
       expect(result.errors[0]).toContain('Erreur workflow');
@@ -388,7 +393,7 @@ describe('I18n Migration Integration Tests', () => {
 
     it('should track progress through workflow steps', async () => {
       const result = await migrationIntegration.runFullMigrationWorkflow();
-      
+
       expect(result.completedSteps).toHaveLength(4);
       expect(result.completedSteps[0]).toBe('audit-initial');
       expect(result.completedSteps[3]).toBe('final-validation');
@@ -398,19 +403,19 @@ describe('I18n Migration Integration Tests', () => {
       const startTime = Date.now();
       const result = await migrationIntegration.runFullMigrationWorkflow();
       const endTime = Date.now();
-      
+
       expect(result.duration).toBeGreaterThan(0);
       expect(result.duration).toBeLessThanOrEqual(endTime - startTime + 100); // Marge d'erreur
     });
   });
 
   describe('2. Validation de la compilation', () => {
-    
+
     it('should validate TypeScript compilation', async () => {
       mockExecSync.mockReturnValue(Buffer.from('Compilation successful'));
 
       const result = await migrationIntegration.validateProjectCompilation();
-      
+
       expect(result.success).toBe(true);
       expect(result.typeScriptErrors).toBe(0);
       expect(result.errors).toHaveLength(0);
@@ -422,7 +427,7 @@ describe('I18n Migration Integration Tests', () => {
       });
 
       const result = await migrationIntegration.validateProjectCompilation();
-      
+
       expect(result.success).toBe(false);
       expect(result.typeScriptErrors).toBe(2); // TS2304 et TS2345
       expect(result.errors.length).toBeGreaterThan(0);
@@ -432,7 +437,7 @@ describe('I18n Migration Integration Tests', () => {
       mockExecSync.mockReturnValue(Buffer.from('svelte-check passed'));
 
       const result = await migrationIntegration.validateProjectCompilation();
-      
+
       expect(result.success).toBe(true);
       expect(result.svelteErrors).toBe(0);
     });
@@ -443,7 +448,7 @@ describe('I18n Migration Integration Tests', () => {
       });
 
       const result = await migrationIntegration.validateProjectCompilation();
-      
+
       expect(result.success).toBe(false);
       expect(result.svelteErrors).toBe(2); // svelte(123) et svelte(456)
     });
@@ -454,27 +459,28 @@ describe('I18n Migration Integration Tests', () => {
       });
 
       const result = await migrationIntegration.validateProjectCompilation();
-      
+
       expect(result.success).toBe(false);
       expect(result.errors[0]).toContain('Command timed out');
     });
   });
 
   describe('3. Validation de l\'intégrité du système i18n', () => {
-    
+
     it('should validate i18n system integrity', async () => {
-      mockFs.readFile.mockImplementation((filePath: string) => {
-        if (filePath.includes('fr.json')) {
+      mockFs.readFile.mockImplementation((filePath: any) => {
+        const pathStr = String(filePath);
+        if (pathStr.includes('fr.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Créer", "edit": "Modifier"}}}');
         }
-        if (filePath.includes('en.json')) {
+        if (pathStr.includes('en.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Create", "edit": "Edit"}}}');
         }
         return Promise.resolve('{}');
       });
 
       const result = await migrationIntegration.validateI18nSystemIntegrity();
-      
+
       expect(result.isValid).toBe(true);
       expect(result.missingKeys).toHaveLength(0);
       expect(result.orphanedKeys).toHaveLength(0);
@@ -482,71 +488,75 @@ describe('I18n Migration Integration Tests', () => {
     });
 
     it('should detect missing keys between languages', async () => {
-      mockFs.readFile.mockImplementation((filePath: string) => {
-        if (filePath.includes('fr.json')) {
+      mockFs.readFile.mockImplementation((filePath: any) => {
+        const pathStr = String(filePath);
+        if (pathStr.includes('fr.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Créer", "edit": "Modifier", "delete": "Supprimer"}}}');
         }
-        if (filePath.includes('en.json')) {
+        if (pathStr.includes('en.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Create", "edit": "Edit"}}}'); // 'delete' manquant
         }
         return Promise.resolve('{}');
       });
 
       const result = await migrationIntegration.validateI18nSystemIntegrity();
-      
+
       expect(result.isValid).toBe(false);
       expect(result.missingKeys).toContain('common.actions.delete');
     });
 
     it('should detect orphaned keys', async () => {
-      mockFs.readFile.mockImplementation((filePath: string) => {
-        if (filePath.includes('fr.json')) {
+      mockFs.readFile.mockImplementation((filePath: any) => {
+        const pathStr = String(filePath);
+        if (pathStr.includes('fr.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Créer"}}}');
         }
-        if (filePath.includes('en.json')) {
+        if (pathStr.includes('en.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Create", "obsolete": "Obsolete"}}}'); // 'obsolete' en trop
         }
         return Promise.resolve('{}');
       });
 
       const result = await migrationIntegration.validateI18nSystemIntegrity();
-      
+
       expect(result.orphanedKeys).toContain('common.actions.obsolete');
     });
 
     it('should detect malformed JSON files', async () => {
-      mockFs.readFile.mockImplementation((filePath: string) => {
-        if (filePath.includes('fr.json')) {
+      mockFs.readFile.mockImplementation((filePath: any) => {
+        const pathStr = String(filePath);
+        if (pathStr.includes('fr.json')) {
           return Promise.resolve('{ "invalid": json }'); // JSON malformé
         }
         return Promise.resolve('{}');
       });
 
       const result = await migrationIntegration.validateI18nSystemIntegrity();
-      
+
       expect(result.isValid).toBe(false);
       expect(result.structureErrors.length).toBeGreaterThan(0);
     });
 
     it('should identify unused translation keys', async () => {
-      mockFs.readFile.mockImplementation((filePath: string) => {
-        if (filePath.includes('fr.json')) {
+      mockFs.readFile.mockImplementation((filePath: any) => {
+        const pathStr = String(filePath);
+        if (pathStr.includes('fr.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Créer", "unused": "Inutilisé"}}}');
         }
-        if (filePath.includes('en.json')) {
+        if (pathStr.includes('en.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Create", "unused": "Unused"}}}');
         }
         return Promise.resolve('{}');
       });
 
       const result = await migrationIntegration.validateI18nSystemIntegrity();
-      
+
       expect(result.consistencyIssues.some(issue => issue.includes('inutilisées'))).toBe(true);
     });
   });
 
   describe('4. Exécution des tests de migration', () => {
-    
+
     it('should run migration tests successfully', async () => {
       mockExecSync.mockReturnValue(Buffer.from(`
         Test Suites: 5 passed, 0 failed, 5 total
@@ -555,7 +565,7 @@ describe('I18n Migration Integration Tests', () => {
       `));
 
       const result = await migrationIntegration.runMigrationTests();
-      
+
       expect(result.passed).toBe(47);
       expect(result.failed).toBe(0);
       expect(result.coverage).toBe(90.5);
@@ -570,7 +580,7 @@ describe('I18n Migration Integration Tests', () => {
       `));
 
       const result = await migrationIntegration.runMigrationTests();
-      
+
       expect(result.passed).toBe(40);
       expect(result.failed).toBe(7);
       expect(result.coverage).toBe(75.2);
@@ -583,7 +593,7 @@ describe('I18n Migration Integration Tests', () => {
       });
 
       const result = await migrationIntegration.runMigrationTests();
-      
+
       expect(result.failed).toBe(999); // Erreur critique
       expect(result.failedTests[0]).toContain('Test execution failed');
     });
@@ -596,24 +606,25 @@ describe('I18n Migration Integration Tests', () => {
       `));
 
       const result = await migrationIntegration.runMigrationTests();
-      
+
       expect(result.coverage).toBe(85.5);
     });
   });
 
   describe('5. Génération de rapport de migration', () => {
-    
+
     it('should generate comprehensive migration report', async () => {
       mockExecSync.mockReturnValue(Buffer.from('All tests passed'));
-      mockFs.readFile.mockImplementation((filePath: string) => {
-        if (filePath.includes('fr.json') || filePath.includes('en.json')) {
+      mockFs.readFile.mockImplementation((filePath: any) => {
+        const pathStr = String(filePath);
+        if (pathStr.includes('fr.json') || pathStr.includes('en.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Créer"}}}');
         }
         return Promise.resolve('{}');
       });
 
       const report = await migrationIntegration.generateMigrationReport();
-      
+
       expect(report.timestamp).toBeDefined();
       expect(report.totalFiles).toBe(207);
       expect(report.migratedFiles).toBe(150);
@@ -629,18 +640,19 @@ describe('I18n Migration Integration Tests', () => {
         throw new Error('Compilation failed');
       });
 
-      mockFs.readFile.mockImplementation((filePath: string) => {
-        if (filePath.includes('fr.json')) {
+      mockFs.readFile.mockImplementation((filePath: any) => {
+        const pathStr = String(filePath);
+        if (pathStr.includes('fr.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Créer", "missing": "Manquant"}}}');
         }
-        if (filePath.includes('en.json')) {
+        if (pathStr.includes('en.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Create"}}}'); // 'missing' absent
         }
         return Promise.resolve('{}');
       });
 
       const report = await migrationIntegration.generateMigrationReport();
-      
+
       expect(report.recommendations.length).toBeGreaterThan(0);
       expect(report.recommendations.some(r => r.includes('compilation'))).toBe(true);
       expect(report.recommendations.some(r => r.includes('clés manquantes'))).toBe(true);
@@ -648,7 +660,7 @@ describe('I18n Migration Integration Tests', () => {
 
     it('should track migration progress', async () => {
       const report = await migrationIntegration.generateMigrationReport();
-      
+
       const progressPercentage = (report.migratedFiles / report.totalFiles) * 100;
       expect(progressPercentage).toBeGreaterThan(0);
       expect(progressPercentage).toBeLessThanOrEqual(100);
@@ -664,13 +676,13 @@ describe('I18n Migration Integration Tests', () => {
       mockFs.readFile.mockResolvedValue('{"common": {"actions": {"create": "Créer"}}}');
 
       const report = await migrationIntegration.generateMigrationReport();
-      
+
       expect(report.recommendations.some(r => r.includes('couverture'))).toBe(true);
     });
   });
 
   describe('6. Tests de robustesse et récupération', () => {
-    
+
     it('should handle partial migration failures', async () => {
       // Simuler un échec pendant la migration par lots
       let callCount = 0;
@@ -683,7 +695,7 @@ describe('I18n Migration Integration Tests', () => {
       });
 
       const result = await migrationIntegration.runFullMigrationWorkflow();
-      
+
       expect(result.success).toBe(false);
       expect(result.completedSteps.length).toBeGreaterThan(0); // Certaines étapes complétées
       expect(result.errors.length).toBeGreaterThan(0);
@@ -697,7 +709,7 @@ describe('I18n Migration Integration Tests', () => {
       });
 
       const result = await migrationIntegration.runFullMigrationWorkflow();
-      
+
       expect(result.success).toBe(false);
       expect(mockFs.copyFile).toHaveBeenCalled(); // Sauvegarde créée
     });
@@ -714,7 +726,7 @@ describe('I18n Migration Integration Tests', () => {
       });
 
       const result = await migrationIntegration.runFullMigrationWorkflow();
-      
+
       // Devrait gérer les conflits d'accès
       expect(result.success).toBe(false);
       expect(result.errors.some(e => e.includes('File locked'))).toBe(true);
@@ -727,9 +739,9 @@ describe('I18n Migration Integration Tests', () => {
         .mockReturnValue(Buffer.from('Recovery successful'));
 
       const compilationResult = await migrationIntegration.validateProjectCompilation();
-      
+
       expect(compilationResult.success).toBe(false);
-      
+
       // Deuxième tentative devrait réussir
       const secondResult = await migrationIntegration.validateProjectCompilation();
       expect(secondResult.success).toBe(true);
@@ -737,12 +749,12 @@ describe('I18n Migration Integration Tests', () => {
   });
 
   describe('7. Tests de performance d\'intégration', () => {
-    
+
     it('should complete migration workflow within reasonable time', async () => {
       const startTime = Date.now();
       const result = await migrationIntegration.runFullMigrationWorkflow();
       const endTime = Date.now();
-      
+
       const duration = endTime - startTime;
       expect(duration).toBeLessThan(10000); // Moins de 10 secondes
       expect(result.duration).toBeLessThanOrEqual(duration);
@@ -762,19 +774,19 @@ describe('I18n Migration Integration Tests', () => {
       const startTime = Date.now();
       const result = await migrationIntegration.runFullMigrationWorkflow();
       const endTime = Date.now();
-      
+
       expect(endTime - startTime).toBeLessThan(15000); // Moins de 15 secondes pour 500 fichiers
       expect(result.success).toBe(true);
     });
 
     it('should not consume excessive memory during migration', async () => {
       const initialMemory = process.memoryUsage().heapUsed;
-      
+
       await migrationIntegration.runFullMigrationWorkflow();
-      
+
       const finalMemory = process.memoryUsage().heapUsed;
       const memoryIncrease = finalMemory - initialMemory;
-      
+
       // L'augmentation de mémoire ne devrait pas dépasser 50MB
       expect(memoryIncrease).toBeLessThan(50 * 1024 * 1024);
     });

@@ -152,10 +152,10 @@
 
   // Status options
   const statusOptions: { value: PackagedOfferingStatus; label: string }[] = [
-    { value: "draft", label: t("common.actions.draft") },
-    { value: "active", label: t("common.states.active") },
-    { value: "deprecated", label: t("common.deprecie") },
-    { value: "archived", label: t("common.states.archived") },
+    { value: "draft", label: $t("common.actions.draft") },
+    { value: "active", label: $t("common.states.active") },
+    { value: "deprecated", label: $t("common.deprecie") },
+    { value: "archived", label: $t("common.states.archived") },
   ];
 
   // Duration units
@@ -164,7 +164,7 @@
     { value: "days", label: "Jours" },
     { value: "weeks", label: "Semaines" },
     { value: "months", label: "Mois" },
-    { value: "tbd", label: t("common.aDefinir") },
+    { value: "tbd", label: $t("common.aDefinir") },
   ];
 
   // Pricing models
@@ -179,9 +179,9 @@
   const targetAudienceOptions = [
     "Startups",
     "PME",
-    t("common.grandesEntreprises"),
+    $t("common.grandesEntreprises"),
     "Secteur public",
-    t("common.developpeurs"),
+    $t("common.developpeurs"),
     "Architectes",
     "DevOps",
     "CTO/DSI",
@@ -223,7 +223,7 @@
       // Le service peut retourner soit response.data soit response.items
       customerReferences = response.data || (response as any).items || [];
     } catch (error) {
-      customerReferencesError = t(
+      customerReferencesError = $t(
         "common.impossibleDeChargerLesReferencesClients",
       );
       customerReferences = [];
@@ -239,25 +239,25 @@
     if (!formData.name.trim()) {
       validationErrors.name = "Le nom de l'offre est requis";
     } else if (formData.name.trim().length < 2) {
-      validationErrors.name = t("forms.leNomDoitContenirAuMoins2Caracteres");
+      validationErrors.name = $t("forms.leNomDoitContenirAuMoins2Caracteres");
     } else if (formData.name.trim().length > 100) {
-      validationErrors.name = t("forms.leNomNePeutPasDepasser100Caracteres");
+      validationErrors.name = $t("forms.leNomNePeutPasDepasser100Caracteres");
     }
 
     if (!formData.description.trim()) {
       validationErrors.description = "La description est requise";
     } else if (formData.description.trim().length < 10) {
-      validationErrors.description = t(
+      validationErrors.description = $t(
         "forms.laDescriptionDoitContenirAuMoins10Caracteres",
       );
     } else if (formData.description.trim().length > 2000) {
-      validationErrors.description = t(
+      validationErrors.description = $t(
         "forms.laDescriptionNePeutPasDepasser2000Caracteres",
       );
     }
 
     if (!formData.category.trim()) {
-      validationErrors.category = t("forms.laCategorieEstRequise");
+      validationErrors.category = $t("forms.laCategorieEstRequise");
     }
 
     if (!formData.status) {
@@ -265,7 +265,7 @@
     }
 
     if (selectedAwsServices.length === 0) {
-      validationErrors.services = t(
+      validationErrors.services = $t(
         "common.auMoinsUnServiceAwsDoitEtreSelectionne",
       );
     }
@@ -277,7 +277,7 @@
       .filter((line: any) => line.length > 0);
 
     if (features.length === 0) {
-      validationErrors.features = t(
+      validationErrors.features = $t(
         "common.auMoinsUneFonctionnaliteDoitEtreSpecifiee",
       );
     }
@@ -289,7 +289,9 @@
       .filter((line: any) => line.length > 0);
 
     if (benefits.length === 0) {
-      validationErrors.benefits = t("common.auMoinsUnBeneficeDoitEtreSpecifie");
+      validationErrors.benefits = $t(
+        "common.auMoinsUnBeneficeDoitEtreSpecifie",
+      );
     }
 
     // Validation des prerequisites
@@ -299,7 +301,7 @@
       .filter((line: any) => line.length > 0);
 
     if (prerequisites.length === 0) {
-      validationErrors.prerequisites = t(
+      validationErrors.prerequisites = $t(
         "common.auMoinsUnPrerequisDoitEtreSpecifie",
       );
     }
@@ -311,7 +313,7 @@
       .filter((line: any) => line.length > 0);
 
     if (deliverables.length === 0) {
-      validationErrors.deliverables = t(
+      validationErrors.deliverables = $t(
         "common.auMoinsUnLivrableDoitEtreSpecifie",
       );
     }
@@ -323,7 +325,7 @@
       .filter((item: any) => item.length > 0);
 
     if (targetAudience.length === 0) {
-      validationErrors.targetAudience = t(
+      validationErrors.targetAudience = $t(
         "common.auMoinsUnPublicCibleDoitEtreSpecifie",
       );
     }
@@ -331,7 +333,7 @@
     // Validation de la durée (seulement si ce n'est pas "à définir")
     if (formData.duration.unit !== "tbd") {
       if (!formData.duration.min || formData.duration.min < 1) {
-        validationErrors.durationMin = t(
+        validationErrors.durationMin = $t(
           "common.laDureeMinimumDoitEtreSuperieureA0",
         );
       }
@@ -340,7 +342,7 @@
         !formData.duration.max ||
         formData.duration.max < formData.duration.min
       ) {
-        validationErrors.durationMax = t(
+        validationErrors.durationMax = $t(
           "common.laDureeMaximumDoitEtreSuperieureOuEgaleALaDureeMinimum",
         );
       }
@@ -351,7 +353,9 @@
       formData.pricing.model !== "custom" &&
       (!formData.pricing.amount || formData.pricing.amount < 0)
     ) {
-      validationErrors.pricingAmount = t("common.leMontantDoitEtreSuperieurA0");
+      validationErrors.pricingAmount = $t(
+        "common.leMontantDoitEtreSuperieurA0",
+      );
     }
 
     // Validation des tags
@@ -361,7 +365,7 @@
       .filter((tag: any) => tag.length > 0);
 
     if (tags.length === 0) {
-      validationErrors.tags = t("common.auMoinsUnTagDoitEtreSpecifie");
+      validationErrors.tags = $t("common.auMoinsUnTagDoitEtreSpecifie");
     }
 
     // Optional validations
@@ -370,7 +374,7 @@
     }
 
     if (formData.salesSheetUrl && !isValidUrl(formData.salesSheetUrl)) {
-      validationErrors.salesSheetUrl = t(
+      validationErrors.salesSheetUrl = $t(
         "common.urlDeLaFicheCommercialeInvalide",
       );
     }
@@ -380,14 +384,14 @@
       formData?.apn?.fieldReadyKit.salesKitUrl &&
       !isValidUrl(formData.apn.fieldReadyKit.salesKitUrl)
     ) {
-      validationErrors.apnSalesKitUrl = t("common.urlDuSalesKitInvalide");
+      validationErrors.apnSalesKitUrl = $t("common.urlDuSalesKitInvalide");
     }
 
     if (
       formData?.apn?.fieldReadyKit.techKitUrl &&
       !isValidUrl(formData.apn.fieldReadyKit.techKitUrl)
     ) {
-      validationErrors.apnTechKitUrl = t("common.urlDuTechKitInvalide");
+      validationErrors.apnTechKitUrl = $t("common.urlDuTechKitInvalide");
     }
 
     return Object.keys(validationErrors).length === 0;
@@ -516,7 +520,7 @@
             type="text"
             class:input-error={validationErrors.name}
             bind:value={formData.name}
-            placeholder={t("common.exMigrationAwsComplete")}
+            placeholder={$t("common.exMigrationAwsComplete")}
           />
         </label>
         {#if validationErrors.name}
@@ -554,7 +558,7 @@
             id="subcategory"
             type="text"
             bind:value={formData.subcategory}
-            placeholder={t("common.exMigrationDeDonnees")}
+            placeholder={$t("common.exMigrationDeDonnees")}
           />
         </label>
       </div>
@@ -779,7 +783,7 @@
           class="textarea textarea-bordered w-full"
           class:textarea-error={validationErrors.features}
           bind:value={featuresText}
-          placeholder={t(
+          placeholder={$t(
             "common.exConfigurationAutomatisee10MonitoringIntegre10SauvegardeAutomatique",
           )}
           rows="5"
@@ -801,7 +805,7 @@
           class="textarea textarea-bordered w-full"
           class:textarea-error={validationErrors.benefits}
           bind:value={benefitsText}
-          placeholder={t(
+          placeholder={$t(
             "common.exReductionDesCoutsDe3010AmeliorationDesPerformances10HauteDisponibiliteGarantie",
           )}
           rows="5"
@@ -831,7 +835,7 @@
           class="input input-bordered w-full"
           class:input-error={validationErrors.targetAudience}
           bind:value={targetAudienceText}
-          placeholder={t("common.exStartupsPmeDeveloppeursCto")}
+          placeholder={$t("common.exStartupsPmeDeveloppeursCto")}
         />
         {#if validationErrors.targetAudience}
           <div role="alert" class="mt-2 alert alert-soft alert-error">
@@ -871,7 +875,7 @@
           class="textarea textarea-bordered w-full"
           class:textarea-error={validationErrors.prerequisites}
           bind:value={prerequisitesText}
-          placeholder={t(
+          placeholder={$t(
             "common.exCompteAwsActif10AccesAdministrateur10BudgetDefini",
           )}
           rows="4"
@@ -900,7 +904,7 @@
           class="textarea textarea-bordered w-full"
           class:textarea-error={validationErrors.deliverables}
           bind:value={deliverablesText}
-          placeholder={t(
+          placeholder={$t(
             "common.exInfrastructureAwsConfiguree10DocumentationTechnique10FormationEquipe10Support3Mois",
           )}
           rows="5"
@@ -1250,7 +1254,7 @@
       {#if loading}
         <span class="loading loading-spinner loading-sm"></span>
       {/if}
-      {offering ? t("common.mettreAJour") : t("common.actions.create")} l'offre
+      {offering ? $t("common.mettreAJour") : $t("common.actions.create")} l'offre
     </button>
   </div>
 </form>

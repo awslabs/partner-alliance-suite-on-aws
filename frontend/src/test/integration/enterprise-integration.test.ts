@@ -5,7 +5,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { requireEnterprise } from '$lib/utils/enterprise-guard';
 import { enterpriseService } from '$lib/services/enterprise.service';
-  import { t } from '$lib/i18n';
 
 // Mock des dépendances
 vi.mock('$app/navigation', () => ({
@@ -27,6 +26,19 @@ vi.mock('$lib/utils/logger', () => ({
   }
 }));
 
+// Mock i18n function for tests
+const mockT = vi.fn((key: string) => {
+  const translations: Record<string, string> = {
+    'domains.businessPlanCreation': 'Business Plan Creation',
+    'domains.cvpCreation': 'CVP Creation',
+    'actions.configurezVotreEntreprisePourCreerUnBusinessPlan': 'Configurez votre entreprise pour créer un Business Plan',
+    'actions.configurezVotreEntreprisePourCreerUneCvp': 'Configurez votre entreprise pour créer une CVP',
+    'actions.configurezVotreEntreprisePourCreerUneSolutionMatrix': 'Configurez votre entreprise pour créer une Solution Matrix',
+    'common.messageAvecDesCaracteresSpeciauxEAC': 'Message avec des caractères spéciaux éàç'
+  };
+  return translations[key] || key;
+});
+
 describe('Enterprise Integration', () => {
   let mockGoto: any;
   const mockCheckEnterpriseExists = vi.mocked(enterpriseService.checkEnterpriseExists);
@@ -40,7 +52,7 @@ describe('Enterprise Integration', () => {
     vi.restoreAllMocks();
   });
 
-  describe(t('domains.businessPlanCreation'), () => {
+  describe(mockT('domains.businessPlanCreation'), () => {
     it('should allow access when enterprise is configured', async () => {
       // Arrange
       mockCheckEnterpriseExists.mockResolvedValue(true);
@@ -48,7 +60,7 @@ describe('Enterprise Integration', () => {
       // Act
       const hasEnterprise = await requireEnterprise(
         '/dashboard/business-plan/create',
-        t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
+        mockT('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
       );
 
       // Assert
@@ -63,7 +75,7 @@ describe('Enterprise Integration', () => {
       // Act
       const hasEnterprise = await requireEnterprise(
         '/dashboard/business-plan/create',
-        t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
+        mockT('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
       );
 
       // Assert
@@ -75,7 +87,7 @@ describe('Enterprise Integration', () => {
     });
   });
 
-  describe(t('domains.cvpCreation'), () => {
+  describe(mockT('domains.cvpCreation'), () => {
     it('should allow access when enterprise is configured', async () => {
       // Arrange
       mockCheckEnterpriseExists.mockResolvedValue(true);
@@ -83,7 +95,7 @@ describe('Enterprise Integration', () => {
       // Act
       const hasEnterprise = await requireEnterprise(
         '/dashboard/cvp/create',
-        t('actions.configurezVotreEntreprisePourCreerUneCvp')
+        mockT('actions.configurezVotreEntreprisePourCreerUneCvp')
       );
 
       // Assert
@@ -98,7 +110,7 @@ describe('Enterprise Integration', () => {
       // Act
       const hasEnterprise = await requireEnterprise(
         '/dashboard/cvp/create',
-        t('actions.configurezVotreEntreprisePourCreerUneCvp')
+        mockT('actions.configurezVotreEntreprisePourCreerUneCvp')
       );
 
       // Assert
@@ -117,7 +129,7 @@ describe('Enterprise Integration', () => {
       // Act
       const hasEnterprise = await requireEnterprise(
         '/dashboard/matrix/create',
-        t('actions.configurezVotreEntreprisePourCreerUneSolutionMatrix')
+        mockT('actions.configurezVotreEntreprisePourCreerUneSolutionMatrix')
       );
 
       // Assert
@@ -132,7 +144,7 @@ describe('Enterprise Integration', () => {
       // Act
       const hasEnterprise = await requireEnterprise(
         '/dashboard/matrix/create',
-        t('actions.configurezVotreEntreprisePourCreerUneSolutionMatrix')
+        mockT('actions.configurezVotreEntreprisePourCreerUneSolutionMatrix')
       );
 
       // Assert
@@ -207,7 +219,7 @@ describe('Enterprise Integration', () => {
       // Arrange
       mockCheckEnterpriseExists.mockResolvedValue(false);
       const returnUrl = '/dashboard/business-plan/create?param=value&other=test';
-      const message = t('common.messageAvecDesCaracteresSpeciauxEAC');
+      const message = mockT('common.messageAvecDesCaracteresSpeciauxEAC');
 
       // Act
       await requireEnterprise(returnUrl, message);

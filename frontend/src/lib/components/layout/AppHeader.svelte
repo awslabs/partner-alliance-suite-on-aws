@@ -3,22 +3,32 @@
   Affiche la navigation principale et les contrôles utilisateur
 -->
 <script lang="ts">
-  import { page } from '$app/stores';
-  import { authStore } from '$lib/stores/auth';
-  import { _ } from '$lib/i18n';
-  import Icon from '$lib/components/ui/Icon.svelte';
-  import LanguageSelector from '$lib/components/i18n/LanguageSelector.svelte';
-  import { isMultiLanguageReady } from '$lib/i18n/services/multi-language.service';
+  import { page } from "$app/stores";
+  import { authStore, authActions } from "$lib/stores/auth";
+  import { _ } from "$lib/i18n";
+  import Icon from "$lib/components/ui/Icon.svelte";
+  import LanguageSelector from "$lib/components/i18n/LanguageSelector.svelte";
+  import { isMultiLanguageReady } from "$lib/i18n/services/multi-language.service";
 
   // Props
   export let showLanguageSelector = true;
   export let showUserMenu = true;
-  export let className = '';
+  export let className = "";
 
   // État local
   let userMenuOpen = false;
 
   // Fermer le menu utilisateur quand on clique ailleurs
+  function handleWindowClick(event: MouseEvent) {
+    const target = event.target as Element;
+    // Ne pas fermer si on clique à l'intérieur du dropdown
+    if (target && target.closest(".dropdown-end")) {
+      return;
+    }
+    userMenuOpen = false;
+  }
+
+  // Fermer le menu utilisateur (usage programmatique)
   function closeUserMenu() {
     userMenuOpen = false;
   }
@@ -26,48 +36,65 @@
   // Navigation items
   $: navigationItems = [
     {
-      href: '/dashboard',
-      label: $_('navigation.dashboard'),
-      icon: 'house',
-      active: $page.url.pathname === '/dashboard'
+      href: "/dashboard",
+      label: $_("navigation.dashboard"),
+      icon: "house",
+      active: $page.url.pathname === "/dashboard",
     },
     {
-      href: '/business-plans',
-      label: $_('navigation.businessPlans'),
-      icon: 'briefcase',
-      active: $page.url.pathname.startsWith('/business-plans')
+      href: "/business-plans",
+      label: $_("navigation.businessPlans"),
+      icon: "briefcase",
+      active: $page.url.pathname.startsWith("/business-plans"),
     },
     {
-      href: '/customer-references',
-      label: $_('navigation.customerReferences'),
-      icon: 'people',
-      active: $page.url.pathname.startsWith('/customer-references')
+      href: "/customer-references",
+      label: $_("navigation.customerReferences"),
+      icon: "people",
+      active: $page.url.pathname.startsWith("/customer-references"),
     },
     {
-      href: '/packaged-offerings',
-      label: $_('navigation.packagedOfferings'),
-      icon: 'box',
-      active: $page.url.pathname.startsWith('/packaged-offerings')
-    }
+      href: "/packaged-offerings",
+      label: $_("navigation.packagedOfferings"),
+      icon: "box",
+      active: $page.url.pathname.startsWith("/packaged-offerings"),
+    },
   ];
 </script>
 
-<svelte:window on:click={closeUserMenu} />
+<svelte:window on:click={handleWindowClick} />
 
-<header class="navbar bg-base-100 shadow-sm border-b border-base-200 {className}">
+<header
+  class="navbar bg-base-100 shadow-sm border-b border-base-200 {className}"
+>
   <!-- Logo et titre -->
   <div class="navbar-start">
     <div class="dropdown lg:hidden">
-      <div tabindex="0" role="button" class="btn btn-ghost">
+      <div
+        tabindex="0"
+        role="button"
+        class="btn btn-ghost"
+        on:keydown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.currentTarget.click();
+          }
+        }}
+        aria-label="Menu de navigation"
+        aria-expanded="false"
+        aria-haspopup="true"
+      >
         <Icon name="list" size="md" />
       </div>
-      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52">
+      <ul
+        class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52"
+      >
         {#each navigationItems as item}
           <li>
-            <a 
-              href={item.href} 
+            <a
+              href={item.href}
               class="flex items-center gap-2 {item.active ? 'active' : ''}"
-              aria-current={item.active ? 'page' : undefined}
+              aria-current={item.active ? "page" : undefined}
             >
               <Icon name={item.icon} size="sm" />
               {item.label}
@@ -76,7 +103,7 @@
         {/each}
       </ul>
     </div>
-    
+
     <a href="/dashboard" class="btn btn-ghost text-xl font-bold">
       <Icon name="aws" size="lg" className="text-orange-500" />
       <span class="hidden sm:inline">Partner Alliance Suite</span>
@@ -89,10 +116,10 @@
     <ul class="menu menu-horizontal px-1">
       {#each navigationItems as item}
         <li>
-          <a 
-            href={item.href} 
+          <a
+            href={item.href}
             class="flex items-center gap-2 {item.active ? 'active' : ''}"
-            aria-current={item.active ? 'page' : undefined}
+            aria-current={item.active ? "page" : undefined}
           >
             <Icon name={item.icon} size="sm" />
             {item.label}
@@ -107,21 +134,21 @@
     <!-- Sélecteur de langue -->
     {#if showLanguageSelector && $isMultiLanguageReady}
       <div class="hidden sm:block">
-        <LanguageSelector 
-          variant="dropdown" 
-          size="sm" 
-          showFlags={true} 
+        <LanguageSelector
+          variant="dropdown"
+          size="sm"
+          showFlags={true}
           showNames={false}
           className="language-selector-header"
         />
       </div>
-      
+
       <!-- Version mobile compacte -->
       <div class="sm:hidden">
-        <LanguageSelector 
-          variant="compact" 
-          size="sm" 
-          showFlags={true} 
+        <LanguageSelector
+          variant="compact"
+          size="sm"
+          showFlags={true}
           showNames={false}
           className="language-selector-mobile"
         />
@@ -131,49 +158,67 @@
     <!-- Menu utilisateur -->
     {#if showUserMenu && $authStore.isAuthenticated}
       <div class="dropdown dropdown-end">
-        <div 
-          tabindex="0" 
-          role="button" 
+        <div
+          tabindex="0"
+          role="button"
           class="btn btn-ghost btn-circle avatar"
-          on:click|stopPropagation={() => userMenuOpen = !userMenuOpen}
+          on:click|stopPropagation={() => (userMenuOpen = !userMenuOpen)}
+          on:keydown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              userMenuOpen = !userMenuOpen;
+            }
+          }}
+          aria-expanded={userMenuOpen}
+          aria-haspopup="true"
+          aria-label="Menu utilisateur"
         >
-          <div class="w-8 rounded-full bg-primary text-primary-content flex items-center justify-center">
+          <div
+            class="w-8 rounded-full bg-primary text-primary-content flex items-center justify-center"
+          >
             <Icon name="person" size="sm" />
           </div>
         </div>
-        
+
         {#if userMenuOpen}
-          <ul 
-            tabindex="0" 
+          <ul
             class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52"
-            on:click|stopPropagation
           >
             <li class="menu-title">
-              <span>{$authStore.user?.email || $_('common.user')}</span>
+              <span>{$authStore.user?.email || $_("common.user")}</span>
             </li>
             <li>
               <a href="/profile" class="flex items-center gap-2">
                 <Icon name="person-gear" size="sm" />
-                {$_('navigation.profile')}
+                {$_("navigation.profile")}
               </a>
             </li>
             <li>
               <a href="/settings" class="flex items-center gap-2">
                 <Icon name="gear" size="sm" />
-                {$_('navigation.settings')}
+                {$_("navigation.settings")}
               </a>
             </li>
             <div class="divider my-1"></div>
             <li>
-              <button 
+              <button
+                type="button"
                 class="flex items-center gap-2 text-error"
                 on:click={() => {
-                  authStore.logout();
+                  authActions.signOut();
                   closeUserMenu();
                 }}
+                on:keydown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    authActions.signOut();
+                    closeUserMenu();
+                  }
+                }}
+                aria-label="Se déconnecter"
               >
                 <Icon name="box-arrow-right" size="sm" />
-                {$_('common.actions.logout')}
+                {$_("common.actions.logout")}
               </button>
             </li>
           </ul>
@@ -183,13 +228,16 @@
       <!-- Bouton de connexion -->
       <a href="/login" class="btn btn-primary btn-sm">
         <Icon name="box-arrow-in-right" size="sm" />
-        <span class="hidden sm:inline">{$_('common.actions.login')}</span>
+        <span class="hidden sm:inline">{$_("common.actions.login")}</span>
       </a>
     {/if}
 
     <!-- Indicateur de statut i18n (développement uniquement) -->
     {#if import.meta.env.DEV && !$isMultiLanguageReady}
-      <div class="tooltip tooltip-bottom" data-tip="Système i18n en cours d'initialisation">
+      <div
+        class="tooltip tooltip-bottom"
+        data-tip="Système i18n en cours d'initialisation"
+      >
         <div class="btn btn-ghost btn-circle btn-sm">
           <span class="loading loading-spinner loading-xs text-warning"></span>
         </div>
@@ -235,7 +283,7 @@
     .navbar {
       padding: 0.5rem;
     }
-    
+
     .navbar-start .btn {
       padding: 0.5rem;
     }

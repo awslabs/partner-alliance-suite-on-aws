@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { get } from 'svelte/store';
 import { useErrorHandler, useTabErrorHandler, type ErrorHandlerState } from './useErrorHandler';
 import { errorHandlerService } from '$lib/services/error-handler.service';
-import { t } from '$lib/i18n';
 
 // Mock du service
 vi.mock('$lib/services/error-handler.service', () => ({
@@ -53,8 +52,8 @@ describe('useErrorHandler', () => {
         context: { businessPlanId: 'bp-123' },
         timestamp: new Date(),
         canRetry: true,
-        userMessage: t('states.erreurDeConnexion'),
-        actionLabel: t('common.reessayer')
+        userMessage: 'Erreur de connexion',
+        actionLabel: 'Réessayer'
       };
 
       (errorHandlerService.enrichError as any).mockReturnValue(mockEnrichedError);
@@ -90,8 +89,8 @@ describe('useErrorHandler', () => {
         context: {},
         timestamp: new Date(),
         canRetry: true,
-        userMessage: t('states.erreurDeConnexion'),
-        actionLabel: t('common.reessayer')
+        userMessage: 'Erreur de connexion',
+        actionLabel: 'Réessayer'
       };
 
       (errorHandlerService.enrichError as any).mockReturnValue(mockEnrichedError);
@@ -120,8 +119,8 @@ describe('useErrorHandler', () => {
         context: {},
         timestamp: new Date(),
         canRetry: false,
-        userMessage: t('common.messages.notFound'),
-        actionLabel: t('common.actions.create')
+        userMessage: 'Ressource non trouvée',
+        actionLabel: 'Créer'
       };
 
       (errorHandlerService.enrichError as any).mockReturnValue(mockEnrichedError);
@@ -144,7 +143,7 @@ describe('useErrorHandler', () => {
         context: {},
         timestamp: new Date(),
         canRetry: true,
-        userMessage: t('common.messages.serverError'),
+        userMessage: 'Erreur serveur',
         actionLabel: 'Réessayer'
       };
 
@@ -311,7 +310,7 @@ describe('useErrorHandler', () => {
           context: {},
           timestamp: new Date(),
           canRetry: false,
-          userMessage: t('common.ressourceNonTrouvee')
+          userMessage: 'Ressource non trouvée'
         }
       }));
 
@@ -362,7 +361,7 @@ describe('useErrorHandler', () => {
         context: {},
         timestamp: new Date(),
         canRetry: false,
-        userMessage: t('common.messages.notFound')
+        userMessage: 'Ressource non trouvée'
       };
 
       (errorHandlerService.enrichError as any).mockReturnValue(mockEnrichedError);

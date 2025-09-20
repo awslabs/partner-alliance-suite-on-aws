@@ -4,7 +4,6 @@ import { WorkingBackwardsExportService } from '$lib/services/working-backwards-e
 import { apiService } from '$lib/services/api.service';
 import { workingBackwardsStore } from '$lib/stores/working-backwards';
 import type { WorkingBackwardsAnalysis, WorkingBackwardsPostIt } from '$lib/types/domains.types';
-  import { t } from '$lib/i18n';
 
 // Mock des dépendances
 vi.mock('$lib/services/api.service', () => ({
@@ -32,7 +31,7 @@ vi.mock('svelte/store', () => ({
   get: vi.fn()
 }));
 
-describe(t('common.workingbackwardsexportservice'), () => {
+describe('WorkingBackwardsExportService', () => {
   const mockAnalysis: WorkingBackwardsAnalysis = {
     id: 'test-analysis-001',
     cvpId: 'test-cvp-001',
@@ -52,7 +51,7 @@ describe(t('common.workingbackwardsexportservice'), () => {
       id: 'postit-1',
       analysisId: 'test-analysis-001',
       question: 'customer',
-      content: t('common.clientCibleIdentifie'),
+      content: 'Client cible identifié',
       votes: 5,
       position: { x: 100, y: 200 },
       connections: [],
@@ -68,7 +67,7 @@ describe(t('common.workingbackwardsexportservice'), () => {
       id: 'postit-2',
       analysisId: 'test-analysis-001',
       question: 'problem',
-      content: t('common.problemeBienDefini'),
+      content: 'Problème bien défini',
       votes: 8,
       position: { x: 300, y: 200 },
       connections: [],
@@ -84,7 +83,7 @@ describe(t('common.workingbackwardsexportservice'), () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    
+
     // Mock du store
     vi.mocked(get).mockReturnValue({
       currentAnalysis: mockAnalysis,
@@ -108,7 +107,7 @@ describe(t('common.workingbackwardsexportservice'), () => {
       download: '',
       click: vi.fn()
     };
-    
+
     vi.spyOn(document, 'createElement').mockReturnValue(mockLink as any);
     vi.spyOn(document.body, 'appendChild').mockImplementation(() => mockLink as any);
     vi.spyOn(document.body, 'removeChild').mockImplementation(() => mockLink as any);
@@ -122,8 +121,8 @@ describe(t('common.workingbackwardsexportservice'), () => {
   describe('exportToPptx', () => {
     it('should export PPTX successfully with default options', async () => {
       // Mock successful API response
-      const mockBlob = new Blob(['mock-pptx-content'], { 
-        type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' 
+      const mockBlob = new Blob(['mock-pptx-content'], {
+        type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
       });
       vi.mocked(apiService.postDownloadFile).mockResolvedValue(mockBlob);
 
@@ -149,13 +148,13 @@ describe(t('common.workingbackwardsexportservice'), () => {
 
     it('should export PPTX with custom options', async () => {
       // Mock successful API response
-      const mockBlob = new Blob(['mock-pptx-content'], { 
-        type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' 
+      const mockBlob = new Blob(['mock-pptx-content'], {
+        type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
       });
       vi.mocked(apiService.postDownloadFile).mockResolvedValue(mockBlob);
 
       const customOptions = {
-        customTitle: t('forms.titrePersonnalise'),
+        customTitle: 'Titre personnalisé',
         includeVotes: false,
         includeConnections: false
       };
@@ -166,7 +165,7 @@ describe(t('common.workingbackwardsexportservice'), () => {
         '/cvp/test-cvp-001/working-backwards-export/pptx',
         expect.objectContaining({
           options: expect.objectContaining({
-            customTitle: t('forms.titrePersonnalise'),
+            customTitle: 'Titre personnalisé',
             includeVotes: false,
             includeConnections: false
           })
@@ -183,7 +182,7 @@ describe(t('common.workingbackwardsexportservice'), () => {
 
       await expect(
         WorkingBackwardsExportService.exportToPptx('test-cvp-001')
-      ).rejects.toThrow(t('states.aucuneAnalyseWorkingBackwardsChargeePourL') + ' export');
+      ).rejects.toThrow('Aucune analyse Working Backwards chargée pour l\'export');
     });
 
     it('should handle incomplete analysis data', async () => {
@@ -201,7 +200,7 @@ describe(t('common.workingbackwardsexportservice'), () => {
 
       await expect(
         WorkingBackwardsExportService.exportToPptx('test-cvp-001')
-      ).rejects.toThrow(t('common.donneesD') + ' analyse incomplètes (id ou title manquant)');
+      ).rejects.toThrow('Données d\'analyse incomplètes (id ou title manquant)');
     });
 
     it('should handle API errors', async () => {
@@ -209,18 +208,18 @@ describe(t('common.workingbackwardsexportservice'), () => {
       (apiError as any).response = {
         data: { message: 'Server error' }
       };
-      
+
       vi.mocked(apiService.postDownloadFile).mockRejectedValue(apiError);
 
       await expect(
         WorkingBackwardsExportService.exportToPptx('test-cvp-001')
-      ).rejects.toThrow(t('states.erreurLorsDeL') + ' export: API Error');
+      ).rejects.toThrow('Erreur lors de l\'export: API Error');
     });
 
     it('should trigger file download', async () => {
       // Mock successful API response
-      const mockBlob = new Blob(['mock-pptx-content'], { 
-        type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' 
+      const mockBlob = new Blob(['mock-pptx-content'], {
+        type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
       });
       vi.mocked(apiService.postDownloadFile).mockResolvedValue(mockBlob);
 
@@ -235,8 +234,8 @@ describe(t('common.workingbackwardsexportservice'), () => {
 
     it('should map frontend analysis to backend format correctly', async () => {
       // Mock successful API response
-      const mockBlob = new Blob(['mock-pptx-content'], { 
-        type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' 
+      const mockBlob = new Blob(['mock-pptx-content'], {
+        type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
       });
       vi.mocked(apiService.postDownloadFile).mockResolvedValue(mockBlob);
 
@@ -276,7 +275,7 @@ describe(t('common.workingbackwardsexportservice'), () => {
 
     it('should estimate file size correctly', () => {
       const size = WorkingBackwardsExportService.estimateFileSize(mockAnalysis, mockPostIts);
-      
+
       // Base PPTX (0.3 MB) + 2 post-its (2 * 0.005 MB) = 0.31 MB
       expect(size).toBe(0.31);
     });
@@ -291,7 +290,7 @@ describe(t('common.workingbackwardsexportservice'), () => {
       ];
 
       const size = WorkingBackwardsExportService.estimateFileSize(mockAnalysis, postItsWithConnections);
-      
+
       // Base (0.3) + post-its (2 * 0.005) + connexions (2 * 0.001) = 0.312 MB
       expect(size).toBe(0.31); // Arrondi à 2 décimales
     });

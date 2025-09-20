@@ -4,7 +4,6 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { get } from 'svelte/store';
-import { t } from '$lib/i18n';
 import {
   TranslationDomain,
   loadDomainTranslations,
@@ -22,8 +21,16 @@ import {
 
 // Mock des imports dynamiques
 vi.mock('../locales/domains/fr/common.json', () => ({
-  default: { /* Type definition simplified */ },
-    states: { /* Type definition simplified */ }
+  default: {
+    actions: {
+      create: 'Créer',
+      edit: 'Modifier',
+      delete: 'Supprimer'
+    },
+    states: {
+      loading: 'Chargement...',
+      success: 'Succès'
+    }
   }
 }));
 
@@ -42,13 +49,24 @@ vi.mock('../locales/domains/en/common.json', () => ({
 }));
 
 vi.mock('../locales/domains/fr/navigation.json', () => ({
-  default: { /* Type definition simplified */ },
-    breadcrumbs: { /* Type definition simplified */ }
+  default: {
+    main: {
+      dashboard: 'Tableau de bord',
+      businessPlans: 'Plans d\'affaires'
+    },
+    breadcrumbs: {
+      home: 'Accueil',
+      create: 'Créer'
+    }
   }
 }));
 
 vi.mock('../locales/domains/en/navigation.json', () => ({
-  default: { /* Type definition simplified */ },
+  default: {
+    main: {
+      dashboard: 'Dashboard',
+      businessPlans: 'Business Plans'
+    },
     breadcrumbs: {
       dashboard: 'Dashboard',
       detail: 'Detail'
@@ -57,18 +75,30 @@ vi.mock('../locales/domains/en/navigation.json', () => ({
 }));
 
 vi.mock('../locales/domains/fr/cvp.json', () => ({
-  default: { /* Type definition simplified */ }
+  default: {
+    fields: {
+      name: 'Nom de la CVP'
+    },
+    actions: {
+      create: 'Créer CVP'
+    }
   }
 }));
 
 vi.mock('../locales/domains/fr/dashboard.json', () => ({
-  default: { /* Type definition simplified */ }
+  default: {
+    title: 'Tableau de bord',
+    sections: {
+      overview: 'Vue d\'ensemble'
     }
   }
 }));
 
 vi.mock('../locales/domains/en/dashboard.json', () => ({
-  default: { /* Type definition simplified */ }
+  default: {
+    title: 'Dashboard',
+    sections: {
+      overview: 'Overview'
     }
   }
 }));
@@ -83,21 +113,21 @@ describe('Lazy Loading System', () => {
   describe('loadDomainTranslations', () => {
     it('should load domain translations successfully', async () => {
       const translations = await loadDomainTranslations(TranslationDomain.COMMON, 'fr');
-      
+
       expect(translations).toBeDefined();
       expect(translations.actions).toBeDefined();
-      expect(translations.actions.create).toBe(t('navigation.breadcrumbs.create'));
-      expect(translations.states.loading).toBe(t('states.chargement'));
+      expect(translations.actions.create).toBe('Créer');
+      expect(translations.states.loading).toBe('Chargement...');
     });
 
     it('should cache loaded translations', async () => {
       // Premier chargement
       await loadDomainTranslations(TranslationDomain.COMMON, 'fr');
-      
+
       // Vérifier que le domaine est marqué comme chargé
       const isLoaded = get(isDomainLoaded)(TranslationDomain.COMMON, 'fr');
       expect(isLoaded).toBe(true);
-      
+
       // Vérifier le cache
       const cache = get(translationCache);
       expect(cache.fr).toBeDefined();
@@ -107,18 +137,18 @@ describe('Lazy Loading System', () => {
     it('should return cached translations on subsequent calls', async () => {
       // Premier chargement
       const firstLoad = await loadDomainTranslations(TranslationDomain.COMMON, 'fr');
-      
+
       // Deuxième chargement (devrait utiliser le cache)
       const secondLoad = await loadDomainTranslations(TranslationDomain.COMMON, 'fr');
-      
+
       expect(firstLoad).toBe(secondLoad);
     });
 
     it('should load different locales separately', async () => {
       const frTranslations = await loadDomainTranslations(TranslationDomain.COMMON, 'fr');
       const enTranslations = await loadDomainTranslations(TranslationDomain.COMMON, 'en');
-      
-      expect(frTranslations.actions.create).toBe(t('actions.creer'));
+
+      expect(frTranslations.actions.create).toBe('Créer');
       expect(enTranslations.actions.create).toBe('Create');
     });
   });
@@ -127,18 +157,18 @@ describe('Lazy Loading System', () => {
     it('should load multiple domains in parallel', async () => {
       const domains = [TranslationDomain.COMMON, TranslationDomain.NAVIGATION];
       const results = await loadMultipleDomains(domains, 'fr');
-      
+
       expect(results[TranslationDomain.COMMON]).toBeDefined();
       expect(results[TranslationDomain.NAVIGATION]).toBeDefined();
       expect(results[TranslationDomain.COMMON].actions.create).toBe('Créer');
-      expect(results[TranslationDomain.NAVIGATION].main.dashboard).toBe(t('domains.dashboard.title'));
+      expect(results[TranslationDomain.NAVIGATION].main.dashboard).toBe('Tableau de bord');
     });
   });
 
   describe('preloadEssentialDomains', () => {
     it('should preload common and navigation domains', async () => {
       await preloadEssentialDomains('fr');
-      
+
       const cache = get(translationCache);
       expect(cache.fr[TranslationDomain.COMMON]).toBeDefined();
       expect(cache.fr[TranslationDomain.NAVIGATION]).toBeDefined();
@@ -148,7 +178,7 @@ describe('Lazy Loading System', () => {
   describe('loadTranslationsForRoute', () => {
     it('should load appropriate domains for CVP route', async () => {
       await loadTranslationsForRoute('/dashboard/cvp', 'fr');
-      
+
       const cache = get(translationCache);
       expect(cache.fr[TranslationDomain.COMMON]).toBeDefined();
       expect(cache.fr[TranslationDomain.NAVIGATION]).toBeDefined();
@@ -157,7 +187,7 @@ describe('Lazy Loading System', () => {
 
     it('should load only essential domains for dashboard route', async () => {
       await loadTranslationsForRoute('/dashboard', 'fr');
-      
+
       const cache = get(translationCache);
       expect(cache.fr[TranslationDomain.COMMON]).toBeDefined();
       expect(cache.fr[TranslationDomain.NAVIGATION]).toBeDefined();
@@ -168,14 +198,14 @@ describe('Lazy Loading System', () => {
   describe('getDomainTranslation', () => {
     it('should retrieve specific translation from loaded domain', async () => {
       await loadDomainTranslations(TranslationDomain.COMMON, 'fr');
-      
+
       const translation = getDomainTranslation(TranslationDomain.COMMON, 'actions.create', 'fr');
       expect(translation).toBe('Créer');
     });
 
     it('should return null for non-existent key', async () => {
       await loadDomainTranslations(TranslationDomain.COMMON, 'fr');
-      
+
       const translation = getDomainTranslation(TranslationDomain.COMMON, 'nonexistent.key', 'fr');
       expect(translation).toBeNull();
     });
@@ -187,7 +217,7 @@ describe('Lazy Loading System', () => {
 
     it('should handle nested keys correctly', async () => {
       await loadDomainTranslations(TranslationDomain.CVP, 'fr');
-      
+
       const translation = getDomainTranslation(TranslationDomain.CVP, 'fields.name', 'fr');
       expect(translation).toBe('Nom de la CVP');
     });
@@ -197,9 +227,9 @@ describe('Lazy Loading System', () => {
     it('should return correct cache statistics', async () => {
       await loadDomainTranslations(TranslationDomain.COMMON, 'fr');
       await loadDomainTranslations(TranslationDomain.NAVIGATION, 'en');
-      
+
       const stats = getCacheStats();
-      
+
       expect(stats.totalDomains).toBeGreaterThan(0);
       expect(stats.loadedDomains).toBe(2);
       expect(stats.cacheSize).toBe(2);
@@ -211,15 +241,15 @@ describe('Lazy Loading System', () => {
   describe('clearTranslationCache', () => {
     it('should clear all cached translations', async () => {
       await loadDomainTranslations(TranslationDomain.COMMON, 'fr');
-      
+
       let cache = get(translationCache);
       expect(Object.keys(cache).length).toBeGreaterThan(0);
-      
+
       clearTranslationCache();
-      
+
       cache = get(translationCache);
       expect(Object.keys(cache).length).toBe(0);
-      
+
       const loaded = get(loadedDomains);
       expect(loaded.size).toBe(0);
     });
@@ -246,13 +276,13 @@ describe('Lazy Loading System', () => {
         loadDomainTranslations(TranslationDomain.COMMON, 'fr'),
         loadDomainTranslations(TranslationDomain.COMMON, 'fr')
       ];
-      
+
       const results = await Promise.all(promises);
-      
+
       // Tous les résultats devraient être identiques
       expect(results[0]).toBe(results[1]);
       expect(results[1]).toBe(results[2]);
-      
+
       // Le domaine ne devrait être chargé qu'une seule fois
       const cache = get(translationCache);
       expect(cache.fr[TranslationDomain.COMMON]).toBeDefined();

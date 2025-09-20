@@ -342,7 +342,7 @@
 <div class="matrix-editor">
   {#if $isLoading}
     <div class="loading-container">
-      <LoadingSpinner size="lg" text={t("common.states.loading")} />
+      <LoadingSpinner size="lg" text={$t("common.states.loading")} />
     </div>
   {:else if $matrixError}
     <div class="alert alert-error">
@@ -351,7 +351,7 @@
         class="btn btn-sm btn-outline"
         on:click={() => solutionMatrixStore.clearError()}
       >
-        {t("common.actions.retry")}
+        {$t("common.actions.retry")}
       </button>
     </div>
   {:else if matrix}
@@ -376,7 +376,7 @@
     </div>
   {:else}
     <div class="empty-state">
-      <p>{t("domains.solutionMatrix.messages.noMatrixData")}</p>
+      <p>{$t("domains.solutionMatrix.messages.noMatrixData")}</p>
     </div>
   {/if}
 </div>

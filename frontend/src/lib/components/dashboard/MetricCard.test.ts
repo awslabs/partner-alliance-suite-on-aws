@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-  import { t } from '$lib/i18n';
+import { get } from 'svelte/store';
+import { t } from '$lib/i18n';
 
 describe('MetricCard Logic', () => {
   const defaultProps = {
@@ -90,7 +91,7 @@ describe('MetricCard Logic', () => {
 
   it('should validate accessibility attributes', () => {
     const accessibilityProps = {
-      title: t('common.acceder'),
+      title: get(t)('common.acceder'),
       role: 'link',
       'aria-label': `Accéder à ${defaultProps.title}`
     };

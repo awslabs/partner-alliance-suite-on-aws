@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { get } from 'svelte/store';
 import type { ActionConfig } from './ActionBar/types.js';
 import { t } from '$lib/i18n';
 
@@ -151,7 +152,7 @@ describe('PageHeader', () => {
     // Cleanup if needed
   });
 
-  describe(t('common.renduDeBaseEtStructure'), () => {
+  describe(get(t)('common.renduDeBaseEtStructure'), () => {
     it('devrait rendre le composant avec le titre requis', () => {
       const props: PageHeaderProps = {
         title: 'Test Page Title'
@@ -206,7 +207,7 @@ describe('PageHeader', () => {
     });
   });
 
-  describe(t('forms.affichageConditionnelDuSousTitre'), () => {
+  describe(get(t)('forms.affichageConditionnelDuSousTitre'), () => {
     it('devrait afficher le sous-titre quand il est fourni', () => {
       const props: PageHeaderProps = {
         title: 'Main Title',
@@ -260,7 +261,7 @@ describe('PageHeader', () => {
     });
   });
 
-  describe(t('common.affichageConditionnelDuBreadcrumb'), () => {
+  describe(get(t)('common.affichageConditionnelDuBreadcrumb'), () => {
     it('devrait afficher le breadcrumb quand des items sont fournis', () => {
       const breadcrumbItems = [
         { label: 'Home', href: '/' },
@@ -324,17 +325,17 @@ describe('PageHeader', () => {
     });
   });
 
-  describe(t('common.integrationAvecActionbar'), () => {
+  describe(get(t)('common.integrationAvecActionbar'), () => {
     it('devrait afficher ActionBar quand des actions sont fournies', () => {
       const actions: ActionConfig[] = [
         {
           type: 'back',
-          tooltip: t('common.actions.back'),
+          tooltip: get(t)('common.actions.back'),
           onClick: vi.fn()
         },
         {
           type: 'create',
-          tooltip: t('common.actions.create'),
+          tooltip: get(t)('common.actions.create'),
           onClick: vi.fn()
         }
       ];
@@ -372,13 +373,13 @@ describe('PageHeader', () => {
       const actions: ActionConfig[] = [
         {
           type: 'back',
-          tooltip: t('actions.retour'),
+          tooltip: get(t)('actions.retour'),
           onClick: mockOnBack,
           testId: 'header-back-action'
         },
         {
           type: 'create',
-          tooltip: t('actions.creerUnNouvelElement'),
+          tooltip: get(t)('actions.creerUnNouvelElement'),
           onClick: mockOnCreate,
           testId: 'header-create-action'
         }
@@ -405,13 +406,13 @@ describe('PageHeader', () => {
       const actions: ActionConfig[] = [
         {
           type: 'save',
-          tooltip: t('common.actions.save'),
+          tooltip: get(t)('common.actions.save'),
           onClick: vi.fn(),
           loading: true
         },
         {
           type: 'delete',
-          tooltip: t('common.actions.delete'),
+          tooltip: get(t)('common.actions.delete'),
           onClick: vi.fn(),
           disabled: true
         }
@@ -444,12 +445,12 @@ describe('PageHeader', () => {
     });
   });
 
-  describe(t('common.structureFlexEtPositionnementDesElements'), () => {
+  describe(get(t)('common.structureFlexEtPositionnementDesElements'), () => {
     it('devrait positionner le titre à gauche et les actions à droite', () => {
       const actions: ActionConfig[] = [
         {
           type: 'create',
-          tooltip: t('navigation.breadcrumbs.create'),
+          tooltip: get(t)('navigation.breadcrumbs.create'),
           onClick: vi.fn()
         }
       ];
@@ -532,35 +533,35 @@ describe('PageHeader', () => {
     });
   });
 
-  describe(t('common.integrationCompleteAvecBreadcrumbEtActions'), () => {
+  describe(get(t)('common.integrationCompleteAvecBreadcrumbEtActions'), () => {
     it('devrait afficher tous les éléments ensemble correctement', () => {
       const breadcrumbItems = [
         { label: 'Dashboard', href: '/dashboard' },
-        { label: t('navigation.plan.businessPlans'), href: '/business-plans' },
+        { label: get(t)('navigation.plan.businessPlans'), href: '/business-plans' },
         { label: 'Current Plan' }
       ];
 
       const actions: ActionConfig[] = [
         {
           type: 'back',
-          tooltip: t('common.actions.back'),
+          tooltip: get(t)('common.actions.back'),
           onClick: vi.fn()
         },
         {
           type: 'edit',
-          tooltip: t('common.actions.edit'),
+          tooltip: get(t)('common.actions.edit'),
           onClick: vi.fn()
         },
         {
           type: 'delete',
-          tooltip: t('actions.supprimer'),
+          tooltip: get(t)('actions.supprimer'),
           onClick: vi.fn()
         }
       ];
 
       const props: PageHeaderProps = {
-        title: t('domains.businessPlanDetails'),
-        subtitle: t('common.planStrategique20242026'),
+        title: get(t)('domains.businessPlanDetails'),
+        subtitle: get(t)('common.planStrategique20242026'),
         breadcrumbItems,
         actions
       };
@@ -577,7 +578,7 @@ describe('PageHeader', () => {
 
     it('devrait maintenir la hiérarchie correcte des éléments', () => {
       const breadcrumbItems = [{ label: 'Home', href: '/' }];
-      const actions: ActionConfig[] = [{ type: 'back', tooltip: t('actions.retour'), onClick: vi.fn() }];
+      const actions: ActionConfig[] = [{ type: 'back', tooltip: get(t)('actions.retour'), onClick: vi.fn() }];
 
       const props: PageHeaderProps = {
         title: 'Test Title',
@@ -609,9 +610,9 @@ describe('PageHeader', () => {
           { label: 'Current' }
         ],
         actions: [
-          { type: 'delete', tooltip: t('common.actions.delete'), onClick: vi.fn() },
-          { type: 'edit', tooltip: t('navigation.breadcrumbs.edit'), onClick: vi.fn() },
-          { type: 'create', tooltip: t('actions.creer'), onClick: vi.fn() }
+          { type: 'delete', tooltip: get(t)('common.actions.delete'), onClick: vi.fn() },
+          { type: 'edit', tooltip: get(t)('navigation.breadcrumbs.edit'), onClick: vi.fn() },
+          { type: 'create', tooltip: get(t)('actions.creer'), onClick: vi.fn() }
         ],
         className: 'custom-header-class'
       };
@@ -629,7 +630,7 @@ describe('PageHeader', () => {
     });
   });
 
-  describe(t('common.accessibilite'), () => {
+  describe(get(t)('common.accessibilite'), () => {
     it('devrait avoir les attributs ARIA appropriés', () => {
       const props: PageHeaderProps = {
         title: 'Test Title'
@@ -690,7 +691,7 @@ describe('PageHeader', () => {
 
   describe('Cas limites et robustesse', () => {
     it('devrait gérer un titre très long', () => {
-      const longTitle = t('forms.ceciEstUnTitreTresTresTresLongQuiPourraitPotentiellementCauserDesProblemesDeMiseEnPageSiLeComposantN') + 'est pas bien conçu';
+      const longTitle = get(t)('forms.ceciEstUnTitreTresTresTresLongQuiPourraitPotentiellementCauserDesProblemesDeMiseEnPageSiLeComposantN') + 'est pas bien conçu';
 
       const props: PageHeaderProps = {
         title: longTitle
@@ -704,7 +705,7 @@ describe('PageHeader', () => {
     });
 
     it('devrait gérer un sous-titre très long', () => {
-      const longSubtitle = t('forms.ceciEstUnSousTitreExtremementLongQuiTesteLaCapaciteDuComposantAGererDesTextesDeLongueurInhabituelleSansCasserLaMiseEnPage');
+      const longSubtitle = get(t)('forms.ceciEstUnSousTitreExtremementLongQuiTesteLaCapaciteDuComposantAGererDesTextesDeLongueurInhabituelleSansCasserLaMiseEnPage');
 
       const props: PageHeaderProps = {
         title: 'Title',
@@ -743,14 +744,14 @@ describe('PageHeader', () => {
 
     it('devrait gérer de nombreuses actions', () => {
       const manyActions: ActionConfig[] = [
-        { type: 'delete', tooltip: t('actions.supprimer'), onClick: vi.fn() },
-        { type: 'info', tooltip: t('common.actions.info'), onClick: vi.fn() },
+        { type: 'delete', tooltip: get(t)('actions.supprimer'), onClick: vi.fn() },
+        { type: 'info', tooltip: get(t)('common.actions.info'), onClick: vi.fn() },
         { type: 'view', tooltip: 'Voir', onClick: vi.fn() },
-        { type: 'download', tooltip: t('common.actions.download'), onClick: vi.fn() },
-        { type: 'edit', tooltip: t('actions.modifier'), onClick: vi.fn() },
+        { type: 'download', tooltip: get(t)('common.actions.download'), onClick: vi.fn() },
+        { type: 'edit', tooltip: get(t)('actions.modifier'), onClick: vi.fn() },
         { type: 'back', tooltip: 'Retour', onClick: vi.fn() },
-        { type: 'save', tooltip: t('common.save'), onClick: vi.fn() },
-        { type: 'create', tooltip: t('common.actions.create'), onClick: vi.fn() }
+        { type: 'save', tooltip: get(t)('common.save'), onClick: vi.fn() },
+        { type: 'create', tooltip: get(t)('common.actions.create'), onClick: vi.fn() }
       ];
 
       const props: PageHeaderProps = {
@@ -800,7 +801,7 @@ describe('PageHeader', () => {
     });
   });
 
-  describe(t('common.logiqueDeRenduConditionnel'), () => {
+  describe(get(t)('common.logiqueDeRenduConditionnel'), () => {
     it('devrait correctement déterminer quand afficher le sous-titre', () => {
       expect(shouldShowSubtitle('Valid subtitle')).toBe(true);
       expect(shouldShowSubtitle('')).toBe(false);
@@ -825,7 +826,7 @@ describe('PageHeader', () => {
       expect(shouldShowActionBar(undefined)).toBe(false);
       expect(shouldShowActionBar([
         { type: 'back', tooltip: 'Retour', onClick: vi.fn() },
-        { type: 'create', tooltip: t('navigation.breadcrumbs.create'), onClick: vi.fn() }
+        { type: 'create', tooltip: get(t)('navigation.breadcrumbs.create'), onClick: vi.fn() }
       ])).toBe(true);
     });
 

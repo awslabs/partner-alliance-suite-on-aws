@@ -1,9 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { WorkingBackwardsPostItSortingService } from '$lib/services/working-backwards-postit-sorting.service';
 import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
-  import { t } from '$lib/i18n';
 
-describe(t('common.workingbackwardspostitsortingserviceFrontend'), () => {
+describe('WorkingBackwardsPostItSortingService Frontend', () => {
   let mockPostIts: WorkingBackwardsPostIt[];
 
   beforeEach(() => {
@@ -12,7 +11,7 @@ describe(t('common.workingbackwardspostitsortingserviceFrontend'), () => {
       {
         id: 'postit-3',
         analysisId: 'analysis-1',
-        content: t('common.postIt3PlusRecent'),
+        content: 'Post-it 3 (plus récent)',
         question: 'customer',
         votes: 2,
         position: { x: 100, y: 300 },
@@ -80,7 +79,7 @@ describe(t('common.workingbackwardspostitsortingserviceFrontend'), () => {
     ];
   });
 
-  describe(t('forms.sortpostitsbycreationdate'), () => {
+  describe('sortPostItsByCreationDate', () => {
     it('should sort post-its by creation date (oldest first)', () => {
       const sorted = WorkingBackwardsPostItSortingService.sortPostItsByCreationDate(mockPostIts);
 
@@ -99,7 +98,7 @@ describe(t('common.workingbackwardspostitsortingserviceFrontend'), () => {
     it('should not modify original array', () => {
       const originalOrder = mockPostIts.map(p => p.id);
       WorkingBackwardsPostItSortingService.sortPostItsByCreationDate(mockPostIts);
-      
+
       const currentOrder = mockPostIts.map(p => p.id);
       expect(currentOrder).toEqual(originalOrder);
     });
@@ -110,7 +109,7 @@ describe(t('common.workingbackwardspostitsortingserviceFrontend'), () => {
       const grouped = WorkingBackwardsPostItSortingService.sortPostItsByQuestion(mockPostIts);
 
       expect(grouped.size).toBe(2);
-      
+
       // Vérifier la question 'customer'
       const customerPostIts = grouped.get('customer');
       expect(customerPostIts).toHaveLength(2);
@@ -160,7 +159,7 @@ describe(t('common.workingbackwardspostitsortingserviceFrontend'), () => {
       const normalized = WorkingBackwardsPostItSortingService.validateAndNormalizePostIts(mixedPostIts);
 
       expect(normalized).toHaveLength(4); // Seuls les 4 post-its valides
-      
+
       // Vérifier la normalisation des propriétés optionnelles
       normalized.forEach(postIt => {
         expect(typeof postIt.votes).toBe('number');
@@ -190,7 +189,7 @@ describe(t('common.workingbackwardspostitsortingserviceFrontend'), () => {
       expect(result).toHaveLength(4); // Post-its valides seulement
       expect(result[0].id).toBe('postit-1'); // Plus ancien en premier
       expect(result[3].id).toBe('postit-3'); // Plus récent en dernier
-      
+
       // Vérifier que tous sont normalisés
       result.forEach(postIt => {
         expect(typeof postIt.votes).toBe('number');
@@ -204,18 +203,18 @@ describe(t('common.workingbackwardspostitsortingserviceFrontend'), () => {
       const result = WorkingBackwardsPostItSortingService.getSortedPostItsForDisplay(mockPostIts);
 
       expect(result).toHaveLength(4);
-      
+
       // Les post-its doivent être triés par question, puis par position Y
       const customerPostIts = result.filter(p => p.question === 'customer');
       const problemPostIts = result.filter(p => p.question === 'problem');
-      
+
       expect(customerPostIts).toHaveLength(2);
       expect(problemPostIts).toHaveLength(2);
-      
+
       // Dans la question customer: postit-1 (y=100) avant postit-3 (y=300)
       const customerInResult = result.filter(p => p.question === 'customer');
       expect(customerInResult[0].position!.y).toBeLessThan(customerInResult[1].position!.y);
-      
+
       // Dans la question problem: postit-4 (y=150) avant postit-2 (y=200)
       const problemInResult = result.filter(p => p.question === 'problem');
       expect(problemInResult[0].position!.y).toBeLessThan(problemInResult[1].position!.y);

@@ -1,9 +1,7 @@
 <script lang="ts">
-  import { _ } from "$lib/i18n";
-
   import { createEventDispatcher } from "svelte";
   import type { EnrichedError } from "$lib/services/error-handler.service";
-  import { t } from "$lib/i18n";
+  import { _, t } from "$lib/i18n";
 
   export let error: EnrichedError | null = null;
   export let title: string = "";
@@ -64,15 +62,15 @@
       <!-- Icon -->
       <div class="flex-shrink-0 text-xl mt-0.5">
         {#if error.type === "NETWORK_ERROR"}
-          <i class="fas fa-wifi" title={t("states.erreurReseau")}></i>
+          <i class="fas fa-wifi" title={$t("states.erreurReseau")}></i>
         {:else if error.type === "NOT_FOUND"}
-          <i class="fas fa-search" title={t("common.states.notFound")}></i>
+          <i class="fas fa-search" title={$t("common.states.notFound")}></i>
         {:else if error.type === "UNAUTHORIZED"}
-          <i class="fas fa-lock" title={t("common.nonAutorise")}></i>
+          <i class="fas fa-lock" title={$t("common.nonAutorise")}></i>
         {:else if error.type === "VALIDATION_ERROR"}
           <i
             class="fas fa-exclamation-triangle"
-            title={t("states.erreurDeValidation")}
+            title={$t("states.erreurDeValidation")}
           ></i>
         {:else if error.type === "SERVER_ERROR"}
           <i class="fas fa-server" title={$_("common.messages.serverError")}
@@ -159,11 +157,11 @@
             class="btn btn-sm btn-ghost shadow-none"
             on:click={toggleDetails}
             aria-label={detailsExpanded
-              ? t("common.masquerLesDetails")
-              : t("common.afficherLesDetails")}
+              ? $t("common.masquerLesDetails")
+              : $t("common.afficherLesDetails")}
             title={detailsExpanded
-              ? t("common.masquerLesDetails")
-              : t("common.afficherLesDetails")}
+              ? $t("common.masquerLesDetails")
+              : $t("common.afficherLesDetails")}
           >
             <i
               class="fas fa-{detailsExpanded ? 'chevron-up' : 'dropdown-arrow'}"

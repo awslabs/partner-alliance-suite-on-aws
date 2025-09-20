@@ -4,6 +4,7 @@
  */
 
 import { vi, describe, test, expect, beforeEach } from 'vitest';
+import { get } from 'svelte/store';
 import type { ActionConfig } from './types.js';
 import { t } from '$lib/i18n';
 
@@ -24,24 +25,24 @@ describe('ActionBar Accessibility Implementation', () => {
     mockActions = [
       {
         type: 'back',
-        tooltip: t('common.actions.back'),
+        tooltip: get(t)('common.actions.back'),
         onClick: vi.fn()
       },
       {
         type: 'edit',
-        tooltip: t('common.actions.edit'),
+        tooltip: get(t)('common.actions.edit'),
         onClick: vi.fn(),
-        ariaLabel: t('actions.modifierCetElement')
+        ariaLabel: get(t)('actions.modifierCetElement')
       },
       {
         type: 'delete',
-        tooltip: t('common.actions.delete'),
+        tooltip: get(t)('common.actions.delete'),
         onClick: vi.fn(),
         disabled: true
       },
       {
         type: 'save',
-        tooltip: t('common.actions.save'),
+        tooltip: get(t)('common.actions.save'),
         onClick: vi.fn(),
         loading: true
       }
@@ -61,7 +62,7 @@ describe('ActionBar Accessibility Implementation', () => {
     });
 
     // Vérifier les labels spécifiques
-    expect(getAriaLabel(mockActions[0])).toBe(t('actions.retour')); // Utilise tooltip
+    expect(getAriaLabel(mockActions[0])).toBe(get(t)('actions.retour')); // Utilise tooltip
     expect(getAriaLabel(mockActions[1])).toBe('Modifier cet élément'); // Utilise ariaLabel custom
   });
 
@@ -181,7 +182,7 @@ describe('ActionBar Accessibility Implementation', () => {
     // Test avec ID personnalisé
     const customAction: ActionConfig = {
       type: 'edit',
-      tooltip: t('navigation.breadcrumbs.edit'),
+      tooltip: get(t)('navigation.breadcrumbs.edit'),
       onClick: vi.fn(),
       testId: 'custom-edit-button'
     };
@@ -193,7 +194,7 @@ describe('ActionBar Accessibility Implementation', () => {
   test('provides proper group structure for screen readers', () => {
     const groupAttributes = {
       role: 'group',
-      'aria-label': t('common.actions.availableActions'),
+      'aria-label': get(t)('common.actions.availableActions'),
       'data-test-id': 'action-bar'
     };
 
@@ -254,7 +255,7 @@ describe('ActionBar Accessibility Implementation', () => {
     // Action avec états multiples (disabled ET loading)
     const conflictedAction: ActionConfig = {
       type: 'save',
-      tooltip: t('common.save'),
+      tooltip: get(t)('common.save'),
       onClick: vi.fn(),
       disabled: true,
       loading: true

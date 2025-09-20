@@ -39,7 +39,7 @@
       designation: designationData?.designation || "",
       statut:
         designationData?.statut ||
-        (t("common.aDemarrer") as APNDesignationStatus),
+        ($t("common.aDemarrer") as APNDesignationStatus),
       dateObtention: designationData?.dateObtention
         ? designationData.dateObtention.split("T")[0]
         : "",
@@ -105,7 +105,7 @@
       });
       customerReferences = response.data || (response as any).items || [];
     } catch (error) {
-      customerReferencesError = t(
+      customerReferencesError = $t(
         "common.impossibleDeChargerLesReferencesClients",
       );
       customerReferences = [];
@@ -123,7 +123,7 @@
       });
       packagedOfferings = response.data || (response as any).items || [];
     } catch (error) {
-      packagedOfferingsError = t(
+      packagedOfferingsError = $t(
         "common.impossibleDeChargerLesOffresPackagees",
       );
       packagedOfferings = [];
@@ -137,11 +137,11 @@
 
     // Required fields
     if (!formData.nom.trim()) {
-      validationErrors.nom = t("forms.leNomDeLaDesignationEstRequis");
+      validationErrors.nom = $t("forms.leNomDeLaDesignationEstRequis");
     } else if (formData.nom.trim().length < 2) {
-      validationErrors.nom = t("forms.leNomDoitContenirAuMoins2Caracteres");
+      validationErrors.nom = $t("forms.leNomDoitContenirAuMoins2Caracteres");
     } else if (formData.nom.trim().length > 200) {
-      validationErrors.nom = t("forms.leNomNePeutPasDepasser200Caracteres");
+      validationErrors.nom = $t("forms.leNomNePeutPasDepasser200Caracteres");
     }
 
     if (!formData.type) {
@@ -149,7 +149,7 @@
     }
 
     if (!formData.designation) {
-      validationErrors.designation = t("common.laDesignationEstRequise");
+      validationErrors.designation = $t("common.laDesignationEstRequise");
     }
 
     if (!formData.statut) {
@@ -161,22 +161,22 @@
       const dateObtention = new Date(formData.dateObtention);
       const dateRenouvellement = new Date(formData.dateRenouvellement);
       if (dateRenouvellement <= dateObtention) {
-        validationErrors.dateRenouvellement = t(
+        validationErrors.dateRenouvellement = $t(
           "forms.laDateDeRenouvellementDoitEtrePosterieureALaDateDObtention",
         );
       }
     }
 
     // Validation logique du statut et des dates
-    if (formData.statut === t("common.passee") && !formData.dateObtention) {
-      validationErrors.dateObtention = t(
+    if (formData.statut === $t("common.passee") && !formData.dateObtention) {
+      validationErrors.dateObtention = $t(
         "forms.uneDateDObtentionEstRequisePourUneDesignationPassee",
       );
     }
 
     // Validation des références clients (maximum 4)
     if ((formData.customerReferenceIds || []).length > 4) {
-      validationErrors.customerReferenceIds = t(
+      validationErrors.customerReferenceIds = $t(
         "common.maximum4ReferencesClientsAutorisees",
       );
     }
@@ -383,7 +383,7 @@
         <div class="mt-2">
           <label class="input w-full">
             <span class="label w-64"
-              >Date d'obtention{#if formData.statut === t("common.passee")}*{/if}</span
+              >Date d'obtention{#if formData.statut === $t("common.passee")}*{/if}</span
             >
             <input
               id="dateObtention"
@@ -680,7 +680,8 @@
         {#if loading}
           <span class="loading loading-spinner loading-sm"></span>
         {/if}
-        {designation ? t("common.mettreAJour") : t("common.actions.create")} la désignation
+        {designation ? $t("common.mettreAJour") : $t("common.actions.create")} la
+        désignation
       </button>
     </div>
   {/if}

@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { get } from 'svelte/store';
 import { TabDataManager } from './tab-data-manager.service';
 import { SolutionMatrixService } from './solution-matrix.service';
 import { SwotService } from './swot.service';
 import type { SolutionMatrix, RoadmapConfig } from '$lib/types/solution-matrix';
 import type { SwotItem } from '$lib/types/domains.types';
-  import { t } from '$lib/i18n';
+import { t } from '$lib/i18n';
 
 // Mock des services
 vi.mock('./solution-matrix.service', () => ({
@@ -38,9 +39,9 @@ describe('TabDataManager', () => {
     id: 'matrix-123',
     version: 1,
     name: 'Test Matrix',
-    description: t('forms.testDescription'),
-    verticals: [t('common.clientA'), t('common.clientB')],
-    horizontals: [t('common.service1'), t('common.service2')],
+    description: get(t)('forms.testDescription'),
+    verticals: [get(t)('common.clientA'), get(t)('common.clientB')],
+    horizontals: [get(t)('common.service1'), get(t)('common.service2')],
     cells: [],
     status: 'draft',
     businessPlanId: 'bp-456',
@@ -109,7 +110,7 @@ describe('TabDataManager', () => {
     });
   });
 
-  describe(t('domains.getroadmapdata'), () => {
+  describe(get(t)('domains.getroadmapdata'), () => {
     it('should fetch roadmap data from matrix', async () => {
       mockSolutionMatrixService.getByBusinessPlanId.mockResolvedValueOnce(mockMatrix);
 

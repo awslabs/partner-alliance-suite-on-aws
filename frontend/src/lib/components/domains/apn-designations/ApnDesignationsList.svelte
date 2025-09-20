@@ -21,7 +21,7 @@
   import { packagedOfferingsService } from "$lib/services/packaged-offerings.service";
   import Icon from "$lib/components/ui/Icon.svelte";
   import Pagination from "$lib/components/ui/Pagination.svelte";
-  import { t } from "$lib/i18n";
+  import { _ } from "$lib/i18n";
 
   // Props pour la pagination
   export let pagination = {
@@ -261,7 +261,7 @@
         day: "numeric",
       });
     } catch (error) {
-      return t("common.forms.invalidDate");
+      return $_("common.forms.invalidDate");
     }
   }
 
@@ -328,7 +328,7 @@
               <th>Nom de la désignation</th>
               <th>Type</th>
               <th>Désignation</th>
-              <th>{t("common.forms.status")}</th>
+              <th>{$_("common.forms.status")}</th>
               <th>Réf. Client 1</th>
               <th>Réf. Client 2</th>
               <th>Réf. Client 3</th>
@@ -433,14 +433,14 @@
                     <a
                       href="/dashboard/apn-designations/{designation.id}/edit"
                       class="btn btn-ghost btn-xs"
-                      title={t("common.actions.edit")}
+                      title={$_("common.actions.edit")}
                     >
                       <Icon name="edit" size="sm" />
                     </a>
                     <button
                       class="btn btn-ghost btn-xs text-error"
                       on:click={() => handleDelete(designation)}
-                      title={t("common.actions.delete")}
+                      title={$_("common.actions.delete")}
                     >
                       <Icon name="trash" size="sm" />
                     </button>

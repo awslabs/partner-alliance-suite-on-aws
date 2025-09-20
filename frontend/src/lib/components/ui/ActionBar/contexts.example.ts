@@ -2,9 +2,10 @@
  * Exemples d'utilisation des fonctions utilitaires de contextes d'actions
  */
 
+import { get } from 'svelte/store';
 import { t } from '$lib/i18n';
 import {
-  createListActions,
+	createListActions,
 	createDetailActions,
 	createEditActions,
 	createAdvancedEditActions,
@@ -43,7 +44,7 @@ export function getBusinessPlanDetailActions(businessPlanId: string, deleteLoadi
 		},
 		async () => {
 			// Supprimer le business plan avec confirmation
-			if (confirm(t('actions.etesVousSurDeVouloirSupprimerCeBusinessPlan'))) {
+			if (confirm(get(t)('actions.etesVousSurDeVouloirSupprimerCeBusinessPlan'))) {
 				// Logique de suppression
 			}
 		},
@@ -59,7 +60,7 @@ export function getCustomerReferenceEditActions(hasUnsavedChanges: boolean, save
 		() => {
 			// Annuler avec vérification des modifications
 			if (hasUnsavedChanges) {
-				if (confirm(t('actions.vousAvezDesModificationsNonSauvegardeesVoulezVousVraimentAnnuler'))) {
+				if (confirm(get(t)('actions.vousAvezDesModificationsNonSauvegardeesVoulezVousVraimentAnnuler'))) {
 					window.history.back();
 				}
 			} else {
@@ -90,7 +91,7 @@ export function getNarrativeBlockActions(states: any = {}): any {
 	return createNarrativeActions(
 		async () => {
 			// Supprimer le narrative
-			if (confirm(t('actions.supprimerCeNarrativeEtToutesSesVersions'))) {
+			if (confirm(get(t)('actions.supprimerCeNarrativeEtToutesSesVersions'))) {
 			}
 		},
 		() => {
@@ -113,13 +114,13 @@ export function getCustomerReferenceContextActions(context: 'list' | 'detail' | 
 		onCreate: () => window.location.href = '/dashboard/customer-references/create',
 		onEdit: () => window.location.href = `/dashboard/customer-references/${referenceId}/edit`,
 		onDelete: async () => {
-			if (confirm(t('actions.supprimerCetteReferenceClient'))) {
+			if (confirm(get(t)('actions.supprimerCetteReferenceClient'))) {
 			}
 		},
 		onSave: async () => {
 		},
 		onCancel: () => {
-			if (confirm(t('actions.annulerLesModifications'))) {
+			if (confirm(get(t)('actions.annulerLesModifications'))) {
 				window.history.back();
 			}
 		}
@@ -141,13 +142,13 @@ export function getRoadmapActions(context: 'list' | 'detail' | 'edit' | 'create'
 		onCreate: () => window.location.href = `/dashboard/matrix/${matrixId}/roadmap/create`,
 		onEdit: () => window.location.href = `/dashboard/matrix/${matrixId}/roadmap/${roadmapId}/edit`,
 		onDelete: async () => {
-			if (confirm(t('actions.supprimerCetteRoadmap'))) {
+			if (confirm(get(t)('actions.supprimerCetteRoadmap'))) {
 			}
 		},
 		onSave: async () => {
 		},
 		onCancel: () => {
-			if (confirm(t('actions.annulerLesModifications'))) {
+			if (confirm(get(t)('actions.annulerLesModifications'))) {
 				window.history.back();
 			}
 		}
@@ -169,7 +170,7 @@ export function getSwotActions(context: 'edit' | 'advanced-edit', businessPlanId
 		onSave: async () => {
 		},
 		onCancel: () => {
-			if (confirm(t('actions.annulerLesModificationsDuSwot'))) {
+			if (confirm(get(t)('actions.annulerLesModificationsDuSwot'))) {
 				window.history.back();
 			}
 		}

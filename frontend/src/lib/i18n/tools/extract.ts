@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, extname } from 'path';
 import type { TranslationFile, TranslationContext } from '../types';
 import { SUPPORTED_LOCALES } from '../config';
-  import { t } from '$lib/i18n';
+import { t } from '$lib/i18n';
 
 /**
  * Interface pour une clé extraite du code
@@ -84,12 +84,12 @@ export class TranslationExtractor {
     // svelte-i18n patterns
     { pattern: /\$_\s*\(\s*['"`]([^'"`]+)['"`]/g, func: '$_' },
     { pattern: /\$t\s*\(\s*['"`]([^'"`]+)['"`]/g, func: '$t' },
-    
+
     // Script patterns
     { pattern: /_\s*\(\s*['"`]([^'"`]+)['"`]/g, func: '_' },
     { pattern: /t\s*\(\s*['"`]([^'"`]+)['"`]/g, func: 't' },
     { pattern: /translate\s*\(\s*['"`]([^'"`]+)['"`]/g, func: 'translate' },
-    
+
     // Template patterns avec interpolation
     { pattern: /\$_\s*\(\s*['"`]([^'"`]+)['"`]\s*,\s*\{([^}]+)\}/g, func: '$_' },
     { pattern: /\$t\s*\(\s*['"`]([^'"`]+)['"`]\s*,\s*\{([^}]+)\}/g, func: '$t' },
@@ -139,23 +139,23 @@ export class TranslationExtractor {
       // 1. Scanner tous les fichiers pour extraire les clés
       const files = this.getAllFiles(rootPath, extensions, excludeDirs);
       result.metadata.scannedFiles = files.length;
-      
+
       console.log(`📁 ${files.length} fichiers à scanner`);
 
       for (const file of files) {
         try {
           const extractedKeys = await this.extractKeysFromFile(file);
-          
+
           if (extractedKeys.length > 0) {
             result.extractedKeys.push(...extractedKeys);
             result.keysByFile[file] = extractedKeys;
-            
+
             // Compter les statistiques par fonction
             for (const key of extractedKeys) {
-              result.functionStats[key.translationFunction] = 
+              result.functionStats[key.translationFunction] =
                 (result.functionStats[key.translationFunction] || 0) + 1;
             }
-            
+
             console.log(`📄 ${file}: ${extractedKeys.length} clé(s) extraite(s)`);
           }
         } catch (error) {
@@ -168,7 +168,7 @@ export class TranslationExtractor {
       // 2. Charger les fichiers de traduction existants
       const translationFiles: Record<string, TranslationFile> = {};
       const supportedLocales = SUPPORTED_LOCALES.filter(l => l.enabled).map(l => l.code);
-      
+
       for (const locale of supportedLocales) {
         try {
           const filePath = join(localesPath, `${locale}.json`);
@@ -185,7 +185,7 @@ export class TranslationExtractor {
       if (Object.keys(translationFiles).length > 0) {
         const referenceLocale = Object.keys(translationFiles)[0];
         const existingKeys = this.getAllKeysFromTranslationFile(translationFiles[referenceLocale]);
-        
+
         for (const extractedKey of result.extractedKeys) {
           if (!existingKeys.has(extractedKey.key)) {
             result.missingKeys.push(extractedKey);
@@ -197,7 +197,7 @@ export class TranslationExtractor {
         // 4. Identifier les clés orphelines (si demandé)
         if (includeExisting) {
           const usedKeys = new Set(result.extractedKeys.map(k => k.key));
-          
+
           for (const existingKey of existingKeys) {
             if (!usedKeys.has(existingKey)) {
               result.orphanedKeys.push(existingKey);
@@ -209,9 +209,9 @@ export class TranslationExtractor {
       }
 
       result.metadata.extractionDuration = Date.now() - startTime;
-      
+
       console.log(`✅ Extraction terminée: ${result.totalKeys} clés extraites, ${result.missingKeys.length} manquantes`);
-      
+
       return result;
 
     } catch (error) {
@@ -256,7 +256,7 @@ export class TranslationExtractor {
 
     // Déterminer le contexte (template, script, ou attribut)
     let context: ExtractedKey['context'] = 'template';
-    
+
     if (line.includes('<script') || line.includes('</script>')) {
       context = 'script';
     } else if (line.includes('=') && (line.includes('"') || line.includes("'"))) {
@@ -268,11 +268,11 @@ export class TranslationExtractor {
       let match;
       // Réinitialiser le regex
       pattern.lastIndex = 0;
-      
+
       while ((match = pattern.exec(line)) !== null) {
         const key = match[1];
         const interpolationParams = match[2] ? this.parseInterpolationParams(match[2]) : undefined;
-        
+
         keys.push({
           key,
           file: filePath,
@@ -305,11 +305,11 @@ export class TranslationExtractor {
       let match;
       // Réinitialiser le regex
       pattern.lastIndex = 0;
-      
+
       while ((match = pattern.exec(line)) !== null) {
         const key = match[1];
         const interpolationParams = match[2] ? this.parseInterpolationParams(match[2]) : undefined;
-        
+
         keys.push({
           key,
           file: filePath,
@@ -331,11 +331,11 @@ export class TranslationExtractor {
    */
   private static parseInterpolationParams(paramsString: string): string[] {
     const params: string[] = [];
-    
+
     // Extraire les noms de paramètres (format: key: value)
     const paramPattern = /(\w+)\s*:/g;
     let match;
-    
+
     while ((match = paramPattern.exec(paramsString)) !== null) {
       params.push(match[1]);
     }
@@ -351,9 +351,9 @@ export class TranslationExtractor {
 
     for (const [key, value] of Object.entries(translationFile)) {
       if (key === 'meta') continue; // Ignorer les métadonnées
-      
+
       const fullKey = prefix ? `${prefix}.${key}` : key;
-      
+
       if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
         // Récursion pour les objets imbriqués
         const nestedKeys = this.getAllKeysFromTranslationFile(value as any, fullKey);
@@ -416,8 +416,8 @@ export class TranslationExtractor {
     // Ajouter les clés extraites
     for (const key of result.extractedKeys) {
       const status = result.missingKeys.some(mk => mk.key === key.key) ? 'MISSING' : 'EXISTS';
-      const params = key?.interpolationParams key.interpolationParams.join(';') : '';
-      
+      const params = key.interpolationParams ? key.interpolationParams.join(';') : '';
+
       const row = [
         `"${key.key}"`,
         `"${key.file}"`,
@@ -505,8 +505,8 @@ export class TranslationExtractor {
             </thead>
             <tbody>
                 ${Object.entries(result.functionStats)
-                  .sort(([,a], [,b]) => b - a)
-                  .map(([func, count]) => `
+        .sort(([, a], [, b]) => b - a)
+        .map(([func, count]) => `
                     <tr>
                         <td><span class="function-tag">${func}</span></td>
                         <td>${count}</td>
@@ -542,8 +542,8 @@ export class TranslationExtractor {
                   `).join('')}
             </tbody>
         </table>
-        ${result.missingKeys.length > 50 ? 
-          `<p><em>Affichage limité aux 50 premières clés manquantes. Total: ${result.missingKeys.length}</em></p>` : 
+        ${result.missingKeys.length > 50 ?
+          `<p><em>Affichage limité aux 50 premières clés manquantes. Total: ${result.missingKeys.length}</em></p>` :
           ''}
     </div>
     ` : ''}
@@ -554,9 +554,9 @@ export class TranslationExtractor {
         <p>Ces clés sont définies dans les fichiers de traduction mais ne sont pas utilisées dans le code.</p>
         <ul>
             ${result.orphanedKeys.slice(0, 30).map(key => `<li>${key}</li>`).join('')}
-            ${result.orphanedKeys.length > 30 ? 
-              `<li><em>... et ${result.orphanedKeys.length - 30} autres</em></li>` : 
-              ''}
+            ${result.orphanedKeys.length > 30 ?
+          `<li><em>... et ${result.orphanedKeys.length - 30} autres</em></li>` :
+          ''}
         </ul>
     </div>
     ` : ''}
@@ -573,25 +573,25 @@ export class TranslationExtractor {
             </thead>
             <tbody>
                 ${Object.entries(result.keysByFile)
-                  .sort(([,a], [,b]) => b.length - a.length)
-                  .slice(0, 20)
-                  .map(([file, keys]) => {
-                    const missingCount = keys.filter(k => 
-                      result.missingKeys.some(mk => mk.key === k.key)
-                    ).length;
-                    return `
+        .sort(([, a], [, b]) => b.length - a.length)
+        .slice(0, 20)
+        .map(([file, keys]) => {
+          const missingCount = keys.filter(k =>
+            result.missingKeys.some(mk => mk.key === k.key)
+          ).length;
+          return `
                       <tr>
                           <td title="${file}">${file.split('/').pop()}</td>
                           <td>${keys.length}</td>
                           <td>${missingCount > 0 ? `<span class="status-missing">${missingCount}</span>` : '0'}</td>
                       </tr>
                     `;
-                  }).join('')}
+        }).join('')}
             </tbody>
         </table>
-        ${Object.keys(result.keysByFile).length > 20 ? 
-          `<p><em>Affichage limité aux 20 premiers fichiers. Total: ${Object.keys(result.keysByFile).length}</em></p>` : 
-          ''}
+        ${Object.keys(result.keysByFile).length > 20 ?
+        `<p><em>Affichage limité aux 20 premiers fichiers. Total: ${Object.keys(result.keysByFile).length}</em></p>` :
+        ''}
     </div>
 </body>
 </html>`;

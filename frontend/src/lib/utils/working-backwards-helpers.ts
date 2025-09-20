@@ -1,6 +1,10 @@
 import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
 import { WorkingBackwardsPostItSortingService } from '$lib/services/working-backwards-postit-sorting.service';
-  import { t } from '$lib/i18n';
+import { t } from '$lib/i18n';
+import { get } from 'svelte/store';
+
+// Helper function to get translation
+const getTranslation = (key: string) => get(t)(key);
 
 /**
  * Utilitaires pour les composants Working Backwards
@@ -193,11 +197,11 @@ export function canConnectPostIts(sourcePostIt: WorkingBackwardsPostIt, targetPo
  */
 export function getQuestionLabel(question: string): string {
   const questionLabels: Record<string, string> = {
-    'customer': t('workingBackwards.customer'),
-    'problem': t('workingBackwards.problem'),
-    'big_idea': t('workingBackwards.bigIdea'),
-    'experience': t('workingBackwards.experience'),
-    'validation': t('workingBackwards.validation')
+    'customer': getTranslation('workingBackwards.customer'),
+    'problem': getTranslation('workingBackwards.problem'),
+    'big_idea': getTranslation('workingBackwards.bigIdea'),
+    'experience': getTranslation('workingBackwards.experience'),
+    'validation': getTranslation('workingBackwards.validation')
   };
   
   return questionLabels[question] || question;

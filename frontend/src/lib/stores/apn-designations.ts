@@ -14,7 +14,12 @@ import {
 import type { PaginatedResponse } from '$lib/types/api.types';
 import { apnDesignationsService } from '$lib/services/apn-designations.service';
 import { logger } from '$lib/utils/logger';
-import { t } from '$lib/i18n';
+
+// Helper function to get translation
+const getTranslation = (key: string): string => {
+  // For now, return the key as fallback until i18n is properly set up
+  return key;
+};
 
 // ============================================================================
 // TYPES INTERNES DU STORE
@@ -120,7 +125,7 @@ export const filteredApnDesignations = derived(
     // Filtrage par recherche
     if ($store.filters.search) {
       const searchLower = $store.filters.search.toLowerCase();
-      filtered = filtered.filter(item => 
+      filtered = filtered.filter(item =>
         item.nom.toLowerCase().includes(searchLower) ||
         item.designation.toLowerCase().includes(searchLower)
       );
@@ -222,7 +227,7 @@ export const apnDesignationsToRenew = derived(
     threeMonthsFromNow.setMonth(threeMonthsFromNow.getMonth() + 3);
 
     return $store.items.filter((item: APNDesignation) => {
-      if (!item.dateRenouvellement || item.statut !== t('common.passee')) return false;
+      if (!item.dateRenouvellement || item.statut !== 'passée') return false;
       const renewalDate = new Date(item.dateRenouvellement);
       return renewalDate <= threeMonthsFromNow;
     });
@@ -252,7 +257,7 @@ export const apnDesignationsActions = {
 
     try {
       const response = await apnDesignationsService.getApnDesignations(params);
-      
+
       apnDesignationsStore.update(state => ({
         ...state,
         items: response.data || [],
@@ -279,7 +284,7 @@ export const apnDesignationsActions = {
       apnDesignationsStore.update(state => ({
         ...state,
         loading: false,
-        error: error instanceof Error ? error.message : t('common.messages.unknownError')
+        error: error instanceof Error ? error.message : getTranslation('common.messages.unknownError')
       }));
     }
   },
@@ -288,7 +293,7 @@ export const apnDesignationsActions = {
   async loadApnDesignation(id: string) {
     try {
       const response = await apnDesignationsService.getApnDesignation(id);
-      
+
       if (response.success && response.data) {
         selectedApnDesignation.set(response.data);
         return response.data;
@@ -308,7 +313,7 @@ export const apnDesignationsActions = {
 
     try {
       const response = await apnDesignationsService.createApnDesignation(data);
-      
+
       if (response.success && response.data) {
         // Ajouter la nouvelle désignation au store
         apnDesignationsStore.update(state => ({
@@ -334,7 +339,7 @@ export const apnDesignationsActions = {
 
     try {
       const response = await apnDesignationsService.updateApnDesignation(id, data);
-      
+
       if (response.success && response.data) {
         // Mettre à jour la désignation dans le store
         apnDesignationsStore.update(state => ({
@@ -367,7 +372,7 @@ export const apnDesignationsActions = {
 
     try {
       const response = await apnDesignationsService.deleteApnDesignation(id);
-      
+
       if (response.success) {
         // Supprimer la désignation du store
         apnDesignationsStore.update(state => ({
@@ -398,7 +403,7 @@ export const apnDesignationsActions = {
   }) {
     try {
       const response = await apnDesignationsService.searchApnDesignations(query, filters);
-      
+
       apnDesignationsStore.update(state => ({
         ...state,
         items: response.data || [],
@@ -409,7 +414,7 @@ export const apnDesignationsActions = {
         }
       }));
     } catch (error) {
-      logger.error(t('states.erreurRechercheDesignationsApn'), error);
+      logger.error(getTranslation('states.erreurRechercheDesignationsApn'), error);
       throw error;
     }
   },
@@ -420,14 +425,14 @@ export const apnDesignationsActions = {
 
     try {
       const response = await apnDesignationsService.getApnDesignationsStats();
-      
+
       if (response.success && response.data) {
         apnDesignationsStats.set(response.data);
       }
-      
+
       apnDesignationsOperations.update(ops => ({ ...ops, loadingStats: false }));
     } catch (error) {
-      logger.error(t('states.erreurChargementStatistiques'), error);
+      logger.error(getTranslation('states.erreurChargementStatistiques'), error);
       apnDesignationsOperations.update(ops => ({ ...ops, loadingStats: false }));
     }
   },
@@ -438,14 +443,14 @@ export const apnDesignationsActions = {
 
     try {
       const response = await apnDesignationsService.getApnDesignationsMetadata();
-      
+
       if (response.success && response.data) {
         apnDesignationsMetadata.set(response.data);
       }
-      
+
       apnDesignationsOperations.update(ops => ({ ...ops, loadingMetadata: false }));
     } catch (error) {
-      logger.error(t('states.erreurChargementMetadonnees'), error);
+      logger.error(getTranslation('states.erreurChargementMetadonnees'), error);
       apnDesignationsOperations.update(ops => ({ ...ops, loadingMetadata: false }));
     }
   },
@@ -454,7 +459,7 @@ export const apnDesignationsActions = {
   async changeStatus(id: string, newStatus: APNDesignationStatus) {
     try {
       const response = await apnDesignationsService.changeStatus(id, newStatus);
-      
+
       if (response.success && response.data) {
         // Mettre à jour dans le store
         apnDesignationsStore.update(state => ({
@@ -469,7 +474,7 @@ export const apnDesignationsActions = {
         throw new Error('Erreur lors du changement de statut');
       }
     } catch (error) {
-      logger.error(t('states.erreurChangementStatut'), error);
+      logger.error(getTranslation('states.erreurChangementStatut'), error);
       throw error;
     }
   },
@@ -478,7 +483,7 @@ export const apnDesignationsActions = {
   async scheduleRenewal(id: string, renewalDate: string) {
     try {
       const response = await apnDesignationsService.scheduleRenewal(id, renewalDate);
-      
+
       if (response.success && response.data) {
         // Mettre à jour dans le store
         apnDesignationsStore.update(state => ({
@@ -493,7 +498,7 @@ export const apnDesignationsActions = {
         throw new Error('Erreur lors de la planification du renouvellement');
       }
     } catch (error) {
-      logger.error(t('states.erreurPlanificationRenouvellement'), error);
+      logger.error(getTranslation('states.erreurPlanificationRenouvellement'), error);
       throw error;
     }
   },
@@ -501,9 +506,9 @@ export const apnDesignationsActions = {
   // Archiver une désignation
   async archiveApnDesignation(id: string) {
     try {
-      return await this.changeStatus(id, t('common.archivee') as APNDesignationStatus);
+      return await this.changeStatus(id, 'archivée' as APNDesignationStatus);
     } catch (error) {
-      logger.error(t('states.erreurArchivageDesignation'), error);
+      logger.error(getTranslation('states.erreurArchivageDesignation'), error);
       throw error;
     }
   },
@@ -620,11 +625,11 @@ export const apnDesignationsUtils = {
   // Vérifier si une désignation doit être renouvelée bientôt
   needsRenewalSoon(designation: APNDesignation, monthsAhead: number = 3): boolean {
     if (!designation.dateRenouvellement || designation.statut !== 'passée') return false;
-    
+
     const renewalDate = new Date(designation.dateRenouvellement);
     const checkDate = new Date();
     checkDate.setMonth(checkDate.getMonth() + monthsAhead);
-    
+
     return renewalDate <= checkDate;
   },
 

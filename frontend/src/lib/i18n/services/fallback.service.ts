@@ -51,14 +51,14 @@ export const missingByLocale = derived(
   missingTranslations,
   ($missing) => {
     const byLocale: Record<string, MissingTranslation[]> = {};
-    
+
     $missing.forEach(translation => {
       if (!byLocale[translation.locale]) {
         byLocale[translation.locale] = [];
       }
       byLocale[translation.locale].push(translation);
     });
-    
+
     return byLocale;
   }
 );
@@ -120,7 +120,7 @@ export class FallbackService {
     context?: string
   ): Promise<FallbackResult> {
     const cacheKey = `${locale}:${key}:${JSON.stringify(values)}`;
-    
+
     // Vérifier le cache
     if (this.cache.has(cacheKey)) {
       return this.cache.get(cacheKey)!;
@@ -131,7 +131,7 @@ export class FallbackService {
     try {
       // Tenter de récupérer la traduction directement
       const directTranslation = await this.getDirectTranslation(key, locale, values);
-      
+
       if (directTranslation) {
         result = {
           value: directTranslation,
@@ -147,15 +147,15 @@ export class FallbackService {
 
       // Mettre en cache le résultat
       this.addToCache(cacheKey, result);
-      
+
       // Mettre à jour les statistiques
       this.updateStats(result.fallbackUsed);
-      
+
       return result;
 
     } catch (error) {
       console.error(`❌ Erreur lors de la résolution de la traduction ${key}:`, error);
-      
+
       // Fallback d'urgence
       result = {
         value: this.getEmergencyFallback(key),
@@ -164,7 +164,7 @@ export class FallbackService {
         originalLocale: locale,
         fallbackUsed: true
       };
-      
+
       this.updateStats(true);
       return result;
     }
@@ -179,18 +179,20 @@ export class FallbackService {
     values?: Record<string, any>
   ): Promise<string | null> {
     try {
-      // Importer dynamiquement le module de traduction
-      const { get } = await import('svelte-i18n');
-      const { _ } = get();
-      
+      // Importer la fonction de traduction depuis svelte-i18n
+      const { _ } = await import('svelte-i18n');
+
+      // Obtenir la fonction de traduction depuis le store
+      const translateFn = get(_);
+
       // Tenter de récupérer la traduction
-      const translation = _(key, { locale, values });
-      
+      const translation = translateFn(key, { locale, values });
+
       // Vérifier si la traduction est valide (pas la clé elle-même)
       if (translation && translation !== key && !translation.startsWith('Missing translation')) {
         return translation;
       }
-      
+
       return null;
     } catch (error) {
       console.warn(`⚠️ Erreur lors de la récupération directe de ${key}:`, error);
@@ -207,7 +209,7 @@ export class FallbackService {
     values?: Record<string, any>,
     context?: string
   ): Promise<FallbackResult> {
-    
+
     // Enregistrer la traduction manquante
     this.recordMissingTranslation(key, locale, context);
 
@@ -215,7 +217,7 @@ export class FallbackService {
     for (const strategy of this.strategies.sort((a, b) => a.priority - b.priority)) {
       try {
         const fallbackValue = await this.applyStrategy(strategy, key, locale, values);
-        
+
         if (fallbackValue) {
           return {
             value: fallbackValue,
@@ -249,7 +251,7 @@ export class FallbackService {
     locale: string,
     values?: Record<string, any>
   ): Promise<string | null> {
-    
+
     switch (strategy.type) {
       case 'locale':
         // Fallback vers une autre locale
@@ -264,7 +266,7 @@ export class FallbackService {
           const simplifiedKey = this.simplifyKey(key);
           if (simplifiedKey !== key) {
             return this.getDirectTranslation(simplifiedKey, locale, values) ||
-                   this.getDirectTranslation(simplifiedKey, I18N_CONFIG.fallbackLocale, values);
+              this.getDirectTranslation(simplifiedKey, I18N_CONFIG.fallbackLocale, values);
           }
         }
         break;
@@ -286,11 +288,11 @@ export class FallbackService {
     if (parts.length > 2) {
       return parts.slice(-2).join('.');
     }
-    
+
     // Si c'est déjà simple, essayer de trouver une clé commune
     if (parts.length === 2) {
       const [namespace, subkey] = parts;
-      
+
       // Essayer des clés communes
       const commonKeys = [
         `common.${subkey}`,
@@ -298,10 +300,10 @@ export class FallbackService {
         `common.states.${subkey}`,
         `common.messages.${subkey}`
       ];
-      
+
       return commonKeys[0]; // Retourner la première clé commune
     }
-    
+
     return key;
   }
 
@@ -312,15 +314,15 @@ export class FallbackService {
     switch (strategyValue) {
       case 'missing_translation':
         return `[${key}]`;
-      
+
       case 'key_name':
         // Extraire le nom de la clé et le formater
         const keyName = key.split('.').pop() || key;
         return keyName.charAt(0).toUpperCase() + keyName.slice(1);
-      
+
       case 'emergency':
         return this.getEmergencyFallback(key);
-      
+
       default:
         return strategyValue;
     }
@@ -333,13 +335,13 @@ export class FallbackService {
     // Extraire le dernier segment de la clé et le formater
     const segments = key.split('.');
     const lastSegment = segments[segments.length - 1];
-    
+
     // Convertir camelCase en mots séparés
     const formatted = lastSegment
       .replace(/([A-Z])/g, ' $1')
       .replace(/^./, str => str.toUpperCase())
       .trim();
-    
+
     return formatted || 'Texte non disponible';
   }
 
@@ -360,12 +362,12 @@ export class FallbackService {
       if (exists) return translations;
 
       const newTranslations = [...translations, missing];
-      
+
       // Limiter le nombre de traductions manquantes stockées
       if (newTranslations.length > this.maxMissingTranslations) {
         newTranslations.splice(0, newTranslations.length - this.maxMissingTranslations);
       }
-      
+
       return newTranslations;
     });
 
@@ -401,7 +403,7 @@ export class FallbackService {
       const keysToDelete = Array.from(this.cache.keys()).slice(0, Math.floor(this.maxCacheSize * 0.2));
       keysToDelete.forEach(k => this.cache.delete(k));
     }
-    
+
     this.cache.set(key, result);
   }
 
@@ -433,7 +435,7 @@ export class FallbackService {
     const missing = get(missingTranslations);
     const stats = get(fallbackStats);
     const byLocale = get(missingByLocale);
-    
+
     return {
       cache: {
         size: this.cache.size,

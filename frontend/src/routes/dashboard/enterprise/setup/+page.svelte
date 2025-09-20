@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { _ } from '$lib/i18n';
+  import { _ } from "$lib/i18n";
 
   import { onMount } from "svelte";
-  import { goto } from '$app/navigation';
+  import { goto } from "$app/navigation";
   import { page } from "$app/stores";
   import Icon from "$lib/components/ui/Icon.svelte";
   import PageHeader from "$lib/components/ui/PageHeader.svelte";
@@ -15,7 +15,6 @@
     UpdateEnterpriseRequest,
   } from "$lib/types/enterprise.types";
   import { logger } from "$lib/utils/logger";
-  import { t } from '$lib/i18n';
 
   // État de la page
   let saving: boolean = false;
@@ -63,7 +62,10 @@
         return;
       }
     } catch (err) {
-      logger.warn(t('states.erreurVerificationEntrepriseExistante'), err as Error);
+      logger.warn(
+        $_("states.erreurVerificationEntrepriseExistante"),
+        err as Error,
+      );
     }
   });
 
@@ -78,12 +80,12 @@
       error = null;
 
       const formData = event.detail;
-      logger.debug(t('common.creationEntreprise'), { name: formData.name });
+      logger.debug($_("common.creationEntreprise"), { name: formData.name });
 
       // Sauvegarder l'entreprise
       await enterpriseService.saveEnterprise(formData);
 
-      logger.info(t('states.entrepriseCreeeAvecSucces'));
+      logger.info($_("states.entrepriseCreeeAvecSucces"));
 
       // Gérer la redirection de retour si applicable
       if (returnUrl) {
@@ -95,8 +97,8 @@
       // Sinon, rediriger vers la page principale
       await goto("/dashboard/enterprise");
     } catch (err: any) {
-      logger.error(t('states.erreurCreationEntreprise'), err);
-      error = err.message || t('states.erreurLorsDeLaCreation');
+      logger.error($_("states.erreurCreationEntreprise"), err);
+      error = err.message || $_("states.erreurLorsDeLaCreation");
     } finally {
       saving = false;
     }
@@ -117,7 +119,7 @@
     event: CustomEvent<{ companyName: string; data: any }>,
   ): void {
     const { companyName, data } = event.detail;
-    logger.info(t('common.prePeuplementIaReussi'), {
+    logger.info($_("common.prePeuplementIaReussi"), {
       companyName,
       fieldsCount: Object.keys(data).length,
     });
@@ -228,7 +230,7 @@
           responseData: response.data,
         });
 
-        logger.info(t('common.prePeuplementIaGlobalReussi'), {
+        logger.info($_("common.prePeuplementIaGlobalReussi"), {
           companyName: companyNameForAI,
           fieldsCount: prefilledData.aiGeneratedFields.length,
           foundFields: aiFoundFields,
@@ -236,21 +238,19 @@
         });
       } else {
         error =
-          response.error || t('states.aucuneInformationTrouveePourCetteEntreprise');
+          response.error ||
+          $_("states.aucuneInformationTrouveePourCetteEntreprise");
       }
     } catch (err: any) {
-      logger.error(t('states.erreurPrePeuplementIaGlobal'), err);
-      error = err.message || t('states.erreurLorsDuPrePeuplementIa');
+      logger.error($_("states.erreurPrePeuplementIaGlobal"), err);
+      error = err.message || $_("states.erreurLorsDuPrePeuplementIa");
     } finally {
       globalAILoading = false;
     }
   }
 
-
-
   // Auto-generated variable declarations to fix TypeScript errors
   let loading: boolean = false;
-
 </script>
 
 <svelte:head>
@@ -283,7 +283,11 @@
         <h3 class="font-bold">Titre</h3>
         <div class="text-xs">{error}</div>
       </div>
-      <button class="btn btn-sm btn-ghost" on:click={() =>  (error = null)} aria-label="Action">
+      <button
+        class="btn btn-sm btn-ghost"
+        on:click={() => (error = null)}
+        aria-label="Action"
+      >
         <Icon name="x" size="xs" />
       </button>
     </div>
@@ -314,16 +318,17 @@
               id="company-name-ai"
               type="text"
               class="input input-bordered join-item flex-1"
-              placeholder={t('forms.nomDeVotreEntreprise')}
+              placeholder={$_("forms.nomDeVotreEntreprise")}
               bind:value={companyNameForAI}
               on:input={handleCompanyNameChange}
             />
 
-            <button 
+            <button
               class="btn btn-primary join-item gap-2 shadow-none"
               on:click={handleGlobalAIPopulate}
               disabled={!canUseGlobalAI || globalAILoading}
-              aria-label="Générer avec IA globale">
+              aria-label="Générer avec IA globale"
+            >
               {#if globalAILoading}
                 <span class="loading loading-spinner loading-sm"></span>
                 Génération...
@@ -348,9 +353,9 @@
             modifier selon vos besoins.
           </div>
         </div>
-        <button 
+        <button
           class="btn btn-sm btn-ghost"
-          on:click={() =>  (showAIMessage = false)} 
+          on:click={() => (showAIMessage = false)}
           aria-label="Fermer le message"
         >
           <Icon name="x" size="xs" />

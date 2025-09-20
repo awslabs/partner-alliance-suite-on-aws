@@ -1,22 +1,22 @@
 <script lang="ts">
-  import { onMount, onDestroy } from 'svelte';
-  import { page } from '$app/stores';
-  import { goto } from '$app/navigation';
-  import type { APNDesignation } from '$lib/types/domains.types';
-  import { 
+  import { onMount, onDestroy } from "svelte";
+  import { page } from "$app/stores";
+  import { goto } from "$app/navigation";
+  import type { APNDesignation } from "$lib/types/domains.types";
+  import {
     selectedApnDesignation,
-    apnDesignationsActions, 
-    apnDesignationsOperations 
-  } from '$lib/stores/apn-designations';
-  import { 
+    apnDesignationsActions,
+    apnDesignationsOperations,
+  } from "$lib/stores/apn-designations";
+  import {
     APN_DESIGNATION_TYPES,
-    APN_DESIGNATION_STATUSES
-  } from '$lib/types/domains.types';
-  import Icon from '$lib/components/ui/Icon.svelte';
-  import PageHeader from '$lib/components/ui/PageHeader.svelte';
-  import { createDetailActions } from '$lib/components/ui/ActionBar/contexts';
+    APN_DESIGNATION_STATUSES,
+  } from "$lib/types/domains.types";
+  import Icon from "$lib/components/ui/Icon.svelte";
+  import PageHeader from "$lib/components/ui/PageHeader.svelte";
+  import { createDetailActions } from "$lib/components/ui/ActionBar/contexts";
   import { logger } from "$lib/utils/logger";
-  import { t } from '$lib/i18n';
+  import { t } from "$lib/i18n";
 
   // État local
   let designation: APNDesignation | null = null;
@@ -44,7 +44,7 @@
 
   // Recharger les données quand l'ID change (navigation)
   $: if (designationId) {
-    logger.debug(t('states.rechargementDeLaDesignation'), { designationId });
+    logger.debug($t("states.rechargementDeLaDesignation"), { designationId });
     loadDesignation(designationId);
   }
 
@@ -60,8 +60,11 @@
       error = null;
       await apnDesignationsActions.loadApnDesignation(designationId);
     } catch (err) {
-      logger.error(t('states.erreurChargementDesignation'), err);
-      error = err instanceof Error ? err.message : t('states.erreurLorsDuChargementDeLaDesignation');
+      logger.error($t("states.erreurChargementDesignation"), err);
+      error =
+        err instanceof Error
+          ? err.message
+          : $t("states.erreurLorsDuChargementDeLaDesignation");
     } finally {
       loading = false;
     }
@@ -69,7 +72,7 @@
 
   // Actions
   const handleBack = () => {
-    goto('/dashboard/apn-designations');
+    goto("/dashboard/apn-designations");
   };
 
   const handleEdit = () => {
@@ -83,17 +86,20 @@
 
   const handleDelete = async () => {
     if (!designation) return;
-    
-    const confirmed = confirm(`Êtes-vous sûr de vouloir supprimer la désignation "${designation.nom}" ?`);
-    
+
+    const confirmed = confirm(
+      `Êtes-vous sûr de vouloir supprimer la désignation "${designation.nom}" ?`,
+    );
+
     if (confirmed) {
       deleteLoading = true;
       try {
         await apnDesignationsActions.deleteApnDesignation(designation.id);
-        goto('/dashboard/apn-designations');
+        goto("/dashboard/apn-designations");
       } catch (err) {
-        logger.error(t('states.erreurSuppression'), err);
-        error = err instanceof Error ? err.message : 'Erreur lors de la suppression';
+        logger.error($t("states.erreurSuppression"), err);
+        error =
+          err instanceof Error ? err.message : "Erreur lors de la suppression";
       } finally {
         deleteLoading = false;
       }
@@ -101,73 +107,75 @@
   };
 
   // Configuration des actions pour le contexte détails
-  $: actions = createDetailActions(
-    handleBack,
-    handleEdit,
-    handleDelete,
-    { deleteLoading }
-  );
+  $: actions = createDetailActions(handleBack, handleEdit, handleDelete, {
+    deleteLoading,
+  });
 
   // Configuration du breadcrumb
   $: breadcrumbItems = [
-    { label: 'Dashboard', href: '/dashboard' },
-    { label: t('common.designationsApn'), href: '/dashboard/apn-designations' },
-    { 
-      label: designation 
-        ? designation.nom 
-        : t('common.detail') 
-    }
+    { label: "Dashboard", href: "/dashboard" },
+    {
+      label: $t("common.designationsApn"),
+      href: "/dashboard/apn-designations",
+    },
+    {
+      label: designation ? designation.nom : $t("common.detail"),
+    },
   ];
 
   // Utilitaires d'affichage
   function getStatusLabel(status: string): string {
-    const statusConfig = APN_DESIGNATION_STATUSES.find(s => s.value === status);
+    const statusConfig = APN_DESIGNATION_STATUSES.find(
+      (s) => s.value === status,
+    );
     return statusConfig?.label || status;
   }
 
   function getStatusBadgeClass(status: string): string {
-    const statusConfig = APN_DESIGNATION_STATUSES.find(s => s.value === status);
-    const color = statusConfig?.color || 'gray';
-    
+    const statusConfig = APN_DESIGNATION_STATUSES.find(
+      (s) => s.value === status,
+    );
+    const color = statusConfig?.color || "gray";
+
     const colorMap: Record<string, string> = {
-      gray: 'alert-info',
-      blue: 'alert-info',
-      yellow: 'alert-warning',
-      green: 'alert-success',
-      red: 'alert-error'
+      gray: "alert-info",
+      blue: "alert-info",
+      yellow: "alert-warning",
+      green: "alert-success",
+      red: "alert-error",
     };
-    
-    return colorMap[color] || 'alert-info';
+
+    return colorMap[color] || "alert-info";
   }
 
   function getTypeLabel(type: string): string {
-    const typeConfig = APN_DESIGNATION_TYPES.find(t => t.value === type);
+    const typeConfig = APN_DESIGNATION_TYPES.find((t) => t.value === type);
     return typeConfig?.label || type;
   }
 
   function formatDate(dateString?: string): string {
     try {
-      if (!dateString) return t('common.forms.noDate');
+      if (!dateString) return $t("common.forms.noDate");
       return new Date(dateString).toLocaleDateString();
     } catch (error) {
-      return t('common.forms.invalidDate');
+      return $t("common.forms.invalidDate");
     }
   }
-
-
-
-
 </script>
 
 <svelte:head>
   <title>
-    {designation ? `${designation.nom} - Désignations APN` : 'Désignation APN'} - Partner Alliance Suite on AWS
+    {designation ? `${designation.nom} - Désignations APN` : "Désignation APN"} -
+    Partner Alliance Suite on AWS
   </title>
-  <meta name="description" content={t('common.detailsDUneDesignationAwsPartnerNetwork')} />
+  <meta
+    name="description"
+    content={$t("common.detailsDUneDesignationAwsPartnerNetwork")}
+  />
 </svelte:head>
 
-<PageHeader 
-  title={t('common.detailsDeLaDesignationApn')}
+<PageHeader
+  title={$t("common.detailsDeLaDesignationApn")}
   {actions}
   {breadcrumbItems}
 />
@@ -177,7 +185,9 @@
   {#if loading}
     <div class="flex flex-col items-center justify-center py-12">
       <span class="loading loading-spinner loading-lg"></span>
-      <p class="mt-4 text-base-content/70">Chargement de la désignation APN...</p>
+      <p class="mt-4 text-base-content/70">
+        Chargement de la désignation APN...
+      </p>
     </div>
   {:else if error}
     <div class="error-container">
@@ -188,13 +198,17 @@
         </div>
       </div>
       <div class="error-actions">
-        <button class="btn btn-outline" on:click={handleBack} aria-label="Retour à la liste">
+        <button
+          class="btn btn-outline"
+          on:click={handleBack}
+          aria-label="Retour à la liste"
+        >
           <Icon name="arrow-left" size="sm" />
           Retour à la liste
         </button>
-        <button 
+        <button
           class="btn btn-primary"
-          on:click={() => loadDesignation(designationId)} 
+          on:click={() => loadDesignation(designationId)}
           aria-label="Réessayer"
         >
           Réessayer
@@ -224,7 +238,12 @@
       </div>
 
       <!-- Statut de la désignation -->
-      <div role="alert" class="mt-8 mx-auto w-1/3 alert {getStatusBadgeClass(designation.statut)}">
+      <div
+        role="alert"
+        class="mt-8 mx-auto w-1/3 alert {getStatusBadgeClass(
+          designation.statut,
+        )}"
+      >
         <span>{getStatusLabel(designation.statut)}</span>
       </div>
 
@@ -250,7 +269,11 @@
                 <tr>
                   <td></td>
                   <td>
-                    <div class="badge {getStatusBadgeClass(designation.statut).replace('alert-', 'badge-')} badge-sm">
+                    <div
+                      class="badge {getStatusBadgeClass(
+                        designation.statut,
+                      ).replace('alert-', 'badge-')} badge-sm"
+                    >
                       {getStatusLabel(designation.statut)}
                     </div>
                   </td>
@@ -272,7 +295,9 @@
                   <td class="w-1/3">Date d'obtention</td>
                   <td>
                     {#if designation.dateObtention}
-                      <span class="font-medium">{formatDate(designation.dateObtention)}</span>
+                      <span class="font-medium"
+                        >{formatDate(designation.dateObtention)}</span
+                      >
                     {:else}
                       <span class="text-base-content/50"></span>
                     {/if}
@@ -282,7 +307,9 @@
                   <td>Date de renouvellement</td>
                   <td>
                     {#if designation.dateRenouvellement}
-                      <span class="font-medium">{formatDate(designation.dateRenouvellement)}</span>
+                      <span class="font-medium"
+                        >{formatDate(designation.dateRenouvellement)}</span
+                      >
                     {:else}
                       <span class="text-base-content/50"></span>
                     {/if}
@@ -336,8 +363,6 @@
           </div>
         </div>
       </div>
-
-
     </div>
   {:else}
     <div class="not-found-container">
@@ -347,7 +372,11 @@
         </div>
         <h3>Désignation APN non trouvée</h3>
         <p>La désignation APN demandée n'existe pas ou a été supprimée.</p>
-        <button class="btn btn-primary" on:click={handleBack} aria-label="Retour à la liste">
+        <button
+          class="btn btn-primary"
+          on:click={handleBack}
+          aria-label="Retour à la liste"
+        >
           Retour à la liste
         </button>
       </div>

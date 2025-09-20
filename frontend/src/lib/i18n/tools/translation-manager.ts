@@ -9,7 +9,6 @@ import type { TranslationFile, TranslationContext, TranslationKeyRegistry } from
 import { SUPPORTED_LOCALES } from '../config';
 import { TranslationValidator } from './validate';
 import { TranslationAuditor, type HardcodedText } from './audit';
-  import { t } from '$lib/i18n';
 
 /**
  * Interface pour les options de génération de clés
@@ -102,8 +101,8 @@ export class TranslationManager {
     if (!registry) return false;
 
     const supportedLocales = SUPPORTED_LOCALES.filter(l => l.enabled).map(l => l.code);
-    return supportedLocales.every(locale => 
-      registry.translations[locale] && 
+    return supportedLocales.every(locale =>
+      registry.translations[locale] &&
       registry.translations[locale].trim() !== ''
     );
   }
@@ -146,7 +145,7 @@ export class TranslationManager {
       // 1. Effectuer l'audit pour identifier les textes codés en dur
       console.log('🔍 Audit des textes codés en dur...');
       const auditReport = await TranslationAuditor.auditProject(auditPath);
-      
+
       if (auditReport.totalTexts === 0) {
         console.log('✅ Aucun texte codé en dur détecté');
         result.duration = Date.now() - startTime;
@@ -157,10 +156,10 @@ export class TranslationManager {
 
       // 2. Charger les fichiers de traduction existants
       const translationFiles: Record<string, TranslationFile> = {};
-      
+
       for (const locale of targetLocales) {
         const filePath = join(localesPath, `${locale}.json`);
-        
+
         try {
           if (existsSync(filePath)) {
             const content = readFileSync(filePath, 'utf-8');
@@ -180,7 +179,7 @@ export class TranslationManager {
       // 3. Générer les templates de traduction
       console.log('🏗️ Génération des templates de traduction...');
       const templates = this.generateTranslationTemplates(auditReport);
-      
+
       console.log(`📝 ${templates.length} templates générés`);
 
       // 4. Intégrer les nouvelles clés dans les fichiers
@@ -199,7 +198,7 @@ export class TranslationManager {
 
         for (const template of templates) {
           const keyExists = this.keyExistsInFile(translationFiles[locale], template.key);
-          
+
           if (!keyExists) {
             // Ajouter la nouvelle clé
             this.addKeyToFile(translationFiles[locale], template, locale);
@@ -228,7 +227,7 @@ export class TranslationManager {
         // Mettre à jour les métadonnées du fichier
         if (fileModified) {
           this.updateFileMetadata(translationFiles[locale], locale);
-          
+
           // Sauvegarder le fichier si demandé
           if (autoSave && !dryRun) {
             writeFileSync(filePath, JSON.stringify(translationFiles[locale], null, 2), 'utf-8');
@@ -242,16 +241,16 @@ export class TranslationManager {
       if (!dryRun && result.modifiedFiles.length > 0) {
         console.log('✅ Validation des fichiers modifiés...');
         const validationReport = await TranslationValidator.validateAll(localesPath);
-        
+
         if (validationReport.errors.length > 0) {
           result.warnings.push(`${validationReport.errors.length} erreurs de validation détectées après génération`);
         }
       }
 
       result.duration = Date.now() - startTime;
-      
+
       console.log(`✅ Génération terminée: ${result.newKeysCount} nouvelles clés, ${result.updatedKeys.length} clés mises à jour`);
-      
+
       return result;
 
     } catch (error) {
@@ -341,7 +340,7 @@ export class TranslationManager {
    */
   private static estimateMaxLength(text: string, elementType?: string): number {
     const currentLength = text.length;
-    
+
     switch (elementType) {
       case 'title':
         return Math.max(currentLength, 60);
@@ -380,14 +379,14 @@ export class TranslationManager {
       'Précédent': 'Previous',
       'Fermer': 'Close',
       'Ouvrir': 'Open',
-      
+
       // États
       'Chargement...': 'Loading...',
       'Erreur': 'Error',
       'Succès': 'Success',
       'Terminé': 'Completed',
       'En cours': 'In Progress',
-      
+
       // Formulaires
       'Nom': 'Name',
       'Titre': 'Title',
@@ -395,7 +394,7 @@ export class TranslationManager {
       'Date': 'Date',
       'Statut': 'Status',
       'Type': 'Type',
-      
+
       // Navigation
       'Accueil': 'Home',
       'Tableau de bord': 'Dashboard',
@@ -469,9 +468,14 @@ export class TranslationManager {
 
     // Ajouter la valeur finale
     const finalKey = parts[parts.length - 1];
-    const value = locale === 'fr' ? template.defaultValue : 
-                  template?.suggestions.[locale] || `[TO_TRANSLATE] ${template.defaultValue}`;
-    
+    let value: string;
+
+    if (locale === 'fr') {
+      value = template.defaultValue;
+    } else {
+      value = (template.suggestions && template.suggestions[locale]) || `[TO_TRANSLATE] ${template.defaultValue}`;
+    }
+
     current[finalKey] = value;
   }
 
@@ -512,7 +516,7 @@ export class TranslationManager {
 
     for (const [key, value] of Object.entries(obj)) {
       if (key === 'meta') continue; // Ignorer les métadonnées
-      
+
       if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
         count += this.countAllKeys(value, prefix ? `${prefix}.${key}` : key);
       } else {
@@ -531,7 +535,7 @@ export class TranslationManager {
 
     for (const [key, value] of Object.entries(obj)) {
       if (key === 'meta') continue; // Ignorer les métadonnées
-      
+
       if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
         count += this.countTranslatedKeys(value, prefix ? `${prefix}.${key}` : key);
       } else if (typeof value === 'string' && value.trim() !== '' && !value.startsWith('[TO_TRANSLATE]')) {

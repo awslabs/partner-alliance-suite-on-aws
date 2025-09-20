@@ -24,7 +24,11 @@ import TestI18nComponent from '../components/TestI18nComponent.svelte';
 import TestFormComponent from '../components/TestFormComponent.svelte';
 import TestNavigationComponent from '../components/TestNavigationComponent.svelte';
 import TestAccessibilityComponent from '../components/TestAccessibilityComponent.svelte';
-  import { t } from '$lib/i18n';
+import { t } from '$lib/i18n';
+import { get } from 'svelte/store';
+
+// Helper function to get translation
+const getTranslation = (key: string) => get(t)(key);
 
 // Mock du localStorage
 const localStorageMock = {
@@ -116,7 +120,7 @@ describe('Tests d\'Accessibilité I18n', () => {
     cleanup();
   });
 
-  describe(t('forms.1AriaLabelsEtDescriptionsTraduites'), () => {
+  describe(getTranslation('forms.1AriaLabelsEtDescriptionsTraduites'), () => {
     
     it('should translate aria-labels when language changes', async () => {
       const component = render(TestAccessibilityComponent, {
@@ -432,7 +436,7 @@ describe('Tests d\'Accessibilité I18n', () => {
     });
   });
 
-  describe(t('common.4ContrasteEtLisibilite'), () => {
+  describe(getTranslation('common.4ContrasteEtLisibilite'), () => {
     
     it('should maintain adequate color contrast in both languages', async () => {
       const component = render(TestI18nComponent, {
@@ -617,7 +621,7 @@ describe('Tests d\'Accessibilité I18n', () => {
     });
   });
 
-  describe(t('common.6SelecteurDeLangueAccessible'), () => {
+  describe(getTranslation('common.6SelecteurDeLangueAccessible'), () => {
     
     it('should provide accessible language selector', async () => {
       const component = render(TestI18nComponent, {
@@ -753,7 +757,7 @@ describe('Tests d\'Accessibilité I18n', () => {
     });
   });
 
-  describe(t('common.8TestsDeRegressionD') + 'accessibilité', () => {
+  describe(getTranslation('common.8TestsDeRegressionD') + 'accessibilité', () => {
     
     it('should maintain accessibility after multiple language switches', async () => {
       const component = render(TestFormComponent, {

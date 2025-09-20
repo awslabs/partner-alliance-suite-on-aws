@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { SolutionMatrixService } from './solution-matrix.service';
 import { apiService } from './api.service';
 import type { SolutionMatrix, CreateSolutionMatrixRequest } from '$lib/types/solution-matrix';
-  import { t } from '$lib/i18n';
 
 // Mock du service API
 vi.mock('./api.service', () => ({
@@ -18,7 +17,7 @@ vi.mock('./api.service', () => ({
 
 const mockApiService = apiService as any;
 
-describe(t('common.solutionmatrixservice'), () => {
+describe('SolutionMatrixService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -27,9 +26,9 @@ describe(t('common.solutionmatrixservice'), () => {
     id: 'matrix-123',
     version: 1,
     name: 'Test Matrix',
-    description: t('forms.testDescription'),
-    verticals: [t('common.clientA'), t('common.clientB')],
-    horizontals: [t('common.service1'), t('common.service2')],
+    description: 'Test Description',
+    verticals: ['Client A', 'Client B'],
+    horizontals: ['Service 1', 'Service 2'],
     cells: [],
     status: 'draft',
     businessPlanId: 'bp-456',
@@ -37,7 +36,7 @@ describe(t('common.solutionmatrixservice'), () => {
     updatedAt: '2024-01-01T00:00:00.000Z'
   };
 
-  describe(t('domains.businessPlanIntegrationMethods'), () => {
+  describe('Business Plan Integration Methods', () => {
     describe('getByBusinessPlanId', () => {
       it('should retrieve matrix for business plan successfully', async () => {
         mockApiService.get.mockResolvedValueOnce({ 
@@ -84,9 +83,9 @@ describe(t('common.solutionmatrixservice'), () => {
       it('should create matrix with business plan association', async () => {
         const createRequest: CreateSolutionMatrixRequest = {
           name: 'New Matrix',
-          description: t('forms.newDescription'),
-          verticals: [t('common.clientA')],
-          horizontals: [t('common.service1')],
+          description: 'New Description',
+          verticals: ['Client A'],
+          horizontals: ['Service 1'],
           status: 'draft'
         };
 

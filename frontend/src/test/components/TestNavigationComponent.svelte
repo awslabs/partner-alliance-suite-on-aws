@@ -1,6 +1,10 @@
 <script lang="ts">
   import { _, t } from '$lib/i18n';
   import { createEventDispatcher } from 'svelte';
+  import { get } from 'svelte/store';
+  
+  // Helper function to get translation
+  const getTranslation = (key: string) => get(t)(key);
 
   export let currentRoute = '/dashboard';
   export let breadcrumbs: Array<{key: string, href: string | null}> = [];
@@ -65,7 +69,7 @@
 
   <!-- Breadcrumbs -->
   {#if breadcrumbs.length > 0}
-    <nav class="breadcrumbs" aria-label={t('common.filDAriane')}>
+    <nav class="breadcrumbs" aria-label={getTranslation('common.filDAriane')}>
       <ol>
         {#each breadcrumbs as crumb, index}
           <li>
@@ -160,7 +164,7 @@
   <!-- Informations de contexte -->
   <div class="context-info">
     <p>
-      <strong>{$_('navigation.currentPage', { default: t('navigation.currentPage') })}:</strong>
+      <strong>{$_('navigation.currentPage', { default: getTranslation('navigation.currentPage') })}:</strong>
       {$_(getPageTitle(currentRoute))}
     </p>
     <p>

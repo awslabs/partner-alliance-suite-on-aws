@@ -4,6 +4,10 @@
   import { BusinessPlanService } from '$lib/services/business-plan.service';
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
+  import { get } from 'svelte/store';
+  
+  // Helper function to get translation
+  const getTranslation = (key: string) => get(t)(key);
   
   // Props pour contrôler les différents modes de test
   export let showLanguageSelector: boolean = false;
@@ -58,14 +62,14 @@
 {#if showLanguageSelector}
   <div class="language-selector">
     <label for="language-select">
-      {$_('common.language', { default: t('common.language') })}:
+      {$_('common.language', { default: getTranslation('common.language') })}:
     </label>
     <select 
       id="language-select"
       bind:value={currentLocale}
       on:change={handleLanguageChange}
       role="combobox"
-      aria-label={t('common.selectionDeLangue')}
+      aria-label={getTranslation('common.selectionDeLangue')}
     >
       {#each getAvailableLocales() as localeConfig}
         <option value={localeConfig.code}>

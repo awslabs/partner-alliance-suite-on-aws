@@ -8,7 +8,6 @@
 import { writeFileSync } from 'fs';
 import { join } from 'path';
 import { TranslationAuditor } from '../audit';
-  import { t } from '$lib/i18n';
 
 interface AuditCliOptions {
   rootPath?: string;
@@ -17,7 +16,7 @@ interface AuditCliOptions {
   verbose?: boolean;
 }
 
-async function runAudit(...args: any[]): any {
+async function runAudit(options: AuditCliOptions = {}): Promise<void> {
   const {
     rootPath = 'frontend/src',
     output,

@@ -7,7 +7,6 @@
 
 import { writeFileSync } from 'fs';
 import { TranslationValidator } from '../validate';
-  import { t } from '$lib/i18n';
 
 interface ValidateCliOptions {
   localesPath?: string;
@@ -17,7 +16,7 @@ interface ValidateCliOptions {
   locale?: string;
 }
 
-async function runValidation(...args: any[]): any {
+async function runValidation(options: ValidateCliOptions): Promise<void> {
   const {
     localesPath = 'src/lib/i18n/locales',
     output,
@@ -34,14 +33,14 @@ async function runValidation(...args: any[]): any {
     }
 
     let report;
-    
+
     if (locale) {
       // Validation d'une langue spécifique
       console.log(`🔍 Validation de la langue ${locale}...`);
       // Pour l'instant, on utilise validateAll et on filtre
       // TODO: Implémenter validateLocale standalone
       report = await TranslationValidator.validateAll(localesPath);
-      
+
       // Filtrer les résultats pour la langue spécifiée
       report.errors = report.errors.filter(e => !e.locale || e.locale === locale);
       report.warnings = report.warnings.filter(w => !w.locale || w.locale === locale);
@@ -72,7 +71,7 @@ async function runValidation(...args: any[]): any {
     if (Object.keys(report.summary.errorsByType).length > 0) {
       console.log('\n🏷️ Erreurs par type:');
       Object.entries(report.summary.errorsByType)
-        .sort(([,a], [,b]) => b - a)
+        .sort(([, a], [, b]) => b - a)
         .forEach(([type, count]) => {
           console.log(`   ${type}: ${count}`);
         });
@@ -85,7 +84,7 @@ async function runValidation(...args: any[]): any {
         report.errors.slice(0, 10).forEach((error, index) => {
           console.log(`   ${index + 1}. [${error.type}] ${error.key} (${error.locale || 'global'}): ${error.message}`);
         });
-        
+
         if (report.errors.length > 10) {
           console.log(`   ... et ${report.errors.length - 10} autres erreurs`);
         }
@@ -96,7 +95,7 @@ async function runValidation(...args: any[]): any {
         report.warnings.slice(0, 5).forEach((warning, index) => {
           console.log(`   ${index + 1}. [${warning.type}] ${warning.key} (${warning.locale || 'global'}): ${warning.message}`);
         });
-        
+
         if (report.warnings.length > 5) {
           console.log(`   ... et ${report.warnings.length - 5} autres avertissements`);
         }
@@ -125,10 +124,10 @@ async function runValidation(...args: any[]): any {
 
     // Recommandations
     console.log('\n💡 Recommandations:');
-    
+
     if (report.errors.length > 0) {
       console.log('   ❌ Corrigez les erreurs critiques en priorité');
-      
+
       // Recommandations spécifiques par type d'erreur
       const errorTypes = Object.keys(report.summary.errorsByType);
       if (errorTypes.includes('missing_key')) {
@@ -141,11 +140,11 @@ async function runValidation(...args: any[]): any {
         console.log('   🌐 Complétez les traductions manquantes');
       }
     }
-    
+
     if (report.warnings.length > 0) {
       console.log('   ⚠️ Examinez les avertissements pour améliorer la qualité');
     }
-    
+
     if (report.errors.length === 0 && report.warnings.length === 0) {
       console.log('   ✅ Toutes les validations sont passées - Excellent travail !');
     }
@@ -171,7 +170,7 @@ function parseArgs(): ValidateCliOptions {
 
   for (let i: number = 0; i < args.length; i++) {
     const arg = args[i];
-    
+
     switch (arg) {
       case '--locales':
       case '-l':

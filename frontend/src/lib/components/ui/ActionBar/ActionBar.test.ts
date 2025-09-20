@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount } from 'svelte';
 import type { ActionConfig, ActionType } from './types.js';
-import { t } from '$lib/i18n';
 
 // Mock des dépendances potentiellement circulaires AVANT tout
 vi.mock('$lib/stores/auth', () => ({
@@ -143,7 +142,7 @@ describe('ActionBar', () => {
     // Cleanup if needed
   });
 
-  describe(t('common.triDesActions'), () => {
+  describe('Tri des actions', () => {
     it('devrait trier les actions vides sans erreur', () => {
       const actions: ActionConfig[] = [];
       const sorted = sortActions(actions);
@@ -154,10 +153,10 @@ describe('ActionBar', () => {
 
     it('devrait trier les actions dans l\'ordre correct (destruction → modification → création)', () => {
       const actions: ActionConfig[] = [
-        { type: 'create', tooltip: t('common.actions.create'), onClick: vi.fn() },
-        { type: 'delete', tooltip: t('common.actions.delete'), onClick: vi.fn() },
-        { type: 'edit', tooltip: t('common.actions.edit'), onClick: vi.fn() },
-        { type: 'back', tooltip: t('common.actions.back'), onClick: vi.fn() }
+        { type: 'create', tooltip: 'Créer', onClick: vi.fn() },
+        { type: 'delete', tooltip: 'Supprimer', onClick: vi.fn() },
+        { type: 'edit', tooltip: 'Modifier', onClick: vi.fn() },
+        { type: 'back', tooltip: 'Retour', onClick: vi.fn() }
       ];
 
       const sorted = sortActions(actions);
@@ -173,11 +172,11 @@ describe('ActionBar', () => {
 
     it('devrait trier correctement toutes les actions selon leur priorité', () => {
       const actions: ActionConfig[] = [
-        { type: 'save', tooltip: t('common.actions.save'), onClick: vi.fn() },
-        { type: 'info', tooltip: t('common.actions.info'), onClick: vi.fn() },
-        { type: 'cancel', tooltip: t('common.actions.cancel'), onClick: vi.fn() },
+        { type: 'save', tooltip: 'Sauvegarder', onClick: vi.fn() },
+        { type: 'info', tooltip: 'Information', onClick: vi.fn() },
+        { type: 'cancel', tooltip: 'Annuler', onClick: vi.fn() },
         { type: 'view', tooltip: 'Voir', onClick: vi.fn() },
-        { type: 'download', tooltip: t('common.actions.download'), onClick: vi.fn() }
+        { type: 'download', tooltip: 'Télécharger', onClick: vi.fn() }
       ];
 
       const sorted = sortActions(actions);
@@ -192,9 +191,9 @@ describe('ActionBar', () => {
 
     it('devrait préserver l\'ordre même avec des actions dupliquées', () => {
       const actions: ActionConfig[] = [
-        { type: 'edit', tooltip: t('actions.modifier1'), onClick: vi.fn(), testId: 'edit-1' },
-        { type: 'create', tooltip: t('navigation.breadcrumbs.create'), onClick: vi.fn() },
-        { type: 'edit', tooltip: t('actions.modifier2'), onClick: vi.fn(), testId: 'edit-2' }
+        { type: 'edit', tooltip: 'Modifier 1', onClick: vi.fn(), testId: 'edit-1' },
+        { type: 'create', tooltip: 'Créer', onClick: vi.fn() },
+        { type: 'edit', tooltip: 'Modifier 2', onClick: vi.fn(), testId: 'edit-2' }
       ];
 
       const sorted = sortActions(actions);
@@ -208,7 +207,7 @@ describe('ActionBar', () => {
     });
   });
 
-  describe(t('forms.mappingDesTypesD') + 'actions', () => {
+  describe('Mapping des types d\'actions', () => {
     it('devrait retourner le bon mapping pour chaque type d\'action', () => {
       expect(getActionMapping('delete')).toEqual({
         icon: 'trash',
@@ -236,11 +235,11 @@ describe('ActionBar', () => {
     });
   });
 
-  describe(t('common.gestionDesEtatsLoadingEtDisabled'), () => {
+  describe('Gestion des états loading et disabled', () => {
     it('devrait identifier une action comme non-interactive si disabled', () => {
       const action: ActionConfig = {
         type: 'delete',
-        tooltip: t('actions.supprimer'),
+        tooltip: 'Supprimer',
         onClick: vi.fn(),
         disabled: true
       };
@@ -251,7 +250,7 @@ describe('ActionBar', () => {
     it('devrait identifier une action comme non-interactive si loading', () => {
       const action: ActionConfig = {
         type: 'save',
-        tooltip: t('common.save'),
+        tooltip: 'Sauvegarder',
         onClick: vi.fn(),
         loading: true
       };
@@ -262,7 +261,7 @@ describe('ActionBar', () => {
     it('devrait identifier une action comme non-interactive si disabled et loading', () => {
       const action: ActionConfig = {
         type: 'edit',
-        tooltip: t('navigation.breadcrumbs.edit'),
+        tooltip: 'Modifier',
         onClick: vi.fn(),
         disabled: true,
         loading: true
@@ -274,7 +273,7 @@ describe('ActionBar', () => {
     it('devrait identifier une action comme interactive si ni disabled ni loading', () => {
       const action: ActionConfig = {
         type: 'edit',
-        tooltip: t('actions.modifier'),
+        tooltip: 'Modifier',
         onClick: vi.fn()
       };
 
@@ -284,7 +283,7 @@ describe('ActionBar', () => {
     it('devrait créer un bouton mock avec les bonnes propriétés pour une action disabled', () => {
       const action: ActionConfig = {
         type: 'delete',
-        tooltip: t('common.actions.delete'),
+        tooltip: 'Supprimer',
         onClick: vi.fn(),
         disabled: true
       };
@@ -300,7 +299,7 @@ describe('ActionBar', () => {
     it('devrait créer un bouton mock avec les bonnes propriétés pour une action loading', () => {
       const action: ActionConfig = {
         type: 'save',
-        tooltip: t('actions.sauvegarder'),
+        tooltip: 'Sauvegarder',
         onClick: vi.fn(),
         loading: true
       };
@@ -313,12 +312,12 @@ describe('ActionBar', () => {
     });
   });
 
-  describe(t('common.interactionsOnclickEtPropagationDesEvenements'), () => {
+  describe('Interactions onClick et propagation des événements', () => {
     it('devrait appeler onClick quand un bouton est cliqué', async () => {
       const onClickMock = vi.fn();
       const action: ActionConfig = {
         type: 'edit',
-        tooltip: t('common.actions.edit'),
+        tooltip: 'Modifier',
         onClick: onClickMock
       };
 
@@ -332,7 +331,7 @@ describe('ActionBar', () => {
       const asyncOnClick = vi.fn().mockResolvedValue(undefined);
       const action: ActionConfig = {
         type: 'save',
-        tooltip: t('common.actions.save'),
+        tooltip: 'Sauvegarder',
         onClick: asyncOnClick
       };
 
@@ -346,7 +345,7 @@ describe('ActionBar', () => {
       const onClickMock = vi.fn();
       const action: ActionConfig = {
         type: 'delete',
-        tooltip: t('actions.supprimer'),
+        tooltip: 'Supprimer',
         onClick: onClickMock,
         disabled: true
       };
@@ -361,7 +360,7 @@ describe('ActionBar', () => {
       const onClickMock = vi.fn();
       const action: ActionConfig = {
         type: 'save',
-        tooltip: t('common.save'),
+        tooltip: 'Sauvegarder',
         onClick: onClickMock,
         loading: true
       };
@@ -378,7 +377,7 @@ describe('ActionBar', () => {
 
       const editAction: ActionConfig = {
         type: 'edit',
-        tooltip: t('navigation.breadcrumbs.edit'),
+        tooltip: 'Modifier',
         onClick: onEditMock
       };
 
@@ -423,13 +422,13 @@ describe('ActionBar', () => {
     });
   });
 
-  describe(t('common.accessibiliteAvecLesAttributsAria'), () => {
+  describe('Accessibilité avec les attributs ARIA', () => {
     it('devrait utiliser ariaLabel personnalisé si fourni', () => {
       const action: ActionConfig = {
         type: 'delete',
         tooltip: 'Supprimer',
         onClick: vi.fn(),
-        ariaLabel: t('actions.supprimerDefinitivementCetElement')
+        ariaLabel: 'Supprimer définitivement cet élément'
       };
 
       expect(getAriaLabel(action)).toBe('Supprimer définitivement cet élément');
@@ -438,7 +437,7 @@ describe('ActionBar', () => {
     it('devrait utiliser le tooltip comme ariaLabel par défaut', () => {
       const action: ActionConfig = {
         type: 'edit',
-        tooltip: t('actions.modifier'),
+        tooltip: 'Modifier',
         onClick: vi.fn()
       };
 
@@ -448,7 +447,7 @@ describe('ActionBar', () => {
     it('devrait utiliser testId personnalisé si fourni', () => {
       const action: ActionConfig = {
         type: 'save',
-        tooltip: t('actions.sauvegarder'),
+        tooltip: 'Sauvegarder',
         onClick: vi.fn(),
         testId: 'custom-save-button'
       };
@@ -459,13 +458,13 @@ describe('ActionBar', () => {
     it('devrait générer des testId automatiques pour les actions sans testId', () => {
       const createAction: ActionConfig = {
         type: 'create',
-        tooltip: t('actions.creer'),
+        tooltip: 'Créer',
         onClick: vi.fn()
       };
 
       const backAction: ActionConfig = {
         type: 'back',
-        tooltip: t('actions.retour'),
+        tooltip: 'Retour',
         onClick: vi.fn()
       };
 
@@ -505,10 +504,10 @@ describe('ActionBar', () => {
 
     it('devrait maintenir la navigation clavier correcte', () => {
       const actions: ActionConfig[] = [
-        { type: 'back', tooltip: t('common.actions.back'), onClick: vi.fn() },
+        { type: 'back', tooltip: 'Retour', onClick: vi.fn() },
         { type: 'edit', tooltip: 'Modifier', onClick: vi.fn(), disabled: true },
         { type: 'save', tooltip: 'Sauvegarder', onClick: vi.fn(), loading: true },
-        { type: 'create', tooltip: t('common.actions.create'), onClick: vi.fn() }
+        { type: 'create', tooltip: 'Créer', onClick: vi.fn() }
       ];
 
       const buttons = actions.map(createMockButton);
@@ -525,13 +524,13 @@ describe('ActionBar', () => {
     it('devrait avoir les attributs de base corrects', () => {
       const action: ActionConfig = {
         type: 'info',
-        tooltip: t('common.states.info'),
+        tooltip: 'Information',
         onClick: vi.fn()
       };
 
       const button = createMockButton(action);
 
-      expect(button['aria-label']).toBe(t('states.information'));
+      expect(button['aria-label']).toBe('Information');
       expect(button.type).toBe('button');
       expect(button['data-test-id']).toBe('action-info');
     });
@@ -541,7 +540,7 @@ describe('ActionBar', () => {
     it('devrait appliquer les bonnes classes CSS selon le type d\'action', () => {
       const actions: ActionConfig[] = [
         { type: 'delete', tooltip: 'Supprimer', onClick: vi.fn() },
-        { type: 'create', tooltip: t('navigation.breadcrumbs.create'), onClick: vi.fn() },
+        { type: 'create', tooltip: 'Créer', onClick: vi.fn() },
         { type: 'edit', tooltip: 'Modifier', onClick: vi.fn() },
         { type: 'save', tooltip: 'Sauvegarder', onClick: vi.fn() }
       ];
@@ -557,7 +556,7 @@ describe('ActionBar', () => {
     it('devrait avoir les classes de base communes pour tous les boutons', () => {
       const action: ActionConfig = {
         type: 'info',
-        tooltip: t('common.actions.info'),
+        tooltip: 'Information',
         onClick: vi.fn()
       };
 
@@ -580,7 +579,7 @@ describe('ActionBar', () => {
 
     it('devrait gérer une seule action', () => {
       const actions: ActionConfig[] = [
-        { type: 'back', tooltip: t('actions.retour'), onClick: vi.fn() }
+        { type: 'back', tooltip: 'Retour', onClick: vi.fn() }
       ];
 
       const sorted = sortActions(actions);
@@ -592,14 +591,14 @@ describe('ActionBar', () => {
     it('devrait gérer de nombreuses actions', () => {
       const actions: ActionConfig[] = [
         { type: 'delete', tooltip: 'Supprimer', onClick: vi.fn() },
-        { type: 'cancel', tooltip: t('common.actions.undo'), onClick: vi.fn() },
-        { type: 'info', tooltip: t('common.states.info'), onClick: vi.fn() },
+        { type: 'cancel', tooltip: 'Annuler', onClick: vi.fn() },
+        { type: 'info', tooltip: 'Information', onClick: vi.fn() },
         { type: 'view', tooltip: 'Voir', onClick: vi.fn() },
-        { type: 'download', tooltip: t('common.telecharger'), onClick: vi.fn() },
+        { type: 'download', tooltip: 'Télécharger', onClick: vi.fn() },
         { type: 'edit', tooltip: 'Modifier', onClick: vi.fn() },
         { type: 'back', tooltip: 'Retour', onClick: vi.fn() },
         { type: 'save', tooltip: 'Sauvegarder', onClick: vi.fn() },
-        { type: 'create', tooltip: t('actions.creer'), onClick: vi.fn() }
+        { type: 'create', tooltip: 'Créer', onClick: vi.fn() }
       ];
 
       const sorted = sortActions(actions);
@@ -635,7 +634,7 @@ describe('ActionBar', () => {
         tooltip: 'Sauvegarder',
         onClick: vi.fn(),
         testId: 'custom-save',
-        ariaLabel: t('actions.sauvegarderLeDocument'),
+        ariaLabel: 'Sauvegarder le document',
         disabled: false,
         loading: false
       };

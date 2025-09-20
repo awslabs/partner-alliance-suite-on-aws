@@ -3,29 +3,29 @@
   Implémente le changement de langue en temps réel avec mise à jour de tous les textes
 -->
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { 
-    locale, 
-    setLocale, 
-    getCurrentLocale, 
-    getAvailableLocales, 
+  import { onMount } from "svelte";
+  import {
+    locale,
+    setLocale,
+    getCurrentLocale,
+    getAvailableLocales,
     translationLoading,
-    currentLocaleConfig 
-  } from '$lib/i18n';
-  import { _ } from '$lib/i18n';
-  import Icon from '$lib/components/ui/Icon.svelte';
-  import type { LocaleConfig } from '$lib/i18n/types';
+    currentLocaleConfig,
+  } from "$lib/i18n";
+  import { _ } from "$lib/i18n";
+  import Icon from "$lib/components/ui/Icon.svelte";
+  import type { LocaleConfig } from "$lib/i18n/types";
 
   // Props
-  export let variant: 'dropdown' | 'buttons' | 'compact' = 'dropdown';
+  export let variant: "dropdown" | "buttons" | "compact" = "dropdown";
   export let showFlags = true;
   export let showNames = true;
-  export let size: 'sm' | 'md' | 'lg' = 'md';
-  export let className = '';
+  export let size: "sm" | "md" | "lg" = "md";
+  export let className = "";
 
   // État local
   let availableLocales: LocaleConfig[] = [];
-  let currentLocale = '';
+  let currentLocale = "";
   let isChanging = false;
   let mounted = false;
 
@@ -48,32 +48,39 @@
     try {
       isChanging = true;
       console.log(`🌐 Changement de langue: ${currentLocale} → ${newLocale}`);
-      
+
       await setLocale(newLocale);
-      
+
       // Émettre un événement personnalisé pour notifier le changement
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('languageChanged', {
-          detail: { 
-            from: currentLocale, 
-            to: newLocale,
-            timestamp: new Date().toISOString()
-          }
-        }));
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("languageChanged", {
+            detail: {
+              from: currentLocale,
+              to: newLocale,
+              timestamp: new Date().toISOString(),
+            },
+          }),
+        );
       }
-      
+
       console.log(`✅ Langue changée avec succès vers: ${newLocale}`);
     } catch (error) {
-      console.error(`❌ Erreur lors du changement de langue vers ${newLocale}:`, error);
-      
+      console.error(
+        `❌ Erreur lors du changement de langue vers ${newLocale}:`,
+        error,
+      );
+
       // Optionnel: afficher une notification d'erreur
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('languageChangeError', {
-          detail: { 
-            targetLocale: newLocale, 
-            error: error instanceof Error ? error.message : String(error)
-          }
-        }));
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("languageChangeError", {
+            detail: {
+              targetLocale: newLocale,
+              error: error instanceof Error ? error.message : String(error),
+            },
+          }),
+        );
       }
     } finally {
       isChanging = false;
@@ -82,26 +89,33 @@
 
   // Classes CSS basées sur la taille
   $: sizeClasses = {
-    sm: 'btn-sm text-xs',
-    md: 'btn-md text-sm',
-    lg: 'btn-lg text-base'
+    sm: "btn-sm text-xs",
+    md: "btn-md text-sm",
+    lg: "btn-lg text-base",
   };
 
   // Classes pour les variantes
   $: variantClasses = {
-    dropdown: 'dropdown dropdown-end',
-    buttons: 'join',
-    compact: 'btn-group btn-group-horizontal'
+    dropdown: "dropdown dropdown-end",
+    buttons: "join",
+    compact: "btn-group btn-group-horizontal",
   };
 </script>
 
 {#if availableLocales.length > 1}
-  <div class="language-selector {className}" class:opacity-50={$translationLoading}>
-    
-    {#if variant === 'dropdown'}
+  <div
+    class="language-selector {className}"
+    class:opacity-50={$translationLoading}
+  >
+    {#if variant === "dropdown"}
       <!-- Variante dropdown -->
-      <div class="{variantClasses.dropdown}">
-        <div tabindex="0" role="button" class="btn btn-ghost {sizeClasses[size]}" class:loading={isChanging}>
+      <div class={variantClasses.dropdown}>
+        <div
+          tabindex="0"
+          role="button"
+          class="btn btn-ghost {sizeClasses[size]}"
+          class:loading={isChanging}
+        >
           {#if !isChanging}
             {#if showFlags && $currentLocaleConfig}
               <span class="text-lg">{$currentLocaleConfig.flag}</span>
@@ -112,15 +126,20 @@
             <Icon name="chevron-down" size="xs" />
           {:else}
             <span class="loading loading-spinner loading-xs"></span>
-            <span class="hidden sm:inline">{$_('common.states.loading')}</span>
+            <span class="hidden sm:inline">{$_("common.states.loading")}</span>
           {/if}
         </div>
-        
-        <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52">
+
+        <ul
+          class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52"
+        >
           {#each availableLocales as localeConfig}
             <li>
               <button
-                class="flex items-center gap-2 {currentLocale === localeConfig.code ? 'active' : ''}"
+                class="flex items-center gap-2 {currentLocale ===
+                localeConfig.code
+                  ? 'active'
+                  : ''}"
                 on:click={() => handleLanguageChange(localeConfig.code)}
                 disabled={isChanging || currentLocale === localeConfig.code}
                 aria-label="{$_('common.language')}: {localeConfig.name}"
@@ -137,17 +156,18 @@
           {/each}
         </ul>
       </div>
-
-    {:else if variant === 'buttons'}
+    {:else if variant === "buttons"}
       <!-- Variante boutons -->
-      <div class="{variantClasses.buttons}">
+      <div class={variantClasses.buttons}>
         {#each availableLocales as localeConfig}
           <button
-            class="btn {sizeClasses[size]} {currentLocale === localeConfig.code ? 'btn-primary' : 'btn-outline'} join-item"
+            class="btn {sizeClasses[size]} {currentLocale === localeConfig.code
+              ? 'btn-primary'
+              : 'btn-outline'} join-item"
             on:click={() => handleLanguageChange(localeConfig.code)}
             disabled={isChanging || currentLocale === localeConfig.code}
             aria-label="{$_('common.language')}: {localeConfig.name}"
-            title="{localeConfig.name}"
+            title={localeConfig.name}
           >
             {#if isChanging && currentLocale === localeConfig.code}
               <span class="loading loading-spinner loading-xs"></span>
@@ -162,33 +182,37 @@
           </button>
         {/each}
       </div>
-
-    {:else if variant === 'compact'}
+    {:else if variant === "compact"}
       <!-- Variante compacte -->
-      <div class="{variantClasses.compact}">
+      <div class={variantClasses.compact}>
         {#each availableLocales as localeConfig}
           <input
             type="radio"
             name="language-selector"
             class="btn {sizeClasses[size]}"
-            aria-label="{localeConfig.name}"
+            aria-label={localeConfig.name}
             checked={currentLocale === localeConfig.code}
             on:change={() => handleLanguageChange(localeConfig.code)}
             disabled={isChanging}
           />
-          <div class="btn {sizeClasses[size]} {currentLocale === localeConfig.code ? 'btn-primary' : 'btn-outline'}">
+          <div
+            class="btn {sizeClasses[size]} {currentLocale === localeConfig.code
+              ? 'btn-primary'
+              : 'btn-outline'}"
+          >
             {#if showFlags}
               <span class="text-lg">{localeConfig.flag}</span>
             {/if}
             {#if showNames}
-              <span class="hidden sm:inline text-xs">{localeConfig.code.toUpperCase()}</span>
+              <span class="hidden sm:inline text-xs"
+                >{localeConfig.code.toUpperCase()}</span
+              >
             {/if}
           </div>
         {/each}
       </div>
     {/if}
   </div>
-
 {:else}
   <!-- Affichage de la langue unique si une seule langue disponible -->
   <div class="language-selector-single {className}">

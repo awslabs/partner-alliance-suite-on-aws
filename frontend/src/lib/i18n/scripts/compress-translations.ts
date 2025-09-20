@@ -7,12 +7,10 @@
 
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'fs';
 import { join, extname } from 'path';
-import { t } from '$lib/i18n';
 import {
-  compressTranslations, 
+  compressTranslations,
   generateCompressionReport,
-  type CompressionOptions 
-
+  type CompressionOptions
 } from '../compression';
 
 /**
@@ -54,7 +52,7 @@ const DEFAULT_CONFIG: ScriptConfig = {
 function readTranslationFiles(dir: string): Record<string, any> {
   const files: Record<string, any> = {};
 
-  function readDir(...args: any[]): any {
+  function readDir(currentDir: string, prefix: string = ''): void {
     const items = readdirSync(currentDir);
 
     for (const item of items) {
@@ -97,7 +95,7 @@ function writeCompressedFiles(
 
   for (const [filename, content] of Object.entries(files)) {
     const outputPath = join(outputDir, filename);
-    
+
     // Créer les sous-répertoires si nécessaire
     const dir = outputPath.substring(0, outputPath.lastIndexOf('/'));
     if (dir !== outputDir) {
@@ -251,7 +249,7 @@ Options:
     // Compresser les fichiers
     console.log('\n🗜️  Compression en cours...');
     const compressedFiles: Record<string, any> = {};
-    
+
     for (const [filename, content] of Object.entries(originalFiles)) {
       compressedFiles[filename] = compressTranslations(content, config.compressionOptions);
       if (config.verbose) {

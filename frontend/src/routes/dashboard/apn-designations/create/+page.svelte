@@ -1,11 +1,17 @@
 <script lang="ts">
-  import { goto } from '$app/navigation';
-  import type { CreateAPNDesignationRequest, UpdateAPNDesignationRequest } from '$lib/types/domains.types';
-  import { apnDesignationsActions, apnDesignationsOperations } from '$lib/stores/apn-designations';
-  import ApnDesignationForm from '$lib/components/domains/apn-designations/ApnDesignationForm.svelte';
-  import Icon from '$lib/components/ui/Icon.svelte';
+  import { goto } from "$app/navigation";
+  import type {
+    CreateAPNDesignationRequest,
+    UpdateAPNDesignationRequest,
+  } from "$lib/types/domains.types";
+  import {
+    apnDesignationsActions,
+    apnDesignationsOperations,
+  } from "$lib/stores/apn-designations";
+  import ApnDesignationForm from "$lib/components/domains/apn-designations/ApnDesignationForm.svelte";
+  import Icon from "$lib/components/ui/Icon.svelte";
   import { logger } from "$lib/utils/logger";
-  import { _, t } from '$lib/i18n';
+  import { _ } from "$lib/i18n";
 
   // État local
   let error: string | null = null;
@@ -18,48 +24,61 @@
     try {
       error = null;
       // En mode création, on sait que c'est un CreateAPNDesignationRequest
-      const createData = (event as CustomEvent<{data: CreateAPNDesignationRequest}>).detail.data;
+      const createData = (
+        event as CustomEvent<{ data: CreateAPNDesignationRequest }>
+      ).detail.data;
       await apnDesignationsActions.createApnDesignation(createData);
-      
+
       // Rediriger vers la liste après succès
-      await goto('/dashboard/apn-designations');
+      await goto("/dashboard/apn-designations");
     } catch (err) {
-      logger.error(t('states.erreurCreationDesignation'), err);
-      error = err instanceof Error ? err.message : $_('domains.apnDesignations.messages.createError');
+      logger.error($_("states.erreurCreationDesignation"), err);
+      error =
+        err instanceof Error
+          ? err.message
+          : $_("domains.apnDesignations.messages.createError");
     }
   }
 
   // Gérer l'annulation
   function handleCancel(): void {
-    goto('/dashboard/apn-designations');
+    goto("/dashboard/apn-designations");
   }
-
-
 
   // Auto-generated variable declarations to fix TypeScript errors
   let loading: boolean = false;
-
 </script>
 
 <svelte:head>
-  <title>{$_('domains.apnDesignations.create.title')} - Partner Alliance Suite on AWS</title>
-  <meta name="description" content={$_('domains.apnDesignations.create.subtitle')} />
+  <title
+    >{$_("domains.apnDesignations.create.title")} - Partner Alliance Suite on AWS</title
+  >
+  <meta
+    name="description"
+    content={$_("domains.apnDesignations.create.subtitle")}
+  />
 </svelte:head>
 
 <header class="bg-white shadow-sm">
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
     <div class="breadcrumbs text-sm">
       <ul>
-        <li><a href="/dashboard">{$_('navigation.breadcrumbs.dashboard')}</a></li>
-        <li><a href="/dashboard/apn-designations">{$_('domains.apnDesignations.title')}</a></li>
-        <li>{$_('domains.apnDesignations.create')}</li>
+        <li>
+          <a href="/dashboard">{$_("navigation.breadcrumbs.dashboard")}</a>
+        </li>
+        <li>
+          <a href="/dashboard/apn-designations"
+            >{$_("domains.apnDesignations.title")}</a
+          >
+        </li>
+        <li>{$_("domains.apnDesignations.create")}</li>
       </ul>
     </div>
     <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      {$_('domains.apnDesignations.create.title')}
+      {$_("domains.apnDesignations.create.title")}
     </h1>
     <h2 class="text-lg text-base-content/70 mt-2">
-      {$_('domains.apnDesignations.create.subtitle')}
+      {$_("domains.apnDesignations.create.subtitle")}
     </h2>
   </div>
 </header>

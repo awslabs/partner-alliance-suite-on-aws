@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { t } from '$lib/i18n';
 import {
-  createListActions,
+	createListActions,
 	createDetailActions,
 	createEditActions,
 	createAdvancedEditActions,
@@ -25,12 +24,12 @@ describe('Action Contexts', () => {
 			expect(actions).toHaveLength(2);
 			expect(actions[0]).toMatchObject({
 				type: 'back',
-				tooltip: t('common.actions.back'),
+				tooltip: 'Retour',
 				testId: 'list-back-action'
 			});
 			expect(actions[1]).toMatchObject({
 				type: 'create',
-				tooltip: t('common.actions.create'),
+				tooltip: 'Créer',
 				testId: 'list-create-action'
 			});
 		});
@@ -114,7 +113,7 @@ describe('Action Contexts', () => {
 		});
 	});
 
-	describe(t('domains.createnarrativeactions'), () => {
+	describe('createNarrativeActions', () => {
 		it('should create correct actions for narrative context', () => {
 			const onDelete = vi.fn();
 			const onViewPrompt = vi.fn();
@@ -217,7 +216,7 @@ describe('Action Contexts', () => {
 		});
 	});
 
-	describe(t('domains.createroadmapactions'), () => {
+	describe('createRoadmapActions', () => {
 		it('should handle create context same as edit', () => {
 			const handlers = {
 				onCancel: vi.fn(),

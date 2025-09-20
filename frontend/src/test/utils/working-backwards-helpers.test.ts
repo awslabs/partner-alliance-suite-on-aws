@@ -13,7 +13,6 @@ import {
   getQuestionOrder
 } from '$lib/utils/working-backwards-helpers';
 import type { WorkingBackwardsPostIt, WorkingBackwardsQuestion } from '$lib/types/domains.types';
-  import { t } from '$lib/i18n';
 
 describe('Working Backwards Helpers', () => {
   let mockPostIts: WorkingBackwardsPostIt[];
@@ -164,10 +163,10 @@ describe('Working Backwards Helpers', () => {
     });
   });
 
-  describe(t('forms.formatpostitdate'), () => {
+  describe('formatPostItDate', () => {
     it('should format date correctly', () => {
       const formatted = formatPostItDate('2024-01-01T10:30:00Z');
-      
+
       // Le format peut varier selon la locale, vérifier juste que c'est une string non vide
       expect(typeof formatted).toBe('string');
       expect(formatted.length).toBeGreaterThan(0);
@@ -184,7 +183,7 @@ describe('Working Backwards Helpers', () => {
       const stats = getPostItStatsByQuestion(mockPostIts);
 
       expect(stats.size).toBe(2);
-      
+
       const customerStats = stats.get('customer');
       expect(customerStats).toBeDefined();
       expect(customerStats!.count).toBe(2);

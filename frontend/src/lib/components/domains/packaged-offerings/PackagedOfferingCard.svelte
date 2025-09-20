@@ -1,10 +1,13 @@
 <script lang="ts">
   import { createEventDispatcher, onMount } from "svelte";
-  import type { PackagedOffering, CustomerReference } from "$lib/types/domains.types";
+  import type {
+    PackagedOffering,
+    CustomerReference,
+  } from "$lib/types/domains.types";
   import { PACKAGED_OFFERING_CATEGORIES } from "$lib/types/domains.types";
   import Icon from "$lib/components/ui/Icon.svelte";
   import { customerReferencesService } from "$lib/services/customer-references.service";
-  import { t } from '$lib/i18n';
+  import { _ } from "$lib/i18n";
 
   const dispatch = createEventDispatcher();
 
@@ -42,20 +45,22 @@
   const getStatusLabel = (status: string) => {
     switch (status) {
       case "active":
-        return t('common.states.active');
+        return $_("common.states.active");
       case "draft":
-        return t('common.actions.draft');
+        return $_("common.actions.draft");
       case "deprecated":
-        return t('common.deprecie');
+        return $_("common.deprecie");
       case "archived":
-        return t('common.states.archived');
+        return $_("common.states.archived");
       default:
         return status;
     }
   };
 
   const getCategoryLabel = (category: string) => {
-    const categoryOption = PACKAGED_OFFERING_CATEGORIES.find(cat => cat.value === category);
+    const categoryOption = PACKAGED_OFFERING_CATEGORIES.find(
+      (cat) => cat.value === category,
+    );
     return categoryOption ? categoryOption.label : category;
   };
 
@@ -75,17 +80,17 @@
   };
 
   const formatDuration = (duration: any) => {
-    if (!duration) return t('states.nonSpecifiee');
+    if (!duration) return $_("states.nonSpecifiee");
     return `${duration.min}-${duration.max} ${duration.unit}`;
   };
 
   const formatPricing = (pricing: any) => {
-    if (!pricing) return t('states.nonSpecifiee');
-    if (pricing.model === 'custom') return 'Sur mesure';
+    if (!pricing) return $_("states.nonSpecifiee");
+    if (pricing.model === "custom") return "Sur mesure";
     if (pricing.amount) {
-      return formatCurrency(pricing.amount, pricing.currency || 'EUR');
+      return formatCurrency(pricing.amount, pricing.currency || "EUR");
     }
-    return pricing.model || 'Non spécifiée';
+    return pricing.model || "Non spécifiée";
   };
 
   // Charger la référence client principale
@@ -97,10 +102,12 @@
 
   const loadPrimaryCustomerReference = async () => {
     if (!offering.primaryCustomerReferenceId) return;
-    
+
     try {
       loadingCustomerReference = true;
-      const response = await customerReferencesService.getCustomerReference(offering.primaryCustomerReferenceId);
+      const response = await customerReferencesService.getCustomerReference(
+        offering.primaryCustomerReferenceId,
+      );
       if (response.success && response.data) {
         primaryCustomerReference = response.data;
       }
@@ -111,9 +118,7 @@
     }
   };
 
-
-
-  export const className: string = '';
+  export const className: string = "";
 </script>
 
 <!-- Header avec icône et informations principales -->
@@ -150,7 +155,10 @@
 </div>
 
 <!-- Statut de l'offre -->
-<div role="alert" class="mt-8 mx-auto w-1/3 alert {getStatusBadgeClass(offering.status)}">
+<div
+  role="alert"
+  class="mt-8 mx-auto w-1/3 alert {getStatusBadgeClass(offering.status)}"
+>
   <span>{getStatusLabel(offering.status)}</span>
 </div>
 
@@ -167,11 +175,13 @@
   <div class="card mt-8 mx-auto bg-base-100 shadow-sm w-1/3">
     <div class="card-body">
       <h3 class="card-title">Référence client principale</h3>
-      
+
       {#if loadingCustomerReference}
         <div class="flex items-center gap-3">
           <span class="loading loading-spinner loading-sm"></span>
-          <span class="text-sm opacity-70">Chargement de la référence client...</span>
+          <span class="text-sm opacity-70"
+            >Chargement de la référence client...</span
+          >
         </div>
       {:else if primaryCustomerReference}
         <div class="border-l-4 border-primary pl-4">
@@ -181,32 +191,50 @@
                 <a
                   href="/dashboard/customer-references/{primaryCustomerReference.id}"
                   class="link link-primary hover:link-hover"
-                  title={t('common.voirLesDetailsDeLaReferenceClient')}
+                  title={$_("common.voirLesDetailsDeLaReferenceClient")}
                 >
                   {primaryCustomerReference.clientName}
                 </a>
               </h4>
-              <p class="text-base-content/80 font-medium">{primaryCustomerReference.projectName}</p>
+              <p class="text-base-content/80 font-medium">
+                {primaryCustomerReference.projectName}
+              </p>
               <div class="flex gap-4 mt-2 text-sm text-base-content/60">
-                <span><strong>Secteur:</strong> {primaryCustomerReference.industry}</span>
-                <span><strong>Région:</strong> {primaryCustomerReference.region}</span>
+                <span
+                  ><strong>Secteur:</strong>
+                  {primaryCustomerReference.industry}</span
+                >
+                <span
+                  ><strong>Région:</strong>
+                  {primaryCustomerReference.region}</span
+                >
               </div>
               {#if primaryCustomerReference.description}
                 <p class="mt-3 text-sm text-base-content/70">
-                  {primaryCustomerReference.description.substring(0, 200)}{primaryCustomerReference.description.length > 200 ? '...' : ''}
+                  {primaryCustomerReference.description.substring(
+                    0,
+                    200,
+                  )}{primaryCustomerReference.description.length > 200
+                    ? "..."
+                    : ""}
                 </p>
               {/if}
-              
+
               <!-- Services AWS utilisés -->
               {#if primaryCustomerReference.services && primaryCustomerReference.services.length > 0}
                 <div class="mt-3">
-                  <p class="text-sm font-medium text-base-content/80 mb-2">Services AWS utilisés :</p>
+                  <p class="text-sm font-medium text-base-content/80 mb-2">
+                    Services AWS utilisés :
+                  </p>
                   <div class="flex flex-wrap gap-1">
                     {#each primaryCustomerReference.services.slice(0, 5) as service}
-                      <span class="badge badge-outline badge-xs">{service}</span>
+                      <span class="badge badge-outline badge-xs">{service}</span
+                      >
                     {/each}
                     {#if primaryCustomerReference.services.length > 5}
-                      <span class="badge badge-neutral badge-xs">+{primaryCustomerReference.services.length - 5}</span>
+                      <span class="badge badge-neutral badge-xs"
+                        >+{primaryCustomerReference.services.length - 5}</span
+                      >
                     {/if}
                   </div>
                 </div>
@@ -215,24 +243,35 @@
               <!-- Résultats obtenus -->
               {#if primaryCustomerReference.outcomes && primaryCustomerReference.outcomes.length > 0}
                 <div class="mt-3">
-                  <p class="text-sm font-medium text-base-content/80 mb-2">Résultats obtenus :</p>
-                  <ul class="list-disc list-inside text-sm text-base-content/70 space-y-1">
+                  <p class="text-sm font-medium text-base-content/80 mb-2">
+                    Résultats obtenus :
+                  </p>
+                  <ul
+                    class="list-disc list-inside text-sm text-base-content/70 space-y-1"
+                  >
                     {#each primaryCustomerReference.outcomes.slice(0, 3) as outcome}
                       <li>{outcome}</li>
                     {/each}
                     {#if primaryCustomerReference.outcomes.length > 3}
-                      <li class="text-base-content/50">... et {primaryCustomerReference.outcomes.length - 3} autre{primaryCustomerReference.outcomes.length - 3 > 1 ? 's' : ''}</li>
+                      <li class="text-base-content/50">
+                        ... et {primaryCustomerReference.outcomes.length - 3} autre{primaryCustomerReference
+                          .outcomes.length -
+                          3 >
+                        1
+                          ? "s"
+                          : ""}
+                      </li>
                     {/if}
                   </ul>
                 </div>
               {/if}
             </div>
-            
+
             <div class="ml-4">
               <a
                 href="/dashboard/customer-references/{primaryCustomerReference.id}"
                 class="btn btn-outline btn-sm"
-                title={t('common.voirLaReferenceComplete')}
+                title={$_("common.voirLaReferenceComplete")}
               >
                 <Icon name="eye" size="sm" />
                 Voir détails
@@ -255,7 +294,7 @@
   <div class="card-body">
     <h3 class="card-title">Services AWS inclus</h3>
     <div class="flex flex-wrap gap-2">
-      {#each (offering.services || []) as service}
+      {#each offering.services || [] as service}
         <span class="badge badge-outline badge-sm">{service}</span>
       {/each}
     </div>
@@ -267,7 +306,7 @@
   <div class="card-body">
     <h3 class="card-title">Fonctionnalités clés</h3>
     <ul class="list-disc list-inside space-y-1">
-      {#each (offering.features || []) as feature}
+      {#each offering.features || [] as feature}
         <li class="text-sm">{feature}</li>
       {/each}
     </ul>
@@ -279,7 +318,7 @@
   <div class="card-body text-white">
     <h3 class="card-title">Bénéfices</h3>
     <ul class="list-disc list-inside space-y-1">
-      {#each (offering.benefits || []) as benefit}
+      {#each offering.benefits || [] as benefit}
         <li class="text-sm">{benefit}</li>
       {/each}
     </ul>
@@ -291,7 +330,7 @@
   <div class="card-body">
     <h3 class="card-title">Public cible</h3>
     <div class="flex flex-wrap gap-2">
-      {#each (offering.targetAudience || []) as audience}
+      {#each offering.targetAudience || [] as audience}
         <span class="badge badge-secondary badge-sm">{audience}</span>
       {/each}
     </div>
@@ -303,7 +342,7 @@
   <div class="card-body">
     <h3 class="card-title">Prérequis</h3>
     <ul class="list-disc list-inside space-y-1">
-      {#each (offering.prerequisites || []) as prerequisite}
+      {#each offering.prerequisites || [] as prerequisite}
         <li class="text-sm">{prerequisite}</li>
       {/each}
     </ul>
@@ -315,7 +354,7 @@
   <div class="card-body">
     <h3 class="card-title">Livrables</h3>
     <ul class="list-disc list-inside space-y-1">
-      {#each (offering.deliverables || []) as deliverable}
+      {#each offering.deliverables || [] as deliverable}
         <li class="text-sm">{deliverable}</li>
       {/each}
     </ul>
@@ -417,12 +456,20 @@
 {#if showActions}
   <div class="mt-8 mx-auto w-1/3">
     <div class="flex justify-end gap-2">
-      <button class="btn btn-sm btn-outline btn-primary" on:click={handleEdit} aria-label="Modifier {offering.name}">
+      <button
+        class="btn btn-sm btn-outline btn-primary"
+        on:click={handleEdit}
+        aria-label="Modifier {offering.name}"
+      >
         <Icon name="pencil" />
         Modifier
       </button>
 
-      <button class="btn btn-sm btn-outline btn-error" on:click={handleDelete} aria-label="Supprimer {offering.name}">
+      <button
+        class="btn btn-sm btn-outline btn-error"
+        on:click={handleDelete}
+        aria-label="Supprimer {offering.name}"
+      >
         <Icon name="trash" />
         Supprimer
       </button>

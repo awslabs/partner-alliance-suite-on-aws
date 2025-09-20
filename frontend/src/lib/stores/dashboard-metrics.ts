@@ -1,4 +1,4 @@
-import { writable } from 'svelte/store';
+import { writable, get } from 'svelte/store';
 import { CustomerReferencesService } from '$lib/services/customer-references.service';
 import { PackagedOfferingsService } from '$lib/services/packaged-offerings.service';
 import { ApnDesignationsService } from '$lib/services/apn-designations.service';
@@ -98,7 +98,7 @@ export const dashboardActions = {
                 },
             }));
         } catch (error) {
-            logger.error(t('states.erreurLorsDuChargementDesMetriquesPortfolio'), error);
+            logger.error(get(t)('states.erreurLorsDuChargementDesMetriquesPortfolio'), error);
             dashboardMetrics.update(metrics => ({
                 ...metrics,
                 customerReferences: { total: 0, loading: false },
@@ -134,7 +134,7 @@ export const dashboardActions = {
                 },
             }));
         } catch (error) {
-            logger.error(t('states.erreurLorsDuChargementDesMetriquesPlanning'), error);
+            logger.error(get(t)('states.erreurLorsDuChargementDesMetriquesPlanning'), error);
             dashboardMetrics.update(metrics => ({
                 ...metrics,
                 businessPlans: { total: 0, loading: false },
@@ -160,7 +160,7 @@ export const dashboardActions = {
                 narrativesCVP: { total: 0, loading: false },
             }));
         } catch (error) {
-            logger.error(t('states.erreurLorsDuChargementDesMetriquesNarratives'), error);
+            logger.error(get(t)('states.erreurLorsDuChargementDesMetriquesNarratives'), error);
             dashboardMetrics.update(metrics => ({
                 ...metrics,
                 narrativesBP: { total: 0, loading: false },

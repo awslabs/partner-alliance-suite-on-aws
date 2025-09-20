@@ -211,7 +211,7 @@ class I18nMigrationTestSuite {
 
   private generateHtmlReport(result: TestSuiteResult): string {
     const statusClass = result.success ? 'success' : 'failure';
-    
+
     return `
 <!DOCTYPE html>
 <html>
@@ -354,7 +354,7 @@ describe('I18n Migration Non-Regression Test Suite', () => {
 
   beforeAll(() => {
     testSuite = new I18nMigrationTestSuite(NON_REGRESSION_CONFIG);
-    
+
     // Configuration globale des mocks
     mockFs.mkdir.mockResolvedValue(undefined);
     mockFs.writeFile.mockResolvedValue(undefined);
@@ -367,10 +367,10 @@ describe('I18n Migration Non-Regression Test Suite', () => {
   });
 
   describe('1. Exécution complète de la suite de tests', () => {
-    
+
     it('should run all test categories successfully', async () => {
       const result = await testSuite.runFullTestSuite();
-      
+
       expect(result.success).toBe(true);
       expect(result.duration).toBeGreaterThan(0);
       expect(result.summary.totalTests).toBeGreaterThan(0);
@@ -380,7 +380,7 @@ describe('I18n Migration Non-Regression Test Suite', () => {
 
     it('should test all required service categories', async () => {
       const result = await testSuite.runFullTestSuite();
-      
+
       expect(result.testCategories.auditService).toBeDefined();
       expect(result.testCategories.keySyncService).toBeDefined();
       expect(result.testCategories.migrationAssistant).toBeDefined();
@@ -391,7 +391,7 @@ describe('I18n Migration Non-Regression Test Suite', () => {
 
     it('should generate comprehensive test summary', async () => {
       const result = await testSuite.runFullTestSuite();
-      
+
       expect(result.summary.totalTests).toBe(
         result.summary.passedTests + result.summary.failedTests + result.summary.skippedTests
       );
@@ -401,7 +401,7 @@ describe('I18n Migration Non-Regression Test Suite', () => {
 
     it('should create all required artifacts', async () => {
       const result = await testSuite.runFullTestSuite();
-      
+
       expect(result.artifacts.some(a => a.includes('.json'))).toBe(true);
       expect(result.artifacts.some(a => a.includes('.html'))).toBe(true);
       expect(result.artifacts.some(a => a.includes('.xml'))).toBe(true);
@@ -409,7 +409,7 @@ describe('I18n Migration Non-Regression Test Suite', () => {
   });
 
   describe('2. Gestion des échecs de tests', () => {
-    
+
     it('should handle test failures gracefully', async () => {
       // Simuler des échecs de tests
       mockExecSync.mockImplementation(() => {
@@ -417,7 +417,7 @@ describe('I18n Migration Non-Regression Test Suite', () => {
       });
 
       const result = await testSuite.runFullTestSuite();
-      
+
       expect(result.success).toBe(false);
       expect(result.summary.failedTests).toBeGreaterThan(0);
       expect(result.artifacts.length).toBeGreaterThan(0); // Rapport généré même en cas d'échec
@@ -435,7 +435,7 @@ describe('I18n Migration Non-Regression Test Suite', () => {
       });
 
       const result = await testSuite.runFullTestSuite();
-      
+
       // Certaines catégories devraient avoir réussi
       const categories = Object.values(result.testCategories);
       expect(categories.some(c => c.passed > 0)).toBe(true);
@@ -448,14 +448,14 @@ describe('I18n Migration Non-Regression Test Suite', () => {
       });
 
       const result = await testSuite.runFullTestSuite();
-      
+
       expect(result.success).toBe(false);
       expect(result.testCategories.auditService.failed).toBeGreaterThan(0);
     });
   });
 
   describe('3. Gestion de la baseline', () => {
-    
+
     it('should load existing baseline when available', async () => {
       const mockBaseline = {
         timestamp: '2024-01-01T00:00:00Z',
@@ -465,28 +465,28 @@ describe('I18n Migration Non-Regression Test Suite', () => {
         coverage: 90.5
       };
 
-      mockFs.readFile.mockImplementation((filePath: string) => {
-        if (filePath.includes('baseline')) {
+      mockFs.readFile.mockImplementation((filePath: any) => {
+        if (typeof filePath === 'string' && filePath.includes('baseline')) {
           return Promise.resolve(JSON.stringify(mockBaseline));
         }
         return Promise.resolve('{}');
       });
 
       const result = await testSuite.runFullTestSuite();
-      
+
       expect(result.baseline).toEqual(mockBaseline);
     });
 
     it('should handle missing baseline gracefully', async () => {
-      mockFs.readFile.mockImplementation((filePath: string) => {
-        if (filePath.includes('baseline')) {
+      mockFs.readFile.mockImplementation((filePath: any) => {
+        if (typeof filePath === 'string' && filePath.includes('baseline')) {
           return Promise.reject(new Error('Baseline not found'));
         }
         return Promise.resolve('{}');
       });
 
       const result = await testSuite.runFullTestSuite();
-      
+
       expect(result.baseline).toBeNull();
       expect(result.success).toBe(true); // Ne devrait pas échouer à cause de la baseline manquante
     });
@@ -500,15 +500,15 @@ describe('I18n Migration Non-Regression Test Suite', () => {
         coverage: 85.0
       };
 
-      mockFs.readFile.mockImplementation((filePath: string) => {
-        if (filePath.includes('baseline')) {
+      mockFs.readFile.mockImplementation((filePath: any) => {
+        if (typeof filePath === 'string' && filePath.includes('baseline')) {
           return Promise.resolve(JSON.stringify(mockBaseline));
         }
         return Promise.resolve('{}');
       });
 
       const result = await testSuite.runFullTestSuite();
-      
+
       expect(result.baseline).toEqual(mockBaseline);
       // Les résultats actuels devraient être comparés à la baseline
       expect(result.summary.totalTests).toBeGreaterThan(0);
@@ -516,7 +516,7 @@ describe('I18n Migration Non-Regression Test Suite', () => {
   });
 
   describe('4. Configuration et personnalisation', () => {
-    
+
     it('should respect test timeout configuration', async () => {
       const customConfig = {
         ...NON_REGRESSION_CONFIG,
@@ -524,7 +524,7 @@ describe('I18n Migration Non-Regression Test Suite', () => {
       };
 
       const customTestSuite = new I18nMigrationTestSuite(customConfig);
-      
+
       // Le timeout devrait être respecté (difficile à tester directement)
       const result = await customTestSuite.runFullTestSuite();
       expect(result).toBeDefined();
@@ -538,7 +538,7 @@ describe('I18n Migration Non-Regression Test Suite', () => {
 
       const testSuiteWithE2E = new I18nMigrationTestSuite(configWithE2E);
       const result = await testSuiteWithE2E.runFullTestSuite();
-      
+
       expect(result.success).toBeDefined();
     });
 
@@ -550,13 +550,13 @@ describe('I18n Migration Non-Regression Test Suite', () => {
 
       const testSuiteWithPerf = new I18nMigrationTestSuite(configWithPerf);
       const result = await testSuiteWithPerf.runFullTestSuite();
-      
+
       expect(result.success).toBeDefined();
     });
 
     it('should create output directory structure', async () => {
       await testSuite.runFullTestSuite();
-      
+
       expect(mockFs.mkdir).toHaveBeenCalledWith(
         expect.stringContaining('test-results'),
         { recursive: true }
@@ -565,10 +565,10 @@ describe('I18n Migration Non-Regression Test Suite', () => {
   });
 
   describe('5. Génération de rapports', () => {
-    
+
     it('should generate HTML report with proper structure', async () => {
       const result = await testSuite.runFullTestSuite();
-      
+
       expect(mockFs.writeFile).toHaveBeenCalledWith(
         expect.stringContaining('.html'),
         expect.stringContaining('<!DOCTYPE html>')
@@ -577,7 +577,7 @@ describe('I18n Migration Non-Regression Test Suite', () => {
 
     it('should generate JSON report with complete data', async () => {
       const result = await testSuite.runFullTestSuite();
-      
+
       expect(mockFs.writeFile).toHaveBeenCalledWith(
         expect.stringContaining('.json'),
         expect.stringContaining('"success"')
@@ -586,7 +586,7 @@ describe('I18n Migration Non-Regression Test Suite', () => {
 
     it('should generate JUnit XML report for CI integration', async () => {
       const result = await testSuite.runFullTestSuite();
-      
+
       expect(mockFs.writeFile).toHaveBeenCalledWith(
         expect.stringContaining('.xml'),
         expect.stringContaining('<?xml version="1.0"')
@@ -595,10 +595,10 @@ describe('I18n Migration Non-Regression Test Suite', () => {
 
     it('should include all test categories in reports', async () => {
       const result = await testSuite.runFullTestSuite();
-      
+
       // Vérifier que tous les artefacts sont créés
       expect(result.artifacts.length).toBe(3); // JSON, HTML, XML
-      
+
       // Vérifier que le rapport contient toutes les catégories
       const categories = Object.keys(result.testCategories);
       expect(categories).toContain('auditService');
@@ -611,26 +611,26 @@ describe('I18n Migration Non-Regression Test Suite', () => {
   });
 
   describe('6. Intégration CI/CD', () => {
-    
+
     it('should provide CI-friendly exit codes', async () => {
       // Test avec succès
       mockExecSync.mockReturnValue(Buffer.from('All tests passed'));
-      
+
       const successResult = await testSuite.runFullTestSuite();
       expect(successResult.success).toBe(true);
-      
+
       // Test avec échecs
       mockExecSync.mockImplementation(() => {
         throw new Error('Tests failed');
       });
-      
+
       const failureResult = await testSuite.runFullTestSuite();
       expect(failureResult.success).toBe(false);
     });
 
     it('should generate artifacts suitable for CI systems', async () => {
       const result = await testSuite.runFullTestSuite();
-      
+
       // Vérifier que les artefacts sont dans le bon format pour CI
       expect(result.artifacts.some(a => a.includes('junit'))).toBe(true);
       expect(result.summary).toBeDefined();
@@ -641,24 +641,24 @@ describe('I18n Migration Non-Regression Test Suite', () => {
       // Simuler l'environnement CI
       const originalEnv = process.env.CI;
       process.env.CI = 'true';
-      
+
       const ciTestSuite = new I18nMigrationTestSuite(NON_REGRESSION_CONFIG);
       const result = await ciTestSuite.runFullTestSuite();
-      
+
       expect(result).toBeDefined();
-      
+
       // Restaurer l'environnement
       process.env.CI = originalEnv;
     });
   });
 
   describe('7. Performance et robustesse', () => {
-    
+
     it('should complete test suite within reasonable time', async () => {
       const startTime = Date.now();
       const result = await testSuite.runFullTestSuite();
       const endTime = Date.now();
-      
+
       expect(endTime - startTime).toBeLessThan(60000); // Moins de 60 secondes
       expect(result.duration).toBeLessThanOrEqual(endTime - startTime);
     });
@@ -669,9 +669,9 @@ describe('I18n Migration Non-Regression Test Suite', () => {
         testSuite.runFullTestSuite(),
         testSuite.runFullTestSuite()
       ];
-      
+
       const results = await Promise.all(promises);
-      
+
       expect(results).toHaveLength(2);
       results.forEach(result => {
         expect(result).toBeDefined();
@@ -681,12 +681,12 @@ describe('I18n Migration Non-Regression Test Suite', () => {
 
     it('should not consume excessive memory', async () => {
       const initialMemory = process.memoryUsage().heapUsed;
-      
+
       await testSuite.runFullTestSuite();
-      
+
       const finalMemory = process.memoryUsage().heapUsed;
       const memoryIncrease = finalMemory - initialMemory;
-      
+
       // L'augmentation de mémoire ne devrait pas dépasser 100MB
       expect(memoryIncrease).toBeLessThan(100 * 1024 * 1024);
     });
@@ -694,9 +694,9 @@ describe('I18n Migration Non-Regression Test Suite', () => {
     it('should handle file system errors gracefully', async () => {
       // Simuler des erreurs de système de fichiers
       mockFs.writeFile.mockRejectedValue(new Error('Disk full'));
-      
+
       const result = await testSuite.runFullTestSuite();
-      
+
       // Devrait continuer malgré les erreurs de fichiers
       expect(result).toBeDefined();
       expect(result.summary).toBeDefined();

@@ -3,19 +3,19 @@
   Démontre toutes les fonctionnalités du système multi-langue
 -->
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import LanguageSelector from '$lib/components/i18n/LanguageSelector.svelte';
-  import { 
-    isMultiLanguageReady, 
-    multiLanguageState, 
+  import { onMount } from "svelte";
+  import LanguageSelector from "$lib/components/i18n/LanguageSelector.svelte";
+  import {
+    isMultiLanguageReady,
+    multiLanguageState,
     performanceMetrics,
     getMultiLanguageHealth,
     addMultiLanguageListener,
-    removeMultiLanguageListener
-  } from '$lib/i18n/services/multi-language.service';
-  import { _ } from '$lib/i18n';
-  import Icon from '$lib/components/ui/Icon.svelte';
-  import type { LanguageChangeEvent } from '$lib/i18n/services/language-preference.service';
+    removeMultiLanguageListener,
+  } from "$lib/i18n/services/multi-language.service";
+  import { _ } from "$lib/i18n";
+  import Icon from "$lib/components/ui/Icon.svelte";
+  import type { LanguageChangeEvent } from "$lib/i18n/services/language-preference.service";
 
   // État local
   let healthReport: any = null;
@@ -25,7 +25,7 @@
   // Listener pour les changements de langue
   function handleLanguageChange(event: LanguageChangeEvent) {
     languageChangeLog = [event, ...languageChangeLog.slice(0, 9)]; // Garder les 10 derniers
-    console.log('🌐 Changement de langue détecté:', event);
+    console.log("🌐 Changement de langue détecté:", event);
   }
 
   // Obtenir le rapport de santé
@@ -33,14 +33,17 @@
     try {
       healthReport = getMultiLanguageHealth();
     } catch (error) {
-      console.error('Erreur lors de la récupération du rapport de santé:', error);
+      console.error(
+        "Erreur lors de la récupération du rapport de santé:",
+        error,
+      );
     }
   }
 
   onMount(() => {
     // Ajouter le listener
     addMultiLanguageListener(handleLanguageChange);
-    
+
     // Mettre à jour le rapport de santé périodiquement
     updateHealthReport();
     const interval = setInterval(updateHealthReport, 5000);
@@ -55,20 +58,28 @@
   // Fonction pour obtenir la couleur du statut
   function getStatusColor(status: string): string {
     switch (status) {
-      case 'healthy': return 'text-success';
-      case 'degraded': return 'text-warning';
-      case 'critical': return 'text-error';
-      default: return 'text-base-content';
+      case "healthy":
+        return "text-success";
+      case "degraded":
+        return "text-warning";
+      case "critical":
+        return "text-error";
+      default:
+        return "text-base-content";
     }
   }
 
   // Fonction pour obtenir l'icône du statut
   function getStatusIcon(status: string): string {
     switch (status) {
-      case 'healthy': return 'check-circle';
-      case 'degraded': return 'exclamation-triangle';
-      case 'critical': return 'x-circle';
-      default: return 'question-circle';
+      case "healthy":
+        return "check-circle";
+      case "degraded":
+        return "exclamation-triangle";
+      case "critical":
+        return "x-circle";
+      default:
+        return "question-circle";
     }
   }
 </script>
@@ -76,10 +87,10 @@
 <div class="container mx-auto p-6 max-w-4xl">
   <div class="mb-8">
     <h1 class="text-3xl font-bold mb-4">
-      {$_('examples.languageSelector.title')}
+      {$_("examples.languageSelector.title")}
     </h1>
     <p class="text-base-content/70 mb-6">
-      {$_('examples.languageSelector.description')}
+      {$_("examples.languageSelector.description")}
     </p>
   </div>
 
@@ -88,8 +99,8 @@
     <div class="card-body">
       <h2 class="card-title flex items-center gap-2">
         <Icon name="gear" size="md" />
-        {$_('examples.languageSelector.systemStatus')}
-        
+        {$_("examples.languageSelector.systemStatus")}
+
         {#if $isMultiLanguageReady}
           <div class="badge badge-success">
             <Icon name="check" size="xs" />
@@ -111,7 +122,9 @@
               <Icon name="globe" size="lg" />
             </div>
             <div class="stat-title">Langue actuelle</div>
-            <div class="stat-value text-primary">{$multiLanguageState.currentLocale.toUpperCase()}</div>
+            <div class="stat-value text-primary">
+              {$multiLanguageState.currentLocale.toUpperCase()}
+            </div>
             <div class="stat-desc">
               {#if $multiLanguageState.fallbackMode}
                 <span class="text-warning">Mode fallback actif</span>
@@ -129,7 +142,9 @@
               <Icon name="speedometer" size="lg" />
             </div>
             <div class="stat-title">Performance</div>
-            <div class="stat-value text-secondary">{$performanceMetrics.initializationTime}ms</div>
+            <div class="stat-value text-secondary">
+              {$performanceMetrics.initializationTime}ms
+            </div>
             <div class="stat-desc">Temps d'initialisation</div>
           </div>
         </div>
@@ -142,56 +157,56 @@
     <div class="card-body">
       <h2 class="card-title">
         <Icon name="translate" size="md" />
-        {$_('examples.languageSelector.selectors')}
+        {$_("examples.languageSelector.selectors")}
       </h2>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
         <!-- Variante Dropdown -->
         <div class="form-control">
-          <label class="label">
+          <div class="label">
             <span class="label-text font-semibold">Dropdown</span>
-          </label>
-          <LanguageSelector 
-            variant="dropdown" 
-            size="md" 
-            showFlags={true} 
+          </div>
+          <LanguageSelector
+            variant="dropdown"
+            size="md"
+            showFlags={true}
             showNames={true}
           />
-          <label class="label">
+          <div class="label">
             <span class="label-text-alt">Idéal pour les en-têtes</span>
-          </label>
+          </div>
         </div>
 
         <!-- Variante Boutons -->
         <div class="form-control">
-          <label class="label">
+          <div class="label">
             <span class="label-text font-semibold">Boutons</span>
-          </label>
-          <LanguageSelector 
-            variant="buttons" 
-            size="md" 
-            showFlags={true} 
+          </div>
+          <LanguageSelector
+            variant="buttons"
+            size="md"
+            showFlags={true}
             showNames={true}
           />
-          <label class="label">
+          <div class="label">
             <span class="label-text-alt">Pour les paramètres</span>
-          </label>
+          </div>
         </div>
 
         <!-- Variante Compacte -->
         <div class="form-control">
-          <label class="label">
+          <div class="label">
             <span class="label-text font-semibold">Compacte</span>
-          </label>
-          <LanguageSelector 
-            variant="compact" 
-            size="sm" 
-            showFlags={true} 
+          </div>
+          <LanguageSelector
+            variant="compact"
+            size="sm"
+            showFlags={true}
             showNames={false}
           />
-          <label class="label">
+          <div class="label">
             <span class="label-text-alt">Pour les espaces réduits</span>
-          </label>
+          </div>
         </div>
       </div>
     </div>
@@ -202,9 +217,19 @@
     <div class="card bg-base-100 shadow-xl mb-6">
       <div class="card-body">
         <h2 class="card-title flex items-center gap-2">
-          <Icon name={getStatusIcon(healthReport.overall)} size="md" className={getStatusColor(healthReport.overall)} />
+          <Icon
+            name={getStatusIcon(healthReport.overall)}
+            size="md"
+            className={getStatusColor(healthReport.overall)}
+          />
           Rapport de santé
-          <div class="badge {healthReport.overall === 'healthy' ? 'badge-success' : healthReport.overall === 'degraded' ? 'badge-warning' : 'badge-error'}">
+          <div
+            class="badge {healthReport.overall === 'healthy'
+              ? 'badge-success'
+              : healthReport.overall === 'degraded'
+                ? 'badge-warning'
+                : 'badge-error'}"
+          >
             {healthReport.overall}
           </div>
         </h2>
@@ -214,8 +239,21 @@
           {#each Object.entries(healthReport.services) as [service, status]}
             <div class="stat bg-base-200 rounded-lg p-3">
               <div class="stat-title text-xs">{service}</div>
-              <div class="stat-value text-sm {status === 'ok' ? 'text-success' : status === 'warning' ? 'text-warning' : 'text-error'}">
-                <Icon name={status === 'ok' ? 'check' : status === 'warning' ? 'exclamation-triangle' : 'x'} size="sm" />
+              <div
+                class="stat-value text-sm {status === 'ok'
+                  ? 'text-success'
+                  : status === 'warning'
+                    ? 'text-warning'
+                    : 'text-error'}"
+              >
+                <Icon
+                  name={status === "ok"
+                    ? "check"
+                    : status === "warning"
+                      ? "exclamation-triangle"
+                      : "x"}
+                  size="sm"
+                />
               </div>
             </div>
           {/each}
@@ -247,9 +285,9 @@
           <Icon name="clock-history" size="md" />
           Journal des changements
         </h2>
-        <button 
+        <button
           class="btn btn-ghost btn-sm"
-          on:click={() => languageChangeLog = []}
+          on:click={() => (languageChangeLog = [])}
         >
           <Icon name="trash" size="sm" />
           Effacer
@@ -271,21 +309,35 @@
             <tbody>
               {#each languageChangeLog as event}
                 <tr>
-                  <td class="text-xs">{new Date(event.timestamp).toLocaleTimeString()}</td>
+                  <td class="text-xs"
+                    >{new Date(event.timestamp).toLocaleTimeString()}</td
+                  >
                   <td>
-                    <div class="badge badge-outline">{event.from.toUpperCase()}</div>
+                    <div class="badge badge-outline">
+                      {event.from.toUpperCase()}
+                    </div>
                   </td>
                   <td>
-                    <div class="badge badge-primary">{event.to.toUpperCase()}</div>
+                    <div class="badge badge-primary">
+                      {event.to.toUpperCase()}
+                    </div>
                   </td>
                   <td>
-                    <div class="badge {event.source === 'user' ? 'badge-info' : 'badge-secondary'}">
+                    <div
+                      class="badge {event.source === 'user'
+                        ? 'badge-info'
+                        : 'badge-secondary'}"
+                    >
                       {event.source}
                     </div>
                   </td>
                   <td>
                     {#if event.success}
-                      <Icon name="check-circle" size="sm" className="text-success" />
+                      <Icon
+                        name="check-circle"
+                        size="sm"
+                        className="text-success"
+                      />
                     {:else}
                       <Icon name="x-circle" size="sm" className="text-error" />
                     {/if}
@@ -312,12 +364,12 @@
           <Icon name="bug" size="md" />
           Informations de débogage
         </h2>
-        <button 
+        <button
           class="btn btn-ghost btn-sm"
-          on:click={() => showDebugInfo = !showDebugInfo}
+          on:click={() => (showDebugInfo = !showDebugInfo)}
         >
-          <Icon name={showDebugInfo ? 'eye-slash' : 'eye'} size="sm" />
-          {showDebugInfo ? 'Masquer' : 'Afficher'}
+          <Icon name={showDebugInfo ? "eye-slash" : "eye"} size="sm" />
+          {showDebugInfo ? "Masquer" : "Afficher"}
         </button>
       </div>
 
@@ -326,13 +378,23 @@
           <!-- État du système -->
           <div>
             <h3 class="font-semibold mb-2">État du système</h3>
-            <pre class="bg-base-200 p-3 rounded text-xs overflow-auto">{JSON.stringify($multiLanguageState, null, 2)}</pre>
+            <pre
+              class="bg-base-200 p-3 rounded text-xs overflow-auto">{JSON.stringify(
+                $multiLanguageState,
+                null,
+                2,
+              )}</pre>
           </div>
 
           <!-- Métriques -->
           <div>
             <h3 class="font-semibold mb-2">Métriques</h3>
-            <pre class="bg-base-200 p-3 rounded text-xs overflow-auto">{JSON.stringify($performanceMetrics, null, 2)}</pre>
+            <pre
+              class="bg-base-200 p-3 rounded text-xs overflow-auto">{JSON.stringify(
+                $performanceMetrics,
+                null,
+                2,
+              )}</pre>
           </div>
         </div>
       {/if}

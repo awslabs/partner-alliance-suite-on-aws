@@ -12,11 +12,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { EnterpriseAIService } from '$lib/services/enterprise-ai.service';
 import { apiService } from '$lib/services/api.service';
-import type { 
+import type {
   AIPopulateResponse
 } from '$lib/types/enterprise.types';
 import type { ApiResponse } from '$lib/types/api.types';
-  import { t } from '$lib/i18n';
 
 // Mock des dépendances
 vi.mock('$lib/services/api.service');
@@ -29,13 +28,26 @@ vi.mock('$lib/utils/logger', () => ({
   }
 }));
 
-describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
+// Mock i18n function for tests
+const mockT = vi.fn((key: string) => {
+  const translations: Record<string, string> = {
+    'common.enterpriseaiserviceIntegrationTests': 'Enterprise AI Service Integration Tests',
+    'states.aucuneInformationTrouveePourCetteEntreprise': 'Aucune information trouvée pour cette entreprise',
+    'common.serviceUnavailable': 'Service unavailable',
+    'common.gestionDesChampsIa': 'Gestion des champs IA',
+    'states.gestionDesErreursAvancee': 'Gestion des erreurs avancée',
+    'common.integrationComplete': 'Intégration complète'
+  };
+  return translations[key] || key;
+});
+
+describe(mockT('common.enterpriseaiserviceIntegrationTests'), () => {
   let enterpriseAIService: EnterpriseAIService;
   let mockLocalStorage: { [key: string]: string };
 
   // Données de test
   const mockCompanyName = 'Test Company Inc';
-  
+
   const mockAISuccessResponse: AIPopulateResponse = {
     success: true,
     data: {
@@ -52,16 +64,16 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
   const mockAINoDataResponse: AIPopulateResponse = {
     success: true,
     data: undefined,
-    error: t('states.aucuneInformationTrouveePourCetteEntreprise'),
+    error: mockT('states.aucuneInformationTrouveePourCetteEntreprise'),
     fieldsPopulated: []
   };
 
   beforeEach(() => {
     vi.clearAllMocks();
-    
+
     // Créer une nouvelle instance pour chaque test
     enterpriseAIService = new EnterpriseAIService();
-    
+
     // Mock localStorage
     mockLocalStorage = {};
     Object.defineProperty(window, 'localStorage', {
@@ -97,7 +109,7 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
   describe('populateEnterpriseData', () => {
     it('devrait pré-peupler les données avec succès', async () => {
       const result = await enterpriseAIService.populateEnterpriseData(mockCompanyName);
-      
+
       expect(vi.mocked(apiService.post)).toHaveBeenCalledWith(
         '/enterprise/ai-populate',
         { companyName: mockCompanyName },
@@ -105,7 +117,7 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
           timeout: expect.any(Number)
         })
       );
-      
+
       expect(result).toEqual(mockAISuccessResponse);
       expect(result.success).toBe(true);
       expect(result.data).toBeDefined();
@@ -114,12 +126,12 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
 
     it('devrait sauvegarder les champs générés par l\'IA', async () => {
       await enterpriseAIService.populateEnterpriseData(mockCompanyName);
-      
+
       expect(localStorage.setItem).toHaveBeenCalledWith(
         'enterprise_ai_fields',
         expect.stringContaining('"fields"')
       );
-      
+
       const aiFields = enterpriseAIService.getAIGeneratedFields();
       expect(aiFields).toEqual(mockAISuccessResponse.fieldsPopulated);
     });
@@ -132,7 +144,7 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
       });
 
       const result = await enterpriseAIService.populateEnterpriseData(mockCompanyName);
-      
+
       expect(result.success).toBe(true);
       expect(result.data).toBeUndefined();
       expect(result.error).toContain('Aucune information trouvée');
@@ -160,7 +172,7 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
     it('devrait nettoyer le nom d\'entreprise', async () => {
       const dirtyName = '  Test<Company>"Inc\'  ';
       await enterpriseAIService.populateEnterpriseData(dirtyName);
-      
+
       expect(vi.mocked(apiService.post)).toHaveBeenCalledWith(
         '/enterprise/ai-populate',
         { companyName: 'TestCompanyInc' },
@@ -180,7 +192,7 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
       const result = await enterpriseAIService.populateEnterpriseData(mockCompanyName, {
         retries: 1
       });
-      
+
       expect(vi.mocked(apiService.post)).toHaveBeenCalledTimes(2);
       expect(result.success).toBe(true);
     });
@@ -194,7 +206,7 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
       const result = await enterpriseAIService.populateEnterpriseData(mockCompanyName, {
         retries: 3
       });
-      
+
       expect(vi.mocked(apiService.post)).toHaveBeenCalledTimes(1);
       expect(result.success).toBe(false);
       expect(result.error).toContain('invalide');
@@ -207,7 +219,7 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
       });
 
       const result = await enterpriseAIService.populateEnterpriseData(mockCompanyName);
-      
+
       expect(result.success).toBe(false);
       expect(result.error).toContain('Trop de requêtes');
     });
@@ -215,23 +227,23 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
     it('devrait gérer les erreurs de service indisponible (503)', async () => {
       vi.mocked(apiService.post).mockRejectedValue({
         statusCode: 503,
-        message: t('common.serviceUnavailable')
+        message: mockT('common.serviceUnavailable')
       });
 
       const result = await enterpriseAIService.populateEnterpriseData(mockCompanyName);
-      
+
       expect(result.success).toBe(false);
       expect(result.error).toContain('temporairement indisponible');
     }, 10000);
   });
 
-  describe(t('common.gestionDesChampsIa'), () => {
+  describe(mockT('common.gestionDesChampsIa'), () => {
     it('devrait sauvegarder et récupérer les champs générés', () => {
       const fields = ['sector', 'description', 'website'];
-      
+
       // Simuler la sauvegarde
       enterpriseAIService['saveAIGeneratedFields'](fields);
-      
+
       // Récupérer les champs
       const retrievedFields = enterpriseAIService.getAIGeneratedFields();
       expect(retrievedFields).toEqual(fields);
@@ -239,7 +251,7 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
 
     it('devrait vérifier si un champ a été généré par l\'IA', async () => {
       await enterpriseAIService.populateEnterpriseData(mockCompanyName);
-      
+
       expect(enterpriseAIService.isFieldAIGenerated('sector')).toBe(true);
       expect(enterpriseAIService.isFieldAIGenerated('description')).toBe(true);
       expect(enterpriseAIService.isFieldAIGenerated('name')).toBe(false);
@@ -247,16 +259,16 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
 
     it('devrait nettoyer les champs IA corrompus', () => {
       mockLocalStorage['enterprise_ai_fields'] = 'invalid-json';
-      
+
       const fields = enterpriseAIService.getAIGeneratedFields();
-      
+
       expect(fields).toEqual([]);
       expect(localStorage.removeItem).toHaveBeenCalledWith('enterprise_ai_fields');
     });
 
     it('devrait nettoyer tous les champs IA', () => {
       enterpriseAIService.clearAIGeneratedFields();
-      
+
       expect(localStorage.removeItem).toHaveBeenCalledWith('enterprise_ai_fields');
     });
   });
@@ -268,10 +280,10 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
       expect(stats.hasAIFields).toBe(false);
       expect(stats.aiFieldsCount).toBe(0);
       expect(stats.lastAIUsage).toBeNull();
-      
+
       // Après utilisation
       await enterpriseAIService.populateEnterpriseData(mockCompanyName);
-      
+
       stats = enterpriseAIService.getAIUsageStats();
       expect(stats.hasAIFields).toBe(true);
       expect(stats.aiFieldsCount).toBe(5);
@@ -282,17 +294,17 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
       // Service disponible
       const available = await enterpriseAIService.testAIServiceAvailability();
       expect(available).toBe(true);
-      
+
       // Service indisponible
       vi.mocked(apiService.post).mockRejectedValue(new Error('Service unavailable'));
-      
+
       const unavailable = await enterpriseAIService.testAIServiceAvailability();
       expect(unavailable).toBe(false);
     });
 
     it('devrait fournir des noms d\'entreprise de test', () => {
       const testNames = enterpriseAIService.getTestCompanyNames();
-      
+
       expect(testNames).toBeInstanceOf(Array);
       expect(testNames.length).toBeGreaterThan(0);
       expect(testNames).toContain('Microsoft');
@@ -302,12 +314,12 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
     it('devrait nettoyer toutes les données IA', () => {
       // Nettoyer toutes les données
       enterpriseAIService.clearAllAIData();
-      
+
       expect(localStorage.removeItem).toHaveBeenCalledWith('enterprise_ai_fields');
     });
   });
 
-  describe(t('states.gestionDesErreursAvancee'), () => {
+  describe(mockT('states.gestionDesErreursAvancee'), () => {
     it('devrait gérer les erreurs de localStorage gracieusement', async () => {
       // Mock localStorage pour lever des erreurs
       vi.mocked(localStorage.setItem).mockImplementation(() => {
@@ -316,51 +328,51 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
 
       // Ne devrait pas planter
       const result = await enterpriseAIService.populateEnterpriseData(mockCompanyName);
-      
+
       expect(result.success).toBe(true);
     });
 
     it('devrait formater les erreurs 429 (rate limiting)', async () => {
       vi.mocked(apiService.post).mockRejectedValue({ statusCode: 429 });
-      
+
       const result = await enterpriseAIService.populateEnterpriseData(mockCompanyName);
-      
+
       expect(result.success).toBe(false);
       expect(result.error).toContain('Trop de requêtes');
     });
 
     it('devrait formater les erreurs 503 (service indisponible)', async () => {
       vi.mocked(apiService.post).mockRejectedValue({ statusCode: 503 });
-      
+
       const result = await enterpriseAIService.populateEnterpriseData(mockCompanyName);
-      
+
       expect(result.success).toBe(false);
       expect(result.error).toContain('temporairement indisponible');
     }, 10000);
 
     it('devrait formater les erreurs 500 (erreur serveur)', async () => {
       vi.mocked(apiService.post).mockRejectedValue({ statusCode: 500 });
-      
+
       const result = await enterpriseAIService.populateEnterpriseData(mockCompanyName);
-      
+
       expect(result.success).toBe(false);
       expect(result.error).toContain('Erreur du service IA');
     }, 10000);
 
     it('devrait formater les erreurs 400 (requête invalide)', async () => {
       vi.mocked(apiService.post).mockRejectedValue({ statusCode: 400 });
-      
+
       const result = await enterpriseAIService.populateEnterpriseData(mockCompanyName);
-      
+
       expect(result.success).toBe(false);
       expect(result.error).toContain('invalide');
     });
 
     it('devrait formater les erreurs personnalisées', async () => {
       vi.mocked(apiService.post).mockRejectedValue({ message: 'Custom error' });
-      
+
       const result = await enterpriseAIService.populateEnterpriseData(mockCompanyName);
-      
+
       expect(result.success).toBe(false);
       expect(result.error).toContain('Custom error');
     }, 10000);
@@ -373,40 +385,40 @@ describe(t('common.enterpriseaiserviceIntegrationTests'), () => {
       });
 
       const result = await enterpriseAIService.populateEnterpriseData(mockCompanyName);
-      
+
       expect(result.success).toBe(false);
       expect(result.error).toBeDefined();
     });
   });
 
-  describe(t('common.integrationComplete'), () => {
+  describe(mockT('common.integrationComplete'), () => {
     it('devrait gérer un workflow complet de pré-peuplement', async () => {
       // 1. Vérifier l'état initial
       // expect(enterpriseAIService.isRequestInProgress()).toBe(false); // Méthode supprimée du service
       expect(enterpriseAIService.getAIGeneratedFields()).toEqual([]);
-      
+
       // 2. Tester la disponibilité du service
       const isAvailable = await enterpriseAIService.testAIServiceAvailability();
       expect(isAvailable).toBe(true);
-      
+
       // 3. Pré-peupler les données
       const result = await enterpriseAIService.populateEnterpriseData(mockCompanyName);
       expect(result.success).toBe(true);
       expect(result.data).toBeDefined();
-      
+
       // 4. Vérifier que les champs ont été sauvegardés
       const aiFields = enterpriseAIService.getAIGeneratedFields();
       expect(aiFields).toEqual(mockAISuccessResponse.fieldsPopulated);
-      
+
       // 5. Vérifier les statistiques
       const stats = enterpriseAIService.getAIUsageStats();
       expect(stats.hasAIFields).toBe(true);
       expect(stats.aiFieldsCount).toBe(5);
-      
+
       // 6. Vérifier les champs individuels
       expect(enterpriseAIService.isFieldAIGenerated('sector')).toBe(true);
       expect(enterpriseAIService.isFieldAIGenerated('name')).toBe(false);
-      
+
       // 7. Nettoyer les données
       enterpriseAIService.clearAllAIData();
       expect(enterpriseAIService.getAIGeneratedFields()).toEqual([]);

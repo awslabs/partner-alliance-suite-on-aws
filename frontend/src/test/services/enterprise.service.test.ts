@@ -12,13 +12,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { EnterpriseService } from '$lib/services/enterprise.service';
 import { apiService } from '$lib/services/api.service';
-import type { 
-  Enterprise, 
-  CreateEnterpriseRequest, 
+import type {
+  Enterprise,
+  CreateEnterpriseRequest,
   UpdateEnterpriseRequest
 } from '$lib/types/enterprise.types';
 import type { ApiResponse } from '$lib/types/api.types';
-  import { t } from '$lib/i18n';
 
 // Mock des dépendances
 vi.mock('$lib/services/api.service');
@@ -31,7 +30,7 @@ vi.mock('$lib/utils/logger', () => ({
   }
 }));
 
-describe(t('common.enterpriseserviceIntegrationTests'), () => {
+describe('EnterpriseService Integration Tests', () => {
   let enterpriseService: EnterpriseService;
   let mockLocalStorage: { [key: string]: string };
 
@@ -74,10 +73,10 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    
+
     // Créer une nouvelle instance pour chaque test
     enterpriseService = new EnterpriseService();
-    
+
     // Mock localStorage
     mockLocalStorage = {};
     Object.defineProperty(window, 'localStorage', {
@@ -123,7 +122,7 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
   describe('getEnterprise', () => {
     it('devrait récupérer l\'entreprise depuis l\'API', async () => {
       const result = await enterpriseService.getEnterprise();
-      
+
       expect(vi.mocked(apiService.get)).toHaveBeenCalledWith('/enterprise');
       expect(result).toEqual(mockEnterprise);
     });
@@ -135,17 +134,17 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
       });
 
       const result = await enterpriseService.getEnterprise();
-      
+
       expect(result).toBeNull();
     });
 
     it('devrait utiliser le cache si disponible et valide', async () => {
       // Premier appel pour mettre en cache
       await enterpriseService.getEnterprise();
-      
+
       // Deuxième appel devrait utiliser le cache
       const result = await enterpriseService.getEnterprise();
-      
+
       expect(vi.mocked(apiService.get)).toHaveBeenCalledTimes(1);
       expect(result).toEqual(mockEnterprise);
     });
@@ -153,17 +152,17 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
     it('devrait ignorer le cache si l\'option cache est false', async () => {
       // Premier appel pour mettre en cache
       await enterpriseService.getEnterprise();
-      
+
       // Deuxième appel avec cache désactivé
       const result = await enterpriseService.getEnterprise({ cache: false });
-      
+
       expect(vi.mocked(apiService.get)).toHaveBeenCalledTimes(2);
       expect(result).toEqual(mockEnterprise);
     });
 
     it('devrait sauvegarder en localStorage après récupération', async () => {
       await enterpriseService.getEnterprise();
-      
+
       expect(localStorage.setItem).toHaveBeenCalledWith(
         'enterprise_cache',
         expect.stringContaining('"enterprise"')
@@ -178,7 +177,7 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
         ttl: 5 * 60 * 1000
       };
       mockLocalStorage['enterprise_cache'] = JSON.stringify(cachedData);
-      
+
       // Simuler une erreur réseau
       vi.mocked(apiService.get).mockRejectedValue({
         statusCode: 500,
@@ -186,21 +185,21 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
       });
 
       const result = await enterpriseService.getEnterprise();
-      
+
       expect(result).toEqual(mockEnterprise);
     }, 10000);
 
     it('devrait gérer les erreurs de timeout avec retry', async () => {
       // Clear any previous calls
       vi.mocked(apiService.get).mockClear();
-      
+
       vi.mocked(apiService.get)
         .mockRejectedValueOnce({ statusCode: 408, message: 'Timeout' })
         .mockRejectedValueOnce({ statusCode: 408, message: 'Timeout' })
         .mockResolvedValue({ success: true, data: mockEnterprise, timestamp: new Date().toISOString() });
 
       const result = await enterpriseService.getEnterprise({ retries: 2 });
-      
+
       expect(vi.mocked(apiService.get)).toHaveBeenCalledTimes(3);
       expect(result).toEqual(mockEnterprise);
     }, 10000);
@@ -220,14 +219,14 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
   describe('saveEnterprise', () => {
     it('devrait créer une nouvelle entreprise', async () => {
       const result = await enterpriseService.saveEnterprise(mockCreateRequest);
-      
+
       expect(vi.mocked(apiService.put)).toHaveBeenCalledWith('/enterprise', mockCreateRequest);
       expect(result).toEqual(mockEnterprise);
     });
 
     it('devrait mettre à jour une entreprise existante', async () => {
       const result = await enterpriseService.saveEnterprise(mockUpdateRequest);
-      
+
       expect(vi.mocked(apiService.put)).toHaveBeenCalledWith('/enterprise', mockUpdateRequest);
       expect(result).toEqual(mockEnterprise);
     });
@@ -251,7 +250,7 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
 
       await expect(
         enterpriseService.saveEnterprise(invalidRequest as CreateEnterpriseRequest)
-      ).rejects.toThrow(t('forms.leNomDoitFaireAuMoins2Caracteres'));
+      ).rejects.toThrow('Le nom doit faire au moins 2 caractères');
     });
 
     it('devrait valider le format de l\'URL', async () => {
@@ -278,7 +277,7 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
 
     it('devrait mettre à jour le cache après sauvegarde', async () => {
       await enterpriseService.saveEnterprise(mockCreateRequest);
-      
+
       // Vérifier que le cache a été mis à jour
       const cachedResult = await enterpriseService.getEnterprise();
       expect(cachedResult).toEqual(mockEnterprise);
@@ -287,7 +286,7 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
 
     it('devrait nettoyer le brouillon après sauvegarde réussie', async () => {
       await enterpriseService.saveEnterprise(mockCreateRequest);
-      
+
       expect(localStorage.removeItem).toHaveBeenCalledWith('enterprise_form_draft');
     });
 
@@ -309,7 +308,7 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
         .mockResolvedValue({ success: true, data: mockEnterprise, timestamp: new Date().toISOString() });
 
       const result = await enterpriseService.saveEnterprise(mockCreateRequest, { retries: 1 });
-      
+
       expect(vi.mocked(apiService.put)).toHaveBeenCalledTimes(2);
       expect(result).toEqual(mockEnterprise);
     });
@@ -318,17 +317,17 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
   describe('resetEnterprise', () => {
     it('devrait réinitialiser l\'entreprise', async () => {
       await enterpriseService.resetEnterprise();
-      
+
       expect(vi.mocked(apiService.delete)).toHaveBeenCalledWith('/enterprise');
     });
 
     it('devrait vider le cache après réinitialisation', async () => {
       // Mettre en cache d'abord
       await enterpriseService.getEnterprise();
-      
+
       // Réinitialiser
       await enterpriseService.resetEnterprise();
-      
+
       // Vérifier que le cache est vidé
       enterpriseService.invalidateCache();
       await enterpriseService.getEnterprise();
@@ -337,7 +336,7 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
 
     it('devrait vider le localStorage après réinitialisation', async () => {
       await enterpriseService.resetEnterprise();
-      
+
       expect(localStorage.removeItem).toHaveBeenCalledWith('enterprise_cache');
       expect(localStorage.removeItem).toHaveBeenCalledWith('enterprise_form_draft');
     });
@@ -364,7 +363,7 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
       } as ApiResponse<{ exists: boolean }>);
 
       const result = await enterpriseService.checkEnterpriseExists();
-      
+
       expect(result).toBe(true);
       expect(apiService.get).toHaveBeenCalledWith('/enterprise/exists');
     });
@@ -378,7 +377,7 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
       } as ApiResponse<{ exists: boolean }>);
 
       const result = await enterpriseService.checkEnterpriseExists();
-      
+
       expect(result).toBe(false);
     });
 
@@ -389,12 +388,12 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
       });
 
       const result = await enterpriseService.checkEnterpriseExists();
-      
+
       expect(result).toBe(false);
     }, 10000);
   });
 
-  describe(t('common.gestionDesBrouillons'), () => {
+  describe('Gestion des brouillons', () => {
     const mockDraft = {
       name: 'Draft Company',
       sector: 'Draft Sector',
@@ -403,7 +402,7 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
 
     it('devrait sauvegarder un brouillon', () => {
       enterpriseService.saveFormDraft(mockDraft);
-      
+
       expect(localStorage.setItem).toHaveBeenCalledWith(
         'enterprise_form_draft',
         expect.stringContaining('"name":"Draft Company"')
@@ -418,7 +417,7 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
       mockLocalStorage['enterprise_form_draft'] = JSON.stringify(draftData);
 
       const result = enterpriseService.loadFormDraft();
-      
+
       expect(result).toEqual(mockDraft);
     });
 
@@ -430,7 +429,7 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
       mockLocalStorage['enterprise_form_draft'] = JSON.stringify(oldDraftData);
 
       const result = enterpriseService.loadFormDraft();
-      
+
       expect(result).toBeNull();
       expect(localStorage.removeItem).toHaveBeenCalledWith('enterprise_form_draft');
     });
@@ -439,29 +438,29 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
       mockLocalStorage['enterprise_form_draft'] = 'invalid-json';
 
       const result = enterpriseService.loadFormDraft();
-      
+
       expect(result).toBeNull();
       expect(localStorage.removeItem).toHaveBeenCalledWith('enterprise_form_draft');
     });
 
     it('devrait nettoyer le brouillon', () => {
       enterpriseService.clearFormDraft();
-      
+
       expect(localStorage.removeItem).toHaveBeenCalledWith('enterprise_form_draft');
     });
   });
 
-  describe(t('common.gestionDuCache'), () => {
+  describe('Gestion du cache', () => {
     it('devrait invalider le cache manuellement', async () => {
       // Premier appel pour mettre en cache
       await enterpriseService.getEnterprise();
-      
+
       // Invalider le cache
       enterpriseService.invalidateCache();
-      
+
       // Deuxième appel devrait refaire un appel API
       await enterpriseService.getEnterprise();
-      
+
       expect(vi.mocked(apiService.get)).toHaveBeenCalledTimes(2);
     });
 
@@ -473,23 +472,23 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
 
       // Premier appel
       await enterpriseService.getEnterprise();
-      
+
       // Avancer le temps au-delà du TTL
       currentTime += 6 * 60 * 1000; // 6 minutes
-      
+
       // Deuxième appel devrait refaire un appel API
       await enterpriseService.getEnterprise();
-      
+
       expect(vi.mocked(apiService.get)).toHaveBeenCalledTimes(2);
-      
+
       Date.now = originalNow;
     });
 
     it('devrait fournir des statistiques de cache', async () => {
       await enterpriseService.getEnterprise();
-      
+
       const stats = enterpriseService.getCacheStats();
-      
+
       expect(stats.hasCache).toBe(true);
       expect(stats.cacheAge).toBeGreaterThanOrEqual(0);
       expect(stats.cacheSize).toBeGreaterThan(0);
@@ -497,24 +496,24 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
 
     it('devrait retourner des statistiques vides sans cache', () => {
       const stats = enterpriseService.getCacheStats();
-      
+
       expect(stats.hasCache).toBe(false);
       expect(stats.cacheAge).toBeNull();
       expect(stats.cacheSize).toBeNull();
     });
   });
 
-  describe(t('common.nettoyageDesDonnees'), () => {
+  describe('Nettoyage des données', () => {
     it('devrait nettoyer toutes les données locales', () => {
       enterpriseService.clearAllLocalData();
-      
+
       expect(localStorage.removeItem).toHaveBeenCalledWith('enterprise_cache');
       expect(localStorage.removeItem).toHaveBeenCalledWith('enterprise_form_draft');
       expect(localStorage.removeItem).toHaveBeenCalledWith('enterprise_ai_fields');
     });
   });
 
-  describe(t('states.gestionDesErreursAvancee'), () => {
+  describe('Gestion des erreurs avancée', () => {
     it('devrait gérer les erreurs de réseau avec fallback localStorage', async () => {
       // Mettre des données en cache localStorage
       const cachedData = {
@@ -523,12 +522,12 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
         ttl: 5 * 60 * 1000
       };
       mockLocalStorage['enterprise_cache'] = JSON.stringify(cachedData);
-      
+
       // Simuler une erreur réseau
       vi.mocked(apiService.get).mockRejectedValue(new Error('Network error'));
 
       const result = await enterpriseService.getEnterprise();
-      
+
       expect(result).toEqual(mockEnterprise);
     }, 10000);
 
@@ -541,7 +540,7 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
       await expect(
         enterpriseService.getEnterprise({ retries: 3 })
       ).rejects.toThrow('Unauthorized');
-      
+
       // Ne devrait pas retry sur les erreurs 4xx
       expect(vi.mocked(apiService.get)).toHaveBeenCalledTimes(1);
     });
@@ -549,14 +548,14 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
     it('devrait retry sur les erreurs 5xx', async () => {
       // Clear any previous calls
       vi.mocked(apiService.get).mockClear();
-      
+
       vi.mocked(apiService.get)
         .mockRejectedValueOnce({ statusCode: 500, message: 'Server error' })
         .mockRejectedValueOnce({ statusCode: 502, message: 'Bad gateway' })
         .mockResolvedValue({ success: true, data: mockEnterprise, timestamp: new Date().toISOString() });
 
       const result = await enterpriseService.getEnterprise({ retries: 2 });
-      
+
       expect(vi.mocked(apiService.get)).toHaveBeenCalledTimes(3);
       expect(result).toEqual(mockEnterprise);
     }, 10000);
@@ -569,12 +568,12 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
 
       // Ne devrait pas planter
       const result = await enterpriseService.getEnterprise();
-      
+
       expect(result).toEqual(mockEnterprise);
     });
   });
 
-  describe(t('common.validationCompleteDesDonnees'), () => {
+  describe('Validation complète des données', () => {
     it('devrait valider tous les champs avec des limites', async () => {
       const invalidData = {
         name: 'A'.repeat(201), // Trop long
@@ -603,36 +602,36 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
       };
 
       const result = await enterpriseService.saveEnterprise(validData as CreateEnterpriseRequest);
-      
+
       expect(result).toEqual(mockEnterprise);
     });
   });
 
-  describe(t('common.integrationComplete'), () => {
+  describe('Intégration complète', () => {
     it('devrait gérer un workflow complet création -> modification -> réinitialisation', async () => {
       // Clear all mocks and cache before starting
       vi.clearAllMocks();
       enterpriseService.invalidateCache();
-      
+
       // 1. Vérifier qu'aucune entreprise n'existe
       vi.mocked(apiService.get).mockRejectedValueOnce({
         statusCode: 404,
         message: 'Not found'
       });
-      
+
       let exists = await enterpriseService.checkEnterpriseExists();
       expect(exists).toBe(false);
-      
+
       // 2. Créer une entreprise
       vi.mocked(apiService.put).mockResolvedValueOnce({
         success: true,
         data: mockEnterprise,
         timestamp: new Date().toISOString()
       });
-      
+
       const created = await enterpriseService.saveEnterprise(mockCreateRequest);
       expect(created).toEqual(mockEnterprise);
-      
+
       // 3. Vérifier qu'elle existe maintenant (utilise le cache)
       // Mock pour l'endpoint /enterprise/exists après création
       vi.mocked(apiService.get).mockResolvedValueOnce({
@@ -640,10 +639,10 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
         data: { exists: true },
         timestamp: new Date().toISOString()
       } as ApiResponse<{ exists: boolean }>);
-      
+
       exists = await enterpriseService.checkEnterpriseExists();
       expect(exists).toBe(true);
-      
+
       // 4. Modifier l'entreprise
       const updatedEnterprise = { ...mockEnterprise, name: 'Updated Name' };
       vi.mocked(apiService.put).mockResolvedValueOnce({
@@ -651,25 +650,25 @@ describe(t('common.enterpriseserviceIntegrationTests'), () => {
         data: updatedEnterprise,
         timestamp: new Date().toISOString()
       });
-      
+
       const updated = await enterpriseService.saveEnterprise(mockUpdateRequest);
       expect(updated).toEqual(updatedEnterprise);
-      
+
       // 5. Réinitialiser l'entreprise
       vi.mocked(apiService.delete).mockResolvedValueOnce({
         success: true,
         data: undefined,
         timestamp: new Date().toISOString()
       });
-      
+
       await enterpriseService.resetEnterprise();
-      
+
       // 6. Vérifier qu'elle n'existe plus
       vi.mocked(apiService.get).mockRejectedValueOnce({
         statusCode: 404,
         message: 'Not found'
       });
-      
+
       exists = await enterpriseService.checkEnterpriseExists();
       expect(exists).toBe(false);
     }, 15000);

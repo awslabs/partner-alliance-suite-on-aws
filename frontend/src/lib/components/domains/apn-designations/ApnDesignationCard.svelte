@@ -140,9 +140,9 @@
 
   const getValidationStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
-      completed: t("common.states.completed"),
-      "in-progress": t("common.states.inProgress"),
-      pending: t("common.states.pending"),
+      completed: $t("common.states.completed"),
+      "in-progress": $t("common.states.inProgress"),
+      pending: $t("common.states.pending"),
     };
     return labels[status] || status;
   };
@@ -270,14 +270,14 @@
                 <a
                   href="/dashboard/customer-references/{reference.id}"
                   class="btn btn-ghost btn-sm"
-                  title={t("common.voirLaReferenceClient")}
+                  title={$t("common.voirLaReferenceClient")}
                 >
                   <Icon name="eye" size="sm" />
                 </a>
                 <a
                   href="/dashboard/customer-references/{reference.id}/edit"
                   class="btn btn-ghost btn-sm"
-                  title={t("actions.modifierLaReferenceClient")}
+                  title={$t("actions.modifierLaReferenceClient")}
                 >
                   <Icon name="edit" size="sm" />
                 </a>
@@ -416,7 +416,7 @@
             </tr>
           {/if}
           <tr>
-            <td>{t("common.referencesClients")}</td>
+            <td>{$t("common.referencesClients")}</td>
             <td>
               {(designation.customerReferenceIds || []).length} référence{(
                 designation.customerReferenceIds || []
@@ -429,8 +429,8 @@
             <td>Offre packagée</td>
             <td>
               {designation?.packagedOfferingId
-                ? t("common.associee")
-                : t("states.aucune")}
+                ? $t("common.associee")
+                : $t("states.aucune")}
             </td>
           </tr>
           <tr>

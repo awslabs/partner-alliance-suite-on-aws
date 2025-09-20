@@ -68,13 +68,13 @@ export class LanguagePreferenceService {
     try {
       // Restaurer les préférences sauvegardées
       await this.restorePreferences();
-      
+
       // Écouter les changements de locale
       this.setupLocaleListener();
-      
+
       // Écouter les événements de changement de langue
       this.setupLanguageChangeListener();
-      
+
       this.initialized = true;
       console.log('✅ Service de préférences de langue initialisé');
     } catch (error) {
@@ -92,31 +92,31 @@ export class LanguagePreferenceService {
     try {
       // Charger la préférence sauvegardée
       const savedPreference = this.loadPreferenceFromStorage();
-      
+
       if (savedPreference && isLocaleAvailable(savedPreference.locale)) {
         // Appliquer la préférence sauvegardée
         await this.applyLanguagePreference(savedPreference.locale, 'system');
         languagePreference.set(savedPreference);
-        
+
         console.log(`🔄 Préférence de langue restaurée: ${savedPreference.locale}`);
       } else {
         // Détecter la langue du navigateur ou utiliser la langue par défaut
         const detectedLocale = this.detectBrowserLanguage();
         await this.applyLanguagePreference(detectedLocale, 'system');
-        
+
         const newPreference: LanguagePreference = {
           locale: detectedLocale,
           timestamp: new Date().toISOString(),
           source: detectedLocale === I18N_CONFIG.defaultLocale ? 'default' : 'browser',
           persistent: true
         };
-        
+
         languagePreference.set(newPreference);
         this.savePreferenceToStorage(newPreference);
       }
     } catch (error) {
       console.error('❌ Erreur lors de la restauration des préférences:', error);
-      
+
       // Fallback vers la langue par défaut
       const fallbackPreference: LanguagePreference = {
         locale: I18N_CONFIG.defaultLocale,
@@ -124,7 +124,7 @@ export class LanguagePreferenceService {
         source: 'default',
         persistent: false
       };
-      
+
       languagePreference.set(fallbackPreference);
     }
   }
@@ -133,12 +133,12 @@ export class LanguagePreferenceService {
    * Change la langue avec gestion des préférences
    */
   async changeLanguage(
-    newLocale: string, 
-    persistent = true, 
+    newLocale: string,
+    persistent = true,
     source: 'user' | 'system' = 'user'
   ): Promise<void> {
     const currentLocale = getCurrentLocale();
-    
+
     if (newLocale === currentLocale) {
       console.log(`🔄 Langue déjà active: ${newLocale}`);
       return;
@@ -158,43 +158,43 @@ export class LanguagePreferenceService {
 
     try {
       isLanguageChanging.set(true);
-      
+
       // Appliquer le changement de langue
       await this.applyLanguagePreference(newLocale, source);
-      
+
       // Créer et sauvegarder la nouvelle préférence
       const newPreference: LanguagePreference = {
         locale: newLocale,
         timestamp: new Date().toISOString(),
-        source,
+        source: source === 'system' ? 'browser' : source,
         persistent
       };
-      
+
       languagePreference.set(newPreference);
-      
+
       if (persistent) {
         this.savePreferenceToStorage(newPreference);
       }
-      
+
       // Marquer le changement comme réussi
       changeEvent.success = true;
       this.addToHistory(changeEvent);
-      
+
       // Notifier les listeners
       this.notifyChangeListeners(changeEvent);
-      
+
       console.log(`✅ Langue changée avec succès: ${currentLocale} → ${newLocale}`);
-      
+
     } catch (error) {
       changeEvent.success = false;
       changeEvent.error = error instanceof Error ? error.message : String(error);
-      
+
       this.addToHistory(changeEvent);
       this.notifyChangeListeners(changeEvent);
-      
+
       console.error(`❌ Erreur lors du changement de langue vers ${newLocale}:`, error);
       throw error;
-      
+
     } finally {
       isLanguageChanging.set(false);
     }
@@ -206,7 +206,7 @@ export class LanguagePreferenceService {
   private async applyLanguagePreference(locale: string, source: 'user' | 'system'): Promise<void> {
     try {
       await setLocale(locale);
-      
+
       // Émettre un événement global pour notifier le changement
       if (browser) {
         window.dispatchEvent(new CustomEvent('languagePreferenceChanged', {
@@ -227,7 +227,7 @@ export class LanguagePreferenceService {
 
     // Vérifier les langues du navigateur
     const browserLanguages = navigator.languages || [navigator.language];
-    
+
     for (const browserLang of browserLanguages) {
       // Extraire le code de langue (ex: 'fr-FR' -> 'fr')
       const langCode = browserLang.split('-')[0].toLowerCase();
@@ -235,7 +235,7 @@ export class LanguagePreferenceService {
         return langCode;
       }
     }
-    
+
     return I18N_CONFIG.defaultLocale;
   }
 
@@ -261,12 +261,12 @@ export class LanguagePreferenceService {
 
       // Nouveau format (objet JSON)
       const preference = JSON.parse(stored) as LanguagePreference;
-      
+
       // Validation de base
       if (!preference.locale || typeof preference.locale !== 'string') {
         return null;
       }
-      
+
       return preference;
     } catch (error) {
       console.warn('⚠️ Erreur lors du chargement de la préférence de langue:', error);
@@ -293,12 +293,12 @@ export class LanguagePreferenceService {
   private addToHistory(event: LanguageChangeEvent): void {
     languageChangeHistory.update(history => {
       const newHistory = [...history, event];
-      
+
       // Limiter l'historique à 50 entrées
       if (newHistory.length > 50) {
         newHistory.splice(0, newHistory.length - 50);
       }
-      
+
       // Sauvegarder l'historique
       if (browser) {
         try {
@@ -307,7 +307,7 @@ export class LanguagePreferenceService {
           console.warn('⚠️ Erreur lors de la sauvegarde de l\'historique:', error);
         }
       }
-      
+
       return newHistory;
     });
   }
@@ -326,9 +326,9 @@ export class LanguagePreferenceService {
             locale: currentLocale,
             timestamp: new Date().toISOString()
           };
-          
+
           languagePreference.set(updatedPreference);
-          
+
           if (updatedPreference.persistent) {
             this.savePreferenceToStorage(updatedPreference);
           }
@@ -346,7 +346,7 @@ export class LanguagePreferenceService {
     // Écouter les événements personnalisés de changement de langue
     window.addEventListener('languageChanged', (event: any) => {
       const { from, to, timestamp } = event.detail;
-      
+
       const changeEvent: LanguageChangeEvent = {
         from,
         to,
@@ -354,7 +354,7 @@ export class LanguagePreferenceService {
         source: 'user',
         success: true
       };
-      
+
       this.addToHistory(changeEvent);
       this.notifyChangeListeners(changeEvent);
     });
@@ -362,7 +362,7 @@ export class LanguagePreferenceService {
     window.addEventListener('languageChangeError', (event: any) => {
       const { targetLocale, error } = event.detail;
       const currentLocale = getCurrentLocale();
-      
+
       const changeEvent: LanguageChangeEvent = {
         from: currentLocale,
         to: targetLocale,
@@ -371,7 +371,7 @@ export class LanguagePreferenceService {
         success: false,
         error
       };
-      
+
       this.addToHistory(changeEvent);
       this.notifyChangeListeners(changeEvent);
     });
@@ -419,7 +419,7 @@ export class LanguagePreferenceService {
   } {
     const history = get(languageChangeHistory);
     const currentLocale = getCurrentLocale();
-    
+
     return {
       currentLocale,
       totalChanges: history.length,
@@ -434,7 +434,7 @@ export class LanguagePreferenceService {
    */
   clearHistory(): void {
     languageChangeHistory.set([]);
-    
+
     if (browser) {
       try {
         localStorage.removeItem(STORAGE_KEYS.HISTORY);
@@ -455,11 +455,11 @@ export class LanguagePreferenceService {
       localStorage.removeItem(STORAGE_KEYS.PREFERENCE);
       localStorage.removeItem(STORAGE_KEYS.HISTORY);
       localStorage.removeItem(STORAGE_KEYS.SETTINGS);
-      
+
       // Réinitialiser les stores
       languagePreference.set(null);
       languageChangeHistory.set([]);
-      
+
       console.log('🔄 Préférences de langue réinitialisées');
     } catch (error) {
       console.error('❌ Erreur lors de la réinitialisation des préférences:', error);

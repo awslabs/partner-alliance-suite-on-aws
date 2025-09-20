@@ -13,17 +13,16 @@
   import PageHeader from "$lib/components/ui/PageHeader.svelte";
   import { createRoadmapActions } from "$lib/components/ui/ActionBar/contexts.js";
   import Icon from "$lib/components/ui/Icon.svelte";
-  import { _, translate } from '$lib/i18n';
+  import { _, translate } from "$lib/i18n";
   import RoadmapView from "$lib/components/roadmap/RoadmapView.svelte";
   import type { RoadmapConfig } from "$lib/types/solution-matrix";
-  import { t } from '$lib/i18n';
   import { goto } from "$app/navigation";
 
   $: matrixId = $page.params.id;
 
   // États de l'édition
   let roadmapData: RoadmapConfig | null = null;
-  let businessPlanName: string = translate('domains.businessPlan');
+  let businessPlanName: string = translate("domains.businessPlan");
   let isModified: boolean = false;
   let isSaving: boolean = false;
   let saveError: string | null = null;
@@ -61,7 +60,7 @@
     if (
       returnTo === "business-plan" &&
       businessPlanId &&
-      businessPlanName === t('domains.businessPlan')
+      businessPlanName === $_("domains.businessPlan")
     ) {
       loadBusinessPlanName(businessPlanId);
     }
@@ -187,8 +186,10 @@
   $: allAvailableQuarters = generateAvailableQuarters();
   $: availableStartQuarters = allAvailableQuarters;
   $: availableEndQuarters =
-    roadmapData && roadmapData?.startQuarter ? allAvailableQuarters.filter(
-          (quarter: any) => !isQuarterBefore(quarter, roadmapData!.startQuarter),
+    roadmapData && roadmapData?.startQuarter
+      ? allAvailableQuarters.filter(
+          (quarter: any) =>
+            !isQuarterBefore(quarter, roadmapData!.startQuarter),
         )
       : allAvailableQuarters;
 
@@ -221,7 +222,7 @@
       handleCancel();
     } catch (error) {
       console.error("Erreur lors de la sauvegarde:", error);
-      saveError = t('states.erreurLorsDeLaSauvegardeDeLaRoadmap');
+      saveError = $_("states.erreurLorsDeLaSauvegardeDeLaRoadmap");
     } finally {
       isSaving = false;
     }
@@ -231,7 +232,9 @@
     if (
       isModified &&
       !confirm(
-        t('messages.vousAvezDesModificationsNonSauvegardeesEtesVousSurDeVouloirQuitter'),
+        $_(
+          "messages.vousAvezDesModificationsNonSauvegardeesEtesVousSurDeVouloirQuitter",
+        ),
       )
     ) {
       return;
@@ -257,7 +260,7 @@
       businessPlanName = businessPlan.title || "Business Plan";
     } catch (err) {
       console.error(
-        t('states.erreurLorsDuChargementDuBusinessPlanPourRoadmap'),
+        $_("states.erreurLorsDuChargementDuBusinessPlanPourRoadmap"),
         err,
       );
       businessPlanName = "Business Plan";
@@ -407,7 +410,7 @@
   function removeActivity(workstreamId: string, activityId: string): void {
     if (!roadmapData) return;
 
-    if (confirm(t('actions.etesVousSurDeVouloirSupprimerCetteActivite'))) {
+    if (confirm($_("actions.etesVousSurDeVouloirSupprimerCetteActivite"))) {
       const workstream = roadmapData.workstreams.find(
         (w: any) => w.id === workstreamId,
       );
@@ -495,7 +498,7 @@
   function removeMilestone(workstreamId: string, milestoneId: string): void {
     if (!roadmapData) return;
 
-    if (confirm(t('actions.etesVousSurDeVouloirSupprimerCeJalon'))) {
+    if (confirm($_("actions.etesVousSurDeVouloirSupprimerCeJalon"))) {
       const workstream = roadmapData.workstreams.find(
         (w: any) => w.id === workstreamId,
       );
@@ -535,7 +538,9 @@
 
   function handleShowHelp(...args: any[]): any {
     alert(
-      t('actions.aideSurLaRoadmapNNCliquezSurUnChantierPourVoirSesActionsNSurvolezUneActivitePourLaModifierSupprimerNUtilisezLaBarreDActionsGlobalePourAjouterDesChantiers'),
+      $_(
+        "actions.aideSurLaRoadmapNNCliquezSurUnChantierPourVoirSesActionsNSurvolezUneActivitePourLaModifierSupprimerNUtilisezLaBarreDActionsGlobalePourAjouterDesChantiers",
+      ),
     );
   }
 
@@ -560,13 +565,16 @@
     if (returnTo === "business-plan" && businessPlanId) {
       return [
         { label: "Dashboard", href: "/dashboard" },
-        { label: t('navigation.plan.businessPlans'), href: "/dashboard/business-plan" },
+        {
+          label: $_("navigation.plan.businessPlans"),
+          href: "/dashboard/business-plan",
+        },
         {
           label: businessPlanName,
           href: `/dashboard/business-plan/${businessPlanId}`,
         },
         {
-          label: t('domains.roadmap'),
+          label: $_("domains.roadmap"),
           href: `/dashboard/business-plan/${businessPlanId}?tab=roadmap`,
         },
         { label: "Édition" },
@@ -574,34 +582,38 @@
     } else {
       return [
         { label: "Dashboard", href: "/dashboard" },
-        { label: t('domains.matricesDeSolutions'), href: "/dashboard/matrix" },
+        { label: $_("domains.matricesDeSolutions"), href: "/dashboard/matrix" },
         {
-          label: $currentMatrix?.name || t('navigation.plan.matrix'),
+          label: $currentMatrix?.name || $_("navigation.plan.matrix"),
           href: `/dashboard/matrix/${matrixId}`,
         },
-        { label: t('domains.roadmap'), href: `/dashboard/matrix/${matrixId}/roadmap` },
+        {
+          label: $_("domains.roadmap"),
+          href: `/dashboard/matrix/${matrixId}/roadmap`,
+        },
         { label: "Édition" },
       ];
     }
   })();
 
-
-
   // Auto-generated variable declarations to fix TypeScript errors
   let loading: boolean = false;
   let error: string | null = null;
-
 </script>
 
 <svelte:head>
   <title>
     {$currentMatrix
       ? `Édition Roadmap - ${$currentMatrix.name}`
-      : t('domains.editionRoadmap')} - Partner Alliance Suite on AWS
+      : $_("domains.editionRoadmap")} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
-<PageHeader title={t('domains.editionDeLaRoadmap')} {actions} {breadcrumbItems} />
+<PageHeader
+  title={$_("domains.editionDeLaRoadmap")}
+  {actions}
+  {breadcrumbItems}
+/>
 
 <main>
   {#if $isLoading}
@@ -717,7 +729,9 @@
   <div class="modal modal-open">
     <div class="modal-box">
       <h3 class="font-bold text-lg mb-4">
-        {editingActivity ? "Modifier l'activité" : t('common.ajouterUneActivite')}
+        {editingActivity
+          ? "Modifier l'activité"
+          : $_("common.ajouterUneActivite")}
       </h3>
 
       <div class="space-y-6">
@@ -730,7 +744,7 @@
             type="text"
             class="input input-bordered w-full"
             bind:value={activityForm.name}
-            placeholder={translate('common.exAnalyseDesBesoins')}
+            placeholder={translate("common.exAnalyseDesBesoins")}
           />
         </div>
 
@@ -797,16 +811,20 @@
       </div>
 
       <div class="modal-action">
-        <button class="btn btn-outline" on:click={closeActivityModal} aria-label="Annuler">
+        <button
+          class="btn btn-outline"
+          on:click={closeActivityModal}
+          aria-label="Annuler"
+        >
           Annuler
         </button>
-        <button 
+        <button
           class="btn btn-primary"
           on:click={saveActivity}
           disabled={!activityForm.name.trim()}
-          aria-label={editingActivity ? t('common.actions.edit') : "Ajouter"}
+          aria-label={editingActivity ? $_("common.actions.edit") : "Ajouter"}
         >
-          {editingActivity ? t('common.actions.edit') : "Ajouter"}
+          {editingActivity ? $_("common.actions.edit") : "Ajouter"}
         </button>
       </div>
     </div>
@@ -818,7 +836,7 @@
   <div class="modal modal-open">
     <div class="modal-box">
       <h3 class="font-bold text-lg mb-4">
-        {editingMilestone ? t('actions.modifierLeJalon') : "Ajouter un jalon"}
+        {editingMilestone ? $_("actions.modifierLeJalon") : "Ajouter un jalon"}
       </h3>
 
       <div class="space-y-6">
@@ -843,7 +861,7 @@
             id="milestone-description"
             class="textarea textarea-bordered w-full"
             bind:value={milestoneForm.description}
-            placeholder={t('forms.descriptionDuJalon')}
+            placeholder={$_("forms.descriptionDuJalon")}
             rows="3"
           ></textarea>
         </div>
@@ -883,16 +901,22 @@
       </div>
 
       <div class="modal-action">
-        <button class="btn btn-outline" on:click={closeMilestoneModal} aria-label="Annuler">
+        <button
+          class="btn btn-outline"
+          on:click={closeMilestoneModal}
+          aria-label="Annuler"
+        >
           Annuler
         </button>
-        <button 
+        <button
           class="btn btn-primary"
           on:click={saveMilestone}
           disabled={!milestoneForm.name.trim()}
-          aria-label={editingMilestone ? t('navigation.breadcrumbs.edit') : "Ajouter"}
+          aria-label={editingMilestone
+            ? $_("navigation.breadcrumbs.edit")
+            : "Ajouter"}
         >
-          {editingMilestone ? t('navigation.breadcrumbs.edit') : "Ajouter"}
+          {editingMilestone ? $_("navigation.breadcrumbs.edit") : "Ajouter"}
         </button>
       </div>
     </div>

@@ -9,7 +9,6 @@ import { runAudit } from './audit';
 import { runValidation } from './validate';
 import { runGeneration } from './generate';
 import { runExtraction } from './extract';
-  import { t } from '$lib/i18n';
 
 interface CliCommand {
   name: string;
@@ -21,40 +20,39 @@ const commands: CliCommand[] = [
   {
     name: 'audit',
     description: 'Auditer les textes codés en dur dans le projet',
-    handler: async (args: any) => {
+    handler: async (args: string[]) => {
       // Réexécuter le parsing pour cette commande
       process.argv = ['node', 'audit.ts', ...args];
-      const { parseArgs } = await import('./audit');
       await runAudit();
     }
   },
   {
     name: 'validate',
     description: 'Valider la cohérence et complétude des traductions',
-    handler: async (args: any) => {
+    handler: async (args: string[]) => {
       process.argv = ['node', 'validate.ts', ...args];
-      await runValidation();
+      await runValidation({});
     }
   },
   {
     name: 'generate',
     description: 'Générer automatiquement les clés de traduction manquantes',
-    handler: async (args: any) => {
+    handler: async (args: string[]) => {
       process.argv = ['node', 'generate.ts', ...args];
-      await runGeneration();
+      await runGeneration({});
     }
   },
   {
     name: 'extract',
     description: 'Extraire les clés de traduction utilisées dans le code',
-    handler: async (args: any) => {
+    handler: async (args: string[]) => {
       process.argv = ['node', 'extract.ts', ...args];
-      await runExtraction();
+      await runExtraction({});
     }
   }
 ];
 
-function showHelp(...args: any[]): any {
+function showHelp(): void {
   console.log(`
 🌐 Outils i18n - Suite complète pour la gestion des traductions
 
@@ -84,25 +82,25 @@ Pour plus d'informations sur une commande spécifique:
   `);
 }
 
-function showVersion(...args: any[]): any {
+function showVersion(): void {
   console.log('Outils i18n v1.0.0');
 }
 
-async function runWorkflow(...args: any[]): any {
+async function runWorkflow(): Promise<void> {
   console.log('🚀 Lancement du workflow complet i18n...\n');
 
   try {
     // 1. Audit
     console.log('📋 Étape 1/4: Audit des textes codés en dur');
-    console.log('=' .repeat(50));
-    await runAudit({ verbose: false });
+    console.log('='.repeat(50));
+    await runAudit();
 
     console.log('\n⏳ Pause de 2 secondes...\n');
     await new Promise(resolve => setTimeout(resolve, 2000));
 
     // 2. Génération (dry-run d'abord)
     console.log('🔧 Étape 2/4: Génération des clés (simulation)');
-    console.log('=' .repeat(50));
+    console.log('='.repeat(50));
     await runGeneration({ dryRun: true, verbose: false });
 
     console.log('\n⏳ Pause de 2 secondes...\n');
@@ -110,16 +108,16 @@ async function runWorkflow(...args: any[]): any {
 
     // 3. Extraction
     console.log('🔍 Étape 3/4: Extraction des clés utilisées');
-    console.log('=' .repeat(50));
-    await runExtraction({ includeExisting: true, verbose: false });
+    console.log('='.repeat(50));
+    await runExtraction({});
 
     console.log('\n⏳ Pause de 2 secondes...\n');
     await new Promise(resolve => setTimeout(resolve, 2000));
 
     // 4. Validation
     console.log('✅ Étape 4/4: Validation des traductions');
-    console.log('=' .repeat(50));
-    await runValidation({ verbose: false });
+    console.log('='.repeat(50));
+    await runValidation({});
 
     console.log('\n🎉 Workflow complet terminé !');
     console.log('\n💡 Prochaines étapes recommandées:');
@@ -134,7 +132,7 @@ async function runWorkflow(...args: any[]): any {
   }
 }
 
-async function main(...args: any[]): any {
+async function main(): Promise<void> {
   const args = process.argv.slice(2);
 
   if (args.length === 0) {
@@ -152,13 +150,13 @@ async function main(...args: any[]): any {
     case 'help':
       showHelp();
       return;
-    
+
     case '--version':
     case '-v':
     case 'version':
       showVersion();
       return;
-    
+
     case 'workflow':
       await runWorkflow();
       return;
@@ -166,7 +164,7 @@ async function main(...args: any[]): any {
 
   // Trouver et exécuter la commande
   const command = commands.find(cmd => cmd.name === commandName);
-  
+
   if (!command) {
     console.error(`❌ Commande inconnue: ${commandName}`);
     console.log('\nCommandes disponibles:');

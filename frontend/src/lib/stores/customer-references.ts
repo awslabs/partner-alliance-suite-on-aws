@@ -181,12 +181,12 @@ export const customerReferencesActions = {
         }
       }));
     } catch (error: any) {
-      logger.error(t('states.erreurChargementReferencesClients'), error);
+      logger.error(get(t)('states.erreurChargementReferencesClients'), error);
       customerReferencesStore.update(state => ({
         ...state,
         items: Array.isArray(state.items) ? state.items : [],
         loading: false,
-        error: error.message || t('states.erreurLorsDuChargementDesReferencesClients')
+        error: error.message || get(t)('states.erreurLorsDuChargementDesReferencesClients')
       }));
     }
   },
@@ -216,7 +216,7 @@ export const customerReferencesActions = {
       customerReferencesStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || t('states.erreurLorsDuChargementDeLaReferenceClient')
+        error: error.message || get(t)('states.erreurLorsDuChargementDeLaReferenceClient')
       }));
     }
   },
@@ -248,11 +248,11 @@ export const customerReferencesActions = {
 
       return response.data;
     } catch (error: any) {
-      logger.error(t('states.erreurCreationReferenceClient'), error);
+      logger.error(get(t)('states.erreurCreationReferenceClient'), error);
       customerReferencesStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || t('states.erreurLorsDeLaCreationDeLaReferenceClient')
+        error: error.message || get(t)('states.erreurLorsDeLaCreationDeLaReferenceClient')
       }));
       return null;
     }
@@ -288,7 +288,7 @@ export const customerReferencesActions = {
       customerReferencesStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || t('states.erreurLorsDeLaMiseAJourDeLaReferenceClient')
+        error: error.message || get(t)('states.erreurLorsDeLaMiseAJourDeLaReferenceClient')
       }));
       return null;
     }
@@ -326,7 +326,7 @@ export const customerReferencesActions = {
       customerReferencesStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || t('states.erreurLorsDeLaSuppressionDeLaReferenceClient')
+        error: error.message || get(t)('states.erreurLorsDeLaSuppressionDeLaReferenceClient')
       }));
       return false;
     }
@@ -401,12 +401,12 @@ export const customerReferencesActions = {
         pagination
       }));
     } catch (error: any) {
-      logger.error(t('states.erreurRechercheReferencesClients'), error);
+      logger.error(get(t)('states.erreurRechercheReferencesClients'), error);
       customerReferencesStore.update(state => ({
         ...state,
         items: Array.isArray(state.items) ? state.items : [],
         loading: false,
-        error: error.message || t('states.erreurLorsDeLaRecherche')
+        error: error.message || get(t)('states.erreurLorsDeLaRecherche')
       }));
     }
   },
@@ -431,7 +431,7 @@ export const customerReferencesActions = {
         }
       }));
     } catch (error: any) {
-      logger.error(t('states.erreurChargementStatistiques'), error);
+      logger.error(get(t)('states.erreurChargementStatistiques'), error);
       // Ne pas mettre à jour l'erreur globale pour les stats
     }
   },
@@ -535,7 +535,7 @@ export const customerReferencesActions = {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (error: any) {
-      logger.error(t('states.erreurExport'), error);
+      logger.error(get(t)('states.erreurExport'), error);
       customerReferencesStore.update(state => ({
         ...state,
         error: error.message || 'Erreur lors de l\'export'

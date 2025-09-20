@@ -3,6 +3,7 @@
 // ============================================================================
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { get } from 'svelte/store';
 
 // Services
 import { enterpriseService } from '$lib/services/enterprise.service';
@@ -17,7 +18,10 @@ import type { Enterprise } from '$lib/types/enterprise.types';
 import type { BusinessPlan } from '$lib/types/business-plan';
 import type { CVP } from '$lib/types/domains.types';
 import type { SolutionMatrix } from '$lib/types/solution-matrix';
-  import { t } from '$lib/i18n';
+import { t } from '$lib/i18n';
+
+// Helper function to get translation
+const getTranslation = (key: string) => get(t)(key);
 
 // Mock des services
 vi.mock('$lib/services/enterprise.service');
@@ -60,9 +64,9 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
     revenue: 5000000,
     revenueCurrency: 'EUR',
     employeeCount: 150,
-    headquarters: t('common.123AvenueDesChampsElyseesParisFrance'),
+    headquarters: getTranslation('common.123AvenueDesChampsElyseesParisFrance'),
     website: 'https://techcorp-solutions.com',
-    description: t('common.entrepriseSpecialiseeDansLesSolutionsTechnologiquesInnovantes'),
+    description: getTranslation('common.entrepriseSpecialiseeDansLesSolutionsTechnologiquesInnovantes'),
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'test-user',
@@ -73,9 +77,9 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
   const mockBusinessPlan: BusinessPlan = {
     id: 'bp-001',
-    title: t('common.planDeDeveloppementTechcorp2024'),
-    name: t('common.planDeDeveloppementTechcorp2024'),
-    description: t('common.planStrategiquePourL') + ' expansion',
+    title: getTranslation('common.planDeDeveloppementTechcorp2024'),
+    name: getTranslation('common.planDeDeveloppementTechcorp2024'),
+    description: getTranslation('common.planStrategiquePourL') + ' expansion',
     date: '2024-01-15',
     status: 'draft',
     createdAt: '2024-01-01T00:00:00Z',
@@ -97,9 +101,9 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
   const mockSolutionMatrix: SolutionMatrix = {
     id: 'matrix-001',
     version: 1,
-    name: t('domains.matriceSolutionsTechcorp'),
-    title: t('domains.matriceSolutionsTechcorp'),
-    description: t('domains.matriceDesSolutionsTechnologiques'),
+    name: getTranslation('domains.matriceSolutionsTechcorp'),
+    title: getTranslation('domains.matriceSolutionsTechcorp'),
+    description: getTranslation('domains.matriceDesSolutionsTechnologiques'),
     verticals: ['Vertical 1', 'Vertical 2'],
     horizontals: ['Horizontal 1', 'Horizontal 2'],
     cells: [],
@@ -126,7 +130,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
     vi.restoreAllMocks();
   });
 
-  describe(t('domains.redirectionForceeDepuisBusinessPlans'), () => {
+  describe(getTranslation('domains.redirectionForceeDepuisBusinessPlans'), () => {
     it('should redirect to enterprise configuration when creating business plan without enterprise', async () => {
       // Test Requirements: 7.1, 7.6, 7.9
 
@@ -163,9 +167,9 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       // Act - Créer un business plan
       const businessPlanData = {
-        title: t('domains.nouveauBusinessPlan'),
+        title: getTranslation('domains.nouveauBusinessPlan'),
         date: '2024-01-15',
-        description: t('forms.descriptionDuPlan'),
+        description: getTranslation('forms.descriptionDuPlan'),
         enterpriseContext: {
           name: mockEnterprise.name,
           sector: mockEnterprise.sector
@@ -228,7 +232,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
     });
   });
 
-  describe(t('domains.redirectionForceeDepuisCvp'), () => {
+  describe(getTranslation('domains.redirectionForceeDepuisCvp'), () => {
     it('should redirect to enterprise configuration when creating CVP without enterprise', async () => {
       // Test Requirements: 7.2, 7.6, 7.9
 
@@ -267,7 +271,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       // Act - Créer une CVP
       const cvpData = {
-        title: t('domains.nouvelleCvp'),
+        title: getTranslation('domains.nouvelleCvp'),
         packagedOfferingId: 'offering-001',
         status: 'published' as const,
         enterpriseContext: {
@@ -291,7 +295,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
     });
   });
 
-  describe(t('common.redirectionForceeDepuisSolutionMatrix'), () => {
+  describe(getTranslation('common.redirectionForceeDepuisSolutionMatrix'), () => {
     it('should redirect to enterprise configuration when creating solution matrix without enterprise', async () => {
       // Test Requirements: 7.3, 7.6, 7.9
 
@@ -327,7 +331,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       // Act - Créer une solution matrix
       const matrixData = {
         name: 'Nouvelle Solution Matrix',
-        description: t('domains.descriptionDeLaMatrice'),
+        description: getTranslation('domains.descriptionDeLaMatrice'),
         verticals: ['Vertical 1', 'Vertical 2'],
         horizontals: ['Horizontal 1', 'Horizontal 2'],
         enterpriseContext: {
@@ -351,7 +355,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
     });
   });
 
-  describe(t('common.utilisationDesDonneesD') + 'entreprise', () => {
+  describe(getTranslation('common.utilisationDesDonneesD') + 'entreprise', () => {
     it('should include enterprise context in business plan narratives', async () => {
       // Test Requirements: 7.8
 
@@ -361,7 +365,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       const mockNarrative = {
         id: 'narrative-001',
-        content: t('domains.narrativeAvecContexteEntrepriseTechcorpSolutionsDansLeSecteurTechnologie'),
+        content: getTranslation('domains.narrativeAvecContexteEntrepriseTechcorpSolutionsDansLeSecteurTechnologie'),
         version: 1,
         createdAt: '2024-01-01T00:00:00Z',
         updatedAt: '2024-01-01T00:00:00Z',
@@ -382,7 +386,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
         return {
           narrative: mockNarrative,
           sourceType: 'business-plan',
-          sourceName: t('domains.testBusinessPlan'),
+          sourceName: getTranslation('domains.testBusinessPlan'),
           versions: []
         };
       });
@@ -422,7 +426,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       const mockNarrative = {
         id: 'narrative-002',
-        content: t('domains.cvpNarrativeEnrichieAvecLeContexteDeTechcorpSolutions'),
+        content: getTranslation('domains.cvpNarrativeEnrichieAvecLeContexteDeTechcorpSolutions'),
         version: 1,
         createdAt: '2024-01-01T00:00:00Z',
         updatedAt: '2024-01-01T00:00:00Z',
@@ -438,7 +442,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
         return {
           narrative: mockNarrative,
           sourceType: 'cvp',
-          sourceName: t('domains.testCvp'),
+          sourceName: getTranslation('domains.testCvp'),
           versions: []
         };
       });
@@ -519,7 +523,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
     });
   });
 
-  describe(t('common.gestionDesCasD') + 'erreur', () => {
+  describe(getTranslation('common.gestionDesCasD') + 'erreur', () => {
     it('should handle enterprise service errors during guard check', async () => {
       // Test Requirements: 7.9
 
@@ -546,7 +550,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       // Arrange - Simuler une erreur réseau
       vi.mocked(enterpriseService.saveEnterprise).mockRejectedValue(
-        new Error(t('states.erreurReseau'))
+        new Error(getTranslation('states.erreurReseau'))
       );
 
       // Act - Tenter de sauvegarder l'entreprise
@@ -560,7 +564,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       // Assert - Vérifier que l'erreur est gérée
       await expect(
         enterpriseService.saveEnterprise(enterpriseData)
-      ).rejects.toThrow(t('states.erreurReseau'));
+      ).rejects.toThrow(getTranslation('states.erreurReseau'));
     });
 
     it('should handle enterprise data corruption gracefully', async () => {
@@ -621,8 +625,8 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
         });
 
       // Act - Sauvegardes concurrentes
-      const enterprise1 = { ...mockEnterprise, name: t('forms.version1') };
-      const enterprise2 = { ...mockEnterprise, name: t('forms.version2') };
+      const enterprise1 = { ...mockEnterprise, name: getTranslation('forms.version1') };
+      const enterprise2 = { ...mockEnterprise, name: getTranslation('forms.version2') };
 
       const results = await Promise.all([
         enterpriseService.saveEnterprise(enterprise1),
@@ -658,7 +662,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       const businessPlanData = {
         title: 'Test Plan',
         date: '2024-01-15',
-        description: t('forms.testDescription'),
+        description: getTranslation('forms.testDescription'),
         enterpriseContext: {
           name: partialEnterprise.name
         }
@@ -671,7 +675,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
     });
   });
 
-  describe(t('states.workflowDeRecuperationApresErreur'), () => {
+  describe(getTranslation('states.workflowDeRecuperationApresErreur'), () => {
     it('should allow retry after failed enterprise configuration', async () => {
       // Test Requirements: 7.9
 
@@ -705,7 +709,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       // Arrange - Échec de sauvegarde
       vi.mocked(enterpriseService.saveEnterprise).mockRejectedValue(
-        new Error(t('states.erreurDeValidation'))
+        new Error(getTranslation('states.erreurDeValidation'))
       );
 
       const enterpriseData = {
@@ -718,7 +722,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
       // Act - Tenter de sauvegarder (échec)
       await expect(
         enterpriseService.saveEnterprise(enterpriseData)
-      ).rejects.toThrow(t('states.erreurDeValidation'));
+      ).rejects.toThrow(getTranslation('states.erreurDeValidation'));
 
       // Assert - Vérifier que l'erreur est gérée et les données sont préservées
       expect(enterpriseService.saveEnterprise).toHaveBeenCalledWith(enterpriseData);

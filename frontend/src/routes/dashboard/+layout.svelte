@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { browser } from '$app/environment';
+  import { browser } from "$app/environment";
   import { requireAuth, authActions, currentUser } from "$lib/stores/auth";
   import { page } from "$app/stores";
-  import { _, t } from '$lib/i18n';
+  import { _, t } from "$lib/i18n";
   import NavbarLanguageSelector from "$lib/components/ui/NavbarLanguageSelector.svelte";
 
   let unsubscribe: (() => void) | undefined;
@@ -25,12 +25,12 @@
   $: navItems = [
     {
       href: "/dashboard",
-      label: $_('navigation.main.dashboard'),
+      label: $_("navigation.main.dashboard"),
       icon: "home",
     },
     {
       href: "/dashboard/enterprise",
-      label: $_('domains.enterprise.title'),
+      label: $_("domains.enterprise.title"),
       icon: "building",
     },
   ];
@@ -39,17 +39,17 @@
   $: portfolioItems = [
     {
       href: "/dashboard/customer-references",
-      label: $_('navigation.portfolio.customerReferences'),
+      label: $_("navigation.portfolio.customerReferences"),
       icon: "document",
     },
     {
       href: "/dashboard/packaged-offerings",
-      label: $_('navigation.portfolio.packagedOfferings'),
+      label: $_("navigation.portfolio.packagedOfferings"),
       icon: "cube",
     },
     {
       href: "/dashboard/apn-designations",
-      label: $_('navigation.portfolio.apnDesignations'),
+      label: $_("navigation.portfolio.apnDesignations"),
       icon: "boxes",
     },
   ];
@@ -58,27 +58,25 @@
   $: planItems = [
     {
       href: "/dashboard/business-plan",
-      label: $_('navigation.plan.businessPlans'),
+      label: $_("navigation.plan.businessPlans"),
       icon: "document",
     },
     {
       href: "/dashboard/cvp",
-      label: $_('navigation.plan.cvp'),
+      label: $_("navigation.plan.cvp"),
       icon: "star",
     },
   ];
 
   // Check if current path is within portfolio section
-  $: isPortfolioActive = portfolioItems.some(item => currentPath.startsWith(item.href));
-  
+  $: isPortfolioActive = portfolioItems.some((item) =>
+    currentPath.startsWith(item.href),
+  );
+
   // Check if current path is within plan section
-  $: isPlanActive = planItems.some(item => currentPath.startsWith(item.href));
+  $: isPlanActive = planItems.some((item) => currentPath.startsWith(item.href));
 
   $: currentPath = $page.url.pathname;
-
-
-
-
 </script>
 
 <svelte:head>
@@ -102,12 +100,11 @@
             <img
               class="size-8"
               src="/logo.png"
-              alt={t('domains.dashboard.hero.title')}
+              alt={$t("domains.dashboard.hero.title")}
             />
           </div>
           <span class="rounded-md px-3 py-2 text-sm font-medium text-white"
-            ></span
-          >
+          ></span>
           <div class="hidden md:block">
             <div class="ml-10 flex items-baseline space-x-4">
               <!-- Navigation items -->
@@ -115,8 +112,12 @@
                 <a
                   href={item.href}
                   class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
-                  class:bg-gray-900={currentPath === item.href || (item.href !== '/dashboard' && currentPath.startsWith(item.href))}
-                  class:text-white={currentPath === item.href || (item.href !== '/dashboard' && currentPath.startsWith(item.href))}
+                  class:bg-gray-900={currentPath === item.href ||
+                    (item.href !== "/dashboard" &&
+                      currentPath.startsWith(item.href))}
+                  class:text-white={currentPath === item.href ||
+                    (item.href !== "/dashboard" &&
+                      currentPath.startsWith(item.href))}
                 >
                   {item.label}
                 </a>
@@ -131,9 +132,13 @@
                   class:bg-gray-900={isPortfolioActive}
                   class:text-white={isPortfolioActive}
                 >
-                  {$_('navigation.main.portfolio')}
+                  {$_("navigation.main.portfolio")}
                 </div>
-                <ul role="menu" tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200">
+                <ul
+                  role="menu"
+                  tabindex="0"
+                  class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200"
+                >
                   {#each portfolioItems as item}
                     <li>
                       <a
@@ -159,9 +164,13 @@
                   class:bg-gray-900={isPlanActive}
                   class:text-white={isPlanActive}
                 >
-                  {$_('navigation.main.plan')}
+                  {$_("navigation.main.plan")}
                 </div>
-                <ul role="menu" tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200">
+                <ul
+                  role="menu"
+                  tabindex="0"
+                  class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg border border-gray-200"
+                >
                   {#each planItems as item}
                     <li>
                       <a
@@ -180,7 +189,7 @@
             </div>
           </div>
         </div>
-        
+
         <!-- Version mobile -->
         <div class="md:hidden">
           <div class="flex items-center space-x-2">
@@ -194,7 +203,7 @@
             <NavbarLanguageSelector />
           </div>
         </div>
-        
+
         <div class="hidden md:block">
           <div class="flex items-center space-x-4">
             <!-- Avatar utilisateur -->
@@ -205,18 +214,18 @@
                 {/if}
               </div>
             </div>
-            
+
             <!-- Sélecteur de langue -->
             <NavbarLanguageSelector />
-            
+
             <!-- Bouton de déconnexion -->
-            <button 
-              on:click={() => authActions.signOut()} 
+            <button
+              on:click={() => authActions.signOut()}
               class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer"
-              aria-label={$_('common.actions.logout')}
+              aria-label={$_("common.actions.logout")}
               role="menuitem"
               tabindex="-1"
-              id="user-menu-item-2">{$_('common.actions.logout')}</button
+              id="user-menu-item-2">{$_("common.actions.logout")}</button
             >
           </div>
         </div>

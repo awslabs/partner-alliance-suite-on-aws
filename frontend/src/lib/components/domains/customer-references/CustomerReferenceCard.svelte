@@ -1,5 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from "svelte";
+  import { get } from "svelte/store";
   import type { CustomerReference } from "$lib/types/domains.types";
   import Icon from "$lib/components/ui/Icon.svelte";
   import { t } from "$lib/i18n";
@@ -34,15 +35,16 @@
   };
 
   const getStatusLabel = (status: string) => {
+    const translate = get(t);
     switch (status) {
       case "active":
-        return t("common.states.active");
+        return translate("common.states.active");
       case "inactive":
-        return t("common.states.inactive");
+        return translate("common.states.inactive");
       case "pending":
-        return t("common.states.pending");
+        return translate("common.states.pending");
       case "archived":
-        return t("common.states.archived");
+        return translate("common.states.archived");
       default:
         return status;
     }
@@ -102,7 +104,7 @@
   </div>
   <div class="justify-end flex gap-2">
     <div class="badge bg-accent">
-      {reference?.isPublic ? "Public" : t("common.prive")}
+      {reference?.isPublic ? "Public" : $t("common.prive")}
     </div>
   </div>
 </div>

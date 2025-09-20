@@ -102,7 +102,7 @@ class TypeScriptValidationService {
 
       // Exécuter la vérification TypeScript
       const currentErrors = await this.runTypeScriptCheck();
-      
+
       // Analyser les erreurs
       result.errorDetails = currentErrors;
       result.totalErrors = currentErrors.length;
@@ -157,8 +157,8 @@ class TypeScriptValidationService {
       // Vérifier les usages dépréciés
       await this.validateDeprecatedUsages(result);
 
-      result.isValid = result.missingTypes.length === 0 && 
-                      result.incorrectUsages.length === 0;
+      result.isValid = result.missingTypes.length === 0 &&
+        result.incorrectUsages.length === 0;
 
     } catch (error) {
       result.isValid = false;
@@ -176,7 +176,7 @@ class TypeScriptValidationService {
 
   async createTypeScriptBaseline(): Promise<TypeScriptBaseline> {
     const errors = await this.runTypeScriptCheck();
-    
+
     const baseline: TypeScriptBaseline = {
       totalErrors: errors.length,
       errorsByFile: new Map(),
@@ -213,8 +213,8 @@ class TypeScriptValidationService {
 
     } catch (error) {
       // Parser la sortie d'erreur TypeScript
-      const output = error.toString();
-      const errorLines = output.split('\n').filter(line => line.includes('error TS'));
+      const output = error instanceof Error ? error.message : String(error);
+      const errorLines = output.split('\n').filter((line: string) => line.includes('error TS'));
 
       for (const line of errorLines) {
         const parsed = this.parseTypeScriptError(line);
@@ -266,7 +266,7 @@ class TypeScriptValidationService {
     for (const error of currentErrors) {
       const baselineCount = this.baseline.errorsByFile.get(error.file) || 0;
       const currentCount = currentErrors.filter(e => e.file === error.file).length;
-      
+
       if (currentCount > baselineCount) {
         error.isNew = true;
         newErrors++;
@@ -308,10 +308,10 @@ class TypeScriptValidationService {
   private async validateI18nImportTypes(result: I18nTypeValidation): Promise<void> {
     // Simuler la validation des imports i18n
     const files = await this.findI18nFiles();
-    
+
     for (const file of files) {
       const content = await this.mockFs.readFile(file, 'utf-8') as string;
-      
+
       // Vérifier les imports corrects
       if (content.includes('from "$lib/utils/temp-i18n"')) {
         result.deprecatedUsages.push(`${file}: Usage de temp-i18n détecté`);
@@ -332,10 +332,10 @@ class TypeScriptValidationService {
 
   private async validateTranslationFunctionUsages(result: I18nTypeValidation): Promise<void> {
     const files = await this.findI18nFiles();
-    
+
     for (const file of files) {
       const content = await this.mockFs.readFile(file, 'utf-8') as string;
-      
+
       // Vérifier les usages de $t() (déprécié)
       const dollarTUsages = content.match(/\$t\(/g);
       if (dollarTUsages) {
@@ -358,7 +358,7 @@ class TypeScriptValidationService {
   private async validateTranslationKeyTypes(result: I18nTypeValidation): Promise<void> {
     // Vérifier que les clés de traduction sont typées correctement
     const translationFiles = ['src/lib/i18n/locales/fr.json', 'src/lib/i18n/locales/en.json'];
-    
+
     for (const file of translationFiles) {
       try {
         const content = await this.mockFs.readFile(file, 'utf-8') as string;
@@ -371,10 +371,10 @@ class TypeScriptValidationService {
 
   private async validateDeprecatedUsages(result: I18nTypeValidation): Promise<void> {
     const files = await this.findI18nFiles();
-    
+
     for (const file of files) {
       const content = await this.mockFs.readFile(file, 'utf-8') as string;
-      
+
       // Patterns dépréciés
       const deprecatedPatterns = [
         { pattern: /temp-i18n/g, message: 'Usage de temp-i18n' },
@@ -420,7 +420,7 @@ class TypeScriptValidationService {
     try {
       const baselineContent = await this.mockFs.readFile('typescript-baseline.json', 'utf-8') as string;
       const baselineData = JSON.parse(baselineContent);
-      
+
       this.baseline = {
         totalErrors: baselineData.totalErrors,
         errorsByFile: new Map(baselineData.errorsByFile),
@@ -469,14 +469,14 @@ describe('TypeScript Validation for i18n Migration', () => {
   });
 
   describe('1. Validation TypeScript après migration', () => {
-    
+
     it('should validate TypeScript without new errors', async () => {
       // Simuler aucune erreur TypeScript
       mockExecSync.mockReturnValue(Buffer.from('No errors found'));
       mockFs.readFile.mockResolvedValue('{"totalErrors": 0, "errorsByFile": [], "errorsByCode": [], "timestamp": "2024-01-01"}');
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       expect(result.success).toBe(true);
       expect(result.totalErrors).toBe(0);
       expect(result.newErrors).toBe(0);
@@ -495,7 +495,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       mockFs.readFile.mockResolvedValue('{"totalErrors": 1, "errorsByFile": [["src/lib/components/Component1.svelte", 1]], "errorsByCode": [], "timestamp": "2024-01-01"}');
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       expect(result.success).toBe(false);
       expect(result.totalErrors).toBe(2);
       expect(result.newErrors).toBeGreaterThan(0);
@@ -513,7 +513,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       mockFs.readFile.mockResolvedValue('{"totalErrors": 0, "errorsByFile": [], "errorsByCode": [], "timestamp": "2024-01-01"}');
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       expect(result.errorsByCategory.imports).toBe(1); // TS2307
       expect(result.errorsByCategory.types).toBe(1);   // TS2345
       expect(result.errorsByCategory.i18n).toBe(1);    // temp-i18n related
@@ -539,7 +539,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       });
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       expect(result.resolvedErrors).toBe(4); // 5 - 1 = 4 erreurs résolues
     });
 
@@ -551,20 +551,20 @@ describe('TypeScript Validation for i18n Migration', () => {
       mockFs.readFile.mockResolvedValue('{"totalErrors": 0, "errorsByFile": [], "errorsByCode": [], "timestamp": "2024-01-01"}');
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       expect(result.success).toBe(false);
       expect(result.errorDetails.some(e => e.message.includes('TypeScript check crashed'))).toBe(true);
     });
   });
 
   describe('2. Validation des types i18n', () => {
-    
+
     it('should validate correct i18n imports', async () => {
       mockFs.readdir.mockResolvedValue([
         { name: 'Component1.svelte', isFile: () => true, isDirectory: () => false }
       ] as any);
 
-      mockFs.readFile.mockImplementation((filePath: string) => {
+      mockFs.readFile.mockImplementation((filePath: any) => {
         if (filePath.includes('Component1')) {
           return Promise.resolve('import { t } from "$lib/i18n";\nconst text = t("common.actions.create");');
         }
@@ -572,7 +572,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       });
 
       const result = await validationService.validateI18nTypes();
-      
+
       expect(result.isValid).toBe(true);
       expect(result.incorrectUsages).toHaveLength(0);
       expect(result.deprecatedUsages).toHaveLength(0);
@@ -583,7 +583,7 @@ describe('TypeScript Validation for i18n Migration', () => {
         { name: 'Component1.svelte', isFile: () => true, isDirectory: () => false }
       ] as any);
 
-      mockFs.readFile.mockImplementation((filePath: string) => {
+      mockFs.readFile.mockImplementation((filePath: any) => {
         if (filePath.includes('Component1')) {
           return Promise.resolve('import { t } from "$lib/utils/temp-i18n";\nconst text = t("common.actions.create");');
         }
@@ -591,7 +591,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       });
 
       const result = await validationService.validateI18nTypes();
-      
+
       expect(result.isValid).toBe(true); // Pas d'erreur bloquante mais deprecated
       expect(result.deprecatedUsages.length).toBeGreaterThan(0);
       expect(result.deprecatedUsages[0]).toContain('temp-i18n');
@@ -602,7 +602,7 @@ describe('TypeScript Validation for i18n Migration', () => {
         { name: 'Component1.svelte', isFile: () => true, isDirectory: () => false }
       ] as any);
 
-      mockFs.readFile.mockImplementation((filePath: string) => {
+      mockFs.readFile.mockImplementation((filePath: any) => {
         if (filePath.includes('Component1')) {
           return Promise.resolve('import { t } from "$lib/wrong-path";\nconst text = t("common.actions.create");');
         }
@@ -610,7 +610,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       });
 
       const result = await validationService.validateI18nTypes();
-      
+
       expect(result.isValid).toBe(false);
       expect(result.incorrectUsages.length).toBeGreaterThan(0);
       expect(result.incorrectUsages[0].expectedUsage).toContain('$lib/i18n');
@@ -621,7 +621,7 @@ describe('TypeScript Validation for i18n Migration', () => {
         { name: 'Component1.svelte', isFile: () => true, isDirectory: () => false }
       ] as any);
 
-      mockFs.readFile.mockImplementation((filePath: string) => {
+      mockFs.readFile.mockImplementation((filePath: any) => {
         if (filePath.includes('Component1')) {
           return Promise.resolve('const text = t("common.actions.create");'); // t() sans import
         }
@@ -629,7 +629,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       });
 
       const result = await validationService.validateI18nTypes();
-      
+
       expect(result.isValid).toBe(false);
       expect(result.incorrectUsages.some(u => u.reason.includes('sans import'))).toBe(true);
     });
@@ -639,7 +639,7 @@ describe('TypeScript Validation for i18n Migration', () => {
         { name: 'Component1.svelte', isFile: () => true, isDirectory: () => false }
       ] as any);
 
-      mockFs.readFile.mockImplementation((filePath: string) => {
+      mockFs.readFile.mockImplementation((filePath: any) => {
         if (filePath.includes('Component1')) {
           return Promise.resolve('import { $t } from "$lib/i18n";\nconst text = $t("common.actions.create");');
         }
@@ -647,14 +647,14 @@ describe('TypeScript Validation for i18n Migration', () => {
       });
 
       const result = await validationService.validateI18nTypes();
-      
+
       expect(result.deprecatedUsages.some(u => u.includes('$t()'))).toBe(true);
     });
 
     it('should validate translation file integrity', async () => {
       mockFs.readdir.mockResolvedValue([]);
 
-      mockFs.readFile.mockImplementation((filePath: string) => {
+      mockFs.readFile.mockImplementation((filePath: any) => {
         if (filePath.includes('fr.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Créer"}}}');
         }
@@ -665,7 +665,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       });
 
       const result = await validationService.validateI18nTypes();
-      
+
       expect(result.isValid).toBe(true);
       expect(result.missingTypes).toHaveLength(0);
     });
@@ -673,7 +673,7 @@ describe('TypeScript Validation for i18n Migration', () => {
     it('should detect malformed translation files', async () => {
       mockFs.readdir.mockResolvedValue([]);
 
-      mockFs.readFile.mockImplementation((filePath: string) => {
+      mockFs.readFile.mockImplementation((filePath: any) => {
         if (filePath.includes('fr.json')) {
           return Promise.resolve('{ "invalid": json }'); // JSON malformé
         }
@@ -681,14 +681,14 @@ describe('TypeScript Validation for i18n Migration', () => {
       });
 
       const result = await validationService.validateI18nTypes();
-      
+
       expect(result.isValid).toBe(false);
       expect(result.missingTypes.some(t => t.includes('JSON invalide'))).toBe(true);
     });
   });
 
   describe('3. Gestion de la baseline TypeScript', () => {
-    
+
     it('should create TypeScript baseline', async () => {
       mockExecSync.mockImplementation(() => {
         throw new Error(`
@@ -700,7 +700,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const baseline = await validationService.createTypeScriptBaseline();
-      
+
       expect(baseline.totalErrors).toBe(2);
       expect(baseline.errorsByFile.get('src/lib/components/Component1.svelte')).toBe(1);
       expect(baseline.errorsByFile.get('src/lib/services/service.ts')).toBe(1);
@@ -716,7 +716,7 @@ describe('TypeScript Validation for i18n Migration', () => {
 
       // Créer baseline
       const baseline = await validationService.createTypeScriptBaseline();
-      
+
       expect(mockFs.writeFile).toHaveBeenCalledWith(
         'typescript-baseline.json',
         expect.stringContaining('"totalErrors":1')
@@ -728,7 +728,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       mockExecSync.mockReturnValue(Buffer.from('No errors'));
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       expect(result.success).toBe(true);
       expect(result.baseline.totalErrors).toBe(0);
     });
@@ -746,7 +746,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       mockExecSync.mockReturnValue(Buffer.from('No errors'));
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       expect(result.success).toBe(true);
       expect(result.resolvedErrors).toBe(5);
       expect(result.totalErrors).toBe(0);
@@ -754,7 +754,7 @@ describe('TypeScript Validation for i18n Migration', () => {
   });
 
   describe('4. Détection d\'erreurs spécifiques à i18n', () => {
-    
+
     it('should detect i18n-related TypeScript errors', async () => {
       mockExecSync.mockImplementation(() => {
         throw new Error(`
@@ -766,7 +766,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       mockFs.readFile.mockResolvedValue('{"totalErrors": 0, "errorsByFile": [], "errorsByCode": [], "timestamp": "2024-01-01"}');
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       expect(result.errorsByCategory.i18n).toBe(2);
       expect(result.errorsByCategory.imports).toBe(1); // TS2307 est aussi un import
     });
@@ -781,7 +781,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       mockFs.readFile.mockResolvedValue('{"totalErrors": 0, "errorsByFile": [], "errorsByCode": [], "timestamp": "2024-01-01"}');
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       // Devrait être catégorisé comme i18n car le message contient "translation"
       expect(result.errorsByCategory.i18n).toBe(1);
     });
@@ -797,7 +797,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       mockFs.readFile.mockResolvedValue('{"totalErrors": 0, "errorsByFile": [], "errorsByCode": [], "timestamp": "2024-01-01"}');
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       expect(result.errorsByCategory.i18n).toBe(2);
       expect(result.errorDetails.some(e => e.message.includes('temp-i18n'))).toBe(true);
       expect(result.errorDetails.some(e => e.message.includes('$t'))).toBe(true);
@@ -805,7 +805,7 @@ describe('TypeScript Validation for i18n Migration', () => {
   });
 
   describe('5. Rapports de validation et métriques', () => {
-    
+
     it('should generate comprehensive validation report', async () => {
       mockExecSync.mockImplementation(() => {
         throw new Error(`
@@ -817,7 +817,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       mockFs.readFile.mockResolvedValue('{"totalErrors": 1, "errorsByFile": [["src/lib/components/Component1.svelte", 1]], "errorsByCode": [], "timestamp": "2024-01-01"}');
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       expect(result.totalErrors).toBe(2);
       expect(result.newErrors).toBe(1); // Une nouvelle erreur
       expect(result.resolvedErrors).toBe(0);
@@ -833,7 +833,7 @@ describe('TypeScript Validation for i18n Migration', () => {
 
       mockFs.writeFile.mockResolvedValue(undefined);
       const baseline1 = await validationService.createTypeScriptBaseline();
-      
+
       // Deuxième validation avec moins d'erreurs
       mockExecSync.mockReturnValue(Buffer.from('No errors'));
       mockFs.readFile.mockResolvedValue(JSON.stringify({
@@ -844,7 +844,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       }));
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       expect(result.resolvedErrors).toBe(1);
       expect(result.totalErrors).toBe(0);
       expect(result.success).toBe(true);
@@ -860,7 +860,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       mockFs.readFile.mockResolvedValue('{"totalErrors": 0, "errorsByFile": [], "errorsByCode": [], "timestamp": "2024-01-01"}');
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       const error = result.errorDetails[0];
       expect(error.file).toBe('src/lib/components/Component1.svelte');
       expect(error.line).toBe(15);
@@ -871,7 +871,7 @@ describe('TypeScript Validation for i18n Migration', () => {
   });
 
   describe('6. Gestion d\'erreurs et robustesse', () => {
-    
+
     it('should handle malformed TypeScript output', async () => {
       mockExecSync.mockImplementation(() => {
         throw new Error('Malformed output without proper error format');
@@ -880,7 +880,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       mockFs.readFile.mockResolvedValue('{"totalErrors": 0, "errorsByFile": [], "errorsByCode": [], "timestamp": "2024-01-01"}');
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       expect(result.success).toBe(true); // Pas d'erreurs parsées = succès
       expect(result.totalErrors).toBe(0);
     });
@@ -890,7 +890,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       mockExecSync.mockReturnValue(Buffer.from('No errors'));
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       expect(result.success).toBe(true);
       expect(result.baseline.totalErrors).toBe(0); // Baseline par défaut
     });
@@ -900,7 +900,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       mockExecSync.mockReturnValue(Buffer.from('No errors'));
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       expect(result.success).toBe(true); // Devrait continuer malgré l'erreur de baseline
     });
 
@@ -910,7 +910,7 @@ describe('TypeScript Validation for i18n Migration', () => {
       });
 
       const result = await validationService.validateTypeScriptAfterMigration();
-      
+
       expect(result.success).toBe(false);
       expect(result.errorDetails.some(e => e.message.includes('crashed'))).toBe(true);
     });

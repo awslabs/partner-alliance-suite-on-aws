@@ -2,6 +2,10 @@
   import { _ } from "$lib/i18n";
   import { locale, getCurrentLocale, t } from "$lib/i18n";
   import { createEventDispatcher, onMount } from "svelte";
+  import { get } from 'svelte/store';
+  
+  // Helper function to get translation
+  const getTranslation = (key: string) => get(t)(key);
 
   // Props pour contrôler les différents modes de test
   export let showAriaLabels: boolean = false;
@@ -35,7 +39,7 @@
   function announceLanguageChange(newLocale: string): void {
     const announcement =
       newLocale === "fr"
-        ? t("common.langueChangeeVersFrancais")
+        ? getTranslation("common.langueChangeeVersFrancais")
         : "Language changed to English";
 
     // Simuler une annonce pour lecteur d'écran
@@ -60,7 +64,7 @@
 
   function handleCreate(...args: any[]): any {
     const message =
-      currentLocale === "fr" ? t("common.elementCree") : "Item created";
+      currentLocale === "fr" ? getTranslation("common.elementCree") : "Item created";
 
     // Simuler une action de création
     const feedback = document.getElementById("action-feedback");
@@ -123,7 +127,7 @@
       <h1>
         {$_("accessibility.siteTitle", {
           default:
-            currentLocale === "fr" ? t("forms.titreDuSite") : "Site Title",
+            currentLocale === "fr" ? getTranslation("forms.titreDuSite") : "Site Title",
         })}
       </h1>
     </header>
@@ -148,10 +152,10 @@
         })}
       </h2>
       <p>
-        {$_(t("forms.accessibilityMaincontentdescription"), {
+        {$_(getTranslation("forms.accessibilityMaincontentdescription"), {
           default:
             currentLocale === "fr"
-              ? t("common.ceciEstLeContenuPrincipalDeLaPage")
+              ? getTranslation("common.ceciEstLeContenuPrincipalDeLaPage")
               : "This is the main content of the page.",
         })}
       </p>
@@ -260,14 +264,14 @@
   <div class="screen-reader-demo">
     <button
       aria-label={currentLocale === "fr"
-        ? t("actions.creerUnNouvelElement")
+        ? getTranslation("actions.creerUnNouvelElement")
         : "Create new item"}
       class="primary-button"
     >
       <span aria-hidden="true">+</span>
       <span class="sr-only">
         {currentLocale === "fr"
-          ? t("actions.creerUnNouvelElement")
+          ? getTranslation("actions.creerUnNouvelElement")
           : "Create new item"}
       </span>
     </button>
@@ -307,7 +311,7 @@
     <button
       data-voice-command={currentLocale === "fr" ? "créer" : "create"}
       aria-label={currentLocale === "fr"
-        ? t("actions.creerCommandeVocaleCreer")
+        ? getTranslation("actions.creerCommandeVocaleCreer")
         : "Create (voice command: create)"}
     >
       {$_("common.actions.create")}
@@ -316,7 +320,7 @@
     <button
       data-voice-command={currentLocale === "fr" ? "modifier" : "edit"}
       aria-label={currentLocale === "fr"
-        ? t("actions.modifierCommandeVocaleModifier")
+        ? getTranslation("actions.modifierCommandeVocaleModifier")
         : "Edit (voice command: edit)"}
     >
       {$_("common.actions.edit")}

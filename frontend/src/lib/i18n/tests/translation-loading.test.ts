@@ -3,12 +3,10 @@
  * Vérifie que les traductions peuvent être chargées et utilisées dans SvelteKit
  */
 
-import { describe, it, expect, beforeAll } from 'vitest';
-import { get } from 'svelte/store';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { locale } from 'svelte-i18n';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-  import { t } from '$lib/i18n';
 
 // Mock du localStorage pour les tests
 Object.defineProperty(window, 'localStorage', {
@@ -61,13 +59,13 @@ describe('Translation Loading', () => {
     it('should have consistent structure between languages', () => {
       const frPath = join(process.cwd(), 'src/lib/i18n/locales/fr.json');
       const enPath = join(process.cwd(), 'src/lib/i18n/locales/en.json');
-      
+
       const frTranslations = JSON.parse(readFileSync(frPath, 'utf-8'));
       const enTranslations = JSON.parse(readFileSync(enPath, 'utf-8'));
 
       // Vérifier les sections principales
       const requiredSections = ['meta', 'common', 'navigation', 'domains'];
-      
+
       for (const section of requiredSections) {
         expect(frTranslations[section]).toBeDefined();
         expect(enTranslations[section]).toBeDefined();
@@ -77,12 +75,12 @@ describe('Translation Loading', () => {
     it('should have all required common actions', () => {
       const frPath = join(process.cwd(), 'src/lib/i18n/locales/fr.json');
       const enPath = join(process.cwd(), 'src/lib/i18n/locales/en.json');
-      
+
       const frTranslations = JSON.parse(readFileSync(frPath, 'utf-8'));
       const enTranslations = JSON.parse(readFileSync(enPath, 'utf-8'));
 
       const requiredActions = ['create', 'edit', 'delete', 'save', 'cancel', 'back', 'close', 'confirm'];
-      
+
       for (const action of requiredActions) {
         expect(frTranslations.common.actions[action]).toBeDefined();
         expect(enTranslations.common.actions[action]).toBeDefined();
@@ -96,12 +94,12 @@ describe('Translation Loading', () => {
     it('should have all required navigation items', () => {
       const frPath = join(process.cwd(), 'src/lib/i18n/locales/fr.json');
       const enPath = join(process.cwd(), 'src/lib/i18n/locales/en.json');
-      
+
       const frTranslations = JSON.parse(readFileSync(frPath, 'utf-8'));
       const enTranslations = JSON.parse(readFileSync(enPath, 'utf-8'));
 
       const requiredNavItems = ['dashboard', 'portfolio', 'plan'];
-      
+
       for (const navItem of requiredNavItems) {
         expect(frTranslations.navigation.main[navItem]).toBeDefined();
         expect(enTranslations.navigation.main[navItem]).toBeDefined();
@@ -113,12 +111,12 @@ describe('Translation Loading', () => {
     it('should have all required business domains', () => {
       const frPath = join(process.cwd(), 'src/lib/i18n/locales/fr.json');
       const enPath = join(process.cwd(), 'src/lib/i18n/locales/en.json');
-      
+
       const frTranslations = JSON.parse(readFileSync(frPath, 'utf-8'));
       const enTranslations = JSON.parse(readFileSync(enPath, 'utf-8'));
 
       const requiredDomains = ['businessPlan', 'swot', 'cvp', 'solutionMatrix', 'customerReferences', 'apnDesignations'];
-      
+
       for (const domain of requiredDomains) {
         expect(frTranslations.domains[domain]).toBeDefined();
         expect(enTranslations.domains[domain]).toBeDefined();
@@ -130,13 +128,13 @@ describe('Translation Loading', () => {
     it('should have consistent interpolation parameters', () => {
       const frPath = join(process.cwd(), 'src/lib/i18n/locales/fr.json');
       const enPath = join(process.cwd(), 'src/lib/i18n/locales/en.json');
-      
+
       const frTranslations = JSON.parse(readFileSync(frPath, 'utf-8'));
       const enTranslations = JSON.parse(readFileSync(enPath, 'utf-8'));
 
       const interpolationKeys = [
         'domains.common.forms.tooShort',
-        'domains.common.forms.tooLong', 
+        'domains.common.forms.tooLong',
         'domains.common.forms.fileTooBig',
         'domains.common.messages.deleteConfirmMultiple'
       ];
@@ -148,10 +146,12 @@ describe('Translation Loading', () => {
         expect(frValue).toBeDefined();
         expect(enValue).toBeDefined();
 
-        const frParams = extractInterpolationParams(frValue);
-        const enParams = extractInterpolationParams(enValue);
+        if (frValue && enValue) {
+          const frParams = extractInterpolationParams(frValue);
+          const enParams = extractInterpolationParams(enValue);
 
-        expect(frParams.sort()).toEqual(enParams.sort());
+          expect(frParams.sort()).toEqual(enParams.sort());
+        }
       }
     });
   });
@@ -160,7 +160,7 @@ describe('Translation Loading', () => {
     it('should have valid metadata in both languages', () => {
       const frPath = join(process.cwd(), 'src/lib/i18n/locales/fr.json');
       const enPath = join(process.cwd(), 'src/lib/i18n/locales/en.json');
-      
+
       const frTranslations = JSON.parse(readFileSync(frPath, 'utf-8'));
       const enTranslations = JSON.parse(readFileSync(enPath, 'utf-8'));
 
@@ -183,7 +183,7 @@ describe('Translation Loading', () => {
     it('should have valid date format in metadata', () => {
       const frPath = join(process.cwd(), 'src/lib/i18n/locales/fr.json');
       const enPath = join(process.cwd(), 'src/lib/i18n/locales/en.json');
-      
+
       const frTranslations = JSON.parse(readFileSync(frPath, 'utf-8'));
       const enTranslations = JSON.parse(readFileSync(enPath, 'utf-8'));
 
@@ -195,7 +195,7 @@ describe('Translation Loading', () => {
     it('should have valid completeness percentage', () => {
       const frPath = join(process.cwd(), 'src/lib/i18n/locales/fr.json');
       const enPath = join(process.cwd(), 'src/lib/i18n/locales/en.json');
-      
+
       const frTranslations = JSON.parse(readFileSync(frPath, 'utf-8'));
       const enTranslations = JSON.parse(readFileSync(enPath, 'utf-8'));
 

@@ -14,7 +14,11 @@ import { requireEnterprise } from '$lib/utils/enterprise-guard';
 // Types
 import type { Enterprise, CreateEnterpriseRequest, AIPopulateResponse } from '$lib/types/enterprise.types';
 import type { BusinessPlan } from '$lib/types/business-plan';
-  import { t } from '$lib/i18n';
+import { t } from '$lib/i18n';
+import { get } from 'svelte/store';
+
+// Helper function to get translation
+const getTranslation = (key: string) => get(t)(key);
 
 // Mock des services
 vi.mock('$lib/services/enterprise.service');
@@ -29,7 +33,7 @@ vi.mock('$app/navigation', () => ({
   invalidateAll: vi.fn()
 }));
 
-describe(t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
+describe(getTranslation('common.enterpriseWorkflowEndToEndServiceTests'), () => {
   let mockGoto: any;
 
   // Données de test
@@ -40,9 +44,9 @@ describe(t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
     revenue: 5000000,
     revenueCurrency: 'EUR',
     employeeCount: 150,
-    headquarters: t('common.123AvenueDesChampsElyseesParisFrance'),
+    headquarters: getTranslation('common.123AvenueDesChampsElyseesParisFrance'),
     website: 'https://techcorp-solutions.com',
-    description: t('common.entrepriseSpecialiseeDansLesSolutionsTechnologiquesInnovantesPourLesPme')
+    description: getTranslation('common.entrepriseSpecialiseeDansLesSolutionsTechnologiquesInnovantesPourLesPme')
   };
 
   const mockCreatedEnterprise: Enterprise = {
@@ -70,9 +74,9 @@ describe(t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
 
   const mockBusinessPlan: BusinessPlan = {
     id: 'bp-001',
-    title: t('common.planDeDeveloppementTechcorp2024'),
-    name: t('common.planDeDeveloppementTechcorp2024'),
-    description: t('common.planStrategiquePourL') + ' expansion de TechCorp Solutions',
+    title: getTranslation('common.planDeDeveloppementTechcorp2024'),
+    name: getTranslation('common.planDeDeveloppementTechcorp2024'),
+    description: getTranslation('common.planStrategiquePourL') + ' expansion de TechCorp Solutions',
     date: '2024-01-15',
     status: 'draft',
     createdAt: '2024-01-01T00:00:00Z',
@@ -187,7 +191,7 @@ describe(t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
     });
   });
 
-  describe(t('common.prePeuplementIaEtModificationDesDonnees'), () => {
+  describe(getTranslation('common.prePeuplementIaEtModificationDesDonnees'), () => {
     it('should complete AI populate workflow successfully', async () => {
       // Test Requirements: 3.1, 3.2, 3.3, 3.4, 3.7, 3.8, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9
       
@@ -210,12 +214,12 @@ describe(t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
       
       // Arrange - Simuler une erreur du service IA
       vi.mocked(enterpriseAIService.populateEnterpriseData).mockRejectedValue(
-        new Error(t('common.serviceIaIndisponible'))
+        new Error(getTranslation('common.serviceIaIndisponible'))
       );
 
       // Act & Assert - Vérifier la gestion d'erreur
       await expect(enterpriseAIService.populateEnterpriseData('TechCorp Solutions'))
-        .rejects.toThrow(t('common.serviceIaIndisponible'));
+        .rejects.toThrow(getTranslation('common.serviceIaIndisponible'));
 
       // Vérifier que l'utilisateur peut continuer manuellement
       const result = await enterpriseService.saveEnterprise(mockEnterpriseData);
@@ -231,7 +235,7 @@ describe(t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
       // Simuler la modification des données pré-remplies
       const modifiedData = {
         ...mockEnterpriseData,
-        sector: t('common.technologieModifiee'), // Modification du secteur pré-rempli
+        sector: getTranslation('common.technologieModifiee'), // Modification du secteur pré-rempli
         description: aiResult?.data?.description || 'Description par défaut' // Garder la description IA
       };
 
@@ -241,7 +245,7 @@ describe(t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
       // Assert - Vérifier que les données modifiées sont sauvegardées
       expect(enterpriseService.saveEnterprise).toHaveBeenCalledWith(
         expect.objectContaining({
-          sector: t('common.technologieModifiee')
+          sector: getTranslation('common.technologieModifiee')
         })
       );
       expect(result).toEqual(mockCreatedEnterprise);
@@ -267,7 +271,7 @@ describe(t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
     });
   });
 
-  describe(t('domains.integrationAvecLaCreationDeBusinessPlans'), () => {
+  describe(getTranslation('domains.integrationAvecLaCreationDeBusinessPlans'), () => {
     it('should integrate enterprise data in business plan creation', async () => {
       // Test Requirements: 7.1, 7.4, 7.8
       
@@ -289,9 +293,9 @@ describe(t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
 
       // Simuler la création d'un business plan
       const businessPlanData = {
-        title: t('common.planDeDeveloppement2024'),
+        title: getTranslation('common.planDeDeveloppement2024'),
         date: '2024-01-15',
-        description: t('common.planStrategique'),
+        description: getTranslation('common.planStrategique'),
         enterpriseContext: {
           name: mockCreatedEnterprise.name,
           sector: mockCreatedEnterprise.sector,
@@ -324,7 +328,7 @@ describe(t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
       // Mock de la génération de narrative avec contexte entreprise
       const mockNarrative = {
         id: 'narrative-001',
-        content: t('domains.narrativeGenereeAvecContexteEntreprise'),
+        content: getTranslation('domains.narrativeGenereeAvecContexteEntreprise'),
         sourceType: 'business-plan',
         sourceId: 'bp-001',
         version: 1,
@@ -345,7 +349,7 @@ describe(t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
         return {
           narrative: mockNarrative,
           sourceType: 'business-plan',
-          sourceName: t('domains.testBusinessPlan'),
+          sourceName: getTranslation('domains.testBusinessPlan'),
           versions: []
         };
       });
@@ -382,7 +386,7 @@ describe(t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
     });
   });
 
-  describe(t('common.redirectionEtIntegrationAvecLesFonctionnalitesExistantes'), () => {
+  describe(getTranslation('common.redirectionEtIntegrationAvecLesFonctionnalitesExistantes'), () => {
     it('should redirect to enterprise configuration when creating business plan without enterprise', async () => {
       // Test Requirements: 7.1, 7.6, 7.9
       
@@ -393,14 +397,14 @@ describe(t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
       // Act - Tenter d'accéder à la création de business plan
       const result = await requireEnterprise(
         '/dashboard/business-plan/create',
-        t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
+        getTranslation('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
       );
 
       // Assert - Vérifier la redirection
       expect(result).toBe(false);
       expect(requireEnterprise).toHaveBeenCalledWith(
         '/dashboard/business-plan/create',
-        t('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
+        getTranslation('actions.configurezVotreEntreprisePourCreerUnBusinessPlan')
       );
     });
 
@@ -468,8 +472,8 @@ describe(t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
       // Test Requirements: 7.9
       
       // Arrange - Simuler des accès concurrents
-      const enterprise1 = { ...mockCreatedEnterprise, name: t('forms.version1') };
-      const enterprise2 = { ...mockCreatedEnterprise, name: t('forms.version2'), updatedAt: '2024-01-01T00:01:00Z' };
+      const enterprise1 = { ...mockCreatedEnterprise, name: getTranslation('forms.version1') };
+      const enterprise2 = { ...mockCreatedEnterprise, name: getTranslation('forms.version2'), updatedAt: '2024-01-01T00:01:00Z' };
 
       vi.mocked(enterpriseService.saveEnterprise)
         .mockResolvedValueOnce(enterprise1)
@@ -477,8 +481,8 @@ describe(t('common.enterpriseWorkflowEndToEndServiceTests'), () => {
 
       // Act - Sauvegardes concurrentes
       const results = await Promise.all([
-        enterpriseService.saveEnterprise({ ...mockEnterpriseData, name: t('forms.version1') }),
-        enterpriseService.saveEnterprise({ ...mockEnterpriseData, name: t('forms.version2') })
+        enterpriseService.saveEnterprise({ ...mockEnterpriseData, name: getTranslation('forms.version1') }),
+        enterpriseService.saveEnterprise({ ...mockEnterpriseData, name: getTranslation('forms.version2') })
       ]);
 
       // Assert - Vérifier que les deux appels sont gérés

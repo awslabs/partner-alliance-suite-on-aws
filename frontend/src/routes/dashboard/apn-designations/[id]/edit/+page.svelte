@@ -1,19 +1,23 @@
 <script lang="ts">
-  import { onMount, onDestroy } from 'svelte';
-  import { page } from '$app/stores';
-  import { goto } from '$app/navigation';
-  import type { APNDesignation, CreateAPNDesignationRequest, UpdateAPNDesignationRequest } from '$lib/types/domains.types';
-  import { 
+  import { onMount, onDestroy } from "svelte";
+  import { page } from "$app/stores";
+  import { goto } from "$app/navigation";
+  import type {
+    APNDesignation,
+    CreateAPNDesignationRequest,
+    UpdateAPNDesignationRequest,
+  } from "$lib/types/domains.types";
+  import {
     selectedApnDesignation,
-    apnDesignationsActions, 
-    apnDesignationsOperations 
-  } from '$lib/stores/apn-designations';
-  import ApnDesignationForm from '$lib/components/domains/apn-designations/ApnDesignationForm.svelte';
-  import PageHeader from '$lib/components/ui/PageHeader.svelte';
-  import { createEditActions } from '$lib/components/ui/ActionBar/contexts';
+    apnDesignationsActions,
+    apnDesignationsOperations,
+  } from "$lib/stores/apn-designations";
+  import ApnDesignationForm from "$lib/components/domains/apn-designations/ApnDesignationForm.svelte";
+  import PageHeader from "$lib/components/ui/PageHeader.svelte";
+  import { createEditActions } from "$lib/components/ui/ActionBar/contexts";
   import { logger } from "$lib/utils/logger";
-  import Icon from '$lib/components/ui/Icon.svelte';
-  import { t } from '$lib/i18n';
+  import Icon from "$lib/components/ui/Icon.svelte";
+  import { _ } from "$lib/i18n";
 
   // Declare variables first
   let designationId: string;
@@ -36,7 +40,7 @@
 
   // Recharger les données quand l'ID change (navigation)
   $: if (designationId) {
-    logger.debug(t('states.rechargementDeLaDesignation'), { designationId });
+    logger.debug($_("states.rechargementDeLaDesignation"), { designationId });
     loadDesignation(designationId);
   }
 
@@ -47,8 +51,8 @@
       error = null;
       await apnDesignationsActions.loadApnDesignation(id);
     } catch (err: any) {
-      logger.error(t('states.erreurChargementDesignation'), err);
-      error = err.message || t('states.erreurLorsDuChargementDeLaDesignation');
+      logger.error($_("states.erreurChargementDesignation"), err);
+      error = err.message || $_("states.erreurLorsDuChargementDeLaDesignation");
     } finally {
       loading = false;
     }
@@ -69,33 +73,44 @@
     if ($selectedApnDesignation) {
       goto(`/dashboard/apn-designations/${$selectedApnDesignation.id}`);
     } else {
-      goto('/dashboard/apn-designations');
+      goto("/dashboard/apn-designations");
     }
   };
 
-  const handleUpdate = async (event: CustomEvent<{ data: CreateAPNDesignationRequest | UpdateAPNDesignationRequest }>) => {
+  const handleUpdate = async (
+    event: CustomEvent<{
+      data: CreateAPNDesignationRequest | UpdateAPNDesignationRequest;
+    }>,
+  ) => {
     if (!designationId) return;
 
     saveLoading = true;
 
     try {
-      logger.debug(t('common.miseAJourDeLaDesignation'), { designationId, data: event.detail.data });
-      
+      logger.debug($_("common.miseAJourDeLaDesignation"), {
+        designationId,
+        data: event.detail.data,
+      });
+
       // En mode édition, on sait que c'est un UpdateAPNDesignationRequest
       const updateData = event.detail.data as UpdateAPNDesignationRequest;
-      const updatedDesignation = await apnDesignationsActions.updateApnDesignation(designationId, updateData);
-      
-      logger.debug(t('common.designationMiseAJour'), { updatedDesignation });
-      
+      const updatedDesignation =
+        await apnDesignationsActions.updateApnDesignation(
+          designationId,
+          updateData,
+        );
+
+      logger.debug($_("common.designationMiseAJour"), { updatedDesignation });
+
       if (updatedDesignation) {
         // Recharger la désignation pour s'assurer d'avoir les dernières données
         await apnDesignationsActions.loadApnDesignation(updatedDesignation.id);
-        
+
         // Rediriger vers la page de détail
         goto(`/dashboard/apn-designations/${updatedDesignation.id}`);
       }
     } catch (err: any) {
-      logger.error(t('states.erreurMiseAJour'), err);
+      logger.error($_("states.erreurMiseAJour"), err);
       // L'erreur sera gérée par le store
     } finally {
       saveLoading = false;
@@ -103,26 +118,25 @@
   };
 
   // Configuration des actions pour le contexte édition
-  $: actions = createEditActions(
-    handleCancel,
-    handleSave,
-    { saveLoading }
-  );
+  $: actions = createEditActions(handleCancel, handleSave, { saveLoading });
 
   // Configuration du breadcrumb
   $: breadcrumbItems = [
-    { label: 'Dashboard', href: '/dashboard' },
-    { label: t('common.designationsApn'), href: '/dashboard/apn-designations' },
-    ...($selectedApnDesignation ? [
-      { 
-        label: $selectedApnDesignation.nom, 
-        href: `/dashboard/apn-designations/${$selectedApnDesignation.id}` 
-      }
-    ] : []),
-    { label: t('common.actions.edit') }
+    { label: "Dashboard", href: "/dashboard" },
+    {
+      label: $_("common.designationsApn"),
+      href: "/dashboard/apn-designations",
+    },
+    ...($selectedApnDesignation
+      ? [
+          {
+            label: $selectedApnDesignation.nom,
+            href: `/dashboard/apn-designations/${$selectedApnDesignation.id}`,
+          },
+        ]
+      : []),
+    { label: $_("common.actions.edit") },
   ];
-
-
 
   // Auto-generated variable declarations to fix TypeScript errors
   let designation: any = null;
@@ -130,14 +144,21 @@
 
 <svelte:head>
   <title>
-    {$selectedApnDesignation ? `Modifier ${$selectedApnDesignation.nom}` : 'Modifier désignation'} - Partner Alliance Suite on AWS
+    {$selectedApnDesignation
+      ? `Modifier ${$selectedApnDesignation.nom}`
+      : "Modifier désignation"} - Partner Alliance Suite on AWS
   </title>
-  <meta name="description" content={t('actions.modifierUneDesignationApnExistante')} />
+  <meta
+    name="description"
+    content={$_("actions.modifierUneDesignationApnExistante")}
+  />
 </svelte:head>
 
-<PageHeader 
-  title={$selectedApnDesignation ? `Modifier ${$selectedApnDesignation.nom}` : 'Modifier la désignation APN'}
-  subtitle={t('states.modifiezLesInformationsDeLaDesignationApn')}
+<PageHeader
+  title={$selectedApnDesignation
+    ? `Modifier ${$selectedApnDesignation.nom}`
+    : "Modifier la désignation APN"}
+  subtitle={$_("states.modifiezLesInformationsDeLaDesignationApn")}
   {actions}
   {breadcrumbItems}
 />
@@ -149,7 +170,9 @@
       {#if loading && !$selectedApnDesignation}
         <div class="flex flex-col items-center justify-center py-12">
           <span class="loading loading-spinner loading-lg"></span>
-          <p class="mt-4 text-base-content/70">Chargement de la désignation APN...</p>
+          <p class="mt-4 text-base-content/70">
+            Chargement de la désignation APN...
+          </p>
         </div>
       {:else if error}
         <div class="alert alert-error max-w-2xl mx-auto mt-8">
@@ -175,13 +198,18 @@
           <Icon name="error" size="lg" />
           <div>
             <h3 class="font-bold">Désignation APN non trouvée</h3>
-            <div class="text-xs">La désignation APN que vous tentez de modifier n'existe pas ou a été supprimée.</div>
+            <div class="text-xs">
+              La désignation APN que vous tentez de modifier n'existe pas ou a
+              été supprimée.
+            </div>
           </div>
         </div>
       {/if}
     </div>
   </div>
 </div>
+
+<!-- Tous les styles sont maintenant remplacés par les classes Tailwind dans le template -->
 
 <style>
   .page-container {
@@ -209,5 +237,3 @@
     }
   }
 </style>
-
-<!-- Tous les styles sont maintenant remplacés par les classes Tailwind dans le template -->

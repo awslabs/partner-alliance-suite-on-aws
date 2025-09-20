@@ -162,7 +162,7 @@ class NonRegressionReportService {
 
   async generateNonRegressionReport(): Promise<NonRegressionReport> {
     const startTime = Date.now();
-    
+
     const report: NonRegressionReport = {
       metadata: await this.generateMetadata(startTime),
       summary: { overallStatus: 'success', totalTests: 0, passedTests: 0, failedTests: 0, newIssues: 0, resolvedIssues: 0, regressionScore: 100 },
@@ -176,10 +176,10 @@ class NonRegressionReportService {
 
     // Calculer le résumé basé sur tous les résultats
     report.summary = this.calculateSummary(report);
-    
+
     // Générer les recommandations
     report.recommendations = this.generateRecommendations(report);
-    
+
     // Créer les artefacts
     report.artifacts = await this.createReportArtifacts(report);
 
@@ -249,7 +249,7 @@ class NonRegressionReportService {
         failedTests: [{
           name: 'Unit test execution',
           file: 'test-runner',
-          error: `Test execution failed: ${error}`,
+          error: `Test execution failed: ${(error as Error).message}`,
           isNew: true,
           category: 'regression'
         }]
@@ -283,7 +283,7 @@ class NonRegressionReportService {
         failedTests: [{
           name: 'Integration workflow',
           file: 'src/test/i18n-migration/integration.test.ts',
-          error: `Integration test failed: ${error}`,
+          error: `Integration test failed: ${(error as Error).message}`,
           isNew: true,
           category: 'regression'
         }]
@@ -324,7 +324,7 @@ class NonRegressionReportService {
         failedTests: [{
           name: 'E2E test execution',
           file: 'e2e-runner',
-          error: `E2E execution failed: ${error}`,
+          error: `E2E execution failed: ${(error as Error).message}`,
           isNew: true,
           category: 'regression'
         }]
@@ -366,7 +366,7 @@ class NonRegressionReportService {
         failedTests: [{
           name: 'I18n test execution',
           file: 'i18n-test-runner',
-          error: `I18n test execution failed: ${error}`,
+          error: `I18n test execution failed: ${(error as Error).message}`,
           isNew: true,
           category: 'regression'
         }]
@@ -385,7 +385,7 @@ class NonRegressionReportService {
   private async validateTypeScript(): Promise<CompilationStatus> {
     try {
       this.mockExecSync.mockReturnValue(Buffer.from('No TypeScript errors found'));
-      
+
       return {
         success: true,
         errors: 0,
@@ -395,9 +395,9 @@ class NonRegressionReportService {
         errorDetails: []
       };
     } catch (error) {
-      const errorOutput = error.toString();
+      const errorOutput = (error as Error).toString();
       const errors = this.parseTypeScriptErrors(errorOutput);
-      
+
       return {
         success: false,
         errors: errors.length,
@@ -412,7 +412,7 @@ class NonRegressionReportService {
   private async validateSvelte(): Promise<CompilationStatus> {
     try {
       this.mockExecSync.mockReturnValue(Buffer.from('svelte-check passed'));
-      
+
       return {
         success: true,
         errors: 0,
@@ -442,7 +442,7 @@ class NonRegressionReportService {
   private async validateBuild(): Promise<CompilationStatus> {
     try {
       this.mockExecSync.mockReturnValue(Buffer.from('Build completed successfully'));
-      
+
       return {
         success: true,
         errors: 0,
@@ -462,7 +462,7 @@ class NonRegressionReportService {
           file: 'build-process',
           line: 0,
           code: 'BUILD_ERROR',
-          message: `Build failed: ${error}`,
+          message: `Build failed: ${(error as Error).message}`,
           isNew: true
         }]
       };
@@ -481,11 +481,12 @@ class NonRegressionReportService {
   private async validateKeyConsistency(): Promise<ValidationResult> {
     try {
       // Simuler la validation de cohérence des clés
-      this.mockFs.readFile.mockImplementation((filePath: string) => {
-        if (filePath.includes('fr.json')) {
+      this.mockFs.readFile.mockImplementation((filePath: any) => {
+        const pathStr = filePath.toString();
+        if (pathStr.includes('fr.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Créer", "edit": "Modifier"}}}');
         }
-        if (filePath.includes('en.json')) {
+        if (pathStr.includes('en.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Create", "edit": "Edit"}}}');
         }
         return Promise.resolve('{}');
@@ -500,7 +501,7 @@ class NonRegressionReportService {
       return {
         status: 'fail',
         issues: 5,
-        details: [`Erreur validation cohérence: ${error}`, '5 clés manquantes détectées']
+        details: [`Erreur validation cohérence: ${(error as Error).message}`, '5 clés manquantes détectées']
       };
     }
   }
@@ -508,7 +509,7 @@ class NonRegressionReportService {
   private async validateTranslationCompleteness(): Promise<ValidationResult> {
     // Simuler la validation de complétude
     const missingTranslations = ['common.actions.delete', 'domains.new.feature'];
-    
+
     if (missingTranslations.length === 0) {
       return {
         status: 'pass',
@@ -527,12 +528,12 @@ class NonRegressionReportService {
   private async validateUsagePatterns(): Promise<ValidationResult> {
     // Simuler la validation des patterns d'usage
     const incorrectUsages = ['Component1.svelte: usage de $t() au lieu de t()'];
-    
+
     return {
       status: incorrectUsages.length === 0 ? 'pass' : 'warning',
       issues: incorrectUsages.length,
-      details: incorrectUsages.length === 0 ? 
-        ['Tous les patterns d\'usage sont corrects'] : 
+      details: incorrectUsages.length === 0 ?
+        ['Tous les patterns d\'usage sont corrects'] :
         incorrectUsages
     };
   }
@@ -543,19 +544,19 @@ class NonRegressionReportService {
       'Component2.svelte: import de temp-i18n détecté',
       'Service.ts: usage de translateWithFallback déprécié'
     ];
-    
+
     return {
       status: deprecatedUsages.length === 0 ? 'pass' : 'warning',
       issues: deprecatedUsages.length,
-      details: deprecatedUsages.length === 0 ? 
-        ['Aucun usage déprécié détecté'] : 
+      details: deprecatedUsages.length === 0 ?
+        ['Aucun usage déprécié détecté'] :
         deprecatedUsages
     };
   }
 
   private async measurePerformance(): Promise<PerformanceMetrics> {
     const buildStartTime = Date.now();
-    
+
     try {
       // Mesurer le temps de build
       this.mockExecSync.mockReturnValue(Buffer.from('Build completed'));
@@ -595,16 +596,16 @@ class NonRegressionReportService {
     const totalTests = Object.values(report.testResults).reduce((sum, category) => sum + category.total, 0);
     const passedTests = Object.values(report.testResults).reduce((sum, category) => sum + category.passed, 0);
     const failedTests = Object.values(report.testResults).reduce((sum, category) => sum + category.failed, 0);
-    
+
     // Compter les nouvelles issues
-    const newIssues = Object.values(report.testResults).reduce((sum, category) => 
-      sum + category.failedTests.filter(t => t.isNew).length, 0
-    ) + Object.values(report.compilationResults).reduce((sum, compilation) => 
+    const newIssues = Object.values(report.testResults).reduce((sum, category) =>
+      sum + category.failedTests.filter((t: FailedTest) => t.isNew).length, 0
+    ) + Object.values(report.compilationResults).reduce((sum, compilation) =>
       sum + compilation.newErrors, 0
     );
 
     // Compter les issues résolues
-    const resolvedIssues = Object.values(report.compilationResults).reduce((sum, compilation) => 
+    const resolvedIssues = Object.values(report.compilationResults).reduce((sum, compilation) =>
       sum + compilation.resolvedErrors, 0
     );
 
@@ -654,7 +655,7 @@ class NonRegressionReportService {
     // Recommandations basées sur la compilation
     const totalCompilationErrors = Object.values(report.compilationResults)
       .reduce((sum, compilation) => sum + compilation.errors, 0);
-    
+
     if (totalCompilationErrors > 0) {
       recommendations.push({
         priority: 'high',
@@ -669,7 +670,7 @@ class NonRegressionReportService {
     // Recommandations basées sur i18n
     const i18nIssues = Object.values(report.i18nValidation)
       .reduce((sum, validation) => sum + validation.issues, 0);
-    
+
     if (i18nIssues > 0) {
       recommendations.push({
         priority: 'medium',
@@ -697,7 +698,7 @@ class NonRegressionReportService {
     const avgCoverage = Object.values(report.testResults)
       .filter(category => category.coverage > 0)
       .reduce((sum, category, _, arr) => sum + category.coverage / arr.length, 0);
-    
+
     if (avgCoverage < 80) {
       recommendations.push({
         priority: 'low',
@@ -714,10 +715,10 @@ class NonRegressionReportService {
 
   private async createReportArtifacts(report: NonRegressionReport): Promise<ReportArtifacts> {
     const reportId = report.metadata.reportId;
-    
+
     // Créer le dossier de rapport
     this.mockFs.mkdir.mockResolvedValue(undefined);
-    
+
     // Générer les artefacts
     const artifacts: ReportArtifacts = {
       htmlReport: `reports/${reportId}/non-regression-report.html`,
@@ -729,10 +730,10 @@ class NonRegressionReportService {
 
     // Sauvegarder le rapport JSON
     this.mockFs.writeFile.mockResolvedValue(undefined);
-    
+
     // Générer le rapport HTML
     const htmlContent = this.generateHtmlReport(report);
-    
+
     return artifacts;
   }
 
@@ -822,7 +823,7 @@ describe('Non-Regression Report Generation', () => {
   });
 
   describe('1. Génération de rapport complet', () => {
-    
+
     it('should generate comprehensive non-regression report', async () => {
       // Mock des résultats de tests réussis
       mockExecSync.mockReturnValue(Buffer.from(`
@@ -837,7 +838,7 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report.metadata).toBeDefined();
       expect(report.metadata.reportId).toMatch(/^nr-\d+$/);
       expect(report.summary.overallStatus).toBe('success');
@@ -856,12 +857,12 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report.testResults.unitTests).toBeDefined();
       expect(report.testResults.integrationTests).toBeDefined();
       expect(report.testResults.e2eTests).toBeDefined();
       expect(report.testResults.i18nSpecificTests).toBeDefined();
-      
+
       expect(report.testResults.unitTests.total).toBeGreaterThan(0);
       expect(report.testResults.integrationTests.total).toBeGreaterThan(0);
       expect(report.testResults.e2eTests.total).toBeGreaterThan(0);
@@ -876,11 +877,11 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report.compilationResults.typescript).toBeDefined();
       expect(report.compilationResults.svelte).toBeDefined();
       expect(report.compilationResults.build).toBeDefined();
-      
+
       expect(report.compilationResults.typescript.success).toBe(true);
       expect(report.compilationResults.svelte.success).toBe(true);
       expect(report.compilationResults.build.success).toBe(true);
@@ -894,7 +895,7 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report.performanceMetrics.buildTime).toBeGreaterThan(0);
       expect(report.performanceMetrics.testExecutionTime).toBeGreaterThan(0);
       expect(report.performanceMetrics.bundleSize.total).toBeGreaterThan(0);
@@ -904,7 +905,7 @@ describe('Non-Regression Report Generation', () => {
   });
 
   describe('2. Détection de régressions', () => {
-    
+
     it('should detect test regressions', async () => {
       // Simuler des tests en échec
       mockExecSync.mockImplementation(() => {
@@ -920,7 +921,7 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report.summary.overallStatus).toBe('failure');
       expect(report.summary.failedTests).toBe(20);
       expect(report.summary.regressionScore).toBeLessThan(100);
@@ -944,7 +945,7 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report.compilationResults.typescript.success).toBe(false);
       expect(report.compilationResults.typescript.errors).toBeGreaterThan(0);
       expect(report.summary.newIssues).toBeGreaterThan(0);
@@ -952,13 +953,14 @@ describe('Non-Regression Report Generation', () => {
 
     it('should detect i18n-specific regressions', async () => {
       mockExecSync.mockReturnValue(Buffer.from('Tests passed'));
-      
+
       // Simuler des problèmes i18n
-      mockFs.readFile.mockImplementation((filePath: string) => {
-        if (filePath.includes('fr.json')) {
+      mockFs.readFile.mockImplementation((filePath: any) => {
+        const pathStr = filePath.toString();
+        if (pathStr.includes('fr.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Créer", "edit": "Modifier"}}}');
         }
-        if (filePath.includes('en.json')) {
+        if (pathStr.includes('en.json')) {
           return Promise.resolve('{"common": {"actions": {"create": "Create"}}}'); // 'edit' manquant
         }
         return Promise.resolve('{}');
@@ -969,7 +971,7 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report.i18nValidation.keyConsistency.status).toBe('fail');
       expect(report.i18nValidation.keyConsistency.issues).toBeGreaterThan(0);
     });
@@ -977,21 +979,21 @@ describe('Non-Regression Report Generation', () => {
     it('should detect performance regressions', async () => {
       mockExecSync.mockReturnValue(Buffer.from('Tests passed'));
       mockFs.readFile.mockResolvedValue('{}');
-      
+
       // Simuler une augmentation significative de la taille du bundle
       mockFs.stat.mockResolvedValue({ size: 10 * 1024 * 1024 } as any); // 10MB
       mockFs.mkdir.mockResolvedValue(undefined);
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report.performanceMetrics.bundleSize.total).toBeGreaterThan(5 * 1024 * 1024);
       expect(report.recommendations.some(r => r.category === 'performance')).toBe(true);
     });
   });
 
   describe('3. Calcul du score de régression', () => {
-    
+
     it('should calculate perfect regression score for no issues', async () => {
       mockExecSync.mockReturnValue(Buffer.from(`
         Test Suites: 20 passed, 0 failed, 20 total
@@ -1004,7 +1006,7 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report.summary.regressionScore).toBe(100);
       expect(report.summary.overallStatus).toBe('success');
     });
@@ -1024,7 +1026,7 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report.summary.regressionScore).toBeLessThan(100);
       expect(report.summary.regressionScore).toBeGreaterThan(80); // Pas trop pénalisé pour quelques échecs
     });
@@ -1044,14 +1046,14 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report.summary.regressionScore).toBeLessThan(50);
       expect(report.summary.overallStatus).toBe('failure');
     });
   });
 
   describe('4. Génération de recommandations', () => {
-    
+
     it('should generate recommendations for test failures', async () => {
       mockExecSync.mockImplementation(() => {
         throw new Error(`
@@ -1066,9 +1068,9 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report.recommendations.length).toBeGreaterThan(0);
-      expect(report.recommendations.some(r => 
+      expect(report.recommendations.some(r =>
         r.category === 'regression' && r.title.includes('tests')
       )).toBe(true);
     });
@@ -1087,8 +1089,8 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
-      expect(report.recommendations.some(r => 
+
+      expect(report.recommendations.some(r =>
         r.category === 'regression' && r.title.includes('compilation')
       )).toBe(true);
     });
@@ -1105,10 +1107,10 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       const highPriorityRecs = report.recommendations.filter(r => r.priority === 'high');
       const mediumPriorityRecs = report.recommendations.filter(r => r.priority === 'medium');
-      
+
       expect(highPriorityRecs.length).toBeGreaterThan(0); // Tests en échec = haute priorité
       expect(mediumPriorityRecs.length).toBeGreaterThan(0); // Performance = moyenne priorité
     });
@@ -1124,7 +1126,7 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       report.recommendations.forEach(rec => {
         expect(rec.title).toBeDefined();
         expect(rec.description).toBeDefined();
@@ -1136,7 +1138,7 @@ describe('Non-Regression Report Generation', () => {
   });
 
   describe('5. Création d\'artefacts de rapport', () => {
-    
+
     it('should create all required report artifacts', async () => {
       mockExecSync.mockReturnValue(Buffer.from('Tests passed'));
       mockFs.readFile.mockResolvedValue('{}');
@@ -1145,7 +1147,7 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report.artifacts.htmlReport).toContain('.html');
       expect(report.artifacts.jsonReport).toContain('.json');
       expect(report.artifacts.testResults).toContain('.xml');
@@ -1161,7 +1163,7 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       await reportService.generateNonRegressionReport();
-      
+
       expect(mockFs.mkdir).toHaveBeenCalledWith(
         expect.stringContaining('reports/'),
         { recursive: true }
@@ -1176,7 +1178,7 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       await reportService.generateNonRegressionReport();
-      
+
       expect(mockFs.writeFile).toHaveBeenCalledWith(
         expect.stringContaining('.json'),
         expect.stringContaining('"metadata"')
@@ -1191,14 +1193,14 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       // Vérifier que le rapport HTML contient les éléments essentiels
       expect(report.artifacts.htmlReport).toBeDefined();
     });
   });
 
   describe('6. Gestion d\'erreurs et robustesse', () => {
-    
+
     it('should handle test execution failures gracefully', async () => {
       mockExecSync.mockImplementation(() => {
         throw new Error('Test runner crashed');
@@ -1210,7 +1212,7 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report.summary.overallStatus).toBe('failure');
       expect(report.testResults.unitTests.failed).toBeGreaterThan(0);
     });
@@ -1224,7 +1226,7 @@ describe('Non-Regression Report Generation', () => {
 
       // Ne devrait pas planter même si la création de dossier échoue
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report).toBeDefined();
       expect(report.metadata).toBeDefined();
     });
@@ -1240,7 +1242,7 @@ describe('Non-Regression Report Generation', () => {
       mockFs.writeFile.mockResolvedValue(undefined);
 
       const report = await reportService.generateNonRegressionReport();
-      
+
       expect(report.testResults.unitTests.failedTests.length).toBeGreaterThan(0);
       expect(report.testResults.unitTests.failedTests[0].error).toContain('Component X');
     });

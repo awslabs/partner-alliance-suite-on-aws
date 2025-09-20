@@ -9,16 +9,15 @@ import { TranslationAuditor } from './audit';
 import { TranslationValidator } from './validate';
 import { TranslationManager } from './translation-manager';
 import { TranslationExtractor } from './extract';
-  import { t } from '$lib/i18n';
 
-async function runDemo(...args: any[]): any {
+async function runDemo(): Promise<void> {
   console.log('🌐 Démonstration des outils i18n');
-  console.log('=' .repeat(50));
+  console.log('='.repeat(50));
 
   try {
     // 1. Démonstration de l'audit
     console.log('\n1. 🔍 Test de détection de texte français');
-    console.log('-' .repeat(30));
+    console.log('-'.repeat(30));
     
     // Simuler la détection de texte français
     const testTexts = [
@@ -44,12 +43,12 @@ async function runDemo(...args: any[]): any {
 
     // 2. Démonstration de génération de clés
     console.log('\n2. 🔧 Test de génération de clés');
-    console.log('-' .repeat(30));
+    console.log('-'.repeat(30));
     
     const generateKey = (text: string, domain: string, type: string): string => {
       const cleanText = text
         .toLowerCase()
-        .replace(/[àâäéèêëïîôöùûüÿç]/g, (char: any) => {
+        .replace(/[àâäéèêëïîôöùûüÿç]/g, (char: string) => {
           const map: Record<string, string> = {
             'à': 'a', 'â': 'a', 'ä': 'a',
             'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e',
@@ -81,7 +80,7 @@ async function runDemo(...args: any[]): any {
 
     // 3. Démonstration d'extraction de paramètres
     console.log('\n3. 🔍 Test d\'extraction de paramètres');
-    console.log('-' .repeat(30));
+    console.log('-'.repeat(30));
     
     const extractParams = (text: string): string[] => {
       const params: string[] = [];
@@ -108,7 +107,7 @@ async function runDemo(...args: any[]): any {
 
     // 4. Démonstration de validation de structure
     console.log('\n4. ✅ Test de validation de structure');
-    console.log('-' .repeat(30));
+    console.log('-'.repeat(30));
     
     const validateKeyPath = (obj: any, keyPath: string): boolean => {
       const parts = keyPath.split('.');
@@ -153,7 +152,7 @@ async function runDemo(...args: any[]): any {
 
     // 5. Démonstration de suggestions de traduction
     console.log('\n5. 🌐 Test de suggestions de traduction');
-    console.log('-' .repeat(30));
+    console.log('-'.repeat(30));
     
     const commonTranslations: Record<string, string> = {
       'Créer': 'Create',

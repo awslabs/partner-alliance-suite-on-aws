@@ -1,6 +1,5 @@
 import { vi } from 'vitest';
 import '@testing-library/jest-dom';
-  import { t } from '$lib/i18n';
 
 // Ensure DOM is properly set up
 if (typeof document === 'undefined') {

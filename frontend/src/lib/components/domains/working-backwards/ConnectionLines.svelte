@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { WorkingBackwardsPostIt } from '$lib/types/domains.types';
-  import { onMount, createEventDispatcher } from 'svelte';
-  import { t } from '$lib/i18n';
+  import type { WorkingBackwardsPostIt } from "$lib/types/domains.types";
+  import { onMount, createEventDispatcher } from "svelte";
+  import { t } from "$lib/i18n";
 
   // Props
   export let postIts: WorkingBackwardsPostIt[] = [];
@@ -25,43 +25,55 @@
 
   // Calculer les positions des connexions de manière simplifiée
   function calculateConnections(): void {
-    
     if (!containerElement) {
       return;
     }
 
-
-    
     const newConnections: typeof connections = [];
-    
-    postIts.forEach(postIt => {
-      
+
+    postIts.forEach((postIt) => {
       if (postIt.connectionsRight && postIt.connectionsRight.length > 0) {
-        const sourceElement = containerElement.querySelector(`[data-postit-id="${postIt.id}"]`) as HTMLElement;
+        const sourceElement = containerElement.querySelector(
+          `[data-postit-id="${postIt.id}"]`,
+        ) as HTMLElement;
         if (!sourceElement) {
           return;
         }
 
         // Éliminer les doublons dans les connexions
         const uniqueTargets = [...new Set(postIt.connectionsRight)];
-        
-        uniqueTargets.forEach(targetId => {
-          const targetPostIt = postIts.find(p => p.id === targetId);
-          
+
+        uniqueTargets.forEach((targetId) => {
+          const targetPostIt = postIts.find((p) => p.id === targetId);
+
           // Validation des règles de connexion strictes
           // Seules les connexions vers la colonne suivante sont autorisées :
           // customer (0) → problem (1) et problem (1) → big_idea (2)
-          const questionOrder = ['customer', 'problem', 'big_idea', 'experience', 'validation'];
+          const questionOrder = [
+            "customer",
+            "problem",
+            "big_idea",
+            "experience",
+            "validation",
+          ];
           const sourceIndex = questionOrder.indexOf(postIt.question);
-          const targetIndex = targetPostIt ? questionOrder.indexOf(targetPostIt.question) : -1;
-          
+          const targetIndex = targetPostIt
+            ? questionOrder.indexOf(targetPostIt.question)
+            : -1;
+
           // Rejeter les connexions invalides, vers soi-même, ou non conformes aux règles
-          if (targetIndex === -1 || postIt.id === targetId || 
-              targetIndex !== sourceIndex + 1 || sourceIndex > 1) {
+          if (
+            targetIndex === -1 ||
+            postIt.id === targetId ||
+            targetIndex !== sourceIndex + 1 ||
+            sourceIndex > 1
+          ) {
             return;
           }
-          
-          const targetElement = containerElement.querySelector(`[data-postit-id="${targetId}"]`) as HTMLElement;
+
+          const targetElement = containerElement.querySelector(
+            `[data-postit-id="${targetId}"]`,
+          ) as HTMLElement;
           if (!targetElement) {
             return;
           }
@@ -70,19 +82,27 @@
           const sourceRect = sourceElement.getBoundingClientRect();
           const targetRect = targetElement.getBoundingClientRect();
           const containerRect = containerElement.getBoundingClientRect();
-          
+
           // Positions relatives au conteneur avec ajustement pour le scroll
           const scrollLeft = containerElement.scrollLeft || 0;
           const scrollTop = containerElement.scrollTop || 0;
-          
+
           // Point de départ : port de sortie à droite du post-it source
           const fromX = sourceRect.right - containerRect.left + scrollLeft + 8;
-          const fromY = sourceRect.top + sourceRect.height / 2 - containerRect.top + scrollTop;
-          
+          const fromY =
+            sourceRect.top +
+            sourceRect.height / 2 -
+            containerRect.top +
+            scrollTop;
+
           // Point d'arrivée : port d'entrée à gauche du post-it cible
           const toX = targetRect.left - containerRect.left + scrollLeft - 8;
-          const toY = targetRect.top + targetRect.height / 2 - containerRect.top + scrollTop;
-          
+          const toY =
+            targetRect.top +
+            targetRect.height / 2 -
+            containerRect.top +
+            scrollTop;
+
           // Point milieu pour le bouton de suppression
           const midX = (fromX + toX) / 2;
           const midY = (fromY + toY) / 2;
@@ -93,9 +113,9 @@
             id: `${postIt.id}-${targetId}`,
             sourceId: postIt.id,
             targetId: targetId,
-            midpoint: { x: midX, y: midY }
+            midpoint: { x: midX, y: midY },
           };
-          
+
           newConnections.push(connection);
         });
       }
@@ -106,7 +126,7 @@
 
   // Supprimer une connexion
   function removeConnection(sourceId: string, targetId: string): void {
-    dispatch('removeConnection', { sourceId, targetId });
+    dispatch("removeConnection", { sourceId, targetId });
   }
 
   // Gestion du survol des connexions
@@ -120,13 +140,17 @@
 
   // Créer un hash des connexions pour détecter les changements
   function createConnectionsHash(postIts: WorkingBackwardsPostIt[]): string {
-    return JSON.stringify(postIts.map(p => ({
-      id: p.id,
-      connectionsRight: p.connectionsRight || []
-    })).sort((a, b) => a.id.localeCompare(b.id)));
+    return JSON.stringify(
+      postIts
+        .map((p) => ({
+          id: p.id,
+          connectionsRight: p.connectionsRight || [],
+        }))
+        .sort((a, b) => a.id.localeCompare(b.id)),
+    );
   }
 
-  let lastConnectionsHash: string = '';
+  let lastConnectionsHash: string = "";
 
   // Recalculer quand les données changent
   $: if (postIts && containerElement) {
@@ -151,46 +175,42 @@
   // Fonction pour forcer un refresh complet
   function forceRefresh(): void {
     connections = [];
-    lastConnectionsHash = '';
+    lastConnectionsHash = "";
     setTimeout(calculateConnections, 100);
   }
 
   onMount(() => {
     calculateConnections();
-    
+
     // Recalculer lors du redimensionnement
     const handleResize = () => {
       forceRefresh();
     };
-    
+
     // Recalculer lors du scroll horizontal
     const handleScroll = () => {
       forceRefresh();
     };
-    
-    window.addEventListener('resize', handleResize);
-    
+
+    window.addEventListener("resize", handleResize);
+
     // Ajouter l'écouteur de scroll sur le conteneur
     if (containerElement) {
-      containerElement.addEventListener('scroll', handleScroll);
+      containerElement.addEventListener("scroll", handleScroll);
     }
-    
+
     return () => {
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener("resize", handleResize);
       if (containerElement) {
-        containerElement.removeEventListener('scroll', handleScroll);
+        containerElement.removeEventListener("scroll", handleScroll);
       }
     };
   });
 
   // Exposer la fonction de refresh pour debug
-  if (typeof window !== 'undefined') {
+  if (typeof window !== "undefined") {
     (window as any).refreshConnections = forceRefresh;
   }
-
-
-
-
 </script>
 
 {#if containerElement && connections.length > 0}
@@ -204,14 +224,16 @@
       <g class="connection-group">
         <!-- Ligne de connexion -->
         <path
-          d="M {connection.from.x} {connection.from.y} Q {(connection.from.x + connection.to.x) / 2} {connection.from.y} {connection.to.x} {connection.to.y}"
+          d="M {connection.from.x} {connection.from.y} Q {(connection.from.x +
+            connection.to.x) /
+            2} {connection.from.y} {connection.to.x} {connection.to.y}"
           stroke="#6366f1"
           stroke-width="2"
           fill="none"
           class="connection-line"
           class:hovered={hoveredConnection === connection.id}
         />
-        
+
         <!-- Bouton de suppression au milieu (seulement en mode édition) -->
         {#if !readonly}
           <circle
@@ -224,9 +246,13 @@
             class="connection-remove-btn pointer-events-auto cursor-pointer"
             role="button"
             tabindex="0"
-            aria-label={t('actions.supprimerLaConnexion')}
-            on:click={() => removeConnection(connection.sourceId, connection.targetId)}
-            on:keydown={(e: any) => e.key === 'Enter' || e.key === ' ' ? removeConnection(connection.sourceId, connection.targetId) : null}
+            aria-label={$t("actions.supprimerLaConnexion")}
+            on:click={() =>
+              removeConnection(connection.sourceId, connection.targetId)}
+            on:keydown={(e: any) =>
+              e.key === "Enter" || e.key === " "
+                ? removeConnection(connection.sourceId, connection.targetId)
+                : null}
             on:mouseenter={() => handleConnectionHover(connection.id)}
             on:mouseleave={() => handleConnectionLeave()}
           />
@@ -237,12 +263,16 @@
             class="connection-remove-text pointer-events-auto cursor-pointer text-xs fill-red-500"
             role="button"
             tabindex="0"
-            aria-label={t('actions.supprimerLaConnexion')}
-            on:click={() => removeConnection(connection.sourceId, connection.targetId)}
-            on:keydown={(e: any) => e.key === 'Enter' || e.key === ' ' ? removeConnection(connection.sourceId, connection.targetId) : null}
+            aria-label={$t("actions.supprimerLaConnexion")}
+            on:click={() =>
+              removeConnection(connection.sourceId, connection.targetId)}
+            on:keydown={(e: any) =>
+              e.key === "Enter" || e.key === " "
+                ? removeConnection(connection.sourceId, connection.targetId)
+                : null}
             on:mouseenter={() => handleConnectionHover(connection.id)}
-            on:mouseleave={() => handleConnectionLeave()}
-          >×</text>
+            on:mouseleave={() => handleConnectionLeave()}>×</text
+          >
         {/if}
       </g>
     {/each}
@@ -253,15 +283,15 @@
   .connection-line {
     transition: stroke-width 0.2s ease;
   }
-  
+
   .connection-line.hovered {
     stroke-width: 3;
   }
-  
+
   .connection-remove-btn:hover {
     fill: #fef2f2;
   }
-  
+
   .connection-remove-text {
     font-family: monospace;
     font-weight: bold;
