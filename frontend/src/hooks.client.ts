@@ -11,8 +11,7 @@ if (typeof window !== 'undefined') {
       'common.states.loading',
       'common.states.error',
       'common.messages.errorGeneric',
-      'navigation.main.dashboard',
-      'navigation.breadcrumbs.home'
+      'navigation.main.dashboard'
     ],
     initTimeout: 15000, // 15 secondes pour l'environnement de production
     preloadTimeout: 8000, // 8 secondes pour le préchargement

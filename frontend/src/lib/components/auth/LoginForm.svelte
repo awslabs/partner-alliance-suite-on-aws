@@ -12,11 +12,28 @@
     localError = "";
 
     try {
+      // S'assurer que la langue actuelle est bien persistée avant la redirection
+      const currentLocale = document.documentElement.lang || 'fr';
+      if (typeof window !== 'undefined') {
+        try {
+          const preference = {
+            locale: currentLocale,
+            timestamp: new Date().toISOString(),
+            source: 'user',
+            persistent: true
+          };
+          localStorage.setItem('locale', JSON.stringify(preference));
+          console.log(`💾 Langue persistée avant connexion: ${currentLocale}`);
+        } catch (storageError) {
+          console.warn('⚠️ Impossible de persister la langue:', storageError);
+        }
+      }
+
       // Avec OIDC, cela va rediriger vers Cognito
       await authActions.signIn();
       dispatch("success");
     } catch (error: any) {
-      localError = error.message || $t("states.erreurDeConnexion");
+      localError = error.message || $t("common.states.erreurDeConnexion");
     }
   };
 
@@ -26,6 +43,25 @@
     authActions.clearError();
   };
 
+  // Fonction pour changer de langue
+  const changeLanguage = async (locale: string) => {
+    try {
+      const { languagePreferenceService } = await import("$lib/i18n/services/language-preference.service");
+      await languagePreferenceService.changeLanguage(locale, true, 'user');
+      console.log(`✅ Langue changée sur la page de login: ${locale}`);
+      
+      // Fermer le dropdown après sélection
+      if (typeof document !== 'undefined') {
+        const activeElement = document.activeElement as HTMLElement;
+        if (activeElement) {
+          activeElement.blur();
+        }
+      }
+    } catch (error) {
+      console.error('❌ Erreur lors du changement de langue:', error);
+    }
+  };
+
   // Auto-generated variable declarations to fix TypeScript errors
   let loading: boolean = false;
   let error: string | null = null;
@@ -33,12 +69,17 @@
 </script>
 
 <div class="w-full max-w-md">
-  <div class="card bg-base-100 shadow">
+  <div class="card bg-base-100 shadow-xl">
     <div class="card-body">
-      <div class="card-title">
-        <h3>Titre</h3>
+      <!-- Logo -->
+      <div class="flex justify-center mb-6">
+        <img src="/logo.png" alt="Partner Alliance Suite on AWS" class="h-16 w-auto" />
       </div>
-      <p>Connectez-vous avec votre compte AWS Cognito</p>
+      
+      <div class="card-title justify-center mb-4">
+        <h2 class="text-2xl font-bold text-center">Partner Alliance Suite on AWS</h2>
+      </div>
+      <p class="text-center text-gray-600 mb-4">{$t("auth.connectezVousAvecVotreCompteAwsCognito")}</p>
 
       <!-- Affichage des erreurs -->
       {#if localError || $authError}
@@ -49,7 +90,7 @@
           <button
             type="button"
             on:click={clearErrors}
-            aria-label={$t("actions.fermerLeMessageDErreur")}
+            aria-label={$t("common.actions.fermerLeMessageDErreur")}
           >
             <Icon name="x" />
           </button>
@@ -65,22 +106,50 @@
       >
         {#if $isLoading}
           <span class="loading loading-spinner loading-xl"></span>
-          <span>Redirection en cours...</span>
+          <span>{$t("auth.redirectionEnCours")}</span>
         {:else}
           <Icon name="sign-in" />
-          <span>Se connecter avec Cognito</span>
+          <span>{$t("auth.seConnecterAvecCognito")}</span>
         {/if}
       </button>
 
+
+
       <!-- Informations -->
       <div class="mt-4">
-        <h3 class="font-bold">Comment ça marche ?</h3>
-        <ul class="list-disc list-inside">
-          <li>Cliquez sur "Se connecter avec Cognito"</li>
-          <li>Vous serez redirigé vers la page de connexion AWS</li>
-          <li>Utilisez vos identifiants AWS Cognito</li>
-          <li>Vous serez automatiquement redirigé après connexion</li>
+        <h3 class="font-bold">{$t("common.commentCaMarche") || "Comment ça marche ?"}</h3>
+        <ul class="list-disc list-inside text-sm">
+          <li>{$t("auth.etape1")}</li>
+          <li>{$t("auth.etape2")}</li>
+          <li>{$t("auth.etape3")}</li>
+          <li>{$t("auth.etape4")}</li>
         </ul>
+      </div>
+
+      <!-- Sélecteur de langue - en bas de la carte -->
+      <div class="mt-6 pt-4 border-t border-gray-200">
+        <div class="dropdown dropdown-top w-full">
+          <div tabindex="0" role="button" class="btn btn-ghost w-full justify-center hover:bg-gray-100">
+            <Icon name="translate" size="sm" />
+            <span class="ml-2">{$t("auth.choisirLangue")}</span>
+          </div>
+          <ul class="dropdown-content z-[1] menu p-2 shadow-lg bg-base-100 rounded-box w-full border border-gray-200">
+            <li>
+              <button type="button" class="flex items-center gap-2 hover:bg-gray-100 p-2 rounded" on:click={() => changeLanguage('fr')}>
+                <Icon name="flag-fill" size="sm" className="text-blue-600" />
+                <span>🇫🇷</span>
+                <span>Français</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="flex items-center gap-2 hover:bg-gray-100 p-2 rounded" on:click={() => changeLanguage('en')}>
+                <Icon name="flag-fill" size="sm" className="text-red-600" />
+                <span>🇺🇸</span>
+                <span>English</span>
+              </button>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>

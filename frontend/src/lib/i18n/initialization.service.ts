@@ -376,8 +376,13 @@ export class I18nInitializationService {
       const currentLocale = get(locale);
       if (currentLocale !== targetLocale) {
         console.warn(`⚠️ Locale incorrecte: attendue ${targetLocale}, actuelle ${currentLocale}`);
+        // En mode non-strict, on accepte la locale actuelle si elle est supportée
         if (this.config.strictValidation) {
           return false;
+        } else if (isSupportedLocale(currentLocale)) {
+          console.log(`✅ Locale actuelle ${currentLocale} acceptée (mode permissif)`);
+          // Mettre à jour la locale cible pour correspondre à la locale actuelle
+          this.updateStats({ targetLocale: currentLocale });
         }
       }
 
@@ -579,11 +584,27 @@ export async function initializeI18nRobust(config?: Partial<InitializationConfig
  */
 export function waitForI18nReady(): Promise<void> {
   return new Promise((resolve) => {
-    const unsubscribe = isI18nReady.subscribe((ready) => {
-      if (ready) {
-        unsubscribe();
-        resolve();
-      }
-    });
+    // Check if already ready
+    const currentState = get(isI18nReady);
+    if (currentState) {
+      resolve();
+      return;
+    }
+
+    // Subscribe to changes
+    let unsubscribe: (() => void) | undefined;
+    
+    try {
+      unsubscribe = isI18nReady.subscribe((ready) => {
+        if (ready && unsubscribe) {
+          unsubscribe();
+          resolve();
+        }
+      });
+    } catch (error) {
+      console.error('Erreur lors de l\'abonnement à isI18nReady:', error);
+      // Fallback: resolve immediately to avoid blocking
+      resolve();
+    }
   });
 }

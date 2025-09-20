@@ -20,7 +20,23 @@
     "customerReferences": "Références clients",
     "packagedOfferings": "Offres packagées",
     "profile": "Profil",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "main": {
+      "dashboard": "Tableau de bord"
+    },
+    "breadcrumbs": {
+      "home": "Accueil"
+    }
+  },
+  "auth": {
+    "connectezVousAvecVotreCompteAwsCognito": "Connectez-vous avec votre compte AWS Cognito",
+    "redirectionEnCours": "Redirection en cours...",
+    "seConnecterAvecCognito": "Se connecter avec Cognito",
+    "etape1": "Cliquez sur \"Se connecter avec Cognito\"",
+    "etape2": "Vous serez redirigé vers la page de connexion AWS",
+    "etape3": "Utilisez vos identifiants AWS Cognito",
+    "etape4": "Vous serez automatiquement redirigé après connexion",
+    "choisirLangue": "Choisir la langue"
   },
   "examples": {
     "multiLanguage": {
@@ -78,7 +94,8 @@
       "login": "Connexion",
       "show": "Afficher",
       "info": "Information",
-      "availableActions": "Actions disponibles"
+      "availableActions": "Actions disponibles",
+      "fermerLeMessageDErreur": "Fermer le message d'erreur"
     },
     "states": {
       "loading": "Chargement...",
@@ -115,7 +132,8 @@
       "valid": "Valide",
       "invalid": "Invalide",
       "notDefined": "Non défini",
-      "notSpecified": "Non spécifié"
+      "notSpecified": "Non spécifié",
+      "erreurDeConnexion": "Erreur de connexion"
     },
     "forms": {
       "required": "Ce champ est requis",
@@ -186,7 +204,8 @@
       "serviceUnavailable": "Service indisponible",
       "maintenanceMode": "Mode maintenance",
       "savedSuccessfully": "Sauvegardé avec succès",
-      "unknownError": "Erreur inconnue"
+      "unknownError": "Erreur inconnue",
+      "errorGeneric": "Une erreur s'est produite"
     },
     "time": {
       "now": "Maintenant",
@@ -236,6 +255,9 @@
     "save": "Sauvegarder",
     "language": "Langue",
     "user": "Utilisateur",
+    "commentCaMarche": "Comment ça marche ?",
+    "pageDeConnexionChargee": "Page de connexion chargée",
+    "connexionReussie": "Connexion réussie",
     "dashboardHref": "Dashboard', href:",
     "navigationBreadcrumbsDashboardHref": "navigation.breadcrumbs.dashboard'), href:",
     "dataTestIdTobe": "data-test-id']).toBe(",

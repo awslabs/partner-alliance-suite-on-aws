@@ -20,7 +20,23 @@
     "customerReferences": "Customer References",
     "packagedOfferings": "Packaged Offerings",
     "profile": "Profile",
-    "settings": "Settings"
+    "settings": "Settings",
+    "main": {
+      "dashboard": "Dashboard"
+    },
+    "breadcrumbs": {
+      "home": "Home"
+    }
+  },
+  "auth": {
+    "connectezVousAvecVotreCompteAwsCognito": "Sign in with your AWS Cognito account",
+    "redirectionEnCours": "Redirecting...",
+    "seConnecterAvecCognito": "Sign in with Cognito",
+    "etape1": "Click on \"Sign in with Cognito\"",
+    "etape2": "You will be redirected to the AWS login page",
+    "etape3": "Use your AWS Cognito credentials",
+    "etape4": "You will be automatically redirected after login",
+    "choisirLangue": "Choose language"
   },
   "examples": {
     "multiLanguage": {
@@ -78,7 +94,8 @@
       "login": "Login",
       "show": "Show",
       "info": "Information",
-      "availableActions": "Available actions"
+      "availableActions": "Available actions",
+      "fermerLeMessageDErreur": "Close error message"
     },
     "states": {
       "loading": "Loading...",
@@ -115,7 +132,8 @@
       "valid": "Valid",
       "invalid": "Invalid",
       "notDefined": "Not defined",
-      "notSpecified": "Not specified"
+      "notSpecified": "Not specified",
+      "erreurDeConnexion": "Connection error"
     },
     "forms": {
       "required": "This field is required",
@@ -186,7 +204,8 @@
       "serviceUnavailable": "Service unavailable",
       "maintenanceMode": "Maintenance mode",
       "savedSuccessfully": "Saved successfully",
-      "unknownError": "Unknown error"
+      "unknownError": "Unknown error",
+      "errorGeneric": "An error occurred"
     },
     "time": {
       "now": "Now",
@@ -236,6 +255,9 @@
     "save": "Save",
     "language": "Language",
     "user": "User",
+    "commentCaMarche": "How does it work?",
+    "pageDeConnexionChargee": "Login page loaded",
+    "connexionReussie": "Login successful",
     "passee": "past",
     "reessayer": "Retry",
     "offrePackagee": "packaged offer",
@@ -1164,7 +1186,7 @@
     "etesVousSurDeVouloirAnnulerToutesLesModificationsEtRevenirALaVersionSauvegardee": "Are you sure you want to vouloir annuler toutes les modifications et revenir à la version sauvegardée?",
     "creerCommandeVocaleCreer": "Create (commande vocale: créer)",
     "fermerLeMessageD": "Close le message d",
-    "fermerLeMessageDErreur": "Close le message d'erreur",
+    "fermerLeMessageDErreur": "Close error message",
     "commencezParCreerVotrePremiereCustomerValueProposition": "Commencez by créer votre première Customer Value Proposition.",
     "supprimerLeChantier": "Delete le chantier",
     "modifierLeNom": "Edit le nom",
@@ -1229,7 +1251,7 @@
     "erreurLorsDuVote": "Error lors du vote",
     "erreurLorsDeLaCreationDeLaCvp": "Error during la création de la CVP",
     "erreurLorsDeLaMiseAJourDeLaCvp": "Error during la mise à jour de la CVP",
-    "erreurDeConnexion": "Error of connexion",
+    "erreurDeConnexion": "Connection error",
     "nonDefinie": "No définie",
     "nonRenseignee": "No renseignée",
     "nonSpecifiee": "No spécifiée",

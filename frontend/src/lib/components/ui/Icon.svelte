@@ -132,7 +132,14 @@
     "category": "tag",
     "flag": "flag",
     "shield-check": "shield-check",
-    "connection-line": "arrow-right"
+    "connection-line": "arrow-right",
+    
+    // Icônes de langue et traduction
+    "translate": "translate",
+    "globe": "globe",
+    "flag-fill": "flag-fill",
+    "chevron-up": "chevron-up",
+    "chevron-down": "chevron-down"
   };
 
   $: bootstrapIconName = iconMapping[name] || name;

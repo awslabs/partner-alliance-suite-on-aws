@@ -25,7 +25,28 @@ class Logger {
   private isDevelopment: boolean;
 
   constructor() {
-    this.isDevelopment = (import.meta as any)?.env.DEV || process.env.NODE_ENV === 'development';
+    // Safe access to import.meta.env with multiple fallbacks
+    let isDev = false;
+    
+    try {
+      // Try import.meta.env first (Vite)
+      if (typeof import.meta !== 'undefined' && import.meta.env) {
+        isDev = import.meta.env.DEV === true || import.meta.env.MODE === 'development';
+      }
+      // Fallback to process.env (Node.js)
+      else if (typeof process !== 'undefined' && process.env) {
+        isDev = process.env.NODE_ENV === 'development';
+      }
+      // Fallback to window location (browser)
+      else if (typeof window !== 'undefined') {
+        isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      }
+    } catch (error) {
+      // If all else fails, assume production
+      isDev = false;
+    }
+    
+    this.isDevelopment = isDev;
     this.level = this.isDevelopment ? LogLevel.DEBUG : LogLevel.WARN;
   }
 
