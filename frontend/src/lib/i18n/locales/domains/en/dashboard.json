@@ -29,6 +29,10 @@
     "businessPlans": {
       "title": "Business Plans",
       "description": "Create and manage your strategic business plans"
+    },
+    "enterprise": {
+      "title": "My Enterprise",
+      "description": "Configure and manage your enterprise information"
     }
   }
 }

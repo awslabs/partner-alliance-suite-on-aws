@@ -13,7 +13,7 @@
     EnterpriseDetailsProps,
   } from "$lib/types/enterprise.types";
   import { ENTERPRISE_SIZES } from "$lib/types/enterprise.types";
-  import { t } from "$lib/i18n";
+  import { _ } from "$lib/i18n";
 
   // Props
   export let enterprise: Enterprise;
@@ -77,7 +77,7 @@
     currency: string | undefined,
   ): string {
     if (revenue === null || revenue === undefined) {
-      return "Non renseigné";
+      return $_("domains.enterprise.formatting.revenue.notSpecified");
     }
 
     const formatter = new Intl.NumberFormat("fr-FR", {
@@ -95,17 +95,21 @@
    */
   function formatEmployeeCount(count: number | undefined): string {
     if (count === null || count === undefined) {
-      return "Non renseigné";
+      return $_("domains.enterprise.formatting.employees.notSpecified");
     }
 
-    return `${count.toLocaleString("fr-FR")} employé${count > 1 ? "s" : ""}`;
+    if (count === 1) {
+      return $_("domains.enterprise.formatting.employees.single", { count });
+    } else {
+      return $_("domains.enterprise.formatting.employees.plural", { count: count.toLocaleString() });
+    }
   }
 
   /**
    * Obtenir le label d'une taille d'entreprise
    */
   function getSizeLabel(size: string | undefined): string {
-    if (!size) return "Non renseignée";
+    if (!size) return $_("domains.enterprise.placeholders.notProvided");
 
     const sizeOption = ENTERPRISE_SIZES.find((s) => s.value === size);
     return sizeOption ? sizeOption.label : size;
@@ -139,7 +143,7 @@
    * Gérer la réinitialisation
    */
   function handleReset(): void {
-    if (confirm($t("common.confirmations.resetEnterprise"))) {
+    if (confirm($_("domains.enterprise.confirmations.reset"))) {
       dispatch("reset");
     }
   }
@@ -187,14 +191,14 @@
         <div class="flex gap-2">
           <div
             class="tooltip tooltip-bottom"
-            data-tip={$t("common.actions.reset")}
+            data-tip={$_("common.actions.reset")}
           >
             <button
               class="btn btn-ghost btn-sm shadow-none hover:bg-error hover:text-error-content"
               on:click={handleReset}
               disabled={loading}
               data-test-id="reset-enterprise-button"
-              aria-label={$t("common.actions.reset")}
+              aria-label={$_("common.actions.reset")}
             >
               <Icon name="refresh" size="sm" className="text-error" />
             </button>
@@ -202,14 +206,14 @@
 
           <div
             class="tooltip tooltip-bottom"
-            data-tip={$t("common.actions.edit")}
+            data-tip={$_("common.actions.edit")}
           >
             <button
               class="btn btn-ghost btn-sm shadow-none hover:bg-primary hover:text-primary-content"
               on:click={handleEdit}
               disabled={loading}
               data-test-id="edit-enterprise-button"
-              aria-label={$t("common.actions.edit")}
+              aria-label={$_("common.actions.edit")}
             >
               {#if loading}
                 <LoadingSpinner size="sm" />
@@ -230,7 +234,7 @@
         />
         <div class="flex-1">
           <div class="flex justify-between text-sm mb-1">
-            <span>Profil complété</span>
+            <span>{$_("domains.enterprise.details.completion.title")}</span>
             <span class="font-medium">{completionStats.percentage}%</span>
           </div>
           <progress
@@ -244,7 +248,7 @@
       </div>
 
       <p class="text-sm text-base-content/70">
-        {completionStats.filled} sur {completionStats.total} champs renseignés
+        {$_("domains.enterprise.details.completion.fieldsCompleted", { filled: completionStats.filled, total: completionStats.total })}
       </p>
 
       <!-- Indicateur IA -->
@@ -252,7 +256,7 @@
         <div class="alert alert-info mt-3">
           <Icon name="lightbulb" size="sm" />
           <span class="text-sm">
-            Certaines informations ont été pré-remplies automatiquement par l'IA
+            {$_("domains.enterprise.details.aiIndicator.message")}
           </span>
         </div>
       {/if}
@@ -264,7 +268,7 @@
     <div class="card-body">
       <h3 class="card-title text-lg mb-4">
         <Icon name="info" size="sm" className="text-primary" />
-        Informations générales
+        {$_("domains.enterprise.details.sections.general.title")}
       </h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -272,7 +276,7 @@
         <div class="space-y-1">
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-base-content/70"
-              >Nom de l'entreprise</span
+              >{$_("domains.enterprise.details.sections.general.fields.name")}</span
             >
             {#if isFieldAIGenerated("name")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
@@ -285,20 +289,20 @@
         <div class="space-y-1">
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-base-content/70"
-              >Secteur d'activité</span
+              >{$_("domains.enterprise.details.sections.general.fields.sector")}</span
             >
             {#if isFieldAIGenerated("sector")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
-          <p class="text-base">{enterprise.sector || "Non renseigné"}</p>
+          <p class="text-base">{enterprise.sector || $_("domains.enterprise.placeholders.notSpecified")}</p>
         </div>
 
         <!-- Taille -->
         <div class="space-y-1">
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-base-content/70"
-              >Taille de l'entreprise</span
+              >{$_("domains.enterprise.details.sections.general.fields.size")}</span
             >
             {#if isFieldAIGenerated("size")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
@@ -315,7 +319,7 @@
     <div class="card-body">
       <h3 class="card-title text-lg mb-4">
         <Icon name="chart-bar" size="sm" className="text-success" />
-        Données financières
+        {$_("domains.enterprise.details.sections.financial.title")}
       </h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -323,7 +327,7 @@
         <div class="space-y-1">
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-base-content/70"
-              >Chiffre d'affaires annuel</span
+              >{$_("domains.enterprise.details.sections.financial.fields.revenue")}</span
             >
             {#if isFieldAIGenerated("revenue")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
@@ -338,7 +342,7 @@
         <div class="space-y-1">
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-base-content/70"
-              >Nombre d'employés</span
+              >{$_("domains.enterprise.details.sections.financial.fields.employeeCount")}</span
             >
             {#if isFieldAIGenerated("employeeCount")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
@@ -357,7 +361,7 @@
     <div class="card-body">
       <h3 class="card-title text-lg mb-4">
         <Icon name="mail" size="sm" className="text-info" />
-        Contact et localisation
+        {$_("domains.enterprise.details.sections.contact.title")}
       </h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -365,14 +369,14 @@
         <div class="space-y-1">
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-base-content/70"
-              >Siège social</span
+              >{$_("domains.enterprise.details.sections.contact.fields.headquarters")}</span
             >
             {#if isFieldAIGenerated("headquarters")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
           <p class="text-base whitespace-pre-line">
-            {enterprise.headquarters || "Non renseigné"}
+            {enterprise.headquarters || $_("domains.enterprise.placeholders.notSpecified")}
           </p>
         </div>
 
@@ -380,7 +384,7 @@
         <div class="space-y-1">
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-base-content/70"
-              >Site web</span
+              >{$_("domains.enterprise.details.sections.contact.fields.website")}</span
             >
             {#if isFieldAIGenerated("website")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
@@ -397,7 +401,7 @@
               <Icon name="link" size="xs" />
             </a>
           {:else}
-            <p class="text-base">Non renseigné</p>
+            <p class="text-base">{$_("domains.enterprise.placeholders.notSpecified")}</p>
           {/if}
         </div>
       </div>
@@ -410,7 +414,7 @@
       <div class="flex items-center gap-2 mb-4">
         <h3 class="card-title text-lg">
           <Icon name="document" size="sm" className="text-warning" />
-          Description et Stratégie
+          {$_("domains.enterprise.details.sections.description.title")}
         </h3>
       </div>
 
@@ -418,14 +422,14 @@
         <!-- Description -->
         <div>
           <div class="flex items-center gap-2 mb-2">
-            <h4 class="font-semibold text-base">Description de l'entreprise</h4>
+            <h4 class="font-semibold text-base">{$_("domains.enterprise.details.sections.description.fields.description")}</h4>
             {#if isFieldAIGenerated("description")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
           <div class="prose prose-sm max-w-none">
             <p class="text-base leading-relaxed whitespace-pre-line">
-              {enterprise.description || $t("states.nonRenseignee")}
+              {enterprise.description || $_("domains.enterprise.placeholders.notProvided")}
             </p>
           </div>
         </div>
@@ -433,14 +437,14 @@
         <!-- Stratégie -->
         <div>
           <div class="flex items-center gap-2 mb-2">
-            <h4 class="font-semibold text-base">Stratégie d'entreprise</h4>
+            <h4 class="font-semibold text-base">{$_("domains.enterprise.details.sections.description.fields.strategy")}</h4>
             {#if isFieldAIGenerated("strategy")}
               <Icon name="lightbulb" size="xs" className="text-orange-500" />
             {/if}
           </div>
           <div class="prose prose-sm max-w-none">
             <p class="text-base leading-relaxed whitespace-pre-line">
-              {enterprise.strategy || "Non renseignée"}
+              {enterprise.strategy || $_("domains.enterprise.placeholders.notProvided")}
             </p>
           </div>
         </div>

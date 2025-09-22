@@ -215,41 +215,41 @@
   ): string | undefined {
     switch (fieldName) {
       case "name":
-        if (!value.trim()) return "Le nom de l'entreprise est obligatoire";
+        if (!value.trim()) return $_("domains.enterprise.form.sections.general.fields.name.required");
         if (value.trim().length < 2)
-          return $t("forms.leNomDoitFaireAuMoins2Caracteres");
+          return $_("domains.enterprise.form.sections.general.fields.name.minLength");
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_NAME_LENGTH) {
-          return `Le nom ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_NAME_LENGTH} caractères`;
+          return $_("domains.enterprise.form.sections.general.fields.name.maxLength", { max: ENTERPRISE_FORM_CONSTANTS.MAX_NAME_LENGTH });
         }
         break;
 
       case "website":
         if (value && !ENTERPRISE_FORM_CONSTANTS.URL_PATTERN.test(value)) {
-          return "L'URL doit commencer par http:// ou https://";
+          return $_("domains.enterprise.form.sections.contact.fields.website.validation.url");
         }
         break;
 
       case "description":
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH) {
-          return `La description ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH} caractères`;
+          return $_("domains.enterprise.form.sections.description.fields.description.maxLength", { max: ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH });
         }
         break;
 
       case "strategy":
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH) {
-          return `La stratégie ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH} caractères`;
+          return $_("domains.enterprise.form.sections.description.fields.strategy.maxLength", { max: ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH });
         }
         break;
 
       case "sector":
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_SECTOR_LENGTH) {
-          return `Le secteur ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_SECTOR_LENGTH} caractères`;
+          return $_("domains.enterprise.form.sections.general.fields.sector.maxLength", { max: ENTERPRISE_FORM_CONSTANTS.MAX_SECTOR_LENGTH });
         }
         break;
 
       case "headquarters":
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_HEADQUARTERS_LENGTH) {
-          return `Le siège social ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_HEADQUARTERS_LENGTH} caractères`;
+          return $_("domains.enterprise.form.sections.contact.fields.headquarters.maxLength", { max: ENTERPRISE_FORM_CONSTANTS.MAX_HEADQUARTERS_LENGTH });
         }
         break;
 
@@ -257,10 +257,10 @@
         if (value) {
           const numValue = parseFloat(value);
           if (isNaN(numValue) || numValue < 0) {
-            return "Le chiffre d'affaires doit être un nombre positif";
+            return $_("domains.enterprise.form.sections.financial.fields.revenue.validation.positive");
           }
           if (numValue > ENTERPRISE_FORM_CONSTANTS.MAX_REVENUE) {
-            return `Le chiffre d\'affaires ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_REVENUE}`;
+            return $_("domains.enterprise.form.sections.financial.fields.revenue.validation.max", { max: ENTERPRISE_FORM_CONSTANTS.MAX_REVENUE });
           }
         }
         break;
@@ -269,10 +269,10 @@
         if (value) {
           const numValue = parseInt(value);
           if (isNaN(numValue) || numValue < 1) {
-            return "Le nombre d'employés doit être un nombre entier positif";
+            return $_("domains.enterprise.form.sections.financial.fields.employeeCount.validation.positive");
           }
           if (numValue > ENTERPRISE_FORM_CONSTANTS.MAX_EMPLOYEES) {
-            return `Le nombre d\'employés ne peut pas dépasser ${ENTERPRISE_FORM_CONSTANTS.MAX_EMPLOYEES}`;
+            return $_("domains.enterprise.form.sections.financial.fields.employeeCount.validation.max", { max: ENTERPRISE_FORM_CONSTANTS.MAX_EMPLOYEES });
           }
         }
         break;
@@ -375,7 +375,7 @@
    */
   function handleCancel(): void {
     if (formState.isDirty) {
-      const confirmCancel = confirm($_("common.messages.unsavedChanges"));
+      const confirmCancel = confirm($_("domains.enterprise.confirmations.unsavedChanges"));
       if (!confirmCancel) return;
     }
 
@@ -466,7 +466,7 @@
     <div class="card-body">
       <h3 class="card-title text-lg mb-4">
         <Icon name="company" size="sm" className="text-primary" />
-        Informations générales
+        {$_("domains.enterprise.form.sections.general.title")}
       </h3>
 
       <div class="space-y-4">
@@ -482,12 +482,12 @@
                 : ''} {isFieldAINotFound('name') ? 'input-warning' : ''}"
             >
               <span class="label-text whitespace-nowrap min-w-48"
-                >Nom de l'entreprise</span
+                >{$_("domains.enterprise.form.sections.general.fields.name.label")}</span
               >
               <input
                 type="text"
                 class="grow"
-                placeholder={$t("common.exMaSuperEntreprise")}
+                placeholder={$_("domains.enterprise.form.sections.general.fields.name.placeholder")}
                 bind:value={formState.name}
                 on:input={(e: any) =>
                   handleFieldChange("name", e.currentTarget.value)}
@@ -522,12 +522,12 @@
                 : ''} {isFieldAINotFound('sector') ? 'input-warning' : ''}"
             >
               <span class="label-text whitespace-nowrap min-w-48"
-                >Secteur d'activité</span
+                >{$_("domains.enterprise.form.sections.general.fields.sector.label")}</span
               >
               <input
                 type="text"
                 class="grow"
-                placeholder="Ex: Technologies de l'information"
+                placeholder={$_("domains.enterprise.form.sections.general.fields.sector.placeholder")}
                 bind:value={formState.sector}
                 on:input={(e: any) =>
                   handleFieldChange("sector", e.currentTarget.value)}
@@ -566,7 +566,7 @@
                 : ''} {isFieldAINotFound('size') ? 'select-warning' : ''}"
             >
               <span class="label-text whitespace-nowrap min-w-48"
-                >Taille de l'entreprise</span
+                >{$_("domains.enterprise.form.sections.general.fields.size.label")}</span
               >
               <select
                 bind:value={formState.size}
@@ -574,7 +574,7 @@
                   handleFieldChange("size", e.currentTarget.value)}
                 disabled={formState.isSubmitting || loading}
               >
-                <option value="">Sélectionner une taille</option>
+                <option value="">{$_("domains.enterprise.form.sections.general.fields.size.placeholder")}</option>
                 {#each getSizeOptions() as option}
                   <option value={option.value} title={option.description}>
                     {option.label}
@@ -605,7 +605,7 @@
     <div class="card-body">
       <h3 class="card-title text-lg mb-4">
         <Icon name="chart-bar" size="sm" className="text-success" />
-        Données financières
+        {$_("domains.enterprise.form.sections.financial.title")}
       </h3>
 
       <div class="space-y-4">
@@ -622,12 +622,12 @@
                   : ''} {isFieldAINotFound('revenue') ? 'input-warning' : ''}"
               >
                 <span class="label-text whitespace-nowrap min-w-48"
-                  >Chiffre d'affaires annuel</span
+                  >{$_("domains.enterprise.form.sections.financial.fields.revenue.label")}</span
                 >
                 <input
                   type="number"
                   class="grow"
-                  placeholder="Ex: 1000000"
+                  placeholder={$_("domains.enterprise.form.sections.financial.fields.revenue.placeholder")}
                   min="0"
                   step="1000"
                   bind:value={formState.revenue}
@@ -677,12 +677,12 @@
                 : ''}"
             >
               <span class="label-text whitespace-nowrap min-w-48"
-                >Nombre d'employés</span
+                >{$_("domains.enterprise.form.sections.financial.fields.employeeCount.label")}</span
               >
               <input
                 type="number"
                 class="grow"
-                placeholder="Ex: 50"
+                placeholder={$_("domains.enterprise.form.sections.financial.fields.employeeCount.placeholder")}
                 min="1"
                 step="1"
                 bind:value={formState.employeeCount}
@@ -714,7 +714,7 @@
     <div class="card-body">
       <h3 class="card-title text-lg mb-4">
         <Icon name="mail" size="sm" className="text-info" />
-        Contact et localisation
+        {$_("domains.enterprise.form.sections.contact.title")}
       </h3>
 
       <div class="space-y-4">
@@ -732,11 +732,11 @@
                 : ''}"
             >
               <span class="label-text whitespace-nowrap min-w-48 mt-1"
-                >Siège social</span
+                >{$_("domains.enterprise.form.sections.contact.fields.headquarters.label")}</span
               >
               <textarea
                 class="grow resize-none"
-                placeholder={$t("common.ex123RueDeLaPaix75001ParisFrance")}
+                placeholder={$_("domains.enterprise.form.sections.contact.fields.headquarters.placeholder")}
                 rows="2"
                 bind:value={formState.headquarters}
                 on:input={(e: any) =>
@@ -770,12 +770,12 @@
                 ? 'input-info'
                 : ''} {isFieldAINotFound('website') ? 'input-warning' : ''}"
             >
-              <span class="label-text whitespace-nowrap min-w-48">Site web</span
+              <span class="label-text whitespace-nowrap min-w-48">{$_("domains.enterprise.form.sections.contact.fields.website.label")}</span
               >
               <input
                 type="url"
                 class="grow"
-                placeholder="https://www.monentreprise.com"
+                placeholder={$_("domains.enterprise.form.sections.contact.fields.website.placeholder")}
                 bind:value={formState.website}
                 on:input={(e: any) =>
                   handleFieldChange("website", e.currentTarget.value)}
@@ -805,7 +805,7 @@
     <div class="card-body">
       <h3 class="card-title text-lg mb-4">
         <Icon name="document" size="sm" className="text-warning" />
-        Description et Stratégie
+{$_("domains.enterprise.form.sections.description.title")}
       </h3>
 
       <div class="space-y-4">
@@ -823,13 +823,11 @@
                 : ''}"
             >
               <span class="label-text whitespace-nowrap min-w-48 mt-1"
-                >Description de l'entreprise</span
+                >{$_("domains.enterprise.form.sections.description.fields.description.label")}</span
               >
               <textarea
                 class="grow resize-none"
-                placeholder={$t(
-                  "common.decrivezVotreEntrepriseSesActivitesSaMission",
-                )}
+                placeholder={$_("domains.enterprise.form.sections.description.fields.description.placeholder")}
                 rows="3"
                 maxlength={ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH}
                 bind:value={formState.description}
@@ -846,8 +844,7 @@
           </div>
           <div class="label">
             <span class="label-text-alt">
-              {formState.description.length} / {ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH}
-              caractères
+              {$_("domains.enterprise.form.characterCount", { current: formState.description.length, max: ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH })}
             </span>
             {#if formState.errors.description}
               <span class="label-text-alt text-error"
@@ -869,13 +866,11 @@
                 : ''} {isFieldAINotFound('strategy') ? 'textarea-warning' : ''}"
             >
               <span class="label-text whitespace-nowrap min-w-48 mt-1"
-                >Stratégie d'entreprise</span
+                >{$_("domains.enterprise.form.sections.description.fields.strategy.label")}</span
               >
               <textarea
                 class="grow resize-none"
-                placeholder={$t(
-                  "common.exDevenirLeaderDesSolutionsCloudPourPmeEnFranceDIci2027",
-                )}
+                placeholder={$_("domains.enterprise.form.sections.description.fields.strategy.placeholder")}
                 rows="3"
                 maxlength={ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH}
                 bind:value={formState.strategy}
@@ -892,8 +887,7 @@
           </div>
           <div class="label">
             <span class="label-text-alt">
-              {formState?.strategy.length || 0} / {ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH}
-              caractères
+              {$_("domains.enterprise.form.characterCount", { current: formState?.strategy.length || 0, max: ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH })}
             </span>
             {#if formState.errors.strategy}
               <span class="label-text-alt text-error"

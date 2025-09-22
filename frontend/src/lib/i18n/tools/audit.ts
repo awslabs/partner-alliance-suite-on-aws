@@ -79,6 +79,7 @@ export class TranslationAuditor {
     solutionMatrix: ['matrice', 'solution', 'problème', 'innovation', 'technologie'],
     customerReferences: ['référence', 'client', 'témoignage', 'cas', 'étude'],
     apnDesignations: ['apn', 'désignation', 'certification', 'partenaire', 'aws'],
+    enterprise: ['entreprise', 'company', 'société', 'organisation', 'business', 'corporate'],
     common: ['commun', 'général', 'action', 'bouton', 'formulaire', 'validation'],
     navigation: ['navigation', 'menu', 'lien', 'breadcrumb', 'retour']
   };

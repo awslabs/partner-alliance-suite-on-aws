@@ -7,7 +7,7 @@
   import type { CreateCVPRequest } from "$lib/types/domains.types";
   import { _ } from '$lib/i18n';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
-  import { createEditActions } from '$lib/components/ui/ActionBar/actions.js';
+  import { createEditActions } from '$lib/components/ui/ActionBar/contexts';
 
   let loading: boolean = false;
   let error: string | null = null;

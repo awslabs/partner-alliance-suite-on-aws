@@ -115,7 +115,7 @@ describe('Translation Loading', () => {
       const frTranslations = JSON.parse(readFileSync(frPath, 'utf-8'));
       const enTranslations = JSON.parse(readFileSync(enPath, 'utf-8'));
 
-      const requiredDomains = ['businessPlan', 'swot', 'cvp', 'solutionMatrix', 'customerReferences', 'apnDesignations'];
+      const requiredDomains = ['businessPlan', 'swot', 'cvp', 'solutionMatrix', 'customerReferences', 'apnDesignations', 'enterprise'];
 
       for (const domain of requiredDomains) {
         expect(frTranslations.domains[domain]).toBeDefined();

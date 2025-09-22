@@ -1,0 +1,201 @@
+{
+  "_metadata": {
+    "domain": "enterprise",
+    "version": "1.0.0",
+    "lastUpdated": "2024-01-01T00:00:00Z",
+    "locale": "fr",
+    "description": "Traductions pour le module Entreprise"
+  },
+  "title": "Mon entreprise",
+  "setup": {
+    "title": "Configurer mon entreprise",
+    "welcome": {
+      "title": "Bienvenue dans Partner Alliance Suite on AWS",
+      "description": "Pour commencer, configurez les informations de votre entreprise. Ces données seront utilisées dans tous vos business plans, analyses CVP et matrices de solutions.",
+      "aiPrompt": "Nom de votre entreprise",
+      "generateButton": "Générer",
+      "generating": "Génération..."
+    },
+    "aiMessage": {
+      "title": "Pré-peuplement IA activé",
+      "description": "Les champs ont été pré-remplis automatiquement. Vous pouvez les modifier selon vos besoins."
+    },
+    "redirectMessage": {
+      "title": "Configuration requise",
+      "description": "Vous devez configurer votre entreprise pour continuer. Vous serez redirigé automatiquement après la configuration."
+    }
+  },
+  "edit": {
+    "title": "Modifier l'Entreprise",
+    "pageTitle": "Modifier l'Entreprise - Partner Alliance Suite on AWS"
+  },
+  "details": {
+    "completion": {
+      "title": "Profil complété",
+      "fieldsCompleted": "{filled} sur {total} champs renseignés"
+    },
+    "aiIndicator": {
+      "message": "Certaines informations ont été pré-remplies automatiquement par l'IA"
+    },
+    "sections": {
+      "general": {
+        "title": "Informations générales",
+        "fields": {
+          "name": "Nom de l'entreprise",
+          "sector": "Secteur d'activité",
+          "size": "Taille de l'entreprise"
+        }
+      },
+      "financial": {
+        "title": "Données financières",
+        "fields": {
+          "revenue": "Chiffre d'affaires annuel",
+          "employeeCount": "Nombre d'employés"
+        }
+      },
+      "contact": {
+        "title": "Contact et localisation",
+        "fields": {
+          "headquarters": "Siège social",
+          "website": "Site web"
+        }
+      },
+      "description": {
+        "title": "Description et Stratégie",
+        "fields": {
+          "description": "Description de l'entreprise",
+          "strategy": "Stratégie d'entreprise"
+        }
+      }
+    }
+  },
+  "form": {
+    "sections": {
+      "general": {
+        "title": "Informations générales",
+        "fields": {
+          "name": {
+            "label": "Nom de l'entreprise",
+            "placeholder": "Ex: Ma Super Entreprise",
+            "required": "Le nom de l'entreprise est obligatoire",
+            "minLength": "Le nom doit faire au moins 2 caractères",
+            "maxLength": "Le nom ne peut pas dépasser {max} caractères"
+          },
+          "sector": {
+            "label": "Secteur d'activité",
+            "placeholder": "Ex: Technologies de l'information",
+            "maxLength": "Le secteur ne peut pas dépasser {max} caractères"
+          },
+          "size": {
+            "label": "Taille de l'entreprise",
+            "placeholder": "Sélectionner une taille",
+            "options": {
+              "startup": "Startup (1-10 employés)",
+              "small": "Petite (11-50 employés)",
+              "medium": "Moyenne (51-250 employés)",
+              "large": "Grande (251-1000 employés)",
+              "enterprise": "Entreprise (1000+ employés)"
+            }
+          }
+        }
+      },
+      "financial": {
+        "title": "Données financières",
+        "fields": {
+          "revenue": {
+            "label": "Chiffre d'affaires annuel",
+            "placeholder": "Ex: 1000000",
+            "validation": {
+              "positive": "Le chiffre d'affaires doit être un nombre positif",
+              "max": "Le chiffre d'affaires ne peut pas dépasser {max}"
+            }
+          },
+          "employeeCount": {
+            "label": "Nombre d'employés",
+            "placeholder": "Ex: 50",
+            "validation": {
+              "positive": "Le nombre d'employés doit être un nombre entier positif",
+              "max": "Le nombre d'employés ne peut pas dépasser {max}"
+            }
+          }
+        }
+      },
+      "contact": {
+        "title": "Contact et localisation",
+        "fields": {
+          "headquarters": {
+            "label": "Siège social",
+            "placeholder": "Ex: 123 Rue de la Paix, 75001 Paris, France",
+            "maxLength": "Le siège social ne peut pas dépasser {max} caractères"
+          },
+          "website": {
+            "label": "Site web",
+            "placeholder": "https://www.monentreprise.com",
+            "validation": {
+              "url": "L'URL doit commencer par http:// ou https://"
+            }
+          }
+        }
+      },
+      "description": {
+        "title": "Description et Stratégie",
+        "fields": {
+          "description": {
+            "label": "Description de l'entreprise",
+            "placeholder": "Décrivez votre entreprise, ses activités, sa mission...",
+            "maxLength": "La description ne peut pas dépasser {max} caractères"
+          },
+          "strategy": {
+            "label": "Stratégie d'entreprise",
+            "placeholder": "Décrivez votre vision stratégique, vos objectifs, votre positionnement concurrentiel...",
+            "maxLength": "La stratégie ne peut pas dépasser {max} caractères"
+          }
+        }
+      }
+    },
+    "characterCount": "{current} / {max} caractères"
+  },
+  "messages": {
+    "createSuccess": "Entreprise créée avec succès",
+    "updateSuccess": "Entreprise sauvegardée avec succès",
+    "resetSuccess": "Entreprise réinitialisée avec succès",
+    "loadError": "Impossible de charger les données de l'entreprise",
+    "saveError": "Erreur lors de la sauvegarde",
+    "createError": "Erreur lors de la création",
+    "resetError": "Erreur lors de la réinitialisation",
+    "checkExistenceError": "Erreur lors de la vérification de l'existence de l'entreprise",
+    "aiPopulateError": "Erreur lors du pré-peuplement IA",
+    "noInformationFound": "Aucune information trouvée pour cette entreprise",
+    "loadingEnterprise": "Chargement de votre entreprise...",
+    "loadingData": "Chargement des données...",
+    "savingData": "Sauvegarde des données..."
+  },
+  "confirmations": {
+    "reset": "Êtes-vous sûr de vouloir réinitialiser votre entreprise ? Cette action ne peut pas être annulée.",
+    "unsavedChanges": "Vous avez des modifications non sauvegardées. Êtes-vous sûr de vouloir quitter ?"
+  },
+  "errors": {
+    "loadingError": "Erreur de chargement",
+    "unableToLoad": "Impossible de charger les informations de votre entreprise.",
+    "generalError": "Une erreur est survenue"
+  },
+  "placeholders": {
+    "notSpecified": "Non renseigné",
+    "notProvided": "Non renseignée",
+    "loading": "Chargement...",
+    "selectSize": "Sélectionner une taille"
+  },
+  "formatting": {
+    "revenue": {
+      "notSpecified": "Non renseigné"
+    },
+    "employees": {
+      "single": "{count} employé",
+      "plural": "{count} employés",
+      "notSpecified": "Non renseigné"
+    },
+    "website": {
+      "visitWebsite": "Visiter le site web"
+    }
+  }
+}

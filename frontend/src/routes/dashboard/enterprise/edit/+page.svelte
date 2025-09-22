@@ -27,7 +27,7 @@
   // Breadcrumb
   const breadcrumbItems = [
     { label: $_("navigation.breadcrumbs.dashboard"), href: "/dashboard" },
-    { label: $t("common.monEntreprise"), href: "/dashboard/enterprise" },
+    { label: $_("domains.enterprise.title"), href: "/dashboard/enterprise" },
     { label: $_("common.actions.edit"), href: "/dashboard/enterprise/edit" },
   ];
 
@@ -39,29 +39,29 @@
   }
 
   /**
-   * Chargement initial de l'entreprise
+   * Initial enterprise loading
    */
   onMount(async () => {
     try {
       loading = true;
       error = null;
 
-      logger.debug("Chargement de l'entreprise");
+      logger.debug("Loading enterprise");
       enterprise = await enterpriseService.getEnterprise();
 
-      logger.debug($t("common.entrepriseChargee"), {
+      logger.debug("Enterprise loaded", {
         hasEnterprise: enterprise !== null,
       });
     } catch (err) {
-      logger.error("Erreur lors du chargement de l'entreprise", err);
-      error = "Impossible de charger les données de l'entreprise";
+      logger.error("Error loading enterprise", err);
+      error = $_("domains.enterprise.messages.loadError");
     } finally {
       loading = false;
     }
   });
 
   /**
-   * Sauvegarde de l'entreprise
+   * Enterprise save
    */
   async function handleSubmit(event: CustomEvent): Promise<void> {
     try {
@@ -69,27 +69,27 @@
       error = null;
 
       const formData = (event as CustomEvent<UpdateEnterpriseRequest>).detail;
-      logger.debug("Sauvegarde de l'entreprise");
+      logger.debug("Saving enterprise");
 
-      // Sauvegarder l'entreprise
+      // Save enterprise
       enterprise = await enterpriseService.saveEnterprise(formData);
 
-      logger.info($t("states.entrepriseSauvegardeeAvecSucces"));
+      logger.info($_("domains.enterprise.messages.updateSuccess"));
 
       // Rediriger vers la page de détails
       goto("/dashboard/enterprise");
     } catch (err) {
-      logger.error($t("states.erreurLorsDeLaSauvegarde"), err);
+      logger.error("Error during save", err);
 
       if (err instanceof Error) {
-        // Gérer les erreurs de validation
+        // Handle validation errors
         if (err.message.includes("validation")) {
-          error = "Veuillez corriger les erreurs dans le formulaire";
+          error = $_("common.messages.validationFailed");
         } else {
-          error = "Erreur lors de la sauvegarde: " + err.message;
+          error = $_("domains.enterprise.messages.saveError") + ": " + err.message;
         }
       } else {
-        error = "Une erreur inattendue s'est produite";
+        error = $_("domains.enterprise.errors.generalError");
       }
     } finally {
       saving = false;
@@ -97,7 +97,7 @@
   }
 
   /**
-   * Annulation des modifications
+   * Cancel modifications
    */
   function handleCancel(): void {
     goto("/dashboard/enterprise");
@@ -105,19 +105,19 @@
 </script>
 
 <svelte:head>
-  <title>Modifier l'Entreprise - Partner Alliance Suite on AWS</title>
+  <title>{$_("domains.enterprise.edit.pageTitle")}</title>
 </svelte:head>
 
 <div class="container mx-auto px-4 py-6">
   <!-- En-tête de page -->
-  <PageHeader title="Modifier l'Entreprise" {actions} {breadcrumbItems} />
+  <PageHeader title={$_("domains.enterprise.edit.title")} {actions} {breadcrumbItems} />
 
   <!-- Contenu principal -->
   <div class="mt-6">
     {#if loading}
       <div class="flex flex-col items-center justify-center py-12">
         <span class="loading loading-spinner loading-lg"></span>
-        <p class="mt-4 text-base-content/70">Chargement des données...</p>
+        <p class="mt-4 text-base-content/70">{$_("domains.enterprise.messages.loadingData")}</p>
       </div>
     {:else if error}
       <div class="alert alert-error">

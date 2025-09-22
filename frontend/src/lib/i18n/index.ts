@@ -47,10 +47,12 @@ function registerSupportedLocales(...args: any[]): any {
 // Initialiser l'enregistrement des locales
 registerSupportedLocales();
 
-// Configuration initiale
+// Configuration initiale avec détection automatique de la langue
+const initialLocale = I18N_CONFIG?.autoDetect ? detectPreferredLocale() : I18N_CONFIG.defaultLocale;
+
 init({
   fallbackLocale: I18N_CONFIG.fallbackLocale,
-  initialLocale: I18N_CONFIG?.autoDetect ? detectPreferredLocale() : I18N_CONFIG.defaultLocale,
+  initialLocale: initialLocale,
 });
 
 // Fonction initI18n supprimée car dépréciée et causait des conflits d'imports

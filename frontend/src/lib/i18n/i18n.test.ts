@@ -4,7 +4,6 @@ import { locale } from 'svelte-i18n';
 // Note: Using direct svelte-i18n import to avoid circular dependency
 import { _ as t } from 'svelte-i18n';
 import {
-  initI18n, 
   setLocale, 
   translate, 
   hasTranslation, 
@@ -12,7 +11,6 @@ import {
   getCurrentLocale,
   isLocaleAvailable,
   getAvailableLocales
-
 } from './index';
 
 // Mock localStorage pour les tests

@@ -843,7 +843,8 @@
       "profile": "Profile",
       "history": "History",
       "reports": "Reports",
-      "analytics": "Analytics"
+      "analytics": "Analytics",
+      "enterprise": "Enterprise"
     },
     "menu": {
       "home": "Home",

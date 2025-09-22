@@ -4,7 +4,6 @@
  */
 
 import type { LocaleConfig, I18nConfig } from './types';
-  import { t } from '$lib/i18n';
 
 /**
  * Langues supportées par l'application
@@ -81,10 +80,33 @@ export function detectPreferredLocale(): string {
     return I18N_CONFIG.defaultLocale;
   }
 
-  // 1. Vérifier localStorage
-  const savedLocale = localStorage.getItem(I18N_CONFIG.storageKey);
-  if (savedLocale && isSupportedLocale(savedLocale)) {
-    return savedLocale;
+  // 1. Vérifier localStorage (support des formats string et JSON)
+  try {
+    const savedLocale = localStorage.getItem(I18N_CONFIG.storageKey);
+    
+    if (savedLocale) {
+      let localeCode: string;
+      
+      // Gérer les deux formats : string simple ou objet JSON
+      try {
+        // Essayer de parser comme JSON (format du service de préférences)
+        const parsed = JSON.parse(savedLocale);
+        if (parsed && typeof parsed === 'object' && parsed.locale) {
+          localeCode = parsed.locale;
+        } else {
+          localeCode = savedLocale;
+        }
+      } catch {
+        // Si le parsing JSON échoue, c'est probablement une string simple
+        localeCode = savedLocale;
+      }
+      
+      if (isSupportedLocale(localeCode)) {
+        return localeCode;
+      }
+    }
+  } catch (error) {
+    console.warn('Erreur lors de la lecture du localStorage pour la langue:', error);
   }
 
   // 2. Vérifier la langue du navigateur
@@ -93,6 +115,7 @@ export function detectPreferredLocale(): string {
   for (const browserLang of browserLanguages) {
     // Extraire le code de langue (ex: 'fr-FR' -> 'fr')
     const langCode = browserLang.split('-')[0].toLowerCase();
+    
     if (isSupportedLocale(langCode)) {
       return langCode;
     }

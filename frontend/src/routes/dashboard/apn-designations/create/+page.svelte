@@ -13,7 +13,7 @@
   import { logger } from "$lib/utils/logger";
   import { _ } from "$lib/i18n";
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
-  import { createEditActions } from '$lib/components/ui/ActionBar/actions.js';
+  import { createEditActions } from '$lib/components/ui/ActionBar/contexts';
 
   // État local
   let error: string | null = null;

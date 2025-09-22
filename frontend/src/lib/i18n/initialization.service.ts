@@ -18,8 +18,7 @@ import {
   loadDomainTranslations
 } from './lazy-loader';
 import { translationErrorHandler } from './error-handler';
-import { translationErrors } from './index';
-import type { LocaleConfig, TranslationError } from './types';
+import type { TranslationError } from './types';
 
 /**
  * États d'initialisation possibles
@@ -86,7 +85,8 @@ const DEFAULT_INIT_CONFIG: InitializationConfig = {
   ],
   essentialDomains: [
     TranslationDomain.COMMON,
-    TranslationDomain.NAVIGATION
+    TranslationDomain.NAVIGATION,
+    TranslationDomain.ENTERPRISE
   ],
   initTimeout: 10000, // 10 secondes
   preloadTimeout: 5000, // 5 secondes

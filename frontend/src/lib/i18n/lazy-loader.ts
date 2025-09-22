@@ -4,12 +4,33 @@
  */
 
 import { writable, derived, get } from 'svelte/store';
-import { locale } from 'svelte-i18n';
-import type { TranslationError } from './types';
-import { translationErrors } from './index';
+import { locale, addMessages, register } from 'svelte-i18n';
 import { translationCache as advancedCache, updateCacheStats } from './translation-cache';
-  // Note: Using direct svelte-i18n import to avoid circular dependency
-  import { _ as t } from 'svelte-i18n';
+
+/**
+ * Fonction utilitaire pour aplatir les traductions imbriquées
+ * Transforme { setup: { title: "Titre" } } en { "domains.enterprise.setup.title": "Titre" }
+ */
+function flattenTranslations(obj: any, prefix: string = ''): Record<string, string> {
+  const flattened: Record<string, string> = {};
+  
+  function flatten(current: any, currentPrefix: string) {
+    if (typeof current === 'string') {
+      flattened[currentPrefix] = current;
+    } else if (typeof current === 'object' && current !== null) {
+      for (const [key, value] of Object.entries(current)) {
+        // Ignorer les métadonnées
+        if (key === '_metadata') continue;
+        
+        const newPrefix = currentPrefix ? `${currentPrefix}.${key}` : key;
+        flatten(value, newPrefix);
+      }
+    }
+  }
+  
+  flatten(obj, prefix);
+  return flattened;
+}
 
 /**
  * Domaines métier disponibles pour le lazy loading
@@ -24,7 +45,8 @@ export enum TranslationDomain {
   SOLUTION_MATRIX = 'solutionMatrix',
   CUSTOMER_REFERENCES = 'customerReferences',
   PACKAGED_OFFERINGS = 'packagedOfferings',
-  APN_DESIGNATIONS = 'apnDesignations'
+  APN_DESIGNATIONS = 'apnDesignations',
+  ENTERPRISE = 'enterprise'
 }
 
 /**
@@ -95,7 +117,8 @@ const DOMAIN_FILE_MAPPING: Record<TranslationDomain, string> = {
   [TranslationDomain.SOLUTION_MATRIX]: 'solution-matrix',
   [TranslationDomain.CUSTOMER_REFERENCES]: 'customer-references',
   [TranslationDomain.PACKAGED_OFFERINGS]: 'packaged-offerings',
-  [TranslationDomain.APN_DESIGNATIONS]: 'apn-designations'
+  [TranslationDomain.APN_DESIGNATIONS]: 'apn-designations',
+  [TranslationDomain.ENTERPRISE]: 'enterprise'
 };
 
 /**
@@ -113,6 +136,10 @@ export async function loadDomainTranslations(
     const cachedTranslations = advancedCache.get(domain, currentLocale);
     if (cachedTranslations) {
       updateCacheStats();
+      // S'assurer que les traductions sont enregistrées avec svelte-i18n même depuis le cache
+      const flattenedMessages = flattenTranslations(cachedTranslations, `domains.${domain}`);
+      addMessages(currentLocale, flattenedMessages);
+      console.log(`✅ Traductions ${domain} récupérées du cache et enregistrées avec svelte-i18n`);
       return cachedTranslations;
     }
   } catch (error) {
@@ -123,6 +150,10 @@ export async function loadDomainTranslations(
   // Vérifier si déjà chargé dans le cache simple (fallback)
   const cache = get(translationCache);
   if (cache[currentLocale]?.[domain]) {
+    // S'assurer que les traductions sont enregistrées avec svelte-i18n même depuis le cache
+    const flattenedMessages = flattenTranslations(cache[currentLocale][domain], `domains.${domain}`);
+    addMessages(currentLocale, flattenedMessages);
+    console.log(`✅ Traductions ${domain} récupérées du cache simple et enregistrées avec svelte-i18n`);
     return cache[currentLocale][domain];
   }
   
@@ -175,28 +206,32 @@ export async function loadDomainTranslations(
       return cache;
     });
     
+    // Enregistrer les traductions du domaine avec svelte-i18n
+    // Transformer la structure pour que domains.enterprise.setup.title pointe vers translationData.setup.title
+    const flattenedMessages = flattenTranslations(translationData, `domains.${domain}`);
+    console.log(`📝 Enregistrement des traductions ${domain} pour ${currentLocale}:`, Object.keys(flattenedMessages));
+    addMessages(currentLocale, flattenedMessages);
+    
+    // Pour les domaines essentiels (common, navigation), enregistrer aussi sans préfixe pour compatibilité
+    if (domain === 'common' || domain === 'navigation') {
+      const flattenedWithoutPrefix = flattenTranslations(translationData, domain);
+      addMessages(currentLocale, flattenedWithoutPrefix);
+      console.log(`✅ Traductions ${domain} enregistrées avec et sans préfixe domains.`);
+    } else {
+      console.log(`✅ Traductions ${domain} enregistrées avec svelte-i18n`);
+    }
+    
     // Marquer comme chargé
     loadedDomains.update(domains => {
       domains.add(domainKey);
       return domains;
     });
     
-    console.log(`✅ Domaine ${domain} chargé pour ${currentLocale}`);
+    console.log(`✅ Domaine ${domain} chargé et enregistré pour ${currentLocale}`);
     return translationData;
     
   } catch (error) {
     console.error(`❌ Erreur lors du chargement du domaine ${domain} pour ${currentLocale}:`, error);
-    
-    // Ajouter l'erreur au store
-    translationErrors.update(errors => [...errors, {
-      type: 'file_load_error',
-      key: `domain.${domain}`,
-      locale: currentLocale,
-      message: `Erreur de chargement du domaine ${domain}: ${error}`,
-      timestamp: new Date().toISOString(),
-      context: { domain, locale: currentLocale, error }
-    }]);
-    
     throw error;
   } finally {
     // Retirer du chargement en cours
@@ -269,7 +304,8 @@ export async function loadTranslationsForRoute(
     '/dashboard/solution-matrix': [TranslationDomain.SOLUTION_MATRIX],
     '/dashboard/customer-references': [TranslationDomain.CUSTOMER_REFERENCES],
     '/dashboard/packaged-offerings': [TranslationDomain.PACKAGED_OFFERINGS],
-    '/dashboard/apn-designations': [TranslationDomain.APN_DESIGNATIONS]
+    '/dashboard/apn-designations': [TranslationDomain.APN_DESIGNATIONS],
+    '/dashboard/enterprise': [TranslationDomain.ENTERPRISE]
   };
   
   // Trouver les domaines nécessaires pour cette route
@@ -285,7 +321,7 @@ export async function loadTranslationsForRoute(
   domainsToLoad.unshift(TranslationDomain.COMMON, TranslationDomain.NAVIGATION);
   
   // Supprimer les doublons
-  const uniqueDomains = [...new Set(domainsToLoad)];
+  const uniqueDomains = Array.from(new Set(domainsToLoad));
   
   try {
     await loadMultipleDomains(uniqueDomains, targetLocale);

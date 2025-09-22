@@ -6,12 +6,12 @@
   import { onMount } from "svelte";
   import {
     locale,
-    setLocale,
     getCurrentLocale,
     getAvailableLocales,
     translationLoading,
     currentLocaleConfig,
   } from "$lib/i18n";
+  import { changeUserLanguage } from "$lib/i18n/services/language-preference.service";
   import { _ } from "$lib/i18n";
   import Icon from "$lib/components/ui/Icon.svelte";
   import type { LocaleConfig } from "$lib/i18n/types";
@@ -41,7 +41,7 @@
     currentLocale = $locale;
   }
 
-  // Fonction pour changer de langue
+  // Fonction pour changer de langue avec persistance
   async function handleLanguageChange(newLocale: string) {
     if (newLocale === currentLocale || isChanging) return;
 
@@ -49,22 +49,12 @@
       isChanging = true;
       console.log(`🌐 Changement de langue: ${currentLocale} → ${newLocale}`);
 
-      await setLocale(newLocale);
+      // Utiliser le service de préférences pour la persistance
+      await changeUserLanguage(newLocale);
 
-      // Émettre un événement personnalisé pour notifier le changement
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(
-          new CustomEvent("languageChanged", {
-            detail: {
-              from: currentLocale,
-              to: newLocale,
-              timestamp: new Date().toISOString(),
-            },
-          }),
-        );
-      }
-
-      console.log(`✅ Langue changée avec succès vers: ${newLocale}`);
+      console.log(
+        `✅ Langue changée et sauvegardée avec succès vers: ${newLocale}`,
+      );
     } catch (error) {
       console.error(
         `❌ Erreur lors du changement de langue vers ${newLocale}:`,

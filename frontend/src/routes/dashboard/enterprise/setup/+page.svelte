@@ -36,7 +36,7 @@
   const enterpriseGuard = EnterpriseGuard;
 
   // Variables réactives
-  $: pageTitle = redirectMessage || "Configurer mon entreprise";
+  $: pageTitle = redirectMessage || $_("domains.enterprise.setup.title");
   $: breadcrumbItems = getBreadcrumbItems();
   $: actions = createListActions(
     () => goto("/dashboard"),
@@ -63,7 +63,7 @@
       }
     } catch (err) {
       logger.warn(
-        $_("states.erreurVerificationEntrepriseExistante"),
+        $_("domains.enterprise.messages.checkExistenceError"),
         err as Error,
       );
     }
@@ -80,12 +80,12 @@
       error = null;
 
       const formData = event.detail;
-      logger.debug($_("common.creationEntreprise"), { name: formData.name });
+      logger.debug("Creating enterprise", { name: formData.name });
 
-      // Sauvegarder l'entreprise
+      // Save enterprise
       await enterpriseService.saveEnterprise(formData);
 
-      logger.info($_("states.entrepriseCreeeAvecSucces"));
+      logger.info($_("domains.enterprise.messages.createSuccess"));
 
       // Gérer la redirection de retour si applicable
       if (returnUrl) {
@@ -97,8 +97,8 @@
       // Sinon, rediriger vers la page principale
       await goto("/dashboard/enterprise");
     } catch (err: any) {
-      logger.error($_("states.erreurCreationEntreprise"), err);
-      error = err.message || $_("states.erreurLorsDeLaCreation");
+      logger.error("Error creating enterprise", err);
+      error = err.message || $_("domains.enterprise.messages.createError");
     } finally {
       saving = false;
     }
@@ -131,7 +131,7 @@
   function getBreadcrumbItems(): Array<{ label: string; href?: string }> {
     return [
       { label: $_("navigation.main.dashboard"), href: "/dashboard" },
-      { label: "Configurer mon entreprise" },
+      { label: $_("domains.enterprise.setup.title") },
     ];
   }
 
@@ -242,15 +242,14 @@
           $_("states.aucuneInformationTrouveePourCetteEntreprise");
       }
     } catch (err: any) {
-      logger.error($_("states.erreurPrePeuplementIaGlobal"), err);
-      error = err.message || $_("states.erreurLorsDuPrePeuplementIa");
+      logger.error($_("domains.enterprise.messages.aiPopulateError"), err);
+      error = err.message || $_("domains.enterprise.messages.aiPopulateError");
     } finally {
       globalAILoading = false;
     }
   }
 
-  // Auto-generated variable declarations to fix TypeScript errors
-  let loading: boolean = false;
+
 </script>
 
 <svelte:head>
@@ -265,28 +264,27 @@
     <div class="alert alert-info mb-6">
       <Icon name="info-circle" size="sm" />
       <div>
-        <h3 class="font-bold">Configuration requise</h3>
+        <h3 class="font-bold">{$_("domains.enterprise.setup.redirectMessage.title")}</h3>
         <div class="text-xs">
           {redirectMessage ||
-            "Vous devez configurer votre entreprise pour continuer."}
-          Vous serez redirigé automatiquement après la configuration.
+            $_("domains.enterprise.setup.redirectMessage.description")}
         </div>
       </div>
     </div>
   {/if}
 
-  <!-- Erreur globale -->
+  <!-- Global error -->
   {#if error}
     <div class="alert alert-error mb-6">
       <Icon name="x-circle" size="sm" />
       <div>
-        <h3 class="font-bold">Titre</h3>
+        <h3 class="font-bold">{$_("common.states.error")}</h3>
         <div class="text-xs">{error}</div>
       </div>
       <button
         class="btn btn-sm btn-ghost"
         on:click={() => (error = null)}
-        aria-label="Action"
+        aria-label={$_("common.actions.close")}
       >
         <Icon name="x" size="xs" />
       </button>
@@ -303,12 +301,10 @@
           className="text-primary mx-auto mb-4"
         />
         <h2 class="card-title text-xl justify-center mb-2">
-          Bienvenue dans Partner Alliance Suite on AWS
+          {$_("domains.enterprise.setup.welcome.title")}
         </h2>
         <p class="text-base-content/70 max-w-2xl mx-auto mb-6">
-          Pour commencer, configurez les informations de votre entreprise. Ces
-          données seront utilisées dans tous vos business plans, analyses CVP et
-          matrices de solutions.
+          {$_("domains.enterprise.setup.welcome.description")}
         </p>
 
         <!-- Formulaire IA centralisé -->
@@ -318,7 +314,7 @@
               id="company-name-ai"
               type="text"
               class="input input-bordered join-item flex-1"
-              placeholder={$_("forms.nomDeVotreEntreprise")}
+              placeholder={$_("domains.enterprise.setup.welcome.aiPrompt")}
               bind:value={companyNameForAI}
               on:input={handleCompanyNameChange}
             />
@@ -327,14 +323,14 @@
               class="btn btn-primary join-item gap-2 shadow-none"
               on:click={handleGlobalAIPopulate}
               disabled={!canUseGlobalAI || globalAILoading}
-              aria-label="Générer avec IA globale"
+              aria-label={$_("domains.enterprise.setup.welcome.generateButton")}
             >
               {#if globalAILoading}
                 <span class="loading loading-spinner loading-sm"></span>
-                Génération...
+                {$_("domains.enterprise.setup.welcome.generating")}
               {:else}
                 <Icon name="lightbulb" size="sm" />
-                Générer
+                {$_("domains.enterprise.setup.welcome.generateButton")}
               {/if}
             </button>
           </div>
@@ -347,23 +343,22 @@
       <div class="alert alert-info mb-6">
         <Icon name="info-circle" size="sm" />
         <div>
-          <h3 class="font-bold">Pré-peuplement IA activé</h3>
+          <h3 class="font-bold">{$_("domains.enterprise.setup.aiMessage.title")}</h3>
           <div class="text-sm">
-            Les champs ont été pré-remplis automatiquement. Vous pouvez les
-            modifier selon vos besoins.
+            {$_("domains.enterprise.setup.aiMessage.description")}
           </div>
         </div>
         <button
           class="btn btn-sm btn-ghost"
           on:click={() => (showAIMessage = false)}
-          aria-label="Fermer le message"
+          aria-label={$_("common.actions.close")}
         >
           <Icon name="x" size="xs" />
         </button>
       </div>
     {/if}
 
-    <!-- Formulaire de création -->
+    <!-- Creation form -->
     <EnterpriseForm
       mode="create"
       loading={saving}

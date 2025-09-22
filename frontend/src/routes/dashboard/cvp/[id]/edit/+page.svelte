@@ -11,7 +11,7 @@
   import type { UpdateCVPRequest } from '$lib/types/domains.types';
   import { _ } from '$lib/i18n';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
-  import { createEditActions } from '$lib/components/ui/ActionBar/actions.js';
+  import { createEditActions } from '$lib/components/ui/ActionBar/contexts';
 
   $: cvpId = $page.params.id;
 

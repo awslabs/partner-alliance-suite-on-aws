@@ -8,8 +8,6 @@ import { locale, _ } from 'svelte-i18n';
 import { translationErrors } from './index';
 import { I18N_CONFIG } from './config';
 import type { TranslationError } from './types';
-  // Note: Using direct svelte-i18n import to avoid circular dependency
-  import { _ as t } from 'svelte-i18n';
 
 /**
  * Classe pour gérer les erreurs de traduction et les fallbacks

@@ -7,7 +7,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { get } from 'svelte/store';
 import { locale } from 'svelte-i18n';
 import {
-  initI18n,
   setLocale,
   translate,
   hasTranslation,
@@ -24,7 +23,8 @@ import {
   clearTranslationErrors,
   translationErrors,
   translationLoading,
-  currentLocaleConfig
+  currentLocaleConfig,
+  initializeI18nRobust
 } from '../index';
 import { I18N_CONFIG, SUPPORTED_LOCALES } from '../config';
 import type { LocaleConfig, TranslationError } from '../types';
@@ -297,7 +297,7 @@ describe('Système de Traduction i18n - Tests Unitaires', () => {
     it('devrait charger les traductions rapidement', async () => {
       const startTime = performance.now();
 
-      await initI18n();
+      await initializeI18nRobust();
 
       const endTime = performance.now();
       const loadTime = endTime - startTime;
@@ -534,7 +534,7 @@ describe('Système de Traduction i18n - Tests Unitaires', () => {
       // Réinitialiser complètement
       translationErrorHandler.clearErrorStats();
 
-      await initI18n();
+      await initializeI18nRobust();
 
       // Vérifier que l'initialisation s'est bien passée
       const currentLocale = getCurrentLocale();
