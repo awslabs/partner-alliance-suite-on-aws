@@ -10,7 +10,8 @@ import {
   isI18nReady, 
   isInFallbackMode,
   getCurrentLocale,
-  getAvailableLocales
+  getAvailableLocales,
+  setLocale
 } from '$lib/i18n';
 import { 
   languagePreferenceService, 
@@ -327,7 +328,6 @@ export class MultiLanguageService {
         await languagePreferenceService.changeLanguage(locale, true, 'user');
       } else {
         // Fallback si les préférences sont désactivées
-        const { setLocale } = await import('$lib/i18n');
         await setLocale(locale);
       }
       

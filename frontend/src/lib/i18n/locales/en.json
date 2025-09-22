@@ -905,6 +905,11 @@
         }
       }
     },
+    "enterprise": {
+      "title": "Enterprise",
+      "description": "Configuration and management of your enterprise",
+      "subtitle": "Enterprise settings"
+    },
     "testCvp": "Test CVP",
     "businessPlans": "Business Plans",
     "businessPlan": "Business Plan",

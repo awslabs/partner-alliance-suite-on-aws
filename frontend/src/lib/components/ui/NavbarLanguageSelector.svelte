@@ -9,8 +9,20 @@
     { code: "en", name: "English", flag: "🇺🇸" },
   ];
 
+  let dropdownElement: HTMLElement;
+
   function handleLanguageChange(languageCode: string): void {
     setLocale(languageCode);
+    
+    // Fermer le dropdown après le changement de langue
+    if (dropdownElement) {
+      dropdownElement.blur();
+      // Retirer le focus de tous les éléments enfants
+      const activeElement = document.activeElement as HTMLElement;
+      if (activeElement && dropdownElement.contains(activeElement)) {
+        activeElement.blur();
+      }
+    }
   }
 
   // Auto-generated variable declarations to fix TypeScript errors
@@ -18,7 +30,7 @@
 </script>
 
 <!-- Sélecteur adapté pour navbar sombre -->
-<div class="dropdown dropdown-end">
+<div class="dropdown dropdown-end" bind:this={dropdownElement}>
   <div
     tabindex="0"
     role="button"

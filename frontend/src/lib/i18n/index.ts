@@ -53,18 +53,8 @@ init({
   initialLocale: I18N_CONFIG?.autoDetect ? detectPreferredLocale() : I18N_CONFIG.defaultLocale,
 });
 
-/**
- * Fonction d'initialisation pour SvelteKit avec lazy loading
- * Détecte et configure la langue préférée de l'utilisateur
- * @deprecated Utiliser initializeI18nRobust() à la place
- */
-export async function initI18n(): Promise<void> {
-  console.warn('⚠️ initI18n() est déprécié, utilisez initializeI18nRobust() à la place');
-  
-  // Import dynamique pour éviter les dépendances circulaires
-  const { initializeI18nRobust } = await import('./initialization.service');
-  return initializeI18nRobust();
-}
+// Fonction initI18n supprimée car dépréciée et causait des conflits d'imports
+// Utiliser initializeI18nRobust() à la place
 
 /**
  * Fonction pour changer de langue avec validation et persistance

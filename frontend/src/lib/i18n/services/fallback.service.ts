@@ -4,7 +4,7 @@
  */
 
 import { writable, derived, get } from 'svelte/store';
-import { locale } from 'svelte-i18n';
+import { locale, _ } from 'svelte-i18n';
 import { I18N_CONFIG, getLocaleConfig } from '../config';
 import { translationErrors } from '../index';
 import type { TranslationError } from '../types';
@@ -179,10 +179,7 @@ export class FallbackService {
     values?: Record<string, any>
   ): Promise<string | null> {
     try {
-      // Importer la fonction de traduction depuis svelte-i18n
-      const { _ } = await import('svelte-i18n');
-
-      // Obtenir la fonction de traduction depuis le store
+      // Utiliser l'import statique depuis svelte-i18n
       const translateFn = get(_);
 
       // Tenter de récupérer la traduction

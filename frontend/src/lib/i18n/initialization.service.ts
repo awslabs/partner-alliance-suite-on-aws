@@ -6,16 +6,16 @@
 import { get } from 'svelte/store';
 import { init, register, locale, waitLocale } from 'svelte-i18n';
 import { writable, derived } from 'svelte/store';
-import { 
-  I18N_CONFIG, 
-  SUPPORTED_LOCALES, 
-  detectPreferredLocale, 
-  isSupportedLocale 
+import {
+  I18N_CONFIG,
+  SUPPORTED_LOCALES,
+  detectPreferredLocale,
+  isSupportedLocale
 } from './config';
-import { 
+import {
   preloadEssentialDomains,
   TranslationDomain,
-  loadDomainTranslations 
+  loadDomainTranslations
 } from './lazy-loader';
 import { translationErrorHandler } from './error-handler';
 import { translationErrors } from './index';
@@ -171,7 +171,7 @@ export class I18nInitializationService {
    */
   private async performInitialization(): Promise<void> {
     const startTime = Date.now();
-    
+
     try {
       // Étape 1: Démarrer l'initialisation
       this.updateState(InitializationState.INITIALIZING);
@@ -209,7 +209,7 @@ export class I18nInitializationService {
       // Étape 7: Finaliser
       const endTime = Date.now();
       const finalState = validationPassed ? InitializationState.READY : InitializationState.FALLBACK_MODE;
-      
+
       this.updateState(finalState);
       this.updateStats({
         state: finalState,
@@ -296,11 +296,11 @@ export class I18nInitializationService {
 
       // Configurer la locale
       locale.set(targetLocale);
-      
+
       // Attendre que la locale soit chargée avec timeout
       await Promise.race([
         waitLocale(),
-        new Promise((_, reject) => 
+        new Promise((_, reject) =>
           setTimeout(() => reject(new Error('Timeout de chargement de locale')), this.config.initTimeout)
         )
       ]);
@@ -337,7 +337,7 @@ export class I18nInitializationService {
         // Précharger les domaines essentiels avec timeout
         await Promise.race([
           preloadEssentialDomains(targetLocale),
-          new Promise((_, reject) => 
+          new Promise((_, reject) =>
             setTimeout(() => reject(new Error('Timeout de préchargement')), this.config.preloadTimeout)
           )
         ]);
@@ -379,7 +379,7 @@ export class I18nInitializationService {
         // En mode non-strict, on accepte la locale actuelle si elle est supportée
         if (this.config.strictValidation) {
           return false;
-        } else if (isSupportedLocale(currentLocale)) {
+        } else if (currentLocale && isSupportedLocale(currentLocale)) {
           console.log(`✅ Locale actuelle ${currentLocale} acceptée (mode permissif)`);
           // Mettre à jour la locale cible pour correspondre à la locale actuelle
           this.updateStats({ targetLocale: currentLocale });
@@ -445,9 +445,9 @@ export class I18nInitializationService {
     if (this.retryCount < this.config.maxRetries) {
       this.retryCount++;
       console.log(`🔄 Tentative de retry ${this.retryCount}/${this.config.maxRetries}`);
-      
+
       await new Promise(resolve => setTimeout(resolve, this.config.retryDelay));
-      
+
       // Réinitialiser la promesse pour permettre un nouveau try
       this.initPromise = null;
       return this.initialize();
@@ -457,7 +457,7 @@ export class I18nInitializationService {
     try {
       console.log('🆘 Activation du mode fallback');
       await this.activateFallbackMode();
-      
+
       const endTime = Date.now();
       this.updateState(InitializationState.FALLBACK_MODE);
       this.updateStats({
@@ -470,7 +470,7 @@ export class I18nInitializationService {
 
     } catch (fallbackError) {
       console.error('❌ Échec du mode fallback:', fallbackError);
-      
+
       const endTime = Date.now();
       this.updateState(InitializationState.ERROR);
       this.updateStats({
@@ -492,7 +492,7 @@ export class I18nInitializationService {
     try {
       // Forcer la locale par défaut
       locale.set(I18N_CONFIG.fallbackLocale);
-      
+
       // Essayer de charger au moins les traductions de base
       try {
         await waitLocale();
@@ -593,7 +593,7 @@ export function waitForI18nReady(): Promise<void> {
 
     // Subscribe to changes
     let unsubscribe: (() => void) | undefined;
-    
+
     try {
       unsubscribe = isI18nReady.subscribe((ready) => {
         if (ready && unsubscribe) {

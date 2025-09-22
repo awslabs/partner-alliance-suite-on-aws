@@ -924,6 +924,11 @@
         }
       }
     },
+    "enterprise": {
+      "title": "Entreprise",
+      "description": "Configuration et gestion de votre entreprise",
+      "subtitle": "Paramètres d'entreprise"
+    },
     "testCvp": "Test CVP",
     "businessPlans": "Business Plans",
     "businessPlan": "Business Plan",

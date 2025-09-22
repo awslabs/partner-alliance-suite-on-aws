@@ -30,13 +30,13 @@ export async function initializeLoginLocale(): Promise<string> {
     // 3. Si les langues sont différentes, appliquer la langue préférée
     if (preferredLocale !== currentLocale) {
       console.log(`🔄 Changement de langue: ${currentLocale} → ${preferredLocale}`);
-      
+
       // Initialiser le service de préférences si nécessaire
       await languagePreferenceService.initialize();
-      
+
       // Appliquer la langue préférée
       await languagePreferenceService.changeLanguage(preferredLocale, true, 'system');
-      
+
       console.log(`✅ Langue appliquée avec succès: ${preferredLocale}`);
       return preferredLocale;
     }
@@ -46,17 +46,17 @@ export async function initializeLoginLocale(): Promise<string> {
 
   } catch (error) {
     console.error('❌ Erreur lors de l\'initialisation de la langue pour la page de login:', error);
-    
+
     // En cas d'erreur, utiliser la langue par défaut
     const fallbackLocale = I18N_CONFIG.defaultLocale;
-    
+
     try {
       await setLocale(fallbackLocale);
       console.log(`🆘 Langue de fallback appliquée: ${fallbackLocale}`);
     } catch (fallbackError) {
       console.error('❌ Erreur lors de l\'application de la langue de fallback:', fallbackError);
     }
-    
+
     return fallbackLocale;
   }
 }
@@ -71,7 +71,7 @@ export function getPersistedLocale(): string | null {
 
   try {
     const stored = localStorage.getItem(I18N_CONFIG.storageKey);
-    
+
     if (!stored) {
       return null;
     }
@@ -137,7 +137,7 @@ export function clearPersistedLocale(): void {
 export function getLocaleDebugInfo(): {
   current: string;
   persisted: string | null;
-  browser: string[];
+  browser: readonly string[];
   preferred: string;
   config: {
     default: string;
@@ -146,7 +146,7 @@ export function getLocaleDebugInfo(): {
     persistLocale: boolean;
   };
 } {
-  const browserLanguages = typeof navigator !== 'undefined' 
+  const browserLanguages = typeof navigator !== 'undefined'
     ? (navigator.languages || [navigator.language])
     : [];
 

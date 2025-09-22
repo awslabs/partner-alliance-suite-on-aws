@@ -24,11 +24,6 @@
   // Navigation items - using reactive statements to update with language changes
   $: navItems = [
     {
-      href: "/dashboard",
-      label: $_("navigation.main.dashboard"),
-      icon: "home",
-    },
-    {
       href: "/dashboard/enterprise",
       label: $_("domains.enterprise.title"),
       icon: "building",
@@ -96,15 +91,18 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="flex h-16 items-center justify-between">
         <div class="flex items-center">
-          <div class="shrink-0">
-            <img
-              class="size-8"
-              src="/logo.png"
-              alt={$t("domains.dashboard.hero.title")}
-            />
-          </div>
-          <span class="rounded-md px-3 py-2 text-sm font-medium text-white"
-          ></span>
+          <a href="/dashboard" class="flex items-center hover:opacity-80 transition-opacity">
+            <div class="shrink-0">
+              <img
+                class="size-8"
+                src="/logo.png"
+                alt={$t("domains.dashboard.hero.title")}
+              />
+            </div>
+            <span class="rounded-md px-3 py-2 text-sm font-medium text-white">
+              {$t("domains.dashboard.hero.title")}
+            </span>
+          </a>
           <div class="hidden md:block">
             <div class="ml-10 flex items-baseline space-x-4">
               <!-- Navigation items -->
@@ -113,11 +111,9 @@
                   href={item.href}
                   class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
                   class:bg-gray-900={currentPath === item.href ||
-                    (item.href !== "/dashboard" &&
-                      currentPath.startsWith(item.href))}
+                      currentPath.startsWith(item.href)}
                   class:text-white={currentPath === item.href ||
-                    (item.href !== "/dashboard" &&
-                      currentPath.startsWith(item.href))}
+                      currentPath.startsWith(item.href)}
                 >
                   {item.label}
                 </a>
