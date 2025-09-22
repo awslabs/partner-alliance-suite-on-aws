@@ -155,14 +155,14 @@ export function validateDemoEnterprise(enterprise: Enterprise): boolean {
  */
 function validateSizeCoherence(size: EnterpriseSize, revenue: number, employeeCount: number): boolean {
   switch (size) {
-    case 'TPE':
-      return employeeCount < 10 && revenue < 2000000;
-    case 'PME':
-      return employeeCount >= 10 && employeeCount < 250 && revenue < 50000000;
-    case 'ETI':
-      return employeeCount >= 250 && employeeCount < 5000 && revenue < 1500000000;
-    case 'Grande Entreprise':
-      return employeeCount >= 5000 || revenue >= 1500000000;
+    case '1-10':
+      return employeeCount >= 1 && employeeCount <= 10;
+    case '11-250':
+      return employeeCount >= 11 && employeeCount <= 250;
+    case '251-5000':
+      return employeeCount >= 251 && employeeCount <= 5000;
+    case '5000+':
+      return employeeCount > 5000;
     default:
       return true;
   }

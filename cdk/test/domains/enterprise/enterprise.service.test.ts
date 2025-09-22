@@ -406,8 +406,8 @@ describe('EnterpriseService', () => {
     });
 
     it('should validate enterprise size enum', async () => {
-      const validSizes = ['TPE', 'PME', 'ETI', 'Grande Entreprise'];
-      const invalidSizes = ['SMALL', 'MEDIUM', 'LARGE', 'INVALID'];
+      const validSizes = ['1-10', '11-250', '251-5000', '5000+'];
+      const invalidSizes = ['TPE', 'PME', 'ETI', 'Grande Entreprise', 'SMALL', 'MEDIUM', 'LARGE', 'INVALID'];
 
       // Test valid sizes
       for (const size of validSizes) {

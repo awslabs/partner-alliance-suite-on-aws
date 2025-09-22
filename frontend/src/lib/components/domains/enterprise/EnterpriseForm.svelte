@@ -25,7 +25,8 @@
   import { enterpriseService } from "$lib/services/enterprise.service";
   import { enterpriseAIService } from "$lib/services/enterprise-ai.service";
   import { _ } from "$lib/i18n";
-  import { t } from "$lib/i18n";
+  import { loadDomainTranslations, TranslationDomain } from "$lib/i18n/lazy-loader";
+  import { locale } from "svelte-i18n";
   import { translateCharacterCount } from "$lib/utils/translation-fix";
 
   // Props
@@ -69,6 +70,11 @@
   $: isCreateMode = mode === "create";
   $: canSubmit =
     formState.name.trim().length >= 2 && !formState.isSubmitting && !loading;
+
+  // Charger les traductions quand la langue change
+  $: if ($locale) {
+    loadDomainTranslations(TranslationDomain.ENTERPRISE, $locale);
+  }
 
   // Réactivité pour les données pré-remplies
   $: if (prefilledData && isCreateMode) {
@@ -429,14 +435,13 @@
   }
 
   /**
-   * Obtenir les options de taille d'entreprise
+   * Options de taille d'entreprise (valeurs numériques universelles)
+   * Pas besoin de traductions car les nombres sont universels
    */
-  function getSizeOptions(): typeof ENTERPRISE_SIZES {
-    return ENTERPRISE_SIZES;
-  }
+  $: sizeOptions = ENTERPRISE_SIZES;
 
   /**
-   * Obtenir le label d'une taille d'entreprise
+   * Obtenir le label d'une taille d'entreprise (simplifié)
    */
   function getSizeLabel(size: EnterpriseSize): string {
     const sizeOption = ENTERPRISE_SIZES.find((s) => s.value === size);
@@ -444,7 +449,7 @@
   }
 
   /**
-   * Obtenir la description d'une taille d'entreprise
+   * Obtenir la description d'une taille d'entreprise (simplifié)
    */
   function getSizeDescription(size: EnterpriseSize): string {
     const sizeOption = ENTERPRISE_SIZES.find((s) => s.value === size);
@@ -576,7 +581,7 @@
                 disabled={formState.isSubmitting || loading}
               >
                 <option value="">{$_("domains.enterprise.form.sections.general.fields.size.placeholder")}</option>
-                {#each getSizeOptions() as option}
+                {#each sizeOptions as option}
                   <option value={option.value} title={option.description}>
                     {option.label}
                   </option>
@@ -928,7 +933,7 @@
       {#if formState.isSubmitting || loading}
         <LoadingSpinner size="sm" />
       {/if}
-      {isEditMode ? $t("common.actions.edit") : $t("common.actions.create")}
+      {isEditMode ? $_("common.actions.edit") : $_("common.actions.create")}
     </button>
   </div>
 </form>

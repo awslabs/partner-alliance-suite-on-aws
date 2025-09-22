@@ -111,11 +111,12 @@
   }
 
   /**
-   * Obtenir le label d'une taille d'entreprise
+   * Obtenir le label d'une taille d'entreprise (simplifié)
    */
   function getSizeLabel(size: string | undefined): string {
     if (!size) return $_("domains.enterprise.placeholders.notProvided");
 
+    // Utiliser les constantes ENTERPRISE_SIZES pour trouver le label
     const sizeOption = ENTERPRISE_SIZES.find((s) => s.value === size);
     return sizeOption ? sizeOption.label : size;
   }

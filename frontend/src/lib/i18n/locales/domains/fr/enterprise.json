@@ -88,14 +88,7 @@
           },
           "size": {
             "label": "Taille de l'entreprise",
-            "placeholder": "Sélectionner une taille",
-            "options": {
-              "startup": "Startup (1-10 employés)",
-              "small": "Petite (11-50 employés)",
-              "medium": "Moyenne (51-250 employés)",
-              "large": "Grande (251-1000 employés)",
-              "enterprise": "Entreprise (1000+ employés)"
-            }
+            "placeholder": "Sélectionner une taille"
           }
         }
       },

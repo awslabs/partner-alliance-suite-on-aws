@@ -1014,9 +1014,10 @@ export const WORKING_BACKWARDS_QUESTIONS = [
 // ============================================================================
 
 /**
- * Enterprise Size - Taille de l'entreprise selon les standards français
+ * Enterprise Size - Taille de l'entreprise (valeurs numériques universelles)
+ * Valeurs basées sur le nombre d'employés (standard européen)
  */
-export type EnterpriseSize = 'TPE' | 'PME' | 'ETI' | 'Grande Entreprise';
+export type EnterpriseSize = '1-10' | '11-250' | '251-5000' | '5000+';
 
 /**
  * Enterprise - Informations de l'entreprise utilisateur
@@ -1087,28 +1088,29 @@ export interface AIPopulateResponse {
 }
 
 /**
- * Constantes pour les tailles d'entreprise
+ * Constantes pour les tailles d'entreprise (valeurs numériques universelles)
+ * Basées sur le nombre d'employés selon les standards européens
  */
 export const ENTERPRISE_SIZES: { value: EnterpriseSize; label: string; description: string }[] = [
   { 
-    value: 'TPE', 
-    label: 'TPE (Très Petite Entreprise)', 
-    description: 'Moins de 10 salariés et CA < 2M€' 
+    value: '1-10', 
+    label: '1-10 employés', 
+    description: 'Très petite entreprise' 
   },
   { 
-    value: 'PME', 
-    label: 'PME (Petite et Moyenne Entreprise)', 
-    description: '10 à 249 salariés et CA < 50M€' 
+    value: '11-250', 
+    label: '11-250 employés', 
+    description: 'Petite et moyenne entreprise' 
   },
   { 
-    value: 'ETI', 
-    label: 'ETI (Entreprise de Taille Intermédiaire)', 
-    description: '250 à 4999 salariés et CA < 1,5Md€' 
+    value: '251-5000', 
+    label: '251-5000 employés', 
+    description: 'Entreprise de taille intermédiaire' 
   },
   { 
-    value: 'Grande Entreprise', 
-    label: 'Grande Entreprise', 
-    description: 'Plus de 5000 salariés ou CA > 1,5Md€' 
+    value: '5000+', 
+    label: '5000+ employés', 
+    description: 'Grande entreprise' 
   }
 ];
 

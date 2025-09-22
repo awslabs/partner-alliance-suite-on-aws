@@ -807,9 +807,10 @@ export interface SwotResponse {
 // ============================================================================
 
 /**
- * Enterprise Size - Taille de l'entreprise selon les standards français
+ * Enterprise Size - Taille de l'entreprise (valeurs numériques universelles)
+ * Valeurs basées sur le nombre d'employés (standard européen)
  */
-export type EnterpriseSize = 'TPE' | 'PME' | 'ETI' | 'Translation needed';
+export type EnterpriseSize = '1-10' | '11-250' | '251-5000' | '5000+';
 
 /**
  * Enterprise - Informations de l'entreprise utilisateur
@@ -881,28 +882,29 @@ export interface AIPopulateResponse {
 }
 
 /**
- * Constantes pour les tailles d'entreprise
+ * Constantes pour les tailles d'entreprise (valeurs numériques universelles)
+ * Basées sur le nombre d'employés selon les standards européens
  */
 export const ENTERPRISE_SIZES: { value: EnterpriseSize; label: string; description: string }[] = [
   { 
-    value: 'TPE', 
-    label: 'Translation needed', 
-    description: 'Translation needed' 
+    value: '1-10', 
+    label: '1-10 employés', 
+    description: 'Très petite entreprise' 
   },
   { 
-    value: 'PME', 
-    label: 'Translation needed', 
-    description: 'Translation needed' 
+    value: '11-250', 
+    label: '11-250 employés', 
+    description: 'Petite et moyenne entreprise' 
   },
   { 
-    value: 'ETI', 
-    label: 'Translation needed', 
-    description: 'Translation needed' 
+    value: '251-5000', 
+    label: '251-5000 employés', 
+    description: 'Entreprise de taille intermédiaire' 
   },
   { 
-    value: 'Translation needed', 
-    label: 'Grande Entreprise', 
-    description: 'Translation needed' 
+    value: '5000+', 
+    label: '5000+ employés', 
+    description: 'Grande entreprise' 
   }
 ];
 

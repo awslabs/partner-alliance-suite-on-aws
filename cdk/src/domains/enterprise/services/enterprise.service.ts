@@ -228,7 +228,7 @@ export class EnterpriseService {
 
     // Validation de la taille
     if (data.size !== undefined) {
-      const validSizes = ['TPE', 'PME', 'ETI', 'Grande Entreprise'];
+      const validSizes = ['1-10', '11-250', '251-5000', '5000+'];
       if (!validSizes.includes(data.size)) {
         throw new EnterpriseValidationError(
           'size', 

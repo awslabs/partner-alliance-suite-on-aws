@@ -137,7 +137,7 @@ Recherche des informations factuelles et récentes sur l'entreprise suivante : "
 Retourne UNIQUEMENT un objet JSON avec les champs suivants (tous optionnels) :
 {
   "sector": "secteur d'activité principal en français",
-  "size": "TPE|PME|ETI|Grande Entreprise",
+  "size": "1-10|11-250|251-5000|5000+",
   "description": "description factuelle de l'entreprise (max 500 caractères)",
   "website": "site web officiel complet avec https://",
   "headquarters": "adresse complète du siège social avec ville et pays",
@@ -273,7 +273,7 @@ Instructions spécifiques :
     // Validation de la taille d'entreprise
     if (data.size && typeof data.size === 'string') {
       const size = data.size.trim() as EnterpriseSize;
-      if (['TPE', 'PME', 'ETI', 'Grande Entreprise'].includes(size)) {
+      if (['1-10', '11-250', '251-5000', '5000+'].includes(size)) {
         validatedData.size = size;
       }
     }

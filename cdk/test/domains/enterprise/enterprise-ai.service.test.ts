@@ -218,7 +218,7 @@ describe('EnterpriseAIService', () => {
     });
 
     it('should validate enterprise size correctly', async () => {
-      const validSizes = ['TPE', 'PME', 'ETI', 'Grande Entreprise'];
+      const validSizes = ['1-10', '11-250', '251-5000', '5000+'];
       
       for (const size of validSizes) {
         const response = {
@@ -423,7 +423,7 @@ describe('EnterpriseAIService', () => {
       
       expect(prompt).toContain('Test Company');
       expect(prompt).toContain('secteur d\'activité principal');
-      expect(prompt).toContain('TPE|PME|ETI|Grande Entreprise');
+      expect(prompt).toContain('1-10|11-250|251-5000|5000+');
       expect(prompt).toContain('UNIQUEMENT un objet JSON');
     });
 
