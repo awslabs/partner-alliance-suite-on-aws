@@ -126,7 +126,7 @@ export const INDUSTRIES = [
   'Transportation',
   'Energy',
   'Real Estate',
-  'Translation needed',
+  'Telecommunications',
   'Other'
 ] as const;
 
@@ -915,9 +915,9 @@ export const ENTERPRISE_SECTORS = [
   // Secteurs technologiques
   'Technologies de l\'information',
   'Logiciels et services informatiques',
-  'Translation needed',
+  'Télécommunications',
   'Intelligence artificielle',
-  'Translation needed',
+  'Cybersécurité',
   'Cloud computing',
   'Fintech',
   'E-commerce',
@@ -926,14 +926,14 @@ export const ENTERPRISE_SECTORS = [
   'Banque et finance',
   'Assurance',
   'Gestion d\'actifs',
-  'Translation needed',
+  'Services financiers',
   
   // Secteurs industriels
-  'Translation needed',
+  'Industrie manufacturière',
   'Automobile',
-  'Translation needed',
+  'Aéronautique et spatial',
   'Énergie et utilities',
-  'Translation needed',
+  'Pétrole et gaz',
   'Chimie et pharmacie',
   'Agroalimentaire',
   
@@ -943,26 +943,26 @@ export const ENTERPRISE_SECTORS = [
   'Marketing et communication',
   'Transport et logistique',
   'Immobilier',
-  'Translation needed',
-  'Translation needed',
+  'Tourisme et hôtellerie',
+  'Commerce de détail',
   
   // Secteurs publics et sociaux
-  'Translation needed',
+  'Santé et médical',
   'Éducation et formation',
   'Administration publique',
-  'Translation needed',
+  'Défense et sécurité',
   'Associations et ONG',
   
   // Secteurs créatifs
-  'Translation needed',
+  'Médias et divertissement',
   'Arts et culture',
   'Sport et loisirs',
   
   // Autres
   'Agriculture',
   'Construction et BTP',
-  'Translation needed',
-  'Translation needed',
+  'Environnement et développement durable',
+  'Recherche et développement',
   'Autre'
 ] as const;
 

@@ -51,7 +51,7 @@ export function confirmDestructiveAction(actionName: string, consequences?: stri
     message += `\n\n${consequences}`;
   }
   
-  message += 'Translation needed';
+  message += 'Êtes-vous sûr de vouloir continuer ?';
   
   return confirm(message);
 }

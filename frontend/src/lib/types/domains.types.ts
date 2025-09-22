@@ -109,7 +109,7 @@ export const INDUSTRIES = [
   'Transportation',
   'Energy',
   'Real Estate',
-  'Translation needed',
+  'Telecommunications',
   'Other'
 ] as const;
 
@@ -176,12 +176,12 @@ export type PackagedOfferingStatus =
  * Constantes pour les statuts d'offres packagées
  */
 export const PACKAGED_OFFERING_STATUSES = [
-  { value: 'draft', label: 'Translation needed', color: 'gray', description: 'Translation needed' },
-  { value: 'review', label: 'Translation needed', color: 'yellow', description: 'Translation needed' },
-  { value: 'active', label: 'Translation needed', color: 'green', description: 'Disponible pour les clients' },
-  { value: 'inactive', label: 'Translation needed', color: 'orange', description: 'Temporairement indisponible' },
-  { value: 'deprecated', label: 'Translation needed', color: 'red', description: 'Translation needed' },
-  { value: 'archived', label: 'Translation needed', color: 'gray', description: 'Translation needed' }
+  { value: 'draft', label: 'Brouillon', color: 'gray', description: 'En cours de création/modification' },
+  { value: 'review', label: 'En révision', color: 'yellow', description: 'Prêt pour validation' },
+  { value: 'active', label: 'Actif', color: 'green', description: 'Disponible pour les clients' },
+  { value: 'inactive', label: 'Inactif', color: 'orange', description: 'Temporairement indisponible' },
+  { value: 'deprecated', label: 'Déprécié', color: 'red', description: 'Remplacé par une nouvelle version' },
+  { value: 'archived', label: 'Archivé', color: 'gray', description: 'Conservé pour historique' }
 ] as const;
 
 export interface PackagedOffering extends BaseEntity {
@@ -232,17 +232,17 @@ export const PACKAGED_OFFERING_CATEGORIES = [
   { value: 'migration', label: 'Migration' },
   { value: 'modernization', label: 'Modernisation' },
   { value: 'analytics', label: 'Analytics & Data' },
-  { value: 'security', label: 'Translation needed' },
+  { value: 'security', label: 'Sécurité' },
   { value: 'devops', label: 'DevOps & CI/CD' },
   { value: 'ai-ml', label: 'Intelligence Artificielle & ML' },
   { value: 'infrastructure', label: 'Infrastructure' },
   { value: 'containers', label: 'Conteneurs & Kubernetes' },
   { value: 'serverless', label: 'Serverless' },
-  { value: 'networking', label: 'Translation needed' },
-  { value: 'monitoring', label: 'Translation needed' },
+  { value: 'networking', label: 'Réseau' },
+  { value: 'monitoring', label: 'Surveillance & Monitoring' },
   { value: 'backup-dr', label: 'Sauvegarde & Reprise d\'activité' },
-  { value: 'cost-optimization', label: 'Translation needed' },
-  { value: 'compliance', label: 'Translation needed' },
+  { value: 'cost-optimization', label: 'Optimisation des coûts' },
+  { value: 'compliance', label: 'Conformité & Gouvernance' },
   { value: 'training', label: 'Formation & Accompagnement' }
 ] as const;
 
@@ -421,7 +421,7 @@ export const AVAILABLE_DESIGNATIONS: Record<APNDesignationType, string[]> = {
     'Advertising & Marketing Technology Competency',
     'Smart Cities Competency',
     'Industrial Software Competency',
-    'Translation needed',
+    'Financial Services Competency',
     'Healthcare Competency',
     'Education Competency',
     'Retail Competency',
@@ -433,14 +433,14 @@ export const AVAILABLE_DESIGNATIONS: Record<APNDesignationType, string[]> = {
     'Life Sciences Competency'
   ],
   'Service Delivery': [
-    'Translation needed',
-    'Translation needed',
-    'Translation needed',
-    'Translation needed',
-    'Translation needed',
-    'Translation needed',
-    'Translation needed',
-    'Translation needed'
+    'AWS Migration Services',
+    'AWS Modernization Services',
+    'AWS Data & Analytics Services',
+    'AWS Security Services',
+    'AWS DevOps Services',
+    'AWS Machine Learning Services',
+    'AWS Infrastructure Services',
+    'AWS Application Services'
   ],
   'Service Ready': [
     'Well-Architected Review',
@@ -450,7 +450,7 @@ export const AVAILABLE_DESIGNATIONS: Record<APNDesignationType, string[]> = {
     'Performance Efficiency Assessment'
   ],
   'MSP': [
-    'Translation needed'
+    'AWS Managed Service Provider'
   ]
 };
 
@@ -557,10 +557,10 @@ export interface CVP extends BaseEntity {
  * Constantes pour les statuts de CVP
  */
 export const CVP_STATUSES = [
-  { value: 'draft', label: 'Translation needed', color: 'gray', description: 'Translation needed' },
-  { value: 'active', label: 'Actif', color: 'green', description: 'Translation needed' },
-  { value: 'inactive', label: 'Inactif', color: 'orange', description: 'Translation needed' },
-  { value: 'archived', label: 'Translation needed', color: 'red', description: 'Translation needed' }
+  { value: 'draft', label: 'Brouillon', color: 'gray', description: 'En cours de création' },
+  { value: 'active', label: 'Actif', color: 'green', description: 'CVP active et utilisable' },
+  { value: 'inactive', label: 'Inactif', color: 'orange', description: 'CVP temporairement désactivée' },
+  { value: 'archived', label: 'Archivé', color: 'red', description: 'CVP archivée' }
 ] as const;
 
 /**
@@ -647,7 +647,7 @@ export const WORKING_BACKWARDS_QUESTIONS = [
     value: 'customer',
     label: 'Qui est le client?',
     order: 1,
-    description: 'Translation needed'
+    description: 'Identification du client cible'
   },
   {
     value: 'problem',
@@ -657,7 +657,7 @@ export const WORKING_BACKWARDS_QUESTIONS = [
   },
   {
     value: 'big_idea',
-    label: 'Translation needed',
+    label: 'Quelle est la grande idée ?',
     order: 3,
     description: 'Idée principale'
   },
@@ -665,7 +665,7 @@ export const WORKING_BACKWARDS_QUESTIONS = [
     value: 'validation',
     label: 'Comment est-ce que l\'on sait ce que veut le client ?',
     order: 4,
-    description: 'Translation needed'
+    description: 'Méthodes de validation des besoins client'
   },
   {
     value: 'experience',
@@ -793,7 +793,7 @@ export interface SwotExportRequest {
 export const SWOT_CATEGORIES: { value: SwotCategory; label: string; color: string }[] = [
   { value: 'strengths', label: 'Forces', color: '#10B981' },
   { value: 'weaknesses', label: 'Faiblesses', color: '#EF4444' },
-  { value: 'opportunities', label: 'Translation needed', color: '#3B82F6' },
+  { value: 'opportunities', label: 'Opportunités', color: '#3B82F6' },
   { value: 'threats', label: 'Risques', color: '#F59E0B' }
 ];
 

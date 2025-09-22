@@ -20,7 +20,7 @@ export type ActionType =
  * Configuration d'une action individuelle
  */
 export interface ActionConfig {
-  /** Type d'Translation needed' + icône et les couleurs */
+  /** Type d'action qui détermine l'icône et les couleurs */
   type: ActionType;
   /** Texte affiché dans le tooltip */
   tooltip: string;

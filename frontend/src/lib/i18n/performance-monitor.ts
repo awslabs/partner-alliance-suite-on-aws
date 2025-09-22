@@ -204,14 +204,14 @@ export class I18nPerformanceMonitor {
       thresholdViolations.push(
         `Temps de changement de langue trop élevé: ${summary.averageLanguageSwitchTime.toFixed(2)}ms > ${this.thresholds.maxLanguageSwitchTime}ms`
       );
-      recommendations.push('Translation needed');
+      recommendations.push('Optimiser le temps de changement de langue');
     }
 
     if (summary.averageTranslationLoadTime > this.thresholds.maxTranslationLoadTime) {
       thresholdViolations.push(
         `Temps de chargement des traductions trop élevé: ${summary.averageTranslationLoadTime.toFixed(2)}ms > ${this.thresholds.maxTranslationLoadTime}ms`
       );
-      recommendations.push('Translation needed');
+      recommendations.push('Optimiser le chargement des traductions');
     }
 
     if (summary.averageComponentRenderTime > this.thresholds.maxComponentRenderTime) {
@@ -225,7 +225,7 @@ export class I18nPerformanceMonitor {
       thresholdViolations.push(
         `Taux de hit du cache trop faible: ${summary.cacheHitRate.toFixed(2)}% < ${this.thresholds.minCacheHitRate}%`
       );
-      recommendations.push('Translation needed');
+      recommendations.push('Améliorer la stratégie de cache');
     }
 
     if (summary.errorRate > this.thresholds.maxErrorRate) {
@@ -236,7 +236,7 @@ export class I18nPerformanceMonitor {
     }
 
     if (summary.memoryTrend === 'increasing') {
-      recommendations.push('Translation needed');
+      recommendations.push('Surveiller l\'utilisation mémoire croissante');
     }
 
     return {
