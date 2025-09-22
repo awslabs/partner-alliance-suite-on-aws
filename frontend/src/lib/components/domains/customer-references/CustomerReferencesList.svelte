@@ -140,9 +140,7 @@
               {$_("domains.customerReferences.messages.noReferences")}
             </h1>
             <p class="py-6 text-base-content/70">
-              {$_(
-                "forms.domainsCustomerreferencesMessagesNoreferencesdescription",
-              )}
+              {$_("domains.customerReferences.messages.noReferencesDescription")}
             </p>
             <a
               href="/dashboard/customer-references/create"
@@ -167,24 +165,12 @@
               >
               <th>{$_("domains.customerReferences.list.headers.contact")}</th>
               <th>{$_("domains.customerReferences.list.headers.industry")}</th>
-              <th
-                >{$_(
-                  "common.domainsCustomerreferencesListHeadersAwsservices",
-                )}</th
-              >
+              <th>{$_("domains.customerReferences.list.headers.awsServices")}</th>
               <th>{$_("domains.customerReferences.list.headers.status")}</th>
               <th>{$_("domains.customerReferences.list.headers.visibility")}</th
               >
-              <th
-                >{$_(
-                  "forms.domainsCustomerreferencesListHeadersPublisheddate",
-                )}</th
-              >
-              <th
-                >{$_(
-                  "forms.domainsCustomerreferencesListHeadersCreateddate",
-                )}</th
-              >
+              <th>{$_("domains.customerReferences.list.headers.publishedDate")}</th>
+              <th>{$_("domains.customerReferences.list.headers.createdDate")}</th>
               <th>{$_("domains.customerReferences.list.headers.actions")}</th>
             </tr>
           </thead>

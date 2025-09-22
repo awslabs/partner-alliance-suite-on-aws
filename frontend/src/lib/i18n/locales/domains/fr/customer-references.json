@@ -9,6 +9,28 @@
   "title": "Références Clients",
   "create": "Nouvelle Référence",
   "edit": "Modifier la Référence",
+  "detail": {
+    "subtitle": "Gérez et mettez en valeur vos témoignages clients et références"
+  },
+  "list": {
+    "createReference": "Créer une Référence",
+    "headers": {
+      "companyProject": "Entreprise / Projet",
+      "contact": "Contact",
+      "industry": "Industrie",
+      "awsServices": "Services AWS",
+      "status": "Statut",
+      "visibility": "Visibilité",
+      "publishedDate": "Date de Publication",
+      "createdDate": "Date de Création",
+      "actions": "Actions"
+    },
+    "visibility": {
+      "public": "Public",
+      "private": "Privé"
+    },
+    "dateNotDefined": "Non définie"
+  },
   "fields": {
     "clientName": "Nom du Client",
     "contactName": "Nom du Contact",

@@ -9,6 +9,28 @@
   "title": "Customer References",
   "create": "New Reference",
   "edit": "Edit Reference",
+  "detail": {
+    "subtitle": "Manage and showcase your customer success stories and references"
+  },
+  "list": {
+    "createReference": "Create Reference",
+    "headers": {
+      "companyProject": "Company / Project",
+      "contact": "Contact",
+      "industry": "Industry",
+      "awsServices": "AWS Services",
+      "status": "Status",
+      "visibility": "Visibility",
+      "publishedDate": "Published Date",
+      "createdDate": "Created Date",
+      "actions": "Actions"
+    },
+    "visibility": {
+      "public": "Public",
+      "private": "Private"
+    },
+    "dateNotDefined": "Not defined"
+  },
   "fields": {
     "clientName": "Client Name",
     "contactName": "Contact Name",
