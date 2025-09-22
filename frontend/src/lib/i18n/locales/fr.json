@@ -851,6 +851,7 @@
       "swot": "SWOT"
     },
     "breadcrumbs": {
+      "home": "Accueil",
       "dashboard": "Tableau de bord",
       "detail": "Détail",
       "edit": "Modifier",

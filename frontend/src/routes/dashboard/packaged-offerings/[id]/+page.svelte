@@ -64,7 +64,7 @@
 
   // Configuration du breadcrumb dynamique
   $: breadcrumbItems = [
-    { label: 'Dashboard', href: '/dashboard' },
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
     { label: translate('common.offresPackagees'), href: '/dashboard/packaged-offerings' },
     { label: $currentPackagedOffering?.name || translate('common.detail') }
   ];

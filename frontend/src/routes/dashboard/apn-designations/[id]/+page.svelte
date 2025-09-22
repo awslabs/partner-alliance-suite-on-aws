@@ -17,6 +17,7 @@
   import { createDetailActions } from "$lib/components/ui/ActionBar/contexts";
   import { logger } from "$lib/utils/logger";
   import { t } from "$lib/i18n";
+    import { _ } from "svelte-i18n";
 
   // État local
   let designation: APNDesignation | null = null;
@@ -113,7 +114,7 @@
 
   // Configuration du breadcrumb
   $: breadcrumbItems = [
-    { label: "Dashboard", href: "/dashboard" },
+    { label: $_("navigation.breadcrumbs.dashboard"), href: "/dashboard" },
     {
       label: $t("common.designationsApn"),
       href: "/dashboard/apn-designations",

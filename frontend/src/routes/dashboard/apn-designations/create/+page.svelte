@@ -12,6 +12,8 @@
   import Icon from "$lib/components/ui/Icon.svelte";
   import { logger } from "$lib/utils/logger";
   import { _ } from "$lib/i18n";
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createEditActions } from '$lib/components/ui/ActionBar/actions.js';
 
   // État local
   let error: string | null = null;
@@ -45,6 +47,22 @@
     goto("/dashboard/apn-designations");
   }
 
+  // Configuration des actions et breadcrumbs
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
+
+  // Actions pour la barre d'actions - contexte édition simple
+  $: actions = createEditActions(handleCancel, () => {
+    // La sauvegarde se fait automatiquement via le formulaire
+  });
+
+  // Configuration du breadcrumb
+  $: breadcrumbItems = [
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
+    { label: $_('domains.apnDesignations.title'), href: '/dashboard/apn-designations' },
+    { label: $_('domains.apnDesignations.create') }
+  ];
+
   // Auto-generated variable declarations to fix TypeScript errors
   let loading: boolean = false;
 </script>
@@ -59,29 +77,12 @@
   />
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li>
-          <a href="/dashboard">{$_("navigation.breadcrumbs.dashboard")}</a>
-        </li>
-        <li>
-          <a href="/dashboard/apn-designations"
-            >{$_("domains.apnDesignations.title")}</a
-          >
-        </li>
-        <li>{$_("domains.apnDesignations.create")}</li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      {$_("domains.apnDesignations.create.title")}
-    </h1>
-    <h2 class="text-lg text-base-content/70 mt-2">
-      {$_("domains.apnDesignations.create.subtitle")}
-    </h2>
-  </div>
-</header>
+<PageHeader 
+  title={$_("domains.apnDesignations.create.title")}
+  subtitle={$_("domains.apnDesignations.create.subtitle")}
+  {actions}
+  {breadcrumbItems}
+/>
 
 <main>
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">

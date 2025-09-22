@@ -26,7 +26,7 @@
 
   // Breadcrumb
   const breadcrumbItems = [
-    { label: "Dashboard", href: "/dashboard" },
+    { label: $_("navigation.breadcrumbs.dashboard"), href: "/dashboard" },
     { label: $t("common.monEntreprise"), href: "/dashboard/enterprise" },
     { label: $_("common.actions.edit"), href: "/dashboard/enterprise/edit" },
   ];

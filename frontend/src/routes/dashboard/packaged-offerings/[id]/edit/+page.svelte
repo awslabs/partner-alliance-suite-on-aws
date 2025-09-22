@@ -81,7 +81,7 @@
 
   // Configuration du breadcrumb
   $: breadcrumbItems = [
-    { label: 'Dashboard', href: '/dashboard' },
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
     { label: translate('common.offresPackagees'), href: '/dashboard/packaged-offerings' },
     ...($currentPackagedOffering ? [
       { label: $currentPackagedOffering.name, href: `/dashboard/packaged-offerings/${$currentPackagedOffering.id}` }

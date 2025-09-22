@@ -153,13 +153,13 @@
     subtitle={returnContext ? translate('domains.modificationDansLeContexteDuBusinessPlan') : 'Édition avec sauvegarde manuelle'}
     {actions}
     breadcrumbItems={returnContext ? [
-      { label: 'Dashboard', href: '/dashboard' },
+      { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
       { label: translate('navigation.plan.businessPlans'), href: '/dashboard/business-plan' },
       { label: businessPlanName, href: `/dashboard/business-plan/${returnContext.businessPlanId}` },
       { label: translate('navigation.plan.matrix'), href: `/dashboard/business-plan/${returnContext.businessPlanId}?tab=matrix` },
       { label: translate('common.actions.edit') }
     ] : [
-      { label: 'Dashboard', href: '/dashboard' },
+      { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
       { label: translate('domains.matricesDeSolutions'), href: '/dashboard/matrix' },
       { label: $currentMatrix.name, href: `/dashboard/matrix/${$currentMatrix.id}` },
       { label: translate('navigation.breadcrumbs.edit') }

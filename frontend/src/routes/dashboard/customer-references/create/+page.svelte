@@ -4,6 +4,8 @@
   import { customerReferencesActions } from "$lib/stores/customer-references";
   import type { CreateCustomerReferenceRequest } from "$lib/types/domains.types";
   import { _ } from '$lib/i18n';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createEditActions } from '$lib/components/ui/ActionBar/actions.js';
 
   let loading: boolean = false;
   let error: string | null = null;
@@ -36,32 +38,33 @@
     goto("/dashboard/customer-references");
   };
 
+  // Configuration des actions et breadcrumbs
+  let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
 
+  // Actions pour la barre d'actions - contexte édition simple
+  $: actions = createEditActions(handleCancel, () => {
+    // La sauvegarde se fait automatiquement via le formulaire
+  });
+
+  // Configuration du breadcrumb
+  $: breadcrumbItems = [
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
+    { label: $_('domains.customerReferences.title'), href: '/dashboard/customer-references' },
+    { label: $_('domains.customerReferences.create') }
+  ];
 </script>
 
 <svelte:head>
   <title>{$_('domains.customerReferences.create.title')} - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">{$_('navigation.breadcrumbs.dashboard')}</a></li>
-        <li>
-          <a href="/dashboard/customer-references">{$_('domains.customerReferences.title')}</a>
-        </li>
-        <li>{$_('domains.customerReferences.create')}</li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      {$_('domains.customerReferences.create.title')}
-    </h1>
-    <h2 class="text-lg text-base-content/70 mt-2">
-      {$_('domains.customerReferences.create.subtitle')}
-    </h2>
-  </div>
-</header>
+<PageHeader 
+  title={$_('domains.customerReferences.create.title')}
+  subtitle={$_('domains.customerReferences.create.subtitle')}
+  {actions}
+  {breadcrumbItems}
+/>
 <main>
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
 

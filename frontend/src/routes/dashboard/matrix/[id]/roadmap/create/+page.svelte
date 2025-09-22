@@ -113,7 +113,7 @@
 
   // Breadcrumb items
   $: breadcrumbItems = [
-    { label: "Dashboard", href: "/dashboard" },
+    { label: $_("navigation.breadcrumbs.dashboard"), href: "/dashboard" },
     { label: $_("domains.matricesDeSolutions"), href: "/dashboard/matrix" },
     {
       label: matrix?.name || $_("navigation.plan.matrix"),

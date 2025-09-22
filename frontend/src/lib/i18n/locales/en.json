@@ -832,6 +832,7 @@
       "swot": "SWOT"
     },
     "breadcrumbs": {
+      "home": "Home",
       "dashboard": "Dashboard",
       "detail": "Detail",
       "edit": "Edit",

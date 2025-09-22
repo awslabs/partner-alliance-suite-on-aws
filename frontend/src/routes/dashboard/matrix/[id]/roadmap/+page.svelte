@@ -54,7 +54,7 @@
 
   // Breadcrumb items
   $: breadcrumbItems = [
-    { label: 'Dashboard', href: '/dashboard' },
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
     { label: translate('domains.matricesDeSolutions'), href: '/dashboard/matrix' },
     { label: $currentMatrix?.name || translate('navigation.plan.matrix'), href: `/dashboard/matrix/${matrixId}` },
     { label: translate('domains.roadmap') }

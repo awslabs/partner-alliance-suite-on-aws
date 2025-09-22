@@ -10,6 +10,8 @@
   } from '$lib/stores/cvp';
   import type { UpdateCVPRequest } from '$lib/types/domains.types';
   import { _ } from '$lib/i18n';
+  import PageHeader from '$lib/components/ui/PageHeader.svelte';
+  import { createEditActions } from '$lib/components/ui/ActionBar/actions.js';
 
   $: cvpId = $page.params.id;
 
@@ -55,8 +57,22 @@
 
 
 
-  // Auto-generated variable declarations to fix TypeScript errors
+  // Configuration des actions et breadcrumbs
   let actions: any[] = [];
+  let breadcrumbItems: any[] = [];
+
+  // Actions pour la barre d'actions - contexte édition simple
+  $: actions = createEditActions(handleCancel, () => {
+    // La sauvegarde se fait automatiquement via le formulaire
+  });
+
+  // Configuration du breadcrumb
+  $: breadcrumbItems = [
+    { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
+    { label: $_('navigation.plan.cvp'), href: '/dashboard/cvp' },
+    ...$selectedCVP ? [{ label: $selectedCVP.title, href: `/dashboard/cvp/${$selectedCVP.id}` }] : [],
+    { label: $_('domains.cvp.edit.title') }
+  ];
 </script>
 
 <svelte:head>
@@ -65,28 +81,12 @@
   </title>
 </svelte:head>
 
-<header class="bg-white shadow-sm">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <div class="breadcrumbs text-sm">
-      <ul>
-        <li><a href="/dashboard">{$_('navigation.breadcrumbs.dashboard')}</a></li>
-        <li>
-          <a href="/dashboard/cvp">{$_('navigation.plan.cvp')}</a>
-        </li>
-        {#if $selectedCVP}
-          <li><a href={`/dashboard/cvp/${$selectedCVP.id}`}>{$selectedCVP.title}</a></li>
-        {/if}
-        <li>{$_('domains.cvp.edit.title')}</li>
-      </ul>
-    </div>
-    <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-      {$selectedCVP ? $_('domains.cvp.edit.titleWithName').replace('{name}', $selectedCVP.title) : $_('domains.cvp.edit.title')}
-    </h1>
-    <h2 class="text-lg text-base-content/70 mt-2">
-      {$_('domains.cvp.edit.subtitle')}
-    </h2>
-  </div>
-</header>
+<PageHeader 
+  title={$selectedCVP ? $_('domains.cvp.edit.titleWithName').replace('{name}', $selectedCVP.title) : $_('domains.cvp.edit.title')}
+  subtitle={$_('domains.cvp.edit.subtitle')}
+  {actions}
+  {breadcrumbItems}
+/>
 <main>
   <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
 

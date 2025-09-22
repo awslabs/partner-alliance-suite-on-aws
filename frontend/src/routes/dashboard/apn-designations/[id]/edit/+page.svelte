@@ -122,7 +122,7 @@
 
   // Configuration du breadcrumb
   $: breadcrumbItems = [
-    { label: "Dashboard", href: "/dashboard" },
+    { label: $_("navigation.breadcrumbs.dashboard"), href: "/dashboard" },
     {
       label: $_("common.designationsApn"),
       href: "/dashboard/apn-designations",

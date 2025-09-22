@@ -564,7 +564,7 @@
 
     if (returnTo === "business-plan" && businessPlanId) {
       return [
-        { label: "Dashboard", href: "/dashboard" },
+        { label: $_("navigation.breadcrumbs.dashboard"), href: "/dashboard" },
         {
           label: $_("navigation.plan.businessPlans"),
           href: "/dashboard/business-plan",
@@ -581,7 +581,7 @@
       ];
     } else {
       return [
-        { label: "Dashboard", href: "/dashboard" },
+        { label: $_("navigation.breadcrumbs.dashboard"), href: "/dashboard" },
         { label: $_("domains.matricesDeSolutions"), href: "/dashboard/matrix" },
         {
           label: $currentMatrix?.name || $_("navigation.plan.matrix"),
