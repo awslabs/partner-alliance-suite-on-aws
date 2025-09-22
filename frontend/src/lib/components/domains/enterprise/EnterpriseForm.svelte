@@ -26,6 +26,7 @@
   import { enterpriseAIService } from "$lib/services/enterprise-ai.service";
   import { _ } from "$lib/i18n";
   import { t } from "$lib/i18n";
+  import { translateCharacterCount } from "$lib/utils/translation-fix";
 
   // Props
   export let mode: EnterpriseFormMode = "create";
@@ -844,7 +845,10 @@
           </div>
           <div class="label">
             <span class="label-text-alt">
-              {$_("domains.enterprise.form.characterCount", { current: formState.description.length, max: ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH })}
+              {translateCharacterCount(
+                formState?.description?.length ?? 0, 
+                ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH
+              )}
             </span>
             {#if formState.errors.description}
               <span class="label-text-alt text-error"
@@ -887,7 +891,10 @@
           </div>
           <div class="label">
             <span class="label-text-alt">
-              {$_("domains.enterprise.form.characterCount", { current: formState?.strategy.length || 0, max: ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH })}
+              {translateCharacterCount(
+                formState?.strategy?.length ?? 0, 
+                ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH
+              )}
             </span>
             {#if formState.errors.strategy}
               <span class="label-text-alt text-error"

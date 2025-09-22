@@ -14,6 +14,7 @@
   } from "$lib/types/enterprise.types";
   import { ENTERPRISE_SIZES } from "$lib/types/enterprise.types";
   import { _ } from "$lib/i18n";
+  import { translateCompletion, translateEmployeeCount } from "$lib/utils/translation-fix";
 
   // Props
   export let enterprise: Enterprise;
@@ -34,11 +35,16 @@
   /**
    * Calculer les statistiques de complétude
    */
-  function getCompletionStats(enterprise: Enterprise): {
+  function getCompletionStats(enterprise: Enterprise | null): {
     filled: number;
     total: number;
     percentage: number;
   } {
+    // Protection contre les données nulles ou undefined
+    if (!enterprise) {
+      return { filled: 0, total: 9, percentage: 0 };
+    }
+
     const fields = [
       "name",
       "sector",
@@ -94,15 +100,14 @@
    * Formater le nombre d'employés
    */
   function formatEmployeeCount(count: number | undefined): string {
-    if (count === null || count === undefined) {
+    if (count === null || count === undefined || isNaN(count)) {
       return $_("domains.enterprise.formatting.employees.notSpecified");
     }
 
-    if (count === 1) {
-      return $_("domains.enterprise.formatting.employees.single", { count });
-    } else {
-      return $_("domains.enterprise.formatting.employees.plural", { count: count.toLocaleString() });
-    }
+    // S'assurer que count est un nombre valide
+    const validCount = Math.max(0, Math.floor(count));
+
+    return translateEmployeeCount(validCount);
   }
 
   /**
@@ -248,7 +253,7 @@
       </div>
 
       <p class="text-sm text-base-content/70">
-        {$_("domains.enterprise.details.completion.fieldsCompleted", { filled: completionStats.filled, total: completionStats.total })}
+        {translateCompletion(completionStats?.filled ?? 0, completionStats?.total ?? 0)}
       </p>
 
       <!-- Indicateur IA -->
