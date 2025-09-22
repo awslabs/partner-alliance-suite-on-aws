@@ -130,11 +130,44 @@ export class AuthStack extends cdk.Stack {
     // S'assurer que le UserPoolClient est créé après le ResourceServer
     this.userPoolClient.node.addDependency(resourceServer);
 
-    // Personnalisation de l'interface utilisateur Cognito
+    // Personnalisation de l'interface utilisateur Cognito pour correspondre au design de l'application
     const uiCustomization = new cognito.CfnUserPoolUICustomizationAttachment(this, 'UserPoolUICustomization', {
       userPoolId: this.userPool.userPoolId,
       clientId: this.userPoolClient.userPoolClientId,
-      css: `.banner-customizable { background-color: #3b82f6; color: white; padding: 20px; text-align: center; } .label-customizable { color: #1f2937; font-weight: 600; } .textDescription-customizable { color: #6b7280; } .submitButton-customizable { background-color: #3b82f6; border-color: #3b82f6; border-radius: 6px; font-weight: 500; } .submitButton-customizable:hover { background-color: #2563eb; } .redirect-customizable { display: none; }`
+      css: `
+        .label-customizable {
+          color: #374151;
+          font-weight: 500;
+          font-size: 14px;
+        }
+        
+        .submitButton-customizable {
+          background-color: #3b82f6;
+          border: 1px solid #3b82f6;
+          border-radius: 8px;
+          color: white;
+          font-weight: 500;
+          font-size: 16px;
+          padding: 12px 24px;
+          width: 100%;
+          margin-top: 16px;
+        }
+        
+        .submitButton-customizable:hover {
+          background-color: #2563eb;
+          border-color: #2563eb;
+        }
+        
+        .textDescription-customizable {
+          color: #6b7280;
+          text-align: center;
+          font-size: 16px;
+        }
+        
+        .redirect-customizable {
+          display: none;
+        }
+      `
     });
 
     // S'assurer que la personnalisation UI est créée après le domaine

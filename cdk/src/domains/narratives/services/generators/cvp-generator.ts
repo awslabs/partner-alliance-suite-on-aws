@@ -204,7 +204,6 @@ export class CVPGenerator extends BaseNarrativeGenerator {
       '- Exploiter les opportunites pour quantifier le potentiel marche\n' +
       '- Gerer les risques avec des strategies d\'attenuation\n\n';
   }
-  }
 
 
 
