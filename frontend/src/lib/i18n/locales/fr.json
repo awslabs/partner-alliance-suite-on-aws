@@ -437,9 +437,9 @@
     "exportVeuillezReessayer": "export. Veuillez réessayer.",
     "prive": "Privé",
     "decrivezLeProjetEtLesSolutionsMisesEnPlaceMinimum10Caracteres": "Décrivez le projet et les solutions mises en place... (minimum 10 caractères)",
-    "domainsCustomerreferencesListHeadersAwsservices": "domains.customerReferences.list.headers.awsServices",
-    "domainsCustomerreferencesListNocontact": "domains.customerReferences.list.noContact",
-    "domainsCustomerreferencesListMoreservices": "domains.customerReferences.list.moreServices",
+    "domainsCustomerreferencesListHeadersAwsservices": "Services AWS",
+    "domainsCustomerreferencesListNocontact": "Aucun contact",
+    "domainsCustomerreferencesListMoreservices": "Plus de services",
     "prePeuplerAvecL": "Pré-peupler avec l\\",
     "prePeuplementIaNonDisponible": "Pré-peuplement IA non disponible",
     "saisissezAuMoins2CaracteresPourUtiliserL": "Saisissez au moins 2 caractères pour utiliser l\\",
@@ -910,7 +910,166 @@
         },
         "customerReferences": {
           "title": "Références Clients",
-          "description": "Gérez vos références clients et témoignages"
+          "description": "Gérez vos références clients et témoignages",
+          "create": "Nouvelle Référence",
+          "edit": "Modifier la Référence",
+          "detail": {
+            "title": "Détails de la Référence Client",
+            "subtitle": "Gérez et mettez en valeur vos témoignages clients et références",
+            "editTitle": "Modifier {name}",
+            "editSubtitle": "Mettre à jour les informations de la référence client"
+          },
+          "create": {
+            "title": "Créer une Référence Client",
+            "subtitle": "Ajouter une nouvelle histoire de succès client"
+          },
+          "list": {
+            "createReference": "Créer une Référence",
+            "titleNotSpecified": "Non spécifié",
+            "headers": {
+              "companyProject": "Entreprise / Projet",
+              "contact": "Contact",
+              "industry": "Industrie",
+              "awsServices": "Services AWS",
+              "status": "Statut",
+              "visibility": "Visibilité",
+              "publishedDate": "Date de Publication",
+              "createdDate": "Date de Création",
+              "actions": "Actions"
+            },
+            "visibility": {
+              "public": "Public",
+              "private": "Privé"
+            },
+            "dateNotDefined": "Non définie"
+          },
+          "fields": {
+            "clientName": "Nom du Client",
+            "contactName": "Nom du Contact",
+            "contactEmail": "Email du Contact",
+            "contactPhone": "Téléphone du Contact",
+            "company": "Entreprise",
+            "industry": "Industrie",
+            "region": "Région",
+            "country": "Pays",
+            "projectName": "Nom du Projet",
+            "projectDescription": "Description du Projet",
+            "solution": "Solution Fournie",
+            "services": "Services Fournis",
+            "technologies": "Technologies Utilisées",
+            "startDate": "Date de Début",
+            "endDate": "Date de Fin",
+            "projectValue": "Valeur du Projet",
+            "status": "Statut",
+            "testimonial": "Témoignage",
+            "caseStudy": "Étude de Cas",
+            "publicReference": "Référence Publique",
+            "logo": "Logo",
+            "website": "Site Web",
+            "linkedinProfile": "Profil LinkedIn",
+            "contactPerson": "Personne de Contact",
+            "contactTitle": "Titre/Poste",
+            "outcomes": "Résultats Obtenus",
+            "tags": "Tags",
+            "isPublic": "Référence Publique",
+            "publishedDate": "Date de Publication",
+            "logoUrl": "URL du Logo",
+            "caseStudyUrl": "URL de l'Étude de Cas"
+          },
+          "form": {
+            "sections": {
+              "companyInfo": "Informations de l'Entreprise",
+              "contactInfo": "Informations de Contact"
+            },
+            "labels": {
+              "selectIndustry": "Sélectionner une industrie",
+              "contactOptional": "Les informations de contact sont optionnelles mais recommandées pour de meilleures références"
+            },
+            "placeholders": {
+              "clientName": "Saisir le nom du client",
+              "logoUrl": "https://exemple.com/logo.png",
+              "caseStudyUrl": "https://exemple.com/etude-de-cas"
+            },
+            "actions": {
+              "create": "Créer la Référence",
+              "update": "Mettre à Jour la Référence",
+              "cancel": "Annuler"
+            },
+            "validation": {
+              "clientNameRequired": "Le nom du client est requis",
+              "projectNameRequired": "Le nom du projet est requis",
+              "descriptionRequired": "La description est requise",
+              "descriptionMinLength": "La description doit contenir au moins 10 caractères",
+              "descriptionMaxLength": "La description ne doit pas dépasser 2000 caractères",
+              "industryRequired": "L'industrie est requise",
+              "regionRequired": "La région est requise",
+              "statusRequired": "Le statut est requis",
+              "servicesRequired": "Au moins un service AWS doit être sélectionné",
+              "outcomesRequired": "Au moins un résultat doit être spécifié",
+              "logoUrlInvalid": "L'URL du logo est invalide",
+              "caseStudyUrlInvalid": "L'URL de l'étude de cas est invalide",
+              "contactEmailRequired": "L'email de contact est requis",
+              "contactEmailInvalid": "L'email de contact est invalide",
+              "contactTitleRequired": "Le titre de contact est requis"
+            }
+          },
+          "status": {
+            "active": "Actif",
+            "completed": "Terminé",
+            "ongoing": "En cours",
+            "paused": "En pause",
+            "cancelled": "Annulé",
+            "inactive": "Inactif",
+            "pending": "En attente",
+            "archived": "Archivé"
+          },
+          "regions": {
+            "northAmerica": "Amérique du Nord",
+            "europe": "Europe",
+            "asiaPacific": "Asie-Pacifique",
+            "latinAmerica": "Amérique Latine",
+            "middleEast": "Moyen-Orient",
+            "africa": "Afrique",
+            "global": "Global"
+          },
+          "industries": {
+            "technology": "Technologie",
+            "finance": "Finance",
+            "healthcare": "Santé",
+            "ecommerce": "E-commerce",
+            "education": "Éducation",
+            "media": "Média",
+            "automotive": "Automobile",
+            "energy": "Énergie",
+            "telecommunications": "Télécommunications",
+            "government": "Gouvernement",
+            "retail": "Retail",
+            "manufacturing": "Manufacturing",
+            "realEstate": "Immobilier",
+            "transport": "Transport",
+            "agriculture": "Agriculture",
+            "other": "Autre"
+          },
+          "messages": {
+            "createSuccess": "Référence créée avec succès",
+            "updateSuccess": "Référence mise à jour avec succès",
+            "deleteSuccess": "Référence supprimée avec succès",
+            "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cette référence ?",
+            "deleteConfirmWithName": "Êtes-vous sûr de vouloir supprimer la référence client \"{name}\" ?\\n\\nCette action est irréversible.",
+            "noReferences": "Aucune référence trouvée",
+            "noReferencesDescription": "Commencez par créer votre première référence client.",
+            "loadingReferences": "Chargement des références clients...",
+            "loadingReference": "Chargement de la référence client...",
+            "savingReference": "Sauvegarde de la référence...",
+            "exportSuccess": "Références exportées avec succès",
+            "notFound": "Référence client non trouvée",
+            "notFoundDescription": "La référence client demandée n'existe pas ou a été supprimée.",
+            "loadingError": "Erreur de chargement",
+            "createError": "Erreur lors de la création de la référence client",
+            "updateError": "Erreur lors de la mise à jour de la référence client",
+            "deleteError": "Erreur lors de la suppression de la référence client",
+            "retry": "Réessayer"
+          }
         },
         "packagedOfferings": {
           "title": "Offres Packagées",
@@ -1126,7 +1285,172 @@
     "cvpNarrativeEnrichieAvecLeContexteDeTechcorpSolutions": "CVP narrative enrichie avec le contexte de TechCorp Solutions",
     "businessPlanCreation": "Business Plan Creation",
     "cvpCreation": "CVP Creation",
-    "validCvpUrl": "valid CVP URL"
+    "validCvpUrl": "valid CVP URL",
+    "customerReferences": {
+      "title": "Références Clients",
+      "description": "Gérez vos références clients et témoignages",
+      "create": "Nouvelle Référence",
+      "edit": "Modifier la Référence",
+      "detail": {
+        "title": "Détails de la Référence Client",
+        "subtitle": "Gérez et mettez en valeur vos témoignages clients et références",
+        "editTitle": "Modifier {name}",
+        "editSubtitle": "Mettre à jour les informations de la référence client"
+      },
+      "create": {
+        "title": "Créer une Référence Client",
+        "subtitle": "Ajouter une nouvelle histoire de succès client"
+      },
+      "list": {
+        "createReference": "Créer une Référence",
+        "titleNotSpecified": "Non spécifié",
+        "headers": {
+          "companyProject": "Entreprise / Projet",
+          "contact": "Contact",
+          "industry": "Industrie",
+          "awsServices": "Services AWS",
+          "status": "Statut",
+          "visibility": "Visibilité",
+          "publishedDate": "Date de Publication",
+          "createdDate": "Date de Création",
+          "actions": "Actions"
+        },
+        "visibility": {
+          "public": "Public",
+          "private": "Privé"
+        },
+        "dateNotDefined": "Non définie",
+        "moreServices": "Plus de services",
+        "noContact": "Aucun contact"
+      },
+      "fields": {
+        "clientName": "Nom du Client",
+        "contactName": "Nom du Contact",
+        "contactEmail": "Email du Contact",
+        "contactPhone": "Téléphone du Contact",
+        "company": "Entreprise",
+        "industry": "Industrie",
+        "region": "Région",
+        "country": "Pays",
+        "projectName": "Nom du Projet",
+        "projectDescription": "Description du Projet",
+        "solution": "Solution Fournie",
+        "services": "Services Fournis",
+        "technologies": "Technologies Utilisées",
+        "startDate": "Date de Début",
+        "endDate": "Date de Fin",
+        "projectValue": "Valeur du Projet",
+        "status": "Statut",
+        "testimonial": "Témoignage",
+        "caseStudy": "Étude de Cas",
+        "publicReference": "Référence Publique",
+        "logo": "Logo",
+        "website": "Site Web",
+        "linkedinProfile": "Profil LinkedIn",
+        "contactPerson": "Personne de Contact",
+        "contactTitle": "Titre/Poste",
+        "outcomes": "Résultats Obtenus",
+        "tags": "Tags",
+        "isPublic": "Référence Publique",
+        "publishedDate": "Date de Publication",
+        "logoUrl": "URL du Logo",
+        "caseStudyUrl": "URL de l'Étude de Cas"
+      },
+      "form": {
+        "sections": {
+          "companyInfo": "Informations de l'Entreprise",
+          "contactInfo": "Informations de Contact"
+        },
+        "labels": {
+          "selectIndustry": "Sélectionner une industrie",
+          "contactOptional": "Les informations de contact sont optionnelles mais recommandées pour de meilleures références"
+        },
+        "placeholders": {
+          "clientName": "Saisir le nom du client",
+          "logoUrl": "https://exemple.com/logo.png",
+          "caseStudyUrl": "https://exemple.com/etude-de-cas"
+        },
+        "actions": {
+          "create": "Créer la Référence",
+          "update": "Mettre à Jour la Référence",
+          "cancel": "Annuler"
+        },
+        "validation": {
+          "clientNameRequired": "Le nom du client est requis",
+          "projectNameRequired": "Le nom du projet est requis",
+          "descriptionRequired": "La description est requise",
+          "descriptionMinLength": "La description doit contenir au moins 10 caractères",
+          "descriptionMaxLength": "La description ne doit pas dépasser 2000 caractères",
+          "industryRequired": "L'industrie est requise",
+          "regionRequired": "La région est requise",
+          "statusRequired": "Le statut est requis",
+          "servicesRequired": "Au moins un service AWS doit être sélectionné",
+          "outcomesRequired": "Au moins un résultat doit être spécifié",
+          "logoUrlInvalid": "L'URL du logo est invalide",
+          "caseStudyUrlInvalid": "L'URL de l'étude de cas est invalide",
+          "contactEmailRequired": "L'email de contact est requis",
+          "contactEmailInvalid": "L'email de contact est invalide",
+          "contactTitleRequired": "Le titre de contact est requis"
+        }
+      },
+      "status": {
+        "active": "Actif",
+        "completed": "Terminé",
+        "ongoing": "En cours",
+        "paused": "En pause",
+        "cancelled": "Annulé",
+        "inactive": "Inactif",
+        "pending": "En attente",
+        "archived": "Archivé"
+      },
+      "regions": {
+        "northAmerica": "Amérique du Nord",
+        "europe": "Europe",
+        "asiaPacific": "Asie-Pacifique",
+        "latinAmerica": "Amérique Latine",
+        "middleEast": "Moyen-Orient",
+        "africa": "Afrique",
+        "global": "Global"
+      },
+      "industries": {
+        "technology": "Technologie",
+        "finance": "Finance",
+        "healthcare": "Santé",
+        "ecommerce": "E-commerce",
+        "education": "Éducation",
+        "media": "Média",
+        "automotive": "Automobile",
+        "energy": "Énergie",
+        "telecommunications": "Télécommunications",
+        "government": "Gouvernement",
+        "retail": "Retail",
+        "manufacturing": "Manufacturing",
+        "realEstate": "Immobilier",
+        "transport": "Transport",
+        "agriculture": "Agriculture",
+        "other": "Autre"
+      },
+      "messages": {
+        "createSuccess": "Référence créée avec succès",
+        "updateSuccess": "Référence mise à jour avec succès",
+        "deleteSuccess": "Référence supprimée avec succès",
+        "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cette référence ?",
+        "deleteConfirmWithName": "Êtes-vous sûr de vouloir supprimer la référence client \"{name}\" ?\\n\\nCette action est irréversible.",
+        "noReferences": "Aucune référence trouvée",
+        "noReferencesDescription": "Commencez par créer votre première référence client.",
+        "loadingReferences": "Chargement des références clients...",
+        "loadingReference": "Chargement de la référence client...",
+        "savingReference": "Sauvegarde de la référence...",
+        "exportSuccess": "Références exportées avec succès",
+        "notFound": "Référence client non trouvée",
+        "notFoundDescription": "La référence client demandée n'existe pas ou a été supprimée.",
+        "loadingError": "Erreur de chargement",
+        "createError": "Erreur lors de la création de la référence client",
+        "updateError": "Erreur lors de la mise à jour de la référence client",
+        "deleteError": "Erreur lors de la suppression de la référence client",
+        "retry": "Réessayer"
+      }
+    }
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -1576,7 +1900,7 @@
     "leTitreDoitContenirAuMoins3Caracteres": "Le titre doit contenir au moins 3 caractères",
     "leTitreNePeutPasDepasser200Caracteres": "Le titre ne peut pas dépasser 200 caractères",
     "creeLeFormatdateCurrentbusinessplanCreatedatModifieLeFormatdateCurrentbusinessplanUpdatedat": "Créé le {formatDate($currentBusinessPlan.createdAt)} • Modifié le {formatDate($currentBusinessPlan.updatedAt)}",
-    "domainsCustomerreferencesMessagesNotfounddescription": "domains.customerReferences.messages.notFoundDescription",
+    "domainsCustomerreferencesMessagesNotfounddescription": "La référence client demandée n'existe pas ou a été supprimée.",
     "descriptionDuJalon": "Description du jalon...",
     "titreDuSite": "Titre du site",
     "alertAlerttype": "alert {alertType ===",
@@ -1587,9 +1911,9 @@
     "dateDObtentionIfFormdataStatut": ">Date d'obtention{#if formData.statut ===",
     "dateSpanClass": ">Date <span class=",
     "publisheddate": "publishedDate",
-    "domainsCustomerreferencesMessagesNoreferencesdescription": "domains.customerReferences.messages.noReferencesDescription",
-    "domainsCustomerreferencesListHeadersPublisheddate": "domains.customerReferences.list.headers.publishedDate",
-    "domainsCustomerreferencesListHeadersCreateddate": "domains.customerReferences.list.headers.createdDate",
+    "domainsCustomerreferencesMessagesNoreferencesdescription": "Commencez par créer votre première référence client.",
+    "domainsCustomerreferencesListHeadersPublisheddate": "Date de Publication",
+    "domainsCustomerreferencesListHeadersCreateddate": "Date de Création",
     "affairesDoitEtreUnNombrePositif": "affaires doit être un nombre positif",
     "employesDoitEtreUnNombreEntierPositif": "employés doit être un nombre entier positif",
     "leNomNePeutPasDepasser100Caracteres": "Le nom ne peut pas dépasser 100 caractères",

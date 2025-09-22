@@ -29,7 +29,9 @@
       "public": "Public",
       "private": "Privé"
     },
-    "dateNotDefined": "Non définie"
+    "dateNotDefined": "Non définie",
+    "moreServices": "Plus de services",
+    "noContact": "Aucun contact"
   },
   "fields": {
     "clientName": "Nom du Client",
