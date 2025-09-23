@@ -188,6 +188,7 @@ npm run clean-retained-resources  # Clean all AWS retained resources (tables, co
 3. **Building**: Use `npm run build` to verify production builds
 4. **Deployment**: Use CDK deploy commands with appropriate AWS profiles
 5. **Console Management**: Regular cleanup of console logs using root scripts
+6. **Translation Management**: Use ONLY `npm run i18n:*` scripts for all translation operations (see i18n-translation-rules.md)
 
 ## Infrastructure Destruction
 
@@ -254,6 +255,29 @@ The `clean-retained-resources` script handles common deployment conflicts:
 - Provides comprehensive logging and error handling
 
 **Note**: Bedrock inference profiles are AWS-managed resources and cannot be deleted. Deployment errors related to Bedrock profiles typically resolve automatically on retry.
+
+## Translation Management System
+
+### ❌ FORBIDDEN - Direct JSON File Manipulation
+- **NEVER edit** translation JSON files directly (`frontend/src/lib/i18n/locales/*.json`)
+- **NEVER use** `strReplace`, `fsWrite`, or any file tools on translation files
+- **NEVER use** PowerShell or shell commands on translation files
+- **NEVER create** temporary scripts to "fix" translation files
+
+### ✅ REQUIRED - Use Translation Scripts Only
+- **Add translations**: `npm run i18n:add domains.section.key "French text" "English text"`
+- **Update translations**: `npm run i18n:update domains.section.key "New French" "New English"`
+- **Remove translations**: `npm run i18n:remove domains.section.key`
+- **Check coverage**: `npm run i18n:coverage [--lang=fr] [--domain=customerReferences]`
+- **List keys**: `npm run i18n:list [domain]`
+
+### Why This System Exists
+- **Historical failures**: Every manual edit has caused JSON corruption
+- **UTF-8 encoding**: Manual edits corrupt French characters
+- **Data loss**: 1800+ line files reduced to 100 lines by manual errors
+- **Consistency**: Scripts ensure all languages stay synchronized
+
+**See i18n-translation-rules.md for complete guidelines**
 
 ## Development Server Restrictions
 
@@ -552,6 +576,7 @@ export { NewTypeGenerator } from './new-type-generator';
 - **Use template literals with French characters** (causes compilation errors)
 - **Duplicate SWOT or roadmap extraction logic** (use base class methods)
 - **Hardcode prompts** without parameterization
+- **Modify translation JSON files directly** (use `npm run i18n:*` scripts instead - see i18n-translation-rules.md)
 - **Skip error handling** in data extraction
 - **Forget to update the factory** when adding new generators
 
