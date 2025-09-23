@@ -14,7 +14,7 @@ import {
   setLocale,
   getCurrentLocale,
   getAvailableLocales,
-  initI18n,
+  initializeI18nRobust,
   locale,
   translationLoading,
   translationErrors,
@@ -89,7 +89,7 @@ describe('Tests E2E - Système i18n Complet', () => {
 
   beforeAll(async () => {
     // Initialiser le système i18n pour les tests
-    await initI18n();
+    await initializeI18nRobust();
   });
 
   beforeEach(() => {
@@ -119,7 +119,7 @@ describe('Tests E2E - Système i18n Complet', () => {
       });
       localStorageMock.getItem.mockReturnValue(null);
 
-      await initI18n();
+      await initializeI18nRobust();
 
       // Le système devrait détecter l'anglais
       expect(getCurrentLocale()).toBe('en');

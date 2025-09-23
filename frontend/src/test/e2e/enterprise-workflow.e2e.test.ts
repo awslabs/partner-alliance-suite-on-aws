@@ -52,7 +52,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
   const mockEnterpriseData: CreateEnterpriseRequest = {
     name: 'TechCorp Solutions',
     sector: getTranslation('common.technologieEtServicesInformatiques'),
-    size: 'PME',
+    size: '11-250',
     description: getTranslation('common.entrepriseSpecialiseeDansLesSolutionsLogicielles')
   };
 
@@ -60,7 +60,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
     id: 'ent-001',
     name: 'TechCorp Solutions',
     sector: getTranslation('common.technologieEtServicesInformatiques'),
-    size: 'PME',
+    size: '11-250',
     description: getTranslation('common.entrepriseSpecialiseeDansLesSolutionsLogicielles'),
     website: 'https://techcorp-solutions.com',
     revenue: 4500000,
@@ -77,7 +77,7 @@ describe('Enterprise Workflow - End-to-End Tests', () => {
     success: true,
     data: {
       sector: 'Technologie et Services Informatiques',
-      size: 'PME',
+      size: '11-250',
       description: 'TechCorp Solutions est une entreprise française spécialisée dans le développement de solutions logicielles innovantes pour les PME. Fondée en 2018, elle propose des services de transformation digitale, développement d\'applications web et mobile, et conseil en architecture cloud.',
       website: 'https://techcorp-solutions.com',
       estimatedRevenue: 4500000,

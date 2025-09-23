@@ -304,18 +304,14 @@ function addNewTranslations(): void {
     writeFileSync(enPath, JSON.stringify(enTranslations, null, 2), 'utf-8');
   }
   
-  console.log(`✅ Nouvelles traductions ajoutées: ${addedFr} FR, ${addedEn} EN`);
 }
 
 /**
  * Fonction principale
  */
 async function fixHardcodedText(): Promise<void> {
-  console.log('🔧 REMPLACEMENT DU TEXTE EN DUR');
-  console.log('=' .repeat(50));
   
   // 1. Ajouter les nouvelles traductions
-  console.log('📝 Ajout des nouvelles traductions...');
   addNewTranslations();
   
   // 2. Traiter les fichiers les plus importants
@@ -345,7 +341,6 @@ async function fixHardcodedText(): Promise<void> {
   let processedFiles = 0;
   const allErrors: string[] = [];
   
-  console.log('🔄 Traitement des fichiers prioritaires...');
   
   for (const filePath of importantFiles) {
     try {
@@ -353,44 +348,24 @@ async function fixHardcodedText(): Promise<void> {
       const result = processFile(fullPath);
       
       if (result.replacements > 0) {
-        console.log(`✅ ${filePath}: ${result.replacements} remplacements`);
         totalReplacements += result.replacements;
         processedFiles++;
       }
       
       allErrors.push(...result.errors);
     } catch (error) {
-      console.log(`⚠️ Fichier non trouvé: ${filePath}`);
     }
   }
   
-  console.log('\n📊 RÉSUMÉ');
-  console.log('=' .repeat(50));
-  console.log(`✅ Fichiers traités: ${processedFiles}`);
-  console.log(`✅ Remplacements effectués: ${totalReplacements}`);
   
   if (allErrors.length > 0) {
-    console.log(`\n⚠️ ERREURS (${allErrors.length}):`);
-    allErrors.forEach(error => console.log(`   ${error}`));
   }
   
   if (totalReplacements > 0) {
-    console.log('\n💡 PROCHAINES ÉTAPES:');
-    console.log('1. Vérifiez que les imports i18n ont été ajoutés correctement');
-    console.log('2. Testez les composants modifiés');
-    console.log('3. Redémarrez le serveur de développement');
-    console.log('4. Traitez les fichiers restants progressivement');
   } else {
-    console.log('\n✅ Aucun remplacement nécessaire dans les fichiers prioritaires');
   }
   
-  console.log('\n🎯 FICHIERS RESTANTS À TRAITER:');
-  console.log('- Composants de domaines (CVP, Business Plan, etc.)');
-  console.log('- Services et stores');
-  console.log('- Pages spécifiques');
-  console.log('- Tests (optionnel)');
   
-  console.log('\n🎉 TRAITEMENT TERMINÉ');
 }
 
 // Exécuter le script

@@ -8,14 +8,11 @@ import { readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
 async function fixJsonSyntax(): Promise<void> {
-  console.log('🔧 CORRECTION DE LA SYNTAXE JSON');
-  console.log('=' .repeat(40));
   
   const enPath = join('src/lib/i18n/locales', 'en.json');
   const frPath = join('src/lib/i18n/locales', 'fr.json');
   
   for (const [lang, path] of [['EN', enPath], ['FR', frPath]]) {
-    console.log(`\n📁 Traitement ${lang}: ${path}`);
     
     try {
       const content = readFileSync(path, 'utf-8');
@@ -23,10 +20,7 @@ async function fixJsonSyntax(): Promise<void> {
       // Essayer de parser le JSON
       try {
         const parsed = JSON.parse(content);
-        console.log(`✅ ${lang}: JSON déjà valide`);
       } catch (error: any) {
-        console.log(`❌ ${lang}: Erreur JSON détectée`);
-        console.log(`   ${error.message}`);
         
         // Essayer de corriger les erreurs communes
         let fixedContent = content;
@@ -50,10 +44,7 @@ async function fixJsonSyntax(): Promise<void> {
           const cleanContent = JSON.stringify(parsed, null, 2);
           writeFileSync(path, cleanContent, 'utf-8');
           
-          console.log(`✅ ${lang}: JSON corrigé et reformaté`);
         } catch (secondError: any) {
-          console.log(`❌ ${lang}: Impossible de corriger automatiquement`);
-          console.log(`   ${secondError.message}`);
           
           // Essayer une correction plus agressive
           try {
@@ -83,23 +74,16 @@ async function fixJsonSyntax(): Promise<void> {
               const finalContent = JSON.stringify(parsed, null, 2);
               writeFileSync(path, finalContent, 'utf-8');
               
-              console.log(`✅ ${lang}: JSON corrigé avec nettoyage agressif`);
             } else {
-              console.log(`❌ ${lang}: Impossible de trouver une structure JSON valide`);
             }
           } catch (finalError: any) {
-            console.log(`❌ ${lang}: Échec de toutes les tentatives de correction`);
-            console.log(`   ${finalError.message}`);
           }
         }
       }
     } catch (error: any) {
-      console.log(`❌ ${lang}: Erreur de lecture du fichier`);
-      console.log(`   ${error.message}`);
     }
   }
   
-  console.log('\n🎉 CORRECTION TERMINÉE');
 }
 
 fixJsonSyntax().catch(console.error);

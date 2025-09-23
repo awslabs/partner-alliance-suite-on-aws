@@ -519,7 +519,6 @@ export class SourceDataService {
    */
   private async getEnterpriseContext(userId: string): Promise<EnterpriseContext | null> {
     try {
-      console.log(`🏢 Récupération du contexte entreprise pour l'utilisateur ${userId}`);
 
       const command = new GetCommand({
         TableName: this.enterpriseTableName,
@@ -529,7 +528,6 @@ export class SourceDataService {
       const result = await this.dynamoDb.send(command);
 
       if (!result.Item) {
-        console.log(`ℹ️ Aucune entreprise configurée pour l'utilisateur ${userId}`);
         return null;
       }
 
@@ -547,7 +545,6 @@ export class SourceDataService {
         headquarters: enterprise.headquarters
       };
 
-      console.log(`✅ Contexte entreprise récupéré: ${context.name} (${context.sector || 'Secteur non spécifié'})`);
 
       return context;
     } catch (error) {

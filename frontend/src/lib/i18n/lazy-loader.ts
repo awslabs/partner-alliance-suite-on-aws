@@ -139,7 +139,6 @@ export async function loadDomainTranslations(
       // S'assurer que les traductions sont enregistrées avec svelte-i18n même depuis le cache
       const flattenedMessages = flattenTranslations(cachedTranslations, `domains.${domain}`);
       addMessages(currentLocale, flattenedMessages);
-      console.log(`✅ Traductions ${domain} récupérées du cache et enregistrées avec svelte-i18n`);
       return cachedTranslations;
     }
   } catch (error) {
@@ -153,7 +152,6 @@ export async function loadDomainTranslations(
     // S'assurer que les traductions sont enregistrées avec svelte-i18n même depuis le cache
     const flattenedMessages = flattenTranslations(cache[currentLocale][domain], `domains.${domain}`);
     addMessages(currentLocale, flattenedMessages);
-    console.log(`✅ Traductions ${domain} récupérées du cache simple et enregistrées avec svelte-i18n`);
     return cache[currentLocale][domain];
   }
   
@@ -209,16 +207,13 @@ export async function loadDomainTranslations(
     // Enregistrer les traductions du domaine avec svelte-i18n
     // Transformer la structure pour que domains.enterprise.setup.title pointe vers translationData.setup.title
     const flattenedMessages = flattenTranslations(translationData, `domains.${domain}`);
-    console.log(`📝 Enregistrement des traductions ${domain} pour ${currentLocale}:`, Object.keys(flattenedMessages));
     addMessages(currentLocale, flattenedMessages);
     
     // Pour les domaines essentiels (common, navigation), enregistrer aussi sans préfixe pour compatibilité
     if (domain === 'common' || domain === 'navigation') {
       const flattenedWithoutPrefix = flattenTranslations(translationData, domain);
       addMessages(currentLocale, flattenedWithoutPrefix);
-      console.log(`✅ Traductions ${domain} enregistrées avec et sans préfixe domains.`);
     } else {
-      console.log(`✅ Traductions ${domain} enregistrées avec svelte-i18n`);
     }
     
     // Marquer comme chargé
@@ -227,7 +222,6 @@ export async function loadDomainTranslations(
       return domains;
     });
     
-    console.log(`✅ Domaine ${domain} chargé et enregistré pour ${currentLocale}`);
     return translationData;
     
   } catch (error) {
@@ -282,7 +276,6 @@ export async function preloadEssentialDomains(targetLocale?: string): Promise<vo
   
   try {
     await loadMultipleDomains(essentialDomains, targetLocale);
-    console.log('✅ Domaines essentiels préchargés');
   } catch (error) {
     console.error('❌ Erreur lors du préchargement des domaines essentiels:', error);
     throw error;
@@ -325,7 +318,6 @@ export async function loadTranslationsForRoute(
   
   try {
     await loadMultipleDomains(uniqueDomains, targetLocale);
-    console.log(`✅ Traductions chargées pour la route ${routePath}:`, uniqueDomains);
   } catch (error) {
     console.error(`❌ Erreur lors du chargement des traductions pour ${routePath}:`, error);
     throw error;
@@ -343,7 +335,6 @@ export function clearTranslationCache(): void {
   // Vider le cache simple
   translationCache.set({});
   loadedDomains.set(new Set());
-  console.log('🗑️ Cache des traductions vidé');
 }
 
 /**

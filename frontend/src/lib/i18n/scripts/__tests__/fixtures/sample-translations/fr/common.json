@@ -1,0 +1,35 @@
+{
+  "_metadata": {
+    "domain": "common",
+    "version": "1.0.0",
+    "lastUpdated": "2024-01-15T10:30:00Z",
+    "maintainer": "i18n-scripts"
+  },
+  "actions": {
+    "save": "Sauvegarder",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "create": "Créer",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "close": "Fermer",
+    "open": "Ouvrir"
+  },
+  "states": {
+    "loading": "Chargement...",
+    "saving": "Sauvegarde...",
+    "deleting": "Suppression...",
+    "error": "Erreur",
+    "success": "Succès",
+    "warning": "Avertissement",
+    "info": "Information"
+  },
+  "messages": {
+    "confirmDelete": "Êtes-vous sûr de vouloir supprimer cet élément ?",
+    "unsavedChanges": "Vous avez des modifications non sauvegardées",
+    "operationSuccess": "Opération réussie",
+    "operationFailed": "Opération échouée"
+  }
+}

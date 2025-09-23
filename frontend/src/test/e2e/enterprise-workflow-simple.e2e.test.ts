@@ -40,7 +40,7 @@ describe(getTranslation('common.enterpriseWorkflowEndToEndServiceTests'), () => 
   const mockEnterpriseData: CreateEnterpriseRequest = {
     name: 'TechCorp Solutions',
     sector: 'Technologie',
-    size: 'PME',
+    size: '11-250',
     revenue: 5000000,
     revenueCurrency: 'EUR',
     employeeCount: 150,
@@ -64,7 +64,7 @@ describe(getTranslation('common.enterpriseWorkflowEndToEndServiceTests'), () => 
     success: true,
     data: {
       sector: 'Technologie et Services Informatiques',
-      size: 'PME',
+      size: '11-250',
       description: 'TechCorp Solutions est une entreprise française spécialisée dans le développement de solutions logicielles innovantes pour les PME.',
       website: 'https://techcorp-solutions.com',
       estimatedRevenue: 4500000,

@@ -23,8 +23,6 @@ const DOCS_TO_MOVE = [
 ];
 
 async function organizeScripts(): Promise<void> {
-  console.log('📁 ORGANISATION DES SCRIPTS DE TRADUCTION');
-  console.log('=' .repeat(50));
   
   // Créer le dossier tools/translation s'il n'existe pas
   const toolsDir = 'tools';
@@ -32,40 +30,32 @@ async function organizeScripts(): Promise<void> {
   
   if (!existsSync(toolsDir)) {
     mkdirSync(toolsDir);
-    console.log('✅ Dossier tools/ créé');
   }
   
   if (!existsSync(translationDir)) {
     mkdirSync(translationDir);
-    console.log('✅ Dossier tools/translation/ créé');
   }
   
   // Déplacer les scripts
   let movedScripts = 0;
   let movedDocs = 0;
   
-  console.log('\n📜 Déplacement des scripts...');
   for (const script of SCRIPTS_TO_MOVE) {
     if (existsSync(script)) {
       try {
         renameSync(script, `${translationDir}/${script}`);
-        console.log(`✅ ${script} → tools/translation/`);
         movedScripts++;
       } catch (error) {
-        console.log(`⚠️ Erreur déplacement ${script}: ${error}`);
       }
     }
   }
   
-  console.log('\n📚 Déplacement de la documentation...');
   for (const doc of DOCS_TO_MOVE) {
     if (existsSync(doc)) {
       try {
         renameSync(doc, `${translationDir}/${doc}`);
-        console.log(`✅ ${doc} → tools/translation/`);
         movedDocs++;
       } catch (error) {
-        console.log(`⚠️ Erreur déplacement ${doc}: ${error}`);
       }
     }
   }
@@ -128,7 +118,6 @@ npx tsx check-translation-status.ts
 `;
 
   writeFileSync(`${translationDir}/README.md`, readmeContent, 'utf-8');
-  console.log('✅ README.md créé dans tools/translation/');
   
   // Créer un script d'accès rapide à la racine
   const quickAccessScript = `#!/usr/bin/env tsx
@@ -145,19 +134,6 @@ const command = process.argv[2];
 const args = process.argv.slice(3);
 
 if (!command) {
-  console.log('🛠️ OUTILS DE TRADUCTION');
-  console.log('Usage: npx tsx translation.ts <commande>');
-  console.log('');
-  console.log('Commandes disponibles:');
-  console.log('  status        - État des traductions');
-  console.log('  clean         - Nettoyer les traductions');
-  console.log('  fix-hardcoded - Corriger le texte en dur');
-  console.log('  validate      - Valider les traductions');
-  console.log('  report        - Rapport complet');
-  console.log('');
-  console.log('Exemples:');
-  console.log('  npx tsx translation.ts status');
-  console.log('  npx tsx translation.ts clean');
   process.exit(0);
 }
 
@@ -191,28 +167,10 @@ child.on('exit', (code) => {
 `;
 
   writeFileSync('translation.ts', quickAccessScript, 'utf-8');
-  console.log('✅ Script d\'accès rapide translation.ts créé');
   
   // Résumé
-  console.log('\n📊 RÉSUMÉ');
-  console.log('=' .repeat(50));
-  console.log(`✅ Scripts déplacés: ${movedScripts}`);
-  console.log(`✅ Documents déplacés: ${movedDocs}`);
-  console.log(`✅ README créé: tools/translation/README.md`);
-  console.log(`✅ Script d'accès: translation.ts`);
   
-  console.log('\n🚀 UTILISATION');
-  console.log('Depuis le répertoire frontend:');
-  console.log('  npx tsx translation.ts status     # État rapide');
-  console.log('  npx tsx translation.ts clean      # Nettoyage');
-  console.log('  npx tsx translation.ts report     # Rapport complet');
-  console.log('');
-  console.log('Ou directement:');
-  console.log('  cd tools/translation');
-  console.log('  npx tsx translation-tools.ts status');
   
-  console.log('\n🎉 ORGANISATION TERMINÉE');
-  console.log('Tous les outils de traduction sont maintenant organisés !');
 }
 
 organizeScripts().catch(console.error);

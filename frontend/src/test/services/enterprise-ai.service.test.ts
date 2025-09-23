@@ -52,7 +52,7 @@ describe(mockT('common.enterpriseaiserviceIntegrationTests'), () => {
     success: true,
     data: {
       sector: 'Technology',
-      size: 'PME',
+      size: '11-250',
       description: 'A technology company specializing in software development',
       website: 'https://testcompany.com',
       estimatedRevenue: 1000000,

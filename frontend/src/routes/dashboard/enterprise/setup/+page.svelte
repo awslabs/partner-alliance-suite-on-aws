@@ -194,11 +194,6 @@
           }
 
           // Debug: Log détaillé pour chaque champ
-          console.log(`🔍 Field ${field}:`, {
-            fieldValue,
-            hasData,
-            type: typeof fieldValue,
-          });
 
           if (hasData) {
             aiFoundFields.push(field);
@@ -224,11 +219,6 @@
         showAIMessage = true;
 
         // Debug: Afficher les champs détectés
-        console.log("🔍 Debug AI Fields:", {
-          aiFoundFields,
-          aiNotFoundFields,
-          responseData: response.data,
-        });
 
         logger.info($_("common.prePeuplementIaGlobalReussi"), {
           companyName: companyNameForAI,

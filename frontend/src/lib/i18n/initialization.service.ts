@@ -186,7 +186,6 @@ export class I18nInitializationService {
         validationPassed: false
       });
 
-      console.log('🚀 Démarrage de l\'initialisation i18n robuste');
 
       // Étape 2: Enregistrer les locales supportées
       await this.registerSupportedLocales();
@@ -219,7 +218,6 @@ export class I18nInitializationService {
         fallbackUsed: !validationPassed
       });
 
-      console.log(`✅ Initialisation i18n terminée en ${endTime - startTime}ms - État: ${finalState}`);
 
     } catch (error) {
       await this.handleInitializationError(error as Error, startTime);
@@ -234,7 +232,6 @@ export class I18nInitializationService {
       for (const localeConfig of SUPPORTED_LOCALES) {
         if (localeConfig.enabled) {
           register(localeConfig.code, () => import(`./locales/${localeConfig.code}.json`));
-          console.log(`📝 Locale enregistrée: ${localeConfig.code} (${localeConfig.name})`);
         }
       }
     } catch (error) {
@@ -315,7 +312,6 @@ export class I18nInitializationService {
       }
 
       this.updateStats({ currentLocale: targetLocale });
-      console.log(`🌐 Locale configurée: ${targetLocale}`);
 
     } catch (error) {
       console.error(`❌ Erreur lors de la configuration de la locale ${targetLocale}:`, error);
@@ -332,7 +328,6 @@ export class I18nInitializationService {
 
     while (attempt < maxAttempts) {
       try {
-        console.log(`📦 Préchargement des domaines essentiels (tentative ${attempt + 1}/${maxAttempts})`);
 
         // Précharger les domaines essentiels avec timeout
         await Promise.race([
@@ -347,7 +342,6 @@ export class I18nInitializationService {
           essentialDomainsLoaded: this.config.essentialDomains.map(d => d.toString())
         });
 
-        console.log('✅ Domaines essentiels préchargés avec succès');
         return;
 
       } catch (error) {
@@ -370,7 +364,6 @@ export class I18nInitializationService {
    */
   private async validateInitialization(targetLocale: string): Promise<boolean> {
     try {
-      console.log('🔍 Validation de l\'initialisation i18n');
 
       // Vérifier que la locale est correctement configurée
       const currentLocale = get(locale);
@@ -380,7 +373,6 @@ export class I18nInitializationService {
         if (this.config.strictValidation) {
           return false;
         } else if (currentLocale && isSupportedLocale(currentLocale)) {
-          console.log(`✅ Locale actuelle ${currentLocale} acceptée (mode permissif)`);
           // Mettre à jour la locale cible pour correspondre à la locale actuelle
           this.updateStats({ targetLocale: currentLocale });
         }
@@ -413,7 +405,6 @@ export class I18nInitializationService {
         }
       }
 
-      console.log('✅ Validation de l\'initialisation réussie');
       return true;
 
     } catch (error) {
@@ -444,7 +435,6 @@ export class I18nInitializationService {
     // Tentative de retry si possible
     if (this.retryCount < this.config.maxRetries) {
       this.retryCount++;
-      console.log(`🔄 Tentative de retry ${this.retryCount}/${this.config.maxRetries}`);
 
       await new Promise(resolve => setTimeout(resolve, this.config.retryDelay));
 
@@ -455,7 +445,6 @@ export class I18nInitializationService {
 
     // Fallback vers le mode dégradé
     try {
-      console.log('🆘 Activation du mode fallback');
       await this.activateFallbackMode();
 
       const endTime = Date.now();
@@ -510,7 +499,6 @@ export class I18nInitializationService {
         }
       }
 
-      console.log('🆘 Mode fallback activé avec succès');
     } catch (error) {
       console.error('❌ Erreur lors de l\'activation du mode fallback:', error);
       throw error;

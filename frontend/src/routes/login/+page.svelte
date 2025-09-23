@@ -19,16 +19,9 @@
         try {
           // Afficher les informations de debug sur la langue
           const debugInfo = getLocaleDebugInfo();
-          console.log(
-            "🔍 Informations de langue au chargement de la page de login:",
-            debugInfo,
-          );
 
           // 1. Initialiser et synchroniser la langue
           const appliedLocale = await initializeLoginLocale();
-          console.log(
-            `✅ Langue initialisée pour la page de login: ${appliedLocale}`,
-          );
 
           // 2. Vérifier l'authentification
           unsubscribe = redirectIfAuthenticated();

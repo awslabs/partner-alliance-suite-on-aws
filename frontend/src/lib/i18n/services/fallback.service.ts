@@ -409,7 +409,6 @@ export class FallbackService {
    */
   clearCache(): void {
     this.cache.clear();
-    console.log('🧹 Cache de fallback effacé');
   }
 
   /**
@@ -417,7 +416,6 @@ export class FallbackService {
    */
   clearMissingTranslations(): void {
     missingTranslations.set([]);
-    console.log('🧹 Liste des traductions manquantes effacée');
   }
 
   /**

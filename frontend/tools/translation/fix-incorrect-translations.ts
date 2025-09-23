@@ -115,8 +115,6 @@ const CORRECTIONS: Record<string, string> = {
 };
 
 async function fixIncorrectTranslations(): Promise<void> {
-  console.log('🔧 CORRECTION DES TRADUCTIONS INCORRECTES');
-  console.log('=' .repeat(50));
   
   const enPath = join('src/lib/i18n/locales', 'en.json');
   
@@ -127,7 +125,6 @@ async function fixIncorrectTranslations(): Promise<void> {
     let corrected = 0;
     const corrections: Array<{ key: string; before: string; after: string }> = [];
     
-    console.log('🔄 Analyse des traductions incorrectes...');
     
     for (const key of enKeys) {
       const value = getNestedValue(enTranslations, key);
@@ -174,29 +171,16 @@ async function fixIncorrectTranslations(): Promise<void> {
     // Sauvegarder
     writeFileSync(enPath, JSON.stringify(enTranslations, null, 2), 'utf-8');
     
-    console.log('\n📊 RÉSULTATS:');
-    console.log(`   ✅ Traductions corrigées: ${corrected}`);
-    console.log(`   📁 Fichier mis à jour: en.json`);
     
     if (corrections.length > 0) {
-      console.log('\n🔍 EXEMPLES DE CORRECTIONS:');
       corrections.forEach((correction, index) => {
-        console.log(`   ${index + 1}. ${correction.key}:`);
-        console.log(`      Avant: "${correction.before}"`);
-        console.log(`      Après: "${correction.after}"`);
       });
       
       if (corrected > corrections.length) {
-        console.log(`   ... et ${corrected - corrections.length} autres corrections`);
       }
     }
     
-    console.log('\n💡 PROCHAINES ÉTAPES:');
-    console.log('1. Vérifiez les corrections dans l\'interface');
-    console.log('2. Testez l\'application en anglais');
-    console.log('3. Exécutez: npx tsx translation.ts status');
     
-    console.log('\n🎉 CORRECTION TERMINÉE');
     
   } catch (error) {
     console.error('❌ Erreur lors de la correction:', error);

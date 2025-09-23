@@ -129,7 +129,6 @@ export class TranslationManager {
       targetLocales = SUPPORTED_LOCALES.filter(l => l.enabled).map(l => l.code)
     } = options;
 
-    console.log('🔧 Début de la génération des clés manquantes...');
 
     const result: GenerateKeysResult = {
       newKeysCount: 0,
@@ -143,16 +142,13 @@ export class TranslationManager {
 
     try {
       // 1. Effectuer l'audit pour identifier les textes codés en dur
-      console.log('🔍 Audit des textes codés en dur...');
       const auditReport = await TranslationAuditor.auditProject(auditPath);
 
       if (auditReport.totalTexts === 0) {
-        console.log('✅ Aucun texte codé en dur détecté');
         result.duration = Date.now() - startTime;
         return result;
       }
 
-      console.log(`📊 ${auditReport.totalTexts} textes détectés dans ${auditReport.totalFiles} fichiers`);
 
       // 2. Charger les fichiers de traduction existants
       const translationFiles: Record<string, TranslationFile> = {};
@@ -164,11 +160,9 @@ export class TranslationManager {
           if (existsSync(filePath)) {
             const content = readFileSync(filePath, 'utf-8');
             translationFiles[locale] = JSON.parse(content);
-            console.log(`📁 Fichier ${locale}.json chargé`);
           } else {
             // Créer un fichier de base si il n'existe pas
             translationFiles[locale] = this.createBaseTranslationFile(locale);
-            console.log(`📁 Fichier ${locale}.json créé (nouveau)`);
           }
         } catch (error) {
           result.errors.push(`Erreur lors du chargement de ${locale}.json: ${error}`);
@@ -177,10 +171,8 @@ export class TranslationManager {
       }
 
       // 3. Générer les templates de traduction
-      console.log('🏗️ Génération des templates de traduction...');
       const templates = this.generateTranslationTemplates(auditReport);
 
-      console.log(`📝 ${templates.length} templates générés`);
 
       // 4. Intégrer les nouvelles clés dans les fichiers
       for (const locale of targetLocales) {
@@ -193,7 +185,6 @@ export class TranslationManager {
         if (createBackup && !dryRun && existsSync(filePath)) {
           const backupPath = filePath + this.BACKUP_SUFFIX;
           writeFileSync(backupPath, readFileSync(filePath));
-          console.log(`💾 Sauvegarde créée: ${backupPath}`);
         }
 
         for (const template of templates) {
@@ -211,7 +202,6 @@ export class TranslationManager {
             }
             result.newKeysByDomain[template.domain].push(template.key);
 
-            console.log(`➕ Nouvelle clé ajoutée [${locale}]: ${template.key}`);
           } else {
             // Vérifier si la clé existe mais est vide
             const currentValue = this.getKeyValue(translationFiles[locale], template.key);
@@ -219,7 +209,6 @@ export class TranslationManager {
               this.updateKeyInFile(translationFiles[locale], template, locale);
               result.updatedKeys.push(template.key);
               fileModified = true;
-              console.log(`🔄 Clé mise à jour [${locale}]: ${template.key}`);
             }
           }
         }
@@ -232,14 +221,12 @@ export class TranslationManager {
           if (autoSave && !dryRun) {
             writeFileSync(filePath, JSON.stringify(translationFiles[locale], null, 2), 'utf-8');
             result.modifiedFiles.push(filePath);
-            console.log(`💾 Fichier sauvegardé: ${filePath}`);
           }
         }
       }
 
       // 5. Validation finale
       if (!dryRun && result.modifiedFiles.length > 0) {
-        console.log('✅ Validation des fichiers modifiés...');
         const validationReport = await TranslationValidator.validateAll(localesPath);
 
         if (validationReport.errors.length > 0) {
@@ -249,7 +236,6 @@ export class TranslationManager {
 
       result.duration = Date.now() - startTime;
 
-      console.log(`✅ Génération terminée: ${result.newKeysCount} nouvelles clés, ${result.updatedKeys.length} clés mises à jour`);
 
       return result;
 

@@ -259,11 +259,8 @@ function autoTranslate(key: string): string {
  * Fonction principale
  */
 async function extractAndCompleteTranslations(): Promise<void> {
-  console.log('🔍 EXTRACTION ET COMPLÉTION DES TRADUCTIONS');
-  console.log('=' .repeat(60));
   
   // 1. Extraire toutes les clés utilisées dans le code
-  console.log('📁 Extraction des clés du code source...');
   const files = getAllFiles('src', ['.svelte', '.ts', '.js']);
   const extractedKeys: ExtractedKey[] = [];
   
@@ -274,7 +271,6 @@ async function extractAndCompleteTranslations(): Promise<void> {
   
   // Dédupliquer les clés
   const uniqueKeys = Array.from(new Set(extractedKeys.map(k => k.key)));
-  console.log(`🔑 Clés uniques trouvées dans le code: ${uniqueKeys.length}`);
   
   // 2. Charger les fichiers de traduction existants
   const frPath = join('src/lib/i18n/locales', 'fr.json');
@@ -299,8 +295,6 @@ async function extractAndCompleteTranslations(): Promise<void> {
     }
   }
   
-  console.log(`❌ Clés manquantes en français: ${missingInFr.length}`);
-  console.log(`❌ Clés manquantes en anglais: ${missingInEn.length}`);
   
   // 4. Ajouter les traductions manquantes
   let addedFr = 0;
@@ -310,7 +304,6 @@ async function extractAndCompleteTranslations(): Promise<void> {
     const translation = autoTranslate(key);
     setNestedValue(frTranslations, key, translation);
     addedFr++;
-    console.log(`✅ FR ajouté: ${key} = "${translation}"`);
   }
   
   for (const key of missingInEn) {
@@ -318,7 +311,6 @@ async function extractAndCompleteTranslations(): Promise<void> {
     const translation = key.split('.').pop() || key;
     setNestedValue(enTranslations, key, translation);
     addedEn++;
-    console.log(`✅ EN ajouté: ${key} = "${translation}"`);
   }
   
   // 5. Mettre à jour les métadonnées
@@ -342,24 +334,13 @@ async function extractAndCompleteTranslations(): Promise<void> {
   writeFileSync(frPath, JSON.stringify(frTranslations, null, 2), 'utf-8');
   writeFileSync(enPath, JSON.stringify(enTranslations, null, 2), 'utf-8');
   
-  console.log('\n📊 RÉSUMÉ');
-  console.log('=' .repeat(60));
-  console.log(`✅ Clés ajoutées en français: ${addedFr}`);
-  console.log(`✅ Clés ajoutées en anglais: ${addedEn}`);
-  console.log(`📁 Fichiers mis à jour: fr.json, en.json`);
   
   if (addedFr > 0 || addedEn > 0) {
-    console.log('\n⚠️ ATTENTION:');
-    console.log('Certaines traductions ont été générées automatiquement.');
-    console.log('Recherchez "[À TRADUIRE]" pour les réviser manuellement.');
   }
   
   // 7. Afficher quelques exemples d'utilisation trouvés
-  console.log('\n📝 EXEMPLES D\'UTILISATION TROUVÉS:');
   const examples = extractedKeys.slice(0, 10);
   for (const example of examples) {
-    console.log(`   ${example.key} dans ${example.file}:${example.line}`);
-    console.log(`   → ${example.context}`);
   }
 }
 

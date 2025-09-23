@@ -1,0 +1,40 @@
+{
+  "_metadata": {
+    "domain": "customerReferences",
+    "version": "1.0.0",
+    "lastUpdated": "2024-01-15T10:30:00Z",
+    "maintainer": "i18n-scripts"
+  },
+  "title": "Références Clients",
+  "description": "Gérez vos références clients et témoignages",
+  "card": {
+    "title": "Titre de la référence",
+    "client": "Client",
+    "project": "Projet",
+    "description": "Description",
+    "results": "Résultats",
+    "testimonial": "Témoignage",
+    "visibility": "Visibilité",
+    "public": "Public",
+    "private": "Privé",
+    "createdAt": "Créé le",
+    "updatedAt": "Mis à jour le",
+    "viewDetails": "Voir les détails",
+    "edit": "Modifier",
+    "delete": "Supprimer"
+  },
+  "list": {
+    "title": "Liste des références clients",
+    "empty": "Aucune référence client trouvée",
+    "loading": "Chargement des références clients...",
+    "error": "Erreur lors du chargement des références clients"
+  },
+  "messages": {
+    "createSuccess": "Référence client créée avec succès",
+    "updateSuccess": "Référence client mise à jour avec succès",
+    "deleteSuccess": "Référence client supprimée avec succès",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cette référence client ?",
+    "notFound": "Référence client non trouvée",
+    "retry": "Réessayer"
+  }
+}

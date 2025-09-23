@@ -299,9 +299,7 @@ export class NarrativeService {
               website: enterprise.website,
               headquarters: enterprise.headquarters
             };
-            console.log(`🏢 Contexte entreprise ajouté automatiquement: ${enterprise.name}`);
           } else {
-            console.log(`ℹ️ Aucune entreprise configurée - génération sans contexte entreprise`);
           }
         } catch (error) {
           console.warn('Impossible de récupérer le contexte entreprise:', error);

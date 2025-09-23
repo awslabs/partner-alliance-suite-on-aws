@@ -17,19 +17,15 @@ export async function initializeLoginLocale(): Promise<string> {
   }
 
   try {
-    console.log('🌐 Initialisation de la langue pour la page de login...');
 
     // 1. Détecter la langue préférée (localStorage > navigateur > défaut)
     const preferredLocale = detectPreferredLocale();
-    console.log(`📍 Langue préférée détectée: ${preferredLocale}`);
 
     // 2. Obtenir la langue actuelle
     const currentLocale = getCurrentLocale();
-    console.log(`📍 Langue actuelle: ${currentLocale}`);
 
     // 3. Si les langues sont différentes, appliquer la langue préférée
     if (preferredLocale !== currentLocale) {
-      console.log(`🔄 Changement de langue: ${currentLocale} → ${preferredLocale}`);
 
       // Initialiser le service de préférences si nécessaire
       await languagePreferenceService.initialize();
@@ -37,11 +33,9 @@ export async function initializeLoginLocale(): Promise<string> {
       // Appliquer la langue préférée
       await languagePreferenceService.changeLanguage(preferredLocale, true, 'system');
 
-      console.log(`✅ Langue appliquée avec succès: ${preferredLocale}`);
       return preferredLocale;
     }
 
-    console.log(`✅ Langue déjà correcte: ${currentLocale}`);
     return currentLocale;
 
   } catch (error) {
@@ -52,7 +46,6 @@ export async function initializeLoginLocale(): Promise<string> {
 
     try {
       await setLocale(fallbackLocale);
-      console.log(`🆘 Langue de fallback appliquée: ${fallbackLocale}`);
     } catch (fallbackError) {
       console.error('❌ Erreur lors de l\'application de la langue de fallback:', fallbackError);
     }
@@ -108,7 +101,6 @@ export function persistLocale(locale: string): void {
     };
 
     localStorage.setItem(I18N_CONFIG.storageKey, JSON.stringify(preference));
-    console.log(`💾 Langue persistée: ${locale}`);
 
   } catch (error) {
     console.warn('⚠️ Erreur lors de la persistance de la langue:', error);
@@ -125,7 +117,6 @@ export function clearPersistedLocale(): void {
 
   try {
     localStorage.removeItem(I18N_CONFIG.storageKey);
-    console.log('🗑️ Langue persistée effacée');
   } catch (error) {
     console.warn('⚠️ Erreur lors de l\'effacement de la langue persistée:', error);
   }

@@ -436,7 +436,6 @@ export class FormTranslationService {
    */
   clearCache(): void {
     this.translationCache.clear();
-    console.log('🧹 Cache de traduction des formulaires effacé');
   }
 
   /**

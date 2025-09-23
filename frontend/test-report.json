@@ -1,0 +1,25 @@
+{
+  "timestamp": "2025-09-23T08:42:10.553Z",
+  "summary": {
+    "totalKeysAnalyzed": 10,
+    "frenchKeysFound": 3,
+    "keysMigrated": 3,
+    "filesUpdated": 2,
+    "errorsCount": 1,
+    "warningsCount": 1
+  },
+  "mappings": [
+    {
+      "oldKey": "titre",
+      "newKey": "title",
+      "domain": "customerReferences",
+      "found": true
+    }
+  ],
+  "errors": [
+    "Test error"
+  ],
+  "warnings": [
+    "Test warning"
+  ]
+}

@@ -64,31 +64,17 @@ const COMMANDS: Command[] = [
  * Affiche l'aide
  */
 async function showHelp(): Promise<void> {
-  console.log('🛠️ OUTILS DE TRADUCTION');
-  console.log('=' .repeat(50));
-  console.log('\nUtilisation: npx tsx translation-tools.ts <commande>\n');
   
-  console.log('Commandes disponibles:');
   COMMANDS.forEach(cmd => {
-    console.log(`  ${cmd.name.padEnd(15)} ${cmd.description}`);
   });
   
-  console.log('\nExemples:');
-  console.log('  npx tsx translation-tools.ts status');
-  console.log('  npx tsx translation-tools.ts clean');
-  console.log('  npx tsx translation-tools.ts fix-hardcoded');
   
-  console.log('\n📚 Documentation:');
-  console.log('  - Guide complet: TRANSLATION_MIGRATION_GUIDE.md');
-  console.log('  - Scripts individuels: fix-translations.ts, fix-hardcoded-text.ts');
 }
 
 /**
  * Vérifie l'état des traductions avec statistiques détaillées
  */
 async function checkStatus(): Promise<void> {
-  console.log('📊 ÉTAT DÉTAILLÉ DES TRADUCTIONS');
-  console.log('=' .repeat(50));
   
   const frPath = join('src/lib/i18n/locales', 'fr.json');
   const enPath = join('src/lib/i18n/locales', 'en.json');
@@ -122,52 +108,29 @@ async function checkStatus(): Promise<void> {
     // Analyser le texte en dur
     const hardcodedCount = countHardcodedText();
     
-    console.log(`\n🇫🇷 FRANÇAIS (langue de référence):`);
-    console.log(`   Clés totales: ${frKeys.size}`);
-    console.log(`   Complètes: ${frKeys.size} (100%)`);
     
-    console.log(`\n🇬🇧 ANGLAIS:`);
-    console.log(`   Clés totales: ${enKeys.size}`);
-    console.log(`   À traduire: ${enToTranslate}`);
-    console.log(`   Manquantes: ${enMissing}`);
-    console.log(`   Complètes: ${enComplete}`);
     
     const enCompleteness = Math.round((enComplete / frKeys.size) * 100);
-    console.log(`   Complétude: ${enCompleteness}%`);
     
-    console.log(`\n🔤 TEXTE EN DUR:`);
-    console.log(`   Occurrences détectées: ${hardcodedCount}`);
     
     // Score global
     const translationScore = enCompleteness;
     const migrationScore = Math.max(0, 100 - Math.min(100, hardcodedCount / 10));
     const globalScore = Math.round((translationScore + migrationScore) / 2);
     
-    console.log(`\n🏆 SCORES:`);
-    console.log(`   Traductions: ${translationScore}%`);
-    console.log(`   Migration: ${Math.round(migrationScore)}%`);
-    console.log(`   Global: ${globalScore}%`);
     
     if (globalScore >= 90) {
-      console.log('   ✅ Excellent ! Système mature');
     } else if (globalScore >= 70) {
-      console.log('   👍 Bon ! Quelques améliorations possibles');
     } else if (globalScore >= 50) {
-      console.log('   ⚠️ Moyen ! Migration en cours');
     } else {
-      console.log('   🚨 Faible ! Migration prioritaire nécessaire');
     }
     
     // Recommandations
-    console.log(`\n💡 RECOMMANDATIONS:`);
     if (enToTranslate > 0) {
-      console.log(`   1. Traduire ${enToTranslate} clés marquées [FR]`);
     }
     if (enMissing > 0) {
-      console.log(`   2. Ajouter ${enMissing} clés manquantes en anglais`);
     }
     if (hardcodedCount > 100) {
-      console.log(`   3. Extraire le texte en dur: npx tsx extract-french-hardcoded.ts`);
     }
     
   } catch (error) {
@@ -179,8 +142,6 @@ async function checkStatus(): Promise<void> {
  * Nettoie les fichiers de traduction
  */
 async function cleanTranslations(): Promise<void> {
-  console.log('🧹 NETTOYAGE DES TRADUCTIONS');
-  console.log('=' .repeat(40));
   
   const frPath = join('src/lib/i18n/locales', 'fr.json');
   const enPath = join('src/lib/i18n/locales', 'en.json');
@@ -222,7 +183,6 @@ async function cleanTranslations(): Promise<void> {
       writeFileSync(enPath, JSON.stringify(enTranslations, null, 2), 'utf-8');
     }
     
-    console.log(`✅ Nettoyé: ${frCleaned} clés FR, ${enCleaned} clés EN`);
     
   } catch (error) {
     console.error('❌ Erreur lors du nettoyage:', error);
@@ -233,8 +193,6 @@ async function cleanTranslations(): Promise<void> {
  * Corrige le texte en dur
  */
 async function fixHardcodedText(): Promise<void> {
-  console.log('🔧 CORRECTION DU TEXTE EN DUR');
-  console.log('=' .repeat(40));
   
   const replacements = [
     { pattern: /["'`]Créer["'`]/g, replacement: '$_("common.actions.create")' },
@@ -279,69 +237,41 @@ async function fixHardcodedText(): Promise<void> {
         }
         
         writeFileSync(filePath, content, 'utf-8');
-        console.log(`✅ ${filePath.replace('src/', '')}: ${fileReplacements} remplacements`);
         totalReplacements += fileReplacements;
       }
       
     } catch (error) {
-      console.log(`⚠️ Fichier non trouvé: ${filePath}`);
     }
   }
   
-  console.log(`\n🎯 Total: ${totalReplacements} remplacements effectués`);
 }
 
 /**
  * Migre les fichiers prioritaires
  */
 async function migratePriorityFiles(): Promise<void> {
-  console.log('🚀 MIGRATION DES FICHIERS PRIORITAIRES');
-  console.log('=' .repeat(40));
   
   // Cette fonction appellerait le script migrate-priority-files.ts
-  console.log('Pour une migration complète, utilisez:');
-  console.log('npx tsx migrate-priority-files.ts');
 }
 
 /**
  * Extrait le texte français en dur et crée les clés de traduction
  */
 async function extractFrenchHardcoded(): Promise<void> {
-  console.log('🇫🇷 EXTRACTION DU TEXTE FRANÇAIS');
-  console.log('=' .repeat(40));
   
-  console.log('Pour une extraction complète, utilisez:');
-  console.log('npx tsx extract-french-hardcoded.ts');
-  console.log('');
-  console.log('Cette commande va:');
-  console.log('- Scanner tout le code source');
-  console.log('- Détecter le texte français en dur');
-  console.log('- Créer automatiquement les clés de traduction');
-  console.log('- Ajouter les traductions aux fichiers fr.json et en.json');
 }
 
 /**
  * Traduit automatiquement les clés marquées [FR]
  */
 async function autoTranslateFrench(): Promise<void> {
-  console.log('🤖 TRADUCTION AUTOMATIQUE');
-  console.log('=' .repeat(40));
   
-  console.log('Pour une traduction automatique complète, utilisez:');
-  console.log('npx tsx auto-translate-french.ts');
-  console.log('');
-  console.log('Cette commande va:');
-  console.log('- Analyser toutes les clés marquées [FR]');
-  console.log('- Appliquer des traductions automatiques');
-  console.log('- Marquer les traductions nécessitant révision');
 }
 
 /**
  * Valide les traductions
  */
 async function validateTranslations(): Promise<void> {
-  console.log('✅ VALIDATION DES TRADUCTIONS');
-  console.log('=' .repeat(40));
   
   const frPath = join('src/lib/i18n/locales', 'fr.json');
   const enPath = join('src/lib/i18n/locales', 'en.json');
@@ -375,44 +305,27 @@ async function validateTranslations(): Promise<void> {
       }
     }
     
-    console.log(`\n📊 RÉSULTATS DE VALIDATION:`);
-    console.log(`   🇫🇷 Clés françaises: ${frKeys.size}`);
-    console.log(`   🇬🇧 Clés anglaises: ${enKeys.size}`);
-    console.log(`   ✅ Complètes en anglais: ${enComplete}`);
-    console.log(`   🔄 À traduire: ${enToTranslate}`);
-    console.log(`   ❌ Manquantes: ${enMissing}`);
     
     const completeness = Math.round((enComplete / frKeys.size) * 100);
-    console.log(`   📈 Complétude: ${completeness}%`);
     
     if (toTranslateKeys.length > 0) {
-      console.log(`\n🔄 CLÉS À TRADUIRE (marquées [FR]):`);
       toTranslateKeys.slice(0, 10).forEach(key => {
         const frValue = getNestedValue(frTranslations, key);
-        console.log(`   - ${key}: "${frValue}"`);
       });
       if (toTranslateKeys.length > 10) {
-        console.log(`   ... et ${toTranslateKeys.length - 10} autres`);
       }
     }
     
     if (missingKeys.length > 0) {
-      console.log(`\n❌ CLÉS MANQUANTES EN ANGLAIS:`);
-      missingKeys.slice(0, 10).forEach(key => console.log(`   - ${key}`));
       if (missingKeys.length > 10) {
-        console.log(`   ... et ${missingKeys.length - 10} autres`);
       }
     }
     
     if (enToTranslate === 0 && enMissing === 0) {
-      console.log('\n🎉 TOUTES LES TRADUCTIONS SONT COMPLÈTES !');
     } else {
-      console.log('\n💡 PROCHAINES ÉTAPES:');
       if (enMissing > 0) {
-        console.log(`   1. Ajouter ${enMissing} clés manquantes en anglais`);
       }
       if (enToTranslate > 0) {
-        console.log(`   2. Traduire ${enToTranslate} clés marquées [FR]`);
       }
     }
     
@@ -548,8 +461,6 @@ async function main(): Promise<void> {
   
   if (!cmd) {
     console.error(`❌ Commande inconnue: ${command}`);
-    console.log('\nCommandes disponibles:');
-    COMMANDS.forEach(c => console.log(`  ${c.name}`));
     return;
   }
   

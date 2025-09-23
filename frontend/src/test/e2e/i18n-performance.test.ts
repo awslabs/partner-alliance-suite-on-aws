@@ -13,7 +13,7 @@ import '@testing-library/jest-dom';
 import { 
   setLocale, 
   getCurrentLocale, 
-  initI18n,
+  initializeI18nRobust,
   locale,
   translationLoading
 } from '$lib/i18n';
@@ -86,7 +86,7 @@ function simulateSlowNetwork(...args: any[]): any {
 describe('Tests de Performance i18n', () => {
   
   beforeAll(async () => {
-    await initI18n();
+    await initializeI18nRobust();
   });
 
   beforeEach(() => {
@@ -247,7 +247,7 @@ describe('Tests de Performance i18n', () => {
     it('should initialize i18n system quickly', async () => {
       // Réinitialiser le système pour mesurer le chargement initial
       const { metrics } = await measurePerformance(async () => {
-        await initI18n();
+        await initializeI18nRobust();
       });
 
       expect(metrics.duration).toBeLessThan(200);
@@ -267,7 +267,7 @@ describe('Tests de Performance i18n', () => {
 
     it('should handle initial page load with translations', async () => {
       const { metrics } = await measurePerformance(async () => {
-        await initI18n();
+        await initializeI18nRobust();
         
         const component = render(TestI18nComponent, {
           props: { comprehensive: true }
@@ -435,7 +435,7 @@ describe('Tests de Performance i18n', () => {
 
       // Test de chargement initial
       const { metrics: loadMetrics } = await measurePerformance(async () => {
-        await initI18n();
+        await initializeI18nRobust();
         const component = render(TestNavigationComponent, { 
           props: { showMainMenu: true } 
         });
@@ -556,7 +556,7 @@ describe('Tests de Performance i18n', () => {
       // Simuler plusieurs "sessions" (réinitialisations)
       for (let session: number = 0; session < 3; session++) {
         const { metrics } = await measurePerformance(async () => {
-          await initI18n();
+          await initializeI18nRobust();
           await setLocale('en');
           const component = render(TestI18nComponent, { props: { comprehensive: true } });
           await waitFor(() => {

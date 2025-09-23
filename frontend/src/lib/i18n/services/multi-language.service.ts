@@ -130,14 +130,12 @@ export class MultiLanguageService {
    */
   async initialize(config?: Partial<MultiLanguageConfig>): Promise<void> {
     if (this.initialized) {
-      console.log('🔄 Système multi-langue déjà initialisé');
       return;
     }
 
     this.initStartTime = Date.now();
     
     try {
-      console.log('🚀 Initialisation du système multi-langue...');
       
       // Mettre à jour la configuration si fournie
       if (config) {
@@ -146,7 +144,6 @@ export class MultiLanguageService {
       }
 
       // 1. Initialiser le système i18n de base
-      console.log('📚 Initialisation du système i18n de base...');
       await initializeI18nRobust();
 
       // 2. Initialiser les services selon la configuration
@@ -160,10 +157,8 @@ export class MultiLanguageService {
       // Service de préférences
       if (this.config.enablePreferences) {
         try {
-          console.log('👤 Initialisation du service de préférences...');
           await initializeLanguagePreferences();
           servicesStatus.preferences = true;
-          console.log('✅ Service de préférences initialisé');
         } catch (error) {
           console.error('❌ Erreur lors de l\'initialisation des préférences:', error);
         }
@@ -171,10 +166,8 @@ export class MultiLanguageService {
 
       // Service de fallback (toujours activé pour la robustesse)
       try {
-        console.log('🔄 Initialisation du service de fallback...');
         // Le service de fallback n'a pas besoin d'initialisation explicite
         servicesStatus.fallbacks = true;
-        console.log('✅ Service de fallback prêt');
       } catch (error) {
         console.error('❌ Erreur lors de l\'initialisation du fallback:', error);
       }
@@ -182,10 +175,8 @@ export class MultiLanguageService {
       // Service de traduction des formulaires
       if (this.config.enableFormTranslations) {
         try {
-          console.log('📝 Initialisation du service de formulaires...');
           // Le service de formulaires n'a pas besoin d'initialisation explicite
           servicesStatus.forms = true;
-          console.log('✅ Service de formulaires prêt');
         } catch (error) {
           console.error('❌ Erreur lors de l\'initialisation des formulaires:', error);
         }
@@ -194,10 +185,8 @@ export class MultiLanguageService {
       // Service de cohérence de navigation
       if (this.config.enableNavigationConsistency && browser) {
         try {
-          console.log('🧭 Initialisation du service de navigation...');
           await initializeNavigationConsistency();
           servicesStatus.navigation = true;
-          console.log('✅ Service de navigation initialisé');
         } catch (error) {
           console.error('❌ Erreur lors de l\'initialisation de la navigation:', error);
         }
@@ -228,8 +217,6 @@ export class MultiLanguageService {
 
       this.initialized = true;
       
-      console.log(`✅ Système multi-langue initialisé en ${initializationTime}ms`);
-      console.log('📊 Services activés:', servicesStatus);
 
     } catch (error) {
       console.error('❌ Erreur lors de l\'initialisation du système multi-langue:', error);
@@ -279,7 +266,6 @@ export class MultiLanguageService {
   private handleLanguageChange(event: LanguageChangeEvent): void {
     const changeStartTime = Date.now();
     
-    console.log(`🌐 Changement de langue détecté: ${event.from} → ${event.to}`);
     
     // Mettre à jour l'état
     multiLanguageState.update(state => ({
@@ -308,7 +294,6 @@ export class MultiLanguageService {
       // fallbackService.clearCache();
     }
 
-    console.log(`✅ Changement de langue traité en ${changeTime}ms`);
   }
 
   /**
@@ -322,7 +307,6 @@ export class MultiLanguageService {
     const changeStartTime = Date.now();
     
     try {
-      console.log(`🔄 Changement de langue demandé: ${locale}`);
       
       if (this.config.enablePreferences) {
         await languagePreferenceService.changeLanguage(locale, true, 'user');
@@ -332,7 +316,6 @@ export class MultiLanguageService {
       }
       
       const changeTime = Date.now() - changeStartTime;
-      console.log(`✅ Langue changée en ${changeTime}ms`);
       
     } catch (error) {
       console.error(`❌ Erreur lors du changement de langue vers ${locale}:`, error);
@@ -454,7 +437,6 @@ export class MultiLanguageService {
    * Réinitialise le système
    */
   async reset(): Promise<void> {
-    console.log('🔄 Réinitialisation du système multi-langue...');
     
     // Nettoyer les services
     if (this.config.enablePreferences) {
@@ -498,7 +480,6 @@ export class MultiLanguageService {
       totalTranslations: 0
     });
 
-    console.log('✅ Système multi-langue réinitialisé');
   }
 }
 

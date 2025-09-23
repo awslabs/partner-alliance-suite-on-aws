@@ -11,13 +11,9 @@ import { TranslationManager } from './translation-manager';
 import { TranslationExtractor } from './extract';
 
 async function runDemo(): Promise<void> {
-  console.log('🌐 Démonstration des outils i18n');
-  console.log('='.repeat(50));
 
   try {
     // 1. Démonstration de l'audit
-    console.log('\n1. 🔍 Test de détection de texte français');
-    console.log('-'.repeat(30));
     
     // Simuler la détection de texte français
     const testTexts = [
@@ -38,12 +34,9 @@ async function runDemo(): Promise<void> {
       const isFrench = patterns.some(pattern => pattern.test(text));
       const isTechnical = /^https?:\/\/|^const |^[A-Z_]+\s*=/.test(text);
       
-      console.log(`   "${text}" -> ${isFrench && !isTechnical ? '✅ Français détecté' : '❌ Non détecté'}`);
     }
 
     // 2. Démonstration de génération de clés
-    console.log('\n2. 🔧 Test de génération de clés');
-    console.log('-'.repeat(30));
     
     const generateKey = (text: string, domain: string, type: string): string => {
       const cleanText = text
@@ -75,12 +68,9 @@ async function runDemo(): Promise<void> {
 
     for (const example of keyExamples) {
       const key = generateKey(example.text, example.domain, example.type);
-      console.log(`   "${example.text}" -> ${key}`);
     }
 
     // 3. Démonstration d'extraction de paramètres
-    console.log('\n3. 🔍 Test d\'extraction de paramètres');
-    console.log('-'.repeat(30));
     
     const extractParams = (text: string): string[] => {
       const params: string[] = [];
@@ -102,12 +92,9 @@ async function runDemo(): Promise<void> {
 
     for (const example of paramExamples) {
       const params = extractParams(example);
-      console.log(`   "${example}" -> Paramètres: [${params.join(', ')}]`);
     }
 
     // 4. Démonstration de validation de structure
-    console.log('\n4. ✅ Test de validation de structure');
-    console.log('-'.repeat(30));
     
     const validateKeyPath = (obj: any, keyPath: string): boolean => {
       const parts = keyPath.split('.');
@@ -147,12 +134,9 @@ async function runDemo(): Promise<void> {
 
     for (const key of testKeys) {
       const exists = validateKeyPath(testStructure, key);
-      console.log(`   ${key} -> ${exists ? '✅ Existe' : '❌ Manquante'}`);
     }
 
     // 5. Démonstration de suggestions de traduction
-    console.log('\n5. 🌐 Test de suggestions de traduction');
-    console.log('-'.repeat(30));
     
     const commonTranslations: Record<string, string> = {
       'Créer': 'Create',
@@ -167,16 +151,8 @@ async function runDemo(): Promise<void> {
     
     for (const text of frenchTexts) {
       const suggestion = commonTranslations[text] || `[TO_TRANSLATE] ${text}`;
-      console.log(`   "${text}" -> "${suggestion}"`);
     }
 
-    console.log('\n🎉 Démonstration terminée avec succès !');
-    console.log('\n💡 Les outils sont prêts à être utilisés :');
-    console.log('   • npm run i18n:audit     - Auditer les textes codés en dur');
-    console.log('   • npm run i18n:validate  - Valider les traductions');
-    console.log('   • npm run i18n:generate  - Générer les clés manquantes');
-    console.log('   • npm run i18n:extract   - Extraire les clés utilisées');
-    console.log('   • npm run i18n:workflow  - Exécuter le workflow complet');
 
   } catch (error) {
     console.error('❌ Erreur lors de la démonstration:', error);

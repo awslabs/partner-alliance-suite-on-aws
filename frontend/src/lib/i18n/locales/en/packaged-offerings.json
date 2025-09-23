@@ -1,0 +1,79 @@
+{
+  "_metadata": {
+    "domain": "packagedOfferings",
+    "version": "1.0.0",
+    "lastUpdated": "2024-01-01T00:00:00Z",
+    "locale": "en",
+    "description": "Translations for the Packaged Offerings module"
+  },
+  "title": "Packaged Offerings",
+  "create": "New Offering",
+  "edit": "Edit Offering",
+  "fields": {
+    "name": "Offering Name",
+    "description": "Description",
+    "category": "Category",
+    "type": "Type",
+    "status": "Status",
+    "price": "Price",
+    "currency": "Currency",
+    "duration": "Duration",
+    "features": "Features",
+    "benefits": "Benefits",
+    "targetAudience": "Target Audience",
+    "prerequisites": "Prerequisites",
+    "deliverables": "Deliverables",
+    "methodology": "Methodology",
+    "timeline": "Timeline",
+    "resources": "Resources Required",
+    "successMetrics": "Success Metrics"
+  },
+  "categories": {
+    "consulting": "Consulting",
+    "training": "Training",
+    "support": "Support",
+    "implementation": "Implementation",
+    "assessment": "Assessment",
+    "migration": "Migration",
+    "optimization": "Optimization"
+  },
+  "types": {
+    "standard": "Standard",
+    "premium": "Premium",
+    "enterprise": "Enterprise",
+    "custom": "Custom"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "draft": "Draft",
+    "archived": "Archived",
+    "pending": "Pending"
+  },
+  "messages": {
+    "createSuccess": "Offering created successfully",
+    "updateSuccess": "Offering updated successfully",
+    "deleteSuccess": "Offering deleted successfully",
+    "deleteConfirm": "Are you sure you want to delete this offering?",
+    "deleteConfirmWithName": "Are you sure you want to delete the offering \"{name}\"?\\n\\nThis action is irreversible.",
+    "noOfferings": "No offerings found",
+    "noOfferingsDescription": "Start by creating your first packaged offering.",
+    "loadingOfferings": "Loading packaged offerings...",
+    "loadingOffering": "Loading offering...",
+    "savingOffering": "Saving offering...",
+    "exportSuccess": "Offerings exported successfully",
+    "notFound": "Offering not found",
+    "notFoundDescription": "The requested offering does not exist or has been deleted.",
+    "loadingError": "Loading error",
+    "createError": "Error creating offering",
+    "updateError": "Error updating offering",
+    "deleteError": "Error deleting offering",
+    "retry": "Retry"
+  },
+  "detail": {
+    "title": "Packaged Offering Details",
+    "subtitle": "Manage your standardized service offerings and packages",
+    "editTitle": "Edit {name}",
+    "editSubtitle": "Edit packaged offering information"
+  }
+}

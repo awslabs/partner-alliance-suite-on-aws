@@ -130,7 +130,6 @@ class IntelligentTranslationCache {
   private async preloadTranslation(domain: TranslationDomain, locale: string): Promise<void> {
     try {
       await loadDomainTranslations(domain, locale);
-      console.log(`🚀 Préchargement intelligent: ${domain} (${locale})`);
     } catch (error) {
       console.warn(`⚠️ Échec du préchargement: ${domain} (${locale})`, error);
     }
@@ -265,7 +264,6 @@ export class PerformanceOptimizationService {
         });
       }
 
-      console.log(`⚡ Changement de langue optimisé: ${switchTime.toFixed(2)}ms`);
       
     } catch (error) {
       console.error('❌ Erreur lors de l\'optimisation du changement de langue:', error);
@@ -312,7 +310,6 @@ export class PerformanceOptimizationService {
       }
     }
 
-    console.log('🧹 Optimisation mémoire effectuée');
   }
 
   /**
@@ -338,7 +335,6 @@ export class PerformanceOptimizationService {
       });
     }
 
-    console.log(`📦 Taille du bundle: ${(currentBundleSize / 1024).toFixed(1)}KB (+${bundleIncrease.toFixed(1)}%)`);
   }
 
   /**
@@ -404,12 +400,10 @@ export class PerformanceOptimizationService {
    */
   async runAllOptimizations(): Promise<void> {
     if (this.isOptimizing) {
-      console.log('🔄 Optimisation déjà en cours...');
       return;
     }
 
     this.isOptimizing = true;
-    console.log('🚀 Démarrage des optimisations de performance...');
 
     try {
       // 1. Optimiser la mémoire
@@ -429,7 +423,6 @@ export class PerformanceOptimizationService {
         overallScore
       }));
 
-      console.log(`✅ Optimisations terminées - Score: ${overallScore}/100`);
 
     } catch (error) {
       console.error('❌ Erreur lors des optimisations:', error);
@@ -505,7 +498,6 @@ export class PerformanceOptimizationService {
     optimizationRecommendations.set([]);
     this.intelligentCache = new IntelligentTranslationCache(this.config);
     
-    console.log('🔄 Métriques de performance réinitialisées');
   }
 }
 

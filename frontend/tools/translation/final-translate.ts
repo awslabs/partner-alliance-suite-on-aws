@@ -255,8 +255,6 @@ function setNestedValue(obj: any, path: string, value: any): void {
  * Fonction principale
  */
 async function finalTranslateRemaining(): Promise<void> {
-  console.log('🎯 TRADUCTION FINALE DES DERNIÈRES CLÉS');
-  console.log('=' .repeat(50));
   
   const enPath = join('src/lib/i18n/locales', 'en.json');
   
@@ -267,7 +265,6 @@ async function finalTranslateRemaining(): Promise<void> {
     let translated = 0;
     let remaining = 0;
     
-    console.log('🔄 Traduction finale en cours...');
     
     const examples: Array<{ key: string; before: string; after: string }> = [];
     const remainingKeys: Array<{ key: string; value: string }> = [];
@@ -307,37 +304,21 @@ async function finalTranslateRemaining(): Promise<void> {
     // Sauvegarder
     writeFileSync(enPath, JSON.stringify(enTranslations, null, 2), 'utf-8');
     
-    console.log('\n📊 RÉSULTATS FINAUX:');
-    console.log(`   ✅ Traduites dans cette passe: ${translated}`);
-    console.log(`   ⚠️ Restent à traduire manuellement: ${remaining}`);
-    console.log(`   📁 Fichier mis à jour: en.json`);
     
     if (examples.length > 0) {
-      console.log('\n🔍 EXEMPLES DE TRADUCTIONS FINALES:');
       examples.forEach((example, index) => {
-        console.log(`   ${index + 1}. ${example.key}:`);
-        console.log(`      Avant: ${example.before}`);
-        console.log(`      Après: ${example.after}`);
       });
     }
     
     if (remainingKeys.length > 0) {
-      console.log('\n⚠️ CLÉS NÉCESSITANT TRADUCTION MANUELLE:');
       remainingKeys.forEach((item, index) => {
-        console.log(`   ${index + 1}. ${item.key}: ${item.value}`);
       });
       
       if (remaining > remainingKeys.length) {
-        console.log(`   ... et ${remaining - remainingKeys.length} autres`);
       }
     }
     
-    console.log('\n💡 PROCHAINES ÉTAPES:');
-    console.log('1. Exécutez: npx tsx translation.ts status');
-    console.log('2. Révisez les traductions restantes manuellement si nécessaire');
-    console.log('3. Testez l\'application avec les nouvelles traductions');
     
-    console.log('\n🎉 TRADUCTION FINALE TERMINÉE');
     
   } catch (error) {
     console.error('❌ Erreur lors de la traduction finale:', error);

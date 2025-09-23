@@ -46,7 +46,6 @@
     // Ensure navigation domain is loaded for breadcrumbs
     try {
       await loadDomainTranslations(TranslationDomain.NAVIGATION);
-      console.log('✅ Navigation domain loaded for enterprise page');
     } catch (error) {
       console.warn('⚠️ Failed to load navigation domain:', error);
     }
@@ -93,17 +92,14 @@
    * Handle enterprise reset
    */
   async function handleReset(): Promise<void> {
-    console.log("🔄 handleReset called in main page");
 
     try {
       saving = true;
       error = null;
 
-      console.log("🔄 Starting service reset");
       logger.debug("Resetting enterprise");
       await enterpriseService.resetEnterprise();
 
-      console.log("🔄 Reset successful, redirecting to setup");
       // Redirect to setup page
       await goto("/dashboard/enterprise/setup");
 

@@ -309,22 +309,17 @@ function findHardcodedText(dirPath: string): Array<{ file: string; line: number;
  * Fonction principale
  */
 async function fixTranslations(): Promise<void> {
-  console.log('🔧 CORRECTION COMPLÈTE DES TRADUCTIONS');
-  console.log('=' .repeat(60));
   
   const frPath = join('src/lib/i18n/locales', 'fr.json');
   const enPath = join('src/lib/i18n/locales', 'en.json');
   
   // 1. Charger les fichiers de traduction
-  console.log('📁 Chargement des fichiers de traduction...');
   const frTranslations = JSON.parse(readFileSync(frPath, 'utf-8'));
   const enTranslations = JSON.parse(readFileSync(enPath, 'utf-8'));
   
   // 2. Nettoyer les fichiers de traduction
-  console.log('🧹 Nettoyage des traductions françaises...');
   const frResults = cleanTranslationFile(frTranslations, 'fr');
   
-  console.log('🧹 Nettoyage des traductions anglaises...');
   const enResults = cleanTranslationFile(enTranslations, 'en');
   
   // 3. Mettre à jour les métadonnées
@@ -353,20 +348,10 @@ async function fixTranslations(): Promise<void> {
   writeFileSync(enPath, JSON.stringify(enTranslations, null, 2), 'utf-8');
   
   // 5. Rechercher le texte en dur
-  console.log('🔍 Recherche de texte en dur dans le code source...');
   const hardcodedTexts = findHardcodedText('src');
   
-  console.log('\n📊 RÉSUMÉ DES CORRECTIONS');
-  console.log('=' .repeat(60));
-  console.log(`✅ Traductions françaises nettoyées: ${frResults.cleaned}`);
-  console.log(`✅ Traductions françaises ajoutées: ${frResults.added}`);
-  console.log(`✅ Traductions anglaises nettoyées: ${enResults.cleaned}`);
-  console.log(`✅ Traductions anglaises ajoutées: ${enResults.added}`);
-  console.log(`💾 Fichiers sauvegardés: fr.json, en.json`);
   
   if (hardcodedTexts.length > 0) {
-    console.log(`\n⚠️ TEXTE EN DUR DÉTECTÉ (${hardcodedTexts.length} occurrences):`);
-    console.log('=' .repeat(60));
     
     // Grouper par fichier
     const byFile = hardcodedTexts.reduce((acc, item) => {
@@ -376,26 +361,15 @@ async function fixTranslations(): Promise<void> {
     }, {} as Record<string, typeof hardcodedTexts>);
     
     for (const [file, texts] of Object.entries(byFile)) {
-      console.log(`\n📄 ${file}:`);
       for (const { line, text } of texts.slice(0, 5)) { // Limiter à 5 par fichier
-        console.log(`   Ligne ${line}: "${text}"`);
       }
       if (texts.length > 5) {
-        console.log(`   ... et ${texts.length - 5} autres`);
       }
     }
     
-    console.log('\n💡 RECOMMANDATIONS:');
-    console.log('1. Remplacez le texte en dur par des clés de traduction');
-    console.log('2. Utilisez $_("key") ou $t("key") dans les composants Svelte');
-    console.log('3. Ajoutez les nouvelles clés aux fichiers fr.json et en.json');
   } else {
-    console.log('\n✅ Aucun texte en dur détecté !');
   }
   
-  console.log('\n🎉 CORRECTION TERMINÉE');
-  console.log('Les fichiers de traduction ont été nettoyés et optimisés.');
-  console.log('Redémarrez votre serveur de développement pour voir les changements.');
 }
 
 // Exécuter le script

@@ -42,8 +42,6 @@ function getNestedValue(obj: any, path: string): any {
 }
 
 async function recalculateStats(): Promise<void> {
-  console.log('🔄 RECALCUL DES STATISTIQUES DE TRADUCTION');
-  console.log('=' .repeat(50));
   
   const frPath = join('src/lib/i18n/locales', 'fr.json');
   const enPath = join('src/lib/i18n/locales', 'en.json');
@@ -55,9 +53,6 @@ async function recalculateStats(): Promise<void> {
     const frKeys = getAllKeys(frTranslations);
     const enKeys = getAllKeys(enTranslations);
     
-    console.log('📊 ANALYSE DÉTAILLÉE:');
-    console.log(`   🇫🇷 Clés françaises: ${frKeys.size}`);
-    console.log(`   🇬🇧 Clés anglaises: ${enKeys.size}`);
     
     // Analyser chaque clé française
     let enComplete = 0;
@@ -81,32 +76,21 @@ async function recalculateStats(): Promise<void> {
       }
     }
     
-    console.log('\n📈 STATISTIQUES RECALCULÉES:');
-    console.log(`   ✅ Complètes: ${enComplete}`);
-    console.log(`   🔄 À traduire ([FR]): ${enToTranslate}`);
-    console.log(`   ❌ Manquantes: ${enMissing}`);
     
     const completeness = Math.round((enComplete / frKeys.size) * 100);
-    console.log(`   📊 Complétude: ${completeness}%`);
     
     if (toTranslateKeys.length > 0) {
-      console.log('\n🔄 CLÉS MARQUÉES [FR]:');
       toTranslateKeys.slice(0, 10).forEach((key, index) => {
         const value = getNestedValue(enTranslations, key);
-        console.log(`   ${index + 1}. ${key}: ${value}`);
       });
       if (toTranslateKeys.length > 10) {
-        console.log(`   ... et ${toTranslateKeys.length - 10} autres`);
       }
     }
     
     if (missingKeys.length > 0) {
-      console.log('\n❌ CLÉS MANQUANTES:');
       missingKeys.slice(0, 10).forEach((key, index) => {
-        console.log(`   ${index + 1}. ${key}`);
       });
       if (missingKeys.length > 10) {
-        console.log(`   ... et ${missingKeys.length - 10} autres`);
       }
     }
     
@@ -119,31 +103,20 @@ async function recalculateStats(): Promise<void> {
     }
     
     if (extraEnKeys.length > 0) {
-      console.log('\n➕ CLÉS ANGLAISES SUPPLÉMENTAIRES:');
       extraEnKeys.slice(0, 10).forEach((key, index) => {
-        console.log(`   ${index + 1}. ${key}`);
       });
       if (extraEnKeys.length > 10) {
-        console.log(`   ... et ${extraEnKeys.length - 10} autres`);
       }
     }
     
-    console.log('\n🎯 RÉSUMÉ FINAL:');
     if (enToTranslate === 0 && enMissing === 0) {
-      console.log('🎉 TOUTES LES TRADUCTIONS SONT COMPLÈTES !');
-      console.log(`✅ ${enComplete} clés traduites sur ${frKeys.size} clés françaises`);
-      console.log(`📊 Taux de complétude: ${completeness}%`);
     } else {
-      console.log(`⚠️ Travail restant:`);
       if (enToTranslate > 0) {
-        console.log(`   - ${enToTranslate} clés à réviser (marquées [FR])`);
       }
       if (enMissing > 0) {
-        console.log(`   - ${enMissing} clés à ajouter`);
       }
     }
     
-    console.log('\n🔄 RECALCUL TERMINÉ');
     
   } catch (error) {
     console.error('❌ Erreur lors du recalcul:', error);

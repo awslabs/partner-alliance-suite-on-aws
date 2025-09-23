@@ -118,7 +118,6 @@ export class TranslationExtractor {
       excludeDirs = this.DEFAULT_EXCLUDE_DIRS
     } = options;
 
-    console.log('🔍 Début de l\'extraction des clés de traduction...');
 
     const result: ExtractionResult = {
       totalKeys: 0,
@@ -140,7 +139,6 @@ export class TranslationExtractor {
       const files = this.getAllFiles(rootPath, extensions, excludeDirs);
       result.metadata.scannedFiles = files.length;
 
-      console.log(`📁 ${files.length} fichiers à scanner`);
 
       for (const file of files) {
         try {
@@ -156,7 +154,6 @@ export class TranslationExtractor {
                 (result.functionStats[key.translationFunction] || 0) + 1;
             }
 
-            console.log(`📄 ${file}: ${extractedKeys.length} clé(s) extraite(s)`);
           }
         } catch (error) {
           console.warn(`⚠️ Erreur lors de l'extraction de ${file}:`, error);
@@ -175,7 +172,6 @@ export class TranslationExtractor {
           const content = readFileSync(filePath, 'utf-8');
           translationFiles[locale] = JSON.parse(content);
           result.metadata.analyzedLocales.push(locale);
-          console.log(`📁 Fichier ${locale}.json chargé`);
         } catch (error) {
           console.warn(`⚠️ Impossible de charger ${locale}.json:`, error);
         }
@@ -192,7 +188,6 @@ export class TranslationExtractor {
           }
         }
 
-        console.log(`❌ ${result.missingKeys.length} clé(s) manquante(s) détectée(s)`);
 
         // 4. Identifier les clés orphelines (si demandé)
         if (includeExisting) {
@@ -204,13 +199,11 @@ export class TranslationExtractor {
             }
           }
 
-          console.log(`🗑️ ${result.orphanedKeys.length} clé(s) orpheline(s) détectée(s)`);
         }
       }
 
       result.metadata.extractionDuration = Date.now() - startTime;
 
-      console.log(`✅ Extraction terminée: ${result.totalKeys} clés extraites, ${result.missingKeys.length} manquantes`);
 
       return result;
 

@@ -129,7 +129,6 @@ export class TranslationValidationService {
     requiredKeys: string[],
     options: ValidationOptions = {}
   ): ValidationResult {
-    console.log(`🔍 Validation des traductions pour le composant: ${componentName}`);
     
     const result = this.validateKeys(requiredKeys, options);
     
@@ -139,7 +138,6 @@ export class TranslationValidationService {
         locale: result.locale
       });
     } else {
-      console.log(`✅ Composant ${componentName}: toutes les traductions disponibles`);
     }
 
     return result;
@@ -153,7 +151,6 @@ export class TranslationValidationService {
     requiredKeys: string[],
     options: ValidationOptions = {}
   ): ValidationResult {
-    console.log(`🔍 Validation des traductions pour la page: ${pageName}`);
     
     const result = this.validateKeys(requiredKeys, options);
     
@@ -163,7 +160,6 @@ export class TranslationValidationService {
         locale: result.locale
       });
     } else {
-      console.log(`✅ Page ${pageName}: toutes les traductions disponibles`);
     }
 
     return result;

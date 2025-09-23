@@ -51,7 +51,7 @@ describe('Enterprise Routes Integration', () => {
     id: 'test-enterprise-001',
     name: 'Test Enterprise',
     sector: 'Technology',
-    size: 'PME',
+    size: '11-250',
     revenue: 1000000,
     revenueCurrency: 'EUR',
     employeeCount: 50,

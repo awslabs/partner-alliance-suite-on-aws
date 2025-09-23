@@ -69,8 +69,6 @@ function setNestedValue(obj: any, path: string, value: any): void {
 }
 
 async function addMissingKeys(): Promise<void> {
-  console.log('➕ AJOUT DES CLÉS MANQUANTES');
-  console.log('=' .repeat(40));
   
   const frPath = join('src/lib/i18n/locales', 'fr.json');
   const enPath = join('src/lib/i18n/locales', 'en.json');
@@ -82,7 +80,6 @@ async function addMissingKeys(): Promise<void> {
     let addedFr = 0;
     let addedEn = 0;
     
-    console.log('🔄 Ajout des clés manquantes...');
     
     for (const [key, translations] of Object.entries(MISSING_KEYS)) {
       // Ajouter en français
@@ -99,9 +96,6 @@ async function addMissingKeys(): Promise<void> {
       addedFr++;
       addedEn++;
       
-      console.log(`✅ Ajouté: ${key}`);
-      console.log(`   FR: ${translations.fr}`);
-      console.log(`   EN: ${translations.en}`);
     }
     
     // Mettre à jour les métadonnées
@@ -118,16 +112,8 @@ async function addMissingKeys(): Promise<void> {
     writeFileSync(frPath, JSON.stringify(frTranslations, null, 2), 'utf-8');
     writeFileSync(enPath, JSON.stringify(enTranslations, null, 2), 'utf-8');
     
-    console.log('\n📊 RÉSULTATS:');
-    console.log(`   ✅ Clés ajoutées en français: ${addedFr}`);
-    console.log(`   ✅ Clés ajoutées en anglais: ${addedEn}`);
-    console.log(`   📁 Fichiers mis à jour: fr.json, en.json`);
     
-    console.log('\n💡 PROCHAINES ÉTAPES:');
-    console.log('1. Exécutez: npx tsx translation.ts status');
-    console.log('2. Vérifiez la complétude à 100%');
     
-    console.log('\n🎉 AJOUT DES CLÉS TERMINÉ');
     
   } catch (error) {
     console.error('❌ Erreur lors de l\'ajout des clés:', error);

@@ -67,13 +67,11 @@ export class EnterpriseAIService {
       }
 
       // Log pour déboguer les données reçues de l'IA
-      console.log('🔍 Données brutes de l\'IA:', JSON.stringify(parsedData, null, 2));
 
       // Validation des données extraites
       const validatedData = this.validateAIData(parsedData);
 
       // Log pour déboguer les données validées
-      console.log('✅ Données validées:', JSON.stringify(validatedData, null, 2));
 
       // Vérifier si des données valides ont été trouvées
       if (!validatedData || Object.keys(validatedData).length === 0) {

@@ -154,40 +154,26 @@ function fixAllFiles(): FixResult[] {
  * Fonction principale
  */
 async function emergencyFix(): Promise<void> {
-    console.log('🚨 CORRECTION D\'URGENCE DES TRADUCTIONS');
-    console.log('='.repeat(60));
     
-    console.log('🔧 Correction des problèmes de syntaxe...');
     const results = fixAllFiles();
     
     const totalFixes = results.reduce((sum, r) => sum + r.fixes, 0);
     const totalIssues = results.reduce((sum, r) => sum + r.issues.length, 0);
     
-    console.log(`📊 ${results.length} fichiers traités`);
-    console.log(`🔧 ${totalFixes} corrections appliquées`);
-    console.log(`⚠️ ${totalIssues} problèmes détectés`);
     
     if (results.length > 0) {
-        console.log('\n🔝 FICHIERS LES PLUS CORRIGÉS:');
         const topFiles = results
             .sort((a, b) => b.fixes - a.fixes)
             .slice(0, 10);
             
         for (const file of topFiles) {
-            console.log(`   ${file.filePath}: ${file.fixes} corrections`);
             if (file.issues.length > 0) {
                 for (const issue of file.issues) {
-                    console.log(`     ⚠️ ${issue}`);
                 }
             }
         }
     }
     
-    console.log('\n✅ CORRECTION D\'URGENCE TERMINÉE');
-    console.log('\n🎯 PROCHAINES ÉTAPES:');
-    console.log('1. Vérifier la compilation: npm run check');
-    console.log('2. Tester l\'application: npm run dev');
-    console.log('3. Corriger manuellement les problèmes restants');
 }
 
 // Exécuter le script

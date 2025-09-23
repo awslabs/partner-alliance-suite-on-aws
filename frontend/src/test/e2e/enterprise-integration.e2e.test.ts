@@ -60,7 +60,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
     id: 'enterprise-001',
     name: 'TechCorp Solutions',
     sector: 'Technologie',
-    size: 'PME',
+    size: '11-250',
     revenue: 5000000,
     revenueCurrency: 'EUR',
     employeeCount: 150,
@@ -563,7 +563,10 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       // Assert - Vérifier que l'erreur est gérée
       await expect(
-        enterpriseService.saveEnterprise(enterpriseData)
+        enterpriseService.saveEnterprise({
+          ...enterpriseData,
+          size: '11-250' as const
+        })
       ).rejects.toThrow(getTranslation('states.erreurReseau'));
     });
 

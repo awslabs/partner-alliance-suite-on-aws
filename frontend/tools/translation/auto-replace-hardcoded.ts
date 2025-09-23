@@ -379,59 +379,39 @@ function generateReport(results: FileReplacement[]): void {
     report += '4. **Valider les traductions** avec `npm run translation:validate`\n';
     
     writeFileSync(reportPath, report, 'utf-8');
-    console.log(`📄 Rapport généré: ${reportPath}`);
 }
 
 /**
  * Fonction principale
  */
 async function autoReplaceHardcoded(): Promise<void> {
-    console.log('🔄 REMPLACEMENT AUTOMATIQUE DU TEXTE HARDCODÉ');
-    console.log('='.repeat(60));
     
     // 1. Charger les règles de remplacement
-    console.log('📋 Chargement des règles de remplacement...');
     const rules = loadReplacementRules();
-    console.log(`   ${rules.length} règles chargées`);
     
     // 2. Traiter tous les fichiers
-    console.log('🔍 Traitement des fichiers source...');
     const results = processAllFiles(rules);
     
     // 3. Statistiques
     const totalFiles = results.length;
     const totalReplacements = results.reduce((sum, r) => sum + r.totalReplacements, 0);
     
-    console.log('\n📊 RÉSULTATS:');
-    console.log(`   Fichiers modifiés: ${totalFiles}`);
-    console.log(`   Remplacements totaux: ${totalReplacements}`);
     
     if (totalFiles > 0) {
-        console.log(`   Moyenne par fichier: ${Math.round(totalReplacements / totalFiles)}`);
         
         // Top 5 des fichiers les plus modifiés
         const topFiles = results
             .sort((a, b) => b.totalReplacements - a.totalReplacements)
             .slice(0, 5);
             
-        console.log('\n🔝 FICHIERS LES PLUS MODIFIÉS:');
         for (const file of topFiles) {
             const relativePath = relative('src', file.filePath);
-            console.log(`   ${relativePath}: ${file.totalReplacements} remplacements`);
         }
         
         // 4. Générer le rapport
-        console.log('\n📄 Génération du rapport...');
         generateReport(results);
         
-        console.log('\n✅ REMPLACEMENT TERMINÉ');
-        console.log('\n🎯 PROCHAINES ÉTAPES:');
-        console.log('1. Tester l\'application: npm run dev');
-        console.log('2. Vérifier les traductions: npm run translation:validate');
-        console.log('3. Consulter le rapport: TRANSLATION_REPLACEMENTS_REPORT.md');
     } else {
-        console.log('\n✅ Aucun remplacement nécessaire');
-        console.log('   Tous les textes sont déjà traduits ou ne correspondent pas aux règles');
     }
 }
 

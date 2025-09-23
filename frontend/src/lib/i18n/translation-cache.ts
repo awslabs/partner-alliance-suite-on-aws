@@ -331,7 +331,6 @@ export class TranslationCache {
       // Nettoyer les entrées expirées
       this.cleanupExpired();
 
-      console.log(`✅ Cache i18n restauré: ${this.cache.size} entrées`);
     } catch (error) {
       console.warn('Erreur lors du chargement du cache:', error);
       localStorage.removeItem(this.config.storageKey);
@@ -516,7 +515,6 @@ export class TranslationCache {
   async warmup(domains: TranslationDomain[], locales: string[]): Promise<void> {
     // Cette méthode serait utilisée avec le lazy loader
     // pour précharger les domaines essentiels
-    console.log(`🔥 Préchauffage du cache pour ${domains.length} domaines et ${locales.length} locales`);
   }
 }
 

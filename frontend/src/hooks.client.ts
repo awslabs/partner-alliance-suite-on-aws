@@ -21,7 +21,6 @@ export async function init() {
         maxRetries: 3,
         strictValidation: false // Mode permissif pour éviter les blocages
       });
-      console.log('✅ Initialisation i18n côté client réussie');
     } catch (error) {
       console.error('❌ Échec critique de l\'initialisation i18n:', error);
       // L'application continuera en mode fallback

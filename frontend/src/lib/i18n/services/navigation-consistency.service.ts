@@ -93,7 +93,6 @@ export class NavigationConsistencyService {
       this.updateNavigationState(get(page)?.url?.pathname || '/', getCurrentLocale());
       
       this.initialized = true;
-      console.log('✅ Service de cohérence de navigation initialisé');
     } catch (error) {
       console.error('❌ Erreur lors de l\'initialisation du service de cohérence:', error);
       throw error;
@@ -298,12 +297,10 @@ export class NavigationConsistencyService {
           
         case 'redirect':
           // Rediriger vers une route appropriée (implémentation future)
-          console.log(`🔄 Redirection nécessaire vers une route compatible avec ${inconsistency.actualLocale}`);
           break;
           
         case 'user_choice':
           // Laisser l'utilisateur choisir (implémentation future)
-          console.log('👤 Choix utilisateur requis pour résoudre l\'incohérence');
           break;
       }
       
@@ -316,7 +313,6 @@ export class NavigationConsistencyService {
         )
       );
       
-      console.log(`✅ Incohérence résolue par ${method}`);
       
     } catch (error) {
       console.error(`❌ Erreur lors de la résolution de l'incohérence:`, error);
@@ -360,7 +356,6 @@ export class NavigationConsistencyService {
     
     // Vérifier si l'état a changé sans notification
     if (currentRoute !== this.lastKnownRoute || currentLocale !== this.lastKnownLocale) {
-      console.log('🔍 Changement d\'état détecté lors de la vérification périodique');
       this.handleRouteChange(currentRoute);
     }
     

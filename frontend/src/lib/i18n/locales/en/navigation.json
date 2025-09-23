@@ -1,0 +1,62 @@
+{
+  "_metadata": {
+    "domain": "navigation",
+    "version": "1.0.0",
+    "lastUpdated": "2025-09-23T08:07:30.907Z",
+    "maintainer": "i18n-migration-script",
+    "locale": "en",
+    "description": "Traductions en pour le domaine navigation - migrées automatiquement"
+  },
+  "main": {
+    "dashboard": "Dashboard",
+    "portfolio": "Portfolio",
+    "plan": "Plan"
+  },
+  "portfolio": {
+    "customerReferences": "Customer References",
+    "packagedOfferings": "Packaged Offerings",
+    "apnDesignations": "APN Designations"
+  },
+  "plan": {
+    "businessPlans": "Business Plans",
+    "cvp": "CVP",
+    "matrix": "Matrix",
+    "swot": "SWOT"
+  },
+  "breadcrumbs": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "detail": "Detail",
+    "edit": "Edit",
+    "create": "Create",
+    "list": "List",
+    "overview": "Overview",
+    "settings": "Settings",
+    "profile": "Profile",
+    "history": "History",
+    "reports": "Reports",
+    "analytics": "Analytics",
+    "enterprise": "Enterprise"
+  },
+  "menu": {
+    "home": "Home",
+    "profile": "Profile",
+    "settings": "Settings",
+    "help": "Help",
+    "about": "About",
+    "contact": "Contact",
+    "privacy": "Privacy",
+    "terms": "Terms of Service",
+    "logout": "Logout",
+    "changeLanguage": "Change language"
+  },
+  "mainMenu": "Main menu",
+  "currentPage": "Current page",
+  "currentRoute": "Current route",
+  "tableauDeBord": "Dashboard",
+  "aideSurLaRoadmap": "Help on la roadmap",
+  "devraitEncoderCorrectementLesParametresUrl": "devrait encoder correctement the paramètres URL",
+  "devraitGererLesContextesAvecParametresAdditionnels": "devrait gérer les contextes with paramètres additionnels",
+  "devraitGererLesParametresUrlEncodes": "devrait gérer les paramètres URL encodés",
+  "devraitGererLesParametresDupliques": "devrait gérer les paramètres dupliqués"
+}

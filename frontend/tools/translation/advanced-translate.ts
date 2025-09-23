@@ -281,8 +281,6 @@ function setNestedValue(obj: any, path: string, value: any): void {
  * Fonction principale
  */
 async function advancedTranslate(): Promise<void> {
-  console.log('🚀 TRADUCTION AVANCÉE DES CLÉS [FR]');
-  console.log('=' .repeat(50));
   
   const enPath = join('src/lib/i18n/locales', 'en.json');
   
@@ -295,7 +293,6 @@ async function advancedTranslate(): Promise<void> {
     let manual = 0;
     let skipped = 0;
     
-    console.log('🔄 Traduction avancée en cours...');
     
     const examples: Array<{ key: string; before: string; after: string }> = [];
     
@@ -343,33 +340,16 @@ async function advancedTranslate(): Promise<void> {
     // Sauvegarder
     writeFileSync(enPath, JSON.stringify(enTranslations, null, 2), 'utf-8');
     
-    console.log('\n📊 RÉSULTATS:');
-    console.log(`   ✅ Nouvelles traductions: ${translated}`);
-    console.log(`   🔧 Traductions améliorées: ${improved}`);
-    console.log(`   ⚠️ Nécessitent révision manuelle: ${manual}`);
-    console.log(`   ⚪ Ignorées: ${skipped}`);
-    console.log(`   📁 Fichier mis à jour: en.json`);
     
     if (examples.length > 0) {
-      console.log('\n🔍 EXEMPLES DE TRADUCTIONS:');
       examples.forEach((example, index) => {
-        console.log(`   ${index + 1}. ${example.key}:`);
-        console.log(`      Avant: ${example.before}`);
-        console.log(`      Après: ${example.after}`);
       });
     }
     
     if (manual > 0) {
-      console.log('\n⚠️ ATTENTION:');
-      console.log(`${manual} traductions nécessitent encore une révision manuelle.`);
     }
     
-    console.log('\n💡 PROCHAINES ÉTAPES:');
-    console.log('1. Vérifiez les nouvelles traductions');
-    console.log('2. Exécutez: npx tsx translation.ts status');
-    console.log('3. Testez l\'application');
     
-    console.log('\n🎉 TRADUCTION AVANCÉE TERMINÉE');
     
   } catch (error) {
     console.error('❌ Erreur lors de la traduction:', error);

@@ -109,7 +109,6 @@ export class KeySyncService {
         })));
       }
 
-      console.log(`✅ Extraction réussie: ${extractedKeys.length} clés trouvées dans temp-i18n.ts`);
       return extractedKeys;
 
     } catch (error: any) {
@@ -254,15 +253,12 @@ export class KeySyncService {
       // Sauvegarder les fichiers JSON modifiés
       if (result.addedToFr.length > 0) {
         this.saveJsonFile(this.frJsonPath, frData);
-        console.log(`✅ ${result.addedToFr.length} clés ajoutées à fr.json`);
       }
 
       if (result.addedToEn.length > 0) {
         this.saveJsonFile(this.enJsonPath, enData);
-        console.log(`✅ ${result.addedToEn.length} clés ajoutées à en.json`);
       }
 
-      console.log(`✅ Synchronisation terminée: ${result.totalProcessed} clés traitées`);
       return result;
 
     } catch (error: any) {
@@ -308,7 +304,6 @@ export class KeySyncService {
       // TODO: Détecter les clés orphelines (dans JSON mais pas dans temp-i18n)
       // Cette fonctionnalité sera ajoutée dans une version future
 
-      console.log(`✅ Validation terminée: ${result.validKeys.length} clés valides, ${result.missingInFr.length} manquantes en FR, ${result.missingInEn.length} manquantes en EN`);
       return result;
 
     } catch (error: any) {

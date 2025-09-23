@@ -14,7 +14,7 @@ import '@testing-library/jest-dom';
 import { 
   setLocale, 
   getCurrentLocale, 
-  initI18n,
+  initializeI18nRobust,
   locale
 } from '$lib/i18n';
 import { _ } from '$lib/i18n';
@@ -108,7 +108,7 @@ function checkColorContrast(element: Element): { ratio: number; passes: boolean 
 describe('Tests d\'Accessibilité I18n', () => {
   
   beforeAll(async () => {
-    await initI18n();
+    await initializeI18nRobust();
   });
 
   beforeEach(() => {

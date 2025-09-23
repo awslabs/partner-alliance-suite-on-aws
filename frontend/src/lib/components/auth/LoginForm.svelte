@@ -23,7 +23,6 @@
             persistent: true
           };
           localStorage.setItem('locale', JSON.stringify(preference));
-          console.log(`💾 Langue persistée avant connexion: ${currentLocale}`);
         } catch (storageError) {
           console.warn('⚠️ Impossible de persister la langue:', storageError);
         }
@@ -48,7 +47,6 @@
     try {
       const { languagePreferenceService } = await import("$lib/i18n/services/language-preference.service");
       await languagePreferenceService.changeLanguage(locale, true, 'user');
-      console.log(`✅ Langue changée sur la page de login: ${locale}`);
       
       // Fermer le dropdown après sélection
       if (typeof document !== 'undefined') {

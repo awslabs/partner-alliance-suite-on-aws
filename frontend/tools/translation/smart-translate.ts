@@ -752,26 +752,19 @@ function generateTranslationReport(results: TranslationResult[]): void {
     report += '4. **Valider** avec `npx tsx tools/translation/validate-translations.ts`\n';
     
     writeFileSync(reportPath, report, 'utf-8');
-    console.log(`📄 Rapport généré: ${reportPath}`);
 }
 
 /**
  * Fonction principale
  */
 async function smartTranslate(): Promise<void> {
-    console.log('🤖 TRADUCTION AUTOMATIQUE INTELLIGENTE');
-    console.log('='.repeat(60));
     
-    console.log('🔍 Recherche des clés à traduire...');
     const results = processTranslations();
     
     if (results.length === 0) {
-        console.log('✅ Aucune traduction nécessaire');
-        console.log('   Toutes les clés sont déjà traduites');
         return;
     }
     
-    console.log(`📊 ${results.length} traductions effectuées`);
     
     // Statistiques par méthode
     const byMethod = new Map<string, number>();
@@ -785,7 +778,6 @@ async function smartTranslate(): Promise<void> {
         byConfidence.set(confidenceRange, (byConfidence.get(confidenceRange) || 0) + 1);
     }
     
-    console.log('\n📈 RÉPARTITION PAR MÉTHODE:');
     for (const [method, count] of byMethod) {
         const methodNames: Record<string, string> = {
             'direct': '🎯 Dictionnaire',
@@ -793,41 +785,26 @@ async function smartTranslate(): Promise<void> {
             'pattern': '🔍 Pattern',
             'word-by-word': '📝 Mot par mot'
         };
-        console.log(`   ${methodNames[method] || method}: ${count}`);
     }
     
-    console.log('\n🎯 NIVEAU DE CONFIANCE:');
-    console.log(`   🟢 Élevée (≥90%): ${byConfidence.get('high') || 0}`);
-    console.log(`   🟡 Moyenne (70-89%): ${byConfidence.get('medium') || 0}`);
-    console.log(`   🔴 Faible (<70%): ${byConfidence.get('low') || 0}`);
     
     // Exemples de traductions
-    console.log('\n🔝 EXEMPLES DE TRADUCTIONS:');
     const examples = results
         .sort((a, b) => b.confidence - a.confidence)
         .slice(0, 5);
         
     for (const example of examples) {
         const confidence = Math.round(example.confidence * 100);
-        console.log(`   "${example.original}" → "${example.translated}" (${confidence}%)`);
     }
     
     // Générer le rapport
     generateTranslationReport(results);
     
-    console.log('\n✅ TRADUCTION TERMINÉE');
     
     const lowConfidenceCount = byConfidence.get('low') || 0;
     if (lowConfidenceCount > 0) {
-        console.log(`\n⚠️ ATTENTION: ${lowConfidenceCount} traductions à faible confiance`);
-        console.log('   Révision manuelle recommandée');
     }
     
-    console.log('\n🎯 PROCHAINES ÉTAPES:');
-    console.log('1. Consulter le rapport: SMART_TRANSLATION_REPORT.md');
-    console.log('2. Réviser les traductions à faible confiance');
-    console.log('3. Tester l\'application: npm run dev');
-    console.log('4. Valider: npx tsx tools/translation/validate-translations.ts');
 }
 
 // Exécuter le script

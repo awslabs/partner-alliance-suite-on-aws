@@ -337,25 +337,19 @@ function generateFinalizationReport(results: FinalizationResult[]): void {
     report += '3. **Ajuster manuellement** si certaines traductions ne conviennent pas\n';
     
     writeFileSync(reportPath, report, 'utf-8');
-    console.log(`📄 Rapport généré: ${reportPath}`);
 }
 
 /**
  * Fonction principale
  */
 async function main(): Promise<void> {
-    console.log('🎯 FINALISATION DES TRADUCTIONS');
-    console.log('='.repeat(50));
     
-    console.log('🔍 Recherche des clés [MANUAL] et [REVIEW]...');
     const results = finalizeAllTranslations();
     
     if (results.length === 0) {
-        console.log('✅ Aucune clé à finaliser');
         return;
     }
     
-    console.log(`📊 ${results.length} clés finalisées`);
     
     // Statistiques
     const byMethod = new Map<string, number>();
@@ -363,19 +357,10 @@ async function main(): Promise<void> {
         byMethod.set(result.method, (byMethod.get(result.method) || 0) + 1);
     }
     
-    console.log('\n📈 RÉSULTATS:');
-    console.log(`   🤖 Automatiques: ${byMethod.get('auto') || 0}`);
-    console.log(`   ✋ Manuelles: ${byMethod.get('manual') || 0}`);
-    console.log(`   📋 Conservées: ${byMethod.get('keep') || 0}`);
     
     // Générer le rapport
     generateFinalizationReport(results);
     
-    console.log('\n✅ FINALISATION TERMINÉE');
-    console.log('\n🎯 PROCHAINES ÉTAPES:');
-    console.log('1. Consulter le rapport: TRANSLATION_FINALIZATION_REPORT.md');
-    console.log('2. Tester l\'application: npm run dev');
-    console.log('3. Valider: npm run translation:validate');
 }
 
 // Exécuter le script

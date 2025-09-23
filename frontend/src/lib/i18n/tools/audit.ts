@@ -103,11 +103,9 @@ export class TranslationAuditor {
     const allTexts: HardcodedText[] = [];
     const fileStats: Record<string, number> = {};
 
-    console.log('🔍 Début de l\'audit des textes codés en dur...');
 
     try {
       const files = this.getAllFiles(rootPath, ['.svelte', '.ts', '.js']);
-      console.log(`📁 ${files.length} fichiers à scanner`);
 
       for (const file of files) {
         try {
@@ -116,7 +114,6 @@ export class TranslationAuditor {
           fileStats[file] = texts.length;
           
           if (texts.length > 0) {
-            console.log(`📄 ${file}: ${texts.length} texte(s) détecté(s)`);
           }
         } catch (error) {
           console.warn(`⚠️ Erreur lors du scan de ${file}:`, error);
@@ -124,7 +121,6 @@ export class TranslationAuditor {
       }
 
       const report = this.generateReport(allTexts, files.length, startTime, fileStats);
-      console.log(`✅ Audit terminé: ${report.totalTexts} textes détectés dans ${report.totalFiles} fichiers`);
       
       return report;
     } catch (error) {

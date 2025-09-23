@@ -48,11 +48,8 @@ export class NarrativeGenerationService {
       // Si un contexte entreprise est fourni explicitement, l'utiliser à la place
       if (enterpriseContext) {
         sourceData.enterpriseContext = enterpriseContext;
-        console.log(`🏢 Utilisation du contexte entreprise fourni: ${enterpriseContext.name} (${enterpriseContext.sector || 'Secteur non spécifié'})`);
       } else if (sourceData.enterpriseContext) {
-        console.log(`🏢 Contexte entreprise récupéré automatiquement: ${sourceData.enterpriseContext.name} (${sourceData.enterpriseContext.sector || 'Secteur non spécifié'})`);
       } else {
-        console.log(`ℹ️ Aucun contexte entreprise disponible pour la génération - le narrative sera généré sans personnalisation d'entreprise`);
       }
 
       // Obtenir le générateur approprié

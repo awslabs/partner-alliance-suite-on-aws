@@ -199,5 +199,6 @@
     "previous": "Previous",
     "goToPage": "Go to page",
     "noItems": "No items to display"
-  }
+  },
+  "test": {}
 }

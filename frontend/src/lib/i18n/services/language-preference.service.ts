@@ -76,7 +76,6 @@ export class LanguagePreferenceService {
       this.setupLanguageChangeListener();
 
       this.initialized = true;
-      console.log('✅ Service de préférences de langue initialisé');
     } catch (error) {
       console.error('❌ Erreur lors de l\'initialisation du service de préférences:', error);
       throw error;
@@ -98,7 +97,6 @@ export class LanguagePreferenceService {
         await this.applyLanguagePreference(savedPreference.locale, 'system');
         languagePreference.set(savedPreference);
 
-        console.log(`🔄 Préférence de langue restaurée: ${savedPreference.locale}`);
       } else {
         // Détecter la langue du navigateur ou utiliser la langue par défaut
         const detectedLocale = this.detectBrowserLanguage();
@@ -140,7 +138,6 @@ export class LanguagePreferenceService {
     const currentLocale = getCurrentLocale();
 
     if (newLocale === currentLocale) {
-      console.log(`🔄 Langue déjà active: ${newLocale}`);
       return;
     }
 
@@ -183,7 +180,6 @@ export class LanguagePreferenceService {
       // Notifier les listeners
       this.notifyChangeListeners(changeEvent);
 
-      console.log(`✅ Langue changée avec succès: ${currentLocale} → ${newLocale}`);
 
     } catch (error) {
       changeEvent.success = false;
@@ -460,7 +456,6 @@ export class LanguagePreferenceService {
       languagePreference.set(null);
       languageChangeHistory.set([]);
 
-      console.log('🔄 Préférences de langue réinitialisées');
     } catch (error) {
       console.error('❌ Erreur lors de la réinitialisation des préférences:', error);
     }

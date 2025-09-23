@@ -133,8 +133,6 @@ function simpleTranslate(text: string): string {
 }
 
 async function inspectRemaining(): Promise<void> {
-  console.log('🔍 INSPECTION DES CLÉS [FR] RESTANTES');
-  console.log('=' .repeat(50));
   
   const enPath = join('src/lib/i18n/locales', 'en.json');
   
@@ -153,10 +151,8 @@ async function inspectRemaining(): Promise<void> {
       }
     }
     
-    console.log(`📊 Clés [FR] restantes: ${remainingKeys.length}`);
     
     if (remainingKeys.length === 0) {
-      console.log('🎉 Toutes les clés ont été traduites !');
       return;
     }
     
@@ -170,7 +166,6 @@ async function inspectRemaining(): Promise<void> {
     
     let translated = 0;
     
-    console.log('\n🔄 Traitement des clés restantes...');
     
     for (const { key, value } of remainingKeys) {
       const cleanValue = value.replace(/^\[FR\]\s*/, '').trim();
@@ -205,18 +200,8 @@ async function inspectRemaining(): Promise<void> {
     // Sauvegarder
     writeFileSync(enPath, JSON.stringify(enTranslations, null, 2), 'utf-8');
     
-    console.log('\n📊 ANALYSE DES CLÉS RESTANTES:');
-    console.log(`   🔧 Techniques (code): ${categories.technical}`);
-    console.log(`   📏 Courtes (<3 chars): ${categories.short}`);
-    console.log(`   📝 Complexes (>50 chars): ${categories.complex}`);
-    console.log(`   ✅ Normales: ${categories.normal}`);
-    console.log(`   🎯 Traduites: ${translated}`);
     
-    console.log('\n💡 PROCHAINES ÉTAPES:');
-    console.log('1. Exécutez: npx tsx translation.ts status');
-    console.log('2. Vérifiez le nouveau taux de complétude');
     
-    console.log('\n🎉 INSPECTION TERMINÉE');
     
   } catch (error) {
     console.error('❌ Erreur lors de l\'inspection:', error);

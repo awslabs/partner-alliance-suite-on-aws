@@ -288,25 +288,19 @@ function generateCleanupReport(results: CleanupResult[]): void {
     report += '4. **Valider** avec `npm run translation:validate`\n';
     
     writeFileSync(reportPath, report, 'utf-8');
-    console.log(`📄 Rapport généré: ${reportPath}`);
 }
 
 /**
  * Fonction principale
  */
 async function main(): Promise<void> {
-    console.log('🧹 NETTOYAGE ET TRADUCTION DES CLÉS');
-    console.log('='.repeat(50));
     
-    console.log('🔍 Analyse des clés problématiques...');
     const results = cleanAndTranslate();
     
     if (results.length === 0) {
-        console.log('✅ Aucune clé [FR] trouvée');
         return;
     }
     
-    console.log(`📊 ${results.length} clés traitées`);
     
     // Statistiques
     const byAction = new Map<string, number>();
@@ -314,33 +308,21 @@ async function main(): Promise<void> {
         byAction.set(result.action, (byAction.get(result.action) || 0) + 1);
     }
     
-    console.log('\n📈 RÉSULTATS:');
-    console.log(`   🔄 Traduites: ${byAction.get('translate') || 0}`);
-    console.log(`   🗑️ Supprimées: ${byAction.get('remove') || 0}`);
-    console.log(`   📋 Conservées: ${byAction.get('keep') || 0}`);
     
     // Actions manuelles nécessaires
     const manualCount = results.filter(r => r.newValue?.startsWith('[MANUAL]')).length;
     const reviewCount = results.filter(r => r.newValue?.startsWith('[REVIEW]')).length;
     
     if (manualCount > 0 || reviewCount > 0) {
-        console.log('\n⚠️ ACTIONS MANUELLES NÉCESSAIRES:');
         if (manualCount > 0) {
-            console.log(`   📝 ${manualCount} traductions manuelles`);
         }
         if (reviewCount > 0) {
-            console.log(`   🔍 ${reviewCount} révisions nécessaires`);
         }
     }
     
     // Générer le rapport
     generateCleanupReport(results);
     
-    console.log('\n✅ NETTOYAGE TERMINÉ');
-    console.log('\n🎯 PROCHAINES ÉTAPES:');
-    console.log('1. Consulter le rapport: TRANSLATION_CLEANUP_REPORT.md');
-    console.log('2. Traiter les clés [MANUAL] et [REVIEW]');
-    console.log('3. Valider: npm run translation:validate');
 }
 
 // Exécuter le script

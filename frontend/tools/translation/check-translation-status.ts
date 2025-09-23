@@ -226,98 +226,48 @@ function analyzeHardcodedText(): HardcodedTextStats {
  * Génère un rapport de progression
  */
 function generateProgressReport(): void {
-  console.log('📊 RAPPORT D\'ÉTAT DES TRADUCTIONS');
-  console.log('=' .repeat(60));
   
   // 1. Analyser les fichiers de traduction
-  console.log('\n🔍 ANALYSE DES FICHIERS DE TRADUCTION');
-  console.log('-' .repeat(40));
   
   const translationStats = analyzeTranslations();
   
-  console.log(`\n🇫🇷 FRANÇAIS:`);
-  console.log(`   Clés totales: ${translationStats.fr.totalKeys}`);
-  console.log(`   Clés manquantes: ${translationStats.fr.missingKeys}`);
-  console.log(`   Clés invalides: ${translationStats.fr.invalidKeys}`);
-  console.log(`   Complétude: ${translationStats.fr.completeness}%`);
   
-  console.log(`\n🇬🇧 ANGLAIS:`);
-  console.log(`   Clés totales: ${translationStats.en.totalKeys}`);
-  console.log(`   Clés manquantes: ${translationStats.en.missingKeys}`);
-  console.log(`   Clés invalides: ${translationStats.en.invalidKeys}`);
-  console.log(`   Complétude: ${translationStats.en.completeness}%`);
   
   // 2. Analyser le texte en dur
-  console.log('\n🔍 ANALYSE DU TEXTE EN DUR');
-  console.log('-' .repeat(40));
   
   const hardcodedStats = analyzeHardcodedText();
   
-  console.log(`\n📈 STATISTIQUES:`);
-  console.log(`   Occurrences totales: ${hardcodedStats.totalOccurrences}`);
-  console.log(`   Fichiers concernés: ${hardcodedStats.fileCount}`);
-  console.log(`   Moyenne par fichier: ${Math.round(hardcodedStats.totalOccurrences / hardcodedStats.fileCount)}`);
   
-  console.log(`\n📄 FICHIERS LES PLUS CONCERNÉS:`);
   hardcodedStats.topFiles.forEach((item, index) => {
-    console.log(`   ${index + 1}. ${item.file.replace('src/', '')}: ${item.count} occurrences`);
   });
   
-  console.log(`\n🔤 TEXTES LES PLUS FRÉQUENTS:`);
   hardcodedStats.commonPatterns.forEach((item, index) => {
-    console.log(`   ${index + 1}. "${item.pattern}": ${item.count} fois`);
   });
   
   // 3. Recommandations
-  console.log('\n💡 RECOMMANDATIONS');
-  console.log('-' .repeat(40));
   
   if (translationStats.fr.completeness < 95 || translationStats.en.completeness < 95) {
-    console.log('🔧 FICHIERS DE TRADUCTION:');
-    console.log('   - Exécutez `npx tsx fix-translations.ts` pour nettoyer');
-    console.log('   - Vérifiez les clés manquantes ou invalides');
   } else {
-    console.log('✅ FICHIERS DE TRADUCTION: Propres et complets');
   }
   
   if (hardcodedStats.totalOccurrences > 100) {
-    console.log('\n🔧 TEXTE EN DUR:');
-    console.log('   - Commencez par les fichiers les plus concernés');
-    console.log('   - Utilisez `npx tsx fix-hardcoded-text.ts` pour les cas courants');
-    console.log('   - Migrez progressivement selon le guide TRANSLATION_MIGRATION_GUIDE.md');
   } else if (hardcodedStats.totalOccurrences > 0) {
-    console.log('\n🎯 TEXTE EN DUR: Presque terminé !');
-    console.log('   - Traitez les dernières occurrences manuellement');
   } else {
-    console.log('\n✅ TEXTE EN DUR: Complètement migré !');
   }
   
   // 4. Score global
-  console.log('\n🏆 SCORE GLOBAL');
-  console.log('-' .repeat(40));
   
   const translationScore = Math.min(translationStats.fr.completeness, translationStats.en.completeness);
   const hardcodedScore = Math.max(0, 100 - Math.min(100, hardcodedStats.totalOccurrences / 10));
   const globalScore = Math.round((translationScore + hardcodedScore) / 2);
   
-  console.log(`   Traductions: ${translationScore}%`);
-  console.log(`   Migration texte: ${Math.round(hardcodedScore)}%`);
-  console.log(`   SCORE GLOBAL: ${globalScore}%`);
   
   if (globalScore >= 90) {
-    console.log('   🎉 EXCELLENT ! Système de traduction mature');
   } else if (globalScore >= 70) {
-    console.log('   👍 BON ! Quelques améliorations possibles');
   } else if (globalScore >= 50) {
-    console.log('   ⚠️ MOYEN ! Migration en cours, continuez !');
   } else {
-    console.log('   🚨 FAIBLE ! Migration prioritaire nécessaire');
   }
   
-  console.log('\n📚 RESSOURCES:');
-  console.log('   - Guide: TRANSLATION_MIGRATION_GUIDE.md');
-  console.log('   - Scripts: fix-translations.ts, fix-hardcoded-text.ts');
-  console.log('   - Documentation: src/lib/i18n/README.md');
 }
 
 // Exécuter le rapport

@@ -1,0 +1,56 @@
+{
+  "_metadata": {
+    "domain": "swot",
+    "version": "1.0.0",
+    "lastUpdated": "2024-01-01T00:00:00Z",
+    "locale": "fr",
+    "description": "Traductions pour le module SWOT Analysis"
+  },
+  "title": "Analyse SWOT",
+  "create": "Nouvelle Analyse SWOT",
+  "edit": "Modifier l'Analyse SWOT",
+  "categories": {
+    "strengths": "Forces",
+    "weaknesses": "Faiblesses",
+    "opportunities": "Opportunités",
+    "threats": "Menaces"
+  },
+  "fields": {
+    "item": "Élément",
+    "description": "Description",
+    "impact": "Impact",
+    "probability": "Probabilité",
+    "actionPlan": "Plan d'Action",
+    "responsible": "Responsable",
+    "deadline": "Échéance",
+    "status": "Statut",
+    "priority": "Priorité",
+    "category": "Catégorie",
+    "notes": "Notes",
+    "evidence": "Preuve",
+    "mitigation": "Atténuation",
+    "exploitation": "Exploitation"
+  },
+  "actions": {
+    "addStrength": "Ajouter une Force",
+    "addWeakness": "Ajouter une Faiblesse",
+    "addOpportunity": "Ajouter une Opportunité",
+    "addThreat": "Ajouter une Menace",
+    "editItem": "Modifier l'Élément",
+    "deleteItem": "Supprimer l'Élément",
+    "moveItem": "Déplacer l'Élément",
+    "exportSwot": "Exporter l'Analyse SWOT",
+    "generateReport": "Générer un Rapport",
+    "shareAnalysis": "Partager l'Analyse"
+  },
+  "messages": {
+    "itemAdded": "Élément ajouté avec succès",
+    "itemUpdated": "Élément mis à jour avec succès",
+    "itemDeleted": "Élément supprimé avec succès",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cet élément ?",
+    "noItems": "Aucun élément dans cette catégorie",
+    "loadingAnalysis": "Chargement de l'analyse SWOT...",
+    "savingAnalysis": "Sauvegarde de l'analyse SWOT...",
+    "exportSuccess": "Analyse SWOT exportée avec succès"
+  }
+}

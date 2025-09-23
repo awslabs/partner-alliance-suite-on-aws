@@ -39,7 +39,7 @@ describe('EnterpriseService Integration Tests', () => {
     id: 'test-enterprise-id',
     name: 'Test Enterprise',
     sector: 'Technology',
-    size: 'PME',
+    size: '11-250',
     revenue: 1000000,
     revenueCurrency: 'EUR',
     employeeCount: 50,
@@ -56,7 +56,7 @@ describe('EnterpriseService Integration Tests', () => {
   const mockCreateRequest: CreateEnterpriseRequest = {
     name: 'New Test Enterprise',
     sector: 'Software Development',
-    size: 'PME',
+    size: '11-250',
     revenue: 750000,
     revenueCurrency: 'EUR',
     employeeCount: 25,

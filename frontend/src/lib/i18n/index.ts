@@ -20,6 +20,19 @@ import {
   TranslationDomain
 } from './lazy-loader';
 
+// Import du nouveau système d'assemblage modulaire
+import { 
+  initializeAssembly,
+  loadDomainOnDemand,
+  refreshTranslations,
+  isAssemblyReady,
+  waitForAssembly,
+  assemblyInitialized,
+  assemblyStats,
+  assemblyErrors,
+  assemblyIntegrationService
+} from './assembly-integration';
+
 // Vérifier si on est côté client
 const isBrowser = typeof window !== 'undefined';
 
@@ -35,16 +48,13 @@ export const currentLocaleConfig = derived(
   ($locale: any) => getLocaleConfig($locale || I18N_CONFIG.defaultLocale)
 );
 
-// Enregistrement initial des locales supportées
+// Enregistrement initial des locales supportées avec assemblage modulaire
 function registerSupportedLocales(...args: any[]): any {
-  for (const localeConfig of SUPPORTED_LOCALES) {
-    if (localeConfig.enabled) {
-      register(localeConfig.code, () => import(`./locales/${localeConfig.code}.json`));
-    }
-  }
+  // L'enregistrement est maintenant géré par le système d'assemblage
+  // Garder cette fonction pour compatibilité mais elle ne fait plus rien
 }
 
-// Initialiser l'enregistrement des locales
+// Initialiser l'enregistrement des locales (maintenant via assemblage)
 registerSupportedLocales();
 
 // Configuration initiale avec détection automatique de la langue
@@ -55,12 +65,17 @@ init({
   initialLocale: initialLocale,
 });
 
+// Initialiser le système d'assemblage modulaire
+initializeAssembly().catch(error => {
+  console.error('❌ Erreur lors de l\'initialisation de l\'assemblage:', error);
+});
+
 // Fonction initI18n supprimée car dépréciée et causait des conflits d'imports
 // Utiliser initializeI18nRobust() à la place
 
 /**
  * Fonction pour changer de langue avec validation et persistance
- * Inclut le rechargement des domaines essentiels pour la nouvelle langue
+ * Utilise maintenant le système d'assemblage modulaire pour le chargement
  */
 export async function setLocale(newLocale: string): Promise<void> {
   if (!isSupportedLocale(newLocale)) {
@@ -70,6 +85,11 @@ export async function setLocale(newLocale: string): Promise<void> {
 
   try {
     translationLoading.set(true);
+    
+    // Attendre que l'assemblage soit prêt
+    await waitForAssembly();
+    
+    // Changer la langue
     locale.set(newLocale);
     
     // Persister la langue si configuré
@@ -80,10 +100,9 @@ export async function setLocale(newLocale: string): Promise<void> {
     // Attendre que la nouvelle locale soit chargée
     await waitLocale();
     
-    // Précharger les domaines essentiels pour la nouvelle langue
-    await preloadEssentialDomains(newLocale);
+    // Le système d'assemblage charge automatiquement les traductions
+    // via le listener de changement de langue
     
-    console.log(`✅ Langue changée vers: ${newLocale} avec domaines essentiels`);
   } catch (error) {
     console.error(`Erreur lors du changement de langue vers ${newLocale}:`, error);
     
@@ -119,7 +138,6 @@ export async function addLocale(localeConfig: LocaleConfig): Promise<void> {
     // Enregistrer la nouvelle locale
     register(localeConfig.code, () => import(`./locales/${localeConfig.code}.json`));
     
-    console.log(`Nouvelle langue ajoutée: ${localeConfig.code} (${localeConfig.name})`);
   } catch (error) {
     console.error(`Erreur lors de l'ajout de la langue ${localeConfig.code}:`, error);
     
@@ -305,6 +323,26 @@ export {
   recordTranslationUsage,
   generatePerformanceReport
 } from './services/performance-optimization.service';
+
+// Export du système d'assemblage modulaire
+export {
+  TranslationAssembler,
+  translationAssembler,
+  translations
+} from './locales/index';
+
+// Export du service d'intégration de l'assemblage
+export {
+  initializeAssembly,
+  loadDomainOnDemand,
+  refreshTranslations,
+  isAssemblyReady,
+  waitForAssembly,
+  assemblyInitialized,
+  assemblyStats,
+  assemblyErrors,
+  assemblyIntegrationService
+} from './assembly-integration';
 
 // Export des configurations et types
 export { I18N_CONFIG, SUPPORTED_LOCALES } from './config';

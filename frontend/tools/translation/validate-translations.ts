@@ -535,26 +535,16 @@ function generateValidationReport(report: ValidationReport): void {
     content += '```\n';
     
     writeFileSync(reportPath, content, 'utf-8');
-    console.log(`📄 Rapport détaillé généré: ${reportPath}`);
 }
 
 /**
  * Fonction principale
  */
 async function validateTranslationsMain(): Promise<void> {
-    console.log('🔍 VALIDATION DES TRADUCTIONS');
-    console.log('='.repeat(50));
     
     const report = validateTranslations();
     
     // Affichage du résumé
-    console.log('\n📊 RÉSUMÉ:');
-    console.log(`   Complétude: ${report.summary.completeness}%`);
-    console.log(`   Clés françaises: ${report.summary.frKeys}`);
-    console.log(`   Clés anglaises: ${report.summary.enKeys}`);
-    console.log(`   Manquantes en anglais: ${report.summary.missingEn}`);
-    console.log(`   À traduire: ${report.summary.toTranslate}`);
-    console.log(`   Problèmes détectés: ${report.summary.issues}`);
     
     // Score de santé
     const healthScore = Math.max(0, 100 - (report.summary.missingEn * 2) - report.summary.toTranslate);
@@ -562,11 +552,9 @@ async function validateTranslationsMain(): Promise<void> {
     if (healthScore >= 90) healthEmoji = '🟢';
     else if (healthScore >= 70) healthEmoji = '🟡';
     
-    console.log(`\n${healthEmoji} SCORE DE SANTÉ: ${healthScore}/100`);
     
     // Problèmes par type
     if (report.issues.length > 0) {
-        console.log('\n⚠️ PROBLÈMES DÉTECTÉS:');
         const categories = new Map<string, number>();
         for (const issue of report.issues) {
             categories.set(issue.category, (categories.get(issue.category) || 0) + 1);
@@ -583,29 +571,20 @@ async function validateTranslationsMain(): Promise<void> {
                 'naming': '📝'
             }[category] || '❓';
             
-            console.log(`   ${emoji} ${category}: ${count}`);
         }
     }
     
     // Suggestions
-    console.log('\n🎯 RECOMMANDATIONS:');
     for (let i = 0; i < Math.min(report.suggestions.length, 5); i++) {
-        console.log(`   ${i + 1}. ${report.suggestions[i]}`);
     }
     
     // Générer le rapport détaillé
     generateValidationReport(report);
     
-    console.log('\n✅ VALIDATION TERMINÉE');
     
     if (healthScore < 70) {
-        console.log('\n🚨 ATTENTION: Score de santé faible');
-        console.log('   Priorité: Corriger les clés manquantes et les traductions');
     } else if (healthScore < 90) {
-        console.log('\n⚠️ Améliorations recommandées');
-        console.log('   Focus: Compléter les traductions restantes');
     } else {
-        console.log('\n🎉 Excellent état des traductions !');
     }
 }
 

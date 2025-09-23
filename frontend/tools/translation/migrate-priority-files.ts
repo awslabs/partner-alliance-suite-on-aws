@@ -199,7 +199,6 @@ function addMissingTranslations(): void {
     }
     
     if (addedFr > 0 || addedEn > 0) {
-      console.log(`✅ Traductions ajoutées: ${addedFr} FR, ${addedEn} EN`);
     }
     
   } catch (error) {
@@ -244,15 +243,11 @@ function setNestedValue(obj: any, path: string, value: any): void {
  * Fonction principale
  */
 async function migratePriorityFiles(): Promise<void> {
-  console.log('🚀 MIGRATION DES FICHIERS PRIORITAIRES');
-  console.log('=' .repeat(50));
   
   // 1. Ajouter les traductions manquantes
-  console.log('📝 Ajout des traductions manquantes...');
   addMissingTranslations();
   
   // 2. Traiter chaque fichier
-  console.log('\n🔄 Traitement des fichiers...');
   
   let totalReplacements = 0;
   let processedFiles = 0;
@@ -265,57 +260,33 @@ async function migratePriorityFiles(): Promise<void> {
       
       if (result.success) {
         if (result.replacements > 0) {
-          console.log(`✅ ${config.filePath.replace('src/', '')}: ${result.replacements} remplacements`);
           totalReplacements += result.replacements;
           processedFiles++;
         } else {
-          console.log(`⚪ ${config.filePath.replace('src/', '')}: déjà traité`);
           skippedFiles++;
         }
       } else {
-        console.log(`❌ ${config.filePath.replace('src/', '')}: échec`);
         allErrors.push(...result.errors);
       }
       
     } catch (error) {
-      console.log(`⚠️ Fichier non trouvé: ${config.filePath.replace('src/', '')}`);
       skippedFiles++;
     }
   }
   
   // 3. Résumé
-  console.log('\n📊 RÉSUMÉ');
-  console.log('=' .repeat(50));
-  console.log(`✅ Fichiers traités: ${processedFiles}`);
-  console.log(`⚪ Fichiers ignorés: ${skippedFiles}`);
-  console.log(`🔄 Remplacements effectués: ${totalReplacements}`);
   
   if (allErrors.length > 0) {
-    console.log(`\n⚠️ ERREURS (${allErrors.length}):`);
-    allErrors.forEach(error => console.log(`   ${error}`));
   }
   
   // 4. Impact estimé
   const estimatedReduction = Math.round((totalReplacements / 759) * 100);
-  console.log(`\n📈 IMPACT ESTIMÉ:`);
-  console.log(`   Réduction du texte en dur: ~${estimatedReduction}%`);
-  console.log(`   Occurrences restantes: ~${759 - totalReplacements}`);
   
   // 5. Prochaines étapes
-  console.log('\n🎯 PROCHAINES ÉTAPES:');
-  console.log('1. Testez les fichiers modifiés');
-  console.log('2. Redémarrez le serveur de développement');
-  console.log('3. Exécutez `npx tsx check-translation-status.ts` pour voir les progrès');
-  console.log('4. Continuez avec les fichiers restants selon le guide');
   
   if (totalReplacements > 0) {
-    console.log('\n💡 RECOMMANDATIONS:');
-    console.log('- Vérifiez que les imports i18n sont corrects');
-    console.log('- Testez les composants Svelte modifiés');
-    console.log('- Les messages d\'erreur en anglais sont maintenant cohérents');
   }
   
-  console.log('\n🎉 MIGRATION TERMINÉE');
 }
 
 // Exécuter le script

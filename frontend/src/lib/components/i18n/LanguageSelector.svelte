@@ -47,14 +47,10 @@
 
     try {
       isChanging = true;
-      console.log(`🌐 Changement de langue: ${currentLocale} → ${newLocale}`);
 
       // Utiliser le service de préférences pour la persistance
       await changeUserLanguage(newLocale);
 
-      console.log(
-        `✅ Langue changée et sauvegardée avec succès vers: ${newLocale}`,
-      );
     } catch (error) {
       console.error(
         `❌ Erreur lors du changement de langue vers ${newLocale}:`,

@@ -23,7 +23,6 @@
           enablePerformanceMonitoring: true,
         });
 
-        console.log("✅ Système multi-langue initialisé avec succès");
       } catch (error) {
         console.error(
           "❌ Erreur lors de l'initialisation du système multi-langue:",

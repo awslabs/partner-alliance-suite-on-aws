@@ -136,8 +136,6 @@ export class EnterpriseService {
         
         logger.info('Entreprise réinitialisée avec succès');
       } else {
-        console.log('🔄 API response.success = false - probablement entreprise non trouvée');
-        console.log('🔄 Considéré comme réinitialisé, nettoyage du cache local');
         
         // Vider quand même le cache local (entreprise probablement inexistante)
         this.clearCache();
@@ -148,18 +146,10 @@ export class EnterpriseService {
         // Ne pas lancer d'erreur, considérer comme un succès
       }
     } catch (error: any) {
-      console.log('🔄 Erreur capturée dans resetEnterprise:', {
-        error,
-        statusCode: error.statusCode,
-        status: error.status,
-        response: error.response,
-        responseStatus: error?.response.status
-      });
       
       // Si erreur 404, c'est que l'entreprise n'existe pas - on peut considérer que c'est OK
       if (error.statusCode === 404 || error.status === 404 || 
           (error.response && error.response.status === 404)) {
-        console.log('🔄 Entreprise non trouvée (404) - considéré comme réinitialisé');
         
         // Vider quand même le cache local
         this.clearCache();

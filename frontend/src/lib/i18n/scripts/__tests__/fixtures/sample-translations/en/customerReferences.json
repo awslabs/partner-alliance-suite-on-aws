@@ -1,0 +1,40 @@
+{
+  "_metadata": {
+    "domain": "customerReferences",
+    "version": "1.0.0",
+    "lastUpdated": "2024-01-15T10:30:00Z",
+    "maintainer": "i18n-scripts"
+  },
+  "title": "Customer References",
+  "description": "Manage your customer references and testimonials",
+  "card": {
+    "title": "Reference Title",
+    "client": "Client",
+    "project": "Project",
+    "description": "Description",
+    "results": "Results",
+    "testimonial": "Testimonial",
+    "visibility": "Visibility",
+    "public": "Public",
+    "private": "Private",
+    "createdAt": "Created on",
+    "updatedAt": "Updated on",
+    "viewDetails": "View details",
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "list": {
+    "title": "Customer References List",
+    "empty": "No customer references found",
+    "loading": "Loading customer references...",
+    "error": "Error loading customer references"
+  },
+  "messages": {
+    "createSuccess": "Customer reference created successfully",
+    "updateSuccess": "Customer reference updated successfully",
+    "deleteSuccess": "Customer reference deleted successfully",
+    "deleteConfirm": "Are you sure you want to delete this customer reference?",
+    "notFound": "Customer reference not found",
+    "retry": "Retry"
+  }
+}

@@ -95,7 +95,6 @@ export class TranslationValidator {
     const info: ValidationError[] = [];
     const validatedLocales: string[] = [];
 
-    console.log('🔍 Début de la validation des traductions...');
 
     try {
       // Charger tous les fichiers de traduction
@@ -110,7 +109,6 @@ export class TranslationValidator {
           const translationFile = await this.loadTranslationFile(filePath);
           translationFiles[localeConfig.code] = translationFile;
           validatedLocales.push(localeConfig.code);
-          console.log(`✅ Fichier ${localeConfig.code}.json chargé`);
         } catch (error) {
           errors.push({
             type: 'file_not_found',
@@ -156,7 +154,6 @@ export class TranslationValidator {
         }
       };
 
-      console.log(`✅ Validation terminée: ${errors.length} erreurs, ${warnings.length} avertissements, ${info.length} infos`);
       return report;
 
     } catch (error) {
@@ -175,7 +172,6 @@ export class TranslationValidator {
   ): Promise<ValidationError[]> {
     const errors: ValidationError[] = [];
 
-    console.log(`🔍 Validation de la langue ${locale}...`);
 
     try {
       // Validation de la structure du fichier
@@ -190,7 +186,6 @@ export class TranslationValidator {
       // Validation des clés vides ou manquantes
       errors.push(...this.validateEmptyKeys(locale, translationFile));
 
-      console.log(`✅ Langue ${locale}: ${errors.filter(e => e.severity === 'error').length} erreurs détectées`);
 
     } catch (error) {
       errors.push({
@@ -216,7 +211,6 @@ export class TranslationValidator {
       return errors;
     }
 
-    console.log('🔍 Validation de la cohérence entre langues...');
 
     // Obtenir toutes les clés de la langue de référence (première langue)
     const referenceLocale = locales[0];
@@ -253,7 +247,6 @@ export class TranslationValidator {
       }
     }
 
-    console.log(`✅ Cohérence: ${errors.filter(e => e.severity === 'error').length} erreurs détectées`);
     return errors;
   }
 

@@ -130,11 +130,6 @@ const COMMANDS: Command[] = [
  * Affiche l'aide générale
  */
 function showHelp(): void {
-    console.log('🌐 GESTIONNAIRE DE TRADUCTIONS');
-    console.log('='.repeat(50));
-    console.log('');
-    console.log('Usage: npx tsx translation-manager.ts <commande> [options]');
-    console.log('');
     
     // Grouper par catégorie
     const categories = {
@@ -148,7 +143,6 @@ function showHelp(): void {
     for (const [category, title] of Object.entries(categories)) {
         const commands = COMMANDS.filter(cmd => cmd.category === category);
         if (commands.length > 0) {
-            console.log(`${title}:`);
             for (const cmd of commands) {
                 const difficultyEmoji = {
                     'easy': '🟢',
@@ -156,22 +150,10 @@ function showHelp(): void {
                     'advanced': '🔴'
                 }[cmd.difficulty];
                 
-                console.log(`  ${difficultyEmoji} ${cmd.name.padEnd(15)} - ${cmd.description}`);
-                console.log(`     ${''.padEnd(15)}   Durée: ${cmd.estimatedTime}`);
             }
-            console.log('');
         }
     }
     
-    console.log('Exemples:');
-    console.log('  npx tsx translation-manager.ts status        # État des traductions');
-    console.log('  npx tsx translation-manager.ts translate     # Traduction auto');
-    console.log('  npx tsx translation-manager.ts full-workflow # Workflow complet');
-    console.log('');
-    console.log('Options:');
-    console.log('  --help, -h    Affiche cette aide');
-    console.log('  --verbose, -v Affichage détaillé');
-    console.log('  --dry-run     Simulation sans modifications');
 }
 
 /**
@@ -204,25 +186,13 @@ function showStatus(): void {
         const complete = frKeys.size - missing - toTranslate;
         const completeness = Math.round((complete / frKeys.size) * 100);
         
-        console.log('📊 ÉTAT DES TRADUCTIONS');
-        console.log('='.repeat(40));
-        console.log(`🇫🇷 Clés françaises: ${frKeys.size}`);
-        console.log(`🇬🇧 Clés anglaises: ${enKeys.size}`);
-        console.log(`✅ Complètes: ${complete}`);
-        console.log(`🟡 À traduire: ${toTranslate}`);
-        console.log(`🔴 Manquantes: ${missing}`);
-        console.log(`📈 Complétude: ${completeness}%`);
         
         // Recommandations
-        console.log('\n🎯 RECOMMANDATIONS:');
         if (missing > 0) {
-            console.log(`1. Ajouter ${missing} clés manquantes: npx tsx translation-manager.ts extract`);
         }
         if (toTranslate > 0) {
-            console.log(`2. Traduire ${toTranslate} clés [FR]: npx tsx translation-manager.ts translate`);
         }
         if (missing === 0 && toTranslate === 0) {
-            console.log('✨ Toutes les traductions sont à jour !');
         }
         
     } catch (error) {
@@ -234,8 +204,6 @@ function showStatus(): void {
  * Exécute le workflow complet
  */
 async function runFullWorkflow(verbose: boolean = false): Promise<void> {
-    console.log('⚡ WORKFLOW COMPLET DE TRADUCTION');
-    console.log('='.repeat(50));
     
     const steps = [
         { name: 'Extraction du texte hardcodé', script: 'extract-french-hardcoded.ts' },
@@ -246,8 +214,6 @@ async function runFullWorkflow(verbose: boolean = false): Promise<void> {
     
     for (let i = 0; i < steps.length; i++) {
         const step = steps[i];
-        console.log(`\n📋 Étape ${i + 1}/${steps.length}: ${step.name}`);
-        console.log('-'.repeat(40));
         
         try {
             if (verbose) {
@@ -272,38 +238,23 @@ async function runFullWorkflow(verbose: boolean = false): Promise<void> {
                 );
                 
                 if (importantLines.length > 0) {
-                    console.log(importantLines.join('\n'));
                 } else {
-                    console.log('✅ Étape terminée');
                 }
             }
         } catch (error) {
             console.error(`❌ Erreur à l'étape ${i + 1}:`, error);
-            console.log('\n🛑 Workflow interrompu');
             return;
         }
     }
     
-    console.log('\n🎉 WORKFLOW TERMINÉ AVEC SUCCÈS');
-    console.log('\n📄 Rapports générés:');
-    console.log('  - TRANSLATION_VALIDATION_REPORT.md');
-    console.log('  - SMART_TRANSLATION_REPORT.md');
-    console.log('  - TRANSLATION_REPLACEMENTS_REPORT.md');
     
-    console.log('\n🎯 PROCHAINES ÉTAPES:');
-    console.log('1. Consulter les rapports pour les détails');
-    console.log('2. Tester l\'application: npm run dev');
-    console.log('3. Réviser les traductions à faible confiance');
 }
 
 /**
  * Exécute une correction rapide
  */
 async function runQuickFix(verbose: boolean = false): Promise<void> {
-    console.log('⚡ CORRECTION RAPIDE');
-    console.log('='.repeat(30));
     
-    console.log('🤖 Traduction des clés [FR] existantes...');
     
     try {
         if (verbose) {
@@ -326,11 +277,8 @@ async function runQuickFix(verbose: boolean = false): Promise<void> {
                 line.includes('Faible')
             );
             
-            console.log(statsLines.join('\n'));
         }
         
-        console.log('\n✅ Correction rapide terminée');
-        console.log('📄 Rapport: SMART_TRANSLATION_REPORT.md');
         
     } catch (error) {
         console.error('❌ Erreur lors de la correction rapide:', error);
@@ -391,8 +339,6 @@ async function main(): Promise<void> {
     }
     
     if (dryRun) {
-        console.log('🔍 MODE SIMULATION (--dry-run)');
-        console.log('Aucune modification ne sera effectuée\n');
     }
     
     switch (command) {
@@ -401,7 +347,6 @@ async function main(): Promise<void> {
             break;
             
         case 'validate':
-            console.log('🔍 Validation des traductions...');
             execSync('npx tsx tools/translation/validate-translations.ts', { 
                 stdio: verbose ? 'inherit' : 'pipe',
                 cwd: process.cwd()
@@ -410,7 +355,6 @@ async function main(): Promise<void> {
             
         case 'extract':
         case 'scan':
-            console.log('🔍 Extraction du texte hardcodé...');
             execSync('npx tsx tools/translation/extract-french-hardcoded.ts', { 
                 stdio: verbose ? 'inherit' : 'pipe',
                 cwd: process.cwd()
@@ -419,7 +363,6 @@ async function main(): Promise<void> {
             
         case 'translate':
         case 'smart-translate':
-            console.log('🤖 Traduction automatique...');
             execSync('npx tsx tools/translation/smart-translate.ts', { 
                 stdio: verbose ? 'inherit' : 'pipe',
                 cwd: process.cwd()
@@ -428,7 +371,6 @@ async function main(): Promise<void> {
             
         case 'replace':
         case 'auto-replace':
-            console.log('🔄 Remplacement automatique...');
             execSync('npx tsx tools/translation/auto-replace-hardcoded.ts', { 
                 stdio: verbose ? 'inherit' : 'pipe',
                 cwd: process.cwd()
@@ -444,7 +386,6 @@ async function main(): Promise<void> {
             break;
             
         case 'clean':
-            console.log('🧹 Nettoyage des clés problématiques...');
             execSync('npx tsx tools/translation/clean-and-translate.ts', { 
                 stdio: verbose ? 'inherit' : 'pipe',
                 cwd: process.cwd()
@@ -452,7 +393,6 @@ async function main(): Promise<void> {
             break;
             
         case 'finalize':
-            console.log('🎯 Finalisation des traductions...');
             execSync('npx tsx tools/translation/finalize-translations.ts', { 
                 stdio: verbose ? 'inherit' : 'pipe',
                 cwd: process.cwd()
@@ -461,7 +401,6 @@ async function main(): Promise<void> {
             
         default:
             console.error(`❌ Commande inconnue: ${command}`);
-            console.log('Utilisez --help pour voir les commandes disponibles');
             process.exit(1);
     }
 }

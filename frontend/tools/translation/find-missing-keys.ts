@@ -65,8 +65,6 @@ function setNestedValue(obj: any, path: string, value: any): void {
 }
 
 async function findAndAddMissingKeys(): Promise<void> {
-  console.log('🔍 RECHERCHE DES CLÉS MANQUANTES COMMUNES');
-  console.log('=' .repeat(50));
   
   const frPath = join('src/lib/i18n/locales', 'fr.json');
   const enPath = join('src/lib/i18n/locales', 'en.json');
@@ -87,8 +85,6 @@ async function findAndAddMissingKeys(): Promise<void> {
     }
   }
   
-  console.log(`❌ Clés communes manquantes en FR: ${missingFr.length}`);
-  console.log(`❌ Clés communes manquantes en EN: ${missingEn.length}`);
   
   // Traductions pour les clés manquantes
   const translations: Record<string, { fr: string; en: string }> = {
@@ -125,7 +121,6 @@ async function findAndAddMissingKeys(): Promise<void> {
     if (translations[key]) {
       setNestedValue(frTranslations, key, translations[key].fr);
       addedFr++;
-      console.log(`✅ FR: ${key} = "${translations[key].fr}"`);
     }
   }
   
@@ -133,23 +128,19 @@ async function findAndAddMissingKeys(): Promise<void> {
     if (translations[key]) {
       setNestedValue(enTranslations, key, translations[key].en);
       addedEn++;
-      console.log(`✅ EN: ${key} = "${translations[key].en}"`);
     }
   }
   
   // Sauvegarder
   if (addedFr > 0) {
     writeFileSync(frPath, JSON.stringify(frTranslations, null, 2), 'utf-8');
-    console.log(`💾 Fichier français mis à jour avec ${addedFr} nouvelles clés`);
   }
   
   if (addedEn > 0) {
     writeFileSync(enPath, JSON.stringify(enTranslations, null, 2), 'utf-8');
-    console.log(`💾 Fichier anglais mis à jour avec ${addedEn} nouvelles clés`);
   }
   
   if (addedFr === 0 && addedEn === 0) {
-    console.log('✅ Toutes les clés communes sont déjà présentes !');
   }
 }
 

@@ -25,7 +25,6 @@
   // Listener pour les changements de langue
   function handleLanguageChange(event: LanguageChangeEvent) {
     languageChangeLog = [event, ...languageChangeLog.slice(0, 9)]; // Garder les 10 derniers
-    console.log("🌐 Changement de langue détecté:", event);
   }
 
   // Obtenir le rapport de santé

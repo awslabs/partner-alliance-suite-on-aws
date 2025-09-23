@@ -18,7 +18,6 @@ import {
  * Exemple 1: Initialisation basique avec configuration personnalisée
  */
 export async function basicInitializationExample() {
-  console.log('🚀 Exemple d\'initialisation basique');
   
   try {
     await initializeI18nRobust({
@@ -32,7 +31,6 @@ export async function basicInitializationExample() {
       strictValidation: false
     });
     
-    console.log('✅ Initialisation réussie');
   } catch (error) {
     console.error('❌ Erreur d\'initialisation:', error);
   }
@@ -42,11 +40,9 @@ export async function basicInitializationExample() {
  * Exemple 2: Attendre que l'i18n soit prêt
  */
 export async function waitForReadyExample() {
-  console.log('⏳ Attente que l\'i18n soit prêt...');
   
   try {
     await waitForI18nReady();
-    console.log('✅ i18n est maintenant prêt !');
   } catch (error) {
     console.error('❌ Timeout ou erreur:', error);
   }
@@ -56,11 +52,9 @@ export async function waitForReadyExample() {
  * Exemple 3: Vérification de l'état d'initialisation
  */
 export function checkInitializationStatus() {
-  console.log('🔍 Vérification de l\'état d\'initialisation');
   
   // Vérifier si l'i18n est prêt
   isI18nReady.subscribe(ready => {
-    console.log(`i18n prêt: ${ready}`);
   });
   
   // Vérifier si on est en mode fallback
@@ -72,26 +66,19 @@ export function checkInitializationStatus() {
   
   // Suivre l'état d'initialisation
   initializationState.subscribe(state => {
-    console.log(`État d'initialisation: ${state}`);
     
     switch (state) {
       case InitializationState.INITIALIZING:
-        console.log('🔄 Initialisation en cours...');
         break;
       case InitializationState.PRELOADING_ESSENTIALS:
-        console.log('📦 Chargement des traductions essentielles...');
         break;
       case InitializationState.VALIDATING:
-        console.log('🔍 Validation de l\'initialisation...');
         break;
       case InitializationState.READY:
-        console.log('✅ Système i18n prêt !');
         break;
       case InitializationState.FALLBACK_MODE:
-        console.log('🆘 Mode fallback activé');
         break;
       case InitializationState.ERROR:
-        console.log('❌ Erreur d\'initialisation');
         break;
     }
   });
@@ -101,7 +88,6 @@ export function checkInitializationStatus() {
  * Exemple 4: Validation des traductions pour un composant
  */
 export function componentValidationExample() {
-  console.log('🔍 Exemple de validation de composant');
   
   // Créer un validateur pour un composant spécifique
   const validator = useTranslationValidation('MyComponent', [
@@ -113,7 +99,6 @@ export function componentValidationExample() {
   
   // Vérifier si toutes les traductions sont disponibles
   const isReady = validator.isReady();
-  console.log(`Composant prêt: ${isReady}`);
   
   // Obtenir les clés manquantes
   const missingKeys = validator.getMissingKeys();
@@ -123,7 +108,6 @@ export function componentValidationExample() {
   
   // Validation asynchrone
   validator.validateAsync().then(result => {
-    console.log('Résultat de validation:', result);
   });
 }
 
@@ -131,7 +115,6 @@ export function componentValidationExample() {
  * Exemple 5: Validation rapide de clés
  */
 export function quickValidationExample() {
-  console.log('⚡ Exemple de validation rapide');
   
   const keysToCheck = [
     'common.actions.save',
@@ -144,12 +127,6 @@ export function quickValidationExample() {
     includeFallback: true
   });
   
-  console.log('Résultat de validation:', {
-    valid: result.isValid,
-    available: result.availableKeys.length,
-    missing: result.missingKeys.length,
-    locale: result.locale
-  });
   
   if (!result.isValid) {
     console.warn('⚠️ Clés manquantes:', result.missingKeys);
@@ -222,7 +199,6 @@ export const svelteComponentExample = `
  * Exemple 7: Gestion d'erreur avancée
  */
 export async function advancedErrorHandlingExample() {
-  console.log('🛡️ Exemple de gestion d\'erreur avancée');
   
   try {
     // Initialisation avec configuration stricte
@@ -232,7 +208,6 @@ export async function advancedErrorHandlingExample() {
       maxRetries: 1
     });
     
-    console.log('✅ Initialisation stricte réussie');
     
   } catch (error) {
     console.error('❌ Initialisation stricte échouée:', error);
@@ -245,7 +220,6 @@ export async function advancedErrorHandlingExample() {
         maxRetries: 3
       });
       
-      console.log('✅ Initialisation permissive réussie');
       
     } catch (fallbackError) {
       console.error('❌ Échec complet de l\'initialisation:', fallbackError);
@@ -260,7 +234,6 @@ export async function advancedErrorHandlingExample() {
  * Fonction utilitaire pour exécuter tous les exemples
  */
 export async function runAllExamples() {
-  console.log('🎯 Exécution de tous les exemples d\'utilisation');
   
   // Exemple 1: Initialisation basique
   await basicInitializationExample();
@@ -280,5 +253,4 @@ export async function runAllExamples() {
   // Exemple 7: Gestion d'erreur avancée
   await advancedErrorHandlingExample();
   
-  console.log('✅ Tous les exemples terminés');
 }

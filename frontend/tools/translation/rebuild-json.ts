@@ -678,8 +678,6 @@ const enTranslations = {
 };
 
 async function rebuildJson(): Promise<void> {
-  console.log('🔧 RECONSTRUCTION DES FICHIERS JSON');
-  console.log('=' .repeat(50));
   
   const frPath = join('src/lib/i18n/locales', 'fr.json');
   const enPath = join('src/lib/i18n/locales', 'en.json');
@@ -687,27 +685,16 @@ async function rebuildJson(): Promise<void> {
   try {
     // Écrire le fichier français
     writeFileSync(frPath, JSON.stringify(frTranslations, null, 2), 'utf-8');
-    console.log('✅ Fichier français reconstruit');
     
     // Écrire le fichier anglais
     writeFileSync(enPath, JSON.stringify(enTranslations, null, 2), 'utf-8');
-    console.log('✅ Fichier anglais reconstruit');
     
     // Vérifier la validité JSON
     JSON.parse(JSON.stringify(frTranslations));
     JSON.parse(JSON.stringify(enTranslations));
-    console.log('✅ Validation JSON réussie');
     
-    console.log('\n📊 STATISTIQUES:');
-    console.log(`   🇫🇷 Clés françaises: ${JSON.stringify(frTranslations).split('"').length / 2}`);
-    console.log(`   🇬🇧 Clés anglaises: ${JSON.stringify(enTranslations).split('"').length / 2}`);
     
-    console.log('\n💡 PROCHAINES ÉTAPES:');
-    console.log('1. Testez l\'application pour vérifier les traductions');
-    console.log('2. Exécutez: npx tsx translation.ts status');
-    console.log('3. Ajoutez d\'autres traductions si nécessaire');
     
-    console.log('\n🎉 RECONSTRUCTION TERMINÉE');
     
   } catch (error) {
     console.error('❌ Erreur lors de la reconstruction:', error);

@@ -402,14 +402,10 @@ function addNewTranslations(extractedTexts: Map<string, ExtractedText>): { added
  * Fonction principale
  */
 async function extractFrenchHardcoded(): Promise<void> {
-  console.log('🇫🇷 EXTRACTION DU TEXTE FRANÇAIS EN DUR');
-  console.log('=' .repeat(60));
   
   // 1. Scanner tous les fichiers
-  console.log('🔍 Scan des fichiers source...');
   const extractedTexts = scanAllFiles();
   
-  console.log(`📊 Textes français détectés: ${extractedTexts.size}`);
   
   // 2. Afficher les statistiques par catégorie
   const categories = new Map<string, number>();
@@ -422,65 +418,36 @@ async function extractFrenchHardcoded(): Promise<void> {
   
   topTexts.sort((a, b) => b.count - a.count);
   
-  console.log('\n📋 RÉPARTITION PAR CATÉGORIE:');
   for (const [category, count] of Array.from(categories.entries()).sort((a, b) => b[1] - a[1])) {
-    console.log(`   ${category}: ${count} textes`);
   }
   
-  console.log('\n🔝 TEXTES LES PLUS FRÉQUENTS:');
   topTexts.slice(0, 15).forEach((item, index) => {
-    console.log(`   ${index + 1}. "${item.text}" (${item.count}x) [${item.category}]`);
   });
   
   // 3. Ajouter aux fichiers de traduction
-  console.log('\n📝 Ajout aux fichiers de traduction...');
   const { addedFr, addedEn } = addNewTranslations(extractedTexts);
   
   // 4. Statistiques finales
-  console.log('\n📊 STATISTIQUES FINALES');
-  console.log('-' .repeat(40));
   
   const stats = getTranslationStats();
   
-  console.log(`🇫🇷 FRANÇAIS (langue de référence):`);
-  console.log(`   Clés totales: ${stats.fr.totalKeys}`);
-  console.log(`   Complètes: ${stats.fr.complete}`);
-  console.log(`   Nouvelles ajoutées: ${addedFr}`);
   
-  console.log(`\n🇬🇧 ANGLAIS:`);
-  console.log(`   Clés totales: ${stats.en.totalKeys}`);
-  console.log(`   À traduire: ${stats.en.toTranslate}`);
-  console.log(`   Manquantes: ${stats.en.missing}`);
-  console.log(`   Complètes: ${stats.en.complete}`);
-  console.log(`   Nouvelles ajoutées: ${addedEn}`);
   
   const enCompleteness = Math.round((stats.en.complete / stats.en.totalKeys) * 100);
-  console.log(`   Complétude: ${enCompleteness}%`);
   
   // 5. Exemples de clés générées
   if (addedFr > 0) {
-    console.log('\n🔑 EXEMPLES DE CLÉS GÉNÉRÉES:');
     const examples = Array.from(extractedTexts.entries()).slice(0, 5);
     for (const [text, data] of examples) {
-      console.log(`   "${text}" → ${data.suggestedKey}`);
     }
   }
   
   // 6. Prochaines étapes
-  console.log('\n🎯 PROCHAINES ÉTAPES:');
   if (addedEn > 0) {
-    console.log(`1. Traduire ${addedEn} nouvelles clés marquées [FR] en anglais`);
-    console.log('2. Remplacer le texte en dur par les clés de traduction');
-    console.log('3. Tester l\'application avec les nouvelles traductions');
   } else {
-    console.log('✅ Aucune nouvelle clé à ajouter');
   }
   
-  console.log('\n💡 COMMANDES UTILES:');
-  console.log('   npx tsx translation.ts status     # Vérifier l\'état');
-  console.log('   npx tsx translation.ts validate   # Valider les traductions');
   
-  console.log('\n🎉 EXTRACTION TERMINÉE');
 }
 
 // Exécuter le script

@@ -271,13 +271,42 @@ The `clean-retained-resources` script handles common deployment conflicts:
 - **Check coverage**: `npm run i18n:coverage [--lang=fr] [--domain=customerReferences]`
 - **List keys**: `npm run i18n:list [domain]`
 
+### Advanced Commands
+- **Find missing keys**: `npm run i18n:find-missing` - Detect keys used in code but missing in translations
+- **Find hardcoded text**: `npm run i18n:find-hardcoded` - Detect hardcoded strings that should be translated
+- **Migrate to modular**: `npm run i18n:migrate` - Convert to domain-based architecture
+- **Convert keys to English**: `npm run i18n:migrate --keys-to-english` - Convert French keys to English
+
 ### Why This System Exists
 - **Historical failures**: Every manual edit has caused JSON corruption
 - **UTF-8 encoding**: Manual edits corrupt French characters
 - **Data loss**: 1800+ line files reduced to 100 lines by manual errors
 - **Consistency**: Scripts ensure all languages stay synchronized
 
-**See i18n-translation-rules.md for complete guidelines**
+### Architecture
+The system uses a **modular architecture by domain**:
+```
+frontend/src/lib/i18n/locales/
+├── fr/
+│   ├── common.json              # Common actions, states, messages
+│   ├── navigation.json          # Navigation and breadcrumbs
+│   ├── customerReferences.json  # Customer references domain
+│   ├── businessPlans.json       # Business plans domain
+│   └── ...
+├── en/ (same structure)
+└── index.ts                     # Automatic assembly
+```
+
+### Key Naming Conventions
+- **Structure**: `domains.[domain].[section].[element]`
+- **Language**: Use English for key names (e.g., `customerReferences` not `referencesClients`)
+- **Grouping**: Group by context (`form.labels.*`, `messages.*`, `actions.*`)
+
+### Documentation Resources
+- **[Complete Usage Guide](./i18n-translation-management-guide.md)** - Comprehensive documentation with examples
+- **[Developer Checklist](./i18n-developer-checklist.md)** - Quick reference for daily use
+- **[Basic Rules](./i18n-translation-rules.md)** - Core rules and restrictions
+- **[Technical Specification](./../specs/i18n-translation-management/)** - Full architecture and implementation
 
 ## Development Server Restrictions
 

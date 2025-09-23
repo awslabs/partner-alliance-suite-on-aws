@@ -311,8 +311,6 @@ function setNestedValue(obj: any, path: string, value: any): void {
  * Fonction principale
  */
 async function autoTranslateFrench(): Promise<void> {
-  console.log('🤖 TRADUCTION AUTOMATIQUE DES CLÉS [FR]');
-  console.log('=' .repeat(50));
   
   const enPath = join('src/lib/i18n/locales', 'en.json');
   
@@ -324,7 +322,6 @@ async function autoTranslateFrench(): Promise<void> {
     let skipped = 0;
     let manual = 0;
     
-    console.log('🔄 Traduction en cours...');
     
     for (const key of enKeys) {
       const value = getNestedValue(enTranslations, key);
@@ -356,27 +353,13 @@ async function autoTranslateFrench(): Promise<void> {
     // Sauvegarder
     writeFileSync(enPath, JSON.stringify(enTranslations, null, 2), 'utf-8');
     
-    console.log('\n📊 RÉSULTATS:');
-    console.log(`   ✅ Traduites automatiquement: ${translated}`);
-    console.log(`   🔧 Nécessitent révision manuelle: ${manual}`);
-    console.log(`   ⚪ Ignorées: ${skipped}`);
-    console.log(`   📁 Fichier mis à jour: en.json`);
     
     if (manual > 0) {
-      console.log('\n⚠️ ATTENTION:');
-      console.log(`${manual} traductions nécessitent une révision manuelle.`);
-      console.log('Recherchez "[FR]" dans le fichier en.json pour les identifier.');
     }
     
     if (translated > 0) {
-      console.log('\n💡 PROCHAINES ÉTAPES:');
-      console.log('1. Vérifiez les traductions automatiques');
-      console.log('2. Révisez les traductions marquées [FR]');
-      console.log('3. Testez l\'application avec les nouvelles traductions');
-      console.log('4. Exécutez: npx tsx translation.ts status');
     }
     
-    console.log('\n🎉 TRADUCTION AUTOMATIQUE TERMINÉE');
     
   } catch (error) {
     console.error('❌ Erreur lors de la traduction:', error);

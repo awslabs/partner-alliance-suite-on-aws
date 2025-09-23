@@ -87,3 +87,58 @@ Cette approche garantit :
 - Pas de problèmes d'encodage
 - Cohérence parfaite entre les langues
 - Maintenance simplifiée
+
+## 📚 Documentation Complète
+
+Pour une documentation détaillée incluant tous les exemples d'utilisation, les conventions de nommage et les utilitaires pour développeurs, consultez :
+
+**[Guide Complet de Gestion des Traductions i18n](./i18n-translation-management-guide.md)**
+
+Ce guide comprend :
+- ✅ **Commandes CLI détaillées** avec exemples concrets
+- ✅ **Conventions de nommage** et bonnes pratiques
+- ✅ **Documentation des utilitaires** TypeScript
+- ✅ **Workflows recommandés** pour différents contextes
+- ✅ **Checklist pour nouveaux développeurs**
+- ✅ **FAQ et dépannage** des problèmes courants
+
+## 🚀 Commandes CLI Essentielles
+
+### Commandes de Base
+```bash
+# Ajouter une traduction
+npm run i18n:add domains.customerReferences.card.newField "Nouveau champ" "New field"
+
+# Modifier une traduction
+npm run i18n:update domains.customerReferences.card.title "Nouveau titre" "New title"
+
+# Supprimer une traduction
+npm run i18n:remove domains.customerReferences.card.oldField
+
+# Voir la couverture
+npm run i18n:coverage [--lang=fr] [--domain=customerReferences]
+
+# Lister les clés
+npm run i18n:list [domaine]
+```
+
+### Commandes Avancées
+```bash
+# Détecter les clés manquantes dans le code
+npm run i18n:find-missing
+
+# Détecter les textes en dur à traduire
+npm run i18n:find-hardcoded
+
+# Migrer vers l'architecture modulaire
+npm run i18n:migrate
+
+# Convertir les clés françaises en anglais
+npm run i18n:migrate --keys-to-english
+```
+
+## 🔗 Ressources Liées
+
+- **[Spécification technique complète](./../specs/i18n-translation-management/)** - Architecture et implémentation
+- **[Guide complet d'utilisation](./i18n-translation-management-guide.md)** - Documentation détaillée
+- **[Structure du projet](./structure.md)** - Organisation générale des fichiers

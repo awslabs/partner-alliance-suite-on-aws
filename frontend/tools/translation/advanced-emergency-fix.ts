@@ -153,7 +153,6 @@ function fixAllAdvancedIssues(): void {
                     if (fixes > 0) {
                         totalFixes += fixes;
                         filesFixed++;
-                        console.log(`   ${fullPath}: ${fixes} corrections`);
                     }
                 }
             }
@@ -162,15 +161,10 @@ function fixAllAdvancedIssues(): void {
         }
     }
     
-    console.log('🔧 CORRECTION AVANCÉE DES PROBLÈMES');
-    console.log('='.repeat(50));
     
     processDirectory('src');
     
-    console.log(`\n📊 ${filesFixed} fichiers corrigés`);
-    console.log(`🔧 ${totalFixes} corrections appliquées`);
     
-    console.log('\n✅ CORRECTION AVANCÉE TERMINÉE');
 }
 
 // Exécuter le script

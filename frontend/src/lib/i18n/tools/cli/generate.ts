@@ -34,14 +34,8 @@ async function runGeneration(options: GenerateCliOptions): Promise<void> {
   } = options;
 
   try {
-    console.log('🔧 Lancement de la génération de clés manquantes...');
-    console.log(`📁 Répertoire d'audit: ${auditPath}`);
-    console.log(`📁 Répertoire des traductions: ${localesPath}`);
-    console.log(`💾 Sauvegarde automatique: ${autoSave ? 'Oui' : 'Non'}`);
-    console.log(`🔄 Mode dry-run: ${dryRun ? 'Oui' : 'Non'}`);
 
     if (targetLocales) {
-      console.log(`🌐 Langues cibles: ${targetLocales.join(', ')}`);
     }
 
     const result = await TranslationManager.generateMissingKeys({
@@ -54,28 +48,17 @@ async function runGeneration(options: GenerateCliOptions): Promise<void> {
     });
 
     // Afficher le résumé
-    console.log('\n📊 Résumé de la génération:');
-    console.log(`   Nouvelles clés: ${result.newKeysCount}`);
-    console.log(`   Clés mises à jour: ${result.updatedKeys.length}`);
-    console.log(`   Fichiers modifiés: ${result.modifiedFiles.length}`);
-    console.log(`   Erreurs: ${result.errors.length}`);
-    console.log(`   Avertissements: ${result.warnings.length}`);
-    console.log(`   Durée: ${result.duration}ms`);
 
     // Afficher la répartition par domaine
     if (Object.keys(result.newKeysByDomain).length > 0) {
-      console.log('\n🏷️ Nouvelles clés par domaine:');
       Object.entries(result.newKeysByDomain)
         .sort(([, a], [, b]) => b.length - a.length)
         .forEach(([domain, keys]) => {
-          console.log(`   ${domain}: ${keys.length} clé(s)`);
 
           if (verbose && keys.length > 0) {
             keys.slice(0, 5).forEach(key => {
-              console.log(`     - ${key}`);
             });
             if (keys.length > 5) {
-              console.log(`     ... et ${keys.length - 5} autres`);
             }
           }
         });
@@ -83,37 +66,28 @@ async function runGeneration(options: GenerateCliOptions): Promise<void> {
 
     // Afficher les clés mises à jour
     if (result.updatedKeys.length > 0 && verbose) {
-      console.log('\n🔄 Clés mises à jour:');
       result.updatedKeys.slice(0, 10).forEach((key, index) => {
-        console.log(`   ${index + 1}. ${key}`);
       });
 
       if (result.updatedKeys.length > 10) {
-        console.log(`   ... et ${result.updatedKeys.length - 10} autres`);
       }
     }
 
     // Afficher les fichiers modifiés
     if (result.modifiedFiles.length > 0) {
-      console.log('\n📁 Fichiers modifiés:');
       result.modifiedFiles.forEach(file => {
-        console.log(`   ✅ ${file}`);
       });
     }
 
     // Afficher les erreurs
     if (result.errors.length > 0) {
-      console.log('\n❌ Erreurs:');
       result.errors.forEach((error, index) => {
-        console.log(`   ${index + 1}. ${error}`);
       });
     }
 
     // Afficher les avertissements
     if (result.warnings.length > 0) {
-      console.log('\n⚠️ Avertissements:');
       result.warnings.forEach((warning, index) => {
-        console.log(`   ${index + 1}. ${warning}`);
       });
     }
 
@@ -134,38 +108,24 @@ async function runGeneration(options: GenerateCliOptions): Promise<void> {
 
       const outputPath = output.endsWith(`.${extension}`) ? output : `${output}.${extension}`;
       writeFileSync(outputPath, content, 'utf-8');
-      console.log(`\n💾 Rapport exporté: ${outputPath}`);
     }
 
     // Recommandations
-    console.log('\n💡 Recommandations:');
 
     if (dryRun && result.newKeysCount > 0) {
-      console.log('   🔄 Relancez sans --dry-run pour appliquer les modifications');
     }
 
     if (!autoSave && result.newKeysCount > 0 && !dryRun) {
-      console.log('   💾 Utilisez --auto-save pour sauvegarder automatiquement les fichiers');
     }
 
     if (result.newKeysCount > 0) {
-      console.log('   📝 Vérifiez les nouvelles traductions générées');
-      console.log('   🌐 Complétez les traductions pour les langues non-référence');
-      console.log('   ✅ Lancez la validation pour vérifier la cohérence');
     }
 
     if (result.newKeysCount === 0 && result.updatedKeys.length === 0) {
-      console.log('   ✅ Aucune nouvelle clé nécessaire - Toutes les traductions sont à jour !');
     }
 
     // Prochaines étapes
     if (result.newKeysCount > 0 || result.updatedKeys.length > 0) {
-      console.log('\n🚀 Prochaines étapes:');
-      console.log('   1. Vérifiez les traductions générées');
-      console.log('   2. Complétez les traductions manquantes');
-      console.log('   3. Remplacez les textes codés en dur par les appels $_()');
-      console.log('   4. Testez l\'application dans les différentes langues');
-      console.log('   5. Validez avec le script de validation');
     }
 
   } catch (error) {
@@ -224,31 +184,10 @@ function parseArgs(): GenerateCliOptions {
         break;
       case '--help':
       case '-h':
-        console.log(`
-Usage: npx ts-node src/lib/i18n/tools/cli/generate.ts [options]
-
-Options:
-  -l, --locales <path>      Répertoire des fichiers de traduction (défaut: frontend/src/lib/i18n/locales)
-  -a, --audit <path>        Répertoire racine pour l'audit (défaut: frontend/src)
-  -o, --output <file>       Fichier de sortie pour le rapport
-  -f, --format <format>     Format du rapport: json, html (défaut: json)
-  --auto-save               Sauvegarder automatiquement les fichiers modifiés
-  --no-backup               Ne pas créer de sauvegarde avant modification
-  --dry-run                 Mode simulation (ne pas modifier les fichiers)
-  --locales-target <list>   Langues cibles séparées par des virgules (ex: fr,en)
-  -v, --verbose             Affichage détaillé
-  -h, --help                Afficher cette aide
-
-Exemples:
-  npx ts-node src/lib/i18n/tools/cli/generate.ts --dry-run
-  npx ts-node src/lib/i18n/tools/cli/generate.ts --auto-save --verbose
-  npx ts-node src/lib/i18n/tools/cli/generate.ts --locales-target fr,en --output generation-report --format html
-        `);
         process.exit(0);
         break;
       default:
         console.error(`Option inconnue: ${arg}`);
-        console.log('Utilisez --help pour voir les options disponibles');
         process.exit(1);
     }
   }

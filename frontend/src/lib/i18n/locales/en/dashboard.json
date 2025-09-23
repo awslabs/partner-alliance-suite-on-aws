@@ -1,0 +1,35 @@
+{
+  "_metadata": {
+    "domain": "dashboard",
+    "version": "1.0.0",
+    "lastUpdated": "2025-09-23T08:07:31.012Z",
+    "maintainer": "i18n-migration-script",
+    "locale": "en",
+    "description": "Traductions en pour le domaine dashboard - migrées automatiquement"
+  },
+  "title": "Dashboard",
+  "subtitle": "Your management tools",
+  "description": "Quickly access all your work modules",
+  "metrics": {
+    "cvp": {
+      "title": "CVP",
+      "description": "Develop your customer value propositions"
+    },
+    "customerReferences": {
+      "title": "Customer References",
+      "description": "Manage your customer references and testimonials"
+    },
+    "packagedOfferings": {
+      "title": "Packaged Offerings",
+      "description": "Administer your offers and configurations"
+    },
+    "apnDesignations": {
+      "title": "APN Designations",
+      "description": "Control your certifications and designations"
+    },
+    "businessPlans": {
+      "title": "Business Plans",
+      "description": "Create and manage your strategic business plans"
+    }
+  }
+}
