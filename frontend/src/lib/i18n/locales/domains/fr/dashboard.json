@@ -34,5 +34,16 @@
       "title": "Mon Entreprise",
       "description": "Configurez et gérez les informations de votre entreprise"
     }
+  },
+  "hero": {
+    "title": "Partner Alliance Suite on AWS",
+    "subtitle": "Plateforme complète pour la gestion des partenariats AWS",
+    "description": "Gérez vos plans d'affaires, analyses SWOT, matrices de solutions et références clients en un seul endroit.",
+    "stats": {
+      "modules": "12+ Modules",
+      "cloudAws": "100% Cloud AWS",
+      "aiPowered": "IA Intégrée",
+      "possibilities": "Possibilités Infinies"
+    }
   }
 }

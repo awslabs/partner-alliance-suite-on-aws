@@ -385,11 +385,11 @@ class PostMigrationValidator {
         duration: 0
       };
 
-    } catch (error) {
+    } catch (error: unknown) {
       return {
         success: false,
         message: 'Échec de l\'initialisation i18n',
-        details: { error: error.toString() },
+        details: { error: error instanceof Error ? error.toString() : String(error) },
         duration: 0
       };
     }
@@ -412,11 +412,11 @@ class PostMigrationValidator {
         duration: 0
       };
 
-    } catch (error) {
+    } catch (error: unknown) {
       return {
         success: false,
         message: 'Échec du chargement des traductions',
-        details: { error: error.toString() },
+        details: { error: error instanceof Error ? error.toString() : String(error) },
         duration: 0
       };
     }
@@ -474,11 +474,11 @@ class PostMigrationValidator {
         duration: 0
       };
 
-    } catch (error) {
+    } catch (error: unknown) {
       return {
         success: false,
         message: 'Performance des traductions dégradée',
-        details: { error: error.toString() },
+        details: { error: error instanceof Error ? error.toString() : String(error) },
         duration: 0
       };
     }
@@ -512,11 +512,11 @@ class PostMigrationValidator {
         duration: 0
       };
 
-    } catch (error) {
+    } catch (error: unknown) {
       return {
         success: false,
         message: 'Échec des tests unitaires',
-        details: { error: error.toString() },
+        details: { error: error instanceof Error ? error.toString() : String(error) },
         duration: 0
       };
     }
@@ -538,11 +538,11 @@ class PostMigrationValidator {
         duration: 0
       };
 
-    } catch (error) {
+    } catch (error: unknown) {
       return {
         success: false,
         message: 'Échec des tests d\'intégration',
-        details: { error: error.toString() },
+        details: { error: error instanceof Error ? error.toString() : String(error) },
         duration: 0
       };
     }

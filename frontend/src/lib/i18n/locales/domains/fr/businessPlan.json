@@ -1,0 +1,43 @@
+{
+  "title": "Plans d'Affaires",
+  "create": "Créer un Plan d'Affaires",
+  "edit": "Modifier le Plan d'Affaires",
+  "tabs": {
+    "swot": "Analyse SWOT",
+    "matrix": "Matrice de Solutions",
+    "roadmap": "Feuille de Route"
+  },
+  "messages": {
+    "loadingPlans": "Chargement des plans d'affaires...",
+    "noPlans": "Aucun plan d'affaires trouvé",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer ce plan d'affaires ?",
+    "organizationDescription": "Gérez et organisez vos plans d'affaires",
+    "configureEnterpriseMessage": "Configurez votre entreprise pour créer un plan d'affaires",
+    "narrativeGenerated": "Narrative généré"
+  },
+  "fields": {
+    "title": "Titre",
+    "businessPlanTitle": "Titre du Plan d'Affaires",
+    "date": "Date",
+    "createdAt": "Créé le",
+    "updatedAt": "Modifié le"
+  },
+  "placeholders": {
+    "titleExample": "Ex: Plan de croissance Q1 2024",
+    "titleExampleDetailed": "Saisissez un titre descriptif pour votre plan d'affaires"
+  },
+  "errors": {
+    "deletingError": "Erreur lors de la suppression",
+    "updateError": "Erreur lors de la mise à jour"
+  },
+  "suggestions": {
+    "addRoadmap": "Ajouter une feuille de route",
+    "completeSwot": "Compléter l'analyse SWOT",
+    "createFirstPlan": "Créer votre premier plan",
+    "createMatrix": "Créer une matrice",
+    "createSwot": "Créer une analyse SWOT",
+    "emptyPlan": "Plan vide",
+    "generateNarrative": "Générer un narrative",
+    "planComplete": "Plan complet"
+  }
+}

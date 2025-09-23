@@ -7,8 +7,21 @@
     "description": "Traductions pour le module Customer Value Proposition"
   },
   "title": "Proposition de Valeur Client (CVP)",
-  "create": "Nouvelle CVP",
-  "edit": "Modifier la CVP",
+  "create": {
+    "title": "Nouvelle CVP",
+    "subtitle": "Créez une nouvelle Customer Value Proposition",
+    "configureEnterprise": "Configurez votre entreprise pour créer une CVP"
+  },
+  "edit": {
+    "title": "Modifier",
+    "titleWithName": "Modifier {name}",
+    "subtitle": "Modifiez les informations de la CVP",
+    "loading": "Chargement de la CVP...",
+    "notFound": "CVP non trouvée",
+    "notFoundDescription": "La CVP que vous tentez de modifier n'existe pas ou a été supprimée.",
+    "backToList": "Retour à la liste",
+    "retry": "Réessayer"
+  },
   "workingBackwards": {
     "title": "Analyse Working Backwards",
     "description": "Structurez votre réflexion avec la méthodologie Working Backwards",
@@ -44,7 +57,8 @@
     "loadingError": "Erreur de chargement",
     "notFound": "CVP non trouvée",
     "notFoundDescription": "La CVP demandée n'existe pas ou a été supprimée.",
-    "detailsTitle": "Détails de la CVP"
+    "detailsTitle": "Détails de la CVP",
+    "configureEnterprise": "Configurez votre entreprise pour créer un CVP"
   },
   "fields": {
     "name": "Nom de la CVP",
@@ -75,21 +89,6 @@
     "viewAnalysisAbove": "Voir l'analyse ci-dessus",
     "loadingComponent": "Chargement du composant narrative...",
     "autoLoad": "Le composant narrative sera chargé automatiquement..."
-  },
-  "create": {
-    "title": "Nouvelle CVP",
-    "subtitle": "Créez une nouvelle Customer Value Proposition",
-    "configureEnterprise": "Configurez votre entreprise pour créer une CVP"
-  },
-  "edit": {
-    "title": "Modifier",
-    "titleWithName": "Modifier {name}",
-    "subtitle": "Modifiez les informations de la CVP",
-    "loading": "Chargement de la CVP...",
-    "notFound": "CVP non trouvée",
-    "notFoundDescription": "La CVP que vous tentez de modifier n'existe pas ou a été supprimée.",
-    "backToList": "Retour à la liste",
-    "retry": "Réessayer"
   },
   "debug": {
     "storeState": "État du store CVP",

@@ -261,9 +261,9 @@ class I18nRollbackService {
         tests,
         timestamp: new Date().toISOString()
       };
-    } catch (error) {
+    } catch (error: unknown) {
       return {
-        error: error.toString(),
+        error: error instanceof Error ? error.toString() : String(error),
         timestamp: new Date().toISOString()
       };
     }

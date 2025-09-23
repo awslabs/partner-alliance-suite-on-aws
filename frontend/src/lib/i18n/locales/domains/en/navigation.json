@@ -47,5 +47,12 @@
     "terms": "Terms of Service",
     "logout": "Logout",
     "changeLanguage": "Change language"
-  }
+  },
+  "businessPlans": "Business Plans",
+  "customerReferences": "Customer References",
+  "dashboard": "Dashboard",
+  "packagedOfferings": "Packaged Offerings",
+  "profile": "Profile",
+  "settings": "Settings",
+  "aideSurLaRoadmap": "Roadmap help"
 }

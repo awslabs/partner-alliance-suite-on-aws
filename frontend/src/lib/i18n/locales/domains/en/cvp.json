@@ -7,8 +7,21 @@
     "description": "Translations for the Customer Value Proposition module"
   },
   "title": "Customer Value Proposition (CVP)",
-  "create": "New CVP",
-  "edit": "Edit CVP",
+  "create": {
+    "title": "New CVP",
+    "subtitle": "Create a new Customer Value Proposition",
+    "configureEnterprise": "Configure your enterprise to create a CVP"
+  },
+  "edit": {
+    "title": "Edit",
+    "titleWithName": "Edit {name}",
+    "subtitle": "Edit CVP information",
+    "loading": "Loading CVP...",
+    "notFound": "CVP not found",
+    "notFoundDescription": "The CVP you are trying to edit does not exist or has been deleted.",
+    "backToList": "Back to list",
+    "retry": "Retry"
+  },
   "workingBackwards": {
     "title": "Working Backwards Analysis",
     "description": "Structure your thinking with the Working Backwards methodology",
@@ -44,7 +57,8 @@
     "loadingError": "Loading error",
     "notFound": "CVP not found",
     "notFoundDescription": "The requested CVP does not exist or has been deleted.",
-    "detailsTitle": "CVP Details"
+    "detailsTitle": "CVP Details",
+    "configureEnterprise": "Configure your enterprise to create a CVP"
   },
   "fields": {
     "name": "CVP Name",
@@ -75,21 +89,6 @@
     "viewAnalysisAbove": "View analysis above",
     "loadingComponent": "Loading narrative component...",
     "autoLoad": "The narrative component will be loaded automatically..."
-  },
-  "create": {
-    "title": "New CVP",
-    "subtitle": "Create a new Customer Value Proposition",
-    "configureEnterprise": "Configure your enterprise to create a CVP"
-  },
-  "edit": {
-    "title": "Edit",
-    "titleWithName": "Edit {name}",
-    "subtitle": "Edit CVP information",
-    "loading": "Loading CVP...",
-    "notFound": "CVP not found",
-    "notFoundDescription": "The CVP you are trying to edit does not exist or has been deleted.",
-    "backToList": "Back to list",
-    "retry": "Retry"
   },
   "debug": {
     "storeState": "CVP store state",

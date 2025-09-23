@@ -47,5 +47,12 @@
     "terms": "Conditions d'utilisation",
     "logout": "Déconnexion",
     "changeLanguage": "Changer de langue"
-  }
+  },
+  "businessPlans": "Plans d'Affaires",
+  "customerReferences": "Références Clients",
+  "dashboard": "Tableau de bord",
+  "packagedOfferings": "Offres Packagées",
+  "profile": "Profil",
+  "settings": "Paramètres",
+  "aideSurLaRoadmap": "Aide sur la roadmap"
 }

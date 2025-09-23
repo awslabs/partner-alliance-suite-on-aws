@@ -6,8 +6,10 @@
 
 import { promises as fs } from 'fs';
 import * as path from 'path';
-import { I18nAuditTool, AuditReport } from './i18n-audit-migration';
-import { KeySyncService, SyncReport } from './key-sync-service';
+import { I18nAuditTool } from './i18n-audit-migration';
+import type { AuditReport } from './i18n-audit-migration';
+import { KeySyncService } from './key-sync-service';
+import type { SyncReport } from './key-sync-service';
 
 export interface MigrationStep {
   id: string;

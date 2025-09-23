@@ -34,5 +34,16 @@
       "title": "My Enterprise",
       "description": "Configure and manage your enterprise information"
     }
+  },
+  "hero": {
+    "title": "Partner Alliance Suite on AWS",
+    "subtitle": "Complete platform for AWS partnership management",
+    "description": "Manage your business plans, SWOT analyses, solution matrices and customer references in one place.",
+    "stats": {
+      "modules": "12+ Modules",
+      "cloudAws": "100% AWS Cloud",
+      "aiPowered": "AI Powered",
+      "possibilities": "Infinite Possibilities"
+    }
   }
 }

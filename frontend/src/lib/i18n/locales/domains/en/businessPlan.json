@@ -1,0 +1,43 @@
+{
+  "title": "Business Plans",
+  "create": "Create Business Plan",
+  "edit": "Edit Business Plan",
+  "tabs": {
+    "swot": "SWOT Analysis",
+    "matrix": "Solution Matrix",
+    "roadmap": "Roadmap"
+  },
+  "messages": {
+    "loadingPlans": "Loading business plans...",
+    "noPlans": "No business plans found",
+    "deleteConfirm": "Are you sure you want to delete this business plan?",
+    "organizationDescription": "Manage and organize your business plans",
+    "configureEnterpriseMessage": "Configure your enterprise to create a business plan",
+    "narrativeGenerated": "Narrative generated"
+  },
+  "fields": {
+    "title": "Title",
+    "businessPlanTitle": "Business Plan Title",
+    "date": "Date",
+    "createdAt": "Created At",
+    "updatedAt": "Updated At"
+  },
+  "placeholders": {
+    "titleExample": "Ex: Q1 2024 Growth Plan",
+    "titleExampleDetailed": "Enter a descriptive title for your business plan"
+  },
+  "errors": {
+    "deletingError": "Error during deletion",
+    "updateError": "Error during update"
+  },
+  "suggestions": {
+    "addRoadmap": "Add roadmap",
+    "completeSwot": "Complete SWOT analysis",
+    "createFirstPlan": "Create your first plan",
+    "createMatrix": "Create matrix",
+    "createSwot": "Create SWOT analysis",
+    "emptyPlan": "Empty plan",
+    "generateNarrative": "Generate narrative",
+    "planComplete": "Complete plan"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "title": "Matrices de Solutions",
+  "messages": {
+    "loading": "Chargement des matrices...",
+    "noMatricesFound": "Aucune matrice trouvée",
+    "createFirstMatrix": "Créez votre première matrice de solutions",
+    "createMatrix": "Créer une Matrice",
+    "backToMatrices": "Retour aux matrices",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cette matrice ?",
+    "deleteError": "Erreur lors de la suppression de la matrice",
+    "exportSuccess": "Export réussi",
+    "loadingError": "Erreur lors du chargement des matrices",
+    "loadingMatrix": "Chargement de la matrice...",
+    "loadingMatrixError": "Erreur de chargement de la matrice",
+    "matrixNotFound": "Matrice non trouvée",
+    "matrixNotFoundDescription": "La matrice demandée n'existe pas ou a été supprimée",
+    "modify": "Modifier",
+    "noMatrixData": "Aucune donnée de matrice"
+  },
+  "actions": {
+    "deleteMatrix": "Supprimer la matrice",
+    "editMatrix": "Modifier la matrice",
+    "retry": "Réessayer"
+  },
+  "detail": {
+    "information": "Informations",
+    "matrix": "Matrice",
+    "period": "Période",
+    "roadmap": "Feuille de Route",
+    "status": "Statut",
+    "version": "Version",
+    "viewFullRoadmap": "Voir la feuille de route complète",
+    "workstreams": "chantiers"
+  },
+  "errors": {
+    "matrixNotFound": "Matrice non trouvée"
+  }
+}

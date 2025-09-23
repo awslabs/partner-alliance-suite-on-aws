@@ -1,0 +1,10 @@
+{
+  "title": "Packaged Offerings",
+  "create": {
+    "title": "New Packaged Offering",
+    "subtitle": "Create a new packaged offering"
+  },
+  "messages": {
+    "createError": "Error creating offering"
+  }
+}
