@@ -24,7 +24,9 @@
     "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cette matrice ?",
     "deleteError": "Erreur lors de la suppression de la matrice",
     "exportSuccess": "Export PPTX matrice réussi",
-    "loadingMatrixError": "Erreur de chargement de la matrice"
+    "loadingMatrixError": "Erreur de chargement de la matrice",
+    "loading": "Chargement...",
+    "noMatrixData": "No matrix data"
   },
   "actions": {
     "deleteMatrix": "Supprimer la matrice",
@@ -76,6 +78,16 @@
     "matrixPreview": "Aperçu de la matrice",
     "matrixSize": "Matrice {rows} × {columns} ({total} cellules)",
     "defaultColumn": "Secteur {number}",
-    "defaultRow": "Solution {number}"
+    "defaultRow": "Solution {number}",
+    "dCrivezLLMent": "D crivez l l ment",
+    "erreurLorsDeLaRInitialisa": "Erreur lors de la r initialisa"
+  },
+  "general": {
+    "ajouterUnGroupeDeClientsC": "Ajouter un groupe de clients c",
+    "ajouterUneGammeDeServices": "Ajouter une gamme de services",
+    "rechercherParClientProjetS": "Rechercher par client projet s",
+    "supprimerLOffrePackagE": "Supprimer l offre packag e",
+    "voterPourCetteColonne": "Voter pour cette colonne",
+    "voterPourCetteLigne": "Voter pour cette ligne"
   }
 }

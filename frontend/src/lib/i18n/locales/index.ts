@@ -4,11 +4,22 @@
  * avec cache et lazy loading pour les performances
  */
 
-import type { 
-  TranslationFile, 
-  DomainTranslations, 
-  LanguageTranslations 
+import type {
+  TranslationFile,
+  DomainTranslations,
+  LanguageTranslations
 } from '../types/translation-types';
+
+// Imports statiques pour Vite/SvelteKit
+import frCommon from './fr/common.json';
+import frNavigation from './fr/navigation.json';
+import frDashboard from './fr/dashboard.json';
+import frAuth from './fr/auth.json';
+
+import enCommon from './en/common.json';
+import enNavigation from './en/navigation.json';
+import enDashboard from './en/dashboard.json';
+import enAuth from './en/auth.json';
 
 /**
  * Interface pour les informations de cache
@@ -40,13 +51,29 @@ export class TranslationAssembler {
   private readonly maxCacheAge = 5 * 60 * 1000; // 5 minutes
   private readonly maxCacheSize = 50; // Maximum 50 langues en cache
 
+  // Données statiques chargées à l'initialisation
+  private staticTranslations = {
+    fr: {
+      common: frCommon,
+      navigation: frNavigation,
+      dashboard: frDashboard,
+      auth: frAuth
+    },
+    en: {
+      common: enCommon,
+      navigation: enNavigation,
+      dashboard: enDashboard,
+      auth: enAuth
+    }
+  };
+
   /**
    * Assemble toutes les traductions pour une langue donnée
    */
   async assembleLanguage(language: string): Promise<DomainTranslations> {
     const startTime = Date.now();
     const cacheKey = `lang-${language}`;
-    
+
     // Vérifier le cache
     if (this.isCacheValid(cacheKey)) {
       const cached = this.cache.get(cacheKey);
@@ -57,19 +84,19 @@ export class TranslationAssembler {
     }
 
     try {
-      // Charger tous les domaines pour cette langue
-      const domainTranslations = await this.loadDomainFiles(language);
-      
+      // Utiliser les données statiques pré-chargées
+      const domainTranslations = this.staticTranslations[language as keyof typeof this.staticTranslations] || {};
+
       // Mettre en cache
       const languageTranslations: LanguageTranslations = {
         [language]: domainTranslations
       };
-      
+
       this.updateCache(cacheKey, languageTranslations);
       this.updatePerformanceStats(cacheKey, startTime, false);
-      
+
       return domainTranslations;
-      
+
     } catch (error) {
       console.error(`❌ Erreur lors de l'assemblage des traductions ${language}:`, error);
       throw error;
@@ -81,7 +108,7 @@ export class TranslationAssembler {
    */
   async assembleAllLanguages(): Promise<LanguageTranslations> {
     const cacheKey = 'all-languages';
-    
+
     // Vérifier le cache
     if (this.isCacheValid(cacheKey)) {
       const cached = this.cache.get(cacheKey);
@@ -91,27 +118,20 @@ export class TranslationAssembler {
     }
 
     try {
-      const languages = await this.getAvailableLanguages();
+      const languages = ['fr', 'en'];
       const allTranslations: LanguageTranslations = {};
-      
-      // Charger toutes les langues en parallèle
-      const loadPromises = languages.map(async (lang) => {
+
+      // Charger toutes les langues
+      for (const lang of languages) {
         const domainTranslations = await this.assembleLanguage(lang);
-        return { lang, domainTranslations };
-      });
-      
-      const results = await Promise.all(loadPromises);
-      
-      // Assembler les résultats
-      results.forEach(({ lang, domainTranslations }) => {
         allTranslations[lang] = domainTranslations;
-      });
-      
+      }
+
       // Mettre en cache
       this.updateCache(cacheKey, allTranslations);
-      
+
       return allTranslations;
-      
+
     } catch (error) {
       console.error('❌ Erreur lors de l\'assemblage de toutes les traductions:', error);
       throw error;
@@ -123,21 +143,22 @@ export class TranslationAssembler {
    */
   async loadDomain(domain: string, language: string): Promise<TranslationFile> {
     const cacheKey = `${language}-${domain}`;
-    
+
     // Vérifier le cache des domaines
     if (this.domainCache.has(cacheKey)) {
       return this.domainCache.get(cacheKey)!;
     }
 
     try {
-      // Charger le fichier de domaine
-      const domainFile = await this.loadDomainFile(domain, language);
-      
+      // Utiliser les données statiques pré-chargées
+      const langData = this.staticTranslations[language as keyof typeof this.staticTranslations];
+      const domainFile = langData?.[domain as keyof typeof langData] || {};
+
       // Mettre en cache
       this.domainCache.set(cacheKey, domainFile);
-      
+
       return domainFile;
-      
+
     } catch (error) {
       console.error(`❌ Erreur lors du chargement du domaine ${domain} (${language}):`, error);
       throw error;
@@ -159,28 +180,27 @@ export class TranslationAssembler {
    */
   invalidateLanguageCache(language: string): void {
     const keysToDelete: string[] = [];
-    
+
     // Trouver toutes les clés liées à cette langue
-    for (const key of this.cache.keys()) {
+    this.cache.forEach((_, key) => {
       if (key.includes(language)) {
         keysToDelete.push(key);
       }
-    }
-    
+    });
+
     // Supprimer les clés
     keysToDelete.forEach(key => {
       this.cache.delete(key);
       this.cacheInfo.delete(key);
       this.performanceStats.delete(key);
     });
-    
+
     // Supprimer les domaines de cette langue
-    for (const key of this.domainCache.keys()) {
+    this.domainCache.forEach((_, key) => {
       if (key.startsWith(`${language}-`)) {
         this.domainCache.delete(key);
       }
-    }
-    
+    });
   }
 
   /**
@@ -198,7 +218,7 @@ export class TranslationAssembler {
     const totalMisses = Array.from(this.performanceStats.values())
       .reduce((sum, stats) => sum + stats.cacheMisses, 0);
     const totalRequests = totalHits + totalMisses;
-    
+
     const averageLoadTime = Array.from(this.performanceStats.values())
       .reduce((sum, stats) => sum + stats.loadTime, 0) / this.performanceStats.size || 0;
 
@@ -218,15 +238,15 @@ export class TranslationAssembler {
    * Précharge les domaines essentiels
    */
   async preloadEssentialDomains(language: string = 'fr'): Promise<void> {
-    const essentialDomains = ['common', 'navigation'];
-    
+    const essentialDomains = ['common', 'navigation', 'dashboard'];
+
     try {
-      const loadPromises = essentialDomains.map(domain => 
+      const loadPromises = essentialDomains.map(domain =>
         this.loadDomain(domain, language)
       );
-      
+
       await Promise.all(loadPromises);
-      
+
     } catch (error) {
       console.error(`❌ Erreur lors du préchargement des domaines essentiels:`, error);
       throw error;
@@ -235,87 +255,7 @@ export class TranslationAssembler {
 
   // Méthodes privées
 
-  /**
-   * Charge tous les fichiers de domaine pour une langue
-   */
-  private async loadDomainFiles(language: string): Promise<DomainTranslations> {
-    try {
-      const domains = await this.getAvailableDomains(language);
-      const domainTranslations: DomainTranslations = {};
-      
-      // Charger tous les domaines en parallèle
-      const loadPromises = domains.map(async (domain) => {
-        const translations = await this.loadDomainFile(domain, language);
-        return { domain, translations };
-      });
-      
-      const results = await Promise.all(loadPromises);
-      
-      // Assembler les résultats
-      results.forEach(({ domain, translations }) => {
-        domainTranslations[domain] = translations;
-      });
-      
-      return domainTranslations;
-      
-    } catch (error) {
-      console.error(`❌ Erreur lors du chargement des domaines pour ${language}:`, error);
-      throw error;
-    }
-  }
 
-  /**
-   * Charge un fichier de domaine spécifique
-   */
-  private async loadDomainFile(domain: string, language: string): Promise<TranslationFile> {
-    try {
-      // Import dynamique du fichier de domaine
-      const module = await import(`./${language}/${domain}.json`);
-      const translations = module.default || module;
-      
-      // Valider la structure
-      if (!translations || typeof translations !== 'object') {
-        throw new Error(`Structure invalide pour ${domain}.json`);
-      }
-      
-      return translations;
-      
-    } catch (error) {
-      console.error(`❌ Erreur lors du chargement de ${domain}.json (${language}):`, error);
-      throw error;
-    }
-  }
-
-  /**
-   * Obtient la liste des langues disponibles
-   */
-  private async getAvailableLanguages(): Promise<string[]> {
-    // Pour l'instant, retourner les langues connues
-    // Dans une implémentation plus avancée, on pourrait scanner le système de fichiers
-    return ['fr', 'en'];
-  }
-
-  /**
-   * Obtient la liste des domaines disponibles pour une langue
-   */
-  private async getAvailableDomains(language: string): Promise<string[]> {
-    // Liste des domaines connus (standardisés en camelCase)
-    // Dans une implémentation plus avancée, on pourrait scanner le répertoire
-    return [
-      'common',
-      'navigation',
-      'dashboard',
-      'businessPlan',
-      'swot',
-      'cvp',
-      'solutionMatrix',
-      'customerReferences',
-      'packagedOfferings',
-      'apnDesignations',
-      'enterprise',
-      'narratives'
-    ];
-  }
 
   /**
    * Vérifie si le cache est valide
@@ -323,7 +263,7 @@ export class TranslationAssembler {
   private isCacheValid(cacheKey: string): boolean {
     const cacheInfo = this.cacheInfo.get(cacheKey);
     if (!cacheInfo) return false;
-    
+
     const now = Date.now();
     return (now - cacheInfo.timestamp) < this.maxCacheAge;
   }
@@ -336,14 +276,14 @@ export class TranslationAssembler {
     if (this.cache.size >= this.maxCacheSize) {
       this.evictOldestCacheEntry();
     }
-    
+
     this.cache.set(cacheKey, translations);
-    
+
     // Mettre à jour les informations de cache
-    const domains = Object.keys(translations).flatMap(lang => 
+    const domains = Object.keys(translations).flatMap(lang =>
       Object.keys(translations[lang])
     );
-    
+
     this.cacheInfo.set(cacheKey, {
       timestamp: Date.now(),
       size: this.estimateObjectSize(translations),
@@ -362,7 +302,7 @@ export class TranslationAssembler {
       loadTime: 0,
       lastAccess: 0
     };
-    
+
     this.performanceStats.set(cacheKey, {
       cacheHits: existing.cacheHits + (isHit ? 1 : 0),
       cacheMisses: existing.cacheMisses + (isHit ? 0 : 1),
@@ -377,14 +317,14 @@ export class TranslationAssembler {
   private evictOldestCacheEntry(): void {
     let oldestKey = '';
     let oldestTime = Date.now();
-    
-    for (const [key, info] of this.cacheInfo.entries()) {
+
+    this.cacheInfo.forEach((info, key) => {
       if (info.timestamp < oldestTime) {
         oldestTime = info.timestamp;
         oldestKey = key;
       }
-    }
-    
+    });
+
     if (oldestKey) {
       this.cache.delete(oldestKey);
       this.cacheInfo.delete(oldestKey);
@@ -404,11 +344,11 @@ export class TranslationAssembler {
    */
   private estimateCacheSize(): number {
     let totalSize = 0;
-    
-    for (const info of this.cacheInfo.values()) {
+
+    this.cacheInfo.forEach((info) => {
       totalSize += info.size;
-    }
-    
+    });
+
     return totalSize;
   }
 
@@ -417,11 +357,11 @@ export class TranslationAssembler {
    */
   private formatBytes(bytes: number): string {
     if (bytes === 0) return '0 B';
-    
+
     const k = 1024;
     const sizes = ['B', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    
+
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   }
 }
@@ -429,8 +369,19 @@ export class TranslationAssembler {
 // Instance singleton pour l'assembleur
 export const translationAssembler = new TranslationAssembler();
 
-// Export pour compatibilité avec le système existant
-export const translations = await translationAssembler.assembleAllLanguages();
+// Export pour compatibilité avec le système existant - initialisation différée
+let _translations: LanguageTranslations | null = null;
+
+// Fonction pour initialiser les traductions de manière asynchrone
+async function initializeTranslations(): Promise<LanguageTranslations> {
+  if (!_translations) {
+    _translations = await translationAssembler.assembleAllLanguages();
+  }
+  return _translations;
+}
+
+// Export d'une promesse pour les traductions
+export const translations = initializeTranslations();
 
 // Export des fonctions utilitaires
 export {

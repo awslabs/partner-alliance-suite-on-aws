@@ -7,7 +7,10 @@
     "description": "Translations for the APN Designations module"
   },
   "title": "APN Designations",
-  "create": "New Designation",
+  "create": {
+    "subtitle": "Subtitle",
+    "title": "Title"
+  },
   "edit": "Edit Designation",
   "fields": {
     "name": "Designation Name",
@@ -78,5 +81,21 @@
     "subtitle": "Manage your AWS Partner Network certifications and designations",
     "editTitle": "Edit {name}",
     "editSubtitle": "Edit APN designation information"
+  },
+  "card": {
+    "modifierLOffrePackagE": "Modifier l offre packag e",
+    "voirLOffrePackagE": "Voir l offre packag e"
+  },
+  "form": {
+    "exAwsSolutionsArchitectPro": "Ex aws solutions architect pro",
+    "modifierLaDSignationApn": "Modifier la d signation apn"
+  },
+  "general": {
+    "changementDeLimiteApn": "Changement de limite apn",
+    "changementDePageApn": "Changement de page apn",
+    "chargementDesDSignationsAp": "Chargement des d signations ap",
+    "erreurLorsDeLaSuppression": "Erreur lors de la suppression",
+    "rEssayer": "R essayer",
+    "retourLaListe": "Retour la liste"
   }
 }

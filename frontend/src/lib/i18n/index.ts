@@ -10,17 +10,7 @@ import {
 } from './config';
 import type { LocaleConfig, TranslationError } from './types';
 
-// Import du système de lazy loading
-// Note: Using direct svelte-i18n import to avoid circular dependency
-import { _ as t } from 'svelte-i18n';
-import { 
-  preloadEssentialDomains,
-  loadTranslationsForRoute,
-  clearTranslationCache,
-  TranslationDomain
-} from './lazy-loader';
-
-// Import du nouveau système d'assemblage modulaire
+// Import du système d'assemblage modulaire corrigé
 import { 
   initializeAssembly,
   loadDomainOnDemand,
@@ -48,15 +38,6 @@ export const currentLocaleConfig = derived(
   ($locale: any) => getLocaleConfig($locale || I18N_CONFIG.defaultLocale)
 );
 
-// Enregistrement initial des locales supportées avec assemblage modulaire
-function registerSupportedLocales(...args: any[]): any {
-  // L'enregistrement est maintenant géré par le système d'assemblage
-  // Garder cette fonction pour compatibilité mais elle ne fait plus rien
-}
-
-// Initialiser l'enregistrement des locales (maintenant via assemblage)
-registerSupportedLocales();
-
 // Configuration initiale avec détection automatique de la langue
 const initialLocale = I18N_CONFIG?.autoDetect ? detectPreferredLocale() : I18N_CONFIG.defaultLocale;
 
@@ -69,9 +50,6 @@ init({
 initializeAssembly().catch(error => {
   console.error('❌ Erreur lors de l\'initialisation de l\'assemblage:', error);
 });
-
-// Fonction initI18n supprimée car dépréciée et causait des conflits d'imports
-// Utiliser initializeI18nRobust() à la place
 
 /**
  * Fonction pour changer de langue avec validation et persistance
@@ -187,149 +165,8 @@ export { locale } from 'svelte-i18n';
 // Export des fonctions de traduction avec gestion d'erreur
 export { 
   t as _, 
-  t,
-  translate, 
-  hasTranslation, 
-  translateMultiple,
-  formatNumber,
-  formatDate,
-  pluralize
-} from './translator';
-
-// Export du gestionnaire d'erreurs
-export { translationErrorHandler, safeTranslate, createSafeTranslator } from './error-handler';
-
-// Export du système de lazy loading
-export { 
-  TranslationDomain,
-  loadDomainTranslations,
-  loadMultipleDomains,
-  loadTranslationsForRoute,
-  preloadEssentialDomains,
-  clearTranslationCache,
-  getCacheStats,
-  getDomainTranslation,
-  translationCache,
-  loadingDomains,
-  loadedDomains,
-  isDomainLoaded,
-  isDomainLoading
-} from './lazy-loader';
-
-// Export du service d'initialisation robuste
-export { 
-  I18nInitializationService,
-  i18nInitService,
-  initializeI18nRobust,
-  waitForI18nReady,
-  InitializationState,
-  initializationState,
-  initializationStats,
-  isI18nReady,
-  isInFallbackMode
-} from './initialization.service';
-
-// Export du service de validation
-export {
-  TranslationValidationService,
-  translationValidator,
-  useTranslationValidation,
-  validateTranslationKeys,
-  hasTranslationKey,
-  getMissingTranslationKeys
-} from './validation.service';
-
-// Export du service de préférences de langue
-export {
-  LanguagePreferenceService,
-  languagePreferenceService,
-  languagePreference,
-  languageChangeHistory,
-  isLanguageChanging,
-  preferredLocale,
-  initializeLanguagePreferences,
-  changeUserLanguage,
-  addLanguageChangeListener,
-  removeLanguageChangeListener
-} from './services/language-preference.service';
-
-// Export du service de fallback
-export {
-  FallbackService,
-  fallbackService,
-  missingTranslations,
-  fallbackStats,
-  missingByLocale,
-  translateWithFallback,
-  clearFallbackCache,
-  clearMissingTranslations,
-  getFallbackStats
-} from './services/fallback.service';
-
-// Export du service de traduction des formulaires
-export {
-  FormTranslationService,
-  formTranslationService,
-  formTranslations,
-  validationErrors,
-  formLanguage,
-  translateField,
-  translateValidationError,
-  validateFieldWithTranslation,
-  clearFormTranslationCache
-} from './services/form-translation.service';
-
-// Export du service de cohérence de navigation
-export {
-  NavigationConsistencyService,
-  navigationConsistencyService,
-  navigationState,
-  inconsistencyEvents,
-  navigationRules,
-  isNavigationConsistent,
-  initializeNavigationConsistency,
-  addNavigationRule,
-  removeNavigationRule,
-  checkNavigationConsistency,
-  getNavigationStats
-} from './services/navigation-consistency.service';
-
-// Export du service multi-langue principal
-export {
-  MultiLanguageService,
-  multiLanguageService,
-  multiLanguageConfig,
-  multiLanguageState,
-  performanceMetrics,
-  isMultiLanguageReady,
-  initializeMultiLanguage,
-  changeLanguage,
-  getMultiLanguageState,
-  getMultiLanguageHealth,
-  addMultiLanguageListener,
-  removeMultiLanguageListener
-} from './services/multi-language.service';
-
-// Export du service d'optimisation des performances
-export {
-  PerformanceOptimizationService,
-  performanceOptimizationService,
-  performanceConfig,
-  performanceMetrics as performanceOptimizationMetrics,
-  optimizationRecommendations,
-  performanceStatus,
-  optimizeLanguageSwitch,
-  runPerformanceOptimizations,
-  recordTranslationUsage,
-  generatePerformanceReport
-} from './services/performance-optimization.service';
-
-// Export du système d'assemblage modulaire
-export {
-  TranslationAssembler,
-  translationAssembler,
-  translations
-} from './locales/index';
+  t
+} from 'svelte-i18n';
 
 // Export du service d'intégration de l'assemblage
 export {
@@ -344,13 +181,10 @@ export {
   assemblyIntegrationService
 } from './assembly-integration';
 
+// Export du système d'assemblage modulaire
+// Note: Éviter le re-export pour éviter les problèmes de résolution de module
+// Les imports directs depuis './locales/index' doivent être faits par les consommateurs
+
 // Export des configurations et types
 export { I18N_CONFIG, SUPPORTED_LOCALES } from './config';
 export type * from './types';
-export type { InitializationConfig, InitializationStats } from './initialization.service';
-export type { ValidationResult, ValidationOptions } from './validation.service';
-export type { LanguagePreference, LanguageChangeEvent } from './services/language-preference.service';
-export type { FallbackStrategy, FallbackResult, MissingTranslation } from './services/fallback.service';
-export type { FormField, ValidationRule, FormTranslation, ValidationError } from './services/form-translation.service';
-export type { NavigationState, InconsistencyEvent, NavigationRule } from './services/navigation-consistency.service';
-export type { MultiLanguageConfig, MultiLanguageState, PerformanceMetrics } from './services/multi-language.service';

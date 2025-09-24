@@ -52,5 +52,11 @@
     "loadingAnalysis": "Chargement de l'analyse SWOT...",
     "savingAnalysis": "Sauvegarde de l'analyse SWOT...",
     "exportSuccess": "Analyse SWOT exportée avec succès"
+  },
+  "form": {
+    "commentCorrigerCetteFaibles": "Comment corriger cette faibles",
+    "commentExploiterCetteForce": "Comment exploiter cette force",
+    "complTezLAnalyseSwotPour": "Compl tez l analyse swot pour",
+    "hasvalidcontentPasDeSwotdat": "Hasvalidcontent pas de swotdat"
   }
 }

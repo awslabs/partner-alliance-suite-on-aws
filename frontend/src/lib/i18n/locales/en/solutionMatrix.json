@@ -79,7 +79,9 @@
     "modify": "Modify",
     "deleteError": "Error deleting matrix",
     "savingMatrix": "Saving matrix...",
-    "exportSuccess": "Matrix exported successfully"
+    "exportSuccess": "Matrix exported successfully",
+    "loading": "Loading...",
+    "noMatrixData": "No matrix data"
   },
   "detail": {
     "information": "Information",
@@ -113,6 +115,16 @@
     "matrixPreview": "Matrix preview",
     "matrixSize": "{rows} × {columns} matrix ({total} cells)",
     "defaultColumn": "Sector {number}",
-    "defaultRow": "Solution {number}"
+    "defaultRow": "Solution {number}",
+    "dCrivezLLMent": "D crivez l l ment",
+    "erreurLorsDeLaRInitialisa": "Erreur lors de la r initialisa"
+  },
+  "general": {
+    "ajouterUnGroupeDeClientsC": "Ajouter un groupe de clients c",
+    "ajouterUneGammeDeServices": "Ajouter une gamme de services",
+    "rechercherParClientProjetS": "Rechercher par client projet s",
+    "supprimerLOffrePackagE": "Supprimer l offre packag e",
+    "voterPourCetteColonne": "Voter pour cette colonne",
+    "voterPourCetteLigne": "Voter pour cette ligne"
   }
 }

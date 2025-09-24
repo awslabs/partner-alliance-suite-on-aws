@@ -7,10 +7,15 @@
     "description": "Translations for the Customer References module"
   },
   "title": "Customer References",
-  "create": "New Reference",
+  "create": {
+    "subtitle": "Subtitle",
+    "title": "Title"
+  },
   "edit": "Edit Reference",
   "detail": {
-    "subtitle": "Manage and showcase your customer success stories and references"
+    "subtitle": "Manage and showcase your customer success stories and references",
+    "editSubtitle": "Edit subtitle",
+    "title": "Title"
   },
   "list": {
     "createReference": "Create Reference",
@@ -31,7 +36,8 @@
     },
     "dateNotDefined": "Not defined",
     "moreServices": "More services",
-    "noContact": "No contact"
+    "noContact": "No contact",
+    "actualiserLaListe": "Actualiser la liste"
   },
   "fields": {
     "clientName": "Client Name",
@@ -122,5 +128,33 @@
     "updateError": "Error updating customer reference",
     "deleteError": "Error deleting customer reference",
     "retry": "Retry"
+  },
+  "card": {
+    "modifierLaRFRenceClient": "Modifier la r f rence client",
+    "referenceClientnameLogo": "Reference clientname logo",
+    "supprimerLaRFRenceClient": "Supprimer la r f rence client"
+  },
+  "form": {
+    "actions": {
+      "cancel": "Cancel",
+      "create": "Create",
+      "update": "Update"
+    },
+    "ajouterLeServiceAws": "Ajouter le service aws",
+    "ajouterUnServiceAws": "Ajouter un service aws",
+    "ex33123456789": "Ex33123456789",
+    "exCtoItDirectorChefDePro": "Ex cto it director chef de pro",
+    "exJeanDupont": "Ex jean dupont",
+    "exJeanDupontEntrepriseCom": "Ex jean dupont entreprise com",
+    "exMigrationCloudAwsModerni": "Ex migration cloud aws moderni",
+    "exMigrationVersAws": "Ex migration vers aws",
+    "labels": {
+      "contactOptional": "Contact optional"
+    },
+    "sections": {
+      "companyInfo": "Company info",
+      "contactInfo": "Contact info"
+    },
+    "supprimerService": "Supprimer service"
   }
 }

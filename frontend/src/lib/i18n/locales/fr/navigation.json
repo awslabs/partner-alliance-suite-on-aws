@@ -58,5 +58,11 @@
   "devraitEncoderCorrectementLesParametresUrl": "devrait encoder correctement les paramètres URL",
   "devraitGererLesContextesAvecParametresAdditionnels": "devrait gérer les contextes avec paramètres additionnels",
   "devraitGererLesParametresUrlEncodes": "devrait gérer les paramètres URL encodés",
-  "devraitGererLesParametresDupliques": "devrait gérer les paramètres dupliqués"
+  "devraitGererLesParametresDupliques": "devrait gérer les paramètres dupliqués",
+  "dashboard": "Tableau de bord",
+  "businessPlans": "Plans d'affaires",
+  "customerReferences": "Références clients",
+  "packagedOfferings": "Offres packagées",
+  "profile": "Profil",
+  "settings": "Paramètres"
 }

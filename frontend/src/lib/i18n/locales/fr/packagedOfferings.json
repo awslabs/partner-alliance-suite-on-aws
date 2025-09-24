@@ -7,7 +7,10 @@
     "description": "Traductions pour le module Packaged Offerings"
   },
   "title": "Offres Packagées",
-  "create": "Nouvelle Offre",
+  "create": {
+    "subtitle": "Sous-titre",
+    "title": "Titre"
+  },
   "edit": "Modifier l'Offre",
   "fields": {
     "name": "Nom de l'Offre",
@@ -75,5 +78,35 @@
     "subtitle": "Gérez vos offres de services standardisées et packages",
     "editTitle": "Modifier {name}",
     "editSubtitle": "Modifiez les informations de l'offre packagée"
+  },
+  "card": {
+    "modifierOfferingName": "Modifier offering name",
+    "supprimerOfferingName": "Supprimer offering name"
+  },
+  "form": {
+    "ajouterAudienceAuPublicCib": "Ajouter audience au public cib",
+    "ajouterLeServiceAws": "Ajouter le service aws",
+    "ajouterUnServiceAws": "Ajouter un service aws",
+    "annuler": "Annuler",
+    "crErLOffre": "Cr er l offre",
+    "dCrivezLOffrePackagEEnD": "D crivez l offre packag e en d",
+    "exMigrationCloudAwsAutomat": "Ex migration cloud aws automat",
+    "exS12345": "Ex s12345",
+    "leNomDeLOffreEstRequis": "Le nom de l offre est requis",
+    "mettreJourLOffre": "Mettre jour l offre",
+    "rEssayerLeChargementDesR": "R essayer le chargement des r",
+    "supprimerService": "Supprimer service",
+    "urlDeDocumentationInvalide": "Url de documentation invalide"
+  },
+  "general": {
+    "dTailsDeLOffrePackagE": "D tails de l offre packag e",
+    "rechargementDeLOffre": "Rechargement de l offre"
+  },
+  "list": {
+    "actualiserLaListe": "Actualiser la liste",
+    "annulerLaSuppression": "Annuler la suppression",
+    "confirmerLaSuppression": "Confirmer la suppression",
+    "modifierOfferingName": "Modifier offering name",
+    "supprimerOfferingName": "Supprimer offering name"
   }
 }

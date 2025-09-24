@@ -27,5 +27,17 @@
     "deleted": "Narrative supprimée",
     "noNarratives": "Aucune narrative trouvée",
     "loadingNarratives": "Chargement des narratives..."
+  },
+  "form": {
+    "erreurLorsDeLaRCupRation": "Erreur lors de la r cup ration",
+    "masquerLePrompt": "Masquer le prompt",
+    "quitter": "Quitter",
+    "rInitialiserLeContenu": "R initialiser le contenu",
+    "sauvegarder": "Sauvegarder",
+    "voirLePrompt": "Voir le prompt",
+    "voirLePromptUtilis": "Voir le prompt utilis"
+  },
+  "general": {
+    "copierLeLienVersLaLigneL": "Copier le lien vers la ligne l"
   }
 }

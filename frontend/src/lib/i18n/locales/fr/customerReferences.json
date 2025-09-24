@@ -7,10 +7,15 @@
     "description": "Traductions pour le module Références Clients"
   },
   "title": "Références Clients",
-  "create": "Nouvelle Référence",
+  "create": {
+    "subtitle": "Sous-titre",
+    "title": "Titre"
+  },
   "edit": "Modifier la Référence",
   "detail": {
-    "subtitle": "Gérez et mettez en valeur vos témoignages clients et références"
+    "subtitle": "Gérez et mettez en valeur vos témoignages clients et références",
+    "editSubtitle": "Edit subtitle",
+    "title": "Titre"
   },
   "list": {
     "createReference": "Créer une Référence",
@@ -31,7 +36,8 @@
     },
     "dateNotDefined": "Non définie",
     "moreServices": "Plus de services",
-    "noContact": "Aucun contact"
+    "noContact": "Aucun contact",
+    "actualiserLaListe": "Actualiser la liste"
   },
   "fields": {
     "clientName": "Nom du Client",
@@ -122,5 +128,33 @@
     "updateError": "Erreur lors de la mise à jour de la référence client",
     "deleteError": "Erreur lors de la suppression de la référence client",
     "retry": "Réessayer"
+  },
+  "card": {
+    "modifierLaRFRenceClient": "Modifier la r f rence client",
+    "referenceClientnameLogo": "Reference clientname logo",
+    "supprimerLaRFRenceClient": "Supprimer la r f rence client"
+  },
+  "form": {
+    "actions": {
+      "cancel": "Annuler",
+      "create": "Créer",
+      "update": "Update"
+    },
+    "ajouterLeServiceAws": "Ajouter le service aws",
+    "ajouterUnServiceAws": "Ajouter un service aws",
+    "ex33123456789": "Ex33123456789",
+    "exCtoItDirectorChefDePro": "Ex cto it director chef de pro",
+    "exJeanDupont": "Ex jean dupont",
+    "exJeanDupontEntrepriseCom": "Ex jean dupont entreprise com",
+    "exMigrationCloudAwsModerni": "Ex migration cloud aws moderni",
+    "exMigrationVersAws": "Ex migration vers aws",
+    "labels": {
+      "contactOptional": "Contact optional"
+    },
+    "sections": {
+      "companyInfo": "Company info",
+      "contactInfo": "Contact info"
+    },
+    "supprimerService": "Supprimer service"
   }
 }

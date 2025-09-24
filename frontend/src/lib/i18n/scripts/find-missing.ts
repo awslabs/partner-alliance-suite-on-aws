@@ -14,8 +14,6 @@ import { TranslationFileManager } from './utils/file-manager.js';
 import { TranslationKeyParser } from './utils/key-parser.js';
 import { BackupManager } from './utils/backup-manager.js';
 import type { MissingTranslation, TranslationFile } from '../types/translation-types.js';
-import { _ } from '$lib/i18n';
-import { get } from 'svelte/store';
 
 /**
  * Service pour détecter les clés de traduction manquantes

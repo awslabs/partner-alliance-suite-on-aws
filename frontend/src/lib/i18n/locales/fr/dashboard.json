@@ -31,5 +31,37 @@
       "title": "Business Plans",
       "description": "Créez et gérez vos plans d'affaires stratégiques"
     }
+  },
+  "form": {
+    "annuler": "Annuler",
+    "annulerLesModifications": "Annuler les modifications",
+    "descriptionDeLActivit": "Description de l activit",
+    "ditionAvecSauvegardeManuell": "Dition avec sauvegarde manuell",
+    "exLivraisonDeLAnalyse": "Ex livraison de l analyse",
+    "modifierLaMatriceDuBusines": "Modifier la matrice du busines"
+  },
+  "general": {
+    "annuler": "Annuler",
+    "modifierLaMatrice": "Modifier la matrice",
+    "nouvelleRoadmap": "Nouvelle roadmap",
+    "q12024": "Q12024",
+    "q42024": "Q42024",
+    "rechargerLaMatrice": "Recharger la matrice",
+    "redirectionVersLUrlDeReto": "Redirection vers l url de reto",
+    "roadmapCurrentmatrixName": "Roadmap currentmatrix name",
+    "supprimerLaColonne": "Supprimer la colonne",
+    "supprimerLaLigne": "Supprimer la ligne",
+    "voirLaRoadmapComplTe": "Voir la roadmap compl te"
+  },
+  "hero": {
+    "description": "Description",
+    "stats": {
+      "aiPowered": "Ai powered",
+      "cloudAws": "Cloud aws",
+      "modules": "Modules",
+      "possibilities": "Possibilities"
+    },
+    "subtitle": "Sous-titre",
+    "title": "Titre"
   }
 }

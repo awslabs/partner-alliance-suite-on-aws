@@ -16,6 +16,7 @@ Ce répertoire contient les scripts essentiels pour la gestion des traductions i
 - `find-hardcoded.ts` - Détecter les textes en dur à traduire
 
 ### Scripts d'Automatisation
+- `add-all-missing-keys.ts` - Ajouter automatiquement toutes les clés manquantes
 - `apply-obvious-mappings.ts` - Appliquer automatiquement les mappings évidents (version optimisée)
 - `rollback.ts` - Annuler les dernières modifications
 
@@ -36,13 +37,30 @@ npm run i18n:coverage                    # Rapport de couverture
 npm run i18n:find-missing               # Clés manquantes
 npm run i18n:find-hardcoded             # Textes en dur
 
-# 🤖 Scripts d'automatisation (mappings évidents)
+# 🤖 Scripts d'automatisation
+npm run i18n:add-all-missing            # Ajouter toutes les clés manquantes
 npm run i18n:apply-obvious              # Aperçu 10 mappings (dry-run)
 npm run i18n:apply-obvious:apply        # Appliquer 5 mappings (réel)
 npm run i18n:apply-obvious:custom       # Utilisation avec arguments personnalisés
 
 # 🔄 Autres
 npm run i18n:rollback                   # Annuler les modifications
+```
+
+### 💡 Usage de l'Ajout Automatique des Clés Manquantes
+
+```bash
+# 1. Test préalable (recommandé)
+npm run i18n:add-all-missing -- --dry-run --verbose
+
+# 2. Exécution standard avec confirmation
+npm run i18n:add-all-missing
+
+# 3. Traitement rapide sans confirmation
+npm run i18n:add-all-missing -- --batch-size 20 --delay 500 --no-confirm
+
+# 4. Options avancées
+npm run i18n:add-all-missing -- --batch-size 15 --delay 800 --verbose
 ```
 
 ### 💡 Usage des Mappings Évidents
