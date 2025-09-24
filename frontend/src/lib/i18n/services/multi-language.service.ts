@@ -5,6 +5,7 @@
 
 import { writable, derived, get } from 'svelte/store';
 import { browser } from '$app/environment';
+import { _ } from '$lib/i18n';
 import { 
   initializeI18nRobust, 
   isI18nReady, 
@@ -374,12 +375,12 @@ export class MultiLanguageService {
     // Vérifier les métriques
     if (metrics.fallbacksUsed / Math.max(1, metrics.totalTranslations) > 0.1) {
       services.fallbacks = 'warning';
-      recommendations.push($_("domains.common.general.tauxDeFallbackLevVRifier_"));
+      recommendations.push("Taux de fallback élevé - vérifier");
     }
 
     if (metrics.languageChangeTime > 1000) {
       services.core = 'warning';
-      recommendations.push($_("domains.common.general.tempsDeChangementDeLangue_"));
+      recommendations.push("Temps de changement de langue élevé");
     }
 
     // Déterminer la santé globale

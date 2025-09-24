@@ -394,15 +394,15 @@
           availableReferences={availableReferencesFiltered}
           loading={loadingReferences}
           bind:searchQuery={referenceSearchQuery}
-          on:select={(e) => selectReference(e.detail)}
-          on:search={(e) => searchCustomerReferences(e.detail)}
+          on:select={(e: any) => selectReference(e.detail)}
+          on:search={(e: any) => searchCustomerReferences(e.detail)}
           on:cancel={cancelEditing}
         />
       {:else}
         <TextEditor
           bind:text={editingText}
           isEditing={!!editingTextId}
-          on:save={(e) => saveTextChanges(e.detail)}
+          on:save={(e: any) => saveTextChanges(e.detail)}
           on:cancel={cancelEditing}
         />
       {/if}
@@ -411,9 +411,9 @@
     <ContentDisplay
       {content}
       {readonly}
-      on:editText={(e) => startEditingText(e.detail)}
-      on:removeText={(e) => removeCustomText(e.detail)}
-      on:removeEntity={(e) => removeLinkedEntity(e.detail.type, e.detail.id)}
+      on:editText={(e: any) => startEditingText(e.detail)}
+      on:removeText={(e: any) => removeCustomText(e.detail)}
+      on:removeEntity={(e: any) => removeLinkedEntity(e.detail.type, e.detail.id)}
       on:addContent={startEditing}
     />
   {/if}

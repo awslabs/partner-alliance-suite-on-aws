@@ -151,7 +151,7 @@
       <button
         class="btn btn-outline"
         on:click={loadMatrix}
-        aria-label=$_("domains.dashboard.general.rechargerLaMatrice")
+        aria-label={$_("domains.dashboard.general.rechargerLaMatrice")}
       >
         <Icon name="arrow-clockwise" size="sm" />
         Réessayer
@@ -159,7 +159,7 @@
       <button
         class="btn btn-ghost"
         on:click={handleCancel}
-        aria-label=$_("domains.dashboard.general.annuler")
+        aria-label={$_("domains.dashboard.general.annuler")}
       >
         <Icon name="arrow-left" size="sm" />
         Retour
@@ -167,7 +167,7 @@
     </div>
   {:else if matrix}
     <PageHeader
-      title=$_("domains.dashboard.general.nouvelleRoadmap")
+      title={$_("domains.dashboard.general.nouvelleRoadmap")}
       subtitle={matrix.name}
       {actions}
       {breadcrumbItems}
@@ -187,7 +187,7 @@
                 type="text"
                 class="input input-bordered"
                 bind:value={formData.startQuarter}
-                placeholder=$_("domains.dashboard.general.q1_2024")
+                placeholder={$_("domains.dashboard.general.q1_2024")}
               />
             </div>
             <div class="form-control">
@@ -199,7 +199,7 @@
                 type="text"
                 class="input input-bordered"
                 bind:value={formData.endQuarter}
-                placeholder=$_("domains.dashboard.general.q4_2024")
+                placeholder={$_("domains.dashboard.general.q4_2024")}
               />
             </div>
           </div>

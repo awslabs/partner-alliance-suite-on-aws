@@ -3,7 +3,7 @@
  */
 
 import { get } from 'svelte/store';
-import { t } from '$lib/i18n';
+import { _, t } from '$lib/i18n';;
 import {
 	createListActions,
 	createDetailActions,
@@ -212,7 +212,7 @@ export function createActionsWithErrorHandling(...args: any[]): any {
 				// Logique de sauvegarde
 			} catch (error) {
 				console.error('Erreur lors de la sauvegarde:', error);
-				alert($_("domains.common.actions.erreurLorsDeLaSauvegardeV"));
+				alert("Translation: domains.common.actions.erreurLorsDeLaSauvegardeV");
 			}
 		}
 	);

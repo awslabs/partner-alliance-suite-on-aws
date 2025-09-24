@@ -83,7 +83,7 @@
 </svelte:head>
 
 <PageHeader
-  title=$_("domains.packagedOfferings.general.dTailsDeLOffrePackagE")
+  title={$_("domains.packagedOfferings.general.dTailsDeLOffrePackagE")}
   {actions}
   breadcrumbItems={breadcrumbItems}
 />

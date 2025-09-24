@@ -174,7 +174,7 @@
           <button
             on:click={addVertical}
             class="p-2 text-primary hover:bg-primary/10 rounded transition-colors flex items-center justify-center cursor-pointer"
-            title=$_("domains.solutionMatrix.general.ajouterUneGammeDeServices_")
+            title={$_("domains.solutionMatrix.general.ajouterUneGammeDeServices_")}
           >
             <!-- Icône pour ajouter une ligne (grille horizontale avec +) -->
             <Icon name="add-row" size="md" />
@@ -182,7 +182,7 @@
           <button
             on:click={addHorizontal}
             class="p-2 text-secondary hover:bg-secondary/10 rounded transition-colors flex items-center justify-center cursor-pointer"
-            title=$_("domains.solutionMatrix.general.ajouterUnGroupeDeClientsC")
+            title={$_("domains.solutionMatrix.general.ajouterUnGroupeDeClientsC")}
           >
             <!-- Icône pour ajouter une colonne (grille verticale avec +) -->
             <Icon name="add-row" size="md" />
@@ -249,7 +249,7 @@
                 <button
                   class="flex items-center gap-1 p-1 rounded transition-colors cursor-pointer hover:bg-primary/10 hover:text-primary"
                   on:click={() => handleVoteVertical(index)}
-                  title=$_("domains.solutionMatrix.general.voterPourCetteColonne")
+                  title={$_("domains.solutionMatrix.general.voterPourCetteColonne")}
                 >
                   <Icon name="thumb-up" size="sm" className="text-primary" />
                   <span class="text-sm font-medium text-primary">{matrix.voting?.verticalVotes[index] || 0}</span>
@@ -334,7 +334,7 @@
                 <button
                   class="flex items-center gap-1 p-1 rounded transition-colors cursor-pointer hover:bg-primary/10 hover:text-primary"
                   on:click={() => handleVoteHorizontal(horizontalIndex)}
-                  title=$_("domains.solutionMatrix.general.voterPourCetteLigne")
+                  title={$_("domains.solutionMatrix.general.voterPourCetteLigne")}
                 >
                   <Icon name="thumb-up" size="sm" className="text-primary" />
                   <span class="text-sm font-medium text-primary">{matrix.voting?.horizontalVotes[horizontalIndex] || 0}</span>

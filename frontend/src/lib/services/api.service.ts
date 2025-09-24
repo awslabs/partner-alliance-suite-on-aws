@@ -6,7 +6,8 @@ import { awsCredentialsService } from './aws-credentials.service';
 import { awsConfig, validateConfig, isDevelopment } from '$lib/utils/aws-config';
 import { DEBUG_CONFIG } from '$lib/utils/config';
 import { logger } from '$lib/utils/logger';
-import { translate, t } from '$lib/i18n';
+import { _, translate, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 
 export class ApiService {
   private client: AxiosInstance;
@@ -114,8 +115,8 @@ export class ApiService {
             logger.warn("Warning");
             logger.info("Info");
             logger.debug("Debug info");
-            logger.debug($_("domains.common.general.2ExCuterLeScriptTestApi_"));
-            logger.debug($_("domains.common.general.3UtiliserTestauthserviceTes"));
+            logger.debug("Translation: domains.common.general.2ExCuterLeScriptTestApi_");
+            logger.debug("Translation: domains.common.general.3UtiliserTestauthserviceTes");
           }
         } catch (error) {
           logger.error("Error occurred", error);

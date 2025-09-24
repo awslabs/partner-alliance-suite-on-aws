@@ -121,7 +121,7 @@
         <button
           class="btn btn-sm btn-outline"
           on:click={() => dispatch("refresh")}
-          aria-label=$_("domains.customerReferences.list.actualiserLaListe")
+          aria-label={$_("domains.customerReferences.list.actualiserLaListe")}
         >
           <Icon name="refresh" size="sm" />
           {$_("domains.customerReferences.messages.retry")}

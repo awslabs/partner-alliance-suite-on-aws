@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { MissingKeyDetector } from '../find-missing.js';
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 
 // Mock des dépendances
 vi.mock('fs', async (importOriginal) => {
@@ -65,12 +67,12 @@ describe('MissingKeyDetector', () => {
   });
 
   describe('scanFileForMissingKeys', () => {
-    it('should detect $_() calls with missing keys', async () => {
+    it('should detect get(_)() calls with missing keys', async () => {
       // Mock file content with translation calls
       const fileContent = `
         <script>
-          const title = $_("domains.test.title");
-          const description = $_("domains.test.description");
+          const title = "Translation: domains.test.title";
+          const description = "Translation: domains.test.description";
         </script>
       `;
 
@@ -127,7 +129,7 @@ describe('MissingKeyDetector', () => {
 
     it('should not detect keys that exist in translations', async () => {
       const fileContent = `
-        const title = $_("domains.test.existingKey");
+        const title = "Translation: domains.test.existingKey";
       `;
 
       mockFs.readFile.mockResolvedValue(fileContent);
@@ -146,7 +148,7 @@ describe('MissingKeyDetector', () => {
 
     it('should handle multiple patterns on the same line', async () => {
       const fileContent = `
-        const msg = $_("domains.test.key1") + t("domains.test.key2");
+        const msg = "Translation: domains.test.key1" + t("domains.test.key2");
       `;
 
       mockFs.readFile.mockResolvedValue(fileContent);

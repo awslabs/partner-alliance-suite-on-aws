@@ -133,9 +133,9 @@
 
 <div class="export-dropdown relative">
   <!-- Bouton principal -->
-  <div class="tooltip tooltip-bottom" data-tip=$_("domains.common.actions.exporterPptx")>
+  <div class="tooltip tooltip-bottom" data-tip={$_("domains.common.actions.exporterPptx")}>
     <button
-      aria-label=$_("domains.common.actions.exporterPptx")
+      aria-label={$_("domains.common.actions.exporterPptx")}
       class="btn btn-ghost join-item hover:bg-blue-50 hover:text-blue-600 shadow-none transition-all duration-200"
       class:loading={isExporting}
       {disabled}
@@ -231,14 +231,14 @@
           <!-- Boutons d'action -->
           <div class="flex justify-end space-x-2 pt-2 border-t">
             <button
-              aria-label=$_("domains.common.actions.annulerLExport")
+              aria-label={$_("domains.common.actions.annulerLExport")}
               class="btn btn-ghost btn-sm"
               on:click={closeOptions}
             >
               Annuler
             </button>
             <button
-              aria-label=$_("domains.common.actions.lancerLExport")
+              aria-label={$_("domains.common.actions.lancerLExport")}
               class="btn btn-primary btn-sm"
               class:loading={isExporting}
               disabled={isExporting ||

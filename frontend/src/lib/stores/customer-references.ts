@@ -8,7 +8,7 @@ import type {
 import type { PaginatedResponse } from '$lib/types/api.types';
 import { customerReferencesService } from '$lib/services/customer-references.service';
 import { logger } from '$lib/utils/logger';
-import { t } from '$lib/i18n';
+import { _, t } from '$lib/i18n';
 
 // Types pour l'état du store
 interface CustomerReferencesState {
@@ -538,7 +538,7 @@ export const customerReferencesActions = {
       logger.error(get(t)('states.erreurExport'), error);
       customerReferencesStore.update(state => ({
         ...state,
-        error: error.message || $_("domains.customerReferences.general.erreurLorsDeLExport")
+        error: error.message || "Translation: domains.customerReferences.general.erreurLorsDeLExport"
       }));
     }
   }

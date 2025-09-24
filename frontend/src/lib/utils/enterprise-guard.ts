@@ -8,7 +8,8 @@
 import { goto } from '$app/navigation';
 import { enterpriseService } from '$lib/services/enterprise.service';
 import { logger } from '$lib/utils/logger';
-import { translate } from '$lib/i18n';
+import { _, translate } from '$lib/i18n';
+import { get } from 'svelte/store';
 
 export interface EnterpriseGuardOptions {
   returnUrl?: string;
@@ -97,7 +98,7 @@ export class EnterpriseGuard {
 
     const configUrl = `/dashboard/enterprise/setup${params.toString() ? '?' + params.toString() : ''}`;
 
-    logger.debug($_("domains.common.general.redirectionVersLaConfigurat"), { configUrl, returnUrl, message });
+    logger.debug("Translation: domains.common.general.redirectionVersLaConfigurat", { configUrl, returnUrl, message });
 
     await goto(configUrl);
   }
@@ -152,7 +153,7 @@ export class EnterpriseGuard {
         if (this.isValidReturnUrl(returnUrl)) {
           await goto(returnUrl);
         } else {
-          logger.warn($_("domains.common.general.urlDeRetourInvalideRedirec"), { returnUrl });
+          logger.warn("Translation: domains.common.general.urlDeRetourInvalideRedirec", { returnUrl });
           await goto('/dashboard');
         }
         return true;

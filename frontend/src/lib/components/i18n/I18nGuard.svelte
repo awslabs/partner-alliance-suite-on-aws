@@ -4,13 +4,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { 
-    isI18nReady, 
-    isInFallbackMode, 
-    initializationState,
-    InitializationState,
-    waitForI18nReady 
-  } from '$lib/i18n';
+  import { isI18nReady, isInFallbackMode, initializationState, InitializationState, waitForI18nReady, _ } from "$lib/i18n";
   import Icon from '$lib/components/ui/Icon.svelte';
 
   // Props

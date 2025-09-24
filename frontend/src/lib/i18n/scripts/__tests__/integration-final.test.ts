@@ -18,8 +18,9 @@ import { TranslationFileManager } from '../utils/file-manager';
 import { TranslationKeyParser } from '../utils/key-parser';
 import { BackupManager } from '../utils/backup-manager';
 import { TranslationValidator } from '../utils/validation';
-import { TranslationAssembler } from '../../locales/index';
-import { CompleteSystemValidator } from '../validate-complete-system';
+import { TranslationAssembler } from '../utils/assembler';
+import { CompleteSystemValidator } from '../utils/system-validator';
+// import { CompleteSystemValidator } from '../validate-complete-system'; // TODO: Create this file
 
 // Test utilities
 const TEST_DIR = path.join(process.cwd(), 'frontend/src/lib/i18n/scripts/__tests__/temp/integration-final');
@@ -251,7 +252,7 @@ describe('Integration Tests - Final Validation (Task 10)', () => {
       const systemHealth = await systemValidator.validateCompleteSystem();
       
       // Vérifier que des incohérences sont détectées
-      const consistencyResult = systemHealth.categories.find(c => c.category === 'Cohérence');
+      const consistencyResult = systemHealth.categories.find((c: any) => c.category === 'Cohérence');
       expect(consistencyResult).toBeDefined();
       
       // Vérifier manuellement les incohérences

@@ -5,7 +5,7 @@
   import { authActions } from "$lib/stores/auth";
   import { logger } from "$lib/utils/logger";
   import Icon from "../../../lib/components/ui/Icon.svelte";
-  import { t } from "$lib/i18n";
+  import { _, t } from "$lib/i18n";
 
   let loading: boolean = true;
   let error: string = "";
@@ -72,7 +72,7 @@
                     type="button"
                     class="bg-red-50 px-2 py-1.5 rounded-md text-sm font-medium text-red-800 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-red-50 focus:ring-red-600"
                     on:click={() => goto("/login")}
-                    aria-label=$_("domains.auth.general.retourLaConnexion")
+                    aria-label={$_("domains.auth.general.retourLaConnexion")}
                   >
                     Retour à la connexion
                   </button>

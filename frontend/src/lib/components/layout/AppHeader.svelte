@@ -80,7 +80,7 @@
             e.currentTarget.click();
           }
         }}
-        aria-label=$_("domains.common.general.menuDeNavigation")
+        aria-label={$_("domains.common.general.menuDeNavigation")}
         aria-expanded="false"
         aria-haspopup="true"
       >
@@ -171,7 +171,7 @@
           }}
           aria-expanded={userMenuOpen}
           aria-haspopup="true"
-          aria-label=$_("domains.common.general.menuUtilisateur")
+          aria-label={$_("domains.common.general.menuUtilisateur")}
         >
           <div
             class="w-8 rounded-full bg-primary text-primary-content flex items-center justify-center"
@@ -215,7 +215,7 @@
                     closeUserMenu();
                   }
                 }}
-                aria-label=$_("domains.common.general.seDConnecter")
+                aria-label={$_("domains.common.general.seDConnecter")}
               >
                 <Icon name="box-arrow-right" size="sm" />
                 {$_("common.actions.logout")}
@@ -236,7 +236,7 @@
     {#if import.meta.env.DEV && !$isMultiLanguageReady}
       <div
         class="tooltip tooltip-bottom"
-        data-tip=$_("domains.common.general.systMeI18nEnCoursDInitia")
+        data-tip={$_("domains.common.general.systMeI18nEnCoursDInitia")}
       >
         <div class="btn btn-ghost btn-circle btn-sm">
           <span class="loading loading-spinner loading-xs text-warning"></span>

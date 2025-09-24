@@ -9,7 +9,7 @@
   import Icon from "$lib/components/ui/Icon.svelte";
   import { customerReferencesService } from "$lib/services/customer-references.service";
   import { packagedOfferingsService } from "$lib/services/packaged-offerings.service";
-  import { t } from "$lib/i18n";
+  import { _, t } from "$lib/i18n";
 
   const dispatch = createEventDispatcher();
 
@@ -344,14 +344,14 @@
             <a
               href="/dashboard/packaged-offerings/{packagedOffering.id}"
               class="btn btn-ghost btn-sm"
-              title=$_("domains.apnDesignations.card.voirLOffrePackagE")
+              title={$_("domains.apnDesignations.card.voirLOffrePackagE")}
             >
               <Icon name="eye" size="sm" />
             </a>
             <a
               href="/dashboard/packaged-offerings/{packagedOffering.id}/edit"
               class="btn btn-ghost btn-sm"
-              title=$_("domains.apnDesignations.card.modifierLOffrePackagE")
+              title={$_("domains.apnDesignations.card.modifierLOffrePackagE")}
             >
               <Icon name="edit" size="sm" />
             </a>

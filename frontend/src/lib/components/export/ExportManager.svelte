@@ -235,7 +235,7 @@
 <div class="relative {className}">
   <div class="dropdown dropdown-end export-dropdown">
     <button
-      aria-label=$_("domains.common.general.menuDExport")
+      aria-label={$_("domains.common.general.menuDExport")}
       class="btn {getStatusClass(
         exportState.status,
       )} gap-2 shadow-none {exportState.status === 'generating'
@@ -266,7 +266,7 @@
         {#each enabledExports as exportType}
           <li>
             <button
-              aria-label=$_("domains.common.general.exporterExporttypeLabel")
+              aria-label={$_("domains.common.general.exporterExporttypeLabel")}
               class="flex items-center justify-start gap-3 p-3 hover:bg-base-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent w-full"
               on:click={() => handleExport(exportType)}
               disabled={!exportType.enabled}

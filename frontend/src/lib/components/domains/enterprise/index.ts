@@ -3,9 +3,11 @@
 // ============================================================================
 // Exports centralisés pour tous les composants du domaine Enterprise
 
-export { default as EnterpriseForm } from './EnterpriseForm.svelte';
-export { default as EnterpriseDetails } from './EnterpriseDetails.svelte';
-export { default as AIPopulateButton } from './AIPopulateButton.svelte';
+import EnterpriseForm from './EnterpriseForm.svelte';
+import EnterpriseDetails from './EnterpriseDetails.svelte';
+import AIPopulateButton from './AIPopulateButton.svelte';
+
+export { EnterpriseForm, EnterpriseDetails, AIPopulateButton };
 
 // Types réexportés pour faciliter l'utilisation
 export type {

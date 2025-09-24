@@ -5,7 +5,7 @@
   import { authActions, authStore } from "$lib/stores/auth";
   import { validateConfig } from "$lib/utils/config";
   import { logger } from "$lib/utils/logger";
-  import { t } from "$lib/i18n";
+  import { _, t } from "$lib/i18n";
   import I18nGuard from "$lib/components/i18n/I18nGuard.svelte";
   import I18nInitializer from "$lib/components/i18n/I18nInitializer.svelte";
   import { initializeMultiLanguage } from "$lib/i18n/services/multi-language.service";
@@ -68,8 +68,8 @@
 <I18nGuard
   allowFallbackMode={true}
   showLoader={true}
-  loaderMessage=$_("domains.common.general.chargementDeLApplication")
-  errorMessage=$_("domains.common.general.impossibleDeChargerLesTrad")
+  loaderMessage={$_("domains.common.general.chargementDeLApplication")}
+  errorMessage={$_("domains.common.general.impossibleDeChargerLesTrad")}
   minLoadingTime={300}
 >
   <slot />

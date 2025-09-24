@@ -10,7 +10,7 @@ const goto = async (url: string) => {
 };
 import { authService } from '$lib/services/auth.service';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/i18n';
+import { _, t } from '$lib/i18n';
 
 // État initial de l'authentification
 const initialAuthState: AuthState = {
@@ -70,7 +70,7 @@ export const authActions = {
         });
       }
     } catch (error: any) {
-      logger.error($_("domains.auth.general.erreurLorsDeLInitialisatio"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDeLInitialisatio", error);
       authStore.set({
         ...initialAuthState,
         isLoading: false,
@@ -90,7 +90,7 @@ export const authActions = {
       await authService.signIn();
       // La suite se passe dans le callback
     } catch (error: any) {
-      logger.error($_("domains.auth.general.erreurLorsDeLaConnexion"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDeLaConnexion", error);
       authStore.update(state => ({
         ...state,
         isLoading: false,
@@ -138,7 +138,7 @@ export const authActions = {
         goto('/login');
       }
     } catch (error: any) {
-      logger.error($_("domains.auth.general.erreurLorsDeLaDConnexion"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDeLaDConnexion", error);
       authStore.update(state => ({
         ...state,
         isLoading: false,
@@ -170,7 +170,7 @@ export const authActions = {
 
       this.emitEvent('tokenRefresh', { tokens });
     } catch (error: any) {
-      logger.error($_("domains.auth.general.erreurLorsDuRafraChissemen"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDuRafraChissemen", error);
       
       // Si le rafraîchissement échoue, déconnecter l'utilisateur
       await this.signOut();
@@ -207,7 +207,7 @@ export const authActions = {
     try {
       return await this.ensureValidTokens();
     } catch (error) {
-      logger.error($_("domains.auth.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDeLaRCupRation", error);
       return null;
     }
   },
@@ -234,7 +234,7 @@ export const authActions = {
 
       return currentState.tokens.idToken;
     } catch (error) {
-      logger.error($_("domains.auth.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDeLaRCupRation", error);
       return null;
     }
   },

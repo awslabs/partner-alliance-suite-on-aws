@@ -129,7 +129,7 @@
             Modifier
           </a>
           <button
-            aria-label=$_("domains.workingBackwards.general.supprimerLAnalyse")
+            aria-label={$_("domains.workingBackwards.general.supprimerLAnalyse")}
             class="btn btn-sm btn-error"
             on:click={handleDelete}
             disabled={deleting}

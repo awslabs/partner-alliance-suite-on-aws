@@ -13,10 +13,9 @@
 
     narrativeBlockLoading = true;
     try {
-      const module = await import(
+      NarrativeBlock = (await import(
         "$lib/components/narrative/NarrativeBlock.svelte"
-      );
-      NarrativeBlock = module.default;
+      )).default;
       logger.debug($_('domains.cvp.debug.narrativeBlockLoadedSuccessfully'));
     } catch (error) {
       logger.error($_('domains.cvp.debug.narrativeBlockLoadingError'), error);

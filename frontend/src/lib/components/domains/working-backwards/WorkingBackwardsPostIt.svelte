@@ -3,7 +3,7 @@
   import type { WorkingBackwardsPostIt } from "$lib/types/domains.types";
   import { workingBackwardsService } from "$lib/services/working-backwards.service";
   import Icon from "$lib/components/ui/Icon.svelte";
-  import { t } from "$lib/i18n";
+  import { _, t } from "$lib/i18n";
 
   // Props
   export let postIt: WorkingBackwardsPostIt;
@@ -178,7 +178,7 @@
       <!-- Mode lecture seule : indicateur non cliquable -->
       <div
         class="absolute -top-2 -left-2 bg-blue-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold shadow-md z-10"
-        title=$_("domains.workingBackwards.general.pileDePostitStackchildrenL")
+        title={$_("domains.workingBackwards.general.pileDePostitStackchildrenL")}
       >
         {postIt.stackChildren.length + 1}
       </div>
@@ -276,7 +276,7 @@
               aria-label="Action"
               class="btn btn-xs btn-ghost text-red-600 hover:bg-red-100"
               on:click|stopPropagation={handleUnvote}
-              title=$_("domains.workingBackwards.general.retirerUnVote")
+              title={$_("domains.workingBackwards.general.retirerUnVote")}
             >
               <Icon name="thumb-down" size="sm" />
             </button>

@@ -5,6 +5,8 @@
 
 import fs from 'fs';
 import path from 'path';
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 
 export interface ExtractedKey {
   key: string;
@@ -157,7 +159,7 @@ export class KeySyncService {
       switch (prefix) {
         case 'states':
           category = 'states';
-          context = $_("domains.common.general.tatsEtMessagesDeStatut");
+          context = "Translation: domains.common.general.tatsEtMessagesDeStatut";
           break;
         case 'navigation':
           category = 'navigation';
@@ -337,7 +339,7 @@ export class KeySyncService {
       'Supprimer': 'Delete',
       'Sauvegarder': 'Save',
       'Annuler': 'Cancel',
-      $_("domains.common.general.confirmer"): 'Confirm',
+      "Translation: domains.common.general.confirmer": 'Confirm',
       'Retour': 'Back',
       'Suivant': 'Next',
       'Précédent': 'Previous',
@@ -449,7 +451,7 @@ export class KeySyncService {
       const validation = await this.validateKeyStructure();
 
       const report = [
-        $_("domains.common.general.rapportDeSynchronisationDes"),
+        "Translation: domains.common.general.rapportDeSynchronisationDes",
         '',
         `**Date:** ${new Date().toLocaleString('fr-FR')}`,
         `**Fichier source:** ${this.tempI18nPath}`,

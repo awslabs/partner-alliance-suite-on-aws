@@ -7,7 +7,8 @@ import type {
 import type { ApiResponse, PaginatedResponse } from '$lib/types/api.types';
 import { API_ENDPOINTS } from '$lib/utils/config';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 
 export class PackagedOfferingsService {
   private readonly endpoint = API_ENDPOINTS.packagedOfferings;
@@ -28,7 +29,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.getPaginated<PackagedOffering>(this.endpoint, params);
     } catch (error) {
-      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.packagedOfferings.general.erreurLorsDeLaRCupRation", error);
       throw error;
     }
   }
@@ -93,7 +94,7 @@ export class PackagedOfferingsService {
         }
       } as PaginatedResponse<PackagedOffering>;
     } catch (error) {
-      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.packagedOfferings.general.erreurLorsDeLaRCupRation", error);
       throw error;
     }
   }
@@ -120,7 +121,7 @@ export class PackagedOfferingsService {
       
       return await apiService.post<PackagedOffering>(this.endpoint, data);
     } catch (error) {
-      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaCrAtionDe_"), error);
+      logger.error("Translation: domains.packagedOfferings.general.erreurLorsDeLaCrAtionDe_", error);
       throw error;
     }
   }
@@ -168,7 +169,7 @@ export class PackagedOfferingsService {
 
       return await apiService.getPaginated<PackagedOffering>(this.endpoint, params);
     } catch (error) {
-      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaRechercheDe"), error);
+      logger.error("Translation: domains.packagedOfferings.general.erreurLorsDeLaRechercheDe", error);
       throw error;
     }
   }
@@ -187,7 +188,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<any>(`${this.endpoint}/stats`);
     } catch (error) {
-      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.packagedOfferings.general.erreurLorsDeLaRCupRation", error);
       throw error;
     }
   }
@@ -285,7 +286,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<string[]>(`${this.endpoint}/categories`);
     } catch (error) {
-      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.packagedOfferings.general.erreurLorsDeLaRCupRation", error);
       throw error;
     }
   }
@@ -297,7 +298,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<string[]>(`${this.endpoint}/delivery-methods`);
     } catch (error) {
-      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.packagedOfferings.general.erreurLorsDeLaRCupRation", error);
       throw error;
     }
   }
@@ -309,7 +310,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<string[]>(`${this.endpoint}/aws-services`);
     } catch (error) {
-      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.packagedOfferings.general.erreurLorsDeLaRCupRation", error);
       throw error;
     }
   }

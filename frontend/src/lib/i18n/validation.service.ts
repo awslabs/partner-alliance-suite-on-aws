@@ -9,6 +9,7 @@ import { translationErrorHandler } from './error-handler';
 import { isI18nReady, isInFallbackMode } from './initialization.service';
 import { I18N_CONFIG } from './config';
 import type { TranslationError } from './types';
+import { _ } from '$lib/i18n';
 
 /**
  * Interface pour les résultats de validation
@@ -185,7 +186,7 @@ export class TranslationValidationService {
         });
       }),
       new Promise<void>((_, reject) => 
-        setTimeout(() => reject(new Error($_("domains.common.general.timeoutDeValidation"))), timeout)
+        setTimeout(() => reject(new Error("Timeout de validation")), timeout)
       )
     ]);
 

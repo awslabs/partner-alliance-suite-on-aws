@@ -9,6 +9,8 @@ import { Command } from 'commander';
 import { promises as fs } from 'fs';
 import { glob } from 'glob';
 import path from 'path';
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 
 /**
  * Mapping évident simple
@@ -215,7 +217,7 @@ export class ObviousMappingService {
     const content = await fs.readFile(file, 'utf-8');
     
     // Vérification rapide si le fichier contient déjà des traductions
-    if (content.includes('$_("') || content.includes('t("')) {
+    if (content.includes('get(_)("') || content.includes('t("')) {
       // Fichier déjà partiellement traduit, analyser plus finement
     }
 
@@ -227,14 +229,14 @@ export class ObviousMappingService {
       if (content.includes(quotedText) || content.includes(singleQuotedText)) {
         // Vérifier que ce n'est pas déjà traduit
         const alreadyTranslated = 
-          content.includes(`$_("${pattern.key}")`) || 
+          content.includes(`"Translation: ${pattern.key}"`) || 
           content.includes(`t("${pattern.key}")`);
         
         if (!alreadyTranslated) {
           const lines = content.split('\n');
           const lineIndex = lines.findIndex(line => 
             (line.includes(quotedText) || line.includes(singleQuotedText)) &&
-            !line.includes('$_("') && !line.includes('t("')
+            !line.includes('get(_)("') && !line.includes('t("')
           );
           
           if (lineIndex >= 0) {
@@ -332,7 +334,7 @@ export class ObviousMappingService {
   private async replaceInSourceFile(mapping: SimpleMapping): Promise<void> {
     const content = await fs.readFile(mapping.file, 'utf-8');
     
-    const replacement = `$_("${mapping.key}")`;
+    const replacement = `"Translation: ${mapping.key}"`;
     let newContent = content;
     
     // Remplacements sécurisés

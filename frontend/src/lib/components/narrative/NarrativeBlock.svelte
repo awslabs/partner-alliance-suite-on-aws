@@ -18,7 +18,7 @@
   import { logger } from "$lib/utils/logger";
   import ActionBar from "$lib/components/ui/ActionBar/ActionBar.svelte";
   import { createNarrativeActions } from "$lib/components/ui/ActionBar/contexts.js";
-  import { locale, t } from "$lib/i18n";
+  import { locale, t, _ } from "$lib/i18n";
 
   // Variables pour le prompt
   let promptContent: string = "";
@@ -1081,10 +1081,10 @@
                   class="absolute -left-[60px] w-[50px] h-full flex items-center justify-end pr-2 border-r border-gray-200 bg-gray-50/80"
                 >
                   <button
-                    aria-label=$_("domains.narratives.general.copierLeLienVersLaLigneL")
+                    aria-label={$_("domains.narratives.general.copierLeLienVersLaLigneL")}
                     class="bg-transparent border-none text-gray-500 text-[8pt] cursor-pointer px-1 py-0.5 rounded-sm transition-all duration-200 font-mono hover:bg-blue-500 hover:text-white hover:scale-110"
                     on:click={() => copyLineLink(line.id)}
-                    title=$_("domains.narratives.general.copierLeLienVersLaLigneL")
+                    title={$_("domains.narratives.general.copierLeLienVersLaLigneL")}
                   >
                     {line.id}
                   </button>

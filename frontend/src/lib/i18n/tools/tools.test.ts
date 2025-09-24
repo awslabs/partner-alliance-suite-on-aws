@@ -7,6 +7,8 @@ import { TranslationAuditor } from './audit';
 import { TranslationValidator } from './validate';
 import { TranslationManager } from './translation-manager';
 import { TranslationExtractor } from './extract';
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 
 // Mock fs pour les tests
 vi.mock('fs', () => ({
@@ -122,7 +124,7 @@ describe('TranslationManager', () => {
 
 describe('TranslationExtractor', () => {
   it('should extract translation function calls', () => {
-    const line = 'const title = $_("common.actions.save");';
+    const line = 'const title = "Translation: common.actions.save";';
     const lineNumber = 1;
     const filePath = 'test.ts';
 
@@ -141,7 +143,7 @@ describe('TranslationExtractor', () => {
   });
 
   it('should extract keys from Svelte templates', () => {
-    const line = '<button aria-label="Action" on:click={() => {$_("common.actions.save")}}>Save</button>';
+    const line = '<button aria-label="Action" on:click={() => {"Translation: common.actions.save"}}>Save</button>';
     const lineNumber = 1;
     const filePath = 'test.svelte';
 

@@ -4,15 +4,8 @@
 -->
 <script lang="ts">
   import { onMount } from "svelte";
-  import {
-    locale,
-    getCurrentLocale,
-    getAvailableLocales,
-    translationLoading,
-    currentLocaleConfig,
-  } from "$lib/i18n";
+  import { locale, getCurrentLocale, getAvailableLocales, translationLoading, currentLocaleConfig, _ } from "$lib/i18n";
   import { changeUserLanguage } from "$lib/i18n/services/language-preference.service";
-  import { _ } from "$lib/i18n";
   import Icon from "$lib/components/ui/Icon.svelte";
   import type { LocaleConfig } from "$lib/i18n/types";
 

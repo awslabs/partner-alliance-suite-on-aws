@@ -31,7 +31,7 @@
       type="text"
       value={searchQuery}
       on:input={handleSearchInput}
-      placeholder=$_("domains.solutionMatrix.general.rechercherParClientProjetS")
+      placeholder={$_("domains.solutionMatrix.general.rechercherParClientProjetS")}
       class="w-full pl-8 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
     />
     <Icon

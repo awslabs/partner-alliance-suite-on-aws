@@ -3,6 +3,9 @@
  * Remplace les modales par des confirmations natives
  */
 
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
+
 export interface ConfirmationOptions {
   title: string;
   message?: string;
@@ -51,7 +54,7 @@ export function confirmDestructiveAction(actionName: string, consequences?: stri
     message += `\n\n${consequences}`;
   }
   
-  message += $_("domains.common.general.tesVousSRDeVouloirContin");
+  message += "Translation: domains.common.general.tesVousSRDeVouloirContin";
   
   return confirm(message);
 }

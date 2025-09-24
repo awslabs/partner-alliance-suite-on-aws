@@ -1,5 +1,7 @@
 import { initializeI18nRobust } from '$lib/i18n';
 import type { HandleClientError } from '@sveltejs/kit';
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 
 // Fonction d'initialisation côté client
 export async function init() {
@@ -42,7 +44,7 @@ export const handleError: HandleClientError = ({ error, event }) => {
 
   // Retourner un message d'erreur utilisateur-friendly
   return {
-    message: $_("domains.common.general.uneErreurInattendueSEstPr"),
+    message: "Translation: domains.common.general.uneErreurInattendueSEstPr",
     errorId: Date.now().toString()
   };
 };

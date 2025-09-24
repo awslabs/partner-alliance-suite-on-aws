@@ -4,14 +4,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { 
-    initializationState, 
-    initializationStats, 
-    isI18nReady, 
-    isInFallbackMode,
-    InitializationState,
-    waitForI18nReady
-  } from '$lib/i18n';
+  import { initializationState, initializationStats, isI18nReady, isInFallbackMode, InitializationState, waitForI18nReady, _ } from "$lib/i18n";
   import Icon from '$lib/components/ui/Icon.svelte';
 
   // Props
@@ -127,7 +120,7 @@
           <button 
             class="btn btn-ghost btn-xs" 
             on:click={() => visible = false}
-            aria-label=$_("common.actions.close")
+            aria-label={$_("common.actions.close")}
           >
             <Icon name="x" size="xs" />
           </button>

@@ -1,3 +1,5 @@
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 // ============================================================================
 // TYPES PARTAGÉS - ALIGNÉS AVEC LE BACKEND
 // ============================================================================
@@ -177,11 +179,11 @@ export type PackagedOfferingStatus =
  */
 export const PACKAGED_OFFERING_STATUSES = [
   { value: 'draft', label: 'Brouillon', color: 'gray', description: 'En cours de création/modification' },
-  { value: 'review', label: 'En révision', color: 'yellow', description: $_("domains.common.general.prTPourValidation") },
-  { value: 'active', label: 'Actif', color: 'green', description: $_("domains.common.general.disponiblePourLesClients") },
+  { value: 'review', label: 'En révision', color: 'yellow', description: "Translation: domains.common.general.prTPourValidation" },
+  { value: 'active', label: 'Actif', color: 'green', description: "Translation: domains.common.general.disponiblePourLesClients" },
   { value: 'inactive', label: 'Inactif', color: 'orange', description: 'Temporairement indisponible' },
-  { value: 'deprecated', label: 'Déprécié', color: 'red', description: $_("domains.common.general.remplacParUneNouvelleVersi") },
-  { value: 'archived', label: 'Archivé', color: 'gray', description: $_("domains.common.general.conservPourHistorique") }
+  { value: 'deprecated', label: 'Déprécié', color: 'red', description: "Translation: domains.common.general.remplacParUneNouvelleVersi" },
+  { value: 'archived', label: 'Archivé', color: 'gray', description: "Translation: domains.common.general.conservPourHistorique" }
 ] as const;
 
 export interface PackagedOffering extends BaseEntity {
@@ -241,7 +243,7 @@ export const PACKAGED_OFFERING_CATEGORIES = [
   { value: 'networking', label: 'Réseau' },
   { value: 'monitoring', label: 'Surveillance & Monitoring' },
   { value: 'backup-dr', label: 'Sauvegarde & Reprise d\'activité' },
-  { value: 'cost-optimization', label: $_("domains.common.general.optimisationDesCoTs") },
+  { value: 'cost-optimization', label: "Translation: domains.common.general.optimisationDesCoTs" },
   { value: 'compliance', label: 'Conformité & Gouvernance' },
   { value: 'training', label: 'Formation & Accompagnement' }
 ] as const;
@@ -373,13 +375,13 @@ export const APN_DESIGNATION_STATUSES: {
     value: 'en cours', 
     label: 'En cours', 
     color: 'blue', 
-    description: $_("domains.common.general.dSignationEnCoursDePassag") 
+    description: "Translation: domains.common.general.dSignationEnCoursDePassag" 
   },
   { 
     value: 'soumise', 
     label: 'Soumise', 
     color: 'yellow', 
-    description: $_("domains.common.general.soumisePourValidationAws") 
+    description: "Translation: domains.common.general.soumisePourValidationAws" 
   },
   { 
     value: 'passée', 
@@ -557,7 +559,7 @@ export interface CVP extends BaseEntity {
  * Constantes pour les statuts de CVP
  */
 export const CVP_STATUSES = [
-  { value: 'draft', label: 'Brouillon', color: 'gray', description: $_("domains.common.general.enCoursDeCrAtion") },
+  { value: 'draft', label: 'Brouillon', color: 'gray', description: "Translation: domains.common.general.enCoursDeCrAtion" },
   { value: 'active', label: 'Actif', color: 'green', description: 'CVP active et utilisable' },
   { value: 'inactive', label: 'Inactif', color: 'orange', description: 'CVP temporairement désactivée' },
   { value: 'archived', label: 'Archivé', color: 'red', description: 'CVP archivée' }
@@ -645,9 +647,9 @@ export interface WorkingBackwardsAnalysis extends BaseEntity {
 export const WORKING_BACKWARDS_QUESTIONS = [
   {
     value: 'customer',
-    label: $_("domains.common.general.quiEstLeClient"),
+    label: "Translation: domains.common.general.quiEstLeClient",
     order: 1,
-    description: $_("domains.common.general.identificationDuClientCible")
+    description: "Translation: domains.common.general.identificationDuClientCible"
   },
   {
     value: 'problem',
@@ -657,21 +659,21 @@ export const WORKING_BACKWARDS_QUESTIONS = [
   },
   {
     value: 'big_idea',
-    label: $_("domains.common.general.quelleEstLaGrandeIdE"),
+    label: "Translation: domains.common.general.quelleEstLaGrandeIdE",
     order: 3,
     description: 'Idée principale'
   },
   {
     value: 'validation',
-    label: $_("domains.common.general.commentEstCeQueLOnSaitC"),
+    label: "Translation: domains.common.general.commentEstCeQueLOnSaitC",
     order: 4,
-    description: $_("domains.common.general.mThodesDeValidationDesBes")
+    description: "Translation: domains.common.general.mThodesDeValidationDesBes"
   },
   {
     value: 'experience',
     label: 'A quoi ressemble l\'expérience',
     order: 5,
-    description: $_("domains.common.general.descriptionDeLExpRienceUt")
+    description: "Translation: domains.common.general.descriptionDeLExpRienceUt"
   }
 ] as const;
 

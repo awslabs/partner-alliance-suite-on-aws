@@ -324,7 +324,7 @@
                       class="btn btn-ghost btn-xs"
                       on:click={() => handleEdit(cvp)}
                       title={$_("common.actions.edit")}
-                      aria-label=$_("domains.cvp.list.modifierCvpTitle")
+                      aria-label={$_("domains.cvp.list.modifierCvpTitle")}
                     >
                       <Icon name="pencil" size="sm" />
                     </button>
@@ -332,7 +332,7 @@
                       class="btn btn-ghost btn-xs text-error"
                       on:click={() => handleDelete(cvp)}
                       title={$_("common.actions.delete")}
-                      aria-label=$_("domains.cvp.list.supprimerCvpTitle")
+                      aria-label={$_("domains.cvp.list.supprimerCvpTitle")}
                     >
                       <Icon name="trash" size="sm" />
                     </button>

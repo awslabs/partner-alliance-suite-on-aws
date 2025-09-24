@@ -1,7 +1,7 @@
 <script lang="ts">
   import { createEventDispatcher } from "svelte";
   import Icon from "./Icon.svelte";
-  import { t } from "$lib/i18n";
+  import { t, _ } from "$lib/i18n";
 
   // Props
   export let searchValue: string = "";
@@ -127,7 +127,7 @@
         class="btn btn-outline btn-sm"
         disabled={loading}
         on:click={handleClear}
-        title=$_("domains.common.general.effacerTousLesFiltres")
+        title={$_("domains.common.general.effacerTousLesFiltres")}
       >
         <Icon name="x" size="sm" />
         Effacer

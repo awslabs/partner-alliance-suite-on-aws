@@ -104,7 +104,7 @@
       <button
         class="join-item {getButtonClasses('swot')}"
         on:click={() => handleComponentClick('swot')}
-        aria-label=$_("domains.businessPlans.general.voirLeSwot")
+        aria-label={$_("domains.businessPlans.general.voirLeSwot")}
       >
         <Icon name={componentConfig.swot.icon} size="xs" />
       </button>
@@ -115,7 +115,7 @@
       <button
         class="join-item {getButtonClasses('matrix')}"
         on:click={() => handleComponentClick('matrix')}
-        aria-label=$_("domains.businessPlans.general.voirLaMatrice")
+        aria-label={$_("domains.businessPlans.general.voirLaMatrice")}
       >
         <Icon name={componentConfig.matrix.icon} size="xs" />
       </button>
@@ -126,7 +126,7 @@
       <button
         class="join-item {getButtonClasses('roadmap')}"
         on:click={() => handleComponentClick('roadmap')}
-        aria-label=$_("domains.businessPlans.general.voirLaRoadmap")
+        aria-label={$_("domains.businessPlans.general.voirLaRoadmap")}
       >
         <Icon name={componentConfig.roadmap.icon} size="xs" />
       </button>
@@ -137,7 +137,7 @@
       <button
         class="join-item {getButtonClasses('narrative')}"
         on:click={() => handleComponentClick('narrative')}
-        aria-label=$_("domains.businessPlans.general.voirLeNarrative")
+        aria-label={$_("domains.businessPlans.general.voirLeNarrative")}
       >
         <Icon name={componentConfig.narrative.icon} size="xs" />
       </button>

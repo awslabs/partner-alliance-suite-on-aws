@@ -5,7 +5,8 @@
 import type { CompletionStatus, BusinessPlanWithCompletion } from '../types';
 import { apiService } from './api.service';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 
 export interface BusinessPlanListResponse {
   businessPlans: BusinessPlanWithCompletion[];
@@ -31,10 +32,10 @@ export class CompletionService {
         `/business-plans/${businessPlanId}/completion`
       );
       
-      logger.info($_("domains.common.general.statutDeCompletionRCupR"), { businessPlanId, completionStatus: response.data.completionStatus });
+      logger.info("Translation: domains.common.general.statutDeCompletionRCupR", { businessPlanId, completionStatus: response.data.completionStatus });
       return response.data.completionStatus;
     } catch (error) {
-      logger.error($_("domains.common.general.erreurLorsDeLaRCupRation"), error, { businessPlanId });
+      logger.error("Translation: domains.common.general.erreurLorsDeLaRCupRation", error, { businessPlanId });
       throw new Error('Impossible de récupérer le statut de completion');
     }
   }
@@ -47,7 +48,7 @@ export class CompletionService {
       const response = await apiService.get<{ businessPlans: BusinessPlanWithCompletion[] }>('/business-plans/with-completion');
       return response.data.businessPlans;
     } catch (error) {
-      logger.error($_("domains.common.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.common.general.erreurLorsDeLaRCupRation", error);
       throw new Error('Impossible de récupérer les Business Plans avec completion');
     }
   }
@@ -60,7 +61,7 @@ export class CompletionService {
       const response = await apiService.get<{ businessPlans: BusinessPlanWithCompletion[] }>('/business-plans');
       return response.data.businessPlans;
     } catch (error) {
-      logger.error($_("domains.common.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.common.general.erreurLorsDeLaRCupRation", error);
       throw new Error('Impossible de récupérer les Business Plans');
     }
   }

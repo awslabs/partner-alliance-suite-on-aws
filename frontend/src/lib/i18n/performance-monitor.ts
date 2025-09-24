@@ -1,5 +1,7 @@
 // Note: Using direct svelte-i18n import to avoid circular dependency
 import { _ as t } from 'svelte-i18n';
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 /**
  * Moniteur de Performance pour le système i18n
  * 
@@ -204,35 +206,35 @@ export class I18nPerformanceMonitor {
       thresholdViolations.push(
         `Temps de changement de langue trop élevé: ${summary.averageLanguageSwitchTime.toFixed(2)}ms > ${this.thresholds.maxLanguageSwitchTime}ms`
       );
-      recommendations.push($_("domains.common.form.optimiserLeTempsDeChangeme"));
+      recommendations.push("Optimiser le temps de changement");
     }
 
     if (summary.averageTranslationLoadTime > this.thresholds.maxTranslationLoadTime) {
       thresholdViolations.push(
         `Temps de chargement des traductions trop élevé: ${summary.averageTranslationLoadTime.toFixed(2)}ms > ${this.thresholds.maxTranslationLoadTime}ms`
       );
-      recommendations.push($_("domains.common.form.optimiserLeChargementDesTr"));
+      recommendations.push("Optimiser le chargement des traductions");
     }
 
     if (summary.averageComponentRenderTime > this.thresholds.maxComponentRenderTime) {
       thresholdViolations.push(
         `Temps de rendu des composants trop élevé: ${summary.averageComponentRenderTime.toFixed(2)}ms > ${this.thresholds.maxComponentRenderTime}ms`
       );
-      recommendations.push($_("domains.common.form.optimiserLesComposantsAvec_"));
+      recommendations.push("Optimiser les composants avec traductions");
     }
 
     if (summary.cacheHitRate < this.thresholds.minCacheHitRate) {
       thresholdViolations.push(
         `Taux de hit du cache trop faible: ${summary.cacheHitRate.toFixed(2)}% < ${this.thresholds.minCacheHitRate}%`
       );
-      recommendations.push($_("domains.common.form.amLiorerLaStratGieDeCach"));
+      recommendations.push("Améliorer la stratégie de cache");
     }
 
     if (summary.errorRate > this.thresholds.maxErrorRate) {
       thresholdViolations.push(
         `Taux d\'erreur trop élevé: ${summary.errorRate.toFixed(2)}% > ${this.thresholds.maxErrorRate}%`
       );
-      recommendations.push($_("domains.common.form.investiguerEtCorrigerLesEr"));
+      recommendations.push("Investiguer et corriger les erreurs");
     }
 
     if (summary.memoryTrend === 'increasing') {
@@ -305,15 +307,15 @@ export class I18nPerformanceMonitor {
     switch (operationType) {
       case 'languageSwitch':
         threshold = this.thresholds.maxLanguageSwitchTime;
-        operationName = $_("domains.common.form.changementDeLangue");
+        operationName = "Changement de langue";
         break;
       case 'translationLoad':
         threshold = this.thresholds.maxTranslationLoadTime;
-        operationName = $_("domains.common.form.chargementDesTraductions");
+        operationName = "Chargement des traductions";
         break;
       case 'componentRender':
         threshold = this.thresholds.maxComponentRenderTime;
-        operationName = $_("domains.common.form.renduDesComposants");
+        operationName = "Rendu des composants";
         break;
       default:
         return;

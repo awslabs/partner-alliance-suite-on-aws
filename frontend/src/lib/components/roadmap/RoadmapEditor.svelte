@@ -9,7 +9,7 @@
   import Icon from "$lib/components/ui/Icon.svelte";
   import { createEventDispatcher } from "svelte";
   import { logger } from "$lib/utils/logger";
-  import { t } from "$lib/i18n";
+  import { _, t } from "$lib/i18n";
 
   export let roadmap: RoadmapConfig;
   export const matrixId: string = "";
@@ -252,7 +252,7 @@
       <div class="flex justify-between items-center mb-4">
         <h2 class="card-title">Chantiers</h2>
         <button
-          aria-label=$_("domains.common.form.ajouterUnChantier")
+          aria-label={$_("domains.common.form.ajouterUnChantier")}
           class="btn btn-primary btn-sm"
           on:click={addWorkstream}
         >
@@ -288,7 +288,7 @@
                 />
               </div>
               <button
-                aria-label=$_("domains.common.form.supprimerLeChantierWorkstre")
+                aria-label={$_("domains.common.form.supprimerLeChantierWorkstre")}
                 class="btn btn-error btn-sm"
                 on:click={() => deleteWorkstream(workstream.id)}
               >

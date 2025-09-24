@@ -9,7 +9,8 @@ import type {
 import type { ApiResponse, PaginatedResponse } from '$lib/types/api.types';
 import { API_ENDPOINTS } from '$lib/utils/config';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 
 export class ApnDesignationsService {
   private readonly endpoint = API_ENDPOINTS.apnDesignations;
@@ -29,7 +30,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.getPaginated<APNDesignation>(this.endpoint, params);
     } catch (error) {
-      logger.error($_("domains.apnDesignations.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.apnDesignations.general.erreurLorsDeLaRCupRation", error);
       throw error;
     }
   }
@@ -56,7 +57,7 @@ export class ApnDesignationsService {
 
       return await apiService.post<APNDesignation>(this.endpoint, data);
     } catch (error) {
-      logger.error($_("domains.apnDesignations.general.erreurLorsDeLaCrAtionDe_"), error);
+      logger.error("Translation: domains.apnDesignations.general.erreurLorsDeLaCrAtionDe_", error);
       throw error;
     }
   }
@@ -103,7 +104,7 @@ export class ApnDesignationsService {
 
       return await apiService.getPaginated<APNDesignation>(this.endpoint, params);
     } catch (error) {
-      logger.error($_("domains.apnDesignations.general.erreurLorsDeLaRechercheDe"), error);
+      logger.error("Translation: domains.apnDesignations.general.erreurLorsDeLaRechercheDe", error);
       throw error;
     }
   }
@@ -122,7 +123,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.get<any>(`${this.endpoint}/stats`);
     } catch (error) {
-      logger.error($_("domains.apnDesignations.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.apnDesignations.general.erreurLorsDeLaRCupRation", error);
       throw error;
     }
   }
@@ -138,7 +139,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.get<any>(`${this.endpoint}/metadata`);
     } catch (error) {
-      logger.error($_("domains.apnDesignations.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.apnDesignations.general.erreurLorsDeLaRCupRation", error);
       throw error;
     }
   }

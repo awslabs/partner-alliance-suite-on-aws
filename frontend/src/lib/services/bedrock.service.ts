@@ -1,5 +1,6 @@
 import { apiService } from './api.service';
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 
 /**
  * Interface pour un modèle Bedrock
@@ -186,7 +187,7 @@ export class BedrockService {
       id: 'anthropic.claude-3-haiku-20240307-v1:0',
       name: 'Claude 3 Haiku',
       provider: 'Anthropic',
-      description: $_("domains.common.general.modLeRapideEtEfficacePour"),
+      description: "Translation: domains.common.general.modLeRapideEtEfficacePour",
       maxTokens: 4096,
       supportsStreaming: true
     };

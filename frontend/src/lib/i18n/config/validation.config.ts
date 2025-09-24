@@ -1,3 +1,5 @@
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 /**
  * Configuration pour la validation automatique des traductions
  * Définit les règles et seuils pour la validation CI/CD
@@ -208,23 +210,23 @@ export function validateConfig(config: ValidationConfig): string[] {
   
   // Valider les seuils
   if (config.thresholds.minCompleteness < 0 || config.thresholds.minCompleteness > 100) {
-    errors.push($_("domains.common.general.leSeuilDeComplTudeDoitTr"));
+    errors.push("Translation: domains.common.general.leSeuilDeComplTudeDoitTr");
   }
   
   if (config.thresholds.maxMissingKeys < 0) {
-    errors.push($_("domains.common.general.leNombreMaximumDeClSManq"));
+    errors.push("Translation: domains.common.general.leNombreMaximumDeClSManq");
   }
   
   if (config.thresholds.maxOrphanedKeys < 0) {
-    errors.push($_("domains.common.general.leNombreMaximumDeClSOrph"));
+    errors.push("Translation: domains.common.general.leNombreMaximumDeClSOrph");
   }
   
   if (config.thresholds.maxLoadTime <= 0) {
-    errors.push($_("domains.common.general.leTempsMaximumDeChargement"));
+    errors.push("Translation: domains.common.general.leTempsMaximumDeChargement");
   }
   
   if (config.thresholds.maxSwitchTime <= 0) {
-    errors.push($_("domains.common.general.leTempsMaximumDeChangement"));
+    errors.push("Translation: domains.common.general.leTempsMaximumDeChangement");
   }
   
   // Valider les formats de rapport

@@ -7,7 +7,8 @@
 
 import { apiService } from './api.service';
 import { logger } from '$lib/utils/logger';
-import { translate, t } from '$lib/i18n';
+import { _, translate, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 
 // Types pour les requêtes et réponses IA
 export interface AIPopulateRequest {
@@ -369,7 +370,7 @@ export class EnterpriseAIService {
   clearAllAIData(): void {
     this.cancelCurrentRequest();
     this.clearAIGeneratedFields();
-    logger.debug($_("domains.common.general.toutesLesDonnEsIaEffacEs"));
+    logger.debug("Translation: domains.common.general.toutesLesDonnEsIaEffacEs");
   }
 }
 

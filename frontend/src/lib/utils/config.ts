@@ -1,3 +1,5 @@
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 // Configuration AWS - Valeurs récupérées depuis les stacks CDK déployées
 export const AWS_CONFIG = {
   region: 'us-east-1',
@@ -34,7 +36,7 @@ export const IDENTITY_POOL_CONFIG = {
 export const COGNITO_CUSTOMIZATION = {
   domainName: 'aws-partner-alliance-suite-dev-123456', // Will be updated by deployment script
   domainURL: 'https://aws-partner-alliance-suite-dev-123456.auth.us-east-1.amazoncognito.com', // Will be updated by deployment script
-  clientName: $_("domains.common.general.partnerAllianceSuiteOnAws_"),
+  clientName: "Translation: domains.common.general.partnerAllianceSuiteOnAws_",
   uiCustomized: true,
   features: {
     customBanner: true,

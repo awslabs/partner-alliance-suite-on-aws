@@ -1,4 +1,5 @@
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 // ============================================================================
 // TYPES PARTAGÉS - SOURCE UNIQUE DE VÉRITÉ
 // ============================================================================
@@ -899,7 +900,7 @@ export const ENTERPRISE_SIZES: { value: EnterpriseSize; label: string; descripti
   { 
     value: '251-5000', 
     label: '251-5000 employés', 
-    description: $_("domains.common.general.entrepriseDeTailleIntermDi") 
+    description: "Translation: domains.common.general.entrepriseDeTailleIntermDi" 
   },
   { 
     value: '5000+', 
@@ -913,7 +914,7 @@ export const ENTERPRISE_SIZES: { value: EnterpriseSize; label: string; descripti
  */
 export const ENTERPRISE_SECTORS = [
   // Secteurs technologiques
-  $_("domains.common.general.technologiesDeLInformation"),
+  "Translation: domains.common.general.technologiesDeLInformation",
   'Logiciels et services informatiques',
   'Télécommunications',
   'Intelligence artificielle',
@@ -944,7 +945,7 @@ export const ENTERPRISE_SECTORS = [
   'Transport et logistique',
   'Immobilier',
   'Tourisme et hôtellerie',
-  $_("domains.common.general.commerceDeDTail"),
+  "Translation: domains.common.general.commerceDeDTail",
   
   // Secteurs publics et sociaux
   'Santé et médical',

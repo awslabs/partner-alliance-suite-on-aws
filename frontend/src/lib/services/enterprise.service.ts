@@ -15,7 +15,8 @@ import type { ApiResponse } from '$lib/types/api.types';
 import { API_ENDPOINTS } from '$lib/utils/config';
 import { logger } from '$lib/utils/logger';
 import { ENTERPRISE_FORM_CONSTANTS, ENTERPRISE_STORAGE_KEYS } from '$lib/types/enterprise.types';
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 
 /**
  * Service frontend pour la gestion de l'entreprise
@@ -39,7 +40,7 @@ export class EnterpriseService {
         return this.cache!.enterprise;
       }
 
-      logger.debug($_("domains.common.general.rCupRationDeLEntrepriseD"));
+      logger.debug("Translation: domains.common.general.rCupRationDeLEntrepriseD");
       const response = await this.executeWithRetry(
         () => apiService.get<Enterprise>(this.endpoint),
         options
@@ -60,7 +61,7 @@ export class EnterpriseService {
     } catch (error: any) {
       // Si erreur 404, c'est normal (pas d'entreprise configurée)
       if (error.statusCode === 404) {
-        logger.debug($_("domains.common.general.aucuneEntrepriseConfigurEP"));
+        logger.debug("Translation: domains.common.general.aucuneEntrepriseConfigurEP");
         return null;
       }
 
@@ -68,7 +69,7 @@ export class EnterpriseService {
       
       // Essayer de récupérer depuis le cache ou localStorage en cas d'erreur réseau
       if (this.cache?.enterprise) {
-        logger.warn($_("domains.common.general.utilisationDuCacheEnCasD_"));
+        logger.warn("Translation: domains.common.general.utilisationDuCacheEnCasD_");
         return this.cache.enterprise;
       }
 
@@ -93,7 +94,7 @@ export class EnterpriseService {
       // Validation des données
       this.validateEnterpriseData(data);
 
-      logger.debug($_("domains.common.general.sauvegardeDeLEntreprise"), { name: data.name });
+      logger.debug("Translation: domains.common.general.sauvegardeDeLEntreprise", { name: data.name });
 
       const response = await this.executeWithRetry(
         () => apiService.put<Enterprise>(this.endpoint, data),
@@ -178,7 +179,7 @@ export class EnterpriseService {
       
       return response.success && response?.data.exists === true;
     } catch (error: any) {
-      logger.error($_("domains.common.general.erreurLorsDeLaVRification"), error);
+      logger.error("Translation: domains.common.general.erreurLorsDeLaVRification", error);
       // En cas d'erreur, considérer que l'entreprise n'existe pas
       return false;
     }

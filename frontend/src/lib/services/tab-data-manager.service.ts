@@ -3,7 +3,8 @@ import { SwotService } from './swot.service';
 import type { SolutionMatrix, RoadmapConfig } from '$lib/types/solution-matrix';
 import type { SwotItem } from '$lib/types/domains.types';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 
 /**
  * Interface pour les données mises en cache
@@ -160,7 +161,7 @@ export class TabDataManager {
       this.setCachedData(businessPlanId, 'swot', response);
       return response;
     } catch (error) {
-      logger.error($_("domains.common.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.common.general.erreurLorsDeLaRCupRation", error);
       
       // Si c'est une erreur 404 ou pas de données, retourner un objet vide au lieu de throw
       if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
@@ -306,7 +307,7 @@ export class TabDataManager {
           case 502:
           case 503:
             errorType = 'SERVER_ERROR';
-            message = $_("domains.common.general.erreurDuServeurVeuillezRE");
+            message = "Translation: domains.common.general.erreurDuServeurVeuillezRE";
             break;
           default:
             if (error.status >= 500) {
@@ -317,7 +318,7 @@ export class TabDataManager {
         }
       } else if (error.name === 'NetworkError' || error?.message.includes('network')) {
         errorType = 'NETWORK_ERROR';
-        message = $_("domains.common.general.erreurDeConnexionVRifiezV");
+        message = "Translation: domains.common.general.erreurDeConnexionVRifiezV";
       }
     }
 

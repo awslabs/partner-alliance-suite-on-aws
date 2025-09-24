@@ -4,7 +4,7 @@
     import ActionBar from "./ActionBar/ActionBar.svelte";
     import Pagination from "./Pagination.svelte";
     import type { ActionConfig } from "./ActionBar/types";
-    import { t } from "$lib/i18n";
+    import { t, _ } from "$lib/i18n";
 
     // Types génériques
     interface ListItem {
@@ -147,7 +147,7 @@
             <button
                 class="btn btn-sm btn-outline"
                 on:click={handleRefresh}
-                aria-label=$_("domains.common.list.rEssayer")
+                aria-label={$_("domains.common.list.rEssayer")}
             >
                 <Icon name="arrow-clockwise" size="sm" />
                 Réessayer
@@ -161,7 +161,7 @@
             <button
                 class="btn btn-primary"
                 on:click={handleCreate}
-                aria-label=$_("domains.common.list.crErUnNouvelLMent")
+                aria-label={$_("domains.common.list.crErUnNouvelLMent")}
             >
                 <Icon name="plus" size="sm" />
                 {createButtonText}
@@ -239,8 +239,8 @@
                                                 class="btn btn-sm btn-ghost"
                                                 on:click={() =>
                                                     handleView(item)}
-                                                aria-label=$_("domains.common.list.voirLesDTails")
-                                                title=$_("domains.common.list.voir")
+                                                aria-label={$_("domains.common.list.voirLesDTails")}
+                                                title={$_("domains.common.list.voir")}
                                             >
                                                 <Icon name="eye" size="sm" />
                                             </button>
@@ -248,7 +248,7 @@
                                                 class="btn btn-sm btn-ghost"
                                                 on:click={() =>
                                                     handleEdit(item)}
-                                                aria-label=$_("domains.common.list.modifierLLMent")
+                                                aria-label={$_("domains.common.list.modifierLLMent")}
                                                 title={$t("common.actions.edit")}
                                             >
                                                 <Icon name="pencil" size="sm" />
@@ -257,7 +257,7 @@
                                                 class="btn btn-sm btn-ghost text-error hover:bg-error hover:text-error-content"
                                                 on:click={() =>
                                                     handleDelete(item)}
-                                                aria-label=$_("domains.common.list.supprimerLLMent")
+                                                aria-label={$_("domains.common.list.supprimerLLMent")}
                                                 title={$t(
                                                     "common.actions.delete",
                                                 )}

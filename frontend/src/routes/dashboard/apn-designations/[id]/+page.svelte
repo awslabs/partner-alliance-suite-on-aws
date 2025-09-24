@@ -16,8 +16,7 @@
   import PageHeader from "$lib/components/ui/PageHeader.svelte";
   import { createDetailActions } from "$lib/components/ui/ActionBar/contexts";
   import { logger } from "$lib/utils/logger";
-  import { t } from "$lib/i18n";
-    import { _ } from "svelte-i18n";
+  import { t, _ } from "$lib/i18n";
 
   // État local
   let designation: APNDesignation | null = null;
@@ -202,7 +201,7 @@
         <button
           class="btn btn-outline"
           on:click={handleBack}
-          aria-label=$_("domains.apnDesignations.general.retourLaListe")
+          aria-label={$_("domains.apnDesignations.general.retourLaListe")}
         >
           <Icon name="arrow-left" size="sm" />
           Retour à la liste
@@ -210,7 +209,7 @@
         <button
           class="btn btn-primary"
           on:click={() => loadDesignation(designationId)}
-          aria-label=$_("domains.apnDesignations.general.rEssayer")
+          aria-label={$_("domains.apnDesignations.general.rEssayer")}
         >
           Réessayer
         </button>
@@ -376,7 +375,7 @@
         <button
           class="btn btn-primary"
           on:click={handleBack}
-          aria-label=$_("domains.apnDesignations.general.retourLaListe")
+          aria-label={$_("domains.apnDesignations.general.retourLaListe")}
         >
           Retour à la liste
         </button>

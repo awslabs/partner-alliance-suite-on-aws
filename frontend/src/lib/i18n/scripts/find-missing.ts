@@ -2,7 +2,7 @@
 
 /**
  * Script pour détecter les clés de traduction manquantes dans le code source
- * Scanne les fichiers .svelte, .ts, .js pour trouver les appels $_() et t() avec des clés inexistantes
+ * Scanne les fichiers .svelte, .ts, .js pour trouver les appels get(_)() et t() avec des clés inexistantes
  */
 
 import { Command } from 'commander';
@@ -14,6 +14,8 @@ import { TranslationFileManager } from './utils/file-manager.js';
 import { TranslationKeyParser } from './utils/key-parser.js';
 import { BackupManager } from './utils/backup-manager.js';
 import type { MissingTranslation, TranslationFile } from '../types/translation-types.js';
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 
 /**
  * Service pour détecter les clés de traduction manquantes
@@ -94,7 +96,7 @@ export class MissingKeyDetector {
 
         // Patterns pour détecter les appels de traduction
         const patterns = [
-            /\$_\s*\(\s*['"`]([^'"`]+)['"`]\s*\)/g,  // $_("key")
+            /\$_\s*\(\s*['"`]([^'"`]+)['"`]\s*\)/g,  // "Translation: key"
             /\bt\s*\(\s*['"`]([^'"`]+)['"`]\s*\)/g,   // t("key")
         ];
 

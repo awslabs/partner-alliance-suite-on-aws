@@ -7,7 +7,7 @@
 <script lang="ts">
   import PageHeader from "./PageHeader.svelte";
   import type { ActionConfig } from "./ActionBar/types.js";
-  import { t } from "$lib/i18n";
+  import { _, t } from "$lib/i18n";
 
   // Exemple 1: Page de liste avec breadcrumb
   const listBreadcrumb = [
@@ -144,7 +144,7 @@
   <div>
     <h3 class="text-lg font-semibold mb-4">5. Sans Actions</h3>
     <PageHeader
-      title=$_("domains.common.general.pageDeConsultation")
+      title={$_("domains.common.general.pageDeConsultation")}
       subtitle={$t("states.aucuneActionDisponible")}
     />
   </div>
@@ -152,6 +152,6 @@
   <!-- Exemple 6: Titre seul -->
   <div>
     <h3 class="text-lg font-semibold mb-4">6. Titre Seul</h3>
-    <PageHeader title=$_("domains.common.general.pageSimple") />
+    <PageHeader title={$_("domains.common.general.pageSimple")} />
   </div>
 </div>

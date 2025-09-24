@@ -10,7 +10,7 @@
   import { PACKAGED_OFFERING_CATEGORIES } from "$lib/types/domains.types";
   import { customerReferencesService } from "$lib/services/customer-references.service";
   import Icon from "$lib/components/ui/Icon.svelte";
-  import { t } from "$lib/i18n";
+  import { _, t } from "$lib/i18n";
 
   const dispatch = createEventDispatcher();
 
@@ -602,7 +602,7 @@
             type="button"
             class="btn btn-sm btn-outline ml-2"
             on:click={loadCustomerReferences}
-            aria-label=$_("domains.packagedOfferings.form.rEssayerLeChargementDesR_")
+            aria-label={$_("domains.packagedOfferings.form.rEssayerLeChargementDesR_")}
           >
             Réessayer
           </button>
@@ -672,7 +672,7 @@
           class="textarea textarea-bordered w-full"
           class:textarea-error={validationErrors.description}
           bind:value={formData.description}
-          placeholder=$_("domains.packagedOfferings.form.dCrivezLOffrePackagEEnD")
+          placeholder={$_("domains.packagedOfferings.form.dCrivezLOffrePackagEEnD")}
           rows="7"
           maxlength="2000"
         ></textarea>
@@ -718,7 +718,7 @@
                   type="button"
                   class="btn btn-ghost btn-xs ml-1"
                   on:click={() => removeAwsService(service)}
-                  aria-label=$_("domains.packagedOfferings.form.supprimerService")
+                  aria-label={$_("domains.packagedOfferings.form.supprimerService")}
                 >
                   ×
                 </button>
@@ -734,7 +734,7 @@
           <input
             type="text"
             bind:value={newAwsService}
-            placeholder=$_("domains.packagedOfferings.form.ajouterUnServiceAws")
+            placeholder={$_("domains.packagedOfferings.form.ajouterUnServiceAws")}
             on:keydown={(e: any) => e.key === "Enter" && addAwsService()}
           />
         </label>
@@ -743,7 +743,7 @@
           class="btn btn-outline join-item"
           on:click={addAwsService}
           disabled={!newAwsService.trim()}
-          aria-label=$_("domains.packagedOfferings.form.ajouterLeServiceAws")
+          aria-label={$_("domains.packagedOfferings.form.ajouterLeServiceAws")}
         >
           Ajouter
         </button>
@@ -856,7 +856,7 @@
                       : audience;
                   }
                 }}
-                aria-label=$_("domains.packagedOfferings.form.ajouterAudienceAuPublicCib")
+                aria-label={$_("domains.packagedOfferings.form.ajouterAudienceAuPublicCib")}
               >
                 {audience}
               </button>
@@ -1137,7 +1137,7 @@
             id="apnSolutionId"
             type="text"
             bind:value={formData.apn.solutionId}
-            placeholder=$_("domains.packagedOfferings.form.exS_12345")
+            placeholder={$_("domains.packagedOfferings.form.exS_12345")}
           />
         </label>
         <div class="label">
@@ -1202,7 +1202,7 @@
           class="input input-bordered w-full"
           class:input-error={validationErrors.tags}
           bind:value={tagsText}
-          placeholder=$_("domains.packagedOfferings.form.exMigrationCloudAwsAutomat")
+          placeholder={$_("domains.packagedOfferings.form.exMigrationCloudAwsAutomat")}
         />
         {#if validationErrors.tags}
           <div role="alert" class="mt-2 alert alert-soft alert-error">
@@ -1241,7 +1241,7 @@
       class="btn btn-outline mx-2"
       on:click={handleCancel}
       disabled={loading}
-      aria-label=$_("domains.packagedOfferings.form.annuler")
+      aria-label={$_("domains.packagedOfferings.form.annuler")}
     >
       Annuler
     </button>

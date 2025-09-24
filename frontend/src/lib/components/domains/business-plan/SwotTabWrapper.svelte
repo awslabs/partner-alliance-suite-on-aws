@@ -117,12 +117,12 @@
 
 {#if loading}
   <div class="flex justify-center items-center min-h-64">
-    <LoadingSpinner size="lg" text=$_("domains.businessPlans.general.chargementDeLAnalyseSwot") />
+    <LoadingSpinner size="lg" text={$_("domains.businessPlans.general.chargementDeLAnalyseSwot")} />
   </div>
 {:else if enrichedError}
   <EnhancedErrorAlert 
     error={enrichedError}
-    title=$_("domains.businessPlans.general.erreurDeChargementDeLAnal")
+    title={$_("domains.businessPlans.general.erreurDeChargementDeLAnal")}
     showDetails={true}
     on:retry={handleRetry}
     on:action={handleErrorAction}

@@ -8,7 +8,7 @@ import type {
 } from '$lib/types/solution-matrix';
 import { SolutionMatrixService } from '$lib/services/solution-matrix.service';
 import { logger } from '$lib/utils/logger';
-import { translate, t } from '$lib/i18n';
+import { _, translate, t } from '$lib/i18n';
 
 // Types pour le store
 interface SolutionMatrixStore {
@@ -88,10 +88,10 @@ export const solutionMatrixStore = {
         isLoading: false
       }));
     } catch (error) {
-      logger.error($_("domains.solutionMatrix.general.erreurLorsDuChargementDes_"), error, { params });
+      logger.error("Translation: domains.solutionMatrix.general.erreurLorsDuChargementDes_", error, { params });
       update(state => ({
         ...state,
-        error: $_("domains.solutionMatrix.general.erreurLorsDuChargementDes_"),
+        error: "Translation: domains.solutionMatrix.general.erreurLorsDuChargementDes_",
         isLoading: false
       }));
     }
@@ -113,10 +113,10 @@ export const solutionMatrixStore = {
 
       return matrix;
     } catch (error) {
-      logger.error($_("domains.solutionMatrix.general.erreurLorsDuChargementDeL"), error, { matrixId: id });
+      logger.error("Translation: domains.solutionMatrix.general.erreurLorsDuChargementDeL", error, { matrixId: id });
       update(state => ({
         ...state,
-        error: $_("domains.solutionMatrix.general.erreurLorsDuChargementDeL"),
+        error: "Translation: domains.solutionMatrix.general.erreurLorsDuChargementDeL",
         isLoadingMatrix: false
       }));
       throw error;
@@ -141,10 +141,10 @@ export const solutionMatrixStore = {
 
       return matrix;
     } catch (error) {
-      logger.error($_("domains.solutionMatrix.general.erreurLorsDeLaCrAtionDe_"), error, { data });
+      logger.error("Translation: domains.solutionMatrix.general.erreurLorsDeLaCrAtionDe_", error, { data });
       update(state => ({
         ...state,
-        error: $_("domains.solutionMatrix.general.erreurLorsDeLaCrAtionDe_"),
+        error: "Translation: domains.solutionMatrix.general.erreurLorsDeLaCrAtionDe_",
         isSaving: false
       }));
       throw error;
@@ -169,10 +169,10 @@ export const solutionMatrixStore = {
 
       return matrix;
     } catch (error) {
-      logger.error($_("domains.solutionMatrix.general.erreurLorsDeLaMiseJourDe"), error, { matrixId: id, data });
+      logger.error("Translation: domains.solutionMatrix.general.erreurLorsDeLaMiseJourDe", error, { matrixId: id, data });
       update(state => ({
         ...state,
-        error: $_("domains.solutionMatrix.general.erreurLorsDeLaMiseJourDe"),
+        error: "Translation: domains.solutionMatrix.general.erreurLorsDeLaMiseJourDe",
         isSaving: false
       }));
       throw error;
@@ -193,10 +193,10 @@ export const solutionMatrixStore = {
         isLoading: false
       }));
     } catch (error) {
-      logger.error($_("domains.solutionMatrix.general.erreurLorsDeLaSuppression_"), error, { matrixId: id });
+      logger.error("Translation: domains.solutionMatrix.general.erreurLorsDeLaSuppression_", error, { matrixId: id });
       update(state => ({
         ...state,
-        error: $_("domains.solutionMatrix.general.erreurLorsDeLaSuppression_"),
+        error: "Translation: domains.solutionMatrix.general.erreurLorsDeLaSuppression_",
         isLoading: false
       }));
       throw error;
@@ -233,7 +233,7 @@ export const solutionMatrixStore = {
 
       return updatedCell;
     } catch (error) {
-      logger.error($_("domains.solutionMatrix.general.erreurLorsDeLaMiseJourDe"), error, {
+      logger.error("Translation: domains.solutionMatrix.general.erreurLorsDeLaMiseJourDe", error, {
         matrixId,
         verticalIndex,
         horizontalIndex,
@@ -241,7 +241,7 @@ export const solutionMatrixStore = {
       });
       update(state => ({
         ...state,
-        error: $_("domains.solutionMatrix.general.erreurLorsDeLaMiseJourDe"),
+        error: "Translation: domains.solutionMatrix.general.erreurLorsDeLaMiseJourDe",
         isSaving: false
       }));
       throw error;
@@ -263,10 +263,10 @@ export const solutionMatrixStore = {
 
       return linkedData;
     } catch (error) {
-      logger.error($_("domains.solutionMatrix.general.erreurLorsDuChargementDes_"), error, { matrixId });
+      logger.error("Translation: domains.solutionMatrix.general.erreurLorsDuChargementDes_", error, { matrixId });
       update(state => ({
         ...state,
-        error: $_("domains.solutionMatrix.general.erreurLorsDuChargementDes_"),
+        error: "Translation: domains.solutionMatrix.general.erreurLorsDuChargementDes_",
         isLoadingLinkedData: false
       }));
       throw error;
@@ -386,7 +386,7 @@ export const solutionMatrixStore = {
         lastSaved: new Date().toISOString()
       }));
     } catch (error) {
-      logger.error($_("domains.solutionMatrix.general.erreurLorsDuVotePourLaCo"), error, { matrixId, verticalIndex });
+      logger.error("Translation: domains.solutionMatrix.general.erreurLorsDuVotePourLaCo", error, { matrixId, verticalIndex });
 
       // Rollback en cas d'erreur
       update(state => {
@@ -400,7 +400,7 @@ export const solutionMatrixStore = {
         return {
           ...state,
           currentMatrix: rollbackMatrix,
-          error: $_("domains.solutionMatrix.general.erreurLorsDuVote"),
+          error: "Translation: domains.solutionMatrix.general.erreurLorsDuVote",
           isSaving: false
         };
       });
@@ -443,7 +443,7 @@ export const solutionMatrixStore = {
         lastSaved: new Date().toISOString()
       }));
     } catch (error) {
-      logger.error($_("domains.solutionMatrix.general.erreurLorsDuVotePourLaLi"), error, { matrixId, horizontalIndex });
+      logger.error("Translation: domains.solutionMatrix.general.erreurLorsDuVotePourLaLi", error, { matrixId, horizontalIndex });
 
       // Rollback en cas d'erreur
       update(state => {
@@ -457,7 +457,7 @@ export const solutionMatrixStore = {
         return {
           ...state,
           currentMatrix: rollbackMatrix,
-          error: $_("domains.solutionMatrix.general.erreurLorsDuVote"),
+          error: "Translation: domains.solutionMatrix.general.erreurLorsDuVote",
           isSaving: false
         };
       });
@@ -495,10 +495,10 @@ export const solutionMatrixStore = {
         lastSaved: new Date().toISOString()
       }));
     } catch (error) {
-      logger.error($_("domains.solutionMatrix.general.erreurLorsDeLaRInitialisa"), error, { matrixId });
+      logger.error("Translation: domains.solutionMatrix.general.erreurLorsDeLaRInitialisa", error, { matrixId });
       update(state => ({
         ...state,
-        error: $_("domains.solutionMatrix.general.erreurLorsDeLaRInitialisa"),
+        error: "Translation: domains.solutionMatrix.general.erreurLorsDeLaRInitialisa",
         isSaving: false
       }));
       throw error;
@@ -540,10 +540,10 @@ export const solutionMatrixStore = {
         lastSaved: new Date().toISOString()
       }));
     } catch (error) {
-      logger.error($_("domains.solutionMatrix.general.erreurLorsDeLaRInitialisa"), error, { matrixId, verticalIndex });
+      logger.error("Translation: domains.solutionMatrix.general.erreurLorsDeLaRInitialisa", error, { matrixId, verticalIndex });
       update(state => ({
         ...state,
-        error: $_("domains.solutionMatrix.general.erreurLorsDeLaRInitialisa"),
+        error: "Translation: domains.solutionMatrix.general.erreurLorsDeLaRInitialisa",
         isSaving: false
       }));
       throw error;
@@ -585,10 +585,10 @@ export const solutionMatrixStore = {
         lastSaved: new Date().toISOString()
       }));
     } catch (error) {
-      logger.error($_("domains.solutionMatrix.general.erreurLorsDeLaRInitialisa"), error, { matrixId, horizontalIndex });
+      logger.error("Translation: domains.solutionMatrix.general.erreurLorsDeLaRInitialisa", error, { matrixId, horizontalIndex });
       update(state => ({
         ...state,
-        error: $_("domains.solutionMatrix.general.erreurLorsDeLaRInitialisa"),
+        error: "Translation: domains.solutionMatrix.general.erreurLorsDeLaRInitialisa",
         isSaving: false
       }));
       throw error;

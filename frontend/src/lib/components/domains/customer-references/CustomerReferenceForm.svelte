@@ -475,7 +475,7 @@
             id="contactName"
             type="text"
             bind:value={formData.contactPerson!.name}
-            placeholder=$_("domains.customerReferences.form.exJeanDupont")
+            placeholder={$_("domains.customerReferences.form.exJeanDupont")}
           />
         </label>
       </div>
@@ -488,7 +488,7 @@
             type="text"
             class:input-error={validationErrors.contactTitle}
             bind:value={formData.contactPerson!.title}
-            placeholder=$_("domains.customerReferences.form.exCtoItDirectorChefDePro")
+            placeholder={$_("domains.customerReferences.form.exCtoItDirectorChefDePro")}
           />
         </label>
         {#if validationErrors.contactTitle}
@@ -506,7 +506,7 @@
             type="email"
             class:input-error={validationErrors.contactEmail}
             bind:value={formData.contactPerson!.email}
-            placeholder=$_("domains.customerReferences.form.exJeanDupontEntrepriseCom")
+            placeholder={$_("domains.customerReferences.form.exJeanDupontEntrepriseCom")}
           />
         </label>
         {#if validationErrors.contactEmail}
@@ -523,7 +523,7 @@
             id="contactPhone"
             type="tel"
             bind:value={formData.contactPerson!.phone}
-            placeholder=$_("domains.customerReferences.form.ex_33_1_23_45_67_89")
+            placeholder={$_("domains.customerReferences.form.ex_33_1_23_45_67_89")}
           />
         </label>
       </div>
@@ -543,7 +543,7 @@
             type="text"
             class:input-error={validationErrors.projectName}
             bind:value={formData.projectName}
-            placeholder=$_("domains.customerReferences.form.exMigrationVersAws")
+            placeholder={$_("domains.customerReferences.form.exMigrationVersAws")}
           />
         </label>
         {#if validationErrors.projectName}
@@ -676,7 +676,7 @@
           type="text"
           class="input input-bordered w-full"
           bind:value={tagsText}
-          placeholder=$_("domains.customerReferences.form.exMigrationCloudAwsModerni")
+          placeholder={$_("domains.customerReferences.form.exMigrationCloudAwsModerni")}
         />
       </div>
 
@@ -731,7 +731,7 @@
                   type="button"
                   class="btn btn-ghost btn-xs ml-1"
                   on:click={() => removeAwsService(service)}
-                  aria-label=$_("domains.customerReferences.form.supprimerService")
+                  aria-label={$_("domains.customerReferences.form.supprimerService")}
                 >
                   ×
                 </button>
@@ -747,7 +747,7 @@
           <input
             type="text"
             bind:value={newAwsService}
-            placeholder=$_("domains.customerReferences.form.ajouterUnServiceAws")
+            placeholder={$_("domains.customerReferences.form.ajouterUnServiceAws")}
             on:keydown={(e: any) => e.key === "Enter" && addAwsService()}
           />
         </label>
@@ -756,7 +756,7 @@
           class="btn btn-outline join-item"
           on:click={addAwsService}
           disabled={!newAwsService.trim()}
-          aria-label=$_("domains.customerReferences.form.ajouterLeServiceAws")
+          aria-label={$_("domains.customerReferences.form.ajouterLeServiceAws")}
         >
           Ajouter
         </button>

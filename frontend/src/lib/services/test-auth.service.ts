@@ -4,6 +4,8 @@
  */
 
 import { logger } from '$lib/utils/logger';
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 
 export interface TestAuthCredentials {
   username: string;
@@ -103,7 +105,7 @@ Erreur: ${error.message}
    */
   clearToken(): void {
     localStorage.removeItem('test-access-token');
-    logger.debug($_("domains.auth.general.tokenDeTestSupprim"));
+    logger.debug("Translation: domains.auth.general.tokenDeTestSupprim");
   }
 
   /**

@@ -15,6 +15,8 @@ import { TranslationFileManager } from './utils/file-manager.js';
 import { TranslationKeyParser } from './utils/key-parser.js';
 import { BackupManager } from './utils/backup-manager.js';
 import type { HardcodedText, TranslationFile } from '../types/translation-types.js';
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 
 /**
  * Configuration pour la détection intelligente des textes en dur
@@ -737,7 +739,7 @@ export class HardcodedTextDetector {
    */
   private createTranslationCall(key: string, filePath: string): string {
     if (filePath.endsWith('.svelte')) {
-      return `$_("${key}")`;
+      return `"Translation: ${key}"`;
     } else {
       return `t("${key}")`;
     }

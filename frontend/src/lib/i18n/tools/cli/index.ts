@@ -9,6 +9,8 @@ import { runAudit } from './audit';
 import { runValidation } from './validate';
 import { runGeneration } from './generate';
 import { runExtraction } from './extract';
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 
 interface CliCommand {
   name: string;
@@ -19,7 +21,7 @@ interface CliCommand {
 const commands: CliCommand[] = [
   {
     name: 'audit',
-    description: $_("domains.common.general.auditerLesTextesCodSEnDu"),
+    description: "Translation: domains.common.general.auditerLesTextesCodSEnDu",
     handler: async (args: string[]) => {
       // Réexécuter le parsing pour cette commande
       process.argv = ['node', 'audit.ts', ...args];
@@ -28,7 +30,7 @@ const commands: CliCommand[] = [
   },
   {
     name: 'validate',
-    description: $_("domains.common.general.validerLaCohRenceEtCompl_"),
+    description: "Translation: domains.common.general.validerLaCohRenceEtCompl_",
     handler: async (args: string[]) => {
       process.argv = ['node', 'validate.ts', ...args];
       await runValidation({});
@@ -36,7 +38,7 @@ const commands: CliCommand[] = [
   },
   {
     name: 'generate',
-    description: $_("domains.common.general.gNRerAutomatiquementLesCl"),
+    description: "Translation: domains.common.general.gNRerAutomatiquementLesCl",
     handler: async (args: string[]) => {
       process.argv = ['node', 'generate.ts', ...args];
       await runGeneration({});
@@ -44,7 +46,7 @@ const commands: CliCommand[] = [
   },
   {
     name: 'extract',
-    description: $_("domains.common.general.extraireLesClSDeTraductio"),
+    description: "Translation: domains.common.general.extraireLesClSDeTraductio",
     handler: async (args: string[]) => {
       process.argv = ['node', 'extract.ts', ...args];
       await runExtraction({});

@@ -30,8 +30,9 @@ class Logger {
     
     try {
       // Try import.meta.env first (Vite)
-      if (typeof import.meta !== 'undefined' && import.meta.env) {
-        isDev = import.meta.env.DEV === true || import.meta.env.MODE === 'development';
+      if (typeof import.meta !== 'undefined' && (import.meta as any).env) {
+        const env = (import.meta as any).env;
+        isDev = env.DEV === true || env.MODE === 'development';
       }
       // Fallback to process.env (Node.js)
       else if (typeof process !== 'undefined' && process.env) {

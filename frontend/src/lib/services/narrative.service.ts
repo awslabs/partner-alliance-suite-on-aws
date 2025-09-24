@@ -9,7 +9,8 @@ import type {
   NarrativeSource
 } from '../../shared-types';
 import { NarrativeExportService } from './narrative-export.service';
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 
 /**
  * Service pour la gestion des narratives avec optimisations de performance
@@ -51,13 +52,13 @@ export class NarrativeService {
     // Vérifier le cache
     const cached = this.narrativeCache.get(cacheKey);
     if (cached && this.isCacheValid(cached.timestamp)) {
-      console.debug($_("domains.narratives.general.cacheHitPourNarrativesSolu"), solutionMatrixId);
+      console.debug("Translation: domains.narratives.general.cacheHitPourNarrativesSolu", solutionMatrixId);
       return cached.data;
     }
     
     // Vérifier si une requête est déjà en cours
     if (this.pendingRequests.has(cacheKey)) {
-      console.debug($_("domains.narratives.general.requTeEnCoursPourNarrativ"), solutionMatrixId);
+      console.debug("Translation: domains.narratives.general.requTeEnCoursPourNarrativ", solutionMatrixId);
       return this.pendingRequests.get(cacheKey)!;
     }
     
@@ -124,13 +125,13 @@ export class NarrativeService {
     // Vérifier le cache
     const cached = this.narrativeCache.get(cacheKey);
     if (cached && this.isCacheValid(cached.timestamp)) {
-      console.debug($_("domains.narratives.general.cacheHitPourNarrativesCvp"), cvpId);
+      console.debug("Translation: domains.narratives.general.cacheHitPourNarrativesCvp", cvpId);
       return cached.data;
     }
     
     // Vérifier si une requête est déjà en cours
     if (this.pendingRequests.has(cacheKey)) {
-      console.debug($_("domains.narratives.general.requTeEnCoursPourNarrativ"), cvpId);
+      console.debug("Translation: domains.narratives.general.requTeEnCoursPourNarrativ", cvpId);
       return this.pendingRequests.get(cacheKey)!;
     }
     
@@ -231,13 +232,13 @@ export class NarrativeService {
     // Vérifier le cache
     const cached = this.versionCache.get(cacheKey);
     if (cached && this.isCacheValid(cached.timestamp)) {
-      console.debug($_("domains.narratives.general.cacheHitPourVersionNarrati"), cacheKey);
+      console.debug("Translation: domains.narratives.general.cacheHitPourVersionNarrati", cacheKey);
       return cached.data;
     }
     
     // Vérifier si une requête est déjà en cours
     if (this.pendingRequests.has(cacheKey)) {
-      console.debug($_("domains.narratives.general.requTeEnCoursPourVersion_"), cacheKey);
+      console.debug("Translation: domains.narratives.general.requTeEnCoursPourVersion_", cacheKey);
       return this.pendingRequests.get(cacheKey)!;
     }
     
@@ -416,13 +417,13 @@ export class NarrativeService {
     // Vérifier le cache
     const cached = this.promptCache.get(narrativeId);
     if (cached && this.isCacheValid(cached.timestamp)) {
-      console.debug($_("domains.narratives.general.cacheHitPourPrompt"), narrativeId);
+      console.debug("Translation: domains.narratives.general.cacheHitPourPrompt", narrativeId);
       return cached.data;
     }
     
     // Vérifier si une requête est déjà en cours
     if (this.pendingRequests.has(`prompt:${narrativeId}`)) {
-      console.debug($_("domains.narratives.general.requTeEnCoursPourPrompt"), narrativeId);
+      console.debug("Translation: domains.narratives.general.requTeEnCoursPourPrompt", narrativeId);
       return this.pendingRequests.get(`prompt:${narrativeId}`)!;
     }
     
@@ -490,7 +491,7 @@ export class NarrativeService {
     this.narrativeCache.clear();
     this.versionCache.clear();
     this.promptCache.clear();
-    console.debug($_("domains.narratives.general.tousLesCachesVidS"));
+    console.debug("Translation: domains.narratives.general.tousLesCachesVidS");
   }
   
   /**

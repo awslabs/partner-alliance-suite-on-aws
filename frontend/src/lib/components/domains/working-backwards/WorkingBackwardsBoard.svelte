@@ -933,10 +933,10 @@
             </h3>
             {#if !readonly}
               <button
-                aria-label=$_("domains.workingBackwards.general.ajouterUnPostIt")
+                aria-label={$_("domains.workingBackwards.general.ajouterUnPostIt")}
                 class="btn btn-sm btn-ghost btn-circle"
                 on:click={() => openAddPostItModal(question.value)}
-                title=$_("domains.workingBackwards.general.ajouterUnPostIt")
+                title={$_("domains.workingBackwards.general.ajouterUnPostIt")}
               >
                 <Icon name="plus" size="sm" />
               </button>
@@ -982,7 +982,7 @@
               <p class="text-sm">Aucune idée pour l'instant</p>
               {#if !readonly}
                 <button
-                  aria-label=$_("domains.workingBackwards.general.ajouterUneIdE")
+                  aria-label={$_("domains.workingBackwards.general.ajouterUneIdE")}
                   class="btn btn-sm btn-ghost mt-2"
                   on:click={() => openAddPostItModal(question.value)}
                 >
@@ -1037,7 +1037,7 @@
   {#if isConnecting}
     <div class="fixed top-4 right-4 z-50">
       <button
-        aria-label=$_("domains.workingBackwards.general.annulerLaConnexion")
+        aria-label={$_("domains.workingBackwards.general.annulerLaConnexion")}
         class="btn btn-error btn-sm"
         on:click={cancelConnection}
       >
@@ -1079,14 +1079,14 @@
 
       <div class="modal-action">
         <button
-          aria-label=$_("domains.workingBackwards.general.annulerLAjout")
+          aria-label={$_("domains.workingBackwards.general.annulerLAjout")}
           class="btn btn-outline"
           on:click={() => (showAddPostItModal = false)}
         >
           Annuler
         </button>
         <button
-          aria-label=$_("domains.workingBackwards.general.ajouterLIdE")
+          aria-label={$_("domains.workingBackwards.general.ajouterLIdE")}
           class="btn btn-primary"
           disabled={!newPostItContent.trim()}
           on:click={createPostIt}

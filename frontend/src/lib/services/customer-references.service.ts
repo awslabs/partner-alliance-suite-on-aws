@@ -7,7 +7,8 @@ import type {
 import type { ApiResponse, PaginatedResponse } from '$lib/types/api.types';
 import { API_ENDPOINTS } from '$lib/utils/config';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 
 export class CustomerReferencesService {
   private readonly endpoint = API_ENDPOINTS.customerReferences;
@@ -31,7 +32,7 @@ export class CustomerReferencesService {
       // Le store gère maintenant cette structure directement
       return response;
     } catch (error) {
-      logger.error($_("domains.customerReferences.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.customerReferences.general.erreurLorsDeLaRCupRation", error);
       throw error;
     }
   }
@@ -78,7 +79,7 @@ export class CustomerReferencesService {
         pagination: { total: allReferences.length }
       };
     } catch (error) {
-      logger.error($_("domains.customerReferences.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.customerReferences.general.erreurLorsDeLaRCupRation", error);
       throw error;
     }
   }
@@ -105,7 +106,7 @@ export class CustomerReferencesService {
       
       return await apiService.post<CustomerReference>(this.endpoint, data);
     } catch (error) {
-      logger.error($_("domains.customerReferences.general.erreurLorsDeLaCrAtionDe_"), error);
+      logger.error("Translation: domains.customerReferences.general.erreurLorsDeLaCrAtionDe_", error);
       throw error;
     }
   }
@@ -157,7 +158,7 @@ export class CustomerReferencesService {
       // Le store gère maintenant cette structure directement
       return response;
     } catch (error) {
-      logger.error($_("domains.customerReferences.general.erreurLorsDeLaRechercheDe"), error);
+      logger.error("Translation: domains.customerReferences.general.erreurLorsDeLaRechercheDe", error);
       throw error;
     }
   }
@@ -173,7 +174,7 @@ export class CustomerReferencesService {
     try {
       return await apiService.get<any>(`${this.endpoint}/stats`);
     } catch (error) {
-      logger.error($_("domains.customerReferences.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.customerReferences.general.erreurLorsDeLaRCupRation", error);
       throw error;
     }
   }

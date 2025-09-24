@@ -65,7 +65,7 @@
               class="p-1 text-purple-700 hover:bg-purple-200 rounded transition-colors"
               on:click|stopPropagation={() => dispatch('removeEntity', { type: 'offering', id: offering.id })}
               title={$_('common.actions.delete')}
-              aria-label=$_("domains.solutionMatrix.general.supprimerLOffrePackagE")
+              aria-label={$_("domains.solutionMatrix.general.supprimerLOffrePackagE")}
             >
               <Icon name="trash" size="xs" />
             </button>

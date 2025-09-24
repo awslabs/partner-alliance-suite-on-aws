@@ -1,5 +1,7 @@
 import type { CVPStatus, CVP, WorkingBackwardsAnalysis, PackagedOffering } from '$lib/types/domains.types';
 import { CVP_STATUSES } from '$lib/types/domains.types';
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 
 /**
  * Formate une date ISO en format français
@@ -142,12 +144,12 @@ export function validateCVPNarrativePrerequisites(cvp: CVP | null | undefined,
   }
 
   if (!cvp.title || cvp.title.trim().length === 0) {
-    errors.push($_("domains.cvp.general.leTitreDeLaCvpEstRequis"));
+    errors.push("Translation: domains.cvp.general.leTitreDeLaCvpEstRequis");
   }
 
   // Vérifier que la CVP est dans un état valide
   if (cvp.status !== 'active' && cvp.status !== 'draft') {
-    errors.push($_("domains.cvp.general.laCvpDoitTreActiveOuEnB"));
+    errors.push("Translation: domains.cvp.general.laCvpDoitTreActiveOuEnB");
   }
 
   // Validation de l'analyse Working Backwards
@@ -159,21 +161,21 @@ export function validateCVPNarrativePrerequisites(cvp: CVP | null | undefined,
     }
 
     if (!checkWorkingBackwardsCompleteness(workingBackwards)) {
-      errors.push($_("domains.cvp.general.lAnalyseWorkingBackwardsDo"));
+      errors.push("Translation: domains.cvp.general.lAnalyseWorkingBackwardsDo");
     }
 
     // Recommandations pour améliorer la qualité
     const questionTypes = new Set(workingBackwards?.postIts.map(p => p.question) || []);
     if (!questionTypes.has('customer')) {
-      errors.push($_("domains.cvp.general.ilEstRecommandDeDFinirLe"));
+      errors.push("Translation: domains.cvp.general.ilEstRecommandDeDFinirLe");
     }
   }
 
   // Validation de l'offre packagée (si référencée)
   if (cvp.packagedOfferingId && !packagedOffering) {
-    errors.push($_("domains.cvp.general.lOffrePackagEAssociELaC"));
+    errors.push("Translation: domains.cvp.general.lOffrePackagEAssociELaC");
   } else if (packagedOffering && packagedOffering.status !== 'active') {
-    errors.push($_("domains.cvp.general.lOffrePackagEDoitTreActi"));
+    errors.push("Translation: domains.cvp.general.lOffrePackagEDoitTreActi");
   }
 
   return {

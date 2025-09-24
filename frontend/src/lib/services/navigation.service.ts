@@ -6,7 +6,8 @@ const goto = async (url: string) => {
   }
 };
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 
 export interface NavigationContext {
   businessPlanId: string;
@@ -98,7 +99,7 @@ export class NavigationService {
     try {
       localStorage.setItem('businessPlan_navigationContext', JSON.stringify(context));
     } catch (error) {
-      logger.error($_("domains.navigation.navigation.impossibleDeSauvegarderLeC"), error);
+      logger.error("Translation: domains.navigation.navigation.impossibleDeSauvegarderLeC", error);
     }
   }
 
@@ -122,7 +123,7 @@ export class NavigationService {
       
       return context;
     } catch (error) {
-      logger.error($_("domains.navigation.navigation.impossibleDeRCupRerLeCon"), error);
+      logger.error("Translation: domains.navigation.navigation.impossibleDeRCupRerLeCon", error);
       this.clearBusinessPlanContext();
       return null;
     }
@@ -134,7 +135,7 @@ export class NavigationService {
     try {
       localStorage.removeItem('businessPlan_navigationContext');
     } catch (error) {
-      logger.error($_("domains.navigation.navigation.impossibleDEffacerLeContex"), error);
+      logger.error("Translation: domains.navigation.navigation.impossibleDEffacerLeContex", error);
     }
   }
 

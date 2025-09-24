@@ -3,7 +3,7 @@
   import { get } from "svelte/store";
   import type { CustomerReference } from "$lib/types/domains.types";
   import Icon from "$lib/components/ui/Icon.svelte";
-  import { t } from "$lib/i18n";
+  import { _, t } from "$lib/i18n";
 
   const dispatch = createEventDispatcher();
 
@@ -77,7 +77,7 @@
       {#if reference.logoUrl}
         <img
           src={reference.logoUrl}
-          alt=$_("domains.customerReferences.card.referenceClientnameLogo")
+          alt={$_("domains.customerReferences.card.referenceClientnameLogo")}
           width="24"
           height="24"
         />
@@ -235,7 +235,7 @@
       <button
         class="btn btn-sm btn-outline btn-primary"
         on:click={handleEdit}
-        aria-label=$_("domains.customerReferences.card.modifierLaRFRenceClient")
+        aria-label={$_("domains.customerReferences.card.modifierLaRFRenceClient")}
       >
         <Icon name="edit" />
         Modifier
@@ -244,7 +244,7 @@
       <button
         class="btn btn-sm btn-outline btn-error"
         on:click={handleDelete}
-        aria-label=$_("domains.customerReferences.card.supprimerLaRFRenceClient")
+        aria-label={$_("domains.customerReferences.card.supprimerLaRFRenceClient")}
       >
         <Icon name="trash" />
         Supprimer

@@ -8,7 +8,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { promises as fs } from 'fs';
 import * as path from 'path';
-import { I18nAuditTool } from '../../../scripts/i18n-audit-migration';
+import { I18nAuditTool } from '../../lib/i18n/scripts/utils/audit-tool';
 
 // Mock du système de fichiers
 vi.mock('fs', () => ({
@@ -29,6 +29,8 @@ vi.mock('fs', () => ({
 vi.mock('child_process', () => ({
   execSync: vi.fn()
 }));
+
+// Utilisation de la classe importée
 
 describe('I18nAuditTool - Service d\'audit et nettoyage', () => {
   let auditTool: I18nAuditTool;
@@ -103,7 +105,7 @@ describe('I18nAuditTool - Service d\'audit et nettoyage', () => {
       const report = await auditTool.runAudit();
 
       expect(report.classifications.obsoleteDocs.length).toBeGreaterThan(0);
-      expect(report.classifications.obsoleteDocs.some(f =>
+      expect(report.classifications.obsoleteDocs.some((f: any) =>
         f.path.includes('TRANSLATION_REPORT.md')
       )).toBe(true);
     });
@@ -130,7 +132,7 @@ describe('I18nAuditTool - Service d\'audit et nettoyage', () => {
       const report = await auditTool.runAudit();
 
       expect(report.classifications.obsoleteScripts.length).toBeGreaterThan(0);
-      expect(report.classifications.obsoleteScripts.some(f =>
+      expect(report.classifications.obsoleteScripts.some((f: any) =>
         f.path.includes('fix-translations.js')
       )).toBe(true);
     });
@@ -184,8 +186,8 @@ describe('I18nAuditTool - Service d\'audit et nettoyage', () => {
       const report = await auditTool.runAudit();
 
       expect(report.tempI18nKeys).toHaveLength(4);
-      expect(report.tempI18nKeys.some(k => k.key === 'common.actions.create')).toBe(true);
-      expect(report.tempI18nKeys.some(k => k.key === 'domains.businessPlan.title')).toBe(true);
+      expect(report.tempI18nKeys.some((k: any) => k.key === 'common.actions.create')).toBe(true);
+      expect(report.tempI18nKeys.some((k: any) => k.key === 'domains.businessPlan.title')).toBe(true);
     });
 
     it('should count usage of each key across project', async () => {
@@ -216,10 +218,10 @@ describe('I18nAuditTool - Service d\'audit et nettoyage', () => {
 
       const report = await auditTool.runAudit();
 
-      const createKey = report.tempI18nKeys.find(k => k.key === 'common.actions.create');
+      const createKey = report.tempI18nKeys.find((k: any) => k.key === 'common.actions.create');
       expect(createKey?.usageCount).toBe(2); // Utilisé 2 fois
 
-      const editKey = report.tempI18nKeys.find(k => k.key === 'common.actions.edit');
+      const editKey = report.tempI18nKeys.find((k: any) => k.key === 'common.actions.edit');
       expect(editKey?.usageCount).toBe(1); // Utilisé 1 fois
     });
   });

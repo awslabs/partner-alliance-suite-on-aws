@@ -13,7 +13,7 @@ import type {
 } from '$lib/types/export.types';
 import type { SolutionMatrix, CellContent, RoadmapConfig } from '$lib/types/solution-matrix';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';;
 
 export class ExportService {
   /**
@@ -48,7 +48,7 @@ export class ExportService {
       logger.error("Error occurred");
       throw new Error(
         error?.response?.data.message || 
-        $_("domains.common.general.erreurLorsDeLaGNRationD")
+        "Translation: domains.common.general.erreurLorsDeLaGNRationD"
       );
     }
   }
@@ -217,7 +217,7 @@ export class ExportService {
     const errors: string[] = [];
 
     if (!options.includeMatrix && !options.includeRoadmap) {
-      errors.push($_("domains.common.general.auMoinsUnLMentDoitTreS_"));
+      errors.push("Translation: domains.common.general.auMoinsUnLMentDoitTreS_");
     }
 
     return errors;

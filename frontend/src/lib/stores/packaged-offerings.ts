@@ -8,6 +8,7 @@ import type {
 import type { PaginatedResponse } from '$lib/types/api.types';
 import { packagedOfferingsService } from '$lib/services/packaged-offerings.service';
 import { logger } from '$lib/utils/logger';
+import { _ } from '$lib/i18n';
 
 // Helper function to get translation
 const getTranslation = (key: string): string => {
@@ -182,7 +183,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || $_("domains.packagedOfferings.general.erreurLorsDuChargementDes_")
+        error: error.message || "Translation: domains.packagedOfferings.general.erreurLorsDuChargementDes_"
       }));
     }
   },
@@ -223,7 +224,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || $_("domains.packagedOfferings.general.erreurLorsDuChargementDeL")
+        error: error.message || "Translation: domains.packagedOfferings.general.erreurLorsDuChargementDeL"
       }));
     }
   },
@@ -277,7 +278,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || $_("domains.packagedOfferings.general.erreurLorsDeLaCrAtionDe_")
+        error: error.message || "Translation: domains.packagedOfferings.general.erreurLorsDeLaCrAtionDe_"
       }));
       return null;
     }
@@ -333,7 +334,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || $_("domains.packagedOfferings.general.erreurLorsDeLaMiseJourDe")
+        error: error.message || "Translation: domains.packagedOfferings.general.erreurLorsDeLaMiseJourDe"
       }));
       return null;
     }
@@ -371,7 +372,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || $_("domains.packagedOfferings.general.erreurLorsDeLaSuppression_")
+        error: error.message || "Translation: domains.packagedOfferings.general.erreurLorsDeLaSuppression_"
       }));
       return false;
     }
@@ -589,7 +590,7 @@ export const packagedOfferingsActions = {
       logger.error(getTranslation('states.erreurExport'), error);
       packagedOfferingsStore.update(state => ({
         ...state,
-        error: error.message || $_("domains.packagedOfferings.general.erreurLorsDeLExport")
+        error: error.message || "Translation: domains.packagedOfferings.general.erreurLorsDeLExport"
       }));
     }
   }

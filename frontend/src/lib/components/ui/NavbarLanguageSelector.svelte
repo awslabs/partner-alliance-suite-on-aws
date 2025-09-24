@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { locale } from "$lib/i18n";
+  import { locale, _, t } from "$lib/i18n";
   import { changeUserLanguage } from "$lib/i18n/services/language-preference.service";
   import Icon from "./Icon.svelte";
-  import { t } from "$lib/i18n";
 
   const languages = [
     { code: "fr", name: $t("common.francais"), flag: "🇫🇷" },
@@ -71,7 +70,7 @@
     {#each languages as language}
       <li>
         <button
-          aria-label=$_("domains.common.navigation.changerLaLangueVersLanguag")
+          aria-label={$_("domains.common.navigation.changerLaLangueVersLanguag")}
           class="flex items-center gap-3 text-left w-full hover:bg-gray-100 rounded-md p-2 transition-colors"
           class:bg-blue-50={$locale === language.code}
           class:text-blue-700={$locale === language.code}

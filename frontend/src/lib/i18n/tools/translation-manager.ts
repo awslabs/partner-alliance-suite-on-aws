@@ -9,6 +9,8 @@ import type { TranslationFile, TranslationContext, TranslationKeyRegistry } from
 import { SUPPORTED_LOCALES } from '../config';
 import { TranslationValidator } from './validate';
 import { TranslationAuditor, type HardcodedText } from './audit';
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 
 /**
  * Interface pour les options de génération de clés
@@ -359,7 +361,7 @@ export class TranslationManager {
       'Supprimer': 'Delete',
       'Sauvegarder': 'Save',
       'Annuler': 'Cancel',
-      $_("domains.common.general.confirmer"): 'Confirm',
+      "Translation: domains.common.general.confirmer": 'Confirm',
       'Retour': 'Back',
       'Suivant': 'Next',
       'Précédent': 'Previous',
@@ -383,7 +385,7 @@ export class TranslationManager {
 
       // Navigation
       'Accueil': 'Home',
-      $_("domains.common.general.tableauDeBord"): 'Dashboard',
+      "Translation: domains.common.general.tableauDeBord": 'Dashboard',
       'Paramètres': 'Settings',
       'Profil': 'Profile',
       'Aide': 'Help'

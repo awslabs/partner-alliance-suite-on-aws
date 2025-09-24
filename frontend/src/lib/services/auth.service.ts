@@ -12,7 +12,8 @@ import {
   isDevelopment
 } from '$lib/utils/aws-config';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 
 // Validation de la configuration au démarrage
 if (!validateConfig()) {
@@ -60,7 +61,7 @@ export class AuthService {
     });
 
     this.userManager.events.addSilentRenewError((error: any) => {
-      logger.error($_("domains.auth.general.erreurLorsDuRenouvellement_"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDuRenouvellement_", error);
     });
   }
 
@@ -69,10 +70,10 @@ export class AuthService {
    */
   async signIn(credentials?: LoginCredentials): Promise<void> {
     try {
-      logger.debug($_("domains.auth.general.redirectionVersLaPageDeCo"));
+      logger.debug("Translation: domains.auth.general.redirectionVersLaPageDeCo");
       await this.userManager.signinRedirect();
     } catch (error: any) {
-      logger.error($_("domains.auth.general.erreurLorsDeLaConnexion"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDeLaConnexion", error);
       throw this.handleAuthError(error);
     }
   }
@@ -82,7 +83,7 @@ export class AuthService {
    */
   async handleSigninCallback(): Promise<{ user: User; tokens: AuthTokens }> {
     try {
-      logger.debug($_("domains.auth.general.traitementDuCallbackDeConn"));
+      logger.debug("Translation: domains.auth.general.traitementDuCallbackDeConn");
       const oidcUser = await this.userManager.signinCallback();
       
       if (!oidcUser) {
@@ -95,7 +96,7 @@ export class AuthService {
       logger.debug('Connexion réussie pour', { email: user.email });
       return { user, tokens };
     } catch (error: any) {
-      logger.error($_("domains.auth.general.erreurLorsDuCallbackDeCon"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDuCallbackDeCon", error);
       throw this.handleAuthError(error);
     }
   }
@@ -108,7 +109,7 @@ export class AuthService {
       await this.userManager.signoutRedirect();
       return true;
     } catch (error: any) {
-      logger.error($_("domains.auth.general.erreurLorsDeLaDConnexion"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDeLaDConnexion", error);
       throw this.handleAuthError(error);
     }
   }
@@ -126,7 +127,7 @@ export class AuthService {
 
       return this.mapOidcUserToUser(oidcUser);
     } catch (error: any) {
-      logger.error($_("domains.auth.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDeLaRCupRation", error);
       throw this.handleAuthError(error);
     }
   }
@@ -144,7 +145,7 @@ export class AuthService {
 
       return this.mapOidcUserToTokens(oidcUser);
     } catch (error: any) {
-      logger.error($_("domains.auth.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDeLaRCupRation", error);
       throw this.handleAuthError(error);
     }
   }
@@ -170,7 +171,7 @@ export class AuthService {
       // Utiliser l'ID Token pour l'API Gateway Cognito
       return oidcUser.id_token || oidcUser.access_token;
     } catch (error: any) {
-      logger.error($_("domains.auth.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDeLaRCupRation", error);
       throw this.handleAuthError(error);
     }
   }
@@ -200,7 +201,7 @@ export class AuthService {
 
       return oidcUser.id_token;
     } catch (error: any) {
-      logger.error($_("domains.auth.general.erreurLorsDeLaRCupRation"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDeLaRCupRation", error);
       throw this.handleAuthError(error);
     }
   }
@@ -229,7 +230,7 @@ export class AuthService {
    */
   async refreshTokens(): Promise<AuthTokens> {
     try {
-      logger.debug($_("domains.auth.general.rafraChissementDesTokensEn"));
+      logger.debug("Translation: domains.auth.general.rafraChissementDesTokensEn");
       const oidcUser = await this.userManager.signinSilent();
       
       if (!oidcUser) {
@@ -238,7 +239,7 @@ export class AuthService {
 
       return this.mapOidcUserToTokens(oidcUser);
     } catch (error: any) {
-      logger.error($_("domains.auth.general.erreurLorsDuRafraChissemen"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDuRafraChissemen", error);
       throw this.handleAuthError(error);
     }
   }
@@ -251,7 +252,7 @@ export class AuthService {
       await this.userManager.signinSilentCallback();
       logger.info("Callback silencieux traité avec succès");
     } catch (error: any) {
-      logger.error($_("domains.auth.general.erreurLorsDuCallbackSilenc"), error);
+      logger.error("Translation: domains.auth.general.erreurLorsDuCallbackSilenc", error);
       throw this.handleAuthError(error);
     }
   }
@@ -296,7 +297,7 @@ export class AuthService {
         authError.message = 'Connexion annulée par l\'utilisateur';
         break;
       case 'NetworkError':
-        authError.message = $_("domains.auth.general.erreurRSeauLorsDeLaConne");
+        authError.message = "Translation: domains.auth.general.erreurRSeauLorsDeLaConne";
         break;
       case 'TokenExpiredError':
         authError.message = 'Session expirée, veuillez vous reconnecter';

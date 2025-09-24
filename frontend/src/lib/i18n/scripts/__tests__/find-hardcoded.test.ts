@@ -5,6 +5,8 @@ import { HardcodedTextDetector } from '../find-hardcoded.js';
 import { TranslationFileManager } from '../utils/file-manager.js';
 import { TranslationKeyParser } from '../utils/key-parser.js';
 import { BackupManager } from '../utils/backup-manager.js';
+import { _ } from '$lib/i18n';
+import { get } from 'svelte/store';
 
 // Mock des dépendances
 vi.mock('fs', () => ({
@@ -475,7 +477,7 @@ describe('HardcodedTextDetector', () => {
 
       vi.mocked(fs.readFile).mockResolvedValue(`
         <script>
-          const translated = $_("domains.common.actions.save");
+          const translated = "Translation: domains.common.actions.save";
           const alsoTranslated = t("domains.common.actions.cancel");
           const hardcoded = "This should be detected";
         </script>

@@ -919,7 +919,7 @@
       class="btn btn-ghost shadow-none"
       on:click={handleCancel}
       disabled={formState.isSubmitting || loading}
-      aria-label=$_("domains.common.form.annuler")
+      aria-label={$_("domains.common.form.annuler")}
     >
       Annuler
     </button>

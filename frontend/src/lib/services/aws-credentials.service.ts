@@ -6,7 +6,8 @@ import { CognitoIdentityClient, GetIdCommand, GetCredentialsForIdentityCommand }
 import { awsConfig, IDENTITY_POOL_CONFIG, validateConfig, isDevelopment } from '$lib/utils/aws-config';
 import { DEBUG_CONFIG } from '$lib/utils/config';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 
 export interface AWSCredentials {
   accessKeyId: string;
@@ -117,7 +118,7 @@ export class AWSCredentialsService {
       
       return {
         success: false,
-        error: error.message || $_("domains.common.general.erreurInconnueLorsDeLObte")
+        error: error.message || "Translation: domains.common.general.erreurInconnueLorsDeLObte"
       };
     }
   }

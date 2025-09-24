@@ -380,7 +380,7 @@
             class="btn btn-ghost join-item hover:bg-blue-50 hover:text-blue-600 shadow-none transition-all duration-200"
             on:click={fetchAndShowPrompt}
             disabled={loadingPrompt}
-            aria-label=$_("domains.narratives.form.voirLePromptUtilis")
+            aria-label={$_("domains.narratives.form.voirLePromptUtilis")}
           >
             {#if loadingPrompt}
               <span class="loading loading-spinner loading-xs"></span>
@@ -398,7 +398,7 @@
             <button
               class="btn btn-ghost join-item hover:bg-orange-50 hover:text-orange-600 shadow-none transition-all duration-200"
               on:click={resetContent}
-              aria-label=$_("domains.narratives.form.rInitialiserLeContenu")
+              aria-label={$_("domains.narratives.form.rInitialiserLeContenu")}
             >
               <Icon
                 name="arrow-clockwise"
@@ -409,22 +409,22 @@
           </div>
         {/if}
 
-        <div class="tooltip tooltip-bottom" data-tip=$_("domains.narratives.form.quitter")>
+        <div class="tooltip tooltip-bottom" data-tip={$_("domains.narratives.form.quitter")}>
           <button
             class="btn btn-ghost join-item hover:bg-gray-100 hover:text-gray-700 shadow-none transition-all duration-200"
             on:click={cancelEdit}
-            aria-label=$_("domains.narratives.form.quitter")
+            aria-label={$_("domains.narratives.form.quitter")}
           >
             <Icon name="x" size="sm" className="text-gray-600" />
           </button>
         </div>
 
-        <div class="tooltip tooltip-bottom" data-tip=$_("domains.narratives.form.sauvegarder")>
+        <div class="tooltip tooltip-bottom" data-tip={$_("domains.narratives.form.sauvegarder")}>
           <button
             class="btn btn-ghost join-item hover:bg-green-50 hover:text-green-600 shadow-none transition-all duration-200"
             on:click={saveNarrative}
             disabled={saving || !narrative || !getContentValidation().isValid}
-            aria-label=$_("domains.narratives.form.sauvegarder")
+            aria-label={$_("domains.narratives.form.sauvegarder")}
           >
             {#if saving}
               <span class="loading loading-spinner loading-sm"></span>

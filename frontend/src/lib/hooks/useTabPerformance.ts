@@ -1,7 +1,7 @@
 import { writable, derived, get } from 'svelte/store';
 // import { browser } from '$app/environment'; // TODO: Add proper SvelteKit setup
 import { logger } from '$lib/utils/logger';
-import { t } from '$lib/i18n';
+import { _, t } from '$lib/i18n';
 
 // Types
 export interface TabPerformanceOptions {
@@ -369,7 +369,7 @@ export function useTabPerformance(options: any = {}): any {
     }
 
     if (metrics.errorRate > 10) {
-      recommendations.push($_("domains.common.form.tauxDErreurLevOptimiserLa"));
+      recommendations.push("Translation: domains.common.form.tauxDErreurLevOptimiserLa");
     }
 
     return recommendations;

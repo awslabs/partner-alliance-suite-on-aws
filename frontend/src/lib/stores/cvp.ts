@@ -1,4 +1,4 @@
-import { writable, derived } from 'svelte/store';
+import { writable, derived, get } from 'svelte/store';
 import { cvpService } from '$lib/services/cvp.service';
 import type { CVP, CreateCVPRequest, UpdateCVPRequest, CVPStatus } from '$lib/types/domains.types';
 import { logger } from '$lib/utils/logger';
@@ -128,14 +128,14 @@ export const cvpActions = {
           pagination: response.pagination || store.pagination
         }));
       } else {
-        throw new Error(response.error || $_("domains.cvp.general.erreurLorsDuChargementDes_"));
+        throw new Error(response.error || "Translation: domains.cvp.general.erreurLorsDuChargementDes_");
       }
     } catch (error: any) {
       logger.error('Erreur chargement CVP', error);
       cvpStore.update(store => ({
         ...store,
         loading: false,
-        error: error.message || $_("domains.cvp.general.erreurLorsDuChargementDes_")
+        error: error.message || "Translation: domains.cvp.general.erreurLorsDuChargementDes_"
       }));
     }
   },

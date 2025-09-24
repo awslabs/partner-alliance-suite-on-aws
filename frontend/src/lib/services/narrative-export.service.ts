@@ -3,7 +3,8 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import type { Narrative } from '../types';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 
 /**
  * Service pour l'export des narratives au format DOCX
@@ -212,7 +213,7 @@ export class NarrativeExportService {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (error) {
-      logger.error($_("domains.narratives.general.erreurLorsDuTLChargement_"), error);
+      logger.error("Translation: domains.narratives.general.erreurLorsDuTLChargement_", error);
       throw error;
     }
   }

@@ -17,7 +17,7 @@
   import { customerReferencesService } from "$lib/services/customer-references.service";
   import { packagedOfferingsService } from "$lib/services/packaged-offerings.service";
   import Icon from "$lib/components/ui/Icon.svelte";
-  import { t } from "$lib/i18n";
+  import { _, t } from "$lib/i18n";
 
   // Props
   export let designation: APNDesignation | null = null;
@@ -274,7 +274,7 @@
             type="text"
             class:input-error={validationErrors.nom}
             bind:value={formData.nom}
-            placeholder=$_("domains.apnDesignations.form.exAwsSolutionsArchitectPro")
+            placeholder={$_("domains.apnDesignations.form.exAwsSolutionsArchitectPro")}
             disabled={loading}
             maxlength="200"
           />

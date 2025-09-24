@@ -459,7 +459,7 @@
       <button
         class="btn btn-sm btn-outline btn-primary"
         on:click={handleEdit}
-        aria-label=$_("domains.packagedOfferings.card.modifierOfferingName")
+        aria-label={$_("domains.packagedOfferings.card.modifierOfferingName")}
       >
         <Icon name="pencil" />
         Modifier
@@ -468,7 +468,7 @@
       <button
         class="btn btn-sm btn-outline btn-error"
         on:click={handleDelete}
-        aria-label=$_("domains.packagedOfferings.card.supprimerOfferingName")
+        aria-label={$_("domains.packagedOfferings.card.supprimerOfferingName")}
       >
         <Icon name="trash" />
         Supprimer

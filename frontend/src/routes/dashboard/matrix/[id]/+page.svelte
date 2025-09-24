@@ -218,7 +218,7 @@
                 <button 
                   class="btn btn-sm btn-outline" 
                   on:click={handleRoadmap} 
-                  aria-label=$_("domains.dashboard.general.voirLaRoadmapComplTe")
+                  aria-label={$_("domains.dashboard.general.voirLaRoadmapComplTe")}
                 >
                   <Icon name="calendar" size="sm" />
                   {$_('domains.solutionMatrix.detail.viewFullRoadmap')}

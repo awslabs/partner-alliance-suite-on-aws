@@ -16,6 +16,7 @@ import { translationCache, updateCacheStats } from '../translation-cache';
 import { i18nPerformanceMonitor } from '../performance-monitor';
 import { TranslationDomain, loadDomainTranslations, preloadEssentialDomains } from '../lazy-loader';
 import { getCurrentLocale, setLocale } from '../index';
+import { _ } from '$lib/i18n';
 
 // Types pour les optimisations de performance
 export interface PerformanceOptimizationConfig {
@@ -260,7 +261,7 @@ export class PerformanceOptimizationService {
           type: 'switching',
           priority: 'high',
           message: `Changement de langue lent: ${switchTime.toFixed(2)}ms > ${this.config.maxLanguageSwitchTime}ms`,
-          action: $_("domains.common.form.considRerLePrChargementDe")
+          action: "Considérer le préchargement"
         });
       }
 
@@ -305,7 +306,7 @@ export class PerformanceOptimizationService {
           type: 'memory',
           priority: 'high',
           message: `Utilisation mémoire élevée: +${(memoryIncrease / 1024 / 1024).toFixed(2)}MB`,
-          action: $_("domains.common.form.rDuireLaTailleDuCacheOu_")
+          action: "Réduire la taille du cache"
         });
       }
     }
@@ -331,7 +332,7 @@ export class PerformanceOptimizationService {
         type: 'bundle',
         priority: 'medium',
         message: `Taille du bundle augmentée de ${bundleIncrease.toFixed(1)}% > ${this.config.maxBundleIncrease}%`,
-        action: $_("domains.common.form.considRerLaCompressionDes_")
+        action: "Considérer la compression"
       });
     }
 
@@ -358,7 +359,7 @@ export class PerformanceOptimizationService {
         type: 'loading',
         priority: 'medium',
         message: `Efficacité du lazy loading faible: ${efficiency.toFixed(1)}%`,
-        action: $_("domains.common.form.rViserLaStratGieDeCharge")
+        action: "Réviser la stratégie de charge"
       });
     }
   }

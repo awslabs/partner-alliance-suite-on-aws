@@ -1,6 +1,7 @@
 import type { ApiError } from '$lib/types/api.types';
 import { logger } from '$lib/utils/logger';
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';;
+import { get } from 'svelte/store';
 
 /**
  * Types d'erreurs pour la gestion centralisée
@@ -58,7 +59,7 @@ export class ErrorHandlerService {
       retryDelay: 1000,
       maxRetries: 3,
       backoffMultiplier: 2,
-      userMessage: $_("domains.common.general.erreurDeConnexionVRifiezV"),
+      userMessage: "Translation: domains.common.general.erreurDeConnexionVRifiezV",
       actionLabel: 'Réessayer'
     });
 
@@ -67,7 +68,7 @@ export class ErrorHandlerService {
       retryDelay: 2000,
       maxRetries: 2,
       backoffMultiplier: 1.5,
-      userMessage: $_("domains.common.general.erreurDuServeurVeuillezRE"),
+      userMessage: "Translation: domains.common.general.erreurDuServeurVeuillezRE",
       actionLabel: 'Réessayer'
     });
 
@@ -76,7 +77,7 @@ export class ErrorHandlerService {
       retryDelay: 0,
       maxRetries: 0,
       backoffMultiplier: 1,
-      userMessage: $_("domains.common.general.ressourceNonTrouvE"),
+      userMessage: "Translation: domains.common.general.ressourceNonTrouvE",
       actionLabel: 'Créer',
       fallbackAction: (context: ErrorContext) => this.handleNotFoundFallback(context)
     });
@@ -260,7 +261,7 @@ export class ErrorHandlerService {
     let message = 'Une erreur est survenue';
     
     const tabNames = {
-      matrix: $_("domains.common.general.matriceDeSolutions"),
+      matrix: "Translation: domains.common.general.matriceDeSolutions",
       roadmap: 'roadmap',
       swot: 'analyse SWOT'
     };

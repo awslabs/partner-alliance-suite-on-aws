@@ -25,7 +25,7 @@
 
   // Events
   import { createEventDispatcher } from "svelte";
-  import { t } from "$lib/i18n";
+  import { _, t } from "$lib/i18n";
   const dispatch = createEventDispatcher<{
     refresh: void;
     delete: { id: string };
@@ -209,7 +209,7 @@
         <button
           class="btn btn-sm btn-outline"
           on:click={() => dispatch("refresh")}
-          aria-label=$_("domains.packagedOfferings.list.actualiserLaListe")
+          aria-label={$_("domains.packagedOfferings.list.actualiserLaListe")}
         >
           Réessayer
         </button>
@@ -357,7 +357,7 @@
                       href="/dashboard/packaged-offerings/{offering.id}/edit"
                       class="btn btn-ghost btn-xs"
                       title={$t("common.actions.edit")}
-                      aria-label=$_("domains.packagedOfferings.list.modifierOfferingName")
+                      aria-label={$_("domains.packagedOfferings.list.modifierOfferingName")}
                     >
                       <Icon name="pencil" size="sm" />
                     </a>
@@ -365,7 +365,7 @@
                       class="btn btn-ghost btn-xs text-error"
                       on:click={() => handleDelete(offering)}
                       title={$t("common.actions.delete")}
-                      aria-label=$_("domains.packagedOfferings.list.supprimerOfferingName")
+                      aria-label={$_("domains.packagedOfferings.list.supprimerOfferingName")}
                     >
                       <Icon name="trash" size="sm" />
                     </button>
@@ -410,14 +410,14 @@
         <button
           class="btn btn-outline"
           on:click={cancelDelete}
-          aria-label=$_("domains.packagedOfferings.list.annulerLaSuppression")
+          aria-label={$_("domains.packagedOfferings.list.annulerLaSuppression")}
         >
           Annuler
         </button>
         <button
           class="btn btn-error"
           on:click={confirmDelete}
-          aria-label=$_("domains.packagedOfferings.list.confirmerLaSuppression")
+          aria-label={$_("domains.packagedOfferings.list.confirmerLaSuppression")}
         >
           {$t("common.actions.delete")}
         </button>

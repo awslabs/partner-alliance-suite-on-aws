@@ -1,7 +1,7 @@
 <script lang="ts">
   import { currentUser, authActions } from '$lib/stores/auth';
   import Icon from '../ui/Icon.svelte';
-  import { t } from '$lib/i18n';
+  import { _, t } from "$lib/i18n";
   
   let showUserMenu: boolean = false;
   
@@ -47,7 +47,7 @@
     {#if $currentUser}
       <div class="user-menu-container">
         <button 
-          aria-label=$_("domains.common.general.menuUtilisateur")
+          aria-label={$_("domains.common.general.menuUtilisateur")}
           class="user-menu-trigger"
           on:click|stopPropagation={toggleUserMenu}
           aria-expanded={showUserMenu}
@@ -86,7 +86,7 @@
               <button 
                 class="menu-item danger" 
                 on:click={handleSignOut} 
-                aria-label=$_("domains.common.general.seDConnecter")
+                aria-label={$_("domains.common.general.seDConnecter")}
               >
                 <Icon name="sign-in" />
                 Se déconnecter

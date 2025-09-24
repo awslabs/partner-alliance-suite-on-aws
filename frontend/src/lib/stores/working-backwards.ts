@@ -11,7 +11,7 @@ import type {
 import { workingBackwardsService } from '$lib/services/working-backwards.service';
 import { WorkingBackwardsPostItSortingService } from '$lib/services/working-backwards-postit-sorting.service';
 import { log } from '$lib/utils/logger';
-  import { t } from '$lib/i18n';
+  import { _, t } from '$lib/i18n';
 
 // ============================================================================
 // TYPES DU STORE
@@ -166,11 +166,11 @@ export const workingBackwardsActions = {
         
         return analysisData;
       } else {
-        log.error($_("domains.workingBackwards.general.rPonseApiInvalideLorsDeL"), null, { response });
+        log.error("Translation: domains.workingBackwards.general.rPonseApiInvalideLorsDeL", null, { response });
         throw new Error('Erreur lors de la création de l\'analyse');
       }
     } catch (error) {
-      log.error($_("domains.workingBackwards.general.erreurLorsDeLaCrAtionDe_"), error, { request });
+      log.error("Translation: domains.workingBackwards.general.erreurLorsDeLaCrAtionDe_", error, { request });
       
       // Si l'API n'est pas disponible, traiter comme une erreur temporaire
       const isApiNotAvailable = error instanceof Error && (
@@ -198,7 +198,7 @@ export const workingBackwardsActions = {
     workingBackwardsStore.update(state => ({ ...state, loading: true, error: null }));
 
     try {
-      log.debug($_("domains.workingBackwards.general.miseJourDeLAnalyseWorking"), { request });
+      log.debug("Translation: domains.workingBackwards.general.miseJourDeLAnalyseWorking", { request });
       
       const response = await workingBackwardsService.updateAnalysis(request);
       
@@ -222,11 +222,11 @@ export const workingBackwardsActions = {
           loading: false
         }));
       } else {
-        log.error($_("domains.workingBackwards.general.rPonseApiInvalidePourMise"), null, { response });
+        log.error("Translation: domains.workingBackwards.general.rPonseApiInvalidePourMise", null, { response });
         throw new Error('Erreur lors de la mise à jour de l\'analyse');
       }
     } catch (error) {
-      log.error($_("domains.workingBackwards.general.erreurLorsDeLaMiseJourDe"), error, { request });
+      log.error("Translation: domains.workingBackwards.general.erreurLorsDeLaMiseJourDe", error, { request });
       workingBackwardsStore.update(state => ({
         ...state,
         loading: false,
@@ -242,7 +242,7 @@ export const workingBackwardsActions = {
     workingBackwardsStore.update(state => ({ ...state, loading: true, error: null }));
 
     try {
-      log.debug($_("domains.workingBackwards.general.suppressionDeLAnalyseWorki"), { analysisId: id });
+      log.debug("Translation: domains.workingBackwards.general.suppressionDeLAnalyseWorki", { analysisId: id });
       
       const response = await workingBackwardsService.deleteAnalysis(id);
       
@@ -259,7 +259,7 @@ export const workingBackwardsActions = {
         throw new Error(response.message || 'Erreur lors de la suppression de l\'analyse');
       }
     } catch (error) {
-      log.error($_("domains.workingBackwards.general.erreurLorsDeLaSuppression_"), error, { analysisId: id });
+      log.error("Translation: domains.workingBackwards.general.erreurLorsDeLaSuppression_", error, { analysisId: id });
       workingBackwardsStore.update(state => ({
         ...state,
         loading: false,
@@ -288,14 +288,14 @@ export const workingBackwardsActions = {
           postIts: response.data // Utiliser directement les données du backend
         }));
       } else {
-        log.debug($_("domains.workingBackwards.general.aucunPostItTrouvPourCette"), { analysisId });
+        log.debug("Translation: domains.workingBackwards.general.aucunPostItTrouvPourCette", { analysisId });
         workingBackwardsStore.update(state => ({
           ...state,
           postIts: []
         }));
       }
     } catch (error) {
-      log.error($_("domains.workingBackwards.general.erreurLorsDuChargementDes_"), error, { analysisId });
+      log.error("Translation: domains.workingBackwards.general.erreurLorsDuChargementDes_", error, { analysisId });
       workingBackwardsStore.update(state => ({
         ...state,
         error: error instanceof Error ? error.message : 'Erreur inconnue'
@@ -334,11 +334,11 @@ export const workingBackwardsActions = {
         
         return postItData;
       } else {
-        log.error($_("domains.workingBackwards.general.rPonseApiInvalidePourPost"), null, { response });
-        throw new Error($_("domains.workingBackwards.general.erreurLorsDeLaCrAtionDu_"));
+        log.error("Translation: domains.workingBackwards.general.rPonseApiInvalidePourPost", null, { response });
+        throw new Error("Translation: domains.workingBackwards.general.erreurLorsDeLaCrAtionDu_");
       }
     } catch (error) {
-      log.error($_("domains.workingBackwards.general.erreurLorsDeLaCrAtionDu_"), error, { request });
+      log.error("Translation: domains.workingBackwards.general.erreurLorsDeLaCrAtionDu_", error, { request });
       workingBackwardsStore.update(state => ({
         ...state,
         error: error instanceof Error ? error.message : 'Erreur inconnue'
@@ -374,11 +374,11 @@ export const workingBackwardsActions = {
           )
         }));
       } else {
-        log.error($_("domains.workingBackwards.general.rPonseApiInvalidePourMise"), null, { response });
-        throw new Error($_("domains.workingBackwards.general.erreurLorsDeLaMiseJourDu"));
+        log.error("Translation: domains.workingBackwards.general.rPonseApiInvalidePourMise", null, { response });
+        throw new Error("Translation: domains.workingBackwards.general.erreurLorsDeLaMiseJourDu");
       }
     } catch (error) {
-      log.error($_("domains.workingBackwards.general.erreurLorsDeLaMiseJourDu"), error);
+      log.error("Translation: domains.workingBackwards.general.erreurLorsDeLaMiseJourDu", error);
       workingBackwardsStore.update(state => ({
         ...state,
         error: error instanceof Error ? error.message : 'Erreur inconnue'
@@ -405,7 +405,7 @@ export const workingBackwardsActions = {
         postIts: state.postIts.filter(postIt => postIt.id !== id)
       }));
     } catch (error) {
-      log.error($_("domains.workingBackwards.general.erreurLorsDeLaSuppression_"), error, { postItId: id });
+      log.error("Translation: domains.workingBackwards.general.erreurLorsDeLaSuppression_", error, { postItId: id });
       workingBackwardsStore.update(state => ({
         ...state,
         error: error instanceof Error ? error.message : 'Erreur inconnue'
@@ -439,11 +439,11 @@ export const workingBackwardsActions = {
           )
         }));
       } else {
-        log.error($_("domains.workingBackwards.general.rPonseApiInvalidePourVote"), null, { response });
-        throw new Error($_("domains.workingBackwards.general.erreurLorsDuVote"));
+        log.error("Translation: domains.workingBackwards.general.rPonseApiInvalidePourVote", null, { response });
+        throw new Error("Translation: domains.workingBackwards.general.erreurLorsDuVote");
       }
     } catch (error) {
-      log.error($_("domains.workingBackwards.general.erreurLorsDuVote"), { error, postItId: id });
+      log.error("Translation: domains.workingBackwards.general.erreurLorsDuVote", { error, postItId: id });
       workingBackwardsStore.update(state => ({
         ...state,
         error: error instanceof Error ? error.message : 'Erreur inconnue'
@@ -477,11 +477,11 @@ export const workingBackwardsActions = {
           )
         }));
       } else {
-        log.error($_("domains.workingBackwards.general.rPonseApiInvalidePourRetr"), null, { response });
-        throw new Error($_("domains.workingBackwards.general.erreurLorsDuRetraitDuVote"));
+        log.error("Translation: domains.workingBackwards.general.rPonseApiInvalidePourRetr", null, { response });
+        throw new Error("Translation: domains.workingBackwards.general.erreurLorsDuRetraitDuVote");
       }
     } catch (error) {
-      log.error($_("domains.workingBackwards.general.erreurLorsDuRetraitDuVote"), { error, postItId: id });
+      log.error("Translation: domains.workingBackwards.general.erreurLorsDuRetraitDuVote", { error, postItId: id });
       workingBackwardsStore.update(state => ({
         ...state,
         error: error instanceof Error ? error.message : 'Erreur inconnue'
