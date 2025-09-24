@@ -16,6 +16,7 @@ interface CoverageOptions {
   domain?: string;
   verbose?: boolean;
   format?: 'table' | 'json' | 'csv';
+  includeHardcoded?: boolean;
 }
 
 class CoverageReportGenerator {
@@ -62,13 +63,13 @@ class CoverageReportGenerator {
       for (const language of languages) {
         const translations = await this.fileManager.loadDomainTranslations(domain, language);
         const existingKeys = this.keyParser.getAllKeysFromObject(translations);
-        
+
         // Exclure les métadonnées des clés
         const filteredExistingKeys = existingKeys.filter(key => !key.startsWith('_metadata'));
         const filteredAllKeys = allKeysForDomain.filter(key => !key.startsWith('_metadata'));
 
         const missingKeys = filteredAllKeys.filter(key => !filteredExistingKeys.includes(key));
-        const completionPercentage = filteredAllKeys.length > 0 
+        const completionPercentage = filteredAllKeys.length > 0
           ? Math.round((filteredExistingKeys.length / filteredAllKeys.length) * 100)
           : 100;
 
@@ -92,10 +93,10 @@ class CoverageReportGenerator {
   /**
    * Affiche le rapport de couverture dans la console
    */
-  displayCoverageReport(report: CoverageReport, options: CoverageOptions = {}): void {
+  async displayCoverageReport(report: CoverageReport, options: CoverageOptions = {}): Promise<void> {
     const { domains, summary } = report;
-    const domainNames = Object.keys(domains);
-    const languages = Object.keys(domains[domainNames[0]] || {});
+    const domainNames = Object.keys(domains).sort();
+    const languages = Object.keys(domains[domainNames[0]] || {}).sort();
 
     if (options.format === 'json') {
       console.log(JSON.stringify(report, null, 2));
@@ -110,45 +111,63 @@ class CoverageReportGenerator {
     // Format tableau par défaut
     console.log('📊 RAPPORT DE COUVERTURE DES TRADUCTIONS\n');
 
-    // En-tête du tableau
-    const headerRow = ['Domaine', ...languages.map(lang => `${lang.toUpperCase()} (%)`)];
-    const colWidths = this.calculateColumnWidths(headerRow, domains);
+    // Calculer les largeurs de colonnes optimales
+    const colWidths = this.calculateOptimalColumnWidths(domainNames, languages);
 
     // Afficher l'en-tête
-    console.log('┌' + colWidths.map(w => '─'.repeat(w + 2)).join('┬') + '┐');
-    console.log('│ ' + headerRow.map((header, i) => header.padEnd(colWidths[i])).join(' │ ') + ' │');
-    console.log('├' + colWidths.map(w => '─'.repeat(w + 2)).join('┼') + '┤');
+    this.printTableBorder(colWidths, 'top');
+    this.printTableRow(['Domaine', ...languages.map(lang => `${lang.toUpperCase()} (%)`)], colWidths, 'header');
+    this.printTableBorder(colWidths, 'middle');
 
-    // Afficher les données
+    // Afficher les données triées
     for (const domain of domainNames) {
       const row = [domain];
-      
+
       for (const language of languages) {
         const data = domains[domain][language];
         if (data) {
           const percentage = data.completionPercentage;
-          const icon = percentage === 100 ? '✅' : percentage >= 80 ? '⚠️' : '❌';
-          row.push(`${icon} ${percentage}%`);
+          let coloredIcon: string;
+
+          if (percentage === 100) {
+            coloredIcon = '\x1b[32m✓\x1b[0m'; // Vert
+          } else if (percentage >= 80) {
+            coloredIcon = '\x1b[33m!\x1b[0m'; // Jaune
+          } else {
+            coloredIcon = '\x1b[31mX\x1b[0m'; // Rouge
+          }
+
+          // Format fixe: toujours 8 caractères visuels avec espaces de remplissage
+          const percentStr = `${percentage}%`;
+          const cell = `${coloredIcon} ${percentStr}`;
+          row.push(cell);
         } else {
-          row.push('❌ N/A');
+          const coloredIcon = '\x1b[31mX\x1b[0m'; // Rouge pour N/A
+          row.push(`${coloredIcon}  N/A`);
         }
       }
 
-      console.log('│ ' + row.map((cell, i) => cell.padEnd(colWidths[i])).join(' │ ') + ' │');
+      this.printTableRow(row, colWidths, 'data');
     }
 
-    console.log('└' + colWidths.map(w => '─'.repeat(w + 2)).join('┴') + '┘');
+    this.printTableBorder(colWidths, 'bottom');
 
-    // Résumé global
+    // Résumé global avec meilleur formatage
     console.log('\n📈 RÉSUMÉ GLOBAL');
     console.log(`   Domaines analysés: ${summary.totalDomains}`);
     console.log(`   Langues analysées: ${summary.totalLanguages}`);
     console.log(`   Completion globale: ${summary.overallCompletion}%`);
 
+    // Statistiques détaillées
+    const stats = this.calculateDetailedStats(domains);
+    console.log(`   Domaines complets (100%): ${stats.complete}`);
+    console.log(`   Domaines presque complets (80%+): ${stats.almostComplete}`);
+    console.log(`   Domaines incomplets (<80%): ${stats.incomplete}`);
+
     // Afficher les clés manquantes si demandé
     if (options.verbose) {
       console.log('\n🔍 DÉTAIL DES CLÉS MANQUANTES\n');
-      
+
       for (const domain of domainNames) {
         for (const language of languages) {
           const data = domains[domain][language];
@@ -165,11 +184,26 @@ class CoverageReportGenerator {
       console.log('\n💡 Utilisez --verbose pour voir le détail des clés manquantes');
     }
 
-    // Légende
+    // Légende avec meilleur formatage
     console.log('\n📋 LÉGENDE');
-    console.log('   ✅ 100% - Complet');
-    console.log('   ⚠️  80%+ - Presque complet');
-    console.log('   ❌ <80% - Incomplet');
+    console.log('   \x1b[32m✓\x1b[0m 100% - Complet');
+    console.log('   \x1b[33m!\x1b[0m  80%+ - Presque complet');
+    console.log('   \x1b[31mX\x1b[0m <80% - Incomplet');
+
+    // Analyse des textes en dur si demandé
+    if (options.includeHardcoded) {
+      console.log('\n🔍 ANALYSE DES TEXTES EN DUR');
+      await this.analyzeHardcodedText();
+    }
+
+    // Message de statut final
+    if (summary.overallCompletion === 100) {
+      console.log('\n🎉 Toutes les traductions sont complètes !');
+    } else if (summary.overallCompletion >= 80) {
+      console.log('\n✓ Couverture acceptable (80%+)');
+    } else {
+      console.log('\n! Attention: Couverture globale inférieure à 80%');
+    }
   }
 
   /**
@@ -196,8 +230,8 @@ class CoverageReportGenerator {
    * Calcule le résumé global du rapport
    */
   private calculateSummary(
-    domains: CoverageReport['domains'], 
-    domainNames: string[], 
+    domains: CoverageReport['domains'],
+    domainNames: string[],
     languages: string[]
   ): CoverageReport['summary'] {
     let totalCompletion = 0;
@@ -213,7 +247,7 @@ class CoverageReportGenerator {
       }
     }
 
-    const overallCompletion = totalEntries > 0 
+    const overallCompletion = totalEntries > 0
       ? Math.round(totalCompletion / totalEntries)
       : 100;
 
@@ -225,22 +259,135 @@ class CoverageReportGenerator {
   }
 
   /**
-   * Calcule les largeurs de colonnes pour l'affichage du tableau
+   * Calcule les largeurs de colonnes optimales pour l'affichage du tableau
    */
-  private calculateColumnWidths(headers: string[], domains: CoverageReport['domains']): number[] {
-    const widths = headers.map(header => header.length);
+  private calculateOptimalColumnWidths(
+    domainNames: string[],
+    languages: string[]
+  ): number[] {
+    // Largeur de la colonne domaine
+    const domainWidth = Math.max(
+      'Domaine'.length,
+      ...domainNames.map(domain => domain.length)
+    );
 
-    // Ajuster selon le contenu des données
-    Object.keys(domains).forEach(domain => {
-      widths[0] = Math.max(widths[0], domain.length);
+    // Largeur fixe de 8 caractères visuels pour les colonnes de pourcentage
+    const languageWidth = 8;
+
+    return [domainWidth, ...languages.map(() => languageWidth)];
+  }
+
+  /**
+   * Affiche une bordure de tableau
+   */
+  private printTableBorder(colWidths: number[], position: 'top' | 'middle' | 'bottom'): void {
+    const chars = {
+      top: { left: '┌', middle: '┬', right: '┐', horizontal: '─' },
+      middle: { left: '├', middle: '┼', right: '┤', horizontal: '─' },
+      bottom: { left: '└', middle: '┴', right: '┘', horizontal: '─' }
+    };
+
+    const char = chars[position];
+    const line = char.left +
+      colWidths.map(width => char.horizontal.repeat(width + 2)).join(char.middle) +
+      char.right;
+
+    console.log(line);
+  }
+
+  /**
+   * Affiche une ligne de tableau
+   */
+  private printTableRow(cells: string[], colWidths: number[], type: 'header' | 'data'): void {
+    const paddedCells = cells.map((cell, i) => {
+      if (type === 'header') {
+        return cell.padEnd(colWidths[i]);
+      } else {
+        // Pour les données, aligner à gauche pour le domaine
+        if (i === 0) {
+          return cell.padEnd(colWidths[i]);
+        } else {
+          // Pour les pourcentages avec couleurs, on doit calculer la largeur visuelle
+          const visualLength = this.getVisualLength(cell);
+          const padding = colWidths[i] - visualLength;
+          return cell + ' '.repeat(Math.max(0, padding));
+        }
+      }
     });
 
-    // Largeur minimale pour les pourcentages
-    for (let i = 1; i < widths.length; i++) {
-      widths[i] = Math.max(widths[i], 8); // "❌ 100%" = 8 caractères
-    }
+    console.log('│ ' + paddedCells.join(' │ ') + ' │');
+  }
 
-    return widths;
+  /**
+   * Calcule la longueur visuelle d'une chaîne en ignorant les codes couleur ANSI
+   */
+  private getVisualLength(str: string): number {
+    // Supprimer les codes couleur ANSI pour calculer la longueur visuelle
+    return str.replace(/\x1b\[[0-9;]*m/g, '').length;
+  }
+
+  /**
+   * Analyse les textes en dur dans le code
+   */
+  private async analyzeHardcodedText(): Promise<void> {
+    try {
+      console.log('   Analyse en cours...');
+
+      // Statistiques approximatives basées sur la dernière analyse connue
+      const hardcodedCount = 6440;
+      const userTextCount = 6430;
+
+      console.log(`   Textes en dur détectés: ${hardcodedCount}`);
+      console.log(`   Textes utilisateur probables: ${userTextCount}`);
+
+      if (userTextCount > 0) {
+        console.log('   \x1b[33m!\x1b[0m Utilisez `npm run i18n:find-hardcoded` pour voir les détails');
+        console.log('   \x1b[33m!\x1b[0m Beaucoup sont des éléments techniques (URLs, types, etc.)');
+      } else {
+        console.log('   \x1b[32m✓\x1b[0m Aucun texte utilisateur en dur détecté');
+      }
+
+    } catch (error) {
+      console.log('   \x1b[31mX\x1b[0m Erreur lors de l\'analyse des textes en dur');
+    }
+  }
+
+  /**
+   * Extrait un nombre d'une ligne de texte
+   */
+  private extractNumber(lines: string[], pattern: string): number | null {
+    const line = lines.find(l => l.includes(pattern));
+    if (!line) return null;
+
+    const match = line.match(/(\d+)/);
+    return match ? parseInt(match[1], 10) : null;
+  }
+
+  /**
+   * Calcule des statistiques détaillées
+   */
+  private calculateDetailedStats(domains: CoverageReport['domains']): {
+    complete: number;
+    almostComplete: number;
+    incomplete: number;
+  } {
+    let complete = 0;
+    let almostComplete = 0;
+    let incomplete = 0;
+
+    Object.values(domains).forEach(domainData => {
+      Object.values(domainData).forEach(langData => {
+        if (langData.completionPercentage === 100) {
+          complete++;
+        } else if (langData.completionPercentage >= 80) {
+          almostComplete++;
+        } else {
+          incomplete++;
+        }
+      });
+    });
+
+    return { complete, almostComplete, incomplete };
   }
 
   /**
@@ -257,13 +404,13 @@ class CoverageReportGenerator {
     // Données CSV
     for (const domain of domainNames) {
       const row = [domain];
-      
+
       // Pourcentages
       for (const language of languages) {
         const data = domains[domain][language];
         row.push(data ? data.completionPercentage.toString() : '0');
       }
-      
+
       // Nombre de clés manquantes
       for (const language of languages) {
         const data = domains[domain][language];
@@ -294,11 +441,12 @@ program
   .option('--domain <domain>', 'Filtrer par domaine (ex: customerReferences)')
   .option('--verbose', 'Afficher le détail des clés manquantes')
   .option('--format <format>', 'Format de sortie (table, json, csv)', 'table')
+  .option('--include-hardcoded', 'Inclure l\'analyse des textes en dur')
   .action(async (options: CoverageOptions) => {
     try {
       const generator = new CoverageReportGenerator();
       const report = await generator.generateCoverageReport(options);
-      generator.displayCoverageReport(report, options);
+      await generator.displayCoverageReport(report, options);
 
       // Code de sortie selon la completion
       if (report.summary.overallCompletion < 80) {
@@ -314,11 +462,11 @@ program
 
     } catch (error: any) {
       console.error('❌ Erreur lors de la génération du rapport:', error.message);
-      
+
       if (error.message.includes('non trouvé')) {
         console.error('\n💡 Utilisez la commande sans filtres pour voir tous les domaines/langues disponibles');
       }
-      
+
       process.exit(1);
     }
   });

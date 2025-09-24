@@ -17,9 +17,9 @@ export class TranslationFileManager {
     if (basePath) {
       this.localesPath = basePath;
     } else if (isInFrontend && !cwd.includes('frontend/frontend')) {
-      this.localesPath = path.join(cwd, 'src/lib/i18n/locales/domains');
+      this.localesPath = path.join(cwd, 'src/lib/i18n/locales');
     } else {
-      this.localesPath = path.join(cwd, 'frontend/src/lib/i18n/locales/domains');
+      this.localesPath = path.join(cwd, 'frontend/src/lib/i18n/locales');
     }
   }
 

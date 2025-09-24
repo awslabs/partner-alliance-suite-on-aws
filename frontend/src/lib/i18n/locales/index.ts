@@ -299,19 +299,19 @@ export class TranslationAssembler {
    * Obtient la liste des domaines disponibles pour une langue
    */
   private async getAvailableDomains(language: string): Promise<string[]> {
-    // Liste des domaines connus
+    // Liste des domaines connus (standardisés en camelCase)
     // Dans une implémentation plus avancée, on pourrait scanner le répertoire
     return [
       'common',
       'navigation',
       'dashboard',
-      'business-plan',
+      'businessPlan',
       'swot',
       'cvp',
-      'solution-matrix',
-      'customer-references',
-      'packaged-offerings',
-      'apn-designations',
+      'solutionMatrix',
+      'customerReferences',
+      'packagedOfferings',
+      'apnDesignations',
       'enterprise',
       'narratives'
     ];

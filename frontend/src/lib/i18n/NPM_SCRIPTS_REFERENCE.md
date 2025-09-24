@@ -612,10 +612,6 @@ npm run i18n audit -- --verbose
 **Commandes :**
 - `npm run translation` - Interface principale
 - `npm run translation:status` - Statut des traductions
-- `npm run translation:workflow` - Workflow complet
-
-**Script sous-jacent :** `npx tsx tools/translation/translation-manager.ts`
-
 #### Commandes Disponibles
 
 | Commande | Description |

@@ -865,6 +865,7 @@ program
   .option('--auto-replace', 'Remplacer automatiquement tous les textes avec des valeurs par défaut')
   .option('--validate-only', 'Valider les textes sans les remplacer')
   .option('--min-confidence <number>', 'Confiance minimale pour considérer un texte (0-1)', '0.7')
+  .option('--summary', 'Afficher seulement un résumé des statistiques')
   .action(async (options) => {
     try {
       const detector = new HardcodedTextDetector();
@@ -880,6 +881,14 @@ program
         validateOnly: options.validateOnly,
         minConfidence
       });
+
+      if (options.summary) {
+        // Mode résumé pour intégration avec le rapport de couverture
+        const userTexts = hardcodedTexts.filter(h => h.confidence >= minConfidence);
+        console.log(`Textes en dur trouvés: ${hardcodedTexts.length}`);
+        console.log(`Textes utilisateur probables: ${userTexts.length}`);
+        process.exit(0);
+      }
 
       if (hardcodedTexts.length > 0) {
         console.log(`\n🎯 Résumé: ${hardcodedTexts.length} texte(s) en dur détecté(s)`);
@@ -900,6 +909,6 @@ program
   });
 
 // Exécuter si appelé directement
-if (import.meta.url.endsWith(process.argv[1]) || process.argv[1].endsWith('find-hardcoded.ts')) {
+if (import.meta.url === `file://${process.argv[1]}` || process.argv[1].endsWith('find-hardcoded.ts')) {
   program.parse();
 }
