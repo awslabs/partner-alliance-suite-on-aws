@@ -157,7 +157,7 @@
 <PageHeader
   title={$selectedApnDesignation
     ? `Modifier ${$selectedApnDesignation.nom}`
-    : "Modifier la désignation APN"}
+    : $_("domains.apnDesignations.form.modifierLaDSignationApn")}
   subtitle={$_("states.modifiezLesInformationsDeLaDesignationApn")}
   {actions}
   {breadcrumbItems}

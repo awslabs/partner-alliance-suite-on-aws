@@ -117,7 +117,7 @@ export class AWSCredentialsService {
       
       return {
         success: false,
-        error: error.message || 'Erreur inconnue lors de l\'obtention des credentials'
+        error: error.message || $_("domains.common.general.erreurInconnueLorsDeLObte")
       };
     }
   }

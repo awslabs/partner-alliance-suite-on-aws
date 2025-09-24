@@ -15,7 +15,7 @@
 
 <svelte:head>
   <title>{pageTitle} - Partner Alliance Suite</title>
-  <meta name="description" content="Démonstration des fonctionnalités multi-langue de l'application" />
+  <meta name="description" content=$_("domains.common.general.dMonstrationDesFonctionnali") />
 </svelte:head>
 
 <div class="min-h-screen bg-base-200">

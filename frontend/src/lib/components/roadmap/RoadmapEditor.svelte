@@ -252,7 +252,7 @@
       <div class="flex justify-between items-center mb-4">
         <h2 class="card-title">Chantiers</h2>
         <button
-          aria-label="Ajouter un chantier"
+          aria-label=$_("domains.common.form.ajouterUnChantier")
           class="btn btn-primary btn-sm"
           on:click={addWorkstream}
         >
@@ -288,7 +288,7 @@
                 />
               </div>
               <button
-                aria-label="Supprimer le chantier {workstream.name}"
+                aria-label=$_("domains.common.form.supprimerLeChantierWorkstre")
                 class="btn btn-error btn-sm"
                 on:click={() => deleteWorkstream(workstream.id)}
               >

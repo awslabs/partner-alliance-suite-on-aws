@@ -919,7 +919,7 @@
       class="btn btn-ghost shadow-none"
       on:click={handleCancel}
       disabled={formState.isSubmitting || loading}
-      aria-label="Annuler"
+      aria-label=$_("domains.common.form.annuler")
     >
       Annuler
     </button>
@@ -928,7 +928,7 @@
       type="submit"
       class="btn btn-primary shadow-none"
       disabled={!canSubmit}
-      aria-label={isEditMode ? "Modifier l'entreprise" : "Créer l'entreprise"}
+      aria-label={isEditMode ? $_("domains.common.form.modifierLEntreprise") : $_("domains.common.form.crErLEntreprise")}
     >
       {#if formState.isSubmitting || loading}
         <LoadingSpinner size="sm" />

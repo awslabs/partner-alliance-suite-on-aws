@@ -298,7 +298,7 @@ export class I18nInitializationService {
       await Promise.race([
         waitLocale(),
         new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Timeout de chargement de locale')), this.config.initTimeout)
+          setTimeout(() => reject(new Error($_("domains.common.general.timeoutDeChargementDeLocal"))), this.config.initTimeout)
         )
       ]);
 
@@ -333,7 +333,7 @@ export class I18nInitializationService {
         await Promise.race([
           preloadEssentialDomains(targetLocale),
           new Promise((_, reject) =>
-            setTimeout(() => reject(new Error('Timeout de préchargement')), this.config.preloadTimeout)
+            setTimeout(() => reject(new Error($_("domains.common.general.timeoutDePrChargement"))), this.config.preloadTimeout)
           )
         ]);
 

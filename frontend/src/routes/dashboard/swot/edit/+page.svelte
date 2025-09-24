@@ -121,7 +121,7 @@
   // Fonction pour vérifier s'il y a du contenu valide
   const hasValidContent = () => {
     if (!swotData) {
-      logger.debug("hasValidContent: pas de swotData");
+      logger.debug($_("domains.swot.form.hasvalidcontentPasDeSwotdat"));
       return false;
     }
     

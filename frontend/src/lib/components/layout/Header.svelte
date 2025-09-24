@@ -47,7 +47,7 @@
     {#if $currentUser}
       <div class="user-menu-container">
         <button 
-          aria-label="Menu utilisateur"
+          aria-label=$_("domains.common.general.menuUtilisateur")
           class="user-menu-trigger"
           on:click|stopPropagation={toggleUserMenu}
           aria-expanded={showUserMenu}
@@ -86,7 +86,7 @@
               <button 
                 class="menu-item danger" 
                 on:click={handleSignOut} 
-                aria-label="Se déconnecter"
+                aria-label=$_("domains.common.general.seDConnecter")
               >
                 <Icon name="sign-in" />
                 Se déconnecter

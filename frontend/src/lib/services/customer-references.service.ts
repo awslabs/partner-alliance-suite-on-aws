@@ -31,7 +31,7 @@ export class CustomerReferencesService {
       // Le store gère maintenant cette structure directement
       return response;
     } catch (error) {
-      logger.error('Erreur lors de la récupération des références clients', error);
+      logger.error($_("domains.customerReferences.general.erreurLorsDeLaRCupRation"), error);
       throw error;
     }
   }
@@ -78,7 +78,7 @@ export class CustomerReferencesService {
         pagination: { total: allReferences.length }
       };
     } catch (error) {
-      logger.error('Erreur lors de la récupération des références clients par IDs', error);
+      logger.error($_("domains.customerReferences.general.erreurLorsDeLaRCupRation"), error);
       throw error;
     }
   }
@@ -105,7 +105,7 @@ export class CustomerReferencesService {
       
       return await apiService.post<CustomerReference>(this.endpoint, data);
     } catch (error) {
-      logger.error('Erreur lors de la création de la référence client', error);
+      logger.error($_("domains.customerReferences.general.erreurLorsDeLaCrAtionDe_"), error);
       throw error;
     }
   }
@@ -157,7 +157,7 @@ export class CustomerReferencesService {
       // Le store gère maintenant cette structure directement
       return response;
     } catch (error) {
-      logger.error('Erreur lors de la recherche des références clients', error);
+      logger.error($_("domains.customerReferences.general.erreurLorsDeLaRechercheDe"), error);
       throw error;
     }
   }
@@ -173,7 +173,7 @@ export class CustomerReferencesService {
     try {
       return await apiService.get<any>(`${this.endpoint}/stats`);
     } catch (error) {
-      logger.error('Erreur lors de la récupération des statistiques des références clients', error);
+      logger.error($_("domains.customerReferences.general.erreurLorsDeLaRCupRation"), error);
       throw error;
     }
   }

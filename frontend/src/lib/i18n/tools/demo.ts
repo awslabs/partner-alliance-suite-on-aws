@@ -17,11 +17,11 @@ async function runDemo(): Promise<void> {
     
     // Simuler la détection de texte français
     const testTexts = [
-      'Créer un nouveau business plan',
+      $_("domains.common.general.crErUnNouveauBusinessPlan"),
       'https://example.com/api',
-      'Modifier les paramètres',
+      $_("domains.common.general.modifierLesParamTres"),
       'const API_URL = "test"',
-      'Sauvegarder les modifications'
+      $_("domains.common.general.sauvegarderLesModifications")
     ];
 
     for (const text of testTexts) {
@@ -61,8 +61,8 @@ async function runDemo(): Promise<void> {
     };
 
     const keyExamples = [
-      { text: 'Créer un élément', domain: 'common', type: 'action' },
-      { text: 'Titre du business plan', domain: 'businessPlan', type: 'field' },
+      { text: $_("domains.common.general.crErUnLMent"), domain: 'common', type: 'action' },
+      { text: $_("domains.common.general.titreDuBusinessPlan"), domain: 'businessPlan', type: 'field' },
       { text: 'Analyse SWOT complète', domain: 'swot', type: 'title' }
     ];
 
@@ -86,7 +86,7 @@ async function runDemo(): Promise<void> {
 
     const paramExamples = [
       'Bonjour {name}, vous avez {count} messages',
-      'Créé le {date} par {author}',
+      $_("domains.common.general.crLeDateParAuthor"),
       'Progression: {current}/{total}'
     ];
 

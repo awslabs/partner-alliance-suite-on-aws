@@ -60,7 +60,7 @@ export class AuthService {
     });
 
     this.userManager.events.addSilentRenewError((error: any) => {
-      logger.error("Erreur lors du renouvellement silencieux", error);
+      logger.error($_("domains.auth.general.erreurLorsDuRenouvellement_"), error);
     });
   }
 
@@ -69,10 +69,10 @@ export class AuthService {
    */
   async signIn(credentials?: LoginCredentials): Promise<void> {
     try {
-      logger.debug("🔐 Redirection vers la page de connexion Cognito...");
+      logger.debug($_("domains.auth.general.redirectionVersLaPageDeCo"));
       await this.userManager.signinRedirect();
     } catch (error: any) {
-      logger.error("Erreur lors de la connexion", error);
+      logger.error($_("domains.auth.general.erreurLorsDeLaConnexion"), error);
       throw this.handleAuthError(error);
     }
   }
@@ -82,7 +82,7 @@ export class AuthService {
    */
   async handleSigninCallback(): Promise<{ user: User; tokens: AuthTokens }> {
     try {
-      logger.debug("Traitement du callback de connexion");
+      logger.debug($_("domains.auth.general.traitementDuCallbackDeConn"));
       const oidcUser = await this.userManager.signinCallback();
       
       if (!oidcUser) {
@@ -95,7 +95,7 @@ export class AuthService {
       logger.debug('Connexion réussie pour', { email: user.email });
       return { user, tokens };
     } catch (error: any) {
-      logger.error("Erreur lors du callback de connexion", error);
+      logger.error($_("domains.auth.general.erreurLorsDuCallbackDeCon"), error);
       throw this.handleAuthError(error);
     }
   }
@@ -108,7 +108,7 @@ export class AuthService {
       await this.userManager.signoutRedirect();
       return true;
     } catch (error: any) {
-      logger.error("Erreur lors de la déconnexion", error);
+      logger.error($_("domains.auth.general.erreurLorsDeLaDConnexion"), error);
       throw this.handleAuthError(error);
     }
   }
@@ -126,7 +126,7 @@ export class AuthService {
 
       return this.mapOidcUserToUser(oidcUser);
     } catch (error: any) {
-      logger.error("Erreur lors de la récupération de l'utilisateur", error);
+      logger.error($_("domains.auth.general.erreurLorsDeLaRCupRation"), error);
       throw this.handleAuthError(error);
     }
   }
@@ -144,7 +144,7 @@ export class AuthService {
 
       return this.mapOidcUserToTokens(oidcUser);
     } catch (error: any) {
-      logger.error("Erreur lors de la récupération des tokens", error);
+      logger.error($_("domains.auth.general.erreurLorsDeLaRCupRation"), error);
       throw this.handleAuthError(error);
     }
   }
@@ -170,7 +170,7 @@ export class AuthService {
       // Utiliser l'ID Token pour l'API Gateway Cognito
       return oidcUser.id_token || oidcUser.access_token;
     } catch (error: any) {
-      logger.error("Erreur lors de la récupération du token d'accès", error);
+      logger.error($_("domains.auth.general.erreurLorsDeLaRCupRation"), error);
       throw this.handleAuthError(error);
     }
   }
@@ -200,7 +200,7 @@ export class AuthService {
 
       return oidcUser.id_token;
     } catch (error: any) {
-      logger.error("Erreur lors de la récupération de l'ID Token", error);
+      logger.error($_("domains.auth.general.erreurLorsDeLaRCupRation"), error);
       throw this.handleAuthError(error);
     }
   }
@@ -229,7 +229,7 @@ export class AuthService {
    */
   async refreshTokens(): Promise<AuthTokens> {
     try {
-      logger.debug("Rafraîchissement des tokens en cours");
+      logger.debug($_("domains.auth.general.rafraChissementDesTokensEn"));
       const oidcUser = await this.userManager.signinSilent();
       
       if (!oidcUser) {
@@ -238,7 +238,7 @@ export class AuthService {
 
       return this.mapOidcUserToTokens(oidcUser);
     } catch (error: any) {
-      logger.error("Erreur lors du rafraîchissement des tokens", error);
+      logger.error($_("domains.auth.general.erreurLorsDuRafraChissemen"), error);
       throw this.handleAuthError(error);
     }
   }
@@ -251,7 +251,7 @@ export class AuthService {
       await this.userManager.signinSilentCallback();
       logger.info("Callback silencieux traité avec succès");
     } catch (error: any) {
-      logger.error("Erreur lors du callback silencieux", error);
+      logger.error($_("domains.auth.general.erreurLorsDuCallbackSilenc"), error);
       throw this.handleAuthError(error);
     }
   }
@@ -296,7 +296,7 @@ export class AuthService {
         authError.message = 'Connexion annulée par l\'utilisateur';
         break;
       case 'NetworkError':
-        authError.message = 'Erreur réseau lors de la connexion';
+        authError.message = $_("domains.auth.general.erreurRSeauLorsDeLaConne");
         break;
       case 'TokenExpiredError':
         authError.message = 'Session expirée, veuillez vous reconnecter';

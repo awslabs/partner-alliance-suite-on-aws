@@ -1,6 +1,6 @@
 <!--
   Composant garde pour l'i18n
-  S'assure que les composants enfants ne sont rendus que lorsque l'i18n est prêt
+  S$_("domains.common.general.assureQueLesComposantsEnfa")i18n est prêt
 -->
 <script lang="ts">
   import { onMount } from 'svelte';

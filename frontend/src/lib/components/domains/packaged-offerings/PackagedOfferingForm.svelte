@@ -237,7 +237,7 @@
 
     // Required fields
     if (!formData.name.trim()) {
-      validationErrors.name = "Le nom de l'offre est requis";
+      validationErrors.name = $_("domains.packagedOfferings.form.leNomDeLOffreEstRequis");
     } else if (formData.name.trim().length < 2) {
       validationErrors.name = $t("forms.leNomDoitContenirAuMoins2Caracteres");
     } else if (formData.name.trim().length > 100) {
@@ -370,7 +370,7 @@
 
     // Optional validations
     if (formData.documentationUrl && !isValidUrl(formData.documentationUrl)) {
-      validationErrors.documentationUrl = "URL de documentation invalide";
+      validationErrors.documentationUrl = $_("domains.packagedOfferings.form.urlDeDocumentationInvalide");
     }
 
     if (formData.salesSheetUrl && !isValidUrl(formData.salesSheetUrl)) {
@@ -602,7 +602,7 @@
             type="button"
             class="btn btn-sm btn-outline ml-2"
             on:click={loadCustomerReferences}
-            aria-label="Réessayer le chargement des références"
+            aria-label=$_("domains.packagedOfferings.form.rEssayerLeChargementDesR_")
           >
             Réessayer
           </button>
@@ -672,7 +672,7 @@
           class="textarea textarea-bordered w-full"
           class:textarea-error={validationErrors.description}
           bind:value={formData.description}
-          placeholder="Décrivez l'offre packagée en détail... (minimum 10 caractères)"
+          placeholder=$_("domains.packagedOfferings.form.dCrivezLOffrePackagEEnD")
           rows="7"
           maxlength="2000"
         ></textarea>
@@ -718,7 +718,7 @@
                   type="button"
                   class="btn btn-ghost btn-xs ml-1"
                   on:click={() => removeAwsService(service)}
-                  aria-label="Supprimer {service}"
+                  aria-label=$_("domains.packagedOfferings.form.supprimerService")
                 >
                   ×
                 </button>
@@ -734,7 +734,7 @@
           <input
             type="text"
             bind:value={newAwsService}
-            placeholder="Ajouter un service AWS..."
+            placeholder=$_("domains.packagedOfferings.form.ajouterUnServiceAws")
             on:keydown={(e: any) => e.key === "Enter" && addAwsService()}
           />
         </label>
@@ -743,7 +743,7 @@
           class="btn btn-outline join-item"
           on:click={addAwsService}
           disabled={!newAwsService.trim()}
-          aria-label="Ajouter le service AWS"
+          aria-label=$_("domains.packagedOfferings.form.ajouterLeServiceAws")
         >
           Ajouter
         </button>
@@ -856,7 +856,7 @@
                       : audience;
                   }
                 }}
-                aria-label="Ajouter {audience} au public cible"
+                aria-label=$_("domains.packagedOfferings.form.ajouterAudienceAuPublicCib")
               >
                 {audience}
               </button>
@@ -1137,7 +1137,7 @@
             id="apnSolutionId"
             type="text"
             bind:value={formData.apn.solutionId}
-            placeholder="Ex: S-12345"
+            placeholder=$_("domains.packagedOfferings.form.exS_12345")
           />
         </label>
         <div class="label">
@@ -1202,7 +1202,7 @@
           class="input input-bordered w-full"
           class:input-error={validationErrors.tags}
           bind:value={tagsText}
-          placeholder="Ex: migration, cloud, aws, automatisation"
+          placeholder=$_("domains.packagedOfferings.form.exMigrationCloudAwsAutomat")
         />
         {#if validationErrors.tags}
           <div role="alert" class="mt-2 alert alert-soft alert-error">
@@ -1241,7 +1241,7 @@
       class="btn btn-outline mx-2"
       on:click={handleCancel}
       disabled={loading}
-      aria-label="Annuler"
+      aria-label=$_("domains.packagedOfferings.form.annuler")
     >
       Annuler
     </button>
@@ -1249,7 +1249,7 @@
       type="submit"
       class="btn btn-primary"
       disabled={loading}
-      aria-label={offering ? "Mettre à jour l'offre" : "Créer l'offre"}
+      aria-label={offering ? $_("domains.packagedOfferings.form.mettreJourLOffre") : $_("domains.packagedOfferings.form.crErLOffre")}
     >
       {#if loading}
         <span class="loading loading-spinner loading-sm"></span>

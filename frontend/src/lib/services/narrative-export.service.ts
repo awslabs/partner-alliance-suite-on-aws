@@ -212,7 +212,7 @@ export class NarrativeExportService {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (error) {
-      logger.error("Erreur lors du téléchargement du DOCX:", error);
+      logger.error($_("domains.narratives.general.erreurLorsDuTLChargement_"), error);
       throw error;
     }
   }

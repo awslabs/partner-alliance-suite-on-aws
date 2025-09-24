@@ -117,12 +117,12 @@
 
 {#if loading}
   <div class="flex justify-center items-center min-h-64">
-    <LoadingSpinner size="lg" text="Chargement de l'analyse SWOT..." />
+    <LoadingSpinner size="lg" text=$_("domains.businessPlans.general.chargementDeLAnalyseSwot") />
   </div>
 {:else if enrichedError}
   <EnhancedErrorAlert 
     error={enrichedError}
-    title="Erreur de chargement de l'analyse SWOT"
+    title=$_("domains.businessPlans.general.erreurDeChargementDeLAnal")
     showDetails={true}
     on:retry={handleRetry}
     on:action={handleErrorAction}

@@ -204,35 +204,35 @@ export class I18nPerformanceMonitor {
       thresholdViolations.push(
         `Temps de changement de langue trop élevé: ${summary.averageLanguageSwitchTime.toFixed(2)}ms > ${this.thresholds.maxLanguageSwitchTime}ms`
       );
-      recommendations.push('Optimiser le temps de changement de langue');
+      recommendations.push($_("domains.common.form.optimiserLeTempsDeChangeme"));
     }
 
     if (summary.averageTranslationLoadTime > this.thresholds.maxTranslationLoadTime) {
       thresholdViolations.push(
         `Temps de chargement des traductions trop élevé: ${summary.averageTranslationLoadTime.toFixed(2)}ms > ${this.thresholds.maxTranslationLoadTime}ms`
       );
-      recommendations.push('Optimiser le chargement des traductions');
+      recommendations.push($_("domains.common.form.optimiserLeChargementDesTr"));
     }
 
     if (summary.averageComponentRenderTime > this.thresholds.maxComponentRenderTime) {
       thresholdViolations.push(
         `Temps de rendu des composants trop élevé: ${summary.averageComponentRenderTime.toFixed(2)}ms > ${this.thresholds.maxComponentRenderTime}ms`
       );
-      recommendations.push('Optimiser les composants avec de nombreuses traductions');
+      recommendations.push($_("domains.common.form.optimiserLesComposantsAvec_"));
     }
 
     if (summary.cacheHitRate < this.thresholds.minCacheHitRate) {
       thresholdViolations.push(
         `Taux de hit du cache trop faible: ${summary.cacheHitRate.toFixed(2)}% < ${this.thresholds.minCacheHitRate}%`
       );
-      recommendations.push('Améliorer la stratégie de cache');
+      recommendations.push($_("domains.common.form.amLiorerLaStratGieDeCach"));
     }
 
     if (summary.errorRate > this.thresholds.maxErrorRate) {
       thresholdViolations.push(
         `Taux d\'erreur trop élevé: ${summary.errorRate.toFixed(2)}% > ${this.thresholds.maxErrorRate}%`
       );
-      recommendations.push('Investiguer et corriger les erreurs de traduction');
+      recommendations.push($_("domains.common.form.investiguerEtCorrigerLesEr"));
     }
 
     if (summary.memoryTrend === 'increasing') {
@@ -305,15 +305,15 @@ export class I18nPerformanceMonitor {
     switch (operationType) {
       case 'languageSwitch':
         threshold = this.thresholds.maxLanguageSwitchTime;
-        operationName = 'Changement de langue';
+        operationName = $_("domains.common.form.changementDeLangue");
         break;
       case 'translationLoad':
         threshold = this.thresholds.maxTranslationLoadTime;
-        operationName = 'Chargement des traductions';
+        operationName = $_("domains.common.form.chargementDesTraductions");
         break;
       case 'componentRender':
         threshold = this.thresholds.maxComponentRenderTime;
-        operationName = 'Rendu des composants';
+        operationName = $_("domains.common.form.renduDesComposants");
         break;
       default:
         return;

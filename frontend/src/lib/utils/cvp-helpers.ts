@@ -142,12 +142,12 @@ export function validateCVPNarrativePrerequisites(cvp: CVP | null | undefined,
   }
 
   if (!cvp.title || cvp.title.trim().length === 0) {
-    errors.push("Le titre de la CVP est requis");
+    errors.push($_("domains.cvp.general.leTitreDeLaCvpEstRequis"));
   }
 
   // Vérifier que la CVP est dans un état valide
   if (cvp.status !== 'active' && cvp.status !== 'draft') {
-    errors.push("La CVP doit être active ou en brouillon pour générer un narrative");
+    errors.push($_("domains.cvp.general.laCvpDoitTreActiveOuEnB"));
   }
 
   // Validation de l'analyse Working Backwards
@@ -159,21 +159,21 @@ export function validateCVPNarrativePrerequisites(cvp: CVP | null | undefined,
     }
 
     if (!checkWorkingBackwardsCompleteness(workingBackwards)) {
-      errors.push("L'analyse Working Backwards doit contenir au moins 3 questions avec du contenu substantiel");
+      errors.push($_("domains.cvp.general.lAnalyseWorkingBackwardsDo"));
     }
 
     // Recommandations pour améliorer la qualité
     const questionTypes = new Set(workingBackwards?.postIts.map(p => p.question) || []);
     if (!questionTypes.has('customer')) {
-      errors.push("Il est recommandé de définir le client cible pour un narrative de qualité");
+      errors.push($_("domains.cvp.general.ilEstRecommandDeDFinirLe"));
     }
   }
 
   // Validation de l'offre packagée (si référencée)
   if (cvp.packagedOfferingId && !packagedOffering) {
-    errors.push("L'offre packagée associée à la CVP est introuvable");
+    errors.push($_("domains.cvp.general.lOffrePackagEAssociELaC"));
   } else if (packagedOffering && packagedOffering.status !== 'active') {
-    errors.push("L'offre packagée doit être active pour être incluse dans le narrative");
+    errors.push($_("domains.cvp.general.lOffrePackagEDoitTreActi"));
   }
 
   return {

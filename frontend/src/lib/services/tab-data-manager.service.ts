@@ -160,7 +160,7 @@ export class TabDataManager {
       this.setCachedData(businessPlanId, 'swot', response);
       return response;
     } catch (error) {
-      logger.error('Erreur lors de la récupération des données SWOT', error);
+      logger.error($_("domains.common.general.erreurLorsDeLaRCupRation"), error);
       
       // Si c'est une erreur 404 ou pas de données, retourner un objet vide au lieu de throw
       if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
@@ -306,7 +306,7 @@ export class TabDataManager {
           case 502:
           case 503:
             errorType = 'SERVER_ERROR';
-            message = 'Erreur du serveur, veuillez réessayer plus tard';
+            message = $_("domains.common.general.erreurDuServeurVeuillezRE");
             break;
           default:
             if (error.status >= 500) {
@@ -317,7 +317,7 @@ export class TabDataManager {
         }
       } else if (error.name === 'NetworkError' || error?.message.includes('network')) {
         errorType = 'NETWORK_ERROR';
-        message = 'Erreur de connexion, vérifiez votre connexion internet';
+        message = $_("domains.common.general.erreurDeConnexionVRifiezV");
       }
     }
 

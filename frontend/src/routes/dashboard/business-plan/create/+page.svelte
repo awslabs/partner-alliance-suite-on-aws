@@ -48,7 +48,7 @@
             // Rediriger vers la page de détails du nouveau Business Plan
             goto(`/dashboard/business-plan/${newBusinessPlan.id}`);
         } catch (error) {
-            logger.error("Erreur lors de la création du business plan", error, { title, date });
+            logger.error($_("domains.businessPlans.general.erreurLorsDeLaCrAtionDu_"), error, { title, date });
             isCreating = false;
         }
     };

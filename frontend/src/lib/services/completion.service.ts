@@ -31,10 +31,10 @@ export class CompletionService {
         `/business-plans/${businessPlanId}/completion`
       );
       
-      logger.info('Statut de completion récupéré', { businessPlanId, completionStatus: response.data.completionStatus });
+      logger.info($_("domains.common.general.statutDeCompletionRCupR"), { businessPlanId, completionStatus: response.data.completionStatus });
       return response.data.completionStatus;
     } catch (error) {
-      logger.error('Erreur lors de la récupération du statut de completion', error, { businessPlanId });
+      logger.error($_("domains.common.general.erreurLorsDeLaRCupRation"), error, { businessPlanId });
       throw new Error('Impossible de récupérer le statut de completion');
     }
   }
@@ -47,7 +47,7 @@ export class CompletionService {
       const response = await apiService.get<{ businessPlans: BusinessPlanWithCompletion[] }>('/business-plans/with-completion');
       return response.data.businessPlans;
     } catch (error) {
-      logger.error('Erreur lors de la récupération des Business Plans avec completion', error);
+      logger.error($_("domains.common.general.erreurLorsDeLaRCupRation"), error);
       throw new Error('Impossible de récupérer les Business Plans avec completion');
     }
   }
@@ -60,7 +60,7 @@ export class CompletionService {
       const response = await apiService.get<{ businessPlans: BusinessPlanWithCompletion[] }>('/business-plans');
       return response.data.businessPlans;
     } catch (error) {
-      logger.error('Erreur lors de la récupération des Business Plans sans completion', error);
+      logger.error($_("domains.common.general.erreurLorsDeLaRCupRation"), error);
       throw new Error('Impossible de récupérer les Business Plans');
     }
   }

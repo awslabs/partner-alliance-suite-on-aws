@@ -37,8 +37,7 @@ npm run i18n:find-missing               # Clés manquantes
 npm run i18n:find-hardcoded             # Textes en dur
 
 # 🤖 Scripts d'automatisation (mappings évidents)
-npm run i18n:apply-obvious              # Aperçu 5 mappings (dry-run)
-npm run i18n:apply-obvious:preview      # Aperçu 10 mappings (dry-run)
+npm run i18n:apply-obvious              # Aperçu 10 mappings (dry-run)
 npm run i18n:apply-obvious:apply        # Appliquer 5 mappings (réel)
 npm run i18n:apply-obvious:custom       # Utilisation avec arguments personnalisés
 
@@ -49,16 +48,13 @@ npm run i18n:rollback                   # Annuler les modifications
 ### 💡 Usage des Mappings Évidents
 
 ```bash
-# 1. Aperçu rapide (5 mappings max)
+# 1. Aperçu des mappings évidents (10 mappings max)
 npm run i18n:apply-obvious
 
-# 2. Aperçu étendu (10 mappings max)
-npm run i18n:apply-obvious:preview
-
-# 3. Application réelle (5 mappings max)
+# 2. Application réelle (5 mappings max)
 npm run i18n:apply-obvious:apply
 
-# 4. Usage personnalisé avec arguments
+# 3. Usage personnalisé avec arguments
 npx tsx src/lib/i18n/scripts/apply-obvious-mappings.ts --dry-run --max-mappings 15 --max-files 100
 ```
 

@@ -899,7 +899,7 @@ export const ENTERPRISE_SIZES: { value: EnterpriseSize; label: string; descripti
   { 
     value: '251-5000', 
     label: '251-5000 employés', 
-    description: 'Entreprise de taille intermédiaire' 
+    description: $_("domains.common.general.entrepriseDeTailleIntermDi") 
   },
   { 
     value: '5000+', 
@@ -913,7 +913,7 @@ export const ENTERPRISE_SIZES: { value: EnterpriseSize; label: string; descripti
  */
 export const ENTERPRISE_SECTORS = [
   // Secteurs technologiques
-  'Technologies de l\'information',
+  $_("domains.common.general.technologiesDeLInformation"),
   'Logiciels et services informatiques',
   'Télécommunications',
   'Intelligence artificielle',
@@ -944,7 +944,7 @@ export const ENTERPRISE_SECTORS = [
   'Transport et logistique',
   'Immobilier',
   'Tourisme et hôtellerie',
-  'Commerce de détail',
+  $_("domains.common.general.commerceDeDTail"),
   
   // Secteurs publics et sociaux
   'Santé et médical',

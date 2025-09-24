@@ -212,7 +212,7 @@
                   class="btn btn-sm btn-ghost text-red-500"
                   on:click={() => removeVertical(index)} 
                   disabled={formData.verticals.length <= 1}
-                  aria-label="Supprimer la colonne"
+                  aria-label=$_("domains.dashboard.general.supprimerLaColonne")
                 >
                   <Icon name="trash" className="w-4 h-4" />
                 </button>
@@ -244,7 +244,7 @@
                   class="btn btn-sm btn-ghost text-red-500"
                   on:click={() => removeHorizontal(index)} 
                   disabled={formData.horizontals.length <= 1}
-                  aria-label="Supprimer la ligne"
+                  aria-label=$_("domains.dashboard.general.supprimerLaLigne")
                 >
                   <Icon name="trash" className="w-4 h-4" />
                 </button>

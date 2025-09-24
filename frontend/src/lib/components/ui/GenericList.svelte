@@ -39,7 +39,7 @@
     export let editPath: (item: T) => string;
     export let viewPath: (item: T) => string;
     export let deleteConfirmMessage: (item: T) => string;
-    export let emptyMessage = "Aucun élément trouvé";
+    export let emptyMessage = $_("common.messages.noItems");
     export let actions: ActionConfig[] = [];
 
     // Events
@@ -147,7 +147,7 @@
             <button
                 class="btn btn-sm btn-outline"
                 on:click={handleRefresh}
-                aria-label="Réessayer"
+                aria-label=$_("domains.common.list.rEssayer")
             >
                 <Icon name="arrow-clockwise" size="sm" />
                 Réessayer
@@ -161,7 +161,7 @@
             <button
                 class="btn btn-primary"
                 on:click={handleCreate}
-                aria-label="Créer un nouvel élément"
+                aria-label=$_("domains.common.list.crErUnNouvelLMent")
             >
                 <Icon name="plus" size="sm" />
                 {createButtonText}
@@ -239,8 +239,8 @@
                                                 class="btn btn-sm btn-ghost"
                                                 on:click={() =>
                                                     handleView(item)}
-                                                aria-label="Voir les détails"
-                                                title="Voir"
+                                                aria-label=$_("domains.common.list.voirLesDTails")
+                                                title=$_("domains.common.list.voir")
                                             >
                                                 <Icon name="eye" size="sm" />
                                             </button>
@@ -248,7 +248,7 @@
                                                 class="btn btn-sm btn-ghost"
                                                 on:click={() =>
                                                     handleEdit(item)}
-                                                aria-label="Modifier l'élément"
+                                                aria-label=$_("domains.common.list.modifierLLMent")
                                                 title={$t("common.actions.edit")}
                                             >
                                                 <Icon name="pencil" size="sm" />
@@ -257,7 +257,7 @@
                                                 class="btn btn-sm btn-ghost text-error hover:bg-error hover:text-error-content"
                                                 on:click={() =>
                                                     handleDelete(item)}
-                                                aria-label="Supprimer l'élément"
+                                                aria-label=$_("domains.common.list.supprimerLLMent")
                                                 title={$t(
                                                     "common.actions.delete",
                                                 )}

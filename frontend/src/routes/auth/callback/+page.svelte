@@ -27,8 +27,8 @@
       // Rediriger vers le dashboard
       await goto("/dashboard");
     } catch (err: any) {
-      logger.error("Erreur lors du callback d'authentification", err);
-      error = err.message || "Erreur lors de l'authentification";
+      logger.error($_("domains.auth.general.erreurLorsDuCallbackDAuth"), err);
+      error = err.message || $_("domains.auth.general.erreurLorsDeLAuthentificat");
       loading = false;
     }
   });
@@ -72,7 +72,7 @@
                     type="button"
                     class="bg-red-50 px-2 py-1.5 rounded-md text-sm font-medium text-red-800 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-red-50 focus:ring-red-600"
                     on:click={() => goto("/login")}
-                    aria-label="Retour à la connexion"
+                    aria-label=$_("domains.auth.general.retourLaConnexion")
                   >
                     Retour à la connexion
                   </button>

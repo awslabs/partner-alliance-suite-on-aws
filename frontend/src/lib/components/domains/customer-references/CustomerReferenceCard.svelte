@@ -77,7 +77,7 @@
       {#if reference.logoUrl}
         <img
           src={reference.logoUrl}
-          alt="{reference.clientName} logo"
+          alt=$_("domains.customerReferences.card.referenceClientnameLogo")
           width="24"
           height="24"
         />
@@ -235,7 +235,7 @@
       <button
         class="btn btn-sm btn-outline btn-primary"
         on:click={handleEdit}
-        aria-label="Modifier la référence client"
+        aria-label=$_("domains.customerReferences.card.modifierLaRFRenceClient")
       >
         <Icon name="edit" />
         Modifier
@@ -244,7 +244,7 @@
       <button
         class="btn btn-sm btn-outline btn-error"
         on:click={handleDelete}
-        aria-label="Supprimer la référence client"
+        aria-label=$_("domains.customerReferences.card.supprimerLaRFRenceClient")
       >
         <Icon name="trash" />
         Supprimer

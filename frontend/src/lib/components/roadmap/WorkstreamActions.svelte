@@ -51,7 +51,7 @@
         data-tip={translate("actions.supprimerLeChantier")}
       >
         <button
-          aria-label="Supprimer le chantier"
+          aria-label=$_("domains.common.actions.supprimerLeChantier")
           class="btn btn-ghost btn-sm join-item hover:bg-red-50 hover:text-red-600 shadow-none transition-all duration-200"
           on:click={handleDeleteWorkstream}
           type="button"
@@ -66,7 +66,7 @@
         data-tip={translate("common.actions.edit")}
       >
         <button
-          aria-label="Modifier le chantier"
+          aria-label=$_("domains.common.actions.modifierLeChantier")
           class="btn btn-ghost btn-sm join-item hover:bg-gray-50 hover:text-gray-600 shadow-none transition-all duration-200"
           on:click={handleEditWorkstream}
           type="button"
@@ -81,7 +81,7 @@
         data-tip={translate("common.ajouterUneActivite")}
       >
         <button
-          aria-label="Ajouter une activité"
+          aria-label=$_("domains.common.actions.ajouterUneActivit")
           class="btn btn-ghost btn-sm join-item hover:bg-indigo-50 hover:text-indigo-600 shadow-none transition-all duration-200"
           on:click={handleAddActivity}
           type="button"
@@ -95,7 +95,7 @@
         data-tip={translate("actions.ajouterUnJalon")}
       >
         <button
-          aria-label="Ajouter un jalon"
+          aria-label=$_("domains.common.actions.ajouterUnJalon")
           class="btn btn-ghost btn-sm join-item hover:bg-green-50 hover:text-green-600 shadow-none transition-all duration-200"
           on:click={handleAddMilestone}
           type="button"

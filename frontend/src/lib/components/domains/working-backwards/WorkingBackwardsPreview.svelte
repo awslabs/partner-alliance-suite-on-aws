@@ -72,7 +72,7 @@
       }
     } catch (error) {
       logger.error("Error occurred");
-      alert("Erreur lors de la suppression de l'analyse. Veuillez réessayer.");
+      alert($_("domains.workingBackwards.general.erreurLorsDeLaSuppression_"));
     } finally {
       deleting = false;
     }
@@ -129,7 +129,7 @@
             Modifier
           </a>
           <button
-            aria-label="Supprimer l'analyse"
+            aria-label=$_("domains.workingBackwards.general.supprimerLAnalyse")
             class="btn btn-sm btn-error"
             on:click={handleDelete}
             disabled={deleting}

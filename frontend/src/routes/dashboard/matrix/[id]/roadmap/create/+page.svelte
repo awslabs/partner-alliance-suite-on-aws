@@ -29,8 +29,8 @@
 
   // Données du formulaire
   let formData = {
-    startQuarter: "Q1 2024",
-    endQuarter: "Q4 2024",
+    startQuarter: $_("domains.dashboard.general.q1_2024"),
+    endQuarter: $_("domains.dashboard.general.q4_2024"),
   };
 
   // Charger la matrice
@@ -151,7 +151,7 @@
       <button
         class="btn btn-outline"
         on:click={loadMatrix}
-        aria-label="Recharger la matrice"
+        aria-label=$_("domains.dashboard.general.rechargerLaMatrice")
       >
         <Icon name="arrow-clockwise" size="sm" />
         Réessayer
@@ -159,7 +159,7 @@
       <button
         class="btn btn-ghost"
         on:click={handleCancel}
-        aria-label="Annuler"
+        aria-label=$_("domains.dashboard.general.annuler")
       >
         <Icon name="arrow-left" size="sm" />
         Retour
@@ -167,7 +167,7 @@
     </div>
   {:else if matrix}
     <PageHeader
-      title="Nouvelle roadmap"
+      title=$_("domains.dashboard.general.nouvelleRoadmap")
       subtitle={matrix.name}
       {actions}
       {breadcrumbItems}
@@ -187,7 +187,7 @@
                 type="text"
                 class="input input-bordered"
                 bind:value={formData.startQuarter}
-                placeholder="Q1 2024"
+                placeholder=$_("domains.dashboard.general.q1_2024")
               />
             </div>
             <div class="form-control">
@@ -199,7 +199,7 @@
                 type="text"
                 class="input input-bordered"
                 bind:value={formData.endQuarter}
-                placeholder="Q4 2024"
+                placeholder=$_("domains.dashboard.general.q4_2024")
               />
             </div>
           </div>

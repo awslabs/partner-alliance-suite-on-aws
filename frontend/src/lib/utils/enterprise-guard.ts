@@ -97,7 +97,7 @@ export class EnterpriseGuard {
 
     const configUrl = `/dashboard/enterprise/setup${params.toString() ? '?' + params.toString() : ''}`;
 
-    logger.debug('Redirection vers la configuration d\'entreprise:', { configUrl, returnUrl, message });
+    logger.debug($_("domains.common.general.redirectionVersLaConfigurat"), { configUrl, returnUrl, message });
 
     await goto(configUrl);
   }
@@ -152,7 +152,7 @@ export class EnterpriseGuard {
         if (this.isValidReturnUrl(returnUrl)) {
           await goto(returnUrl);
         } else {
-          logger.warn('URL de retour invalide, redirection vers le dashboard:', { returnUrl });
+          logger.warn($_("domains.common.general.urlDeRetourInvalideRedirec"), { returnUrl });
           await goto('/dashboard');
         }
         return true;

@@ -400,10 +400,10 @@
           <span>Chantiers</span>
           {#if !readonly}
             <button
-              aria-label="Ajouter un chantier"
+              aria-label=$_("domains.common.general.ajouterUnChantier")
               class="btn btn-ghost btn-xs opacity-50 hover:opacity-100"
               on:click={() => (showAddWorkstream = true)}
-              title="Ajouter un chantier"
+              title=$_("domains.common.general.ajouterUnChantier")
             >
               <Icon name="plus" />
             </button>
@@ -710,7 +710,7 @@
             </div>
             <div class="flex gap-1">
               <button
-                aria-label="Confirmer l'ajout du chantier"
+                aria-label=$_("domains.common.general.confirmerLAjoutDuChantier")
                 class="btn btn-ghost btn-xs btn-success"
                 on:click={addWorkstream}
                 disabled={!newWorkstreamName.trim()}
@@ -718,7 +718,7 @@
                 <Icon name="check-circle" />
               </button>
               <button
-                aria-label="Annuler l'ajout du chantier"
+                aria-label=$_("domains.common.general.annulerLAjoutDuChantier")
                 class="btn btn-ghost btn-xs"
                 on:click={() => {
                   showAddWorkstream = false;

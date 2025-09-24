@@ -89,7 +89,7 @@
 
       // Gérer la redirection de retour si applicable
       if (returnUrl) {
-        logger.debug("Redirection vers l'URL de retour:", { returnUrl });
+        logger.debug($_("domains.dashboard.general.redirectionVersLUrlDeReto"), { returnUrl });
         await enterpriseGuard.handleReturnRedirect();
         return;
       }

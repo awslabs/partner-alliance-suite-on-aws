@@ -316,7 +316,7 @@
       .resetVerticalVotes(matrix.id, index)
       .catch((error: any) => {
         console.error(
-          "Erreur lors de la réinitialisation des votes de la colonne:",
+          $_("domains.solutionMatrix.form.erreurLorsDeLaRInitialisa"),
           error,
         );
       });
@@ -332,7 +332,7 @@
       .resetHorizontalVotes(matrix.id, index)
       .catch((error: any) => {
         console.error(
-          "Erreur lors de la réinitialisation des votes de la ligne:",
+          $_("domains.solutionMatrix.form.erreurLorsDeLaRInitialisa"),
           error,
         );
       });

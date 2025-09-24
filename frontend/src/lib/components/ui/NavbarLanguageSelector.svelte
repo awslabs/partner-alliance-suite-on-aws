@@ -71,7 +71,7 @@
     {#each languages as language}
       <li>
         <button
-          aria-label="Changer la langue vers {language.name}"
+          aria-label=$_("domains.common.navigation.changerLaLangueVersLanguag")
           class="flex items-center gap-3 text-left w-full hover:bg-gray-100 rounded-md p-2 transition-colors"
           class:bg-blue-50={$locale === language.code}
           class:text-blue-700={$locale === language.code}

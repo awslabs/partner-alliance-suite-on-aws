@@ -140,12 +140,12 @@
   $: extraActions = matrix ? [
     {
       icon: 'download',
-      tooltip: 'Exporter la matrice en PPTX',
+      tooltip: $_("domains.businessPlans.general.exporterLaMatriceEnPptx"),
       onClick: handleMatrixExport,
       loading: exportLoading,
       colorClass: 'text-blue-500',
       hoverClass: 'hover:bg-blue-50 hover:text-blue-600',
-      ariaLabel: 'Exporter la matrice en PPTX',
+      ariaLabel: $_("domains.businessPlans.general.exporterLaMatriceEnPptx"),
       testId: 'matrix-export-action'
     }
   ] as ExtraActionConfig[] : [];

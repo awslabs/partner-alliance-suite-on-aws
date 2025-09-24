@@ -185,7 +185,7 @@ export class TranslationValidationService {
         });
       }),
       new Promise<void>((_, reject) => 
-        setTimeout(() => reject(new Error('Timeout de validation')), timeout)
+        setTimeout(() => reject(new Error($_("domains.common.general.timeoutDeValidation"))), timeout)
       )
     ]);
 

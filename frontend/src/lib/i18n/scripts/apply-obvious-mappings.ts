@@ -34,6 +34,7 @@ export class ObviousMappingService {
     maxMappings?: number;
     maxFiles?: number;
     sourceDir?: string;
+    useHardcodedDetector?: boolean;
   } = {}): Promise<void> {
     const maxMappings = options.maxMappings || 5;
     const maxFiles = options.maxFiles || 50;
@@ -41,10 +42,18 @@ export class ObviousMappingService {
 
     console.log('🎯 Application des mappings évidents...');
     console.log(`📊 Limites: ${maxMappings} mappings, ${maxFiles} fichiers max`);
+    console.log(`🔧 Mode: ${options.useHardcodedDetector ? 'Détecteur intelligent' : 'Patterns prédéfinis'}`);
 
     try {
-      // Utiliser une approche limitée et sécurisée
-      const mappings = await this.findLimitedObviousMappings(sourceDir, maxFiles, maxMappings);
+      let mappings: SimpleMapping[];
+      
+      if (options.useHardcodedDetector) {
+        // Utiliser le détecteur de textes en dur pour plus de précision
+        mappings = await this.findMappingsFromHardcodedDetector(sourceDir, maxMappings);
+      } else {
+        // Utiliser une approche limitée et sécurisée avec patterns prédéfinis
+        mappings = await this.findLimitedObviousMappings(sourceDir, maxFiles, maxMappings);
+      }
 
       console.log(`\n📋 Mappings évidents trouvés: ${mappings.length}`);
       
@@ -100,8 +109,9 @@ export class ObviousMappingService {
   ): Promise<SimpleMapping[]> {
     const mappings: SimpleMapping[] = [];
     
-    // Patterns évidents prédéfinis
+    // Patterns évidents prédéfinis (étendus)
     const obviousPatterns = [
+      // Actions communes
       { text: 'Créer', key: 'common.actions.create', translations: { fr: 'Créer', en: 'Create' } },
       { text: 'Modifier', key: 'common.actions.edit', translations: { fr: 'Modifier', en: 'Edit' } },
       { text: 'Supprimer', key: 'common.actions.delete', translations: { fr: 'Supprimer', en: 'Delete' } },
@@ -111,12 +121,42 @@ export class ObviousMappingService {
       { text: 'Fermer', key: 'common.actions.close', translations: { fr: 'Fermer', en: 'Close' } },
       { text: 'Ouvrir', key: 'common.actions.open', translations: { fr: 'Ouvrir', en: 'Open' } },
       { text: 'Ajouter', key: 'common.actions.add', translations: { fr: 'Ajouter', en: 'Add' } },
+      { text: 'Valider', key: 'common.actions.validate', translations: { fr: 'Valider', en: 'Validate' } },
+      { text: 'Confirmer', key: 'common.actions.confirm', translations: { fr: 'Confirmer', en: 'Confirm' } },
+      { text: 'Exporter', key: 'common.actions.export', translations: { fr: 'Exporter', en: 'Export' } },
+      { text: 'Importer', key: 'common.actions.import', translations: { fr: 'Importer', en: 'Import' } },
+      
+      // États
       { text: 'Chargement...', key: 'common.states.loading', translations: { fr: 'Chargement...', en: 'Loading...' } },
+      { text: 'Chargement', key: 'common.states.loading', translations: { fr: 'Chargement', en: 'Loading' } },
       { text: 'Erreur', key: 'common.states.error', translations: { fr: 'Erreur', en: 'Error' } },
       { text: 'Succès', key: 'common.states.success', translations: { fr: 'Succès', en: 'Success' } },
+      { text: 'En cours...', key: 'common.states.inProgress', translations: { fr: 'En cours...', en: 'In progress...' } },
+      
+      // Labels communs
       { text: 'Titre', key: 'common.labels.title', translations: { fr: 'Titre', en: 'Title' } },
       { text: 'Description', key: 'common.labels.description', translations: { fr: 'Description', en: 'Description' } },
-      { text: 'Nom', key: 'common.labels.name', translations: { fr: 'Nom', en: 'Name' } }
+      { text: 'Nom', key: 'common.labels.name', translations: { fr: 'Nom', en: 'Name' } },
+      { text: 'Email', key: 'common.labels.email', translations: { fr: 'Email', en: 'Email' } },
+      { text: 'Date', key: 'common.labels.date', translations: { fr: 'Date', en: 'Date' } },
+      { text: 'Statut', key: 'common.labels.status', translations: { fr: 'Statut', en: 'Status' } },
+      
+      // Messages communs
+      { text: 'Aucun résultat trouvé', key: 'common.messages.noResults', translations: { fr: 'Aucun résultat trouvé', en: 'No results found' } },
+      { text: 'Aucun élément trouvé', key: 'common.messages.noItems', translations: { fr: 'Aucun élément trouvé', en: 'No items found' } },
+      { text: 'Opération réussie', key: 'common.messages.success', translations: { fr: 'Opération réussie', en: 'Operation successful' } },
+      { text: 'Une erreur est survenue', key: 'common.messages.error', translations: { fr: 'Une erreur est survenue', en: 'An error occurred' } },
+      { text: 'Êtes-vous sûr ?', key: 'common.messages.confirmAction', translations: { fr: 'Êtes-vous sûr ?', en: 'Are you sure?' } },
+      
+      // Navigation
+      { text: 'Suivant', key: 'common.navigation.next', translations: { fr: 'Suivant', en: 'Next' } },
+      { text: 'Précédent', key: 'common.navigation.previous', translations: { fr: 'Précédent', en: 'Previous' } },
+      { text: 'Accueil', key: 'common.navigation.home', translations: { fr: 'Accueil', en: 'Home' } },
+      
+      // Placeholders communs
+      { text: 'Rechercher...', key: 'common.placeholders.search', translations: { fr: 'Rechercher...', en: 'Search...' } },
+      { text: 'Saisissez...', key: 'common.placeholders.enter', translations: { fr: 'Saisissez...', en: 'Enter...' } },
+      { text: 'Sélectionnez...', key: 'common.placeholders.select', translations: { fr: 'Sélectionnez...', en: 'Select...' } }
     ];
 
     console.log(`🔍 Recherche dans les fichiers .svelte (max ${maxFiles})...`);
@@ -315,6 +355,129 @@ export class ObviousMappingService {
   }
 
   /**
+   * Trouve les mappings en utilisant le détecteur de textes en dur
+   */
+  private async findMappingsFromHardcodedDetector(
+    sourceDir: string,
+    maxMappings: number
+  ): Promise<SimpleMapping[]> {
+    console.log('🔍 Utilisation du détecteur de textes en dur...');
+    console.log(`🎯 Limite demandée: ${maxMappings} mappings`);
+    
+    // Importer dynamiquement le détecteur
+    const { HardcodedTextDetector } = await import('./find-hardcoded.js');
+    const detector = new HardcodedTextDetector();
+    
+    // Détecter les textes en dur avec confiance élevée
+    const hardcodedTexts = await detector.findHardcodedTexts({
+      sourceDir,
+      validateOnly: true,
+      minConfidence: 0.8, // Confiance élevée pour les mappings automatiques
+      maxResults: maxMappings * 3 // Chercher un peu plus pour avoir du choix
+    });
+    
+    console.log(`📊 Textes détectés: ${hardcodedTexts.length}`);
+    console.log(`✂️ Limitation à: ${Math.min(hardcodedTexts.length, maxMappings)} mappings`);
+    
+    const mappings: SimpleMapping[] = [];
+    
+    // Convertir les textes détectés en mappings simples
+    for (const hardcoded of hardcodedTexts.slice(0, maxMappings)) {
+      // Générer des traductions basiques
+      const translations = {
+        fr: hardcoded.text,
+        en: this.translateToEnglish(hardcoded.text)
+      };
+      
+      mappings.push({
+        text: hardcoded.text,
+        key: hardcoded.suggestedKey,
+        file: hardcoded.file,
+        line: hardcoded.line,
+        translations
+      });
+    }
+    
+    return mappings;
+  }
+
+  /**
+   * Traduction basique vers l'anglais
+   */
+  private translateToEnglish(text: string): string {
+    const translations: Record<string, string> = {
+      // Actions
+      'Créer': 'Create',
+      'Modifier': 'Edit',
+      'Supprimer': 'Delete',
+      'Sauvegarder': 'Save',
+      'Annuler': 'Cancel',
+      'Retour': 'Back',
+      'Fermer': 'Close',
+      'Ouvrir': 'Open',
+      'Ajouter': 'Add',
+      'Valider': 'Validate',
+      'Confirmer': 'Confirm',
+      'Exporter': 'Export',
+      'Importer': 'Import',
+      
+      // États
+      'Chargement': 'Loading',
+      'Chargement...': 'Loading...',
+      'Erreur': 'Error',
+      'Succès': 'Success',
+      'En cours': 'In progress',
+      'En cours...': 'In progress...',
+      
+      // Labels
+      'Titre': 'Title',
+      'Description': 'Description',
+      'Nom': 'Name',
+      'Email': 'Email',
+      'Date': 'Date',
+      'Statut': 'Status',
+      
+      // Messages
+      'Aucun résultat trouvé': 'No results found',
+      'Aucun élément trouvé': 'No items found',
+      'Opération réussie': 'Operation successful',
+      'Une erreur est survenue': 'An error occurred',
+      'Êtes-vous sûr ?': 'Are you sure?',
+      
+      // Navigation
+      'Suivant': 'Next',
+      'Précédent': 'Previous',
+      'Accueil': 'Home',
+      
+      // Placeholders
+      'Rechercher...': 'Search...',
+      'Saisissez...': 'Enter...',
+      'Sélectionnez...': 'Select...'
+    };
+
+    // Traduction directe si disponible
+    if (translations[text]) {
+      return translations[text];
+    }
+    
+    // Traductions par patterns
+    if (text.includes('Aucun') && text.includes('trouvé')) {
+      return text.replace('Aucun', 'No').replace('trouvé', 'found');
+    }
+    
+    if (text.includes('Êtes-vous sûr')) {
+      return 'Are you sure?';
+    }
+    
+    if (text.endsWith('...')) {
+      return text.slice(0, -3) + '...';
+    }
+    
+    // Fallback : retourner le texte original
+    return text;
+  }
+
+  /**
    * Crée une promesse de timeout
    */
   private createTimeout(ms: number, message: string): Promise<never> {
@@ -334,6 +497,7 @@ program
   .option('--max-files <number>', 'Nombre maximum de fichiers à analyser', '50')
   .option('--source-dir <dir>', 'Répertoire source à scanner', 'src')
   .option('--dry-run', 'Afficher un aperçu sans appliquer les changements')
+  .option('--use-detector', 'Utiliser le détecteur de textes en dur pour plus de précision')
   .action(async (options) => {
     try {
       const service = new ObviousMappingService();
@@ -342,7 +506,8 @@ program
         maxMappings: parseInt(options.maxMappings),
         maxFiles: parseInt(options.maxFiles),
         sourceDir: options.sourceDir,
-        dryRun: options.dryRun
+        dryRun: options.dryRun,
+        useHardcodedDetector: options.useDetector
       });
       
       console.log('\n✅ Script terminé avec succès');

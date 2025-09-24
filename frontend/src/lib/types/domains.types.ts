@@ -177,11 +177,11 @@ export type PackagedOfferingStatus =
  */
 export const PACKAGED_OFFERING_STATUSES = [
   { value: 'draft', label: 'Brouillon', color: 'gray', description: 'En cours de création/modification' },
-  { value: 'review', label: 'En révision', color: 'yellow', description: 'Prêt pour validation' },
-  { value: 'active', label: 'Actif', color: 'green', description: 'Disponible pour les clients' },
+  { value: 'review', label: 'En révision', color: 'yellow', description: $_("domains.common.general.prTPourValidation") },
+  { value: 'active', label: 'Actif', color: 'green', description: $_("domains.common.general.disponiblePourLesClients") },
   { value: 'inactive', label: 'Inactif', color: 'orange', description: 'Temporairement indisponible' },
-  { value: 'deprecated', label: 'Déprécié', color: 'red', description: 'Remplacé par une nouvelle version' },
-  { value: 'archived', label: 'Archivé', color: 'gray', description: 'Conservé pour historique' }
+  { value: 'deprecated', label: 'Déprécié', color: 'red', description: $_("domains.common.general.remplacParUneNouvelleVersi") },
+  { value: 'archived', label: 'Archivé', color: 'gray', description: $_("domains.common.general.conservPourHistorique") }
 ] as const;
 
 export interface PackagedOffering extends BaseEntity {
@@ -241,7 +241,7 @@ export const PACKAGED_OFFERING_CATEGORIES = [
   { value: 'networking', label: 'Réseau' },
   { value: 'monitoring', label: 'Surveillance & Monitoring' },
   { value: 'backup-dr', label: 'Sauvegarde & Reprise d\'activité' },
-  { value: 'cost-optimization', label: 'Optimisation des coûts' },
+  { value: 'cost-optimization', label: $_("domains.common.general.optimisationDesCoTs") },
   { value: 'compliance', label: 'Conformité & Gouvernance' },
   { value: 'training', label: 'Formation & Accompagnement' }
 ] as const;
@@ -373,13 +373,13 @@ export const APN_DESIGNATION_STATUSES: {
     value: 'en cours', 
     label: 'En cours', 
     color: 'blue', 
-    description: 'Désignation en cours de passage' 
+    description: $_("domains.common.general.dSignationEnCoursDePassag") 
   },
   { 
     value: 'soumise', 
     label: 'Soumise', 
     color: 'yellow', 
-    description: 'Soumise pour validation AWS' 
+    description: $_("domains.common.general.soumisePourValidationAws") 
   },
   { 
     value: 'passée', 
@@ -557,7 +557,7 @@ export interface CVP extends BaseEntity {
  * Constantes pour les statuts de CVP
  */
 export const CVP_STATUSES = [
-  { value: 'draft', label: 'Brouillon', color: 'gray', description: 'En cours de création' },
+  { value: 'draft', label: 'Brouillon', color: 'gray', description: $_("domains.common.general.enCoursDeCrAtion") },
   { value: 'active', label: 'Actif', color: 'green', description: 'CVP active et utilisable' },
   { value: 'inactive', label: 'Inactif', color: 'orange', description: 'CVP temporairement désactivée' },
   { value: 'archived', label: 'Archivé', color: 'red', description: 'CVP archivée' }
@@ -645,9 +645,9 @@ export interface WorkingBackwardsAnalysis extends BaseEntity {
 export const WORKING_BACKWARDS_QUESTIONS = [
   {
     value: 'customer',
-    label: 'Qui est le client?',
+    label: $_("domains.common.general.quiEstLeClient"),
     order: 1,
-    description: 'Identification du client cible'
+    description: $_("domains.common.general.identificationDuClientCible")
   },
   {
     value: 'problem',
@@ -657,21 +657,21 @@ export const WORKING_BACKWARDS_QUESTIONS = [
   },
   {
     value: 'big_idea',
-    label: 'Quelle est la grande idée ?',
+    label: $_("domains.common.general.quelleEstLaGrandeIdE"),
     order: 3,
     description: 'Idée principale'
   },
   {
     value: 'validation',
-    label: 'Comment est-ce que l\'on sait ce que veut le client ?',
+    label: $_("domains.common.general.commentEstCeQueLOnSaitC"),
     order: 4,
-    description: 'Méthodes de validation des besoins client'
+    description: $_("domains.common.general.mThodesDeValidationDesBes")
   },
   {
     value: 'experience',
     label: 'A quoi ressemble l\'expérience',
     order: 5,
-    description: 'Description de l\'expérience utilisateur'
+    description: $_("domains.common.general.descriptionDeLExpRienceUt")
   }
 ] as const;
 

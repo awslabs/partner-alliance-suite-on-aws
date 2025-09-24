@@ -29,7 +29,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.getPaginated<APNDesignation>(this.endpoint, params);
     } catch (error) {
-      logger.error('Erreur lors de la récupération des désignations APN', error);
+      logger.error($_("domains.apnDesignations.general.erreurLorsDeLaRCupRation"), error);
       throw error;
     }
   }
@@ -56,7 +56,7 @@ export class ApnDesignationsService {
 
       return await apiService.post<APNDesignation>(this.endpoint, data);
     } catch (error) {
-      logger.error('Erreur lors de la création de la désignation APN', error);
+      logger.error($_("domains.apnDesignations.general.erreurLorsDeLaCrAtionDe_"), error);
       throw error;
     }
   }
@@ -103,7 +103,7 @@ export class ApnDesignationsService {
 
       return await apiService.getPaginated<APNDesignation>(this.endpoint, params);
     } catch (error) {
-      logger.error('Erreur lors de la recherche des désignations APN', error);
+      logger.error($_("domains.apnDesignations.general.erreurLorsDeLaRechercheDe"), error);
       throw error;
     }
   }
@@ -122,7 +122,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.get<any>(`${this.endpoint}/stats`);
     } catch (error) {
-      logger.error('Erreur lors de la récupération des statistiques des désignations APN', error);
+      logger.error($_("domains.apnDesignations.general.erreurLorsDeLaRCupRation"), error);
       throw error;
     }
   }
@@ -138,7 +138,7 @@ export class ApnDesignationsService {
     try {
       return await apiService.get<any>(`${this.endpoint}/metadata`);
     } catch (error) {
-      logger.error('Erreur lors de la récupération des métadonnées des désignations APN', error);
+      logger.error($_("domains.apnDesignations.general.erreurLorsDeLaRCupRation"), error);
       throw error;
     }
   }

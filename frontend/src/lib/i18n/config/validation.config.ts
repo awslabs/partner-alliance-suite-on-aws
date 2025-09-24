@@ -208,23 +208,23 @@ export function validateConfig(config: ValidationConfig): string[] {
   
   // Valider les seuils
   if (config.thresholds.minCompleteness < 0 || config.thresholds.minCompleteness > 100) {
-    errors.push('Le seuil de complétude doit être entre 0 et 100');
+    errors.push($_("domains.common.general.leSeuilDeComplTudeDoitTr"));
   }
   
   if (config.thresholds.maxMissingKeys < 0) {
-    errors.push('Le nombre maximum de clés manquantes doit être positif');
+    errors.push($_("domains.common.general.leNombreMaximumDeClSManq"));
   }
   
   if (config.thresholds.maxOrphanedKeys < 0) {
-    errors.push('Le nombre maximum de clés orphelines doit être positif');
+    errors.push($_("domains.common.general.leNombreMaximumDeClSOrph"));
   }
   
   if (config.thresholds.maxLoadTime <= 0) {
-    errors.push('Le temps maximum de chargement doit être positif');
+    errors.push($_("domains.common.general.leTempsMaximumDeChargement"));
   }
   
   if (config.thresholds.maxSwitchTime <= 0) {
-    errors.push('Le temps maximum de changement doit être positif');
+    errors.push($_("domains.common.general.leTempsMaximumDeChangement"));
   }
   
   // Valider les formats de rapport

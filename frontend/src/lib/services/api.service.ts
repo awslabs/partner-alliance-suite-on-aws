@@ -114,8 +114,8 @@ export class ApiService {
             logger.warn("Warning");
             logger.info("Info");
             logger.debug("Debug info");
-            logger.debug('2. Exécuter le script test-api.ps1');
-            logger.debug('3. Utiliser testAuthService.testDirectAuth() dans la console');
+            logger.debug($_("domains.common.general.2ExCuterLeScriptTestApi_"));
+            logger.debug($_("domains.common.general.3UtiliserTestauthserviceTes"));
           }
         } catch (error) {
           logger.error("Error occurred", error);

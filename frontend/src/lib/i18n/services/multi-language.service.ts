@@ -374,12 +374,12 @@ export class MultiLanguageService {
     // Vérifier les métriques
     if (metrics.fallbacksUsed / Math.max(1, metrics.totalTranslations) > 0.1) {
       services.fallbacks = 'warning';
-      recommendations.push('Taux de fallback élevé - vérifier les traductions manquantes');
+      recommendations.push($_("domains.common.general.tauxDeFallbackLevVRifier_"));
     }
 
     if (metrics.languageChangeTime > 1000) {
       services.core = 'warning';
-      recommendations.push('Temps de changement de langue élevé - optimiser les performances');
+      recommendations.push($_("domains.common.general.tempsDeChangementDeLangue_"));
     }
 
     // Déterminer la santé globale

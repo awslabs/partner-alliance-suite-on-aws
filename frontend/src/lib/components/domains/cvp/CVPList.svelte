@@ -160,7 +160,7 @@
       console.error('Erreur lors de la suppression:', error);
       alert(
         $_("domains.cvp.messages.deleteError") ||
-          "Erreur lors de la suppression de la CVP.",
+          $_("domains.cvp.list.erreurLorsDeLaSuppression_"),
       );
     }
   }
@@ -324,7 +324,7 @@
                       class="btn btn-ghost btn-xs"
                       on:click={() => handleEdit(cvp)}
                       title={$_("common.actions.edit")}
-                      aria-label="Modifier {cvp.title}"
+                      aria-label=$_("domains.cvp.list.modifierCvpTitle")
                     >
                       <Icon name="pencil" size="sm" />
                     </button>
@@ -332,7 +332,7 @@
                       class="btn btn-ghost btn-xs text-error"
                       on:click={() => handleDelete(cvp)}
                       title={$_("common.actions.delete")}
-                      aria-label="Supprimer {cvp.title}"
+                      aria-label=$_("domains.cvp.list.supprimerCvpTitle")
                     >
                       <Icon name="trash" size="sm" />
                     </button>

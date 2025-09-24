@@ -85,7 +85,7 @@
 
     } catch (error) {
       console.error('❌ Erreur lors de l\'export roadmap PPTX:', error);
-      alert('Erreur lors de l\'export. Veuillez réessayer.');
+      alert($_("domains.businessPlans.general.erreurLorsDeLExportVeuill"));
     } finally {
       exportLoading = false;
     }

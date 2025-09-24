@@ -359,7 +359,7 @@ export class TranslationManager {
       'Supprimer': 'Delete',
       'Sauvegarder': 'Save',
       'Annuler': 'Cancel',
-      'Confirmer': 'Confirm',
+      $_("domains.common.general.confirmer"): 'Confirm',
       'Retour': 'Back',
       'Suivant': 'Next',
       'Précédent': 'Previous',
@@ -383,7 +383,7 @@ export class TranslationManager {
 
       // Navigation
       'Accueil': 'Home',
-      'Tableau de bord': 'Dashboard',
+      $_("domains.common.general.tableauDeBord"): 'Dashboard',
       'Paramètres': 'Settings',
       'Profil': 'Profile',
       'Aide': 'Help'

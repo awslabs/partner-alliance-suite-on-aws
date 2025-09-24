@@ -40,7 +40,7 @@
     bind:value={text}
     on:keydown={handleKeydown}
     on:click|stopPropagation
-    placeholder="Décrivez l'élément..."
+    placeholder=$_("domains.solutionMatrix.form.dCrivezLLMent")
     class="p-2 text-sm border border-gray-300 rounded resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
     rows="4"
   ></textarea>

@@ -157,7 +157,7 @@ export class KeySyncService {
       switch (prefix) {
         case 'states':
           category = 'states';
-          context = 'États et messages de statut';
+          context = $_("domains.common.general.tatsEtMessagesDeStatut");
           break;
         case 'navigation':
           category = 'navigation';
@@ -337,7 +337,7 @@ export class KeySyncService {
       'Supprimer': 'Delete',
       'Sauvegarder': 'Save',
       'Annuler': 'Cancel',
-      'Confirmer': 'Confirm',
+      $_("domains.common.general.confirmer"): 'Confirm',
       'Retour': 'Back',
       'Suivant': 'Next',
       'Précédent': 'Previous',
@@ -449,7 +449,7 @@ export class KeySyncService {
       const validation = await this.validateKeyStructure();
 
       const report = [
-        '# Rapport de Synchronisation des Clés i18n',
+        $_("domains.common.general.rapportDeSynchronisationDes"),
         '',
         `**Date:** ${new Date().toLocaleString('fr-FR')}`,
         `**Fichier source:** ${this.tempI18nPath}`,

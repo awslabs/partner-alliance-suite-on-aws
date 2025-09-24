@@ -186,7 +186,7 @@ export class BedrockService {
       id: 'anthropic.claude-3-haiku-20240307-v1:0',
       name: 'Claude 3 Haiku',
       provider: 'Anthropic',
-      description: 'Modèle rapide et efficace pour les tâches courantes',
+      description: $_("domains.common.general.modLeRapideEtEfficacePour"),
       maxTokens: 4096,
       supportsStreaming: true
     };

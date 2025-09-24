@@ -209,7 +209,7 @@
         <button
           class="btn btn-sm btn-outline"
           on:click={() => dispatch("refresh")}
-          aria-label="Actualiser la liste"
+          aria-label=$_("domains.packagedOfferings.list.actualiserLaListe")
         >
           Réessayer
         </button>
@@ -357,7 +357,7 @@
                       href="/dashboard/packaged-offerings/{offering.id}/edit"
                       class="btn btn-ghost btn-xs"
                       title={$t("common.actions.edit")}
-                      aria-label="Modifier {offering.name}"
+                      aria-label=$_("domains.packagedOfferings.list.modifierOfferingName")
                     >
                       <Icon name="pencil" size="sm" />
                     </a>
@@ -365,7 +365,7 @@
                       class="btn btn-ghost btn-xs text-error"
                       on:click={() => handleDelete(offering)}
                       title={$t("common.actions.delete")}
-                      aria-label="Supprimer {offering.name}"
+                      aria-label=$_("domains.packagedOfferings.list.supprimerOfferingName")
                     >
                       <Icon name="trash" size="sm" />
                     </button>
@@ -410,14 +410,14 @@
         <button
           class="btn btn-outline"
           on:click={cancelDelete}
-          aria-label="Annuler la suppression"
+          aria-label=$_("domains.packagedOfferings.list.annulerLaSuppression")
         >
           Annuler
         </button>
         <button
           class="btn btn-error"
           on:click={confirmDelete}
-          aria-label="Confirmer la suppression"
+          aria-label=$_("domains.packagedOfferings.list.confirmerLaSuppression")
         >
           {$t("common.actions.delete")}
         </button>

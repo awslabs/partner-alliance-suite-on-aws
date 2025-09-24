@@ -182,7 +182,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || 'Erreur lors du chargement des offres packagées'
+        error: error.message || $_("domains.packagedOfferings.general.erreurLorsDuChargementDes_")
       }));
     }
   },
@@ -223,7 +223,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || 'Erreur lors du chargement de l\'offre'
+        error: error.message || $_("domains.packagedOfferings.general.erreurLorsDuChargementDeL")
       }));
     }
   },
@@ -277,7 +277,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || 'Erreur lors de la création de l\'offre packagée'
+        error: error.message || $_("domains.packagedOfferings.general.erreurLorsDeLaCrAtionDe_")
       }));
       return null;
     }
@@ -333,7 +333,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || 'Erreur lors de la mise à jour de l\'offre packagée'
+        error: error.message || $_("domains.packagedOfferings.general.erreurLorsDeLaMiseJourDe")
       }));
       return null;
     }
@@ -371,7 +371,7 @@ export const packagedOfferingsActions = {
       packagedOfferingsStore.update(state => ({
         ...state,
         loading: false,
-        error: error.message || 'Erreur lors de la suppression de l\'offre packagée'
+        error: error.message || $_("domains.packagedOfferings.general.erreurLorsDeLaSuppression_")
       }));
       return false;
     }
@@ -589,7 +589,7 @@ export const packagedOfferingsActions = {
       logger.error(getTranslation('states.erreurExport'), error);
       packagedOfferingsStore.update(state => ({
         ...state,
-        error: error.message || 'Erreur lors de l\'export'
+        error: error.message || $_("domains.packagedOfferings.general.erreurLorsDeLExport")
       }));
     }
   }

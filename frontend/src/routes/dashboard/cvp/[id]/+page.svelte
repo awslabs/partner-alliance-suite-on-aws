@@ -85,7 +85,7 @@
     $selectedCVP?.id &&
     $workingBackwardsStore.loadedCvpId !== $selectedCVP.id
   ) {
-    logger.debug("Chargement de l'analyse Working Backwards pour la CVP", {
+    logger.debug($_("domains.cvp.general.chargementDeLAnalyseWorkin"), {
       cvpId: $selectedCVP.id,
       currentLoadedCvpId: $workingBackwardsStore.loadedCvpId,
     });
@@ -102,7 +102,7 @@
 
     try {
       loadingOffering = true;
-      logger.debug("Chargement de l'offre packagée", { offeringId });
+      logger.debug($_("domains.cvp.general.chargementDeLOffrePackagE"), { offeringId });
 
       const response =
         await packagedOfferingsService.getPackagedOffering(offeringId);
@@ -120,7 +120,7 @@
         logger.debug($_('domains.cvp.debug.noPackagedOfferingFound'), { offeringId });
       }
     } catch (error) {
-      logger.error("Erreur lors du chargement de l'offre packagée", error, {
+      logger.error($_("domains.cvp.general.erreurLorsDuChargementDeL"), error, {
         offeringId,
       });
       packagedOffering = null;
@@ -218,7 +218,7 @@
         window.location.reload();
       } catch (error) {
         logger.error(
-          "Erreur lors de la suppression de l'analyse Working Backwards",
+          $_("domains.cvp.general.erreurLorsDeLaSuppression_"),
           error,
           { analysisId: analysis.id, cvpId },
         );

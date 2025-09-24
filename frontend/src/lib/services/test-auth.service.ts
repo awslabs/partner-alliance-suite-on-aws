@@ -103,7 +103,7 @@ Erreur: ${error.message}
    */
   clearToken(): void {
     localStorage.removeItem('test-access-token');
-    logger.debug('Token de test supprimé');
+    logger.debug($_("domains.auth.general.tokenDeTestSupprim"));
   }
 
   /**

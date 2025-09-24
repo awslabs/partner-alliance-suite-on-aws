@@ -13,7 +13,7 @@
       $_('navigation.breadcrumbs.dashboard'),
       $_('navigation.main.dashboard'),
       'Dashboard', // Fallback pour les cas où la traduction n'est pas utilisée
-      'Tableau de bord' // Fallback français
+      $_("domains.common.general.tableauDeBord") // Fallback français
     ];
     return dashboardTranslations.includes(label);
   }

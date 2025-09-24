@@ -1,6 +1,6 @@
 <!--
   Composant d'initialisation i18n
-  Affiche l'état de chargement et gère les erreurs d'initialisation
+  Affiche l$_("domains.common.general.tatDeChargementEtGReLes_")initialisation
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
@@ -35,21 +35,21 @@
   function getStateMessage(state: InitializationState): string {
     switch (state) {
       case InitializationState.NOT_STARTED:
-        return 'Préparation du système de traduction...';
+        return $_("domains.common.general.prParationDuSystMeDeTrad");
       case InitializationState.INITIALIZING:
-        return 'Initialisation du système i18n...';
+        return $_("domains.common.general.initialisationDuSystMeI18n");
       case InitializationState.PRELOADING_ESSENTIALS:
-        return 'Chargement des traductions essentielles...';
+        return $_("domains.common.general.chargementDesTraductionsEss");
       case InitializationState.VALIDATING:
-        return 'Validation de l\'initialisation...';
+        return $_("domains.common.general.validationDeLInitialisation");
       case InitializationState.READY:
-        return 'Système de traduction prêt !';
+        return $_("domains.common.general.systMeDeTraductionPrT");
       case InitializationState.FALLBACK_MODE:
-        return 'Mode de compatibilité activé';
+        return $_("domains.common.general.modeDeCompatibilitActiv");
       case InitializationState.ERROR:
         return 'Erreur d\'initialisation';
       default:
-        return 'Chargement...';
+        return $_("common.states.loading");
     }
   }
 
@@ -127,7 +127,7 @@
           <button 
             class="btn btn-ghost btn-xs" 
             on:click={() => visible = false}
-            aria-label="Fermer"
+            aria-label=$_("common.actions.close")
           >
             <Icon name="x" size="xs" />
           </button>

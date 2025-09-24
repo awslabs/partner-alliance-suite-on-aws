@@ -29,7 +29,7 @@
 
   // Recharger les données quand l'ID change (navigation)
   $: if (offeringId) {
-    logger.debug('Rechargement de l\'offre', { offeringId });
+    logger.debug($_("domains.packagedOfferings.general.rechargementDeLOffre"), { offeringId });
     packagedOfferingsActions.loadPackagedOffering(offeringId);
   }
 
@@ -83,7 +83,7 @@
 </svelte:head>
 
 <PageHeader
-  title="Détails de l'offre packagée"
+  title=$_("domains.packagedOfferings.general.dTailsDeLOffrePackagE")
   {actions}
   breadcrumbItems={breadcrumbItems}
 />

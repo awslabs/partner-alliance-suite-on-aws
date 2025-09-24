@@ -28,7 +28,7 @@
           logger.debug(translate("common.pageDeConnexionChargee"));
         } catch (error) {
           console.error(
-            "❌ Erreur lors de l'initialisation de la page de login:",
+            $_("domains.common.general.erreurLorsDeLInitialisatio"),
             error,
           );
           // Continuer même en cas d'erreur pour ne pas bloquer la connexion

@@ -42,7 +42,7 @@ export const handleError: HandleClientError = ({ error, event }) => {
 
   // Retourner un message d'erreur utilisateur-friendly
   return {
-    message: 'Une erreur inattendue s\'est produite. Veuillez réessayer.',
+    message: $_("domains.common.general.uneErreurInattendueSEstPr"),
     errorId: Date.now().toString()
   };
 };

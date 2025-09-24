@@ -13,7 +13,7 @@
   import { _, t } from '$lib/i18n';
 
   onMount(async () => {
-    logger.debug('Chargement des désignations APN depuis l\'API...');
+    logger.debug($_("domains.apnDesignations.general.chargementDesDSignationsAp"));
     
     // Charger les désignations APN depuis l'API
     await apnDesignationsActions.loadApnDesignations();
@@ -48,13 +48,13 @@
 
   const handlePageChange = async (event: CustomEvent<{ page: number }>) => {
     const { page } = event.detail;
-    logger.debug('Changement de page APN', { page });
+    logger.debug($_("domains.apnDesignations.general.changementDePageApn"), { page });
     await apnDesignationsActions.changePage(page);
   };
 
   const handleLimitChange = async (event: CustomEvent<{ limit: number }>) => {
     const { limit } = event.detail;
-    logger.debug('Changement de limite APN', { limit });
+    logger.debug($_("domains.apnDesignations.general.changementDeLimiteApn"), { limit });
     await apnDesignationsActions.changeLimit(limit);
   };
 

@@ -51,7 +51,7 @@ export function confirmDestructiveAction(actionName: string, consequences?: stri
     message += `\n\n${consequences}`;
   }
   
-  message += 'Êtes-vous sûr de vouloir continuer ?';
+  message += $_("domains.common.general.tesVousSRDeVouloirContin");
   
   return confirm(message);
 }

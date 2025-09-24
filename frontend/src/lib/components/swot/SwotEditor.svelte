@@ -180,7 +180,7 @@
       borderColor: "border-green-200",
       postItColor: "bg-green-100 border-green-300",
       hoverColor: "hover:bg-green-50",
-      actionLabel: "Comment exploiter cette force ?",
+      actionLabel: $_("domains.swot.form.commentExploiterCetteForce"),
     },
     {
       key: "weaknesses" as SwotCategory,
@@ -193,7 +193,7 @@
       borderColor: "border-red-200",
       postItColor: "bg-red-100 border-red-300",
       hoverColor: "hover:bg-red-50",
-      actionLabel: "Comment corriger cette faiblesse ?",
+      actionLabel: $_("domains.swot.form.commentCorrigerCetteFaibles"),
     },
     {
       key: "opportunities" as SwotCategory,
@@ -273,7 +273,7 @@
           disabled={!canGenerateNarrative}
           aria-label={canGenerateNarrative
             ? "Afficher/masquer les narratives"
-            : "Complétez l'analyse SWOT pour générer des narratives"}
+            : $_("domains.swot.form.complTezLAnalyseSwotPour_")}
         >
           <Icon name={showNarratives ? "eye-slash" : "document"} size="sm" />
           {showNarratives

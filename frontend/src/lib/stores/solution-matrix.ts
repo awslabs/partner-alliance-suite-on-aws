@@ -88,10 +88,10 @@ export const solutionMatrixStore = {
         isLoading: false
       }));
     } catch (error) {
-      logger.error('Erreur lors du chargement des matrices', error, { params });
+      logger.error($_("domains.solutionMatrix.general.erreurLorsDuChargementDes_"), error, { params });
       update(state => ({
         ...state,
-        error: 'Erreur lors du chargement des matrices',
+        error: $_("domains.solutionMatrix.general.erreurLorsDuChargementDes_"),
         isLoading: false
       }));
     }
@@ -113,10 +113,10 @@ export const solutionMatrixStore = {
 
       return matrix;
     } catch (error) {
-      logger.error('Erreur lors du chargement de la matrice', error, { matrixId: id });
+      logger.error($_("domains.solutionMatrix.general.erreurLorsDuChargementDeL"), error, { matrixId: id });
       update(state => ({
         ...state,
-        error: 'Erreur lors du chargement de la matrice',
+        error: $_("domains.solutionMatrix.general.erreurLorsDuChargementDeL"),
         isLoadingMatrix: false
       }));
       throw error;
@@ -141,10 +141,10 @@ export const solutionMatrixStore = {
 
       return matrix;
     } catch (error) {
-      logger.error('Erreur lors de la création de la matrice', error, { data });
+      logger.error($_("domains.solutionMatrix.general.erreurLorsDeLaCrAtionDe_"), error, { data });
       update(state => ({
         ...state,
-        error: 'Erreur lors de la création de la matrice',
+        error: $_("domains.solutionMatrix.general.erreurLorsDeLaCrAtionDe_"),
         isSaving: false
       }));
       throw error;
@@ -169,10 +169,10 @@ export const solutionMatrixStore = {
 
       return matrix;
     } catch (error) {
-      logger.error('Erreur lors de la mise à jour de la matrice', error, { matrixId: id, data });
+      logger.error($_("domains.solutionMatrix.general.erreurLorsDeLaMiseJourDe"), error, { matrixId: id, data });
       update(state => ({
         ...state,
-        error: 'Erreur lors de la mise à jour de la matrice',
+        error: $_("domains.solutionMatrix.general.erreurLorsDeLaMiseJourDe"),
         isSaving: false
       }));
       throw error;
@@ -193,10 +193,10 @@ export const solutionMatrixStore = {
         isLoading: false
       }));
     } catch (error) {
-      logger.error('Erreur lors de la suppression de la matrice', error, { matrixId: id });
+      logger.error($_("domains.solutionMatrix.general.erreurLorsDeLaSuppression_"), error, { matrixId: id });
       update(state => ({
         ...state,
-        error: 'Erreur lors de la suppression de la matrice',
+        error: $_("domains.solutionMatrix.general.erreurLorsDeLaSuppression_"),
         isLoading: false
       }));
       throw error;
@@ -233,7 +233,7 @@ export const solutionMatrixStore = {
 
       return updatedCell;
     } catch (error) {
-      logger.error('Erreur lors de la mise à jour de la cellule', error, {
+      logger.error($_("domains.solutionMatrix.general.erreurLorsDeLaMiseJourDe"), error, {
         matrixId,
         verticalIndex,
         horizontalIndex,
@@ -241,7 +241,7 @@ export const solutionMatrixStore = {
       });
       update(state => ({
         ...state,
-        error: 'Erreur lors de la mise à jour de la cellule',
+        error: $_("domains.solutionMatrix.general.erreurLorsDeLaMiseJourDe"),
         isSaving: false
       }));
       throw error;
@@ -263,10 +263,10 @@ export const solutionMatrixStore = {
 
       return linkedData;
     } catch (error) {
-      logger.error('Erreur lors du chargement des données liées', error, { matrixId });
+      logger.error($_("domains.solutionMatrix.general.erreurLorsDuChargementDes_"), error, { matrixId });
       update(state => ({
         ...state,
-        error: 'Erreur lors du chargement des données liées',
+        error: $_("domains.solutionMatrix.general.erreurLorsDuChargementDes_"),
         isLoadingLinkedData: false
       }));
       throw error;
@@ -386,7 +386,7 @@ export const solutionMatrixStore = {
         lastSaved: new Date().toISOString()
       }));
     } catch (error) {
-      logger.error('Erreur lors du vote pour la colonne', error, { matrixId, verticalIndex });
+      logger.error($_("domains.solutionMatrix.general.erreurLorsDuVotePourLaCo"), error, { matrixId, verticalIndex });
 
       // Rollback en cas d'erreur
       update(state => {
@@ -400,7 +400,7 @@ export const solutionMatrixStore = {
         return {
           ...state,
           currentMatrix: rollbackMatrix,
-          error: 'Erreur lors du vote',
+          error: $_("domains.solutionMatrix.general.erreurLorsDuVote"),
           isSaving: false
         };
       });
@@ -443,7 +443,7 @@ export const solutionMatrixStore = {
         lastSaved: new Date().toISOString()
       }));
     } catch (error) {
-      logger.error('Erreur lors du vote pour la ligne', error, { matrixId, horizontalIndex });
+      logger.error($_("domains.solutionMatrix.general.erreurLorsDuVotePourLaLi"), error, { matrixId, horizontalIndex });
 
       // Rollback en cas d'erreur
       update(state => {
@@ -457,7 +457,7 @@ export const solutionMatrixStore = {
         return {
           ...state,
           currentMatrix: rollbackMatrix,
-          error: 'Erreur lors du vote',
+          error: $_("domains.solutionMatrix.general.erreurLorsDuVote"),
           isSaving: false
         };
       });
@@ -495,10 +495,10 @@ export const solutionMatrixStore = {
         lastSaved: new Date().toISOString()
       }));
     } catch (error) {
-      logger.error('Erreur lors de la réinitialisation des votes', error, { matrixId });
+      logger.error($_("domains.solutionMatrix.general.erreurLorsDeLaRInitialisa"), error, { matrixId });
       update(state => ({
         ...state,
-        error: 'Erreur lors de la réinitialisation des votes',
+        error: $_("domains.solutionMatrix.general.erreurLorsDeLaRInitialisa"),
         isSaving: false
       }));
       throw error;
@@ -540,10 +540,10 @@ export const solutionMatrixStore = {
         lastSaved: new Date().toISOString()
       }));
     } catch (error) {
-      logger.error('Erreur lors de la réinitialisation des votes de la colonne', error, { matrixId, verticalIndex });
+      logger.error($_("domains.solutionMatrix.general.erreurLorsDeLaRInitialisa"), error, { matrixId, verticalIndex });
       update(state => ({
         ...state,
-        error: 'Erreur lors de la réinitialisation des votes de la colonne',
+        error: $_("domains.solutionMatrix.general.erreurLorsDeLaRInitialisa"),
         isSaving: false
       }));
       throw error;
@@ -585,10 +585,10 @@ export const solutionMatrixStore = {
         lastSaved: new Date().toISOString()
       }));
     } catch (error) {
-      logger.error('Erreur lors de la réinitialisation des votes de la ligne', error, { matrixId, horizontalIndex });
+      logger.error($_("domains.solutionMatrix.general.erreurLorsDeLaRInitialisa"), error, { matrixId, horizontalIndex });
       update(state => ({
         ...state,
-        error: 'Erreur lors de la réinitialisation des votes de la ligne',
+        error: $_("domains.solutionMatrix.general.erreurLorsDeLaRInitialisa"),
         isSaving: false
       }));
       throw error;

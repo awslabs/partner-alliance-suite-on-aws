@@ -5,7 +5,7 @@
 
   // Props
   export let searchValue: string = "";
-  export let searchPlaceholder: string = "Rechercher...";
+  export let searchPlaceholder: string = $_("common.placeholders.search");
   export let filters: Array<{
     key: string;
     label: string;
@@ -127,7 +127,7 @@
         class="btn btn-outline btn-sm"
         disabled={loading}
         on:click={handleClear}
-        title="Effacer tous les filtres"
+        title=$_("domains.common.general.effacerTousLesFiltres")
       >
         <Icon name="x" size="sm" />
         Effacer

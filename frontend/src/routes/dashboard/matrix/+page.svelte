@@ -119,7 +119,7 @@
               <button 
                 class="btn btn-sm btn-outline"
                 on:click={() => handleEdit(matrix.id)} 
-                aria-label="Modifier la matrice"
+                aria-label=$_("domains.dashboard.general.modifierLaMatrice")
               >
                 <Icon name="pencil" size="sm" />
                 {$_('domains.solutionMatrix.messages.modify')}

@@ -25,7 +25,7 @@
 
       } catch (error) {
         console.error(
-          "❌ Erreur lors de l'initialisation du système multi-langue:",
+          $_("domains.common.general.erreurLorsDeLInitialisatio"),
           error,
         );
       }
@@ -68,8 +68,8 @@
 <I18nGuard
   allowFallbackMode={true}
   showLoader={true}
-  loaderMessage="Chargement de l'application..."
-  errorMessage="Impossible de charger les traductions. L'application peut ne pas fonctionner correctement."
+  loaderMessage=$_("domains.common.general.chargementDeLApplication")
+  errorMessage=$_("domains.common.general.impossibleDeChargerLesTrad")
   minLoadingTime={300}
 >
   <slot />

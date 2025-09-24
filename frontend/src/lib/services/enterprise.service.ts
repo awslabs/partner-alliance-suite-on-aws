@@ -39,7 +39,7 @@ export class EnterpriseService {
         return this.cache!.enterprise;
       }
 
-      logger.debug('Récupération de l\'entreprise depuis l\'API');
+      logger.debug($_("domains.common.general.rCupRationDeLEntrepriseD"));
       const response = await this.executeWithRetry(
         () => apiService.get<Enterprise>(this.endpoint),
         options
@@ -60,7 +60,7 @@ export class EnterpriseService {
     } catch (error: any) {
       // Si erreur 404, c'est normal (pas d'entreprise configurée)
       if (error.statusCode === 404) {
-        logger.debug('Aucune entreprise configurée pour cet utilisateur');
+        logger.debug($_("domains.common.general.aucuneEntrepriseConfigurEP"));
         return null;
       }
 
@@ -68,7 +68,7 @@ export class EnterpriseService {
       
       // Essayer de récupérer depuis le cache ou localStorage en cas d'erreur réseau
       if (this.cache?.enterprise) {
-        logger.warn('Utilisation du cache en cas d\'erreur réseau');
+        logger.warn($_("domains.common.general.utilisationDuCacheEnCasD_"));
         return this.cache.enterprise;
       }
 
@@ -93,7 +93,7 @@ export class EnterpriseService {
       // Validation des données
       this.validateEnterpriseData(data);
 
-      logger.debug('Sauvegarde de l\'entreprise:', { name: data.name });
+      logger.debug($_("domains.common.general.sauvegardeDeLEntreprise"), { name: data.name });
 
       const response = await this.executeWithRetry(
         () => apiService.put<Enterprise>(this.endpoint, data),
@@ -178,7 +178,7 @@ export class EnterpriseService {
       
       return response.success && response?.data.exists === true;
     } catch (error: any) {
-      logger.error('Erreur lors de la vérification d\'existence de l\'entreprise:', error);
+      logger.error($_("domains.common.general.erreurLorsDeLaVRification"), error);
       // En cas d'erreur, considérer que l'entreprise n'existe pas
       return false;
     }

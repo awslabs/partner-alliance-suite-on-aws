@@ -167,8 +167,8 @@
       // Recharger les données après création
       await loadSwotItems();
     } catch (error) {
-      logger.error('Erreur lors de la création de l\'élément SWOT', error, { businessPlanId });
-      swotError = 'Impossible de créer l\'élément SWOT';
+      logger.error($_("domains.businessPlans.form.erreurLorsDeLaCrAtionDe_"), error, { businessPlanId });
+      swotError = $_("domains.businessPlans.form.impossibleDeCrErLLMentS");
     }
   };
 
@@ -186,8 +186,8 @@
       // Recharger les données après mise à jour
       await loadSwotItems();
     } catch (error) {
-      logger.error('Erreur lors de la mise à jour de l\'élément SWOT', error, { businessPlanId });
-      swotError = 'Impossible de mettre à jour l\'élément SWOT';
+      logger.error($_("domains.businessPlans.form.erreurLorsDeLaMiseJourDe"), error, { businessPlanId });
+      swotError = $_("domains.businessPlans.form.impossibleDeMettreJourLL_");
     }
   };
 
@@ -200,8 +200,8 @@
       // Recharger les données après suppression
       await loadSwotItems();
     } catch (error) {
-      logger.error('Erreur lors de la suppression de l\'élément SWOT', error, { businessPlanId });
-      swotError = 'Impossible de supprimer l\'élément SWOT';
+      logger.error($_("domains.businessPlans.form.erreurLorsDeLaSuppression_"), error, { businessPlanId });
+      swotError = $_("domains.businessPlans.form.impossibleDeSupprimerLLMe");
     }
   };
 

@@ -22,12 +22,12 @@
     {
       type: "back",
       tooltip: $t("actions.retourAuDashboard"),
-      onClick: () => console.log("Retour"),
+      onClick: () => console.log($_("common.actions.back")),
     },
     {
       type: "create",
       tooltip: $t("actions.creerUnNouveauBusinessPlan"),
-      onClick: () => console.log("Créer"),
+      onClick: () => console.log($_("common.actions.create")),
     },
   ];
 
@@ -45,12 +45,12 @@
     {
       type: "delete",
       tooltip: $t("actions.supprimerCeBusinessPlan"),
-      onClick: () => console.log("Supprimer"),
+      onClick: () => console.log($_("common.actions.delete")),
     },
     {
       type: "edit",
       tooltip: $t("actions.modifierCeBusinessPlan"),
-      onClick: () => console.log("Modifier"),
+      onClick: () => console.log($_("common.actions.edit")),
     },
     {
       type: "back",
@@ -65,8 +65,8 @@
   const editActions: ActionConfig[] = [
     {
       type: "cancel",
-      tooltip: "Annuler les modifications",
-      onClick: () => console.log("Annuler"),
+      tooltip: $_("domains.common.general.annulerLesModifications"),
+      onClick: () => console.log($_("common.actions.cancel")),
     },
     {
       type: "save",
@@ -144,7 +144,7 @@
   <div>
     <h3 class="text-lg font-semibold mb-4">5. Sans Actions</h3>
     <PageHeader
-      title="Page de Consultation"
+      title=$_("domains.common.general.pageDeConsultation")
       subtitle={$t("states.aucuneActionDisponible")}
     />
   </div>
@@ -152,6 +152,6 @@
   <!-- Exemple 6: Titre seul -->
   <div>
     <h3 class="text-lg font-semibold mb-4">6. Titre Seul</h3>
-    <PageHeader title="Page Simple" />
+    <PageHeader title=$_("domains.common.general.pageSimple") />
   </div>
 </div>

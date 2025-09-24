@@ -128,14 +128,14 @@ export const cvpActions = {
           pagination: response.pagination || store.pagination
         }));
       } else {
-        throw new Error(response.error || 'Erreur lors du chargement des CVP');
+        throw new Error(response.error || $_("domains.cvp.general.erreurLorsDuChargementDes_"));
       }
     } catch (error: any) {
       logger.error('Erreur chargement CVP', error);
       cvpStore.update(store => ({
         ...store,
         loading: false,
-        error: error.message || 'Erreur lors du chargement des CVP'
+        error: error.message || $_("domains.cvp.general.erreurLorsDuChargementDes_")
       }));
     }
   },

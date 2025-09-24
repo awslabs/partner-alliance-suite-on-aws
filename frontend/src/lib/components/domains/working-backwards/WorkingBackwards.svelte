@@ -315,7 +315,7 @@
       }
     } catch (error) {
       logger.error("Error occurred");
-      alert("Erreur lors de la suppression de l'analyse. Veuillez réessayer.");
+      alert($_("domains.workingBackwards.general.erreurLorsDeLaSuppression_"));
     } finally {
       deleting = false;
     }
@@ -966,11 +966,11 @@
           {#if showActions}
             <div class="flex items-center gap-2 ml-4">
               <button
-                aria-label="Exporter en PowerPoint"
+                aria-label=$_("domains.workingBackwards.general.exporterEnPowerpoint")
                 class="btn btn-sm btn-primary"
                 on:click={handleExportPptx}
                 disabled={!currentAnalysis}
-                title="Exporter en PowerPoint"
+                title=$_("domains.workingBackwards.general.exporterEnPowerpoint")
               >
                 <Icon name="download" size="sm" />
                 Exporter PPTX
@@ -983,7 +983,7 @@
                 Modifier
               </a>
               <button
-                aria-label="Supprimer l'analyse"
+                aria-label=$_("domains.workingBackwards.general.supprimerLAnalyse")
                 class="btn btn-sm btn-error"
                 on:click={handleDelete}
                 disabled={deleting}
@@ -1052,10 +1052,10 @@
               </h3>
               {#if !readonly}
                 <button
-                  aria-label="Ajouter un post-it"
+                  aria-label=$_("domains.workingBackwards.general.ajouterUnPostIt")
                   class="btn btn-sm btn-ghost btn-circle"
                   on:click={() => openAddPostItModal(question.value)}
-                  title="Ajouter un post-it"
+                  title=$_("domains.workingBackwards.general.ajouterUnPostIt")
                 >
                   <Icon name="plus" size="sm" />
                 </button>
@@ -1101,7 +1101,7 @@
                 <p class="text-sm">Aucune idée pour l'instant</p>
                 {#if !readonly}
                   <button
-                    aria-label="Ajouter une idée"
+                    aria-label=$_("domains.workingBackwards.general.ajouterUneIdE")
                     class="btn btn-sm btn-ghost mt-2"
                     on:click={() => openAddPostItModal(question.value)}
                   >
@@ -1157,7 +1157,7 @@
     {#if isConnecting}
       <div class="fixed top-4 right-4 z-50">
         <button
-          aria-label="Annuler la connexion"
+          aria-label=$_("domains.workingBackwards.general.annulerLaConnexion")
           class="btn btn-error btn-sm"
           on:click={cancelConnection}
         >
@@ -1237,14 +1237,14 @@
 
       <div class="modal-action">
         <button
-          aria-label="Annuler l'ajout"
+          aria-label=$_("domains.workingBackwards.general.annulerLAjout")
           class="btn btn-outline"
           on:click={() => (showAddPostItModal = false)}
         >
           Annuler
         </button>
         <button
-          aria-label="Ajouter l'idée"
+          aria-label=$_("domains.workingBackwards.general.ajouterLIdE")
           class="btn btn-primary"
           disabled={!newPostItContent.trim()}
           on:click={createPostIt}

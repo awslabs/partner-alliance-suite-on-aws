@@ -344,14 +344,14 @@
             <a
               href="/dashboard/packaged-offerings/{packagedOffering.id}"
               class="btn btn-ghost btn-sm"
-              title="Voir l'offre packagée"
+              title=$_("domains.apnDesignations.card.voirLOffrePackagE")
             >
               <Icon name="eye" size="sm" />
             </a>
             <a
               href="/dashboard/packaged-offerings/{packagedOffering.id}/edit"
               class="btn btn-ghost btn-sm"
-              title="Modifier l'offre packagée"
+              title=$_("domains.apnDesignations.card.modifierLOffrePackagE")
             >
               <Icon name="edit" size="sm" />
             </a>

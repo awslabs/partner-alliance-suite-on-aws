@@ -145,7 +145,7 @@
 </svelte:head>
 
 <PageHeader 
-  title="Roadmap - {$currentMatrix?.name || ''}"
+  title=$_("domains.dashboard.general.roadmapCurrentmatrixName")
   {actions}
   {breadcrumbItems}
 />

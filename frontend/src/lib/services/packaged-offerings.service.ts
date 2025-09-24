@@ -28,7 +28,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.getPaginated<PackagedOffering>(this.endpoint, params);
     } catch (error) {
-      logger.error('Erreur lors de la récupération des offres packagées', error);
+      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaRCupRation"), error);
       throw error;
     }
   }
@@ -93,7 +93,7 @@ export class PackagedOfferingsService {
         }
       } as PaginatedResponse<PackagedOffering>;
     } catch (error) {
-      logger.error('Erreur lors de la récupération des offres packagées par IDs', error);
+      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaRCupRation"), error);
       throw error;
     }
   }
@@ -120,7 +120,7 @@ export class PackagedOfferingsService {
       
       return await apiService.post<PackagedOffering>(this.endpoint, data);
     } catch (error) {
-      logger.error('Erreur lors de la création de l\'offre packagée', error);
+      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaCrAtionDe_"), error);
       throw error;
     }
   }
@@ -168,7 +168,7 @@ export class PackagedOfferingsService {
 
       return await apiService.getPaginated<PackagedOffering>(this.endpoint, params);
     } catch (error) {
-      logger.error('Erreur lors de la recherche des offres packagées', error);
+      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaRechercheDe"), error);
       throw error;
     }
   }
@@ -187,7 +187,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<any>(`${this.endpoint}/stats`);
     } catch (error) {
-      logger.error('Erreur lors de la récupération des statistiques des offres packagées', error);
+      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaRCupRation"), error);
       throw error;
     }
   }
@@ -285,7 +285,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<string[]>(`${this.endpoint}/categories`);
     } catch (error) {
-      logger.error('Erreur lors de la récupération des catégories', error);
+      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaRCupRation"), error);
       throw error;
     }
   }
@@ -297,7 +297,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<string[]>(`${this.endpoint}/delivery-methods`);
     } catch (error) {
-      logger.error('Erreur lors de la récupération des méthodes de livraison', error);
+      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaRCupRation"), error);
       throw error;
     }
   }
@@ -309,7 +309,7 @@ export class PackagedOfferingsService {
     try {
       return await apiService.get<string[]>(`${this.endpoint}/aws-services`);
     } catch (error) {
-      logger.error('Erreur lors de la récupération des services AWS', error);
+      logger.error($_("domains.packagedOfferings.general.erreurLorsDeLaRCupRation"), error);
       throw error;
     }
   }

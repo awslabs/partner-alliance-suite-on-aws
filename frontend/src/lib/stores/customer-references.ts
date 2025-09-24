@@ -538,7 +538,7 @@ export const customerReferencesActions = {
       logger.error(get(t)('states.erreurExport'), error);
       customerReferencesStore.update(state => ({
         ...state,
-        error: error.message || 'Erreur lors de l\'export'
+        error: error.message || $_("domains.customerReferences.general.erreurLorsDeLExport")
       }));
     }
   }

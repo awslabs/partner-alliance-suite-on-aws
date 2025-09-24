@@ -260,7 +260,7 @@ export class PerformanceOptimizationService {
           type: 'switching',
           priority: 'high',
           message: `Changement de langue lent: ${switchTime.toFixed(2)}ms > ${this.config.maxLanguageSwitchTime}ms`,
-          action: 'Considérer le préchargement de plus de domaines ou l\'optimisation du cache'
+          action: $_("domains.common.form.considRerLePrChargementDe")
         });
       }
 
@@ -305,7 +305,7 @@ export class PerformanceOptimizationService {
           type: 'memory',
           priority: 'high',
           message: `Utilisation mémoire élevée: +${(memoryIncrease / 1024 / 1024).toFixed(2)}MB`,
-          action: 'Réduire la taille du cache ou implémenter une éviction plus agressive'
+          action: $_("domains.common.form.rDuireLaTailleDuCacheOu_")
         });
       }
     }
@@ -331,7 +331,7 @@ export class PerformanceOptimizationService {
         type: 'bundle',
         priority: 'medium',
         message: `Taille du bundle augmentée de ${bundleIncrease.toFixed(1)}% > ${this.config.maxBundleIncrease}%`,
-        action: 'Considérer la compression des traductions ou le lazy loading plus agressif'
+        action: $_("domains.common.form.considRerLaCompressionDes_")
       });
     }
 
@@ -358,7 +358,7 @@ export class PerformanceOptimizationService {
         type: 'loading',
         priority: 'medium',
         message: `Efficacité du lazy loading faible: ${efficiency.toFixed(1)}%`,
-        action: 'Réviser la stratégie de chargement des domaines'
+        action: $_("domains.common.form.rViserLaStratGieDeCharge")
       });
     }
   }

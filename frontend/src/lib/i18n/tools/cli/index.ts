@@ -19,7 +19,7 @@ interface CliCommand {
 const commands: CliCommand[] = [
   {
     name: 'audit',
-    description: 'Auditer les textes codés en dur dans le projet',
+    description: $_("domains.common.general.auditerLesTextesCodSEnDu"),
     handler: async (args: string[]) => {
       // Réexécuter le parsing pour cette commande
       process.argv = ['node', 'audit.ts', ...args];
@@ -28,7 +28,7 @@ const commands: CliCommand[] = [
   },
   {
     name: 'validate',
-    description: 'Valider la cohérence et complétude des traductions',
+    description: $_("domains.common.general.validerLaCohRenceEtCompl_"),
     handler: async (args: string[]) => {
       process.argv = ['node', 'validate.ts', ...args];
       await runValidation({});
@@ -36,7 +36,7 @@ const commands: CliCommand[] = [
   },
   {
     name: 'generate',
-    description: 'Générer automatiquement les clés de traduction manquantes',
+    description: $_("domains.common.general.gNRerAutomatiquementLesCl"),
     handler: async (args: string[]) => {
       process.argv = ['node', 'generate.ts', ...args];
       await runGeneration({});
@@ -44,7 +44,7 @@ const commands: CliCommand[] = [
   },
   {
     name: 'extract',
-    description: 'Extraire les clés de traduction utilisées dans le code',
+    description: $_("domains.common.general.extraireLesClSDeTraductio"),
     handler: async (args: string[]) => {
       process.argv = ['node', 'extract.ts', ...args];
       await runExtraction({});

@@ -80,7 +80,7 @@
             e.currentTarget.click();
           }
         }}
-        aria-label="Menu de navigation"
+        aria-label=$_("domains.common.general.menuDeNavigation")
         aria-expanded="false"
         aria-haspopup="true"
       >
@@ -171,7 +171,7 @@
           }}
           aria-expanded={userMenuOpen}
           aria-haspopup="true"
-          aria-label="Menu utilisateur"
+          aria-label=$_("domains.common.general.menuUtilisateur")
         >
           <div
             class="w-8 rounded-full bg-primary text-primary-content flex items-center justify-center"
@@ -215,7 +215,7 @@
                     closeUserMenu();
                   }
                 }}
-                aria-label="Se déconnecter"
+                aria-label=$_("domains.common.general.seDConnecter")
               >
                 <Icon name="box-arrow-right" size="sm" />
                 {$_("common.actions.logout")}
@@ -236,7 +236,7 @@
     {#if import.meta.env.DEV && !$isMultiLanguageReady}
       <div
         class="tooltip tooltip-bottom"
-        data-tip="Système i18n en cours d'initialisation"
+        data-tip=$_("domains.common.general.systMeI18nEnCoursDInitia")
       >
         <div class="btn btn-ghost btn-circle btn-sm">
           <span class="loading loading-spinner loading-xs text-warning"></span>

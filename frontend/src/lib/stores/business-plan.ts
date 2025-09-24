@@ -89,7 +89,7 @@ export const businessPlanStore = {
       logger.error(get(_)('domains.businessPlan.errors.loadingPlansError'), error);
       update(state => ({
         ...state,
-        error: 'Erreur lors du chargement des Business Plans',
+        error: $_("domains.businessPlans.general.erreurLorsDuChargementDes_"),
         isLoading: false
       }));
     }
@@ -114,7 +114,7 @@ export const businessPlanStore = {
       logger.error(get(_)('domains.businessPlan.errors.loadingPlanError'), error);
       update(state => ({
         ...state,
-        error: 'Erreur lors du chargement du Business Plan',
+        error: $_("domains.businessPlans.general.erreurLorsDuChargementDuB"),
         isLoadingBusinessPlan: false
       }));
       throw error;
@@ -142,7 +142,7 @@ export const businessPlanStore = {
       logger.error(get(_)('domains.businessPlan.errors.creatingPlanError'), error);
       update(state => ({
         ...state,
-        error: 'Erreur lors de la création du Business Plan',
+        error: $_("domains.businessPlans.general.erreurLorsDeLaCrAtionDu_"),
         isSaving: false
       }));
       throw error;
@@ -170,7 +170,7 @@ export const businessPlanStore = {
       logger.error(get(_)('domains.businessPlan.errors.updatingPlanError'), error);
       update(state => ({
         ...state,
-        error: 'Erreur lors de la mise à jour du Business Plan',
+        error: $_("domains.businessPlans.general.erreurLorsDeLaMiseJourDu"),
         isSaving: false
       }));
       throw error;
@@ -194,7 +194,7 @@ export const businessPlanStore = {
       logger.error(get(_)('domains.businessPlan.errors.deletingPlanError'), error);
       update(state => ({
         ...state,
-        error: 'Erreur lors de la suppression du Business Plan',
+        error: $_("domains.businessPlans.general.erreurLorsDeLaSuppression_"),
         isLoading: false
       }));
       throw error;
@@ -238,7 +238,7 @@ export const businessPlanStore = {
       logger.error(get(_)('domains.businessPlan.errors.updatingSwotError'), error);
       update(state => ({
         ...state,
-        error: 'Erreur lors de la mise à jour des données SWOT',
+        error: $_("domains.businessPlans.general.erreurLorsDeLaMiseJourDe"),
         isSaving: false
       }));
       throw error;

@@ -21,8 +21,7 @@ console.log(`
   npm run i18n:find-hardcoded             # Textes en dur
 
 🤖 Scripts d'Automatisation (Mappings Évidents):
-  npm run i18n:apply-obvious              # Aperçu 5 mappings (dry-run)
-  npm run i18n:apply-obvious:preview      # Aperçu 10 mappings (dry-run)
+  npm run i18n:apply-obvious              # Aperçu 10 mappings (dry-run)
   npm run i18n:apply-obvious:apply        # Appliquer 5 mappings (réel)
   npm run i18n:apply-obvious:custom       # Usage avec arguments personnalisés
 

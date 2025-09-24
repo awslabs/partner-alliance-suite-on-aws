@@ -369,7 +369,7 @@ export class EnterpriseAIService {
   clearAllAIData(): void {
     this.cancelCurrentRequest();
     this.clearAIGeneratedFields();
-    logger.debug('Toutes les données IA effacées');
+    logger.debug($_("domains.common.general.toutesLesDonnEsIaEffacEs"));
   }
 }
 

@@ -212,7 +212,7 @@ export function createActionsWithErrorHandling(...args: any[]): any {
 				// Logique de sauvegarde
 			} catch (error) {
 				console.error('Erreur lors de la sauvegarde:', error);
-				alert('Erreur lors de la sauvegarde. Veuillez réessayer.');
+				alert($_("domains.common.actions.erreurLorsDeLaSauvegardeV"));
 			}
 		}
 	);

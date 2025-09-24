@@ -274,7 +274,7 @@
             type="text"
             class:input-error={validationErrors.nom}
             bind:value={formData.nom}
-            placeholder="Ex: AWS Solutions Architect Professional"
+            placeholder=$_("domains.apnDesignations.form.exAwsSolutionsArchitectPro")
             disabled={loading}
             maxlength="200"
           />

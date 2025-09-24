@@ -98,7 +98,7 @@ export class NavigationService {
     try {
       localStorage.setItem('businessPlan_navigationContext', JSON.stringify(context));
     } catch (error) {
-      logger.error('Impossible de sauvegarder le contexte de navigation', error);
+      logger.error($_("domains.navigation.navigation.impossibleDeSauvegarderLeC"), error);
     }
   }
 
@@ -122,7 +122,7 @@ export class NavigationService {
       
       return context;
     } catch (error) {
-      logger.error('Impossible de récupérer le contexte de navigation', error);
+      logger.error($_("domains.navigation.navigation.impossibleDeRCupRerLeCon"), error);
       this.clearBusinessPlanContext();
       return null;
     }
@@ -134,7 +134,7 @@ export class NavigationService {
     try {
       localStorage.removeItem('businessPlan_navigationContext');
     } catch (error) {
-      logger.error('Impossible d\'effacer le contexte de navigation', error);
+      logger.error($_("domains.navigation.navigation.impossibleDEffacerLeContex"), error);
     }
   }
 

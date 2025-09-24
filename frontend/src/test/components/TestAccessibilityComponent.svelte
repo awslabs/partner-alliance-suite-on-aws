@@ -156,7 +156,7 @@
           default:
             currentLocale === "fr"
               ? getTranslation("common.ceciEstLeContenuPrincipalDeLaPage")
-              : "This is the main content of the page.",
+              : $_("domains.common.general.thisIsTheMainContentOfTh"),
         })}
       </p>
     </main>
@@ -164,7 +164,7 @@
     <footer>
       <p>
         {$_("accessibility.footer", {
-          default: currentLocale === "fr" ? "Pied de page" : "Footer",
+          default: currentLocale === "fr" ? $_("domains.common.general.piedDePage") : "Footer",
         })}
       </p>
     </footer>
@@ -283,8 +283,8 @@
         {$_("accessibility.sampleContent", {
           default:
             currentLocale === "fr"
-              ? "Contenu d'exemple pour les tests."
-              : "Sample content for testing.",
+              ? $_("domains.common.general.contenuDExemplePourLesTes")
+              : $_("domains.common.general.sampleContentForTesting"),
         })}
       </p>
     </div>

@@ -33,7 +33,7 @@
       healthReport = getMultiLanguageHealth();
     } catch (error) {
       console.error(
-        "Erreur lors de la récupération du rapport de santé:",
+        $_("domains.common.general.erreurLorsDeLaRCupRation"),
         error,
       );
     }

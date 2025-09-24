@@ -120,7 +120,14 @@
     "devraitValiderLaLongueurDuNom": "devrait valider the longueur of the nom",
     "devraitValiderLesValeursNumeriques": "devrait valider les valeurs numériques",
     "devraitRetournerDesStatistiquesVidesSansCache": "devrait retourner of the statistiques vides without cache",
-    "devraitValiderTousLesChampsAvecDesLimites": "devrait valider tous les champs with des limites"
+    "devraitValiderTousLesChampsAvecDesLimites": "devrait valider tous les champs with des limites",
+    "create": "Create",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "back": "Back",
+    "close": "Close",
+    "export": "Export"
   },
   "states": {
     "erreurLorsDeLaMiseAJourDeL": "Error during la mise à jour de l\\",
@@ -384,7 +391,9 @@
     "devraitViderLeCacheApresReinitialisation": "devrait vider the cache after réinitialisation",
     "devraitViderLeLocalstorageApresReinitialisation": "devrait vider the localStorage after réinitialisation",
     "devraitGererLesErreursDeReinitialisation": "devrait gérer les erreurs of réinitialisation",
-    "devraitGererLesErreursDeReseauAvecFallbackLocalstorage": "devrait gérer les erreurs of réseau avec fallback localStorage"
+    "devraitGererLesErreursDeReseauAvecFallbackLocalstorage": "devrait gérer les erreurs of réseau avec fallback localStorage",
+    "loading": "Loading...",
+    "error": "Error"
   },
   "forms": {
     "contentType": "Content-Type",
@@ -476,7 +485,8 @@
     "formatpostitdate": "formatPostItDate"
   },
   "messages": {
-    "vousAvezDesModificationsNonSauvegardeesEtesVousSurDeVouloirQuitter": "Vous avez des modifications non sauvegardées. Êtes-vous sûr of vouloir quitter ?"
+    "vousAvezDesModificationsNonSauvegardeesEtesVousSurDeVouloirQuitter": "Vous avez des modifications non sauvegardées. Êtes-vous sûr of vouloir quitter ?",
+    "noItems": "No items found"
   },
   "time": {
     "now": "Now",
@@ -1636,5 +1646,8 @@
         "retry": "Retry"
       }
     }
+  },
+  "placeholders": {
+    "search": "Search..."
   }
 }

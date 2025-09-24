@@ -756,7 +756,7 @@
             id="activity-description"
             class="textarea textarea-bordered w-full"
             bind:value={activityForm.description}
-            placeholder="Description de l'activité..."
+            placeholder=$_("domains.dashboard.form.descriptionDeLActivit")
             rows="3"
           ></textarea>
         </div>
@@ -814,7 +814,7 @@
         <button
           class="btn btn-outline"
           on:click={closeActivityModal}
-          aria-label="Annuler"
+          aria-label=$_("domains.dashboard.form.annuler")
         >
           Annuler
         </button>
@@ -849,7 +849,7 @@
             type="text"
             class="input input-bordered w-full"
             bind:value={milestoneForm.name}
-            placeholder="Ex: Livraison de l'analyse"
+            placeholder=$_("domains.dashboard.form.exLivraisonDeLAnalyse")
           />
         </div>
 
@@ -904,7 +904,7 @@
         <button
           class="btn btn-outline"
           on:click={closeMilestoneModal}
-          aria-label="Annuler"
+          aria-label=$_("domains.dashboard.form.annuler")
         >
           Annuler
         </button>

@@ -58,7 +58,7 @@ export class ErrorHandlerService {
       retryDelay: 1000,
       maxRetries: 3,
       backoffMultiplier: 2,
-      userMessage: 'Erreur de connexion. Vérifiez votre connexion Internet',
+      userMessage: $_("domains.common.general.erreurDeConnexionVRifiezV"),
       actionLabel: 'Réessayer'
     });
 
@@ -67,7 +67,7 @@ export class ErrorHandlerService {
       retryDelay: 2000,
       maxRetries: 2,
       backoffMultiplier: 1.5,
-      userMessage: 'Erreur du serveur. Veuillez réessayer dans quelques instants',
+      userMessage: $_("domains.common.general.erreurDuServeurVeuillezRE"),
       actionLabel: 'Réessayer'
     });
 
@@ -76,7 +76,7 @@ export class ErrorHandlerService {
       retryDelay: 0,
       maxRetries: 0,
       backoffMultiplier: 1,
-      userMessage: 'Ressource non trouvée.',
+      userMessage: $_("domains.common.general.ressourceNonTrouvE"),
       actionLabel: 'Créer',
       fallbackAction: (context: ErrorContext) => this.handleNotFoundFallback(context)
     });
@@ -260,7 +260,7 @@ export class ErrorHandlerService {
     let message = 'Une erreur est survenue';
     
     const tabNames = {
-      matrix: 'matrice de solutions',
+      matrix: $_("domains.common.general.matriceDeSolutions"),
       roadmap: 'roadmap',
       swot: 'analyse SWOT'
     };

@@ -369,7 +369,7 @@ export function useTabPerformance(options: any = {}): any {
     }
 
     if (metrics.errorRate > 10) {
-      recommendations.push('Taux d\'erreur élevé - optimiser la gestion des erreurs');
+      recommendations.push($_("domains.common.form.tauxDErreurLevOptimiserLa"));
     }
 
     return recommendations;

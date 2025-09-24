@@ -56,11 +56,11 @@
           isNewAnalysis = true;
         } else {
           // Si la création échoue, afficher un message d'information
-          logger.debug('Impossible de créer l\'analyse automatiquement, affichage en mode lecture seule', { cvpId });
+          logger.debug($_("domains.workingBackwards.general.impossibleDeCrErLAnalyse_"), { cvpId });
         }
       }
     } catch (err) {
-      logger.error('Erreur lors du chargement Working Backwards', err, { cvpId });
+      logger.error($_("domains.workingBackwards.general.erreurLorsDuChargementWork"), err, { cvpId });
       error = err instanceof Error ? err.message : $_('common.messages.serverError');
     } finally {
       loading = false;
@@ -80,7 +80,7 @@
         analysis = newAnalysis;
       }
     } catch (err) {
-      logger.error('Erreur lors de la création de l\'analyse', err, { cvpId });
+      logger.error($_("domains.workingBackwards.general.erreurLorsDeLaCrAtionDe_"), err, { cvpId });
       error = err instanceof Error ? err.message : $_('domains.cvp.workingBackwards.createError') || 'Erreur lors de la création';
     }
   }
@@ -91,10 +91,10 @@
     
     try {
       // TODO: Implémenter l'export PPTX
-      logger.debug('Export PPTX de l\'analyse', { analysisId: analysis.id, cvpId });
+      logger.debug($_("domains.workingBackwards.general.exportPptxDeLAnalyse"), { analysisId: analysis.id, cvpId });
       alert('Export PPTX - Fonctionnalité à implémenter');
     } catch (err) {
-      logger.error('Erreur lors de l\'export', err, { analysisId: analysis.id, cvpId });
+      logger.error($_("domains.workingBackwards.general.erreurLorsDeLExport"), err, { analysisId: analysis.id, cvpId });
       error = err instanceof Error ? err.message : $_('domains.cvp.workingBackwards.exportError');
     }
   }

@@ -11,14 +11,14 @@ declare global {
 }
 
 // SvelteKit module declarations for TypeScript checking
-declare module '$app/environment' {
+declare module $_("domains.common.general.appEnvironment") {
   export const browser: boolean;
   export const dev: boolean;
   export const building: boolean;
   export const version: string;
 }
 
-declare module '$app/navigation' {
+declare module $_("domains.common.general.appNavigation") {
   export function goto(url: string | URL, opts?: {
     replaceState?: boolean;
     noScroll?: boolean;
@@ -37,7 +37,7 @@ declare module '$app/navigation' {
   export function replaceState(url: string | URL, state: any): void;
 }
 
-declare module '$app/stores' {
+declare module $_("domains.common.general.appStores") {
   import { Readable } from 'svelte/store';
   
   export const page: Readable<{
@@ -54,7 +54,7 @@ declare module '$app/stores' {
   export const navigating: Readable<{
     from: { url: URL; params: Record<string, string>; route: { id: string | null } } | null;
     to: { url: URL; params: Record<string, string>; route: { id: string | null } } | null;
-    type: 'enter' | 'leave' | 'link' | 'goto' | 'popstate';
+    type: $_("domains.common.general.enter") | $_("domains.common.general.leave") | 'link' | 'goto' | 'popstate';
   } | null>;
   
   export const updated: Readable<boolean>;

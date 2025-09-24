@@ -36,7 +36,7 @@
     class="activity-actions absolute top-0.5 right-1 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
     role="toolbar"
     tabindex="0"
-    aria-label="Actions pour l'activité {activity.name}"
+    aria-label=$_("domains.common.actions.actionsPourLActivitActivit")
     on:click|stopPropagation
     on:keydown|stopPropagation
   >
@@ -46,7 +46,7 @@
         <button
           class="btn btn-ghost btn-xs p-1 h-5 min-h-5 hover:bg-white/20 transition-colors"
           on:click={handleEdit}
-          aria-label="Modifier l'activité {activity.name}"
+          aria-label=$_("domains.common.actions.modifierLActivitActivityNa")
         >
           <Icon name="pencil" size="xs" className="text-white" />
         </button>
@@ -57,7 +57,7 @@
         <button
           class="btn btn-ghost btn-xs p-1 h-5 min-h-5 hover:bg-red-500/30 transition-colors"
           on:click={handleDelete}
-          aria-label="Supprimer l'activité {activity.name}"
+          aria-label=$_("domains.common.actions.supprimerLActivitActivityN")
         >
           <Icon name="trash" size="xs" className="text-white" />
         </button>

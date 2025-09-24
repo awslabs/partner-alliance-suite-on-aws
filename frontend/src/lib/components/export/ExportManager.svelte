@@ -42,7 +42,7 @@
       enabled: true,
       includeMatrix: true,
       includeRoadmap: false,
-      description: "Exporte uniquement la matrice de solutions",
+      description: $_("domains.common.general.exporteUniquementLaMatrice_"),
     },
     {
       id: "pptx-roadmap",
@@ -52,7 +52,7 @@
       enabled: true,
       includeMatrix: false,
       includeRoadmap: true,
-      description: "Exporte uniquement la roadmap",
+      description: $_("domains.common.general.exporteUniquementLaRoadmap"),
     },
     {
       id: "pptx-complete",
@@ -62,7 +62,7 @@
       enabled: true,
       includeMatrix: true,
       includeRoadmap: true,
-      description: "Exporte la matrice et la roadmap",
+      description: $_("domains.common.general.exporteLaMatriceEtLaRoadm"),
     },
   ];
 
@@ -219,9 +219,9 @@
       case "success":
         return "Téléchargé";
       case "error":
-        return "Erreur";
+        return $_("common.states.error");
       default:
-        return "Exporter";
+        return $_("common.actions.export");
     }
   }
 
@@ -235,7 +235,7 @@
 <div class="relative {className}">
   <div class="dropdown dropdown-end export-dropdown">
     <button
-      aria-label="Menu d'export"
+      aria-label=$_("domains.common.general.menuDExport")
       class="btn {getStatusClass(
         exportState.status,
       )} gap-2 shadow-none {exportState.status === 'generating'
@@ -266,7 +266,7 @@
         {#each enabledExports as exportType}
           <li>
             <button
-              aria-label="Exporter {exportType.label}"
+              aria-label=$_("domains.common.general.exporterExporttypeLabel")
               class="flex items-center justify-start gap-3 p-3 hover:bg-base-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent w-full"
               on:click={() => handleExport(exportType)}
               disabled={!exportType.enabled}

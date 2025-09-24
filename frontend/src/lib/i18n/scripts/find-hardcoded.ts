@@ -22,16 +22,16 @@ import type { HardcodedText, TranslationFile } from '../types/translation-types.
 interface DetectionConfig {
   // Patterns à ignorer (textes techniques)
   excludePatterns: RegExp[];
-  
+
   // Contextes à ignorer
   excludeContexts: string[];
-  
+
   // Taille minimale des chaînes à détecter
   minLength: number;
-  
+
   // Taille maximale des chaînes à détecter
   maxLength: number;
-  
+
   // Langues à détecter (pour filtrer les textes non-français/anglais)
   targetLanguages: string[];
 }
@@ -76,13 +76,18 @@ export class HardcodedTextDetector {
     autoReplace?: boolean;
     validateOnly?: boolean;
     minConfidence?: number;
+    maxResults?: number;
   } = {}): Promise<HardcodedAnalysis[]> {
     const sourceDir = options.sourceDir || this.getDefaultSourceDir();
     const minConfidence = options.minConfidence || 0.7;
+    const maxResults = options.maxResults;
 
     console.log('🔍 Détection des textes en dur...');
     console.log(`📁 Répertoire source: ${sourceDir}`);
     console.log(`🎯 Confiance minimale: ${minConfidence}`);
+    if (maxResults) {
+      console.log(`🔢 Limite de résultats: ${maxResults}`);
+    }
 
     // Scanner les fichiers source
     const sourceFiles = await this.getSourceFiles(sourceDir);
@@ -93,30 +98,42 @@ export class HardcodedTextDetector {
     for (const file of sourceFiles) {
       const fileHardcodedTexts = await this.scanFileForHardcodedTexts(file);
       hardcodedTexts.push(...fileHardcodedTexts);
+
+      // Arrêter tôt si on a assez de résultats (optimisation)
+      if (maxResults && hardcodedTexts.length >= maxResults * 2) {
+        console.log(`⚡ Arrêt anticipé: ${hardcodedTexts.length} textes trouvés`);
+        break;
+      }
     }
 
     // Filtrer par confiance
     const filteredTexts = hardcodedTexts.filter(text => text.confidence >= minConfidence);
 
+    // Limiter les résultats si demandé
+    const finalTexts = maxResults ? filteredTexts.slice(0, maxResults) : filteredTexts;
+
     console.log(`\n📊 Résultats de la détection:`);
     console.log(`🔤 Textes en dur trouvés: ${hardcodedTexts.length}`);
     console.log(`✅ Textes utilisateur probables: ${filteredTexts.length}`);
+    if (maxResults && filteredTexts.length > maxResults) {
+      console.log(`🔢 Limités à: ${finalTexts.length}`);
+    }
 
-    if (filteredTexts.length > 0) {
-      this.displayHardcodedTexts(filteredTexts);
+    if (finalTexts.length > 0) {
+      this.displayHardcodedTexts(finalTexts);
 
       if (options.validateOnly) {
         console.log('🔍 Mode validation uniquement - aucun remplacement effectué');
       } else if (options.autoReplace) {
-        await this.handleAutoReplacement(filteredTexts, options.languages || ['fr', 'en']);
+        await this.handleAutoReplacement(finalTexts, options.languages || ['fr', 'en']);
       } else if (options.interactive) {
-        await this.handleInteractiveReplacement(filteredTexts, options.languages || ['fr', 'en']);
+        await this.handleInteractiveReplacement(finalTexts, options.languages || ['fr', 'en']);
       }
     } else {
       console.log('✅ Aucun texte en dur utilisateur détecté !');
     }
 
-    return filteredTexts;
+    return finalTexts;
   }
 
   /**
@@ -153,7 +170,7 @@ export class HardcodedTextDetector {
         while ((match = pattern.exec(line)) !== null) {
           const text = match[1] || match[0]; // Prendre le groupe capturé ou le match complet
           const cleanText = this.cleanText(text);
-          
+
           if (this.shouldAnalyzeText(cleanText, line, filePath)) {
             const analysis = this.analyzeHardcodedText(cleanText, filePath, lineNumber, line);
             if (analysis) {
@@ -171,14 +188,14 @@ export class HardcodedTextDetector {
    * Analyse un texte en dur pour déterminer s'il est orienté utilisateur
    */
   private analyzeHardcodedText(
-    text: string, 
-    filePath: string, 
-    lineNumber: number, 
+    text: string,
+    filePath: string,
+    lineNumber: number,
     context: string
   ): HardcodedAnalysis | null {
     // Calculer la confiance que ce soit un texte utilisateur
     const confidence = this.calculateUserFacingConfidence(text, context, filePath);
-    
+
     if (confidence < 0.3) {
       return null; // Trop peu probable d'être un texte utilisateur
     }
@@ -200,92 +217,139 @@ export class HardcodedTextDetector {
 
   /**
    * Calcule la probabilité qu'un texte soit orienté utilisateur
+   * APPROCHE STRICTE : Seul le vrai texte d'interface utilisateur visible par l'utilisateur
    */
   private calculateUserFacingConfidence(text: string, context: string, filePath: string): number {
-    let confidence = 0.5; // Base neutre
-
-    // Facteurs qui augmentent la confiance
+    // === EXCLUSIONS ABSOLUES (retour immédiat à 0) ===
     
-    // 1. Longueur appropriée pour du texte utilisateur
-    if (text.length >= 3 && text.length <= 100) {
-      confidence += 0.2;
+    // 1. Identifiants techniques dans tableaux/objets/types
+    if ((context.includes('[') && context.includes(']')) || 
+        (context.includes('|') && context.includes('as ')) ||
+        context.includes('dispatch(') ||
+        context.includes('addEventListener') ||
+        context.includes('const ') ||
+        context.includes('let ') ||
+        context.includes('var ')) {
+      return 0.0; // Code technique
     }
-
-    // 2. Contient des mots français ou anglais courants
-    const userWords = [
-      // Français
-      'le', 'la', 'les', 'de', 'du', 'des', 'et', 'ou', 'pour', 'avec', 'sans', 'dans', 'sur',
-      'créer', 'modifier', 'supprimer', 'ajouter', 'enregistrer', 'annuler', 'valider',
-      'titre', 'nom', 'description', 'message', 'erreur', 'succès', 'chargement',
-      // Anglais
-      'the', 'and', 'or', 'for', 'with', 'without', 'in', 'on', 'at',
-      'create', 'edit', 'delete', 'add', 'save', 'cancel', 'validate',
-      'title', 'name', 'description', 'message', 'error', 'success', 'loading'
+    
+    // 2. Classes CSS et styles
+    if (text.includes('-') && (
+        text.includes('alert-') || text.includes('badge-') || text.includes('btn-') ||
+        text.includes('text-') || text.includes('bg-') || text.includes('border-') ||
+        text.includes('hover:') || text.includes('shadow-') || text.includes('flex-')
+    )) {
+      return 0.0; // Classes CSS
+    }
+    
+    // 3. Clés de traduction existantes
+    if (text.includes('.') && text.match(/^[a-zA-Z]+\.[a-zA-Z]/)) {
+      return 0.0; // Clés i18n existantes
+    }
+    
+    // 4. URLs, chemins, imports
+    if (text.includes('/') || text.includes('$lib') || text.includes('./') || 
+        text.includes('BASE_PATH') || text.includes('${')) {
+      return 0.0; // Chemins et URLs
+    }
+    
+    // 5. Messages de log et debug (EXCLUSION ABSOLUE)
+    if (context.includes('logger.') || context.includes('console.') || 
+        context.includes('debug(') || context.includes('info(') || 
+        context.includes('warn(') || context.includes('error(') ||
+        text.includes('script:') || text.includes('.ps1') || text.includes('.sh') ||
+        text.includes('Utiliser le script') || text.includes('Exécuter')) {
+      return 0.0; // Messages de log/debug
+    }
+    
+    // 6. Messages techniques internes (validation, metadata, etc.)
+    if (context.includes('message:') && (
+        text.includes('longueur maximale') || text.includes('caractères') ||
+        text.includes('validation') || text.includes('metadata') ||
+        text.includes('approche de') || text.includes('Considérer'))) {
+      return 0.0; // Messages techniques internes
+    }
+    
+    // 7. Identifiants techniques courts
+    const technicalIds = [
+      'undefined', 'null', 'string', 'number', 'boolean', 'object', 'function',
+      'user', 'admin', 'role', 'status', 'type', 'mode', 'state', 'action',
+      'delete', 'create', 'update', 'save', 'cancel', 'submit', 'click', 'change',
+      'swot', 'matrix', 'roadmap', 'cvp', 'tab', 'edit', 'primary', 'secondary',
+      'success', 'error', 'warning', 'info', 'debug', 'true', 'false'
     ];
-
-    const lowerText = text.toLowerCase();
-    const hasUserWords = userWords.some(word => lowerText.includes(word));
-    if (hasUserWords) {
-      confidence += 0.2;
+    
+    if (technicalIds.includes(text.toLowerCase())) {
+      return 0.0; // Identifiants techniques
     }
-
-    // 3. Contexte suggère du texte utilisateur
-    const userContexts = [
-      'label', 'placeholder', 'title', 'alt', 'aria-label', 'data-tip',
-      'button', 'span', 'div', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-      'toast', 'alert', 'modal', 'tooltip'
+    
+    // 6. Noms d'icônes
+    const iconNames = [
+      'house', 'briefcase', 'clipboard', 'plus', 'minus', 'trash', 'edit', 'search',
+      'plus-circle', 'minus-circle', 'paper-airplane', 'eye-slash', 'document', 'x-mark',
+      'arrow-trending-up', 'cube', 'company', 'sign-in', 'translate', 'flag-fill'
     ];
-
-    const hasUserContext = userContexts.some(ctx => context.toLowerCase().includes(ctx));
-    if (hasUserContext) {
-      confidence += 0.3;
+    
+    if (iconNames.includes(text.toLowerCase()) || context.includes('<Icon')) {
+      return 0.0; // Noms d'icônes
     }
 
-    // 4. Dans un fichier .svelte (plus probable d'être du texte UI)
-    if (filePath.endsWith('.svelte')) {
-      confidence += 0.1;
-    }
-
-    // Facteurs qui diminuent la confiance
-
-    // 1. Texte technique ou de développement
-    const technicalPatterns = [
-      /^[a-z]+[A-Z][a-zA-Z]*$/, // camelCase (probablement une variable)
-      /^[A-Z_]+$/, // CONSTANT_CASE
-      /^\/[^\/]*\/[gimuy]*$/, // Regex
-      /^https?:\/\//, // URLs
-      /^[a-f0-9-]{8,}$/, // IDs/hashes
-      /^\d+(\.\d+)*$/, // Versions/nombres
-      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/ // Emails
+    // === CRITÈRES POSITIFS STRICTS (texte utilisateur uniquement) ===
+    
+    let confidence = 0.0;
+    
+    // 1. Attributs HTML d'interface utilisateur (OBLIGATOIRE)
+    const uiAttributes = [
+      'placeholder=', 'title=', 'alt=', 'aria-label=', 'data-tip='
     ];
-
-    const isTechnical = technicalPatterns.some(pattern => pattern.test(text));
-    if (isTechnical) {
-      confidence -= 0.4;
+    
+    const hasUIAttribute = uiAttributes.some(attr => context.includes(attr));
+    if (hasUIAttribute) {
+      confidence += 0.8; // Très probable d'être du texte utilisateur
     }
-
-    // 2. Contexte technique
-    const technicalContexts = [
-      'console.log', 'console.error', 'console.warn', 'console.info',
-      'throw new Error', 'import', 'export', 'from',
-      'class=', 'id=', 'data-', 'aria-',
-      'localStorage', 'sessionStorage', 'fetch', 'axios'
+    
+    // 2. Contenu entre balises HTML (visible par l'utilisateur)
+    const htmlContentPatterns = [
+      '>{', '}</span>', '}</p>', '}</button>', '}</label>', '}</h1>', '}</h2>', '}</h3>'
     ];
-
-    const hasTechnicalContext = technicalContexts.some(ctx => context.includes(ctx));
-    if (hasTechnicalContext) {
-      confidence -= 0.3;
+    
+    const isHTMLContent = htmlContentPatterns.some(pattern => context.includes(pattern));
+    if (isHTMLContent) {
+      confidence += 0.7; // Contenu HTML visible
     }
-
-    // 3. Texte très court ou très long
-    if (text.length < 3 || text.length > 200) {
-      confidence -= 0.2;
+    
+    // 3. Phrases françaises complètes (très probable d'être du texte utilisateur)
+    const isFrenchSentence = text.length >= 10 && 
+      (text.includes(' ') && // Contient des espaces
+       (text.includes(' le ') || text.includes(' la ') || text.includes(' les ') || 
+        text.includes(' un ') || text.includes(' une ') || text.includes(' des ') ||
+        text.includes(' de ') || text.includes(' du ') || text.includes(' pour ') ||
+        text.match(/^[A-ZÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞ][a-zàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ\s]+[.!?]$/)));
+    
+    if (isFrenchSentence) {
+      confidence += 0.9; // Phrase française complète
     }
-
-    // 4. Contient uniquement des caractères spéciaux ou des nombres
-    if (/^[^a-zA-ZÀ-ÿ]+$/.test(text)) {
-      confidence -= 0.5;
+    
+    // 4. Messages d'action utilisateur typiques
+    const userActionMessages = [
+      'Êtes-vous sûr', 'Voulez-vous', 'Confirmer', 'Veuillez', 'Impossible de',
+      'Aucun résultat', 'Aucun élément', 'Opération réussie', 'Erreur lors de',
+      'Créer un', 'Créer une', 'Modifier le', 'Modifier la', 'Supprimer le', 'Supprimer la',
+      'Voir le', 'Voir la', 'Afficher le', 'Afficher la', 'Rechercher', 'Sélectionner'
+    ];
+    
+    const isUserActionMessage = userActionMessages.some(msg => text.includes(msg));
+    if (isUserActionMessage) {
+      confidence += 0.8; // Message d'action utilisateur
     }
+    
+    // 5. Bonus pour longueur appropriée (avec contexte UI)
+    if ((hasUIAttribute || isHTMLContent) && text.length >= 5 && text.length <= 200) {
+      confidence += 0.1; // Longueur appropriée dans contexte UI
+    }
+    
+    // Retourner la confiance calculée (entre 0 et 1)
+    return Math.max(0, Math.min(1, confidence));
 
     return Math.max(0, Math.min(1, confidence));
   }
@@ -299,15 +363,15 @@ export class HardcodedTextDetector {
   } {
     // Déterminer le domaine basé sur le chemin du fichier
     const suggestedDomain = this.inferDomainFromPath(filePath);
-    
+
     // Générer une clé basée sur le texte
     const keyBase = this.textToKeyName(text);
-    
+
     // Déterminer la section basée sur le contexte du fichier
     const section = this.inferSectionFromPath(filePath);
-    
+
     const suggestedKey = `domains.${suggestedDomain}.${section}.${keyBase}`;
-    
+
     return { suggestedKey, suggestedDomain };
   }
 
@@ -316,7 +380,7 @@ export class HardcodedTextDetector {
    */
   private inferDomainFromPath(filePath: string): string {
     const pathLower = filePath.toLowerCase();
-    
+
     // Mapping des chemins vers les domaines
     const domainMappings = [
       { pattern: /customer.*reference/i, domain: 'customerReferences' },
@@ -348,7 +412,7 @@ export class HardcodedTextDetector {
    */
   private inferSectionFromPath(filePath: string): string {
     const pathLower = filePath.toLowerCase();
-    
+
     // Mapping des chemins vers les sections
     if (pathLower.includes('list') || pathLower.includes('table')) {
       return 'list';
@@ -427,10 +491,10 @@ export class HardcodedTextDetector {
    */
   private isCommentLine(line: string): boolean {
     const trimmed = line.trim();
-    return trimmed.startsWith('//') || 
-           trimmed.startsWith('/*') || 
-           trimmed.startsWith('*') ||
-           trimmed.startsWith('<!--');
+    return trimmed.startsWith('//') ||
+      trimmed.startsWith('/*') ||
+      trimmed.startsWith('*') ||
+      trimmed.startsWith('<!--');
   }
 
   /**
@@ -458,14 +522,14 @@ export class HardcodedTextDetector {
    */
   private displayHardcodedTexts(hardcodedTexts: HardcodedAnalysis[]): void {
     console.log('\n📋 Textes en dur détectés:');
-    console.log('=' .repeat(80));
+    console.log('='.repeat(80));
 
     // Grouper par domaine suggéré
     const byDomain = new Map<string, HardcodedAnalysis[]>();
 
     for (const hardcoded of hardcodedTexts) {
       const domain = hardcoded.suggestedDomain;
-      
+
       if (!byDomain.has(domain)) {
         byDomain.set(domain, []);
       }
@@ -474,12 +538,12 @@ export class HardcodedTextDetector {
 
     for (const [domain, texts] of byDomain) {
       console.log(`\n🏷️  Domaine suggéré: ${domain}`);
-      
+
       for (const hardcoded of texts) {
         const relativePath = path.relative(process.cwd(), hardcoded.file);
-        const confidenceIcon = hardcoded.confidence > 0.8 ? '🟢' : 
-                              hardcoded.confidence > 0.6 ? '🟡' : '🟠';
-        
+        const confidenceIcon = hardcoded.confidence > 0.8 ? '🟢' :
+          hardcoded.confidence > 0.6 ? '🟡' : '🟠';
+
         console.log(`   ${confidenceIcon} "${hardcoded.text}"`);
         console.log(`      📍 ${relativePath}:${hardcoded.line}`);
         console.log(`      🎯 Confiance: ${(hardcoded.confidence * 100).toFixed(0)}%`);
@@ -493,11 +557,11 @@ export class HardcodedTextDetector {
    * Gère le remplacement interactif des textes en dur
    */
   private async handleInteractiveReplacement(
-    hardcodedTexts: HardcodedAnalysis[], 
+    hardcodedTexts: HardcodedAnalysis[],
     languages: string[]
   ): Promise<void> {
     console.log('\n🔧 Remplacement interactif des textes en dur');
-    console.log('=' .repeat(60));
+    console.log('='.repeat(60));
 
     // Créer une sauvegarde avant les modifications
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -517,7 +581,7 @@ export class HardcodedTextDetector {
 
         // Demander si l'utilisateur veut remplacer ce texte
         const shouldReplace = await this.promptYesNo('Remplacer ce texte par une clé de traduction ? (y/n): ');
-        
+
         if (shouldReplace) {
           await this.replaceHardcodedText(hardcoded, languages);
           replaced++;
@@ -536,16 +600,16 @@ export class HardcodedTextDetector {
    * Gère le remplacement automatique des textes en dur
    */
   private async handleAutoReplacement(
-    hardcodedTexts: HardcodedAnalysis[], 
+    hardcodedTexts: HardcodedAnalysis[],
     languages: string[]
   ): Promise<void> {
     console.log('\n🤖 Remplacement automatique des textes en dur');
-    console.log('=' .repeat(60));
+    console.log('='.repeat(60));
 
     const shouldProceed = await this.promptYesNo(
       `Remplacer automatiquement ${hardcodedTexts.length} texte(s) en dur ? (y/n): `
     );
-    
+
     if (!shouldProceed) {
       console.log('❌ Remplacement annulé');
       return;
@@ -579,15 +643,15 @@ export class HardcodedTextDetector {
    * Remplace un texte en dur par une clé de traduction
    */
   private async replaceHardcodedText(
-    hardcoded: HardcodedAnalysis, 
+    hardcoded: HardcodedAnalysis,
     languages: string[]
   ): Promise<void> {
     try {
       // 1. Demander la clé finale à utiliser
       console.log(`\n📝 Configuration du remplacement pour: "${hardcoded.text}"`);
-      
+
       const finalKey = await this.promptInput(`Clé de traduction (${hardcoded.suggestedKey}): `) || hardcoded.suggestedKey;
-      
+
       // Valider la clé
       if (!this.keyParser.validateKeyFormat(finalKey)) {
         throw new Error(`Format de clé invalide: ${finalKey}`);
@@ -604,7 +668,7 @@ export class HardcodedTextDetector {
         const defaultTranslation = language === 'fr' ? hardcoded.text : this.translateToEnglish(hardcoded.text);
         const prompt = `Traduction ${language.toUpperCase()} (${defaultTranslation}): `;
         const translation = await this.promptInput(prompt) || defaultTranslation;
-        
+
         if (translation.trim()) {
           translations[language] = translation.trim();
         }
@@ -615,7 +679,7 @@ export class HardcodedTextDetector {
         const domainTranslations = await this.fileManager.loadDomainTranslations(domain, language);
         this.keyParser.setKeyInObject(domainTranslations, sections, translation);
         await this.fileManager.saveDomainTranslations(domain, language, domainTranslations);
-        
+
         console.log(`✅ ${language.toUpperCase()}: "${translation}"`);
       }
 
@@ -635,19 +699,19 @@ export class HardcodedTextDetector {
   private async replaceInSourceFile(hardcoded: HardcodedAnalysis, translationKey: string): Promise<void> {
     const content = await fs.readFile(hardcoded.file, 'utf-8');
     const lines = content.split('\n');
-    
+
     // Trouver la ligne et remplacer le texte
     const lineIndex = hardcoded.line - 1;
     if (lineIndex >= 0 && lineIndex < lines.length) {
       const originalLine = lines[lineIndex];
-      
+
       // Créer le remplacement selon le type de fichier
       const replacement = this.createTranslationCall(translationKey, hardcoded.file);
-      
+
       // Remplacer le texte en dur par l'appel de traduction
       const quotedText = `"${hardcoded.text.replace(/"/g, '\\"')}"`;
       const singleQuotedText = `'${hardcoded.text.replace(/'/g, "\\'")}'`;
-      
+
       let newLine = originalLine;
       if (originalLine.includes(quotedText)) {
         newLine = originalLine.replace(quotedText, replacement);
@@ -657,9 +721,9 @@ export class HardcodedTextDetector {
         // Fallback: remplacer la première occurrence du texte
         newLine = originalLine.replace(hardcoded.text, replacement);
       }
-      
+
       lines[lineIndex] = newLine;
-      
+
       // Sauvegarder le fichier modifié
       const newContent = lines.join('\n');
       await fs.writeFile(hardcoded.file, newContent, 'utf-8');
@@ -808,7 +872,7 @@ export class HardcodedTextDetector {
    */
   private getDefaultSourceDir(): string {
     const cwd = process.cwd();
-    
+
     if (cwd.endsWith('frontend') || cwd.includes('frontend')) {
       return path.join(cwd, 'src');
     } else {
@@ -869,7 +933,7 @@ program
   .action(async (options) => {
     try {
       const detector = new HardcodedTextDetector();
-      
+
       const languages = options.languages.split(',').map((l: string) => l.trim());
       const minConfidence = parseFloat(options.minConfidence);
 
@@ -892,11 +956,11 @@ program
 
       if (hardcodedTexts.length > 0) {
         console.log(`\n🎯 Résumé: ${hardcodedTexts.length} texte(s) en dur détecté(s)`);
-        
+
         if (options.dryRun) {
           console.log('🔍 Mode dry-run: aucune modification effectuée');
         }
-        
+
         process.exit(1);
       } else {
         console.log('\n✅ Aucun texte en dur détecté');

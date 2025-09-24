@@ -100,7 +100,7 @@
       } catch (err) {
         logger.error($t("states.erreurSuppression"), err);
         error =
-          err instanceof Error ? err.message : "Erreur lors de la suppression";
+          err instanceof Error ? err.message : $_("domains.apnDesignations.general.erreurLorsDeLaSuppression");
       } finally {
         deleteLoading = false;
       }
@@ -202,7 +202,7 @@
         <button
           class="btn btn-outline"
           on:click={handleBack}
-          aria-label="Retour à la liste"
+          aria-label=$_("domains.apnDesignations.general.retourLaListe")
         >
           <Icon name="arrow-left" size="sm" />
           Retour à la liste
@@ -210,7 +210,7 @@
         <button
           class="btn btn-primary"
           on:click={() => loadDesignation(designationId)}
-          aria-label="Réessayer"
+          aria-label=$_("domains.apnDesignations.general.rEssayer")
         >
           Réessayer
         </button>
@@ -376,7 +376,7 @@
         <button
           class="btn btn-primary"
           on:click={handleBack}
-          aria-label="Retour à la liste"
+          aria-label=$_("domains.apnDesignations.general.retourLaListe")
         >
           Retour à la liste
         </button>

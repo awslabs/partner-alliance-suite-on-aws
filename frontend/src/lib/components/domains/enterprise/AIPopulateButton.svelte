@@ -46,7 +46,7 @@
       return $t("common.saisissezAuMoins2CaracteresPourUtiliserL") + " + IA";
     }
 
-    return "Rechercher automatiquement les informations de cette entreprise";
+    return $_("domains.common.actions.rechercherAutomatiquementLes");
   }
 
   /**

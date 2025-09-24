@@ -134,7 +134,7 @@
           <button
             class="btn btn-sm btn-outline shadow-none"
             on:click={handleRetry}
-            title="Réessayer l'opération"
+            title=$_("domains.common.general.rEssayerLOpRation")
           >
             <i class="fas fa-redo"></i>
             Réessayer

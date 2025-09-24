@@ -120,7 +120,14 @@
     "devraitValiderLaLongueurDuNom": "devrait valider la longueur du nom",
     "devraitValiderLesValeursNumeriques": "devrait valider les valeurs numériques",
     "devraitRetournerDesStatistiquesVidesSansCache": "devrait retourner des statistiques vides sans cache",
-    "devraitValiderTousLesChampsAvecDesLimites": "devrait valider tous les champs avec des limites"
+    "devraitValiderTousLesChampsAvecDesLimites": "devrait valider tous les champs avec des limites",
+    "create": "Créer",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "cancel": "Annuler",
+    "back": "Retour",
+    "close": "Fermer",
+    "export": "Exporter"
   },
   "states": {
     "erreurLorsDeLaMiseAJourDeL": "Erreur lors de la mise à jour de l\\",
@@ -384,7 +391,9 @@
     "devraitViderLeCacheApresReinitialisation": "devrait vider le cache après réinitialisation",
     "devraitViderLeLocalstorageApresReinitialisation": "devrait vider le localStorage après réinitialisation",
     "devraitGererLesErreursDeReinitialisation": "devrait gérer les erreurs de réinitialisation",
-    "devraitGererLesErreursDeReseauAvecFallbackLocalstorage": "devrait gérer les erreurs de réseau avec fallback localStorage"
+    "devraitGererLesErreursDeReseauAvecFallbackLocalstorage": "devrait gérer les erreurs de réseau avec fallback localStorage",
+    "loading": "Chargement...",
+    "error": "Erreur"
   },
   "forms": {
     "contentType": "Content-Type",
@@ -477,7 +486,8 @@
     "formatpostitdate": "formatPostItDate"
   },
   "messages": {
-    "vousAvezDesModificationsNonSauvegardeesEtesVousSurDeVouloirQuitter": "Vous avez des modifications non sauvegardées. Êtes-vous sûr de vouloir quitter ?"
+    "vousAvezDesModificationsNonSauvegardeesEtesVousSurDeVouloirQuitter": "Vous avez des modifications non sauvegardées. Êtes-vous sûr de vouloir quitter ?",
+    "noItems": "Aucun élément trouvé"
   },
   "time": {
     "now": "Maintenant",
@@ -1664,5 +1674,8 @@
         "retry": "Réessayer"
       }
     }
+  },
+  "placeholders": {
+    "search": "Rechercher..."
   }
 }

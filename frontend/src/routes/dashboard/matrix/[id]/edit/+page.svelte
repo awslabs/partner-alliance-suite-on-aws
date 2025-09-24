@@ -125,7 +125,7 @@
       tooltip: translate('common.actions.cancel'),
       onClick: handleMatrixCancel,
       disabled: loading,
-      ariaLabel: 'Annuler les modifications',
+      ariaLabel: $_("domains.dashboard.form.annulerLesModifications"),
       testId: 'matrix-cancel-action'
     },
     {
@@ -149,8 +149,8 @@
 
 {#if $currentMatrix}
   <PageHeader 
-    title={returnContext ? 'Modifier la matrice du Business Plan' : `Modifier ${$currentMatrix.name}`}
-    subtitle={returnContext ? translate('domains.modificationDansLeContexteDuBusinessPlan') : 'Édition avec sauvegarde manuelle'}
+    title={returnContext ? $_("domains.dashboard.form.modifierLaMatriceDuBusines") : `Modifier ${$currentMatrix.name}`}
+    subtitle={returnContext ? translate('domains.modificationDansLeContexteDuBusinessPlan') : $_("domains.dashboard.form.ditionAvecSauvegardeManuell")}
     {actions}
     breadcrumbItems={returnContext ? [
       { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
