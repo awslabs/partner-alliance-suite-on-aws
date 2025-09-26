@@ -5,14 +5,15 @@
   import { authActions } from "$lib/stores/auth";
   import { validateConfig } from "$lib/utils/config";
   import { logger } from "$lib/utils/logger";
-  import { _, initUltraSimpleI18n } from "$lib/i18n/ultra-simple";
+  import { _ } from "svelte-i18n";
+  import { initI18n } from "$lib/i18n";
 
 
   onMount(async () => {
     if (browser) {
       try {
-        // Initialiser le système i18n ultra-simple
-        initUltraSimpleI18n();
+        // Initialiser le système i18n
+        await initI18n();
 
       } catch (error) {
         console.error("Erreur lors de l'initialisation:", error);

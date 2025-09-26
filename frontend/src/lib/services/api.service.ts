@@ -6,7 +6,7 @@ import { awsCredentialsService } from './aws-credentials.service';
 import { awsConfig, validateConfig, isDevelopment } from '$lib/utils/aws-config';
 import { DEBUG_CONFIG } from '$lib/utils/config';
 import { logger } from '$lib/utils/logger';
-import { _ } from '$lib/i18n/ultra-simple';
+import { _ } from 'svelte-i18n';
 import { get } from 'svelte/store';
 
 export class ApiService {

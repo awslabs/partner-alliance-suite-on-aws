@@ -22,11 +22,10 @@
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage",
 
-		"i18n:find-hardcoded": "node src/lib/i18n/scripts/find-hardcoded-ultra-strict.js",
-		"i18n:coverage": "node src/lib/i18n/scripts/coverage-enhanced.js",
-		"i18n:add": "node src/lib/i18n/scripts/add-key-modular.js",
-		"i18n:fix": "node src/lib/i18n/scripts/fix-missing-keys.js",
-		"i18n:clean-backups": "node src/lib/i18n/scripts/clean-backups.js"
+		"i18n:add": "tsx src/lib/i18n/scripts/add-key.ts",
+		"i18n:update": "tsx src/lib/i18n/scripts/update-key.ts",
+		"i18n:remove": "tsx src/lib/i18n/scripts/remove-key.ts",
+		"i18n:coverage": "tsx src/lib/i18n/scripts/coverage.ts"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^6.0.0",

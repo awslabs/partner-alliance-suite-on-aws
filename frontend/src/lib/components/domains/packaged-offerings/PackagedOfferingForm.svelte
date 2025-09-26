@@ -150,29 +150,29 @@
     "Secrets Manager",
   ];
 
-  // Status options
-  const statusOptions: { value: PackagedOfferingStatus; label: string }[] = [
-    { value: "draft", label: $t("common.actions.draft") },
-    { value: "active", label: $t("common.states.active") },
-    { value: "deprecated", label: $t("common.deprecie") },
-    { value: "archived", label: $t("common.states.archived") },
+  // Status options - réactives pour les traductions
+  $: statusOptions = [
+    { value: "draft", label: $_("common.actions.draft") },
+    { value: "active", label: $_("common.states.active") },
+    { value: "deprecated", label: $_("common.deprecie") },
+    { value: "archived", label: $_("common.states.archived") },
   ];
 
-  // Duration units
-  const durationUnits = [
-    { value: "hours", label: "Heures" },
-    { value: "days", label: "Jours" },
-    { value: "weeks", label: "Semaines" },
-    { value: "months", label: "Mois" },
-    { value: "tbd", label: $t("common.aDefinir") },
+  // Duration units - réactives pour les traductions
+  $: durationUnits = [
+    { value: "hours", label: $_("common.duration.hours") },
+    { value: "days", label: $_("common.duration.days") },
+    { value: "weeks", label: $_("common.duration.weeks") },
+    { value: "months", label: $_("common.duration.months") },
+    { value: "tbd", label: $_("common.aDefinir") },
   ];
 
-  // Pricing models
-  const pricingModels = [
-    { value: "fixed", label: "Prix fixe" },
-    { value: "hourly", label: "Tarif horaire" },
-    { value: "daily", label: "Tarif journalier" },
-    { value: "custom", label: "Sur mesure" },
+  // Pricing models - réactives pour les traductions
+  $: pricingModels = [
+    { value: "fixed", label: $_("common.pricing.fixed") },
+    { value: "hourly", label: $_("common.pricing.hourly") },
+    { value: "daily", label: $_("common.pricing.daily") },
+    { value: "custom", label: $_("common.pricing.custom") },
   ];
 
   // Target audience options
@@ -514,7 +514,7 @@
 
       <div class="mt-2">
         <label class="input w-full">
-          <span class="label w-64">Nom de l'offre*</span>
+          <span class="label w-64">{$_('domains.packagedOfferings.form.labels.name')}*</span>
           <input
             id="name"
             type="text"
@@ -532,13 +532,13 @@
 
       <div class="mt-2">
         <label class="select w-full">
-          <span class="label w-64">Catégorie*</span>
+          <span class="label w-64">{$_('domains.packagedOfferings.form.labels.category')}*</span>
           <select
             id="category"
             class:select-error={validationErrors.category}
             bind:value={formData.category}
           >
-            <option value="">Sélectionnez une catégorie</option>
+            <option value="">{$_('domains.packagedOfferings.form.placeholders.selectCategory')}</option>
             {#each PACKAGED_OFFERING_CATEGORIES as category}
               <option value={category.value}>{category.label}</option>
             {/each}
@@ -553,7 +553,7 @@
 
       <div class="mt-2">
         <label class="input w-full">
-          <span class="label w-64">Sous-catégorie</span>
+          <span class="label w-64">{$_('domains.packagedOfferings.form.labels.subcategory')}</span>
           <input
             id="subcategory"
             type="text"
@@ -565,13 +565,13 @@
 
       <div class="mt-2">
         <label class="select w-full">
-          <span class="label w-64">Statut*</span>
+          <span class="label w-64">{$_('domains.packagedOfferings.form.labels.status')}*</span>
           <select
             id="status"
             class:select-error={validationErrors.status}
             bind:value={formData.status}
           >
-            <option value="">Sélectionnez un statut</option>
+            <option value="">{$_('domains.packagedOfferings.form.placeholders.selectStatus')}</option>
             {#each statusOptions as statusOption}
               <option value={statusOption.value}>{statusOption.label}</option>
             {/each}
@@ -611,7 +611,7 @@
 
       <div class="mt-2">
         <label class="select w-full">
-          <span class="label w-64">Référence client</span>
+          <span class="label w-64">{$_('domains.packagedOfferings.form.labels.customerReference')}</span>
           <select
             id="primaryCustomerReferenceId"
             bind:value={formData.primaryCustomerReferenceId}
