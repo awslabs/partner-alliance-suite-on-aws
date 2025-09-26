@@ -1655,5 +1655,15 @@
   },
   "placeholders": {
     "search": "Rechercher..."
+  },
+  "form": {
+    "statut": "Statut :"
+  },
+  "general": {
+    "retourmatrice": "Retour à la matrice"
+  },
+  "test": {
+    "backup": "Test backup",
+    "newbackup": "Test nouveau backup"
   }
 }

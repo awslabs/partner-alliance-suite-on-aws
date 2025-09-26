@@ -58,7 +58,15 @@
     "milestone": "Milestone",
     "deliverable": "Deliverable",
     "timeline": "Timeline",
-    "progress": "Progress"
+    "progress": "Progress",
+    "actions": {
+      "deleteRoadmap": "Delete la roadmap",
+      "editRoadmap": "Edit la roadmap",
+      "confirmDelete": "Êtes-vous sûr de vouloir delete cette roadmap ?"
+    },
+    "errors": {
+      "loadingError": "Error de loading de la roadmap"
+    }
   },
   "messages": {
     "createSuccess": "Matrix created successfully",
@@ -81,7 +89,8 @@
     "savingMatrix": "Saving matrix...",
     "exportSuccess": "Matrix exported successfully",
     "loading": "Loading...",
-    "noMatrixData": "No matrix data"
+    "noMatrixData": "No matrix data",
+    "loadingMatrixError": "Error de loading de la matrix"
   },
   "detail": {
     "information": "Information",
@@ -126,5 +135,13 @@
     "supprimerLOffrePackagE": "Supprimer l offre packag e",
     "voterPourCetteColonne": "Voter pour cette colonne",
     "voterPourCetteLigne": "Voter pour cette ligne"
+  },
+  "actions": {
+    "deleteMatrix": "Delete la matrix",
+    "editMatrix": "Edit la matrix",
+    "retry": "Réessayer"
+  },
+  "errors": {
+    "matrixNotFound": "Matrix non trouvée"
   }
 }

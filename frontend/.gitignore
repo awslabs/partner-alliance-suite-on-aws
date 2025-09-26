@@ -30,3 +30,6 @@ test-*.html
 debug-*.html
 example-*.svelte
 *.temp.json
+
+# i18n backups
+backups/

@@ -26,7 +26,12 @@
     "exportSuccess": "Export PPTX matrice réussi",
     "loadingMatrixError": "Erreur de chargement de la matrice",
     "loading": "Chargement...",
-    "noMatrixData": "No matrix data"
+    "noMatrixData": "No matrix data",
+    "createSuccess": "Matrice created successfully",
+    "updateSuccess": "Matrice updated successfully",
+    "deleteSuccess": "Matrice deleted successfully",
+    "noMatrices": "Aucun matrices found",
+    "savingMatrix": "Saving matrice..."
   },
   "actions": {
     "deleteMatrix": "Supprimer la matrice",
@@ -56,7 +61,16 @@
     },
     "errors": {
       "loadingError": "Erreur de chargement de la roadmap"
-    }
+    },
+    "title": "Roadmap",
+    "phase": "Phase",
+    "quarter": "Quarter",
+    "month": "Month",
+    "week": "Week",
+    "milestone": "Milestone",
+    "deliverable": "Deliverable",
+    "timeline": "Timeline",
+    "progress": "Progress"
   },
   "form": {
     "nameRequired": "Le nom de la matrice est requis",
@@ -89,5 +103,45 @@
     "supprimerLOffrePackagE": "Supprimer l offre packag e",
     "voterPourCetteColonne": "Voter pour cette colonne",
     "voterPourCetteLigne": "Voter pour cette ligne"
+  },
+  "elements": {
+    "solution": "Solution",
+    "problem": "Problem",
+    "benefit": "Benefit",
+    "feature": "Feature",
+    "requirement": "Requirement",
+    "constraint": "Constraint",
+    "assumption": "Assumption",
+    "risk": "Risk",
+    "dependency": "Dependency",
+    "milestone": "Milestone"
+  },
+  "fields": {
+    "name": "Nom",
+    "description": "Description",
+    "type": "Type",
+    "priority": "Priority",
+    "status": "Statut",
+    "owner": "Owner",
+    "effort": "Effort",
+    "impact": "Impact",
+    "complexity": "Complexity",
+    "timeline": "Timeline",
+    "dependencies": "Dependencies",
+    "risks": "Risks",
+    "notes": "Notes"
+  },
+  "grid": {
+    "row": "Row",
+    "column": "Column",
+    "cell": "Cell",
+    "addRow": "Ajouter row",
+    "addColumn": "Ajouter column",
+    "deleteRow": "Supprimer row",
+    "deleteColumn": "Supprimer column",
+    "editCell": "Modifier cell",
+    "clearCell": "Clear cell",
+    "mergeCells": "Merge cells",
+    "splitCells": "Split cells"
   }
 }

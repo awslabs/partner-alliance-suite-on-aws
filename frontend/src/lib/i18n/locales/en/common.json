@@ -480,7 +480,8 @@
     "devraitFournirDesNomsD": "devrait fournir of the noms d\\",
     "sortpostitsbycreationdate": "sortPostItsByCreationDate",
     "formatpostitdate": "formatPostItDate",
-    "status": "Status"
+    "status": "Status",
+    "redDescription": "red', description:"
   },
   "messages": {
     "vousAvezDesModificationsNonSauvegardeesEtesVousSurDeVouloirQuitter": "Vous avez des modifications non sauvegardées. Êtes-vous sûr of vouloir quitter ?",
@@ -1623,9 +1624,46 @@
         "deleteError": "Error deleting customer reference",
         "retry": "Retry"
       }
-    }
+    },
+    "shouldReturnInvalidForMissingCvp": "should return invalid for missing cvp",
+    "shouldReturnInvalidForCvpWithoutTitle": "should return invalid for cvp without title",
+    "shouldReturnInvalidForInactiveCvp": "should return invalid for inactive cvp",
+    "shouldReturnTrueForUrlsWithValidBusinessPlanContext": "should return true for urls with valid business plan context",
+    "shouldReturnFalseForUrlsWithoutBusinessPlanContext": "should return false for urls without business plan context",
+    "shouldReturnInvalidForWorkingBackwardsLinkedToWrongCvp": "should return invalid for working backwards linked to wrong cvp",
+    "shouldReturnValidForCvpWithoutPackagedOffering": "should return valid for cvp without packaged offering",
+    "shouldReturnInvalidForWorkingBackwardsNotLinkedToCvp": "should return invalid for working backwards not linked to cvp"
   },
   "placeholders": {
     "search": "Search..."
+  },
+  "form": {
+    "statut": "Status :"
+  },
+  "general": {
+    "retourmatrice": "Back to matrix"
+  },
+  "dashboardHref": "Dashboard', href:",
+  "navigationBreadcrumbsDashboardHref": "navigation.breadcrumbs.dashboard'), href:",
+  "dataTestIdTobe": "data-test-id']).tobe(",
+  "dataTestId": "data-test-id':",
+  "redReturn": "red': return",
+  "ariaDisabledTobe": "aria-disabled']).tobe(",
+  "ariaDisabledActionDisabled": "aria-disabled': action.disabled ?",
+  "downloadTooltip": "download', tooltip:",
+  "deprecated": "deprecated':",
+  "archived": "archived':",
+  "archivedLabel": "archived', label:",
+  "completedReturn": "completed': return",
+  "plannedReturn": "planned': return",
+  "blockedReturn": "blocked': return",
+  "includesUniqueDataTestIdForEachButton": "includes unique data-test-id for each button",
+  "deprecatedLabel": "deprecated', label:",
+  "navigationMainDashboardHref": "navigation.main.dashboard', href:",
+  "dashboardTitlekey": "/dashboard', titlekey:",
+  "invalidContent": "invalid', content:",
+  "test": {
+    "backup": "Test backup",
+    "newbackup": "Test new backup"
   }
 }

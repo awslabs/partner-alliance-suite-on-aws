@@ -22,26 +22,11 @@
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage",
 
-		"i18n": "npx tsx src/lib/i18n/tools/cli/index.ts",
-
-		"i18n:add": "npx tsx src/lib/i18n/scripts/add-key.ts",
-		"i18n:update": "npx tsx src/lib/i18n/scripts/update-key.ts",
-		"i18n:remove": "npx tsx src/lib/i18n/scripts/remove-key.ts",
-		"i18n:list": "npx tsx src/lib/i18n/scripts/list-keys.ts",
-		"i18n:coverage": "npx tsx src/lib/i18n/scripts/coverage-report.ts",
-		"i18n:coverage:full": "npx tsx src/lib/i18n/scripts/coverage-report.ts --include-hardcoded",
-		"i18n:find-missing": "npx tsx src/lib/i18n/scripts/find-missing.ts",
-		"i18n:find-hardcoded": "npx tsx src/lib/i18n/scripts/find-hardcoded.ts",
-		"i18n:add-all-missing": "npx tsx src/lib/i18n/scripts/add-all-missing-keys.ts",
-		"i18n:add-all-missing-simple": "npx tsx src/lib/i18n/scripts/add-all-missing-keys-simple.ts",
-		"i18n:diagnose": "npx tsx src/lib/i18n/scripts/diagnose-and-fix.ts",
-		"i18n:repair": "npx tsx src/lib/i18n/scripts/diagnose-and-fix.ts --auto-repair",
-		"i18n:apply": "node scripts/apply-with-count.js",
-		"i18n:apply:smart": "node scripts/apply-with-count.js --smart",
-		"i18n:apply:preview": "node scripts/apply-with-count.js --dry-run",
-		"i18n:apply:preview:smart": "node scripts/apply-with-count.js --smart --dry-run",
-		"i18n:rollback": "npx tsx src/lib/i18n/scripts/rollback.ts",
-		"i18n:help": "npx tsx src/lib/i18n/scripts/help.ts"
+		"i18n:find-hardcoded": "node src/lib/i18n/scripts/find-hardcoded-ultra-strict.js",
+		"i18n:coverage": "node src/lib/i18n/scripts/coverage-enhanced.js",
+		"i18n:add": "node src/lib/i18n/scripts/add-key-modular.js",
+		"i18n:fix": "node src/lib/i18n/scripts/fix-missing-keys.js",
+		"i18n:clean-backups": "node src/lib/i18n/scripts/clean-backups.js"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^6.0.0",

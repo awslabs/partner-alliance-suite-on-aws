@@ -28,7 +28,9 @@
     "targetMarket": "Target Market",
     "competitors": "Competitors",
     "riskAssessment": "Risk Assessment",
-    "successMetrics": "Success Metrics"
+    "successMetrics": "Success Metrics",
+    "businessPlanTitle": "Title du business plan",
+    "date": "Date"
   },
   "tabs": {
     "overview": "Overview",
@@ -81,5 +83,15 @@
     "updatingPlanError": "Error updating Business Plan",
     "deletingPlanError": "Error deleting Business Plan",
     "updatingSwotError": "Error updating SWOT data"
+  },
+  "suggestions": {
+    "emptyPlan": "Business plan vide, commencez par create votre analysis swot",
+    "createSwot": "Créez votre analysis swot pour identifier les forces, faiblesses, opportunités et menaces",
+    "completeSwot": "Complétez votre analysis swot en remplissant all les catégories",
+    "createMatrix": "Créez une matrix de solutions basée sur votre analysis swot",
+    "addRoadmap": "Ajoutez une roadmap à votre matrix pour planifier la mise en œuvre",
+    "generateNarrative": "Générez un narrative pour synthétiser votre stratégie",
+    "planComplete": "Félicitations ! votre business plan est complet. vous pouvez maintenant l'export ou le share.",
+    "createFirstPlan": "Commencez par create votre premier business plan"
   }
 }

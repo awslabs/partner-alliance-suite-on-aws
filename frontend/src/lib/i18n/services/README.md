@@ -1,23 +1,29 @@
-# Service d'Extraction et Synchronisation des Clés i18n
+# Services i18n
 
-Ce service permet d'extraire les clés de traduction du fichier temporaire `temp-i18n.ts` et de les synchroniser avec le système i18n complet basé sur svelte-i18n.
+Services utilitaires pour le système d'internationalisation.
 
-## Vue d'ensemble
+## Services disponibles
 
-Le `KeySyncService` fait partie de la stratégie de migration de l'application du système temporaire vers le système i18n professionnel. Il automatise l'extraction, la validation et la synchronisation des clés de traduction.
+### KeySyncService
+Service de synchronisation des clés de traduction entre différents formats.
 
-## Fonctionnalités
+### MultiLanguageService  
+Service de gestion multi-langue avec fallback automatique.
 
-### 1. Extraction des Clés
-- Parse le fichier `temp-i18n.ts` pour extraire toutes les clés et valeurs
-- Génère des métadonnées contextuelles pour chaque clé
-- Supporte les objets `translations` et `additionalTranslations`
+### LanguagePreferenceService
+Service de gestion des préférences de langue utilisateur.
 
-### 2. Synchronisation Automatique
-- Ajoute les clés manquantes dans `fr.json` et `en.json`
-- Génère des traductions anglaises basiques
-- Préserve les structures imbriquées existantes
-- Crée des sauvegardes avant modification
+### NavigationConsistencyService
+Service de cohérence des traductions de navigation.
+
+### PerformanceOptimizationService
+Service d'optimisation des performances de chargement des traductions.
+
+### FormTranslationService
+Service spécialisé pour les traductions de formulaires.
+
+### FallbackService
+Service de gestion des fallbacks de traduction.
 
 ### 3. Validation de Structure
 - Vérifie la présence des clés dans les deux langues

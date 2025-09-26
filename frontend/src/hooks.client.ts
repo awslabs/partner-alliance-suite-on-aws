@@ -1,31 +1,14 @@
-import { initializeI18nRobust } from '$lib/i18n';
+import { initUltraSimpleI18n } from '$lib/i18n/ultra-simple';
 import type { HandleClientError } from '@sveltejs/kit';
-import { _ } from '$lib/i18n';
-import { get } from 'svelte/store';
 
-// Fonction d'initialisation côté client
+// Fonction d'initialisation côté client ultra-simple
 export async function init() {
   if (typeof window !== 'undefined') {
     try {
-      await initializeI18nRobust({
-        // Configuration personnalisée pour l'initialisation
-        essentialKeys: [
-          'common.actions.save',
-          'common.actions.cancel',
-          'common.actions.back',
-          'common.states.loading',
-          'common.states.error',
-          'common.messages.errorGeneric',
-          'navigation.main.dashboard'
-        ],
-        initTimeout: 15000, // 15 secondes pour l'environnement de production
-        preloadTimeout: 8000, // 8 secondes pour le préchargement
-        maxRetries: 3,
-        strictValidation: false // Mode permissif pour éviter les blocages
-      });
+      initUltraSimpleI18n();
+      console.log('✅ i18n ultra-simple initialisé côté client');
     } catch (error) {
-      console.error('❌ Échec critique de l\'initialisation i18n:', error);
-      // L'application continuera en mode fallback
+      console.error('❌ Erreur initialisation i18n:', error);
     }
   }
 }
@@ -42,9 +25,9 @@ export const handleError: HandleClientError = ({ error, event }) => {
     });
   }
 
-  // Retourner un message d'erreur utilisateur-friendly
+  // Retourner un message d'erreur simple
   return {
-    message: "Translation: domains.common.general.uneErreurInattendueSEstPr",
+    message: "Une erreur inattendue s'est produite",
     errorId: Date.now().toString()
   };
 };
