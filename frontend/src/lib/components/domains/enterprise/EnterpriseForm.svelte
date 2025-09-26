@@ -25,7 +25,7 @@
   import { enterpriseService } from "$lib/services/enterprise.service";
   import { enterpriseAIService } from "$lib/services/enterprise-ai.service";
   import { _ } from "$lib/i18n";
-  import { loadDomainTranslations, TranslationDomain } from "$lib/i18n/lazy-loader";
+  import { loadDomainTranslations, TranslationDomain } from "$lib/i18n";
   import { locale } from "svelte-i18n";
   import { translateCharacterCount } from "$lib/utils/translation-fix";
 

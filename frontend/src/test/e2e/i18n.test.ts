@@ -21,7 +21,8 @@ import {
   clearTranslationErrors
 } from '$lib/i18n';
 import { _ } from '$lib/i18n';
-import { SUPPORTED_LOCALES } from '$lib/i18n/config';
+// Constante pour les tests
+const SUPPORTED_LOCALES = ['fr', 'en'];
 
 // Services de l'application
 import { apiService } from '$lib/services/api.service';

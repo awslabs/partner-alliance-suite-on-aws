@@ -9,8 +9,7 @@ export * from './ultra-simple';
 // Exports principaux de svelte-i18n pour compatibilité
 export { _, t, locale } from 'svelte-i18n';
 
-// Alias pour compatibilité
-export { _ as translate } from 'svelte-i18n';
+// Note: translate function is exported from ultra-simple.ts, not as alias of _
 
 // Types des traductions modulaires
 export type {

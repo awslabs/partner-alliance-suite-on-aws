@@ -26,8 +26,15 @@ import {
   currentLocaleConfig,
   initializeI18nRobust
 } from '../index';
-import { I18N_CONFIG, SUPPORTED_LOCALES } from '../config';
 import type { LocaleConfig, TranslationError } from '../types';
+
+// Constantes pour les tests
+const SUPPORTED_LOCALES = ['fr', 'en'];
+const I18N_CONFIG = {
+  defaultLocale: 'fr',
+  fallbackLocale: 'fr',
+  storageKey: 'i18n_locale'
+};
 
 // Mock localStorage pour les tests
 const localStorageMock = {

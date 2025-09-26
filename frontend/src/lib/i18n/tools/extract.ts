@@ -6,8 +6,10 @@
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, extname } from 'path';
 import type { TranslationFile, TranslationContext } from '../types';
-import { SUPPORTED_LOCALES } from '../config';
 import { t } from '$lib/i18n';
+
+// Constante pour les locales supportées
+const SUPPORTED_LOCALES = ['fr', 'en'];
 
 /**
  * Interface pour une clé extraite du code

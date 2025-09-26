@@ -5,9 +5,6 @@
 
 import { writable, derived, get } from 'svelte/store';
 import { locale, _ } from 'svelte-i18n';
-import { I18N_CONFIG, getLocaleConfig } from '../config';
-import { translationErrors } from '../index';
-import type { TranslationError } from '../types';
 
 // Types
 export interface FallbackStrategy {
@@ -92,7 +89,7 @@ export class FallbackService {
       // 1. Fallback vers la locale de fallback (français)
       {
         type: 'locale',
-        value: I18N_CONFIG.fallbackLocale,
+        value: 'fr',
         priority: 1
       },
       // 2. Fallback vers une clé similaire (sans namespace)
@@ -263,7 +260,7 @@ export class FallbackService {
           const simplifiedKey = this.simplifyKey(key);
           if (simplifiedKey !== key) {
             return this.getDirectTranslation(simplifiedKey, locale, values) ||
-              this.getDirectTranslation(simplifiedKey, I18N_CONFIG.fallbackLocale, values);
+              this.getDirectTranslation(simplifiedKey, 'fr', values);
           }
         }
         break;
@@ -368,15 +365,7 @@ export class FallbackService {
       return newTranslations;
     });
 
-    // Ajouter aussi aux erreurs de traduction
-    translationErrors.update(errors => [...errors, {
-      type: 'missing_key',
-      key,
-      locale,
-      message: `Traduction manquante: ${key}`,
-      timestamp: new Date().toISOString(),
-      context: { context }
-    }]);
+    // Note: translationErrors store removed in simplified system
   }
 
   /**
@@ -474,7 +463,7 @@ export async function translateWithFallback(
   values?: Record<string, any>,
   context?: string
 ): Promise<string> {
-  const currentLocale = get(locale) || I18N_CONFIG.defaultLocale;
+  const currentLocale = get(locale) || 'fr';
   const result = await fallbackService.resolveWithFallback(key, currentLocale, values, context);
   return result.value;
 }

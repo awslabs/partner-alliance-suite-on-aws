@@ -3,9 +3,38 @@
  * Assure une cohérence linguistique dès l'affichage de la page de connexion
  */
 
-import { detectPreferredLocale, I18N_CONFIG } from '$lib/i18n/config';
 import { languagePreferenceService } from '$lib/i18n/services/language-preference.service';
 import { setLocale, getCurrentLocale } from '$lib/i18n';
+
+// Configuration simplifiée
+const I18N_CONFIG = {
+  defaultLocale: 'fr',
+  fallbackLocale: 'fr',
+  storageKey: 'i18n_locale',
+  autoDetect: true,
+  persistLocale: true
+};
+
+// Fonction de détection de la langue préférée
+function detectPreferredLocale(): string {
+  if (typeof window === 'undefined') return I18N_CONFIG.defaultLocale;
+  
+  // 1. Vérifier localStorage
+  const persisted = getPersistedLocale();
+  if (persisted) return persisted;
+  
+  // 2. Détecter depuis le navigateur
+  const browserLanguages = navigator.languages || [navigator.language];
+  for (const browserLang of browserLanguages) {
+    const langCode = browserLang.split('-')[0].toLowerCase();
+    if (langCode === 'fr' || langCode === 'en') {
+      return langCode;
+    }
+  }
+  
+  // 3. Fallback
+  return I18N_CONFIG.defaultLocale;
+}
 
 /**
  * Initialise et synchronise la langue pour la page de login

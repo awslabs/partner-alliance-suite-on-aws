@@ -6,7 +6,9 @@
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import type { TranslationFile, TranslationContext } from '../types';
-import { SUPPORTED_LOCALES } from '../config';
+
+// Constante pour les locales supportées
+const SUPPORTED_LOCALES = ['fr', 'en'];
 
 /**
  * Interface pour une erreur de validation

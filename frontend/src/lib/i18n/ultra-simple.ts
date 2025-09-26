@@ -2227,7 +2227,6 @@ const frTranslations = {
     "navigation.menu.contact": "Contact",
     "navigation.menu.privacy": "Confidentialité",
     "navigation.menu.terms": "Conditions d'utilisation",
-    "navigation.menu.logout": "Déconnexion",
     "navigation.menu.changeLanguage": "Changer de langue",
     "navigation.mainMenu": "Menu principal",
     "navigation.currentPage": "Page actuelle",
@@ -4648,7 +4647,6 @@ const enTranslations = {
     "navigation.menu.contact": "Contact",
     "navigation.menu.privacy": "Privacy",
     "navigation.menu.terms": "Terms of Service",
-    "navigation.menu.logout": "Logout",
     "navigation.menu.changeLanguage": "Change language",
     "navigation.mainMenu": "Main menu",
     "navigation.currentPage": "Current page",
@@ -4937,11 +4935,14 @@ export function initUltraSimpleI18n() {
     register('fr', () => Promise.resolve(frTranslations));
     register('en', () => Promise.resolve(enTranslations));
 
-    // Initialiser avec le français par défaut
+    // Initialiser avec le français par défaut de manière synchrone
     init({
         fallbackLocale: 'fr',
         initialLocale: 'fr'
     });
+
+    // Forcer l'initialisation immédiate en définissant la locale
+    locale.set('fr');
 
     console.log('✅ i18n ultra-simple initialisé:', {
         fr: Object.keys(frTranslations).length + ' clés',
@@ -4964,6 +4965,83 @@ export function setLocale(newLocale: string): void {
         newLocale = 'fr';
     }
     locale.set(newLocale);
+}
+
+// Fonctions de compatibilité pour l'ancien système
+export function getAvailableLocales() {
+    return [
+        { code: 'fr', name: 'Français', flag: '🇫🇷' },
+        { code: 'en', name: 'English', flag: '🇺🇸' }
+    ];
+}
+
+// Stores de compatibilité
+import { writable } from 'svelte/store';
+
+export const translationLoading = writable(false);
+export const translationErrors = writable([]);
+export const isI18nReady = writable(true);
+export const isInFallbackMode = writable(false);
+export const initializationState = writable('ready');
+export const initializationStats = writable({});
+export const currentLocaleConfig = writable({ code: 'fr', name: 'Français', flag: '🇫🇷' });
+
+// Enums et types de compatibilité
+export const InitializationState = {
+    IDLE: 'idle',
+    LOADING: 'loading',
+    READY: 'ready',
+    ERROR: 'error'
+};
+
+export const TranslationDomain = {
+    COMMON: 'common',
+    BUSINESS_PLAN: 'businessPlan',
+    CUSTOMER_REFERENCES: 'customerReferences'
+};
+
+// Fonctions de compatibilité
+export function initializeI18nRobust() {
+    return Promise.resolve();
+}
+
+export function waitForI18nReady() {
+    return Promise.resolve();
+}
+
+export function clearTranslationErrors() {
+    translationErrors.set([]);
+}
+
+export function loadDomainTranslations(domain: string) {
+    return Promise.resolve();
+}
+
+// Fonction translate pour compatibilité avec l'ancien système
+export function translate(key: string, values?: any): string {
+    try {
+        // Utiliser directement les traductions selon la locale actuelle
+        const currentLocale = get(locale) || 'fr';
+        const translations: Record<string, string> = currentLocale === 'fr' ? frTranslations as any : enTranslations as any;
+
+        // Récupérer la traduction
+        const translation = translations[key];
+        if (translation && typeof translation === 'string') {
+            // Simple interpolation si des valeurs sont fournies
+            if (values) {
+                return translation.replace(/\{(\w+)\}/g, (match, key) => {
+                    return values[key] || match;
+                });
+            }
+            return translation;
+        }
+
+        // Fallback vers la clé si pas de traduction trouvée
+        return key;
+    } catch (error) {
+        console.warn(`Erreur lors de la traduction de "${key}":`, error);
+        return key;
+    }
 }
 
 // Export de la fonction $_ pour compatibilité avec les templates existants

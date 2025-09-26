@@ -96,11 +96,11 @@
               <img
                 class="size-8"
                 src="/logo.png"
-                alt={$t("domains.dashboard.hero.title")}
+                alt={$t("common.domains.dashboard.hero.title")}
               />
             </div>
             <span class="rounded-md px-3 py-2 text-sm font-medium text-white">
-              {$t("domains.dashboard.hero.title")}
+              {$t("common.domains.dashboard.hero.title")}
             </span>
           </a>
           <div class="hidden md:block">
@@ -218,11 +218,13 @@
             <button
               on:click={() => authActions.signOut()}
               class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white cursor-pointer"
-              aria-label={$_("common.actions.logout")}
+              aria-label="Déconnexion"
               role="menuitem"
               tabindex="-1"
-              id="user-menu-item-2">{$_("common.actions.logout")}</button
+              id="user-menu-item-2"
             >
+              <i class="bi bi-box-arrow-right"></i>
+            </button>
           </div>
         </div>
       </div>

@@ -6,8 +6,6 @@
 import { writable, derived, get } from 'svelte/store';
 import { browser } from '$app/environment';
 import { locale, setLocale, getCurrentLocale, isLocaleAvailable } from '$lib/i18n';
-import { I18N_CONFIG } from '../config';
-import type { LocaleConfig } from '../types';
 
 // Types
 export interface LanguagePreference {
@@ -34,14 +32,14 @@ export const isLanguageChanging = writable<boolean>(false);
 // Store dérivé pour obtenir la langue préférée
 export const preferredLocale = derived(
   languagePreference,
-  ($preference) => $preference?.locale || I18N_CONFIG.defaultLocale
+  ($preference) => $preference?.locale || 'fr'
 );
 
 // Clés de stockage
 const STORAGE_KEYS = {
-  PREFERENCE: I18N_CONFIG.storageKey,
-  HISTORY: `${I18N_CONFIG.storageKey}_history`,
-  SETTINGS: `${I18N_CONFIG.storageKey}_settings`
+  PREFERENCE: 'i18n_locale',
+  HISTORY: 'i18n_locale_history',
+  SETTINGS: 'i18n_locale_settings'
 } as const;
 
 /**
@@ -105,7 +103,7 @@ export class LanguagePreferenceService {
         const newPreference: LanguagePreference = {
           locale: detectedLocale,
           timestamp: new Date().toISOString(),
-          source: detectedLocale === I18N_CONFIG.defaultLocale ? 'default' : 'browser',
+          source: detectedLocale === 'fr' ? 'default' : 'browser',
           persistent: true
         };
 
@@ -117,7 +115,7 @@ export class LanguagePreferenceService {
 
       // Fallback vers la langue par défaut
       const fallbackPreference: LanguagePreference = {
-        locale: I18N_CONFIG.defaultLocale,
+        locale: 'fr',
         timestamp: new Date().toISOString(),
         source: 'default',
         persistent: false
@@ -219,7 +217,7 @@ export class LanguagePreferenceService {
    * Détecte la langue préférée du navigateur
    */
   private detectBrowserLanguage(): string {
-    if (!browser) return I18N_CONFIG.defaultLocale;
+    if (!browser) return 'fr';
 
     // Vérifier les langues du navigateur
     const browserLanguages = navigator.languages || [navigator.language];
@@ -232,7 +230,7 @@ export class LanguagePreferenceService {
       }
     }
 
-    return I18N_CONFIG.defaultLocale;
+    return 'fr';
   }
 
   /**

@@ -14,7 +14,12 @@ import { writable, derived, get } from 'svelte/store';
 import { browser } from '$app/environment';
 import { translationCache, updateCacheStats } from '../translation-cache';
 import { i18nPerformanceMonitor } from '../performance-monitor';
-import { TranslationDomain, loadDomainTranslations, preloadEssentialDomains } from '../lazy-loader';
+import { TranslationDomain, loadDomainTranslations } from '../ultra-simple';
+
+// Fonction de compatibilité
+function preloadEssentialDomains() {
+  return Promise.resolve();
+}
 import { getCurrentLocale, setLocale } from '../index';
 import { _ } from '$lib/i18n';
 

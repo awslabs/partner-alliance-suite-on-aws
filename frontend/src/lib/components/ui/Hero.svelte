@@ -8,9 +8,9 @@
   export let logoAlt: string = "Logo";
   
   // Utiliser les traductions par défaut si aucune valeur n'est fournie
-  $: displayTitle = title || $_('domains.dashboard.hero.title');
-  $: displaySubtitle = subtitle || $_('domains.dashboard.hero.subtitle');
-  $: displayDescription = description || $_('domains.dashboard.hero.description');
+  $: displayTitle = title || $_('common.domains.dashboard.hero.title');
+  $: displaySubtitle = subtitle || $_('common.domains.dashboard.hero.subtitle');
+  $: displayDescription = description || $_('common.domains.dashboard.hero.description');
 
 
 </script>
@@ -74,19 +74,19 @@
       <div class="mt-12 grid grid-cols-2 gap-8 sm:grid-cols-4">
         <div class="text-center">
           <div class="text-3xl font-bold text-blue-600">5+</div>
-          <div class="text-sm text-gray-500">{$_('domains.dashboard.hero.stats.modules')}</div>
+          <div class="text-sm text-gray-500">{$_('common.domains.dashboard.hero.stats.modules')}</div>
         </div>
         <div class="text-center">
           <div class="text-3xl font-bold text-green-600">100%</div>
-          <div class="text-sm text-gray-500">{$_('domains.dashboard.hero.stats.cloudAws')}</div>
+          <div class="text-sm text-gray-500">{$_('common.domains.dashboard.hero.stats.cloudAws')}</div>
         </div>
         <div class="text-center">
           <div class="text-3xl font-bold text-purple-600">AI</div>
-          <div class="text-sm text-gray-500">{$_('domains.dashboard.hero.stats.aiPowered')}</div>
+          <div class="text-sm text-gray-500">{$_('common.domains.dashboard.hero.stats.aiPowered')}</div>
         </div>
         <div class="text-center">
           <div class="text-3xl font-bold text-orange-600">∞</div>
-          <div class="text-sm text-gray-500">{$_('domains.dashboard.hero.stats.possibilities')}</div>
+          <div class="text-sm text-gray-500">{$_('common.domains.dashboard.hero.stats.possibilities')}</div>
         </div>
       </div>
     </div>

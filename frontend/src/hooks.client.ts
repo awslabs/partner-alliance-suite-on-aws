@@ -1,16 +1,19 @@
 import { initUltraSimpleI18n } from '$lib/i18n/ultra-simple';
 import type { HandleClientError } from '@sveltejs/kit';
 
-// Fonction d'initialisation côté client ultra-simple
-export async function init() {
-  if (typeof window !== 'undefined') {
-    try {
-      initUltraSimpleI18n();
-      console.log('✅ i18n ultra-simple initialisé côté client');
-    } catch (error) {
-      console.error('❌ Erreur initialisation i18n:', error);
-    }
+// Initialisation immédiate côté client
+if (typeof window !== 'undefined') {
+  try {
+    initUltraSimpleI18n();
+    console.log('✅ i18n ultra-simple initialisé côté client');
+  } catch (error) {
+    console.error('❌ Erreur initialisation i18n:', error);
   }
+}
+
+// Export de la fonction init pour SvelteKit (même si elle ne fait rien)
+export function init() {
+  // L'initialisation a déjà été faite ci-dessus
 }
 
 // Gestionnaire d'erreurs côté client

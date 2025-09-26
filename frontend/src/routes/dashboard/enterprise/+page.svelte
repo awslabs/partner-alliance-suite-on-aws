@@ -14,7 +14,7 @@
   import { createAdvancedEditActions } from "$lib/components/ui/ActionBar/contexts";
   import { enterpriseService } from "$lib/services/enterprise.service";
   import { _ } from "$lib/i18n";
-  import { loadDomainTranslations, TranslationDomain } from "$lib/i18n/lazy-loader";
+  import { loadDomainTranslations, TranslationDomain } from "$lib/i18n";
   import type { Enterprise } from "$lib/types/enterprise.types";
   import { logger } from "$lib/utils/logger";
 

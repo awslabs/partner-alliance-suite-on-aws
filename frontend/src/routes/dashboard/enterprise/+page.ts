@@ -3,12 +3,11 @@
  * Ensures navigation domain is loaded before page renders
  */
 
-import { loadTranslationsForRoute } from '$lib/i18n/lazy-loader';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ url }) => {
-  // Ensure navigation and enterprise domains are loaded
-  await loadTranslationsForRoute(url.pathname);
+  // Note: Lazy loading removed in simplified i18n system
+  // All translations are loaded at startup
   
   return {};
 };

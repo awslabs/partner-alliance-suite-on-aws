@@ -18,8 +18,8 @@
   // Configuration des cards par ligne selon les spécifications
   $: portfolioCards = [
     {
-      title: $_("dashboard.metrics.customerReferences.title"),
-      description: $_("dashboard.metrics.customerReferences.description"),
+      title: $_("common.domains.dashboard.metrics.customerReferences.title"),
+      description: $_("common.domains.dashboard.metrics.customerReferences.description"),
       icon: "people",
       href: "/dashboard/customer-references",
       value: $dashboardMetrics.customerReferences.total,
@@ -27,8 +27,8 @@
       loading: $dashboardMetrics.customerReferences.loading,
     },
     {
-      title: $_("dashboard.metrics.packagedOfferings.title"),
-      description: $_("dashboard.metrics.packagedOfferings.description"),
+      title: $_("domains.packagedOfferings.title"),
+      description: $_("domains.packagedOfferings.messages.noOfferingsDescription"),
       icon: "box",
       href: "/dashboard/packaged-offerings",
       value: $dashboardMetrics.packagedOfferings.total,
@@ -36,8 +36,8 @@
       loading: $dashboardMetrics.packagedOfferings.loading,
     },
     {
-      title: $_("dashboard.metrics.apnDesignations.title"),
-      description: $_("dashboard.metrics.apnDesignations.description"),
+      title: $_("domains.apnDesignations.title"),
+      description: $_("domains.apnDesignations.messages.noDesignationsDescription"),
       icon: "award",
       href: "/dashboard/apn-designations",
       value: $dashboardMetrics.apnDesignations.total,
@@ -49,8 +49,8 @@
   // Business Plans et CVP avec narratives intégrées sur la même ligne
   $: planningCards = [
     {
-      title: $_("dashboard.metrics.businessPlans.title"),
-      description: $_("dashboard.metrics.businessPlans.description"),
+      title: $_("domains.businessPlan.title"),
+      description: $_("domains.businessPlan.messages.organizationDescription"),
       icon: "briefcase",
       href: "/dashboard/business-plan",
       value: $dashboardMetrics.businessPlans.total,
@@ -58,8 +58,8 @@
       loading: $dashboardMetrics.businessPlans.loading,
     },
     {
-      title: $_("dashboard.metrics.cvp.title"),
-      description: $_("dashboard.metrics.cvp.description"),
+      title: $_("common.domains.dashboard.metrics.cvp.title"),
+      description: $_("common.domains.dashboard.metrics.cvp.description"),
       icon: "bullseye",
       href: "/dashboard/cvp",
       value: $dashboardMetrics.cvp.total,
@@ -80,9 +80,9 @@
     <!-- Section titre pour les métriques -->
     <div class="mb-8">
       <h2 class="text-2xl font-bold text-gray-900 mb-2">
-        {$_("dashboard.subtitle")}
+        {$_("common.domains.dashboard.subtitle")}
       </h2>
-      <p class="text-gray-600">{$_("dashboard.description")}</p>
+      <p class="text-gray-600">{$_("common.domains.dashboard.description")}</p>
     </div>
 
     <div class="container mx-auto max-w-7xl space-y-8">

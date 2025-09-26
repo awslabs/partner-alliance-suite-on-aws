@@ -1,6 +1,6 @@
 <script lang="ts">
   import { _ } from "$lib/i18n";
-  import { loadDomainTranslations, TranslationDomain } from "$lib/i18n/lazy-loader";
+  import { loadDomainTranslations, TranslationDomain } from "$lib/i18n";
   import { locale } from "svelte-i18n";
 
   import { onMount } from "svelte";

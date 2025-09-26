@@ -6,11 +6,13 @@
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import type { TranslationFile, TranslationContext, TranslationKeyRegistry } from '../types';
-import { SUPPORTED_LOCALES } from '../config';
 import { TranslationValidator } from './validate';
 import { TranslationAuditor, type HardcodedText } from './audit';
 import { _ } from '$lib/i18n';
 import { get } from 'svelte/store';
+
+// Constante pour les locales supportées
+const SUPPORTED_LOCALES = ['fr', 'en'];
 
 /**
  * Interface pour les options de génération de clés
