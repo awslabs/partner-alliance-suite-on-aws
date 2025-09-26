@@ -84,7 +84,7 @@
 
 <PageHeader 
   title={$_('domains.customerReferences.title')}
-  subtitle={$_('domains.customerReferences.detail.subtitle')}
+  subtitle={$_('common.domains.customerReferences.detail.subtitle')}
   {actions}
   {breadcrumbItems}
 />

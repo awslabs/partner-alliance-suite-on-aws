@@ -100,7 +100,7 @@
 <svelte:head>
   <title>
     {$currentCustomerReference
-      ? $_("domains.customerReferences.detail.editTitle", {
+      ? $_("common.domains.customerReferences.detail.editTitle", {
           values: { name: $currentCustomerReference.clientName },
         })
       : $_("domains.customerReferences.edit")} - Partner Alliance Suite on AWS
@@ -109,11 +109,11 @@
 
 <PageHeader
   title={$currentCustomerReference
-    ? $_("domains.customerReferences.detail.editTitle", {
+    ? $_("common.domains.customerReferences.detail.editTitle", {
         values: { name: $currentCustomerReference.clientName },
       })
     : $_("domains.customerReferences.edit")}
-  subtitle={$_("domains.customerReferences.detail.editSubtitle")}
+  subtitle={$_("common.domains.customerReferences.detail.editSubtitle")}
   {actions}
   {breadcrumbItems}
 />
@@ -159,7 +159,7 @@
               {$_("domains.customerReferences.messages.notFound")}
             </h3>
             <div class="text-xs">
-              {$_("forms.domainsCustomerreferencesMessagesNotfounddescription")}
+              {$_("domains.customerReferences.messages.notFoundDescription")}
             </div>
           </div>
         </div>

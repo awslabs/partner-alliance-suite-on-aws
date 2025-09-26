@@ -99,7 +99,7 @@
 </svelte:head>
 
 <PageHeader
-  title={$_("domains.customerReferences.detail.title")}
+  title={$_("common.domains.customerReferences.detail.title")}
   {actions}
   {breadcrumbItems}
 />

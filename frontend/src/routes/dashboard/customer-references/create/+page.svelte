@@ -51,17 +51,17 @@
   $: breadcrumbItems = [
     { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
     { label: $_('domains.customerReferences.title'), href: '/dashboard/customer-references' },
-    { label: $_('domains.customerReferences.create') }
+    { label: $_('navigation.breadcrumbs.create') }
   ];
 </script>
 
 <svelte:head>
-  <title>{$_('domains.customerReferences.create.title')} - Partner Alliance Suite on AWS</title>
+  <title>{$_('common.domains.customerReferences.create.title')} - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <PageHeader 
-  title={$_('domains.customerReferences.create.title')}
-  subtitle={$_('domains.customerReferences.create.subtitle')}
+  title={$_('common.domains.customerReferences.create.title')}
+  subtitle={$_('common.domains.customerReferences.create.subtitle')}
   {actions}
   {breadcrumbItems}
 />

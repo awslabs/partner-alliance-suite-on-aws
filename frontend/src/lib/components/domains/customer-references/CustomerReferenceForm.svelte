@@ -444,9 +444,7 @@
             type="url"
             class:input-error={validationErrors.caseStudyUrl}
             bind:value={formData.caseStudyUrl}
-            placeholder={$_(
-              "domains.customerReferences.form.placeholders.caseStudyUrl",
-            )}
+            placeholder="https://exemple.com/etude-de-cas"
           />
         </label>
         {#if validationErrors.caseStudyUrl}
@@ -465,7 +463,7 @@
         {$_("domains.customerReferences.form.sections.contactInfo")}
       </h3>
       <p class="text-sm text-gray-600 mb-4">
-        {$_("domains.customerReferences.form.labels.contactOptional")}
+        Contact optionnel
       </p>
 
       <div class="mt-2">
