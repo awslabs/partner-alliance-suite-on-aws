@@ -175,15 +175,15 @@ export type PackagedOfferingStatus =
   | 'archived';    // Archivé - Conservé pour historique
 
 /**
- * Constantes pour les statuts d'offres packagées
+ * Constantes pour les statuts d'offres packagées - Anglais comme référence
  */
 export const PACKAGED_OFFERING_STATUSES = [
-  { value: 'draft', label: 'Brouillon', color: 'gray', description: 'En cours de création/modification' },
-  { value: 'review', label: 'En révision', color: 'yellow', description: "Translation: domains.common.general.prTPourValidation" },
-  { value: 'active', label: 'Actif', color: 'green', description: "Translation: domains.common.general.disponiblePourLesClients" },
-  { value: 'inactive', label: 'Inactif', color: 'orange', description: 'Temporairement indisponible' },
-  { value: 'deprecated', label: 'Déprécié', color: 'red', description: "Translation: domains.common.general.remplacParUneNouvelleVersi" },
-  { value: 'archived', label: 'Archivé', color: 'gray', description: "Translation: domains.common.general.conservPourHistorique" }
+  { value: 'draft', label: 'Draft', color: 'gray', description: 'In progress or being modified' },
+  { value: 'review', label: 'Under Review', color: 'yellow', description: 'Ready for validation' },
+  { value: 'active', label: 'Active', color: 'green', description: 'Available for clients' },
+  { value: 'inactive', label: 'Inactive', color: 'orange', description: 'Temporarily unavailable' },
+  { value: 'deprecated', label: 'Deprecated', color: 'red', description: 'Replaced by a new version' },
+  { value: 'archived', label: 'Archived', color: 'gray', description: 'Kept for historical purposes' }
 ] as const;
 
 export interface PackagedOffering extends BaseEntity {
@@ -229,23 +229,23 @@ export interface PackagedOffering extends BaseEntity {
   };
 }
 
-// Catégories d'offres packagées
+// Catégories d'offres packagées - Anglais comme référence
 export const PACKAGED_OFFERING_CATEGORIES = [
   { value: 'migration', label: 'Migration' },
-  { value: 'modernization', label: 'Modernisation' },
+  { value: 'modernization', label: 'Modernization' },
   { value: 'analytics', label: 'Analytics & Data' },
-  { value: 'security', label: 'Sécurité' },
+  { value: 'security', label: 'Security' },
   { value: 'devops', label: 'DevOps & CI/CD' },
-  { value: 'ai-ml', label: 'Intelligence Artificielle & ML' },
+  { value: 'ai-ml', label: 'AI & Machine Learning' },
   { value: 'infrastructure', label: 'Infrastructure' },
-  { value: 'containers', label: 'Conteneurs & Kubernetes' },
+  { value: 'containers', label: 'Containers & Kubernetes' },
   { value: 'serverless', label: 'Serverless' },
-  { value: 'networking', label: 'Réseau' },
-  { value: 'monitoring', label: 'Surveillance & Monitoring' },
-  { value: 'backup-dr', label: 'Sauvegarde & Reprise d\'activité' },
-  { value: 'cost-optimization', label: "Translation: domains.common.general.optimisationDesCoTs" },
-  { value: 'compliance', label: 'Conformité & Gouvernance' },
-  { value: 'training', label: 'Formation & Accompagnement' }
+  { value: 'networking', label: 'Networking' },
+  { value: 'monitoring', label: 'Monitoring & Observability' },
+  { value: 'backup-dr', label: 'Backup & Disaster Recovery' },
+  { value: 'cost-optimization', label: 'Cost Optimization' },
+  { value: 'compliance', label: 'Compliance & Governance' },
+  { value: 'training', label: 'Training & Enablement' }
 ] as const;
 
 export type PackagedOfferingCategory = typeof PACKAGED_OFFERING_CATEGORIES[number]['value'];

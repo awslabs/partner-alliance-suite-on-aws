@@ -13,7 +13,7 @@
   } from "$lib/stores/packaged-offerings";
   import Icon from "$lib/components/ui/Icon.svelte";
   import { logger } from "$lib/utils/logger";
-  import { _, translate, t } from '$lib/i18n';
+  import { _ } from '$lib/i18n';
 
   $: offeringId = $page.params.id;
 
@@ -29,7 +29,7 @@
 
   // Recharger les données quand l'ID change (navigation)
   $: if (offeringId) {
-    logger.debug($_("domains.packagedOfferings.general.rechargementDeLOffre"), { offeringId });
+    logger.debug("Loading packaged offering", { offeringId });
     packagedOfferingsActions.loadPackagedOffering(offeringId);
   }
 
@@ -65,8 +65,8 @@
   // Configuration du breadcrumb dynamique
   $: breadcrumbItems = [
     { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
-    { label: translate('common.offresPackagees'), href: '/dashboard/packaged-offerings' },
-    { label: $currentPackagedOffering?.name || translate('common.detail') }
+    { label: 'Packaged Offerings', href: '/dashboard/packaged-offerings' },
+    { label: $currentPackagedOffering?.name || 'Details' }
   ];
 
 
@@ -83,7 +83,8 @@
 </svelte:head>
 
 <PageHeader
-  title={$_("domains.packagedOfferings.general.dTailsDeLOffrePackagE")}
+  title="Packaged Offering Details"
+  subtitle={$currentPackagedOffering?.name}
   {actions}
   breadcrumbItems={breadcrumbItems}
 />
@@ -92,13 +93,13 @@
   {#if $packagedOfferingsLoading}
     <div class="flex flex-col items-center justify-center py-12">
       <span class="loading loading-spinner loading-lg"></span>
-      <p class="mt-4 text-base-content/70">Chargement de l'offre packagée...</p>
+      <p class="mt-4 text-base-content/70">Loading packaged offering...</p>
     </div>
   {:else if $packagedOfferingsError}
     <div class="alert alert-error max-w-2xl mx-auto mt-8">
       <Icon name="error" size="lg" />
       <div>
-        <h3 class="font-bold">Erreur de chargement</h3>
+        <h3 class="font-bold">Loading Error</h3>
         <div class="text-xs">{$packagedOfferingsError}</div>
       </div>
     </div>
@@ -113,8 +114,8 @@
     <div class="alert alert-warning max-w-2xl mx-auto mt-8">
       <Icon name="error" size="lg" />
       <div>
-        <h3 class="font-bold">Offre packagée non trouvée</h3>
-        <div class="text-xs">Lt('common.offrePackageeDemandeeN') + existe pas ou a été supprimée.</div>
+        <h3 class="font-bold">Packaged Offering Not Found</h3>
+        <div class="text-xs">The requested packaged offering does not exist or has been deleted.</div>
       </div>
     </div>
   {/if}

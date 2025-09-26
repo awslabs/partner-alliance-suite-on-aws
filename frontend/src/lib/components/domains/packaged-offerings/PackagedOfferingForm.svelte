@@ -7,7 +7,7 @@
     PackagedOfferingStatus,
     CustomerReference,
   } from "$lib/types/domains.types";
-  import { PACKAGED_OFFERING_CATEGORIES } from "$lib/types/domains.types";
+  import { PACKAGED_OFFERING_CATEGORIES, PACKAGED_OFFERING_STATUSES } from "$lib/types/domains.types";
   import { customerReferencesService } from "$lib/services/customer-references.service";
   import Icon from "$lib/components/ui/Icon.svelte";
   import { _, t } from "$lib/i18n";
@@ -150,44 +150,42 @@
     "Secrets Manager",
   ];
 
-  // Status options - réactives pour les traductions
-  $: statusOptions = [
-    { value: "draft", label: $_("common.actions.draft") },
-    { value: "active", label: $_("common.states.active") },
-    { value: "deprecated", label: $_("common.deprecie") },
-    { value: "archived", label: $_("common.states.archived") },
+  // Status options - utilise les constantes sans traduction
+  const statusOptions = PACKAGED_OFFERING_STATUSES.map(status => ({
+    value: status.value,
+    label: status.label
+  }));
+
+  // Duration units - anglais comme référence
+  const durationUnits = [
+    { value: "hours", label: "Hours" },
+    { value: "days", label: "Days" },
+    { value: "weeks", label: "Weeks" },
+    { value: "months", label: "Months" },
+    { value: "tbd", label: "To Be Defined" },
   ];
 
-  // Duration units - réactives pour les traductions
-  $: durationUnits = [
-    { value: "hours", label: $_("common.duration.hours") },
-    { value: "days", label: $_("common.duration.days") },
-    { value: "weeks", label: $_("common.duration.weeks") },
-    { value: "months", label: $_("common.duration.months") },
-    { value: "tbd", label: $_("common.aDefinir") },
+  // Pricing models - anglais comme référence
+  const pricingModels = [
+    { value: "fixed", label: "Fixed Price" },
+    { value: "hourly", label: "Hourly Rate" },
+    { value: "daily", label: "Daily Rate" },
+    { value: "custom", label: "Custom Pricing" },
   ];
 
-  // Pricing models - réactives pour les traductions
-  $: pricingModels = [
-    { value: "fixed", label: $_("common.pricing.fixed") },
-    { value: "hourly", label: $_("common.pricing.hourly") },
-    { value: "daily", label: $_("common.pricing.daily") },
-    { value: "custom", label: $_("common.pricing.custom") },
-  ];
-
-  // Target audience options
+  // Target audience options - anglais comme référence
   const targetAudienceOptions = [
     "Startups",
-    "PME",
-    $t("common.grandesEntreprises"),
-    "Secteur public",
-    $t("common.developpeurs"),
-    "Architectes",
+    "SMEs",
+    "Large Enterprises",
+    "Public Sector",
+    "Developers",
+    "Architects",
     "DevOps",
-    "CTO/DSI",
-    "Équipes techniques",
-    "Business analysts",
-    "Product managers",
+    "CTO/CIO",
+    "Technical Teams",
+    "Business Analysts",
+    "Product Managers",
   ];
 
   let selectedAwsServices: string[] = [];

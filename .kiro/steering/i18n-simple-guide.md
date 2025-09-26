@@ -137,7 +137,16 @@ npm run i18n:coverage
 <p>{$_('domains.monDomaine.description')}</p>
 ```
 
-### 3. Avant de Commiter
+### 3. Modification de Traductions Existantes
+```bash
+# Modifier une traduction existante
+npm run i18n:update domains.monDomaine.title "Nouveau Titre" "New Title"
+
+# ⚡ Pas besoin de build - les changements sont automatiques !
+# Tester directement dans le navigateur
+```
+
+### 4. Avant de Commiter
 ```bash
 # Vérifier les clés manquantes
 npm run i18n:find-missing
@@ -147,6 +156,8 @@ npm run i18n:find-hardcoded
 
 # Vérifier la couverture
 npm run i18n:coverage
+
+# ⚡ Build uniquement si nouveaux composants ou logique modifiée
 ```
 
 ## État Actuel - Migration Terminée ✅
@@ -218,6 +229,12 @@ npm run i18n:coverage
 - [ ] Vérifier `npm run i18n:coverage`
 - [ ] Tester l'affichage en français et anglais
 
+### 🚀 Optimisation du Workflow
+**Important** : Lorsqu'une clé/traduction existante est modifiée, **il n'est pas nécessaire de faire un build**. 
+- Les modifications de traductions sont prises en compte automatiquement
+- Le build n'est requis que pour les nouveaux composants ou la logique applicative
+- Cela accélère considérablement le workflow de localisation
+
 ## Commandes Rapides
 
 ```bash
@@ -256,3 +273,25 @@ Le système est maintenant prêt pour :
 - **Maintenance simplifiée** : Architecture claire et documentée
 
 **Le système i18n ultra-simple est opérationnel et respecte toutes les exigences définies.**
+## 🚀 Bon
+nes Pratiques de Performance
+
+### Quand Faire un Build
+- ✅ **Nouveaux composants** ajoutés
+- ✅ **Logique applicative** modifiée
+- ✅ **Nouvelles dépendances** ajoutées
+- ✅ **Structure de fichiers** changée
+
+### Quand NE PAS Faire de Build
+- ❌ **Traductions modifiées** (clés existantes)
+- ❌ **Corrections d'encodage** (caractères spéciaux)
+- ❌ **Ajout de nouvelles clés** de traduction
+- ❌ **Corrections de typos** dans les traductions
+
+### Workflow Optimisé
+1. **Modifier les traductions** avec les scripts CLI
+2. **Tester immédiatement** dans le navigateur (rechargement automatique)
+3. **Valider visuellement** les changements
+4. **Commiter** sans build préalable
+
+Cette approche permet de **gagner plusieurs minutes** par modification de traduction et améliore significativement l'expérience développeur pour la localisation.
