@@ -13,21 +13,19 @@
   import RoadmapTabWrapper from "./RoadmapTabWrapper.svelte";
   import { tabDataManager } from "$lib/services/tab-data-manager.service";
   import { NavigationContextService } from "$lib/services/navigation-context.service";
-  // Navigation function
-  const goto = (url: string) => {
-    if (typeof window !== "undefined") {
-      window.location.href = url;
-    }
-  };
+  import { goto } from '$app/navigation';
   import ActionBar from "$lib/components/ui/ActionBar/ActionBar.svelte";
   import type { ActionConfig } from "$lib/components/ui/ActionBar/types";
   import { SwotExportService } from "$lib/services/swot-export.service";
   import { logger } from "$lib/utils/logger";
   import { _ } from "$lib/i18n";
+  import { tabNavigationStore } from "$lib/stores/tab-navigation.store";
 
   // Props
   export let businessPlan: BusinessPlanWithRelations;
-  export let activeTab: "swot" | "matrix" | "roadmap" = "swot";
+  
+  // Get activeTab from store instead of prop
+  $: activeTab = $tabNavigationStore.activeTab;
 
   // Events
   const dispatch = createEventDispatcher<{
@@ -75,22 +73,7 @@
     swot: false,
   };
 
-  // Debounce timer for rapid tab changes
-  let debounceTimer: NodeJS.Timeout | null = null;
-
-  // Helper function to debounce tab data loading
-  const debouncedLoadTabData = (
-    tabId: "swot" | "matrix" | "roadmap",
-    delay: number = 300,
-  ) => {
-    if (debounceTimer) {
-      clearTimeout(debounceTimer);
-    }
-
-    debounceTimer = setTimeout(() => {
-      loadTabData(tabId);
-    }, delay);
-  };
+  // Removed debouncing for better responsiveness
 
   // Check if tab has any data loaded
   const hasTabData = (tabId: "swot" | "matrix" | "roadmap"): boolean => {
@@ -118,6 +101,36 @@
     return tabStates[tabId].error;
   };
 
+  // Update completion indicators without triggering reactive loops
+  const updateCompletionIndicators = (tabId: "swot" | "matrix" | "roadmap", data: any) => {
+    // Use setTimeout to avoid reactive loops by deferring the update
+    setTimeout(() => {
+      switch (tabId) {
+        case "matrix":
+          if (businessPlan.hasMatrix !== (data !== null)) {
+            businessPlan.hasMatrix = data !== null;
+          }
+          break;
+        case "roadmap":
+          if (businessPlan.hasRoadmap !== (data !== null)) {
+            businessPlan.hasRoadmap = data !== null;
+          }
+          break;
+        case "swot":
+          const hasSwotData = data && (
+            data.strengths?.length > 0 || 
+            data.weaknesses?.length > 0 || 
+            data.opportunities?.length > 0 || 
+            data.threats?.length > 0
+          );
+          if (businessPlan.hasSwot !== hasSwotData) {
+            businessPlan.hasSwot = hasSwotData;
+          }
+          break;
+      }
+    }, 0);
+  };
+
   const tabs = [
     {
       id: "swot" as const,
@@ -142,26 +155,32 @@
     },
   ];
 
-  // Load data when tab changes
+  // Optimized tab change handler
   const handleTabClick = async (tabId: "swot" | "matrix" | "roadmap") => {
+    // Dispatch immédiatement pour la réactivité UI
     dispatch("tabChange", { tab: tabId });
 
-    // Always try to load data when tab is clicked
-    await loadTabData(tabId);
+    // Charger les données seulement si nécessaire
+    if (!hasTabData(tabId) && !isTabLoading(tabId)) {
+      await loadTabData(tabId);
+    }
   };
 
-  // Load data for a specific tab with lazy loading
+  // Load data for a specific tab with optimized caching
   const loadTabData = async (tabId: "swot" | "matrix" | "roadmap") => {
-    // Don't reload if data is already loaded and not stale
-    if (tabStates[tabId].data !== undefined && !tabStates[tabId].error) {
+    // Vérification optimisée du cache
+    const currentState = tabStates[tabId];
+    if (currentState.data !== undefined && !currentState.error && !currentState.loading) {
+      return; // Données déjà chargées et valides
+    }
+
+    // Éviter les appels multiples simultanés
+    if (currentState.loading) {
       return;
     }
 
-    // Set loading state and force reactivity
-    tabStates = {
-      ...tabStates,
-      [tabId]: { ...tabStates[tabId], loading: true, error: undefined },
-    };
+    // Set loading state de manière optimisée
+    tabStates[tabId] = { ...currentState, loading: true, error: undefined };
 
     try {
       let data;
@@ -175,9 +194,7 @@
           roadmapData = data;
           break;
         case "swot":
-          const swotResponse = await tabDataManager.getSwotData(
-            businessPlan.id,
-          );
+          const swotResponse = await tabDataManager.getSwotData(businessPlan.id);
           // Stocker les données SWOT originales pour l'export
           swotItems = swotResponse.items || [];
           // Convertir les SwotItem de l'API vers le format attendu par SwotEditor
@@ -205,25 +222,23 @@
           break;
       }
 
-      // Update state and force reactivity
-      tabStates = {
-        ...tabStates,
-        [tabId]: { loading: false, data, error: undefined },
-      };
-
-      // Force component reactivity by triggering a re-render
-      tabStates = tabStates;
+      // Update state de manière optimisée
+      tabStates[tabId] = { loading: false, data, error: undefined };
+      
+      // Update completion indicators without triggering reactive loops
+      updateCompletionIndicators(tabId, data);
+      
+      // Déclencher la réactivité une seule fois
+      tabStates = { ...tabStates };
     } catch (error) {
       const errorMessage =
         error instanceof Error
           ? error.message
           : "Une erreur inattendue s'est produite";
 
-      // Update state and force reactivity
-      tabStates = {
-        ...tabStates,
-        [tabId]: { loading: false, error: errorMessage, data: undefined },
-      };
+      // Update state de manière optimisée
+      tabStates[tabId] = { loading: false, error: errorMessage, data: undefined };
+      tabStates = { ...tabStates };
     }
   };
 
@@ -504,47 +519,49 @@
     // Handle return navigation first
     await handleReturnNavigation();
 
-    // Load active tab data first
+    // Load active tab data first (priorité haute)
     await loadTabData(activeTab);
 
-    // Preload other tabs in background after a short delay
+    // Preload other tabs in background after a shorter delay for better UX
     preloadTimer = setTimeout(() => {
       preloadTabData(activeTab);
-    }, 1000);
+    }, 500); // Réduit de 1000ms à 500ms
   });
 
   // Cleanup on component destroy
   onDestroy(() => {
     // Clear any pending timers
-    if (debounceTimer) {
-      clearTimeout(debounceTimer);
-      debounceTimer = null;
-    }
     if (preloadTimer) {
       clearTimeout(preloadTimer);
       preloadTimer = null;
     }
   });
 
-  // Load data when activeTab changes (but avoid infinite loops)
+  // Load data when activeTab changes (optimized to prevent infinite loops)
   let lastActiveTab = "";
-  $: if (activeTab && businessPlan?.id && activeTab !== lastActiveTab) {
+  let lastBusinessPlanId = "";
+  let isInitialLoad = true;
+  
+  $: if (activeTab && businessPlan?.id && (activeTab !== lastActiveTab || businessPlan.id !== lastBusinessPlanId)) {
     lastActiveTab = activeTab;
-    debouncedLoadTabData(activeTab, 100); // Use debounced loading
+    lastBusinessPlanId = businessPlan.id;
+    
+    // Pour le chargement initial, charger immédiatement
+    // Pour les changements d'onglet, vérifier d'abord le cache
+    if (isInitialLoad) {
+      loadTabData(activeTab);
+      isInitialLoad = false;
+    } else {
+      // Vérifier si les données sont déjà en cache avant de charger
+      const hasData = hasTabData(activeTab);
+      if (!hasData && !isTabLoading(activeTab)) {
+        loadTabData(activeTab);
+      }
+    }
   }
 
-  // Reactive statement to update tab completion status
-  $: {
-    // Update business plan completion indicators based on loaded data
-    if (matrixData !== undefined) {
-      businessPlan.hasMatrix = matrixData !== null;
-    }
-    if (roadmapData !== undefined) {
-      businessPlan.hasRoadmap = roadmapData !== null;
-    }
-    // SWOT data is now stored directly in businessPlan.swotData
-    // hasSwot is determined by the presence of swotData
-  }
+  // Removed reactive statement that was causing infinite loops
+  // Tab completion status will be updated directly in loadTabData function
 </script>
 
 {#if activeTab === "swot"}

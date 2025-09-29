@@ -1,12 +1,7 @@
-// Mocks temporaires pour SvelteKit
-const browser = typeof window !== 'undefined';
-const goto = async (url: string) => {
-  if (browser) {
-    window.location.href = url;
-  }
-};
+import { goto, replaceState } from '$app/navigation';
+import { browser } from '$app/environment';
 import { logger } from '$lib/utils/logger';
-  import { _, t } from '$lib/i18n';;
+import { _, t } from '$lib/i18n';
 import { get } from 'svelte/store';
 
 export interface NavigationContext {
@@ -153,8 +148,9 @@ export class NavigationService {
   }
 
   static async updateActiveTab(businessPlanId: string, tab: 'swot' | 'matrix' | 'roadmap'): Promise<void> {
-    const url = `/dashboard/business-plan/${businessPlanId}?tab=${tab}`;
-    await goto(url);
+    // Ne plus changer l'URL - utiliser seulement le store pour la réactivité
+    // L'URL sera mise à jour seulement lors de la navigation initiale ou du refresh
+    return Promise.resolve();
   }
 
   static async navigateToEdit(businessPlanId: string, editType: string, returnTab: string): Promise<void> {

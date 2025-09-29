@@ -60,32 +60,49 @@ export class TabDataManager {
   private cache = new Map<string, TabDataCache>();
   private readonly CACHE_DURATION = 5 * 60 * 1000; // 5 minutes en millisecondes
   private readonly MAX_CACHE_SIZE = 50; // Nombre maximum d'entrées en cache
+  
+  // Track ongoing requests to prevent duplicate calls
+  private ongoingRequests = new Map<string, Promise<any>>();
 
   /**
    * Récupère les données de matrice pour un Business Plan
    */
   async getMatrixData(businessPlanId: string): Promise<SolutionMatrix | null> {
-
+    const cacheKey = `${businessPlanId}-matrix`;
     
+    // Check cache first
     const cached = this.getCachedData(businessPlanId, 'matrix');
     if (cached && !this.isStale(cached)) {
-
       return cached.data as SolutionMatrix | null;
     }
 
+    // Check if request is already ongoing
+    if (this.ongoingRequests.has(cacheKey)) {
+      return this.ongoingRequests.get(cacheKey);
+    }
+
+    // Create and track the request
+    const requestPromise = this.fetchMatrixData(businessPlanId);
+    this.ongoingRequests.set(cacheKey, requestPromise);
+
     try {
-
-      const data = await SolutionMatrixService.getByBusinessPlanId(businessPlanId);
-
+      const data = await requestPromise;
       this.setCachedData(businessPlanId, 'matrix', data);
+      return data;
+    } finally {
+      this.ongoingRequests.delete(cacheKey);
+    }
+  }
+
+  private async fetchMatrixData(businessPlanId: string): Promise<SolutionMatrix | null> {
+    try {
+      const data = await SolutionMatrixService.getByBusinessPlanId(businessPlanId);
       return data;
     } catch (error) {
       logger.error("TabDataManager: Error fetching matrix data:", error);
       
       // Si c'est une erreur 404 ou pas de données, retourner null au lieu de throw
       if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
-
-        this.setCachedData(businessPlanId, 'matrix', null);
         return null;
       }
       
@@ -98,27 +115,42 @@ export class TabDataManager {
    * Récupère les données de roadmap pour un Business Plan
    */
   async getRoadmapData(businessPlanId: string): Promise<RoadmapConfig | null> {
-
+    const cacheKey = `${businessPlanId}-roadmap`;
     
+    // Check cache first
     const cached = this.getCachedData(businessPlanId, 'roadmap');
     if (cached && !this.isStale(cached)) {
-
       return cached.data as RoadmapConfig | null;
     }
 
+    // Check if request is already ongoing
+    if (this.ongoingRequests.has(cacheKey)) {
+      return this.ongoingRequests.get(cacheKey);
+    }
+
+    // Create and track the request
+    const requestPromise = this.fetchRoadmapData(businessPlanId);
+    this.ongoingRequests.set(cacheKey, requestPromise);
+
+    try {
+      const data = await requestPromise;
+      this.setCachedData(businessPlanId, 'roadmap', data);
+      return data;
+    } finally {
+      this.ongoingRequests.delete(cacheKey);
+    }
+  }
+
+  private async fetchRoadmapData(businessPlanId: string): Promise<RoadmapConfig | null> {
     try {
       // La roadmap est récupérée via la matrice
       const matrix = await this.getMatrixData(businessPlanId);
-      const roadmapData = matrix?.roadmap || null;
-      
-      this.setCachedData(businessPlanId, 'roadmap', roadmapData);
-      return roadmapData;
+      return matrix?.roadmap || null;
     } catch (error) {
       logger.error("TabDataManager: Error fetching roadmap data:", error);
       
       // Si c'est une erreur 404 ou pas de données, retourner null au lieu de throw
       if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
-        this.setCachedData(businessPlanId, 'roadmap', null);
         return null;
       }
       
@@ -140,7 +172,9 @@ export class TabDataManager {
       threats: SwotItem[];
     };
   }> {
+    const cacheKey = `${businessPlanId}-swot`;
     
+    // Check cache first
     const cached = this.getCachedData(businessPlanId, 'swot');
     if (cached && !this.isStale(cached)) {
       return cached.data as {
@@ -155,17 +189,43 @@ export class TabDataManager {
       };
     }
 
+    // Check if request is already ongoing
+    if (this.ongoingRequests.has(cacheKey)) {
+      return this.ongoingRequests.get(cacheKey);
+    }
+
+    // Create and track the request
+    const requestPromise = this.fetchSwotData(businessPlanId);
+    this.ongoingRequests.set(cacheKey, requestPromise);
+
+    try {
+      const data = await requestPromise;
+      this.setCachedData(businessPlanId, 'swot', data);
+      return data;
+    } finally {
+      this.ongoingRequests.delete(cacheKey);
+    }
+  }
+
+  private async fetchSwotData(businessPlanId: string): Promise<{
+    businessPlanId: string;
+    items: SwotItem[];
+    itemsByCategory: {
+      strengths: SwotItem[];
+      weaknesses: SwotItem[];
+      opportunities: SwotItem[];
+      threats: SwotItem[];
+    };
+  }> {
     try {
       const response = await SwotService.getByBusinessPlanId(businessPlanId);
-      // Retourner l'objet complet avec itemsByCategory
-      this.setCachedData(businessPlanId, 'swot', response);
       return response;
     } catch (error) {
-      logger.error("Translation: domains.common.general.erreurLorsDeLaRCupRation", error);
+      logger.error("Erreur lors de la récupération des données SWOT:", error);
       
       // Si c'est une erreur 404 ou pas de données, retourner un objet vide au lieu de throw
       if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
-        const emptyResponse = {
+        return {
           businessPlanId,
           items: [],
           itemsByCategory: {
@@ -175,8 +235,6 @@ export class TabDataManager {
             threats: []
           }
         };
-        this.setCachedData(businessPlanId, 'swot', emptyResponse);
-        return emptyResponse;
       }
       
       this.handleError(error, businessPlanId, 'swot');
@@ -193,9 +251,18 @@ export class TabDataManager {
       if (cache && cache.data[type]) {
         cache.data[type]!.isStale = true;
       }
+      // Clear ongoing request for this specific type
+      const cacheKey = `${businessPlanId}-${type}`;
+      this.ongoingRequests.delete(cacheKey);
     } else {
       // Invalider tout le cache pour ce Business Plan
       this.cache.delete(businessPlanId);
+      // Clear all ongoing requests for this business plan
+      for (const key of this.ongoingRequests.keys()) {
+        if (key.startsWith(`${businessPlanId}-`)) {
+          this.ongoingRequests.delete(key);
+        }
+      }
     }
   }
 

@@ -11,6 +11,7 @@
     isLoading, 
     businessPlanError 
   } from '$lib/stores/business-plan';
+  import { tabNavigationStore, type TabType } from '$lib/stores/tab-navigation.store';
 
   import { useTabPersistence, useBreadcrumb } from '$lib/hooks/useNavigation';
   import Icon from '$lib/components/ui/Icon.svelte';
@@ -22,8 +23,8 @@
   // Get the business plan ID from the URL
   $: businessPlanId = $page.params.id;
   
-  // Get the active tab from URL search params, default to 'swot'
-  $: activeTab = ($page.url.searchParams.get('tab') as 'swot' | 'matrix' | 'roadmap') || 'swot';
+  // Get the active tab from store, initialize from URL on first load
+  $: activeTab = $tabNavigationStore.activeTab;
 
   // Declare variables first
   let breadcrumbItems: any[] = [];
@@ -39,6 +40,11 @@
 
   onMount(() => {
     if (businessPlanId) {
+      // Initialiser le store avec l'onglet depuis l'URL
+      const urlTab = ($page.url.searchParams.get('tab') as TabType) || 'swot';
+      tabNavigationStore.initialize(businessPlanId, urlTab);
+      
+      // Charger les données du business plan
       businessPlanStore.loadBusinessPlan(businessPlanId);
     }
   });
@@ -46,9 +52,8 @@
   const handleTabChange = (event: CustomEvent<{ tab: 'swot' | 'matrix' | 'roadmap' }>) => {
     const { tab } = event.detail;
     
-    if (browser && businessPlanId) {
-      updateActiveTab(tab);
-    }
+    // Mise à jour instantanée via le store - pas de navigation
+    tabNavigationStore.setActiveTab(tab);
   };
 
   const handleCreateSwot = () => {
@@ -179,13 +184,13 @@
   />
 
   <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-    <!-- Tabs Section - Style Dashboard -->
+    <!-- Tabs Section - Style Dashboard Optimisé -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
       <!-- SWOT Card -->
       <div 
-        class="card bg-base-100 shadow hover:shadow-lg transition-shadow duration-300 cursor-pointer {activeTab === 'swot' ? 'ring-2 ring-primary' : ''}"
-        on:click={() => updateActiveTab('swot')}
-        on:keydown={(e: any) => (e.key === 'Enter' || e.key === ' ') && updateActiveTab('swot')}
+        class="card bg-base-100 shadow hover:shadow-lg transition-all duration-150 cursor-pointer {activeTab === 'swot' ? 'ring-2 ring-primary' : ''}"
+        on:click={() => tabNavigationStore.setActiveTab('swot')}
+        on:keydown={(e: any) => (e.key === 'Enter' || e.key === ' ') && tabNavigationStore.setActiveTab('swot')}
         role="button"
         tabindex="0"
       >
@@ -208,9 +213,9 @@
 
       <!-- Matrix Card -->
       <div 
-        class="card bg-base-100 shadow hover:shadow-lg transition-shadow duration-300 cursor-pointer {activeTab === 'matrix' ? 'ring-2 ring-secondary' : ''}"
-        on:click={() => updateActiveTab('matrix')}
-        on:keydown={(e: any) => (e.key === 'Enter' || e.key === ' ') && updateActiveTab('matrix')}
+        class="card bg-base-100 shadow hover:shadow-lg transition-all duration-150 cursor-pointer {activeTab === 'matrix' ? 'ring-2 ring-secondary' : ''}"
+        on:click={() => tabNavigationStore.setActiveTab('matrix')}
+        on:keydown={(e: any) => (e.key === 'Enter' || e.key === ' ') && tabNavigationStore.setActiveTab('matrix')}
         role="button"
         tabindex="0"
       >
@@ -233,9 +238,9 @@
 
       <!-- Roadmap Card -->
       <div 
-        class="card bg-base-100 shadow hover:shadow-lg transition-shadow duration-300 cursor-pointer {activeTab === 'roadmap' ? 'ring-2 ring-accent' : ''}"
-        on:click={() => updateActiveTab('roadmap')}
-        on:keydown={(e: any) => (e.key === 'Enter' || e.key === ' ') && updateActiveTab('roadmap')}
+        class="card bg-base-100 shadow hover:shadow-lg transition-all duration-150 cursor-pointer {activeTab === 'roadmap' ? 'ring-2 ring-accent' : ''}"
+        on:click={() => tabNavigationStore.setActiveTab('roadmap')}
+        on:keydown={(e: any) => (e.key === 'Enter' || e.key === ' ') && tabNavigationStore.setActiveTab('roadmap')}
         role="button"
         tabindex="0"
       >
@@ -257,21 +262,22 @@
       </div>
     </div>
 
-    <!-- Tab Content -->
+    <!-- Tab Content - Optimisé pour éviter les re-rendus -->
     <div class="mb-8">
       <div class="card bg-base-100 shadow">
         <div class="card-body">
-          <BusinessPlanTabs
-            businessPlan={$currentBusinessPlan}
-            {activeTab}
-            on:tabChange={handleTabChange}
-            on:createSwot={handleCreateSwot}
-            on:editSwot={handleEditSwot}
-            on:createMatrix={handleCreateMatrix}
-            on:editMatrix={handleEditMatrix}
-            on:createRoadmap={handleCreateRoadmap}
-            on:editRoadmap={handleEditRoadmap}
-          />
+          {#key `${businessPlanId}-${activeTab}`}
+            <BusinessPlanTabs
+              businessPlan={$currentBusinessPlan}
+              on:tabChange={handleTabChange}
+              on:createSwot={handleCreateSwot}
+              on:editSwot={handleEditSwot}
+              on:createMatrix={handleCreateMatrix}
+              on:editMatrix={handleEditMatrix}
+              on:createRoadmap={handleCreateRoadmap}
+              on:editRoadmap={handleEditRoadmap}
+            />
+          {/key}
         </div>
       </div>
     </div>
