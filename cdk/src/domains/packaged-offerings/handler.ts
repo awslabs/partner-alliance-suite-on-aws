@@ -83,7 +83,7 @@ function validatePackagedOffering(data: CreatePackagedOfferingRequest): void {
   }
 
   // Validation des énumérations
-  validateEnumField(data.status, ['draft', 'active', 'deprecated', 'archived'], 'status');
+  validateEnumField(data.status, ['draft', 'review', 'active', 'inactive', 'deprecated', 'archived'], 'status');
 
   // Validation des objets complexes
   validateDuration(data.duration);
@@ -258,7 +258,7 @@ async function updatePackagedOffering(event: APIGatewayProxyEvent, context: Cont
   if (data.name) validateStringLength(data.name, 2, 100, 'name');
   if (data.description) validateStringLength(data.description, 10, 2000, 'description');
   if (data.category) validateStringLength(data.category, 2, 50, 'category');
-  if (data.status) validateEnumField(data.status, ['draft', 'active', 'deprecated', 'archived'], 'status');
+  if (data.status) validateEnumField(data.status, ['draft', 'review', 'active', 'inactive', 'deprecated', 'archived'], 'status');
   if (data.duration) validateDuration(data.duration);
   if (data.pricing) validatePricing(data.pricing);
   

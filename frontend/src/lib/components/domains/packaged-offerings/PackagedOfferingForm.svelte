@@ -31,6 +31,9 @@
     };
   }
 
+  // Statuts autorisés par le backend (temporaire jusqu'au déploiement)
+  const allowedStatuses = ['draft', 'active', 'deprecated', 'archived'];
+
   // Fonction pour initialiser/réinitialiser le formulaire
   const initializeFormData = (
     offeringData: PackagedOffering | null,
@@ -56,7 +59,9 @@
         amount: 0,
         currency: "EUR",
       },
-      status: offeringData?.status || "draft",
+      status: (offeringData?.status && allowedStatuses.includes(offeringData.status)) 
+        ? offeringData.status 
+        : "draft", // Forcer "draft" si le statut n'est pas autorisé
       tags: offeringData?.tags || [],
       documentationUrl: offeringData?.documentationUrl || "",
       salesSheetUrl: offeringData?.salesSheetUrl || "",
@@ -150,11 +155,13 @@
     "Secrets Manager",
   ];
 
-  // Status options - utilise les constantes sans traduction
-  const statusOptions = PACKAGED_OFFERING_STATUSES.map(status => ({
-    value: status.value,
-    label: status.label
-  }));
+  // Status options - filtrer pour ne montrer que les statuts autorisés par le backend
+  const statusOptions = PACKAGED_OFFERING_STATUSES
+    .filter(status => allowedStatuses.includes(status.value))
+    .map(status => ({
+      value: status.value,
+      label: status.label
+    }));
 
   // Duration units - français pour l'affichage
   const durationUnits = [
@@ -230,6 +237,7 @@
     }
   };
 
+  // Validation basée sur les variables texte (pour l'affichage en temps réel)
   const validateForm = (): boolean => {
     validationErrors = {};
 
@@ -395,6 +403,137 @@
     return Object.keys(validationErrors).length === 0;
   };
 
+  // Validation basée sur formData final (pour la soumission)
+  const validateFormData = (): boolean => {
+    validationErrors = {};
+
+    // Required fields
+    if (!formData.name.trim()) {
+      validationErrors.name = $_("domains.packagedOfferings.form.leNomDeLOffreEstRequis");
+    } else if (formData.name.trim().length < 2) {
+      validationErrors.name = $t("forms.leNomDoitContenirAuMoins2Caracteres");
+    } else if (formData.name.trim().length > 100) {
+      validationErrors.name = $t("forms.leNomNePeutPasDepasser100Caracteres");
+    }
+
+    if (!formData.description.trim()) {
+      validationErrors.description = "La description est requise";
+    } else if (formData.description.trim().length < 10) {
+      validationErrors.description = $t(
+        "forms.laDescriptionDoitContenirAuMoins10Caracteres",
+      );
+    } else if (formData.description.trim().length > 2000) {
+      validationErrors.description = $t(
+        "forms.laDescriptionNePeutPasDepasser2000Caracteres",
+      );
+    }
+
+    if (!formData.category.trim()) {
+      validationErrors.category = $t("forms.laCategorieEstRequise");
+    }
+
+    if (!formData.status) {
+      validationErrors.status = "Le statut est requis";
+    }
+
+    // Validation des tableaux dans formData
+    if (!Array.isArray(formData.services) || formData.services.length === 0) {
+      validationErrors.services = $t(
+        "common.auMoinsUnServiceAwsDoitEtreSelectionne",
+      );
+    }
+
+    if (!Array.isArray(formData.features) || formData.features.length === 0) {
+      validationErrors.features = $t(
+        "common.auMoinsUneFonctionnaliteDoitEtreSpecifiee",
+      );
+    }
+
+    if (!Array.isArray(formData.benefits) || formData.benefits.length === 0) {
+      validationErrors.benefits = $t(
+        "common.auMoinsUnBeneficeDoitEtreSpecifie",
+      );
+    }
+
+    if (!Array.isArray(formData.prerequisites) || formData.prerequisites.length === 0) {
+      validationErrors.prerequisites = $t(
+        "common.auMoinsUnPrerequisDoitEtreSpecifie",
+      );
+    }
+
+    if (!Array.isArray(formData.deliverables) || formData.deliverables.length === 0) {
+      validationErrors.deliverables = $t(
+        "common.auMoinsUnLivrableDoitEtreSpecifie",
+      );
+    }
+
+    if (!Array.isArray(formData.targetAudience) || formData.targetAudience.length === 0) {
+      validationErrors.targetAudience = $t(
+        "common.auMoinsUnPublicCibleDoitEtreSpecifie",
+      );
+    }
+
+    if (!Array.isArray(formData.tags) || formData.tags.length === 0) {
+      validationErrors.tags = $t("common.auMoinsUnTagDoitEtreSpecifie");
+    }
+
+    // Validation de la durée (seulement si ce n'est pas "à définir")
+    if (formData.duration.unit !== "tbd") {
+      if (!formData.duration.min || formData.duration.min < 1) {
+        validationErrors.durationMin = $t(
+          "common.laDureeMinimumDoitEtreSuperieureA0",
+        );
+      }
+
+      if (
+        !formData.duration.max ||
+        formData.duration.max < formData.duration.min
+      ) {
+        validationErrors.durationMax = $t(
+          "common.laDureeMaximumDoitEtreSuperieureOuEgaleALaDureeMinimum",
+        );
+      }
+    }
+
+    // Validation du pricing
+    if (
+      formData.pricing.model !== "custom" &&
+      (!formData.pricing.amount || formData.pricing.amount < 0)
+    ) {
+      validationErrors.pricingAmount = $t(
+        "common.leMontantDoitEtreSuperieurA0",
+      );
+    }
+
+    // Optional validations
+    if (formData.documentationUrl && !isValidUrl(formData.documentationUrl)) {
+      validationErrors.documentationUrl = $_("domains.packagedOfferings.form.urlDeDocumentationInvalide");
+    }
+
+    if (formData.salesSheetUrl && !isValidUrl(formData.salesSheetUrl)) {
+      validationErrors.salesSheetUrl = $t(
+        "common.urlDeLaFicheCommercialeInvalide",
+      );
+    }
+
+    // Validation des champs APN (optionnels)
+    if (
+      formData?.apn?.fieldReadyKit.salesKitUrl &&
+      !isValidUrl(formData.apn.fieldReadyKit.salesKitUrl)
+    ) {
+      validationErrors.apnSalesKitUrl = $t("common.urlDuSalesKitInvalide");
+    }
+
+    if (
+      formData?.apn?.fieldReadyKit.techKitUrl &&
+      !isValidUrl(formData.apn.fieldReadyKit.techKitUrl)
+    ) {
+      validationErrors.apnTechKitUrl = $t("common.urlDuTechKitInvalide");
+    }
+
+    return Object.keys(validationErrors).length === 0;
+  };
+
   const isValidUrl = (url: string): boolean => {
     try {
       new URL(url);
@@ -405,7 +544,7 @@
   };
 
   const handleSubmit = () => {
-    // Convertir les textes en tableaux
+    // Convertir les textes en tableaux AVANT la validation
     formData.services = selectedAwsServices;
     formData.features = featuresText
       .split("\n")
@@ -438,7 +577,8 @@
       formData.duration.max = 0;
     }
 
-    if (validateForm()) {
+    // Valider les données converties
+    if (validateFormData()) {
       // Préparer les données APN (optionnelles dans la requête)
       const apnData =
         formData.apn.ftr ||

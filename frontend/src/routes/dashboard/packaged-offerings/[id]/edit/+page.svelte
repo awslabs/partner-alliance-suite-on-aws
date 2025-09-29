@@ -4,7 +4,7 @@
   import { goto } from '$app/navigation';
   import PackagedOfferingForm from '$lib/components/domains/packaged-offerings/PackagedOfferingForm.svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
-  import { createPackagedOfferingActions } from '$lib/components/ui/ActionBar/contexts.js';
+  import { createAdvancedEditActions } from '$lib/components/ui/ActionBar/contexts.js';
   import {
     currentPackagedOffering,
     packagedOfferingsLoading,
@@ -73,10 +73,9 @@
   let actions: any[] = [];
   let breadcrumbItems: any[] = [];
 
-  // Actions pour la barre d'actions
-  $: actions = createPackagedOfferingActions('edit', {
-    onBack: handleCancel,
-    onCancel: handleCancel
+  // Actions pour la barre d'actions - utiliser advanced-edit pour éviter la duplication des boutons
+  $: actions = createAdvancedEditActions(handleCancel, {
+    backDisabled: loading
   });
 
   // Configuration du breadcrumb
@@ -121,7 +120,7 @@
       offering={$currentPackagedOffering}
       {loading}
       {error}
-      on:submit={handleUpdate}
+      on:update={handleUpdate}
       on:cancel={handleCancel}
     />
   {:else}
