@@ -52,15 +52,15 @@
 </script>
 
 <svelte:head>
-  <title>Offres packagées - Dashboard</title>
+  <title>{$_('domains.packagedOfferings.title')} - Partner Alliance Suite on AWS</title>
 </svelte:head>
 
 <PageHeader
-  title="Offres packagées"
+  title={$_('domains.packagedOfferings.title')}
   {actions}
   breadcrumbItems={[
     { label: $_("navigation.breadcrumbs.dashboard"), href: "/dashboard" },
-    { label: "Offres packagées" },
+    { label: $_('domains.packagedOfferings.title') },
   ]}
 />
 

@@ -125,9 +125,9 @@
     return `${duration.min}-${duration.max} ${duration.unit}`;
   };
 
-  const formatPricing = (pricing: any) => {
+  $: formatPricing = (pricing: any) => {
     if (!pricing) return "N/A";
-    if (pricing.model === "custom") return "Sur mesure";
+    if (pricing.model === "custom") return customPricingText;
     if (pricing.amount) {
       return `${pricing.amount}€ ${pricing.currency || ""}`;
     }
@@ -197,6 +197,11 @@
   }
 
   export const className: string = "";
+  
+  // Traductions pour éviter les erreurs de souscription dans les templates
+  $: customPricingText = $_('domains.packagedOfferings.table.customPricing');
+  $: referenceNotFoundText = $_('domains.packagedOfferings.table.referenceNotFound');
+  $: noReferenceText = $_('domains.packagedOfferings.table.noReference');
 </script>
 
 <div class="card bg-base-100 shadow">
@@ -206,14 +211,14 @@
       <div class="flex flex-col items-center justify-center py-12">
         <span class="loading loading-spinner loading-lg"></span>
         <p class="mt-4 text-base-content/70">
-          Chargement des offres packagées...
+          {$_('domains.packagedOfferings.messages.loading')}
         </p>
       </div>
     {:else if error}
       <div class="alert alert-error">
         <Icon name="error" size="lg" />
         <div>
-          <h3 class="font-bold">Erreur de chargement</h3>
+          <h3 class="font-bold">{$_('common.messages.error')}</h3>
           <div class="text-xs">{error}</div>
         </div>
         <button
@@ -221,7 +226,7 @@
           on:click={() => dispatch("refresh")}
           aria-label={$_("domains.packagedOfferings.list.actualiserLaListe")}
         >
-          Réessayer
+          {$_('common.actions.retry')}
         </button>
       </div>
     {:else if !packagedOfferings || packagedOfferings.length === 0}
@@ -233,16 +238,16 @@
               size="xl"
               className="mx-auto text-base-content/30"
             />
-            <h1 class="text-2xl font-bold">Aucune offre packagée</h1>
+            <h1 class="text-2xl font-bold">{$_('domains.packagedOfferings.messages.emptyTitle')}</h1>
             <p class="py-6 text-base-content/70">
-              Commencez par créer votre première offre packagée.
+              {$_('domains.packagedOfferings.messages.emptyDescription')}
             </p>
             <a
               href="/dashboard/packaged-offerings/create"
               class="btn btn-primary"
             >
               <Icon name="plus" size="sm" />
-              Créer une offre
+              {$_('domains.packagedOfferings.actions.createOffering')}
             </a>
           </div>
         </div>
@@ -253,15 +258,15 @@
         <table class="table table-zebra">
           <thead>
             <tr>
-              <th>Nom de l'offre</th>
-              <th>Catégorie</th>
-              <th>Référence client</th>
-              <th>Services AWS</th>
-              <th>Durée</th>
-              <th>Tarification</th>
+              <th>{$_('domains.packagedOfferings.table.headers.name')}</th>
+              <th>{$_('domains.packagedOfferings.table.headers.category')}</th>
+              <th>{$_('domains.packagedOfferings.table.headers.customerReference')}</th>
+              <th>{$_('domains.packagedOfferings.table.headers.awsServices')}</th>
+              <th>{$_('domains.packagedOfferings.table.headers.duration')}</th>
+              <th>{$_('domains.packagedOfferings.table.headers.pricing')}</th>
               <th>{$t("common.forms.status")}</th>
-              <th>Date de création</th>
-              <th>Actions</th>
+              <th>{$_('domains.packagedOfferings.table.headers.createdDate')}</th>
+              <th>{$_('domains.packagedOfferings.table.headers.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -324,11 +329,11 @@
                       </div>
                     {:else}
                       <div class="text-xs opacity-50">
-                        Référence introuvable
+                        {referenceNotFoundText}
                       </div>
                     {/if}
                   {:else}
-                    <div class="text-xs opacity-50">Aucune référence</div>
+                    <div class="text-xs opacity-50">{noReferenceText}</div>
                   {/if}
                 </td>
                 <td>
@@ -409,9 +414,9 @@
 {#if showDeleteConfirm && itemToDelete}
   <div class="modal modal-open">
     <div class="modal-box">
-      <h3 class="font-bold text-lg">Confirmer la suppression</h3>
+      <h3 class="font-bold text-lg">{$_('domains.packagedOfferings.messages.confirmDeleteTitle')}</h3>
       <p class="py-4">
-        Êtes-vous sûr de vouloir supprimer l'offre packagée <strong
+        {$_('domains.packagedOfferings.messages.confirmDeleteMessage')} <strong
           >{itemToDelete.name}</strong
         > ?
       </p>
@@ -422,7 +427,7 @@
           on:click={cancelDelete}
           aria-label={$_("domains.packagedOfferings.list.annulerLaSuppression")}
         >
-          Annuler
+          {$_('common.actions.cancel')}
         </button>
         <button
           class="btn btn-error"

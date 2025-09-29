@@ -269,6 +269,9 @@
   $: designations = $apnDesignationsStore.items;
   $: loading = $apnDesignationsStore.loading;
   $: error = $apnDesignationsStore.error;
+  
+  // Traductions pour éviter les erreurs de souscription dans les templates
+  $: notFoundText = $_('domains.apnDesignations.table.notFound');
 </script>
 
 <div class="card bg-base-100 shadow">
@@ -278,14 +281,14 @@
       <div class="flex flex-col items-center justify-center py-12">
         <span class="loading loading-spinner loading-lg"></span>
         <p class="mt-4 text-base-content/70">
-          Chargement des désignations APN...
+          {$_('domains.apnDesignations.messages.loading')}
         </p>
       </div>
     {:else if error}
       <div class="alert alert-error">
         <Icon name="error" size="lg" />
         <div>
-          <h3 class="font-bold">Erreur de chargement</h3>
+          <h3 class="font-bold">{$_('common.messages.error')}</h3>
           <div class="text-xs">{error}</div>
         </div>
         <button
@@ -293,7 +296,7 @@
           on:click={() => dispatch("refresh")}
           aria-label="Action"
         >
-          Réessayer
+          {$_('common.actions.retry')}
         </button>
       </div>
     {:else if !designations || designations.length === 0}
@@ -305,16 +308,16 @@
               size="xl"
               className="mx-auto text-base-content/30"
             />
-            <h1 class="text-2xl font-bold">Aucune désignation APN</h1>
+            <h1 class="text-2xl font-bold">{$_('domains.apnDesignations.messages.emptyTitle')}</h1>
             <p class="py-6 text-base-content/70">
-              Commencez par créer votre première désignation APN.
+              {$_('domains.apnDesignations.messages.emptyDescription')}
             </p>
             <a
               href="/dashboard/apn-designations/create"
               class="btn btn-primary"
             >
               <Icon name="plus" size="sm" />
-              Créer une désignation
+              {$_('domains.apnDesignations.actions.createDesignation')}
             </a>
           </div>
         </div>
@@ -325,18 +328,18 @@
         <table class="table table-zebra">
           <thead>
             <tr>
-              <th>Nom de la désignation</th>
-              <th>Type</th>
-              <th>Désignation</th>
+              <th>{$_('domains.apnDesignations.table.headers.name')}</th>
+              <th>{$_('domains.apnDesignations.table.headers.type')}</th>
+              <th>{$_('domains.apnDesignations.table.headers.designation')}</th>
               <th>{$_("common.forms.status")}</th>
-              <th>Réf. Client 1</th>
-              <th>Réf. Client 2</th>
-              <th>Réf. Client 3</th>
-              <th>Réf. Client 4</th>
-              <th>Offre packagée</th>
-              <th>Date d'obtention</th>
-              <th>Date de renouvellement</th>
-              <th>Actions</th>
+              <th>{$_('domains.apnDesignations.table.headers.customerRef1')}</th>
+              <th>{$_('domains.apnDesignations.table.headers.customerRef2')}</th>
+              <th>{$_('domains.apnDesignations.table.headers.customerRef3')}</th>
+              <th>{$_('domains.apnDesignations.table.headers.customerRef4')}</th>
+              <th>{$_('domains.apnDesignations.table.headers.packagedOffering')}</th>
+              <th>{$_('domains.apnDesignations.table.headers.obtainedDate')}</th>
+              <th>{$_('domains.apnDesignations.table.headers.renewalDate')}</th>
+              <th>{$_('domains.apnDesignations.table.headers.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -393,7 +396,7 @@
                         </a>
                       {:else}
                         <span class="text-error text-sm"
-                          >Réf. {refId} (introuvable)</span
+                          >Réf. {refId} ({notFoundText})</span
                         >
                       {/if}
                     {:else}
@@ -415,7 +418,7 @@
                       </a>
                     {:else}
                       <span class="text-error text-sm"
-                        >Offre {designation.packagedOfferingId} (introuvable)</span
+                        >Offre {designation.packagedOfferingId} ({notFoundText})</span
                       >
                     {/if}
                   {:else}
@@ -474,19 +477,19 @@
 {#if showDeleteModal && itemToDelete}
   <div class="modal modal-open">
     <div class="modal-box">
-      <h3 class="font-bold text-lg">Confirmer la suppression</h3>
+      <h3 class="font-bold text-lg">{$_('domains.apnDesignations.messages.confirmDeleteTitle')}</h3>
       <p class="py-4">
-        Êtes-vous sûr de vouloir supprimer la désignation APN <strong
+        {$_('domains.apnDesignations.messages.confirmDeleteMessage')} <strong
           >{itemToDelete.nom}</strong
         > ?
       </p>
       <p class="text-error text-sm"></p>
       <div class="modal-action">
         <button class="btn btn-outline" on:click={cancelDelete}>
-          Annuler
+          {$_('common.actions.cancel')}
         </button>
         <button class="btn btn-error" on:click={confirmDelete}>
-          Supprimer
+          {$_('common.actions.delete')}
         </button>
       </div>
     </div>
