@@ -2585,4 +2585,7 @@ export const enTranslations = {
     "common.actions.update": "Update",
     "domains.apnDesignations.status.submitted": "Submitted",
     "domains.apnDesignations.form.designationRequired": "Designation is required",
+    "domains.businessPlan.blocks.swot.description": "Analyze the strengths, weaknesses, opportunities and threats of your project",
+    "domains.businessPlan.blocks.matrix.description": "Define your solution matrix and competitive positioning",
+    "domains.businessPlan.blocks.roadmap.description": "Plan your roadmap with key milestones and timelines",
 };

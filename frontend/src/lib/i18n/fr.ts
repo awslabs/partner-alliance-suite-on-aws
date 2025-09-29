@@ -2584,4 +2584,8 @@ export const frTranslations = {
     "common.actions.update": "Mettre à jour",
     "domains.apnDesignations.status.submitted": "Soumise",
     "domains.apnDesignations.form.designationRequired": "La désignation est requise",
+    "domains.solutionMatrix.roadmap.title": "Roadmap",
+    "domains.businessPlan.blocks.swot.description": "Analysez les forces, faiblesses, opportunités et menaces de votre projet",
+    "domains.businessPlan.blocks.matrix.description": "Définissez votre matrice de solutions et positionnement concurrentiel",
+    "domains.businessPlan.blocks.roadmap.description": "Planifiez votre feuille de route avec les étapes clés et échéances",
 };

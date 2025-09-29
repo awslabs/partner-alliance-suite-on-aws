@@ -201,7 +201,7 @@
           
           <!-- Description -->
           <p class="text-base-content/70 text-sm leading-relaxed">
-            {$_('domains.swot.title')}
+            {$_('domains.businessPlan.blocks.swot.description')}
           </p>
         </div>
       </div>
@@ -226,7 +226,7 @@
           
           <!-- Description -->
           <p class="text-base-content/70 text-sm leading-relaxed">
-            {$_('domains.solutionMatrix.title')}
+            {$_('domains.businessPlan.blocks.matrix.description')}
           </p>
         </div>
       </div>
@@ -251,7 +251,7 @@
           
           <!-- Description -->
           <p class="text-base-content/70 text-sm leading-relaxed">
-            {$_('domains.solutionMatrix.roadmap.title')}
+            {$_('domains.businessPlan.blocks.roadmap.description')}
           </p>
         </div>
       </div>
