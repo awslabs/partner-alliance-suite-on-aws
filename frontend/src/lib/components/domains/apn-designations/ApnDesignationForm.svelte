@@ -39,7 +39,7 @@
       designation: designationData?.designation || "",
       statut:
         designationData?.statut ||
-        ($t("common.aDemarrer") as APNDesignationStatus),
+        ("à démarrer" as APNDesignationStatus),
       dateObtention: designationData?.dateObtention
         ? designationData.dateObtention.split("T")[0]
         : "",
@@ -145,15 +145,15 @@
     }
 
     if (!formData.type) {
-      validationErrors.type = "Le type est requis";
+      validationErrors.type = $_("domains.apnDesignations.form.typeRequired");
     }
 
     if (!formData.designation) {
-      validationErrors.designation = $t("common.laDesignationEstRequise");
+      validationErrors.designation = $_("domains.apnDesignations.form.designationRequired");
     }
 
     if (!formData.statut) {
-      validationErrors.statut = "Le statut est requis";
+      validationErrors.statut = $_("domains.apnDesignations.form.statusRequired");
     }
 
     // Validation des dates si fournies
@@ -168,10 +168,8 @@
     }
 
     // Validation logique du statut et des dates
-    if (formData.statut === $t("common.passee") && !formData.dateObtention) {
-      validationErrors.dateObtention = $t(
-        "forms.uneDateDObtentionEstRequisePourUneDesignationPassee",
-      );
+    if (formData.statut === "passée" && !formData.dateObtention) {
+      validationErrors.dateObtention = $_("common.forms.uneDateDObtentionEstRequisePourUneDesignationPassee");
     }
 
     // Validation des références clients (maximum 4)
@@ -264,11 +262,11 @@
   <!-- Informations générales -->
   <div class="card bg-base-100 mb-8 shadow">
     <div class="card-body w-full">
-      <h3 class="card-title">Informations générales</h3>
+      <h3 class="card-title">{$_("domains.apnDesignations.form.generalInfo")}</h3>
 
       <div class="mt-2">
         <label class="input w-full">
-          <span class="label w-64">Nom de la désignation*</span>
+          <span class="label w-64">{$_("domains.apnDesignations.form.designationName")}*</span>
           <input
             id="nom"
             type="text"
@@ -288,7 +286,7 @@
 
       <div class="mt-2">
         <label class="select w-full">
-          <span class="label w-64">Type*</span>
+          <span class="label w-64">{$_("common.fields.type")}*</span>
           <select
             id="type"
             class:select-error={validationErrors.type}
@@ -309,14 +307,14 @@
 
       <div class="mt-2">
         <label class="select w-full">
-          <span class="label w-64">Désignation*</span>
+          <span class="label w-64">{$_("common.fields.designation")}*</span>
           <select
             id="designation"
             class:select-error={validationErrors.designation}
             bind:value={formData.designation}
             disabled={loading}
           >
-            <option value="">Sélectionnez une désignation</option>
+            <option value="">{$_("domains.apnDesignations.form.selectDesignation")}</option>
             {#each availableDesignations as designationOption}
               <option value={designationOption}>{designationOption}</option>
             {/each}
@@ -329,18 +327,19 @@
         {/if}
         <div class="label">
           <span class="label-text-alt text-gray-500">
-            {availableDesignations.length} désignation{availableDesignations.length >
-            1
-              ? "s"
-              : ""} disponible{availableDesignations.length > 1 ? "s" : ""} pour
-            ce type
+            {$_("domains.apnDesignations.form.designationsAvailable", { 
+              values: { 
+                count: availableDesignations.length,
+                plural: availableDesignations.length > 1 ? "s" : ""
+              }
+            })}
           </span>
         </div>
       </div>
 
       <div class="mt-2">
         <label class="select w-full">
-          <span class="label w-64">Statut*</span>
+          <span class="label w-64">{$_("common.fields.status")}*</span>
           <select
             id="statut"
             class:select-error={validationErrors.statut}
@@ -358,17 +357,7 @@
           </div>
         {/if}
 
-        <!-- Aperçu du statut -->
-        <div class="mt-2">
-          <div class="badge {getStatusBadgeClass(formData.statut)} badge-sm">
-            {APN_DESIGNATION_STATUSES.find((s) => s.value === formData.statut)
-              ?.label || formData.statut}
-          </div>
-          <p class="text-sm text-gray-500 mt-1">
-            {APN_DESIGNATION_STATUSES.find((s) => s.value === formData.statut)
-              ?.description}
-          </p>
-        </div>
+
       </div>
     </div>
   </div>
@@ -376,14 +365,14 @@
   <!-- Dates importantes -->
   <div class="card bg-base-100 mb-8 shadow">
     <div class="card-body w-full">
-      <h3 class="card-title">Dates importantes</h3>
+      <h3 class="card-title">{$_("domains.apnDesignations.form.importantDates")}</h3>
 
       <div class="space-y-4 mt-4">
         <!-- Date d'obtention -->
         <div class="mt-2">
           <label class="input w-full">
             <span class="label w-64"
-              >Date d'obtention{#if formData.statut === $t("common.passee")}*{/if}</span
+              >{$_("domains.apnDesignations.form.obtentionDate")}{#if formData.statut === "passée"}*{/if}</span
             >
             <input
               id="dateObtention"
@@ -403,7 +392,7 @@
         <!-- Date de renouvellement -->
         <div class="mt-2">
           <label class="input w-full">
-            <span class="label w-64">Date de renouvellement</span>
+            <span class="label w-64">{$_("domains.apnDesignations.form.renewalDate")}</span>
             <input
               id="dateRenouvellement"
               type="date"
@@ -424,8 +413,7 @@
         <div class="alert alert-warning mt-4">
           <Icon name="error" size="lg" className="shrink-0" />
           <span class="text-sm">
-            <strong>Attention :</strong> Une date d'obtention est requise pour une
-            désignation passée.
+            <strong>{$_("common.attention")} :</strong> {$_("domains.apnDesignations.form.attentionDateRequired")}
           </span>
         </div>
       {/if}
@@ -435,10 +423,9 @@
   <!-- Références clients -->
   <div class="card bg-base-100 mb-8 shadow">
     <div class="card-body w-full">
-      <h3 class="card-title">Titre</h3>
+      <h3 class="card-title">{$_("domains.apnDesignations.form.clientReferences")}</h3>
       <p class="text-sm text-gray-600 mb-4">
-        Sélectionnez jusqu'à 4 références clients qui démontrent votre expertise
-        pour cette désignation APN.
+        {$_("domains.apnDesignations.form.clientReferencesDescription")}
       </p>
 
       {#if customerReferencesError}
@@ -449,7 +436,7 @@
             class="btn btn-sm btn-outline ml-2"
             on:click={loadCustomerReferences}
           >
-            Réessayer
+            {$_("common.actions.retry")}
           </button>
         </div>
       {/if}
@@ -464,8 +451,7 @@
       {#if formData.customerReferenceIds.length > 0}
         <div class="mb-4">
           <h4 class="font-semibold mb-2">
-            Références sélectionnées ({formData.customerReferenceIds.length}/4)
-            :
+            {$_("domains.apnDesignations.form.selectedReferences", { values: { count: formData.customerReferenceIds.length } })} :
           </h4>
           <div class="space-y-2">
             {#each formData.customerReferenceIds as referenceId}
@@ -485,7 +471,7 @@
                     </div>
                     {#if reference.services.length > 0}
                       <div class="text-sm text-gray-500 mt-1">
-                        Services: {reference.services
+                        {$_("common.services")}: {reference.services
                           .slice(0, 3)
                           .join(", ")}{reference.services.length > 3
                           ? "..."
@@ -507,7 +493,7 @@
                   class="flex items-center justify-between p-3 bg-error/10 rounded-lg"
                 >
                   <div class="text-error">
-                    Référence introuvable (ID: {referenceId})
+                    {$_("domains.apnDesignations.form.referenceNotFound", { values: { id: referenceId } })}
                   </div>
                   <button
                     type="button"
@@ -528,7 +514,7 @@
       {#if formData.customerReferenceIds.length < 4}
         <div class="mt-4">
           <label class="select w-full">
-            <span class="label w-64">Ajouter une référence client</span>
+            <span class="label w-64">{$_("domains.apnDesignations.form.addClientReference")}</span>
             <select
               disabled={loadingCustomerReferences || loading}
               on:change={(e: any) => {
@@ -539,9 +525,9 @@
                 }
               }}
             >
-              <option value="">Sélectionnez une référence...</option>
+              <option value="">{$_("domains.apnDesignations.form.selectReference")}</option>
               {#if loadingCustomerReferences}
-                <option disabled>Chargement des références...</option>
+                <option disabled>{$_("domains.apnDesignations.form.loadingReferences")}</option>
               {:else}
                 {#each customerReferences.filter((ref) => !formData.customerReferenceIds.includes(ref.id)) as reference}
                   <option value={reference.id}>
@@ -555,7 +541,7 @@
       {:else}
         <div class="alert alert-info">
           <Icon name="info" size="lg" className="shrink-0" />
-          <span>Vous avez atteint le maximum de 4 références clients.</span>
+          <span>{$_("domains.apnDesignations.form.maxReferencesReached")}</span>
         </div>
       {/if}
     </div>
@@ -564,10 +550,9 @@
   <!-- Offre packagée associée -->
   <div class="card bg-base-100 mb-8 shadow">
     <div class="card-body w-full">
-      <h3 class="card-title">Offre packagée associée</h3>
+      <h3 class="card-title">{$_("domains.apnDesignations.form.associatedPackagedOffering")}</h3>
       <p class="text-sm text-gray-600 mb-4">
-        Sélectionnez une offre packagée qui est liée à cette désignation APN
-        (optionnel).
+        {$_("domains.apnDesignations.form.associatedPackagedOfferingDescription")}
       </p>
 
       {#if packagedOfferingsError}
@@ -578,22 +563,22 @@
             class="btn btn-sm btn-outline ml-2"
             on:click={loadPackagedOfferings}
           >
-            Réessayer
+            {$_("common.actions.retry")}
           </button>
         </div>
       {/if}
 
       <div class="mt-2">
         <label class="select w-full">
-          <span class="label w-64">Offre packagée</span>
+          <span class="label w-64">{$_("domains.apnDesignations.form.packagedOffering")}</span>
           <select
             id="packagedOfferingId"
             bind:value={formData.packagedOfferingId}
             disabled={loadingPackagedOfferings || loading}
           >
-            <option value="">Aucune offre sélectionnée</option>
+            <option value="">{$_("domains.apnDesignations.form.noOfferingSelected")}</option>
             {#if loadingPackagedOfferings}
-              <option disabled>Chargement des offres...</option>
+              <option disabled>{$_("domains.apnDesignations.form.loadingOfferings")}</option>
             {:else}
               {#each packagedOfferings as offering}
                 <option value={offering.id}>
@@ -611,15 +596,15 @@
           {#if selectedOffering}
             <div class="mt-3 p-3 bg-base-200 rounded-lg">
               <h4 class="font-semibold text-sm mb-2">
-                Aperçu de l'offre sélectionnée :
+                {$_("domains.apnDesignations.form.selectedOfferingPreview")}
               </h4>
               <div class="text-sm space-y-1">
-                <p><strong>Nom :</strong> {selectedOffering.name}</p>
-                <p><strong>Catégorie :</strong> {selectedOffering.category}</p>
-                <p><strong>Statut :</strong> {selectedOffering.status}</p>
+                <p><strong>{$_("common.fields.name")} :</strong> {selectedOffering.name}</p>
+                <p><strong>{$_("common.fields.category")} :</strong> {selectedOffering.category}</p>
+                <p><strong>{$_("common.fields.status")} :</strong> {selectedOffering.status}</p>
                 {#if selectedOffering.description}
                   <p>
-                    <strong>Description :</strong>
+                    <strong>{$_("common.fields.description")} :</strong>
                     {selectedOffering.description.substring(
                       0,
                       150,
@@ -628,7 +613,7 @@
                 {/if}
                 {#if selectedOffering.services.length > 0}
                   <p>
-                    <strong>Services AWS :</strong>
+                    <strong>{$_("domains.apnDesignations.form.awsServices")} :</strong>
                     {selectedOffering.services
                       .slice(0, 5)
                       .join(", ")}{selectedOffering.services.length > 5
@@ -655,7 +640,7 @@
   {#if Object.keys(validationErrors).length > 0}
     <div role="alert" class="mt-4 alert alert-soft alert-error">
       <div>
-        <h4 class="font-semibold mb-2">Erreurs de validation :</h4>
+        <h4 class="font-semibold mb-2">{$_("domains.apnDesignations.form.validationErrors")}</h4>
         <ul class="list-disc list-inside space-y-1">
           {#each Object.entries(validationErrors) as [field, message]}
             <li class="text-sm">{message}</li>
@@ -674,14 +659,13 @@
         on:click={handleCancel}
         disabled={loading}
       >
-        Annuler
+        {$_("common.actions.cancel")}
       </button>
       <button type="submit" class="btn btn-primary" disabled={loading}>
         {#if loading}
           <span class="loading loading-spinner loading-sm"></span>
         {/if}
-        {designation ? $t("common.mettreAJour") : $t("common.actions.create")} la
-        désignation
+        {designation ? $_("common.actions.update") : $_("common.actions.create")} {$_("domains.apnDesignations.title").toLowerCase()}
       </button>
     </div>
   {/if}

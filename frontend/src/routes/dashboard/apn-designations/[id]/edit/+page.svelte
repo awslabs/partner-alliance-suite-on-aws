@@ -40,7 +40,7 @@
 
   // Recharger les données quand l'ID change (navigation)
   $: if (designationId) {
-    logger.debug($_("states.rechargementDeLaDesignation"), { designationId });
+    logger.debug($_("common.states.rechargementDeLaDesignation"), { designationId });
     loadDesignation(designationId);
   }
 
@@ -51,8 +51,8 @@
       error = null;
       await apnDesignationsActions.loadApnDesignation(id);
     } catch (err: any) {
-      logger.error($_("states.erreurChargementDesignation"), err);
-      error = err.message || $_("states.erreurLorsDuChargementDeLaDesignation");
+      logger.error($_("common.states.erreurChargementDesignation"), err);
+      error = err.message || $_("common.states.erreurLorsDuChargementDeLaDesignation");
     } finally {
       loading = false;
     }
@@ -110,7 +110,7 @@
         goto(`/dashboard/apn-designations/${updatedDesignation.id}`);
       }
     } catch (err: any) {
-      logger.error($_("states.erreurMiseAJour"), err);
+      logger.error($_("common.states.erreurMiseAJour"), err);
       // L'erreur sera gérée par le store
     } finally {
       saveLoading = false;
@@ -124,7 +124,7 @@
   $: breadcrumbItems = [
     { label: $_("navigation.breadcrumbs.dashboard"), href: "/dashboard" },
     {
-      label: $_("common.designationsApn"),
+      label: $_("domains.apnDesignations.title"),
       href: "/dashboard/apn-designations",
     },
     ...($selectedApnDesignation
@@ -145,20 +145,20 @@
 <svelte:head>
   <title>
     {$selectedApnDesignation
-      ? `Modifier ${$selectedApnDesignation.nom}`
-      : "Modifier désignation"} - Partner Alliance Suite on AWS
+      ? $_("domains.apnDesignations.edit.modifyDesignation", { values: { name: $selectedApnDesignation.nom } })
+      : $_("domains.apnDesignations.edit.title")} - Partner Alliance Suite on AWS
   </title>
   <meta
     name="description"
-    content={$_("actions.modifierUneDesignationApnExistante")}
+    content={$_("domains.apnDesignations.edit.subtitle")}
   />
 </svelte:head>
 
 <PageHeader
   title={$selectedApnDesignation
-    ? `Modifier ${$selectedApnDesignation.nom}`
-    : $_("domains.apnDesignations.form.modifierLaDSignationApn")}
-  subtitle={$_("states.modifiezLesInformationsDeLaDesignationApn")}
+    ? $_("domains.apnDesignations.edit.modifyDesignation", { values: { name: $selectedApnDesignation.nom } })
+    : $_("domains.apnDesignations.edit.title")}
+  subtitle={$_("domains.apnDesignations.edit.subtitle")}
   {actions}
   {breadcrumbItems}
 />
@@ -171,14 +171,14 @@
         <div class="flex flex-col items-center justify-center py-12">
           <span class="loading loading-spinner loading-lg"></span>
           <p class="mt-4 text-base-content/70">
-            Chargement de la désignation APN...
+            {$_("domains.apnDesignations.edit.loading")}
           </p>
         </div>
       {:else if error}
         <div class="alert alert-error max-w-2xl mx-auto mt-8">
           <Icon name="error" size="lg" />
           <div>
-            <h3 class="font-bold">Erreur de chargement</h3>
+            <h3 class="font-bold">{$_("common.states.loadingError")}</h3>
             <div class="text-xs">{error}</div>
           </div>
         </div>
@@ -197,10 +197,9 @@
         <div class="alert alert-warning max-w-2xl mx-auto mt-8">
           <Icon name="error" size="lg" />
           <div>
-            <h3 class="font-bold">Désignation APN non trouvée</h3>
+            <h3 class="font-bold">{$_("domains.apnDesignations.edit.notFound")}</h3>
             <div class="text-xs">
-              La désignation APN que vous tentez de modifier n'existe pas ou a
-              été supprimée.
+              {$_("domains.apnDesignations.edit.notFoundDescription")}
             </div>
           </div>
         </div>

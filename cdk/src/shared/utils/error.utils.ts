@@ -61,7 +61,15 @@ export function handleError(error: unknown, requestId?: string): APIGatewayProxy
     return validationErrorResponse('Invalid JSON format', undefined, requestId);
   }
 
-  // Erreur générique
+  // Erreur générique - log détaillé pour debug
+  console.error('Unexpected error details:', {
+    error: error,
+    message: error?.message,
+    stack: error?.stack,
+    name: error?.name,
+    requestId
+  });
+  
   return internalServerErrorResponse('An unexpected error occurred', requestId);
 }
 

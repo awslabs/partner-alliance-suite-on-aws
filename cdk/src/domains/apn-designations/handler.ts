@@ -273,7 +273,7 @@ async function updateAPNDesignation(event: APIGatewayProxyEvent, context: Contex
   const user = getUserFromEvent(event);
   const data = parseJsonBody<UpdateAPNDesignationRequest>(event.body, event.isBase64Encoded);
 
-  logInfo('Updating APN designation', { id }, context.awsRequestId);
+  logInfo('Updating APN designation', { id, data }, context.awsRequestId);
 
   // Vérifier que la désignation existe
   const existing = await repository.get(id);
@@ -365,7 +365,7 @@ async function updateAPNDesignation(event: APIGatewayProxyEvent, context: Contex
   }
 
   // Validation de l'ID d'offre packagée si fourni
-  if (data.packagedOfferingId !== undefined && data.packagedOfferingId && (typeof data.packagedOfferingId !== 'string' || data.packagedOfferingId.trim().length === 0)) {
+  if (data.packagedOfferingId !== undefined && data.packagedOfferingId !== "" && (typeof data.packagedOfferingId !== 'string' || data.packagedOfferingId.trim().length === 0)) {
     throw new Error('ID d\'offre packagée invalide');
   }
 

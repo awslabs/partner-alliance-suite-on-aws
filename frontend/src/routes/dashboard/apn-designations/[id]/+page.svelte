@@ -88,7 +88,9 @@
     if (!designation) return;
 
     const confirmed = confirm(
-      `Êtes-vous sûr de vouloir supprimer la désignation "${designation.nom}" ?`,
+      $_("domains.apnDesignations.messages.deleteConfirmWithName", {
+        values: { name: designation.nom },
+      }),
     );
 
     if (confirmed) {
@@ -99,7 +101,7 @@
       } catch (err) {
         logger.error($t("states.erreurSuppression"), err);
         error =
-          err instanceof Error ? err.message : $_("domains.apnDesignations.general.erreurLorsDeLaSuppression");
+          err instanceof Error ? err.message : $_("common.states.deleteError");
       } finally {
         deleteLoading = false;
       }
@@ -115,20 +117,27 @@
   $: breadcrumbItems = [
     { label: $_("navigation.breadcrumbs.dashboard"), href: "/dashboard" },
     {
-      label: $t("common.designationsApn"),
+      label: $_("domains.apnDesignations.title"),
       href: "/dashboard/apn-designations",
     },
     {
-      label: designation ? designation.nom : $t("common.detail"),
+      label: designation ? designation.nom : $_("common.detail"),
     },
   ];
 
   // Utilitaires d'affichage
   function getStatusLabel(status: string): string {
-    const statusConfig = APN_DESIGNATION_STATUSES.find(
-      (s) => s.value === status,
-    );
-    return statusConfig?.label || status;
+    // Utiliser les clés de traduction au lieu des labels en dur
+    const statusKeyMap: Record<string, string> = {
+      "à démarrer": "domains.apnDesignations.status.pending",
+      "en cours": "domains.apnDesignations.status.active",
+      soumise: "domains.apnDesignations.status.submitted",
+      passée: "domains.apnDesignations.status.expired",
+      archivée: "domains.apnDesignations.status.suspended",
+    };
+
+    const translationKey = statusKeyMap[status];
+    return translationKey ? $_(translationKey) : status;
   }
 
   function getStatusBadgeClass(status: string): string {
@@ -149,8 +158,18 @@
   }
 
   function getTypeLabel(type: string): string {
-    const typeConfig = APN_DESIGNATION_TYPES.find((t) => t.value === type);
-    return typeConfig?.label || type;
+    // Utiliser les clés de traduction au lieu des labels en dur
+    const typeKeyMap: Record<string, string> = {
+      consulting: "domains.apnDesignations.types.consulting",
+      technology: "domains.apnDesignations.types.technology",
+      training: "domains.apnDesignations.types.training",
+      support: "domains.apnDesignations.types.support",
+      reseller: "domains.apnDesignations.types.reseller",
+      distributor: "domains.apnDesignations.types.distributor",
+    };
+
+    const translationKey = typeKeyMap[type];
+    return translationKey ? $_(translationKey) : type;
   }
 
   function formatDate(dateString?: string): string {
@@ -165,17 +184,19 @@
 
 <svelte:head>
   <title>
-    {designation ? `${designation.nom} - Désignations APN` : "Désignation APN"} -
-    Partner Alliance Suite on AWS
+    {designation
+      ? `${designation.nom} - ${$_("domains.apnDesignations.title")}`
+      : $_("domains.apnDesignations.details.title")} - Partner Alliance Suite on
+    AWS
   </title>
   <meta
     name="description"
-    content={$t("common.detailsDUneDesignationAwsPartnerNetwork")}
+    content={$_("domains.apnDesignations.details.title")}
   />
 </svelte:head>
 
 <PageHeader
-  title={$t("common.detailsDeLaDesignationApn")}
+  title={$_("domains.apnDesignations.details.title")}
   {actions}
   {breadcrumbItems}
 />
@@ -186,14 +207,14 @@
     <div class="flex flex-col items-center justify-center py-12">
       <span class="loading loading-spinner loading-lg"></span>
       <p class="mt-4 text-base-content/70">
-        Chargement de la désignation APN...
+        {$_("domains.apnDesignations.details.loading")}
       </p>
     </div>
   {:else if error}
     <div class="error-container">
       <div class="alert alert-error">
         <div>
-          <h3>Erreur de chargement</h3>
+          <h3>{$_("common.states.loadingError")}</h3>
           <p>{error}</p>
         </div>
       </div>
@@ -201,17 +222,17 @@
         <button
           class="btn btn-outline"
           on:click={handleBack}
-          aria-label={$_("domains.apnDesignations.general.retourLaListe")}
+          aria-label={$_("common.actions.backToList")}
         >
           <Icon name="arrow-left" size="sm" />
-          Retour à la liste
+          {$_("common.actions.backToList")}
         </button>
         <button
           class="btn btn-primary"
           on:click={() => loadDesignation(designationId)}
-          aria-label={$_("domains.apnDesignations.general.rEssayer")}
+          aria-label={$_("common.actions.retry")}
         >
-          Réessayer
+          {$_("common.actions.retry")}
         </button>
       </div>
     </div>
@@ -230,11 +251,6 @@
           <p class="text-base-content/70">{getTypeLabel(designation.type)}</p>
           <p class="text-sm text-base-content/50">{designation.designation}</p>
         </div>
-        <div class="justify-end flex gap-2">
-          <div class="badge badge-secondary">
-            {getStatusLabel(designation.statut)}
-          </div>
-        </div>
       </div>
 
       <!-- Statut de la désignation -->
@@ -250,7 +266,9 @@
       <!-- Informations de base -->
       <div class="card mt-8 mx-auto bg-base-100 shadow-sm w-1/3">
         <div class="card-body">
-          <h3 class="card-title">Informations générales</h3>
+          <h3 class="card-title">
+            {$_("domains.apnDesignations.details.generalInfo")}
+          </h3>
           <div class="overflow-x-auto">
             <table class="table table-sm border-1 border-primary/10">
               <tbody>
@@ -259,11 +277,11 @@
                   <td class="font-medium">{designation.nom}</td>
                 </tr>
                 <tr>
-                  <td>Type</td>
+                  <td>{$_("common.fields.type")}</td>
                   <td>{getTypeLabel(designation.type)}</td>
                 </tr>
                 <tr>
-                  <td>Désignation</td>
+                  <td>{$_("common.fields.designation")}</td>
                   <td>{designation.designation}</td>
                 </tr>
                 <tr>
@@ -287,12 +305,16 @@
       <!-- Dates importantes -->
       <div class="card mt-8 mx-auto bg-base-100 shadow-sm w-1/3">
         <div class="card-body">
-          <h3 class="card-title">Dates importantes</h3>
+          <h3 class="card-title">
+            {$_("domains.apnDesignations.details.importantDates")}
+          </h3>
           <div class="overflow-x-auto">
             <table class="table table-sm border-1 border-primary/10">
               <tbody>
                 <tr>
-                  <td class="w-1/3">Date d'obtention</td>
+                  <td class="w-1/3"
+                    >{$_("domains.apnDesignations.details.obtentionDate")}</td
+                  >
                   <td>
                     {#if designation.dateObtention}
                       <span class="font-medium"
@@ -304,7 +326,7 @@
                   </td>
                 </tr>
                 <tr>
-                  <td>Date de renouvellement</td>
+                  <td>{$_("domains.apnDesignations.details.renewalDate")}</td>
                   <td>
                     {#if designation.dateRenouvellement}
                       <span class="font-medium"
@@ -324,12 +346,14 @@
       <!-- Informations système -->
       <div class="card mt-8 mx-auto bg-base-100 shadow-sm w-1/3">
         <div class="card-body">
-          <h3 class="card-title">Informations système</h3>
+          <h3 class="card-title">
+            {$_("domains.apnDesignations.details.systemInfo")}
+          </h3>
           <div class="overflow-x-auto">
             <table class="table table-sm border-1 border-primary/10">
               <tbody>
                 <tr>
-                  <td class="w-1/3">ID</td>
+                  <td class="w-1/3">{$_("common.fields.id")}</td>
                   <td>
                     <div class="font-mono text-xs p-2 bg-base-200 rounded">
                       {designation.id}
@@ -337,24 +361,24 @@
                   </td>
                 </tr>
                 <tr>
-                  <td>Date de création</td>
+                  <td>{$_("common.fields.createdAt")}</td>
                   <td>{formatDate(designation.createdAt)}</td>
                 </tr>
                 {#if designation.updatedAt !== designation.createdAt}
                   <tr>
-                    <td>Date de modification</td>
+                    <td>{$_("common.fields.updatedAt")}</td>
                     <td>{formatDate(designation.updatedAt)}</td>
                   </tr>
                 {/if}
                 {#if designation.createdBy}
                   <tr>
-                    <td>Créé par</td>
+                    <td>{$_("common.fields.createdBy")}</td>
                     <td>{designation.createdBy}</td>
                   </tr>
                 {/if}
                 {#if designation.updatedBy && designation.updatedBy !== designation.createdBy}
                   <tr>
-                    <td>Modifié par</td>
+                    <td>{$_("common.fields.updatedBy")}</td>
                     <td>{designation.updatedBy}</td>
                   </tr>
                 {/if}
@@ -370,14 +394,14 @@
         <div class="not-found-icon">
           <Icon name="document-missing" />
         </div>
-        <h3>Désignation APN non trouvée</h3>
-        <p>La désignation APN demandée n'existe pas ou a été supprimée.</p>
+        <h3>{$_("domains.apnDesignations.details.notFound")}</h3>
+        <p>{$_("domains.apnDesignations.details.notFoundDescription")}</p>
         <button
           class="btn btn-primary"
           on:click={handleBack}
-          aria-label={$_("domains.apnDesignations.general.retourLaListe")}
+          aria-label={$_("common.actions.backToList")}
         >
-          Retour à la liste
+          {$_("common.actions.backToList")}
         </button>
       </div>
     </div>
