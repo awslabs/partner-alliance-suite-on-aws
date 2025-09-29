@@ -29,7 +29,7 @@
 
   // Recharger les données quand l'ID change (navigation)
   $: if (offeringId) {
-    logger.debug("Loading packaged offering", { offeringId });
+    logger.debug("Chargement de l'offre packagée", { offeringId });
     packagedOfferingsActions.loadPackagedOffering(offeringId);
   }
 
@@ -65,8 +65,8 @@
   // Configuration du breadcrumb dynamique
   $: breadcrumbItems = [
     { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
-    { label: 'Packaged Offerings', href: '/dashboard/packaged-offerings' },
-    { label: $currentPackagedOffering?.name || 'Details' }
+    { label: 'Offres packagées', href: '/dashboard/packaged-offerings' },
+    { label: $currentPackagedOffering?.name || 'Détails' }
   ];
 
 
@@ -83,7 +83,7 @@
 </svelte:head>
 
 <PageHeader
-  title="Packaged Offering Details"
+  title="Détails de l'offre packagée"
   subtitle={$currentPackagedOffering?.name}
   {actions}
   breadcrumbItems={breadcrumbItems}
@@ -93,13 +93,13 @@
   {#if $packagedOfferingsLoading}
     <div class="flex flex-col items-center justify-center py-12">
       <span class="loading loading-spinner loading-lg"></span>
-      <p class="mt-4 text-base-content/70">Loading packaged offering...</p>
+      <p class="mt-4 text-base-content/70">Chargement de l'offre packagée...</p>
     </div>
   {:else if $packagedOfferingsError}
     <div class="alert alert-error max-w-2xl mx-auto mt-8">
       <Icon name="error" size="lg" />
       <div>
-        <h3 class="font-bold">Loading Error</h3>
+        <h3 class="font-bold">Erreur de chargement</h3>
         <div class="text-xs">{$packagedOfferingsError}</div>
       </div>
     </div>
@@ -114,8 +114,8 @@
     <div class="alert alert-warning max-w-2xl mx-auto mt-8">
       <Icon name="error" size="lg" />
       <div>
-        <h3 class="font-bold">Packaged Offering Not Found</h3>
-        <div class="text-xs">The requested packaged offering does not exist or has been deleted.</div>
+        <h3 class="font-bold">Offre packagée non trouvée</h3>
+        <div class="text-xs">L'offre packagée demandée n'existe pas ou a été supprimée.</div>
       </div>
     </div>
   {/if}

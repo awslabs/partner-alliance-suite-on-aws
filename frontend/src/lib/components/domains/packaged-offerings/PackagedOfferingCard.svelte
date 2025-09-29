@@ -4,7 +4,7 @@
     PackagedOffering,
     CustomerReference,
   } from "$lib/types/domains.types";
-  import { PACKAGED_OFFERING_CATEGORIES } from "$lib/types/domains.types";
+  import { PACKAGED_OFFERING_CATEGORIES, PACKAGED_OFFERING_STATUSES } from "$lib/types/domains.types";
   import Icon from "$lib/components/ui/Icon.svelte";
   import { customerReferencesService } from "$lib/services/customer-references.service";
   import { _ } from "$lib/i18n";
@@ -28,14 +28,22 @@
   };
 
   const getStatusBadgeClass = (status: string) => {
-    switch (status) {
-      case "active":
+    const statusOption = PACKAGED_OFFERING_STATUSES.find(
+      (stat) => stat.value === status,
+    );
+    
+    if (!statusOption) return "bg-base-100";
+    
+    switch (statusOption.color) {
+      case "green":
         return "alert-success";
-      case "draft":
+      case "yellow":
         return "alert-warning";
-      case "deprecated":
+      case "red":
         return "alert-error";
-      case "archived":
+      case "orange":
+        return "alert-warning";
+      case "gray":
         return "alert-info";
       default:
         return "bg-base-100";
@@ -43,18 +51,10 @@
   };
 
   const getStatusLabel = (status: string) => {
-    switch (status) {
-      case "active":
-        return $_("common.states.active");
-      case "draft":
-        return $_("common.actions.draft");
-      case "deprecated":
-        return $_("common.deprecie");
-      case "archived":
-        return $_("common.states.archived");
-      default:
-        return status;
-    }
+    const statusOption = PACKAGED_OFFERING_STATUSES.find(
+      (stat) => stat.value === status,
+    );
+    return statusOption ? statusOption.label : status;
   };
 
   const getCategoryLabel = (category: string) => {
@@ -147,11 +147,7 @@
       </a>
     {/if}
   </div>
-  <div class="justify-end flex gap-2">
-    <div class="badge badge-secondary">
-      {getStatusLabel(offering.status)}
-    </div>
-  </div>
+
 </div>
 
 <!-- Statut de l'offre -->

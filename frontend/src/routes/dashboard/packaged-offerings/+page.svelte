@@ -12,7 +12,7 @@
     packagedOfferingsActions,
   } from "$lib/stores/packaged-offerings";
   import { logger } from "$lib/utils/logger";
-  import { _, translate, t } from "$lib/i18n";
+  import { _ } from "$lib/i18n";
 
   let handleFocus: (() => Promise<void>) | null = null;
 
@@ -28,7 +28,7 @@
   });
 
   onMount(async () => {
-    logger.debug(translate("states.chargementDesOffresPackageesDepuisLAPI"));
+    logger.debug("Chargement des offres packagées depuis l'API");
 
     // Charger les offres packagées depuis l'API
     await packagedOfferingsActions.loadPackagedOfferings();
@@ -52,15 +52,15 @@
 </script>
 
 <svelte:head>
-  <title>{$_("common.offresPackagees")} - Dashboard</title>
+  <title>Offres packagées - Dashboard</title>
 </svelte:head>
 
 <PageHeader
-  title={$_("common.offresPackagees")}
+  title="Offres packagées"
   {actions}
   breadcrumbItems={[
     { label: $_("navigation.breadcrumbs.dashboard"), href: "/dashboard" },
-    { label: $_("common.offresPackagees") },
+    { label: "Offres packagées" },
   ]}
 />
 

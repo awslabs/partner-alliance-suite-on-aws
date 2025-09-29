@@ -156,36 +156,36 @@
     label: status.label
   }));
 
-  // Duration units - anglais comme référence
+  // Duration units - français pour l'affichage
   const durationUnits = [
-    { value: "hours", label: "Hours" },
-    { value: "days", label: "Days" },
-    { value: "weeks", label: "Weeks" },
-    { value: "months", label: "Months" },
-    { value: "tbd", label: "To Be Defined" },
+    { value: "hours", label: "Heures" },
+    { value: "days", label: "Jours" },
+    { value: "weeks", label: "Semaines" },
+    { value: "months", label: "Mois" },
+    { value: "tbd", label: "À définir" },
   ];
 
-  // Pricing models - anglais comme référence
+  // Pricing models - français pour l'affichage
   const pricingModels = [
-    { value: "fixed", label: "Fixed Price" },
-    { value: "hourly", label: "Hourly Rate" },
-    { value: "daily", label: "Daily Rate" },
-    { value: "custom", label: "Custom Pricing" },
+    { value: "fixed", label: "Prix fixe" },
+    { value: "hourly", label: "Tarif horaire" },
+    { value: "daily", label: "Tarif journalier" },
+    { value: "custom", label: "Tarification personnalisée" },
   ];
 
-  // Target audience options - anglais comme référence
+  // Target audience options - français pour l'affichage
   const targetAudienceOptions = [
     "Startups",
-    "SMEs",
-    "Large Enterprises",
-    "Public Sector",
-    "Developers",
-    "Architects",
+    "PME",
+    "Grandes entreprises",
+    "Secteur public",
+    "Développeurs",
+    "Architectes",
     "DevOps",
-    "CTO/CIO",
-    "Technical Teams",
-    "Business Analysts",
-    "Product Managers",
+    "CTO/DSI",
+    "Équipes techniques",
+    "Business analysts",
+    "Product managers",
   ];
 
   let selectedAwsServices: string[] = [];

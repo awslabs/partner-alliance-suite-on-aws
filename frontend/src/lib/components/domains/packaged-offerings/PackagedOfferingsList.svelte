@@ -5,7 +5,7 @@
     PackagedOffering,
     CustomerReference,
   } from "$lib/types/domains.types";
-  import { PACKAGED_OFFERING_CATEGORIES } from "$lib/types/domains.types";
+  import { PACKAGED_OFFERING_CATEGORIES, PACKAGED_OFFERING_STATUSES } from "$lib/types/domains.types";
   import Icon from "$lib/components/ui/Icon.svelte";
   import Pagination from "$lib/components/ui/Pagination.svelte";
   import { customerReferencesService } from "$lib/services/customer-references.service";
@@ -91,23 +91,33 @@
   };
 
   const getStatusLabel = (status: string) => {
-    const labels: Record<string, string> = {
-      draft: $t("common.actions.draft"),
-      active: $t("common.states.active"),
-      deprecated: $t("common.deprecie"),
-      archived: $t("common.states.archived"),
-    };
-    return labels[status] || status;
+    const statusOption = PACKAGED_OFFERING_STATUSES.find(
+      (stat) => stat.value === status,
+    );
+    return statusOption ? statusOption.label : status;
   };
 
   const getStatusBadgeClass = (status: string) => {
-    const classes: Record<string, string> = {
-      active: "badge-success",
-      draft: "badge-warning",
-      deprecated: "badge-error",
-      archived: "badge-neutral",
-    };
-    return classes[status] || "badge-neutral";
+    const statusOption = PACKAGED_OFFERING_STATUSES.find(
+      (stat) => stat.value === status,
+    );
+    
+    if (!statusOption) return "badge-neutral";
+    
+    switch (statusOption.color) {
+      case "green":
+        return "badge-success";
+      case "yellow":
+        return "badge-warning";
+      case "red":
+        return "badge-error";
+      case "orange":
+        return "badge-warning";
+      case "gray":
+        return "badge-neutral";
+      default:
+        return "badge-neutral";
+    }
   };
 
   const formatDuration = (duration: any) => {
