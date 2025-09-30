@@ -79,7 +79,7 @@ export class NavigationContextService {
       return {
         businessPlanId,
         tab,
-        returnUrl: `/dashboard/business-plan/${businessPlanId}?tab=${tab}`
+        returnUrl: `/dashboard/business-plan/${businessPlanId}/${tab}`
       };
     } catch (error) {
       // URL invalide
@@ -128,7 +128,7 @@ export class NavigationContextService {
     return {
       businessPlanId: businessPlanId.trim(),
       tab,
-      returnUrl: `/dashboard/business-plan/${businessPlanId.trim()}?tab=${tab}`
+      returnUrl: `/dashboard/business-plan/${businessPlanId.trim()}/${tab}`
     };
   }
   

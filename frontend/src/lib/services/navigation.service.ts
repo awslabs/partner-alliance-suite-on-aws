@@ -85,7 +85,7 @@ export class NavigationService {
   }
 
   static buildReturnUrl(businessPlanId: string, tab: string): string {
-    return `/dashboard/business-plan/${businessPlanId}?tab=${tab}`;
+    return `/dashboard/business-plan/${businessPlanId}/${tab}`;
   }
 
   static setBusinessPlanContext(context: BusinessPlanContext): void {
@@ -143,34 +143,15 @@ export class NavigationService {
   }
 
   static async navigateToBusinessPlan(businessPlanId: string, tab: string = 'swot'): Promise<void> {
-    const url = `/dashboard/business-plan/${businessPlanId}?tab=${tab}`;
+    const url = `/dashboard/business-plan/${businessPlanId}/${tab}`;
     await goto(url);
   }
 
-  static async updateActiveTab(businessPlanId: string, tab: 'swot' | 'matrix' | 'roadmap'): Promise<void> {
-    // Ne plus changer l'URL - utiliser seulement le store pour la réactivité
-    // L'URL sera mise à jour seulement lors de la navigation initiale ou du refresh
-    return Promise.resolve();
-  }
+  // Méthode supprimée - plus besoin de mettre à jour les onglets dans l'URL
+  // Les routes dédiées gèrent maintenant la navigation
 
-  static async navigateToEdit(businessPlanId: string, editType: string, returnTab: string): Promise<void> {
-    // Sauvegarder le contexte
-    const context: BusinessPlanContext = {
-      businessPlanId,
-      activeTab: returnTab,
-      returnUrl: `/dashboard/business-plan/${businessPlanId}?tab=${returnTab}`,
-      timestamp: Date.now()
-    };
-    this.setBusinessPlanContext(context);
-    
-    const params = {
-      returnTo: 'business-plan',
-      businessPlanId,
-      tab: returnTab
-    };
-    const url = this.buildUrl(`/dashboard/${editType}/edit`, params);
-    await goto(url);
-  }
+  // Méthode supprimée - les routes dédiées d'édition gèrent maintenant la navigation
+  // Utiliser directement les routes /dashboard/business-plan/[id]/[section]/edit
 
   static generateBreadcrumb(businessPlanTitle: string, tab?: string): Array<{ label: string; href?: string }> {
     const breadcrumb = [
@@ -192,7 +173,7 @@ export class NavigationService {
   }
 
   static buildEditUrl(businessPlanId: string, editType: string, returnTab: string): string {
-    const returnUrl = encodeURIComponent(`/dashboard/business-plan/${businessPlanId}?tab=${returnTab}`);
+    const returnUrl = encodeURIComponent(`/dashboard/business-plan/${businessPlanId}/${returnTab}`);
     
     if (editType === 'swot') {
       return `/dashboard/business-plan/${businessPlanId}/swot/edit?businessPlanId=${businessPlanId}&return=${returnTab}&returnUrl=${returnUrl}`;

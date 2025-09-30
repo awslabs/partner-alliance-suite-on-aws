@@ -63,7 +63,7 @@ describe(get(t)('common.navigationservice'), () => {
   const mockContext: any = {
     businessPlanId: mockBusinessPlanId,
     activeTab: 'swot',
-    returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}?tab=swot`,
+    returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}/swot`,
     timestamp: Date.now()
   };
 
@@ -185,22 +185,22 @@ describe(get(t)('common.navigationservice'), () => {
     it('should build correct return URL', () => {
       const result = NavigationService.buildReturnUrl(mockBusinessPlanId, 'swot');
 
-      expect(result).toBe(`/dashboard/business-plan/${mockBusinessPlanId}?tab=swot`);
+      expect(result).toBe(`/dashboard/business-plan/${mockBusinessPlanId}/swot`);
     });
 
     it('should handle different tabs', () => {
       expect(NavigationService.buildReturnUrl(mockBusinessPlanId, 'matrix'))
-        .toBe(`/dashboard/business-plan/${mockBusinessPlanId}?tab=matrix`);
+        .toBe(`/dashboard/business-plan/${mockBusinessPlanId}/matrix`);
 
       expect(NavigationService.buildReturnUrl(mockBusinessPlanId, 'roadmap'))
-        .toBe(`/dashboard/business-plan/${mockBusinessPlanId}?tab=roadmap`);
+        .toBe(`/dashboard/business-plan/${mockBusinessPlanId}/roadmap`);
     });
   });
 
   describe('buildEditUrl', () => {
     it('should build correct SWOT edit URL', () => {
       const result = NavigationService.buildEditUrl(mockBusinessPlanId, 'swot', 'swot');
-      const expectedReturnUrl = encodeURIComponent(`/dashboard/business-plan/${mockBusinessPlanId}?tab=swot`);
+      const expectedReturnUrl = encodeURIComponent(`/dashboard/business-plan/${mockBusinessPlanId}/swot`);
 
       expect(result).toBe(
         `/dashboard/business-plan/${mockBusinessPlanId}/swot/edit?businessPlanId=${mockBusinessPlanId}&return=swot&returnUrl=${expectedReturnUrl}`
@@ -209,7 +209,7 @@ describe(get(t)('common.navigationservice'), () => {
 
     it('should build correct matrix edit URL', () => {
       const result = NavigationService.buildEditUrl(mockBusinessPlanId, 'matrix', 'matrix');
-      const expectedReturnUrl = encodeURIComponent(`/dashboard/business-plan/${mockBusinessPlanId}?tab=matrix`);
+      const expectedReturnUrl = encodeURIComponent(`/dashboard/business-plan/${mockBusinessPlanId}/matrix`);
 
       expect(result).toBe(
         `/dashboard/business-plan/${mockBusinessPlanId}/matrix/edit?businessPlanId=${mockBusinessPlanId}&return=matrix&returnUrl=${expectedReturnUrl}`
@@ -218,7 +218,7 @@ describe(get(t)('common.navigationservice'), () => {
 
     it('should build correct roadmap edit URL', () => {
       const result = NavigationService.buildEditUrl(mockBusinessPlanId, 'roadmap', 'roadmap');
-      const expectedReturnUrl = encodeURIComponent(`/dashboard/business-plan/${mockBusinessPlanId}?tab=roadmap`);
+      const expectedReturnUrl = encodeURIComponent(`/dashboard/business-plan/${mockBusinessPlanId}/roadmap`);
 
       expect(result).toBe(
         `/dashboard/business-plan/${mockBusinessPlanId}/roadmap/edit?businessPlanId=${mockBusinessPlanId}&return=roadmap&returnUrl=${expectedReturnUrl}`
@@ -250,13 +250,13 @@ describe(get(t)('common.navigationservice'), () => {
     it('should navigate to business plan with default tab', async () => {
       await NavigationService.navigateToBusinessPlan(mockBusinessPlanId);
 
-      expect(goto).toHaveBeenCalledWith(`/dashboard/business-plan/${mockBusinessPlanId}?tab=swot`);
+      expect(goto).toHaveBeenCalledWith(`/dashboard/business-plan/${mockBusinessPlanId}/swot`);
     });
 
     it('should navigate to business plan with specified tab', async () => {
       await NavigationService.navigateToBusinessPlan(mockBusinessPlanId, 'matrix');
 
-      expect(goto).toHaveBeenCalledWith(`/dashboard/business-plan/${mockBusinessPlanId}?tab=matrix`);
+      expect(goto).toHaveBeenCalledWith(`/dashboard/business-plan/${mockBusinessPlanId}/matrix`);
     });
   });
 

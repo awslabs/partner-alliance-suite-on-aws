@@ -19,20 +19,21 @@
   import { SwotExportService } from "$lib/services/swot-export.service";
   import { logger } from "$lib/utils/logger";
   import { _ } from "$lib/i18n";
-  import { tabNavigationStore } from "$lib/stores/tab-navigation.store";
+  // tabNavigationStore supprimé - plus utilisé avec les routes dédiées
 
   // Props
   export let businessPlan: BusinessPlanWithRelations;
-  
-  // Get activeTab from store instead of prop
-  $: activeTab = $tabNavigationStore.activeTab;
+  export let activeTab: "swot" | "matrix" | "roadmap" = "swot";
 
   // Events
   const dispatch = createEventDispatcher<{
-    tabChange: { tab: "swot" | "matrix" | "roadmap" };
     createSwot: void;
     editSwot: void;
     deleteSwot: void;
+    createMatrix: void;
+    editMatrix: void;
+    createRoadmap: void;
+    editRoadmap: void;
   }>();
 
   // State for tab data
@@ -66,12 +67,7 @@
   let swotExportLoading: boolean = false;
   let swotItems: SwotItem[] = []; // Stocker les données SWOT originales pour l'export
 
-  // Track if data has been loaded at least once to avoid flicker
-  let dataInitialized = {
-    matrix: false,
-    roadmap: false,
-    swot: false,
-  };
+  // Supprimé - plus nécessaire avec les routes dédiées
 
   // Removed debouncing for better responsiveness
 
@@ -94,12 +90,7 @@
     return tabStates[tabId].loading;
   };
 
-  // Get error state for a tab
-  const getTabError = (
-    tabId: "swot" | "matrix" | "roadmap",
-  ): string | undefined => {
-    return tabStates[tabId].error;
-  };
+  // Supprimé - plus utilisé avec les routes dédiées
 
   // Update completion indicators without triggering reactive loops
   const updateCompletionIndicators = (tabId: "swot" | "matrix" | "roadmap", data: any) => {
@@ -131,40 +122,9 @@
     }, 0);
   };
 
-  const tabs = [
-    {
-      id: "swot" as const,
-      label: $_("domains.businessPlan.tabs.swot"),
-      icon: "swot",
-      hasContent: businessPlan.hasSwot,
-      description: $_("domains.swot.title"),
-    },
-    {
-      id: "matrix" as const,
-      label: $_("domains.businessPlan.tabs.matrix"),
-      icon: "grid",
-      hasContent: businessPlan.hasMatrix,
-      description: $_("domains.solutionMatrix.title"),
-    },
-    {
-      id: "roadmap" as const,
-      label: $_("domains.businessPlan.tabs.roadmap"),
-      icon: "calendar",
-      hasContent: businessPlan.hasRoadmap,
-      description: $_("domains.solutionMatrix.roadmap.title"),
-    },
-  ];
+  // Supprimé - plus nécessaire avec les routes dédiées et BusinessPlanNavigation
 
-  // Optimized tab change handler
-  const handleTabClick = async (tabId: "swot" | "matrix" | "roadmap") => {
-    // Dispatch immédiatement pour la réactivité UI
-    dispatch("tabChange", { tab: tabId });
-
-    // Charger les données seulement si nécessaire
-    if (!hasTabData(tabId) && !isTabLoading(tabId)) {
-      await loadTabData(tabId);
-    }
-  };
+  // Removed tab change handler since we're now using dedicated routes
 
   // Load data for a specific tab with optimized caching
   const loadTabData = async (tabId: "swot" | "matrix" | "roadmap") => {
@@ -459,39 +419,7 @@
     await refreshTabData("roadmap");
   };
 
-  const handleCreateAction = async (tabId: "swot" | "matrix" | "roadmap") => {
-    switch (tabId) {
-      case "swot":
-        dispatch("createSwot");
-        break;
-      case "matrix":
-        await handleMatrixCreate();
-        break;
-      case "roadmap":
-        await handleRoadmapCreate();
-        break;
-    }
-  };
-
-  const handleEditAction = async (tabId: "swot" | "matrix" | "roadmap") => {
-    switch (tabId) {
-      case "swot":
-        dispatch("editSwot");
-        break;
-      case "matrix":
-        if (matrixData) {
-          await handleMatrixEdit({
-            detail: { matrixId: matrixData.id },
-          } as CustomEvent<{ matrixId: string }>);
-        }
-        break;
-      case "roadmap":
-        if (roadmapData) {
-          await handleRoadmapEdit();
-        }
-        break;
-    }
-  };
+  // Supprimé - les actions sont maintenant gérées directement dans chaque page dédiée
 
   // Preload timer reference
   let preloadTimer: NodeJS.Timeout | null = null;
@@ -507,10 +435,7 @@
       // We're returning from an edit/create page, refresh the relevant tab data
       await refreshTabData(returnContext.tab);
 
-      // Update active tab if needed
-      if (activeTab !== returnContext.tab) {
-        dispatch("tabChange", { tab: returnContext.tab });
-      }
+      // Plus besoin de changer d'onglet - les routes dédiées gèrent cela
     }
   };
 
@@ -537,26 +462,11 @@
     }
   });
 
-  // Load data when activeTab changes (optimized to prevent infinite loops)
-  let lastActiveTab = "";
-  let lastBusinessPlanId = "";
-  let isInitialLoad = true;
-  
-  $: if (activeTab && businessPlan?.id && (activeTab !== lastActiveTab || businessPlan.id !== lastBusinessPlanId)) {
-    lastActiveTab = activeTab;
-    lastBusinessPlanId = businessPlan.id;
-    
-    // Pour le chargement initial, charger immédiatement
-    // Pour les changements d'onglet, vérifier d'abord le cache
-    if (isInitialLoad) {
+  // Load data when activeTab changes (simplified for single tab display)
+  $: if (activeTab && businessPlan?.id) {
+    // Load data for the current active tab only
+    if (!hasTabData(activeTab) && !isTabLoading(activeTab)) {
       loadTabData(activeTab);
-      isInitialLoad = false;
-    } else {
-      // Vérifier si les données sont déjà en cache avant de charger
-      const hasData = hasTabData(activeTab);
-      if (!hasData && !isTabLoading(activeTab)) {
-        loadTabData(activeTab);
-      }
     }
   }
 

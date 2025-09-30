@@ -27,7 +27,7 @@
   // Navigation hooks
   const { contextParams, handleSaveAndReturn, handleCancelAndReturn } = useBusinessPlanNavigation();
   $: returnTab = ($contextParams.returnTab as 'swot' | 'matrix' | 'roadmap') || 'swot';
-  $: returnUrl = $contextParams.returnUrl || `/dashboard/business-plan/${businessPlanId}?tab=${returnTab}`;
+  $: returnUrl = $contextParams.returnUrl || `/dashboard/business-plan/${businessPlanId}/${returnTab}`;
 
   // Declare breadcrumbItems first
   let breadcrumbItems: any[] = [];

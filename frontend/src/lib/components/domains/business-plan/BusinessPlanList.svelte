@@ -94,16 +94,16 @@
     // Navigation vers l'onglet approprié du Business Plan
     switch (component) {
       case "swot":
-        goto(`/dashboard/business-plan/${businessPlanId}?tab=swot`);
+        goto(`/dashboard/business-plan/${businessPlanId}/swot`);
         break;
       case "matrix":
-        goto(`/dashboard/business-plan/${businessPlanId}?tab=matrix`);
+        goto(`/dashboard/business-plan/${businessPlanId}/matrix`);
         break;
       case "roadmap":
-        goto(`/dashboard/business-plan/${businessPlanId}?tab=roadmap`);
+        goto(`/dashboard/business-plan/${businessPlanId}/roadmap`);
         break;
       case "narrative":
-        goto(`/dashboard/business-plan/${businessPlanId}?tab=narrative`);
+        goto(`/dashboard/business-plan/${businessPlanId}/narratives`);
         break;
     }
   };

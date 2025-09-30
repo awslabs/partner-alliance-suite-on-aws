@@ -41,7 +41,7 @@
     { label: $_('navigation.plan.businessPlans'), href: "/dashboard/business-plan" },
     {
       label: $currentBusinessPlan?.title || $_('domains.businessPlan.title'),
-      href: `/dashboard/business-plan/${businessPlanId}?tab=${returnTab}`,
+      href: `/dashboard/business-plan/${businessPlanId}/${returnTab}`,
     },
     { label: $_('domains.swot.edit') },
   ];
@@ -291,7 +291,7 @@
 
 
   const handleCancel = async () => {
-    const fallbackUrl = `/dashboard/business-plan/${businessPlanId}?tab=${returnTab}`;
+    const fallbackUrl = `/dashboard/business-plan/${businessPlanId}/${returnTab}`;
     await handleCancelAndReturn(fallbackUrl);
   };
 

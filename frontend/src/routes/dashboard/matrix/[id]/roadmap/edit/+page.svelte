@@ -247,7 +247,7 @@
 
     if (returnTo === "business-plan" && businessPlanId) {
       goto(
-        `/dashboard/business-plan/${businessPlanId}?tab=${tab || "roadmap"}`,
+        `/dashboard/business-plan/${businessPlanId}/${tab || "roadmap"}`,
       );
     } else {
       goto(`/dashboard/matrix/${matrixId}`);
@@ -575,7 +575,7 @@
         },
         {
           label: $_("domains.roadmap"),
-          href: `/dashboard/business-plan/${businessPlanId}?tab=roadmap`,
+          href: `/dashboard/business-plan/${businessPlanId}/roadmap`,
         },
         { label: "Édition" },
       ];

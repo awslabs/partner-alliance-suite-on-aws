@@ -156,7 +156,7 @@
       { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
       { label: translate('navigation.plan.businessPlans'), href: '/dashboard/business-plan' },
       { label: businessPlanName, href: `/dashboard/business-plan/${returnContext.businessPlanId}` },
-      { label: translate('navigation.plan.matrix'), href: `/dashboard/business-plan/${returnContext.businessPlanId}?tab=matrix` },
+      { label: translate('navigation.plan.matrix'), href: `/dashboard/business-plan/${returnContext.businessPlanId}/matrix` },
       { label: translate('common.actions.edit') }
     ] : [
       { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },

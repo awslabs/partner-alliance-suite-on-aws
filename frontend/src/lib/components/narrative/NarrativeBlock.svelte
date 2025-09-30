@@ -16,6 +16,8 @@
   import { currentUser } from "../../stores/auth";
   import Icon from "$lib/components/ui/Icon.svelte";
   import { logger } from "$lib/utils/logger";
+  import { PerformanceMonitor } from "$lib/utils/performance-monitor";
+  import PerformanceAlert from "$lib/components/ui/PerformanceAlert.svelte";
   import ActionBar from "$lib/components/ui/ActionBar/ActionBar.svelte";
   import { createNarrativeActions } from "$lib/components/ui/ActionBar/contexts.js";
   import { locale, t, _ } from "$lib/i18n";
@@ -29,7 +31,6 @@
   export let sourceType: "solution-matrix" | "cvp" | "swot" | "business-plan"; // Type de source
   export let sourceId: string; // ID de la source
   export let sourceName: string; // Nom de la source pour l'affichage (sera mis à jour par le service)
-  export let roadmapData: any = null; // Données de la roadmap pour calculer les dates
 
   // Variable locale pour le titre dynamique (remplace la prop sourceName)
   let displaySourceName: string = sourceName;
@@ -87,7 +88,7 @@
 
   // Fonction pour charger les narratives avec optimisations de performance
   async function loadNarratives(): Promise<void> {
-    const startTime = performance.now();
+    const measurementId = PerformanceMonitor.startMeasurement('loadNarratives');
     loading = true;
     error = null;
 
@@ -119,8 +120,8 @@
         await loadNarrativeVersion(versions[0].id, versions[0].version);
         selectedVersionIndex = 0;
 
-        const loadTime = performance.now() - startTime;
-        logger.debug($t("states.narrativesChargesAvecSucces"), {
+        const loadTime = PerformanceMonitor.endMeasurement(measurementId);
+        logger.debug("Narratives chargées avec succès", {
           sourceType,
           sourceId,
           versionsCount: versions.length,
@@ -135,8 +136,8 @@
         });
       }
     } catch (err) {
-      const loadTime = performance.now() - startTime;
-      logger.error($t("states.erreurLorsDuChargementDesNarratives"), err, {
+      const loadTime = PerformanceMonitor.endMeasurement(measurementId);
+      logger.error("Erreur lors du chargement des narratives", err, {
         sourceType,
         sourceId,
         loadTime: `${loadTime.toFixed(2)}ms`,
@@ -499,244 +500,119 @@
     loadNarratives();
   }
 
-  // Fonctions pour calculer les dates de la roadmap
-  function extractRoadmapStartDate(roadmap: any): string {
-    if (!roadmap?.workstreams.length) {
-      return new Date().toLocaleDateString("fr-FR", {
-        month: "long",
-        year: "numeric",
-      });
-    }
 
-    const startDates = roadmap.workstreams
-      .flatMap((ws: any) => ws.activities || [])
-      .map((act: any) => act.startDate)
-      .filter((date: string) => !!date)
-      .sort();
 
-    if (startDates.length > 0) {
-      return new Date(startDates[0]).toLocaleDateString("fr-FR", {
-        month: "long",
-        year: "numeric",
-      });
-    }
-    return new Date().toLocaleDateString("fr-FR", {
-      month: "long",
-      year: "numeric",
-    });
-  }
-
-  function extractRoadmapEndDate(roadmap: any): string {
-    if (!roadmap?.milestones.length) {
-      const endDate = new Date();
-      endDate.setFullYear(endDate.getFullYear() + 2);
-      return endDate.toLocaleDateString("fr-FR", {
-        month: "long",
-        year: "numeric",
-      });
-    }
-
-    const endDates = roadmap.milestones
-      .map((ms: any) => ms.targetDate)
-      .filter((date: string) => !!date)
-      .sort()
-      .reverse();
-
-    if (endDates.length > 0) {
-      return new Date(endDates[0]).toLocaleDateString("fr-FR", {
-        month: "long",
-        year: "numeric",
-      });
-    }
-
-    const endDate = new Date();
-    endDate.setFullYear(endDate.getFullYear() + 2);
-    return endDate.toLocaleDateString("fr-FR", {
-      month: "long",
-      year: "numeric",
-    });
-  }
-
-  // Calculer les dates pour l'affichage
-  $: businessPlanStartDate = roadmapData
-    ? extractRoadmapStartDate(roadmapData)
-    : new Date().toLocaleDateString("fr-FR", {
-        month: "long",
-        year: "numeric",
-      });
-  $: businessPlanEndDate = roadmapData
-    ? extractRoadmapEndDate(roadmapData)
-    : new Date(Date.now() + 2 * 365 * 24 * 60 * 60 * 1000).toLocaleDateString(
-        "fr-FR",
-        { month: "long", year: "numeric" },
-      );
-
-  // Variables pour la numérotation des lignes (vraies lignes Word)
+  // Variables pour l'affichage optimisé du contenu
   let hoveredLine: number | null = null;
   let narrativeLines: any[] = [];
   let pageContainer: HTMLElement | null = null;
+  let showLineNumbers: boolean = false; // Désactivé par défaut pour les performances
+  
+  // Configuration simplifiée - pas de calcul de lignes Word par défaut
+  let useSimpleDisplay: boolean = true;
+  
+  // Variables pour l'alerte de performance
+  let showPerformanceAlert: boolean = false;
+  let performanceMessage: string = "";
 
-  // Configuration de la page A4 (en pixels à 96 DPI)
-  const A4_WIDTH_MM = 210;
-  const A4_HEIGHT_MM = 297;
-  const MM_TO_PX = 3.7795275591; // Conversion mm vers px à 96 DPI
-  const PAGE_WIDTH_PX = A4_WIDTH_MM * MM_TO_PX; // ~794px
-  const PAGE_HEIGHT_PX = A4_HEIGHT_MM * MM_TO_PX; // ~1123px
+  // Fonction optimisée pour l'affichage simple du contenu
+  function prepareSimpleContent(content: string): string {
+    if (!content) return "";
+    
+    // Convertir le markdown en HTML sécurisé
+    return renderMarkdown(content);
+  }
 
-  // Marges étroites (en mm puis converties en px)
-  const MARGIN_TOP_MM = 12.7;
-  const MARGIN_BOTTOM_MM = 12.7;
-  const MARGIN_LEFT_MM = 12.7;
-  const MARGIN_RIGHT_MM = 12.7;
-  const GUTTER_WIDTH_PX = 60; // Largeur de la gouttière pour les numéros
-
-  const MARGIN_TOP_PX = MARGIN_TOP_MM * MM_TO_PX;
-  const MARGIN_BOTTOM_PX = MARGIN_BOTTOM_MM * MM_TO_PX;
-  const MARGIN_LEFT_PX = MARGIN_LEFT_MM * MM_TO_PX;
-  const MARGIN_RIGHT_PX = MARGIN_RIGHT_MM * MM_TO_PX;
-
-  // Largeur disponible pour le texte
-  const TEXT_WIDTH_PX =
-    PAGE_WIDTH_PX - MARGIN_LEFT_PX - MARGIN_RIGHT_PX - GUTTER_WIDTH_PX;
-
-  // Fonction pour calculer les vraies lignes comme dans Word (avec titre et auteur)
+  // Fonction pour calculer les vraies lignes comme dans Word (optionnelle, pour mode avancé)
   function calculateWordLines(content: string): any[] {
-    if (!content || !pageContainer) return [];
+    if (!content || !pageContainer || useSimpleDisplay) return [];
 
-    // Créer un élément de mesure invisible avec les mêmes styles
-    const measureElement = document.createElement("div");
-    measureElement.style.position = "absolute";
-    measureElement.style.visibility = "hidden";
-    measureElement.style.whiteSpace = "nowrap";
-    measureElement.style.fontFamily = 'Calibri, "Segoe UI", sans-serif';
-    measureElement.style.fontSize = "10pt";
-    measureElement.style.lineHeight = "1.2";
-    measureElement.style.width = "auto";
-    document.body.appendChild(measureElement);
+    // Version optimisée avec cache et debouncing
+    const cacheKey = `${content.length}-${displaySourceName}`;
+    if (lineCalculationCache.has(cacheKey)) {
+      return lineCalculationCache.get(cacheKey);
+    }
+
+    const startTime = performance.now();
+    
+    // Créer un élément de mesure réutilisable
+    if (!measureElement) {
+      measureElement = document.createElement("div");
+      measureElement.style.position = "absolute";
+      measureElement.style.visibility = "hidden";
+      measureElement.style.whiteSpace = "nowrap";
+      measureElement.style.fontFamily = 'Calibri, "Segoe UI", sans-serif';
+      measureElement.style.fontSize = "10pt";
+      measureElement.style.lineHeight = "1.2";
+      measureElement.style.width = "auto";
+      document.body.appendChild(measureElement);
+    }
 
     const lines = [];
     let lineNumber = 1;
 
-    // 1. Ajouter le titre (centré, en gras)
-    const title = displaySourceName;
-    lines.push({
-      id: lineNumber++,
-      content: title,
-      isTitle: true,
-      style: "text-align: center; font-weight: bold;",
-    });
+    // Traitement simplifié pour de meilleures performances
+    const paragraphs = content.split(/\n\s*\n/).filter(p => p.trim());
+    
+    for (const paragraph of paragraphs) {
+      const words = paragraph.split(/\s+/).filter(word => word.trim());
+      let currentLine = "";
 
-    // 2. Ajouter l'auteur (centré)
-    const author = `par ${($currentUser as any)?.name || $currentUser?.email || "Alliance Lead"}`;
-    lines.push({
-      id: lineNumber++,
-      content: author,
-      isAuthor: true,
-      style: "text-align: center;",
-    });
-
-    // 3. Ligne vide après l'auteur
-    lines.push({
-      id: lineNumber++,
-      content: "",
-      isEmpty: true,
-    });
-
-    // 4. Convertir le markdown en HTML puis extraire les paragraphes
-    const tempDiv = document.createElement("div");
-    tempDiv.innerHTML = renderMarkdown(content);
-
-    // 5. Extraire les paragraphes en préservant la structure
-    const paragraphs = [];
-    const paragraphElements = tempDiv.querySelectorAll(
-      "p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote",
-    );
-
-    if (paragraphElements.length > 0) {
-      // Si on a des éléments structurés, les traiter séparément
-      paragraphElements.forEach((element) => {
-        const text = element.textContent || (element as any).innerText || "";
-        if (text.trim()) {
-          paragraphs.push(text.trim());
-        }
-      });
-    } else {
-      // Sinon, diviser par double saut de ligne (paragraphes simples)
-      const textContent = tempDiv.textContent || tempDiv.innerText || "";
-      const rawParagraphs = textContent
-        .split(/\n\s*\n/)
-        .filter((p) => p.trim().length > 0);
-      paragraphs.push(...rawParagraphs.map((p) => p.trim()));
-    }
-
-    // 6. Traiter chaque paragraphe séparément
-    for (
-      let paragraphIndex: number = 0;
-      paragraphIndex < paragraphs.length;
-      paragraphIndex++
-    ) {
-      const paragraph = paragraphs[paragraphIndex];
-      const words = paragraph
-        .split(/\s+/)
-        .filter((word) => word.trim().length > 0);
-      let currentLine: string = "";
-
-      // Traiter les mots du paragraphe
-      for (let i: number = 0; i < words.length; i++) {
-        const word = words[i];
+      for (const word of words) {
         const testLine = currentLine ? `${currentLine} ${word}` : word;
-
-        // Mesurer la largeur du texte
-        measureElement.textContent = testLine;
-        const lineWidth = measureElement.offsetWidth;
-
-        if (lineWidth <= TEXT_WIDTH_PX || currentLine === "") {
-          // Le mot tient sur la ligne
+        
+        // Estimation rapide de la largeur (approximation)
+        const estimatedWidth = testLine.length * 6; // ~6px par caractère
+        
+        if (estimatedWidth <= 600 || currentLine === "") {
           currentLine = testLine;
         } else {
-          // Le mot ne tient pas, on termine la ligne actuelle
           if (currentLine) {
             lines.push({
               id: lineNumber++,
               content: currentLine.trim(),
               isContent: true,
-              isParagraphStart: i === 0 && currentLine === word,
             });
           }
           currentLine = word;
         }
       }
 
-      // Ajouter la dernière ligne du paragraphe
       if (currentLine) {
         lines.push({
           id: lineNumber++,
           content: currentLine.trim(),
           isContent: true,
-          isParagraphEnd: true,
-        });
-      }
-
-      // Ajouter une ligne vide après chaque paragraphe (sauf le dernier)
-      if (paragraphIndex < paragraphs.length - 1) {
-        lines.push({
-          id: lineNumber++,
-          content: "",
-          isEmpty: true,
-          isParagraphBreak: true,
         });
       }
     }
 
-    // Nettoyer l'élément de mesure
-    document.body.removeChild(measureElement);
+    const calcTime = performance.now() - startTime;
+    
+    // Afficher une alerte si le calcul prend trop de temps
+    if (calcTime > 500) {
+      showPerformanceAlert = true;
+      performanceMessage = `Le calcul des lignes a pris ${calcTime.toFixed(0)}ms. Considérez utiliser le mode rapide pour de meilleures performances.`;
+    }
+    
+    logger.debug("Lignes calculées (mode optimisé)", {
+      linesCount: lines.length,
+      calcTime: `${calcTime.toFixed(2)}ms`,
+    });
 
+    // Mettre en cache le résultat
+    lineCalculationCache.set(cacheKey, lines);
+    
     return lines;
   }
 
-  // Réactif : recalculer les lignes quand le contenu change avec optimisation
-  $: if (currentNarrative?.content && pageContainer) {
-    // Utiliser un timeout pour s'assurer que le DOM est rendu et debouncer les recalculs
+  // Cache et élément de mesure réutilisables
+  const lineCalculationCache = new Map();
+  let measureElement: HTMLElement | null = null;
+
+  // Réactif optimisé : recalculer seulement si nécessaire
+  $: if (currentNarrative?.content && showLineNumbers && !useSimpleDisplay) {
+    // Debouncer les recalculs avec un délai plus long
     if (recalculateTimeout) {
       clearTimeout(recalculateTimeout);
     }
@@ -745,14 +621,17 @@
       const startTime = performance.now();
       narrativeLines = calculateWordLines(currentNarrative!.content);
       const calcTime = performance.now() - startTime;
-      logger.debug($t("common.lignesCalculeesContenuChange"), {
+      logger.debug("Lignes recalculées", {
         linesCount: narrativeLines.length,
         contentLength: currentNarrative!.content.length,
         calcTime: `${calcTime.toFixed(2)}ms`,
       });
       recalculateTimeout = null;
-    }, 100);
+    }, 300); // Délai plus long pour éviter les recalculs fréquents
   }
+
+  // Contenu HTML préparé pour l'affichage simple
+  $: simpleHtmlContent = currentNarrative?.content ? prepareSimpleContent(currentNarrative.content) : "";
 
   // Fonction pour copier le lien vers une ligne spécifique
   function copyLineLink(lineNumber: number): void {
@@ -799,11 +678,13 @@
     }
   }
 
-  // Fonction pour recalculer les lignes avec debouncing pour optimiser les performances
+  // Fonction pour recalculer les lignes avec debouncing optimisé
   let recalculateTimeout: ReturnType<typeof setTimeout> | null = null;
 
   function recalculateLines(): void {
-    // Debouncer les recalculs pour éviter les appels trop fréquents
+    // Ne recalculer que si le mode avancé est activé
+    if (!showLineNumbers || useSimpleDisplay) return;
+    
     if (recalculateTimeout) {
       clearTimeout(recalculateTimeout);
     }
@@ -813,13 +694,41 @@
         const startTime = performance.now();
         narrativeLines = calculateWordLines(currentNarrative!.content);
         const calcTime = performance.now() - startTime;
-        logger.debug($t("common.lignesRecalculees"), {
+        logger.debug("Lignes recalculées", {
           linesCount: narrativeLines.length,
           calcTime: `${calcTime.toFixed(2)}ms`,
         });
       }
       recalculateTimeout = null;
-    }, 150); // Attendre 150ms après le dernier événement
+    }, 500); // Délai plus long pour de meilleures performances
+  }
+
+  // Fonction pour basculer entre les modes d'affichage
+  function toggleDisplayMode(): void {
+    useSimpleDisplay = !useSimpleDisplay;
+    showLineNumbers = !useSimpleDisplay;
+    
+    // Fermer l'alerte de performance si on passe en mode simple
+    if (useSimpleDisplay) {
+      showPerformanceAlert = false;
+    }
+    
+    if (!useSimpleDisplay && currentNarrative?.content) {
+      // Recalculer les lignes si on passe en mode avancé
+      recalculateLines();
+    }
+  }
+
+  // Fonction pour optimiser automatiquement (passer en mode simple)
+  function handleOptimize(): void {
+    useSimpleDisplay = true;
+    showLineNumbers = false;
+    showPerformanceAlert = false;
+  }
+
+  // Fonction pour fermer l'alerte
+  function handleDismissAlert(): void {
+    showPerformanceAlert = false;
   }
 
   // Charger les narratives au montage du composant
@@ -835,7 +744,7 @@
     // Ajouter l'écouteur d'événements clavier
     window.addEventListener("keydown", handleKeydown);
 
-    // Recalculer les lignes lors du redimensionnement
+    // Recalculer les lignes lors du redimensionnement (seulement si nécessaire)
     window.addEventListener("resize", recalculateLines);
 
     // Vérifier s'il y a un lien vers une ligne spécifique dans l'URL
@@ -863,6 +772,15 @@
       window.removeEventListener("keydown", handleKeydown);
       window.removeEventListener("resize", recalculateLines);
       window.removeEventListener("hashchange", scrollToLineFromUrl);
+      
+      // Nettoyer l'élément de mesure
+      if (measureElement && measureElement.parentNode) {
+        measureElement.parentNode.removeChild(measureElement);
+        measureElement = null;
+      }
+      
+      // Vider le cache
+      lineCalculationCache.clear();
     };
   });
   // Fonction pour récupérer et afficher le prompt
@@ -889,9 +807,7 @@
     loadingPrompt = false;
   }
 
-  // Auto-generated variable declarations to fix TypeScript errors
-  let actions: any[] = [];
-  export const className: string = "";
+
 </script>
 
 <div
@@ -901,6 +817,17 @@
     <h3 class="text-xl font-semibold text-gray-800">Narratives</h3>
 
     <div class="flex items-center space-x-3">
+      <!-- Bouton pour basculer le mode d'affichage -->
+      <div class="tooltip tooltip-bottom" data-tip={useSimpleDisplay ? "Activer numérotation des lignes" : "Désactiver numérotation des lignes"}>
+        <button
+          class="btn btn-sm btn-ghost shadow-none"
+          on:click={toggleDisplayMode}
+          aria-label="Basculer mode d'affichage"
+        >
+          <Icon name={useSimpleDisplay ? "list-ol" : "file-text"} size="sm" />
+        </button>
+      </div>
+
       <!-- Sélection du modèle IA -->
       <div class="flex items-center gap-3">
         <label
@@ -911,15 +838,15 @@
         <select
           id="model-select"
           bind:value={selectedModel}
-          class="select select-bordered-select-sm w-full-max-w-xs"
+          class="select select-bordered select-sm w-full max-w-xs"
           disabled={loadingModels || generating}
-          title={$t("common.selectionnerLeModeleIaPourLaGeneration")}
+          title="Sélectionner le modèle IA pour la génération"
         >
           {#if loadingModels}
             <option>Chargement des modèles...</option>
           {:else}
             {#each Object.entries(organizedModels) as [provider, models]}
-              <optgroup label={$t("states.providerModelsLengthModeles")}>
+              <optgroup label="{provider} ({models.length} modèles)">
                 {#each models as model}
                   <option value={model}>
                     {model.name}
@@ -945,9 +872,7 @@
       </div>
 
       <button
-        aria-label={versions.length > 0
-          ? $t("common.regenerer")
-          : $t("common.generer")}
+        aria-label={versions.length > 0 ? "Régénérer" : "Générer"}
         class="btn btn-primary shadow-none"
         on:click={generateNarrative}
         disabled={generating || !selectedModel}
@@ -957,7 +882,7 @@
         {:else}
           <Icon name="lightbulb" size="sm" className="mr-1" />
         {/if}
-        {versions.length > 0 ? $t("common.regenerer") : $t("common.generer")}
+        {versions.length > 0 ? "Régénérer" : "Générer"}
       </button>
     </div>
   </div>
@@ -972,6 +897,14 @@
       <span>{error}</span>
     </div>
   {/if}
+
+  <!-- Alerte de performance -->
+  <PerformanceAlert 
+    show={showPerformanceAlert}
+    message={performanceMessage}
+    onOptimize={handleOptimize}
+    onDismiss={handleDismissAlert}
+  />
 
   {#if loading}
     <div class="flex justify-center items-center py-12">
@@ -1053,52 +986,75 @@
     <div
       class="bg-white rounded-lg shadow-sm p-6 mt-4 font-['Calibri','Segoe_UI',sans-serif] text-[10pt] leading-6 text-gray-800 max-w-full overflow-x-hidden"
     >
-      <!-- Page A4 avec marges et numérotation des lignes -->
+      <!-- Affichage optimisé du contenu -->
       <div
         class="flex justify-center bg-gray-100 p-5 min-h-[400px]"
         bind:this={pageContainer}
       >
-        <div
-          class="w-[794px] min-h-[1123px] bg-white-shadow-lg relative-mx-auto"
-        >
-          <div
-            class="pt-12 pb-12 pl-[108px] pr-12 font-['Calibri','Segoe_UI',sans-serif] text-[10pt] leading-[1.2] text-gray-800 relative"
-          >
-            {#each narrativeLines as line (line.id)}
-              <div
-                class="flex relative min-h-[14.4px] mb-0 hover:bg-blue-50/50 group"
-                class:font-bold={line.isTitle}
-                class:text-center={line.isTitle || line.isAuthor}
-                class:h-[14.4px]={line.isEmpty}
-                class:text-justify={line.isContent}
-                id="line-{line.id}"
-                role="button"
-                tabindex="0"
-                on:mouseenter={() => (hoveredLine = line.id)}
-                on:mouseleave={() => (hoveredLine = null)}
-              >
-                <div
-                  class="absolute -left-[60px] w-[50px] h-full flex items-center justify-end pr-2 border-r border-gray-200 bg-gray-50/80"
-                >
-                  <button
-                    aria-label={$_("domains.narratives.general.copierLeLienVersLaLigneL")}
-                    class="bg-transparent border-none text-gray-500 text-[8pt] cursor-pointer px-1 py-0.5 rounded-sm transition-all duration-200 font-mono hover:bg-blue-500 hover:text-white hover:scale-110"
-                    on:click={() => copyLineLink(line.id)}
-                    title={$_("domains.narratives.general.copierLeLienVersLaLigneL")}
-                  >
-                    {line.id}
-                  </button>
-                </div>
-                <div
-                  class="flex-1 break-words whitespace-normal leading-[1.2] text-justify"
-                  style={line.style || ""}
-                >
-                  {line.content}
-                </div>
+        {#if useSimpleDisplay}
+          <!-- Affichage simple et performant -->
+          <div class="bg-white shadow-lg rounded-lg p-8 mx-auto max-w-4xl w-full">
+            <div class="prose prose-lg max-w-none">
+              <h1 class="text-center font-bold text-2xl mb-2">{displaySourceName}</h1>
+              <p class="text-center text-gray-600 mb-8">
+                par {$currentUser?.email || "Alliance Lead"}
+              </p>
+              <div class="narrative-content-html text-justify leading-relaxed">
+                {@html simpleHtmlContent}
               </div>
-            {/each}
+            </div>
           </div>
-        </div>
+        {:else}
+          <!-- Affichage avancé avec numérotation des lignes (plus lourd) -->
+          <div class="w-[794px] min-h-[1123px] bg-white shadow-lg relative mx-auto">
+            <div class="pt-12 pb-12 pl-[108px] pr-12 font-['Calibri','Segoe_UI',sans-serif] text-[10pt] leading-[1.2] text-gray-800 relative">
+              {#if showLineNumbers && narrativeLines.length > 0}
+                {#each narrativeLines as line (line.id)}
+                  <div
+                    class="flex relative min-h-[14.4px] mb-0 hover:bg-blue-50/50 group"
+                    class:font-bold={line.isTitle}
+                    class:text-center={line.isTitle || line.isAuthor}
+                    class:h-[14.4px]={line.isEmpty}
+                    class:text-justify={line.isContent}
+                    id="line-{line.id}"
+                    role="button"
+                    tabindex="0"
+                    on:mouseenter={() => (hoveredLine = line.id)}
+                    on:mouseleave={() => (hoveredLine = null)}
+                  >
+                    <div class="absolute -left-[60px] w-[50px] h-full flex items-center justify-end pr-2 border-r border-gray-200 bg-gray-50/80">
+                      <button
+                        aria-label="Copier le lien vers la ligne {line.id}"
+                        class="bg-transparent border-none text-gray-500 text-[8pt] cursor-pointer px-1 py-0.5 rounded-sm transition-all duration-200 font-mono hover:bg-blue-500 hover:text-white hover:scale-110"
+                        on:click={() => copyLineLink(line.id)}
+                        title="Copier le lien vers la ligne {line.id}"
+                      >
+                        {line.id}
+                      </button>
+                    </div>
+                    <div
+                      class="flex-1 break-words whitespace-normal leading-[1.2] text-justify"
+                      style={line.style || ""}
+                    >
+                      {line.content}
+                    </div>
+                  </div>
+                {/each}
+              {:else}
+                <!-- Fallback si les lignes ne sont pas encore calculées -->
+                <div class="prose prose-lg max-w-none p-8">
+                  <h1 class="text-center font-bold text-2xl mb-2">{displaySourceName}</h1>
+                  <p class="text-center text-gray-600 mb-8">
+                    par {$currentUser?.email || "Alliance Lead"}
+                  </p>
+                  <div class="narrative-content-html text-justify leading-relaxed">
+                    {@html simpleHtmlContent}
+                  </div>
+                </div>
+              {/if}
+            </div>
+          </div>
+        {/if}
       </div>
 
       <div class="narrative-footer">
@@ -1234,7 +1190,38 @@
     text-align: right;
   }
 
-  /* Note: Markdown content styling removed since we now generate plain text narratives */
+  /* Styles pour l'affichage optimisé du contenu */
+  :global(.narrative-content-html) {
+    line-height: 1.7;
+  }
+
+  :global(.narrative-content-html h1),
+  :global(.narrative-content-html h2),
+  :global(.narrative-content-html h3) {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+
+  :global(.narrative-content-html p) {
+    margin-bottom: 1rem;
+    text-align: justify;
+  }
+
+  :global(.narrative-content-html ul),
+  :global(.narrative-content-html ol) {
+    margin-bottom: 1rem;
+    padding-left: 1.5rem;
+  }
+
+  :global(.narrative-content-html li) {
+    margin-bottom: 0.5rem;
+  }
+
+  /* Optimisation pour les performances */
+  :global(.narrative-content-html *) {
+    will-change: auto; /* Éviter les optimisations GPU inutiles */
+  }
 
   /* Print-friendly styles */
   @media print {

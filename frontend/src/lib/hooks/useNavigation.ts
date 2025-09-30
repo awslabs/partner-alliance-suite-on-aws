@@ -71,12 +71,8 @@ export function useBusinessPlanNavigation(): any {
  * Hook pour gérer la persistance de l'onglet actif
  */
 export function useTabPersistence(businessPlanId: string): any {
-  /**
-   * Met à jour l'onglet actif dans l'URL
-   */
-  const updateActiveTab = async (tab: 'swot' | 'matrix' | 'roadmap') => {
-    await NavigationService.updateActiveTab(businessPlanId, tab);
-  };
+  // Méthode supprimée - plus besoin de mettre à jour les onglets
+  // Les routes dédiées gèrent maintenant l'état actif
 
   /**
    * Navigue vers un onglet spécifique
@@ -92,11 +88,12 @@ export function useTabPersistence(businessPlanId: string): any {
     editType: 'swot' | 'matrix' | 'roadmap',
     returnTab: 'swot' | 'matrix' | 'roadmap'
   ) => {
-    await NavigationService.navigateToEdit(businessPlanId, editType, returnTab);
+    // Utiliser les nouvelles routes dédiées d'édition
+    const editUrl = `/dashboard/business-plan/${businessPlanId}/${editType}/edit?return=${returnTab}`;
+    await NavigationService.navigateTo(editUrl);
   };
 
   return {
-    updateActiveTab,
     navigateToTab,
     navigateToEdit
   };
