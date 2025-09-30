@@ -223,7 +223,7 @@
   <div class="w-full">
     <div class="flex justify-between items-center mb-4">
       <div>
-        <h3 class="text-lg font-semibold">Titre</h3>
+        <h3 class="text-lg font-semibold">{$_('domains.solutionMatrix.roadmap.title')}</h3>
         <p class="text-sm text-base-content/70">
           Planification des initiatives • {roadmap.startQuarter} - {roadmap.endQuarter}
         </p>
