@@ -203,13 +203,14 @@
   <!-- Actions supplémentaires personnalisées (à gauche) -->
   {#each extraActions as extraAction}
     <!-- Tooltip wrapper avec positionnement en bas -->
-    <div class="tooltip tooltip-bottom" data-tip={extraAction.tooltip}>
+    <div class="tooltip tooltip-bottom" data-tip={extraAction.tooltip} title={extraAction.tooltip}>
       <button
         class="btn btn-ghost join-item {sizeClasses[size]} {extraAction.hoverClass || 'hover:bg-blue-50 hover:text-blue-600'} shadow-none transition-all duration-200"
         on:click={extraAction.onClick}
         disabled={extraAction.disabled || extraAction.loading}
         aria-label={extraAction.ariaLabel || extraAction.tooltip}
         data-test-id={extraAction.testId || `extra-action-${extraAction.icon}`}
+        title={extraAction.tooltip}
         type="button"
       >
         {#if extraAction.loading}
@@ -238,7 +239,7 @@
     {@const ariaAttrs = getAriaAttributes(action)}
     
     <!-- Tooltip wrapper avec positionnement en bas -->
-    <div class="tooltip tooltip-bottom" data-tip={action.tooltip}>
+    <div class="tooltip tooltip-bottom" data-tip={action.tooltip} title={action.tooltip}>
       <button
         class="btn btn-ghost join-item {sizeClasses[size]} {mapping.hoverClass} shadow-none transition-all duration-200"
         on:click={() => handleClick(action)}
@@ -248,6 +249,7 @@
         aria-describedby={ariaAttrs['aria-describedby']}
         data-test-id={getTestId(action)}
         tabindex={isInteractive(action) ? 0 : -1}
+        title={action.tooltip}
         type="button"
       >
         {#if action.loading}

@@ -254,8 +254,8 @@ function getMatrixTemplateForDomain(domain: string, index: number): {
     roadmapEnd: string;
   }> = {
     cloud: {
-      name: `Solutions Cloud par Secteur - ${new Date().getFullYear()}`,
-      description: 'Matrice des solutions cloud organisées par secteur client',
+      name: `Matrice des solutions - ${new Date().getFullYear()}`,
+      description: 'Matrice des solutions organisées par secteur client',
       horizontals: ['Migration & Modernisation', 'Optimisation Coûts', 'Sécurité & Compliance', 'DevOps & Automation', 'Monitoring & Observabilité'],
       verticals: ['Finance', 'Santé', 'Retail', 'Industrie', 'Secteur Public'],
       roadmapStart: 'Q1 2024',

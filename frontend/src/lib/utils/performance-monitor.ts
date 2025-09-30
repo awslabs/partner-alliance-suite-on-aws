@@ -52,12 +52,6 @@ export class PerformanceMonitor {
   static logStats(name: string): void {
     const stats = this.getStats(name);
     if (stats) {
-      console.log(`📊 Performance Stats for ${name}:`, {
-        average: `${stats.avg.toFixed(2)}ms`,
-        minimum: `${stats.min.toFixed(2)}ms`,
-        maximum: `${stats.max.toFixed(2)}ms`,
-        measurements: stats.count
-      });
     }
   }
 

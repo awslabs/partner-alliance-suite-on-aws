@@ -1,14 +1,15 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
+  import { _ } from "svelte-i18n";
   import Icon from "$lib/components/ui/Icon.svelte";
   import type { BusinessPlanWithRelations } from "$lib/types/business-plan";
 
   export let businessPlanId: string;
-  export let activeSection: "swot" | "matrix" | "roadmap" | "narratives";
+  export let activeSection: "overview" | "swot" | "matrix" | "roadmap" | "narratives";
   export let businessPlan: BusinessPlanWithRelations;
 
   interface NavigationItem {
-    id: "swot" | "matrix" | "roadmap" | "narratives";
+    id: "overview" | "swot" | "matrix" | "roadmap" | "narratives";
     label: string;
     icon: string;
     description: string;
@@ -18,10 +19,18 @@
 
   $: navigationItems = [
     {
+      id: "overview",
+      label: $_("domains.businessPlan.navigation.overview"),
+      icon: "house",
+      description: $_("domains.businessPlans.navigation.overview.description"),
+      isCompleted: true,
+      route: `/dashboard/business-plan/${businessPlanId}`
+    },
+    {
       id: "swot",
       label: "SWOT",
       icon: "grid-3x3-gap",
-      description: "Forces, faiblesses, opportunités et menaces",
+      description: $_("domains.businessPlans.navigation.swot.description"),
       isCompleted: businessPlan?.hasSwot || false,
       route: `/dashboard/business-plan/${businessPlanId}/swot`
     },
@@ -29,7 +38,7 @@
       id: "matrix",
       label: "Matrix",
       icon: "grid",
-      description: "Positionnement concurrentiel et solutions",
+      description: $_("domains.businessPlans.navigation.matrix.description"),
       isCompleted: businessPlan?.hasMatrix || false,
       route: `/dashboard/business-plan/${businessPlanId}/matrix`
     },
@@ -37,7 +46,7 @@
       id: "roadmap",
       label: "Roadmap",
       icon: "calendar-event",
-      description: "Feuille de route et étapes clés",
+      description: $_("domains.businessPlans.navigation.roadmap.description"),
       isCompleted: businessPlan?.hasRoadmap || false,
       route: `/dashboard/business-plan/${businessPlanId}/roadmap`
     },
@@ -45,7 +54,7 @@
       id: "narratives",
       label: "Narratives",
       icon: "file-text",
-      description: "Documents de synthèse stratégique",
+      description: $_("domains.businessPlans.navigation.narratives.description"),
       isCompleted: businessPlan?.hasSwot && businessPlan?.hasMatrix && businessPlan?.hasRoadmap,
       route: `/dashboard/business-plan/${businessPlanId}/narratives`
     }

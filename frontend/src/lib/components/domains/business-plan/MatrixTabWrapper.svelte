@@ -2,7 +2,7 @@
   import { createEventDispatcher } from 'svelte';
   import type { SolutionMatrix } from '$lib/types/solution-matrix';
   import type { EnrichedError } from '$lib/services/error-handler.service';
-  // import MatrixGrid from '$lib/components/solution-matrix/MatrixGrid.svelte';
+  import MatrixGrid from '$lib/components/solution-matrix/MatrixGrid.svelte';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import EnhancedErrorAlert from '$lib/components/common/EnhancedErrorAlert.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
@@ -201,11 +201,8 @@
       {/if}
     </div>
     
-    <!-- MatrixGrid component temporarily disabled due to compilation issues -->
-    <div class="p-4 text-center text-gray-500">
-      <p>Matrix display temporarily unavailable</p>
-      <p class="text-sm">Matrix: {matrix.name}</p>
-    </div>
+    <!-- MatrixGrid component -->
+    <MatrixGrid {matrix} readonly={true} />
   </div>
 {:else}
   <div class="hero min-h-64">
@@ -216,6 +213,9 @@
         <p class="py-4 text-base-content/70 text-sm">
           Créez votre matrice des solutions pour croiser vos gammes de services avec vos groupes de clients.
         </p>
+        <div class="text-xs text-base-content/50 mt-2">
+          <p>💡 Si vous avez des problèmes de chargement, vérifiez que l'API backend est accessible.</p>
+        </div>
         <button class="btn btn-primary" on:click={handleCreate} aria-label="Créer une matrice">
           <Icon name="plus" size="sm" />
           Créer une matrice

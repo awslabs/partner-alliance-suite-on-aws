@@ -26,6 +26,7 @@ import type {
   CellExportData
 } from '$lib/types/export.types';
 
+
 export class SolutionMatrixService {
   private static readonly BASE_PATH = '/solution-matrix';
 
@@ -234,17 +235,24 @@ export class SolutionMatrixService {
    */
   static async getByBusinessPlanId(businessPlanId: string): Promise<SolutionMatrix | null> {
     try {
-      const response = await apiService.get(`${this.BASE_PATH}`, { 
-        params: { businessPlanId } 
-      });
-      // L'API retourne un objet paginé, on prend le premier élément s'il existe
+      const response = await apiService.get(`${this.BASE_PATH}?businessPlanId=${businessPlanId}`);
+      // L'API retourne un tableau paginé, on prend le premier élément s'il existe
       return response.data && response.data.length > 0 ? response.data[0] : null;
     } catch (error) {
-      // Si aucune matrice n'est trouvée, retourner null au lieu de lever une erreur
-      if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
-        return null;
+      // Gestion des erreurs CORS et autres erreurs réseau
+      if (error && typeof error === 'object') {
+        if ('status' in error && error.status === 404) {
+          return null;
+        }
+        // Erreurs CORS ou réseau - logger et retourner null
+        if ('code' in error && (error.code === 'ERR_NETWORK' || error.code === 'NETWORK_ERROR')) {
+          logger.warn('API non accessible pour récupération matrice (probablement CORS)', { error });
+          return null;
+        }
       }
-      throw error;
+      // Pour les autres erreurs, logger et retourner null
+      logger.warn('Erreur lors de la récupération matrice', { error });
+      return null;
     }
   }
 

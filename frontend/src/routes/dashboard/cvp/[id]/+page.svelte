@@ -331,7 +331,7 @@
 
   // Auto-generated variable declarations to fix TypeScript errors
   let error: string | null = null;
-  const getPackagedOffering = (...args: any[]) => { console.log('getPackagedOffering called with:', args); };
+  const getPackagedOffering = (...args: any[]) => { /* Mock function for TypeScript */ };
 
 </script>
 

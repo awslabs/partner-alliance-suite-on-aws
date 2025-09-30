@@ -184,14 +184,6 @@ export function createNarrativeActions(
 			testId: 'narrative-delete-action'
 		},
 		{
-			type: 'info',
-			tooltip: get(_)('common.actions.info'),
-			onClick: onViewPrompt,
-			loading: loadingPrompt,
-			ariaLabel: get(_)('common.actions.info'),
-			testId: 'narrative-prompt-action'
-		},
-		{
 			type: 'download',
 			tooltip: get(_)('common.actions.download'),
 			onClick: onDownload,

@@ -41,8 +41,6 @@ export async function initI18n() {
     initialLocale: targetLocale,
   });
 
-  console.log(`🌐 i18n initialisé avec la langue: ${targetLocale}`);
-  console.log(`📊 Traductions chargées: FR=${Object.keys(frTranslations).length}, EN=${Object.keys(enTranslations).length}`);
 }
 
 /**

@@ -4,7 +4,6 @@ import type { HandleClientError } from '@sveltejs/kit';
 // Initialisation immédiate côté client
 if (typeof window !== 'undefined') {
   initI18n().then(() => {
-    console.log('✅ i18n initialisé côté client');
   }).catch((error) => {
     console.error('❌ Erreur initialisation i18n:', error);
   });

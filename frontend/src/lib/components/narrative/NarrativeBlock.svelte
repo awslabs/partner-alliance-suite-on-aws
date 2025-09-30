@@ -22,10 +22,7 @@
   import { createNarrativeActions } from "$lib/components/ui/ActionBar/contexts.js";
   import { locale, t, _ } from "$lib/i18n";
 
-  // Variables pour le prompt
-  let promptContent: string = "";
-  let showPrompt: boolean = false;
-  let loadingPrompt: boolean = false;
+  // Variables pour le prompt (supprimées - fonctionnalité retirée)
 
   // Props du composant
   export let sourceType: "solution-matrix" | "cvp" | "swot" | "business-plan"; // Type de source
@@ -44,6 +41,8 @@
     | undefined = undefined;
   export let onNarrativeDeleted: (() => void) | undefined = undefined;
   export let onError: ((error: string) => void) | undefined = undefined;
+  export let onActionsChange: ((actions: any[]) => void) | undefined =
+    undefined;
 
   // État local
   let loading: boolean = false;
@@ -88,7 +87,7 @@
 
   // Fonction pour charger les narratives avec optimisations de performance
   async function loadNarratives(): Promise<void> {
-    const measurementId = PerformanceMonitor.startMeasurement('loadNarratives');
+    const measurementId = PerformanceMonitor.startMeasurement("loadNarratives");
     loading = true;
     error = null;
 
@@ -500,17 +499,14 @@
     loadNarratives();
   }
 
-
-
   // Variables pour l'affichage optimisé du contenu
   let hoveredLine: number | null = null;
   let narrativeLines: any[] = [];
   let pageContainer: HTMLElement | null = null;
   let showLineNumbers: boolean = false; // Désactivé par défaut pour les performances
-  
-  // Configuration simplifiée - pas de calcul de lignes Word par défaut
-  let useSimpleDisplay: boolean = true;
-  
+
+  // Configuration simplifiée - affichage simple uniquement
+
   // Variables pour l'alerte de performance
   let showPerformanceAlert: boolean = false;
   let performanceMessage: string = "";
@@ -518,14 +514,14 @@
   // Fonction optimisée pour l'affichage simple du contenu
   function prepareSimpleContent(content: string): string {
     if (!content) return "";
-    
+
     // Convertir le markdown en HTML sécurisé
     return renderMarkdown(content);
   }
 
-  // Fonction pour calculer les vraies lignes comme dans Word (optionnelle, pour mode avancé)
+  // Fonction pour calculer les vraies lignes comme dans Word (désactivée)
   function calculateWordLines(content: string): any[] {
-    if (!content || !pageContainer || useSimpleDisplay) return [];
+    return []; // Toujours retourner un tableau vide
 
     // Version optimisée avec cache et debouncing
     const cacheKey = `${content.length}-${displaySourceName}`;
@@ -534,7 +530,7 @@
     }
 
     const startTime = performance.now();
-    
+
     // Créer un élément de mesure réutilisable
     if (!measureElement) {
       measureElement = document.createElement("div");
@@ -552,18 +548,18 @@
     let lineNumber = 1;
 
     // Traitement simplifié pour de meilleures performances
-    const paragraphs = content.split(/\n\s*\n/).filter(p => p.trim());
-    
+    const paragraphs = content.split(/\n\s*\n/).filter((p) => p.trim());
+
     for (const paragraph of paragraphs) {
-      const words = paragraph.split(/\s+/).filter(word => word.trim());
+      const words = paragraph.split(/\s+/).filter((word) => word.trim());
       let currentLine = "";
 
       for (const word of words) {
         const testLine = currentLine ? `${currentLine} ${word}` : word;
-        
+
         // Estimation rapide de la largeur (approximation)
         const estimatedWidth = testLine.length * 6; // ~6px par caractère
-        
+
         if (estimatedWidth <= 600 || currentLine === "") {
           currentLine = testLine;
         } else {
@@ -588,13 +584,13 @@
     }
 
     const calcTime = performance.now() - startTime;
-    
+
     // Afficher une alerte si le calcul prend trop de temps
     if (calcTime > 500) {
       showPerformanceAlert = true;
       performanceMessage = `Le calcul des lignes a pris ${calcTime.toFixed(0)}ms. Considérez utiliser le mode rapide pour de meilleures performances.`;
     }
-    
+
     logger.debug("Lignes calculées (mode optimisé)", {
       linesCount: lines.length,
       calcTime: `${calcTime.toFixed(2)}ms`,
@@ -602,7 +598,7 @@
 
     // Mettre en cache le résultat
     lineCalculationCache.set(cacheKey, lines);
-    
+
     return lines;
   }
 
@@ -610,8 +606,9 @@
   const lineCalculationCache = new Map();
   let measureElement: HTMLElement | null = null;
 
-  // Réactif optimisé : recalculer seulement si nécessaire
-  $: if (currentNarrative?.content && showLineNumbers && !useSimpleDisplay) {
+  // Réactif optimisé : désactivé pour simplifier
+  $: if (false) {
+    // Désactivé
     // Debouncer les recalculs avec un délai plus long
     if (recalculateTimeout) {
       clearTimeout(recalculateTimeout);
@@ -631,7 +628,9 @@
   }
 
   // Contenu HTML préparé pour l'affichage simple
-  $: simpleHtmlContent = currentNarrative?.content ? prepareSimpleContent(currentNarrative.content) : "";
+  $: simpleHtmlContent = currentNarrative?.content
+    ? prepareSimpleContent(currentNarrative.content)
+    : "";
 
   // Fonction pour copier le lien vers une ligne spécifique
   function copyLineLink(lineNumber: number): void {
@@ -682,9 +681,9 @@
   let recalculateTimeout: ReturnType<typeof setTimeout> | null = null;
 
   function recalculateLines(): void {
-    // Ne recalculer que si le mode avancé est activé
-    if (!showLineNumbers || useSimpleDisplay) return;
-    
+    // Fonction désactivée pour simplifier
+    return;
+
     if (recalculateTimeout) {
       clearTimeout(recalculateTimeout);
     }
@@ -703,26 +702,30 @@
     }, 500); // Délai plus long pour de meilleures performances
   }
 
-  // Fonction pour basculer entre les modes d'affichage
-  function toggleDisplayMode(): void {
-    useSimpleDisplay = !useSimpleDisplay;
-    showLineNumbers = !useSimpleDisplay;
-    
-    // Fermer l'alerte de performance si on passe en mode simple
-    if (useSimpleDisplay) {
-      showPerformanceAlert = false;
-    }
-    
-    if (!useSimpleDisplay && currentNarrative?.content) {
-      // Recalculer les lignes si on passe en mode avancé
-      recalculateLines();
-    }
+  // Fonction supprimée - mode d'affichage simplifié uniquement
+
+  // Exposer les actions pour le parent
+  $: narrativeActions = createNarrativeActions(
+    deleteNarrative,
+    () => {}, // Fonction vide pour onViewPrompt (supprimée)
+    downloadDocx,
+    navigateToEdit,
+    {
+      deleting: deletingNarrative,
+      loadingPrompt: false,
+      downloading: downloadingDocx,
+      editDisabled: !currentNarrative,
+      deleteDisabled: !currentNarrative,
+    },
+  );
+
+  // Notifier le parent quand les actions changent
+  $: if (onActionsChange && narrativeActions) {
+    onActionsChange(narrativeActions);
   }
 
-  // Fonction pour optimiser automatiquement (passer en mode simple)
+  // Fonction pour optimiser automatiquement (simplifiée)
   function handleOptimize(): void {
-    useSimpleDisplay = true;
-    showLineNumbers = false;
     showPerformanceAlert = false;
   }
 
@@ -772,42 +775,18 @@
       window.removeEventListener("keydown", handleKeydown);
       window.removeEventListener("resize", recalculateLines);
       window.removeEventListener("hashchange", scrollToLineFromUrl);
-      
+
       // Nettoyer l'élément de mesure
       if (measureElement && measureElement.parentNode) {
         measureElement.parentNode.removeChild(measureElement);
         measureElement = null;
       }
-      
+
       // Vider le cache
       lineCalculationCache.clear();
     };
   });
-  // Fonction pour récupérer et afficher le prompt
-  async function fetchAndShowPrompt(): Promise<void> {
-    if (loadingPrompt || !currentNarrative) return;
-
-    loadingPrompt = true;
-    showPrompt = !showPrompt;
-
-    if (showPrompt && !promptContent) {
-      try {
-        // Passer l'ID du narrative pour récupérer le prompt spécifique
-        promptContent = await narrativeService.getLastPrompt(
-          currentNarrative.id,
-        );
-      } catch (err) {
-        logger.error($t("states.erreurLorsDeLaRecuperationDuPrompt"), err);
-        promptContent = $t(
-          "states.erreurLorsDeLaRecuperationDuPromptVeuillezReessayer",
-        );
-      }
-    }
-
-    loadingPrompt = false;
-  }
-
-
+  // Fonction fetchAndShowPrompt supprimée - fonctionnalité retirée
 </script>
 
 <div
@@ -817,23 +796,12 @@
     <h3 class="text-xl font-semibold text-gray-800">Narratives</h3>
 
     <div class="flex items-center space-x-3">
-      <!-- Bouton pour basculer le mode d'affichage -->
-      <div class="tooltip tooltip-bottom" data-tip={useSimpleDisplay ? "Activer numérotation des lignes" : "Désactiver numérotation des lignes"}>
-        <button
-          class="btn btn-sm btn-ghost shadow-none"
-          on:click={toggleDisplayMode}
-          aria-label="Basculer mode d'affichage"
-        >
-          <Icon name={useSimpleDisplay ? "list-ol" : "file-text"} size="sm" />
-        </button>
-      </div>
-
       <!-- Sélection du modèle IA -->
       <div class="flex items-center gap-3">
         <label
           for="model-select"
           class="text-sm text-gray-600 whitespace-nowrap min-w-[80px]"
-          >Modèle IA:</label
+          >{$_("domains.narratives.modelSelection.label")}:</label
         >
         <select
           id="model-select"
@@ -843,10 +811,14 @@
           title="Sélectionner le modèle IA pour la génération"
         >
           {#if loadingModels}
-            <option>Chargement des modèles...</option>
+            <option>{$_("domains.narratives.modelSelection.loading")}</option>
           {:else}
             {#each Object.entries(organizedModels) as [provider, models]}
-              <optgroup label="{provider} ({models.length} modèles)">
+              <optgroup
+                label="{provider} ({models.length} {$_(
+                  'domains.narratives.modelSelection.modelsCount',
+                )})"
+              >
                 {#each models as model}
                   <option value={model}>
                     {model.name}
@@ -872,7 +844,9 @@
       </div>
 
       <button
-        aria-label={versions.length > 0 ? "Régénérer" : "Générer"}
+        aria-label={versions.length > 0
+          ? $_("common.regenerer")
+          : $_("domains.narratives.actions.generate")}
         class="btn btn-primary shadow-none"
         on:click={generateNarrative}
         disabled={generating || !selectedModel}
@@ -882,7 +856,9 @@
         {:else}
           <Icon name="lightbulb" size="sm" className="mr-1" />
         {/if}
-        {versions.length > 0 ? "Régénérer" : "Générer"}
+        {versions.length > 0
+          ? $_("common.regenerer")
+          : $_("domains.narratives.actions.generate")}
       </button>
     </div>
   </div>
@@ -899,7 +875,7 @@
   {/if}
 
   <!-- Alerte de performance -->
-  <PerformanceAlert 
+  <PerformanceAlert
     show={showPerformanceAlert}
     message={performanceMessage}
     onOptimize={handleOptimize}
@@ -913,10 +889,15 @@
   {:else if currentNarrative}
     <div class="mb-4 flex justify-between items-center">
       <div class="flex items-center version-selector">
-        <span class="mr-2 text-sm text-gray-600">Version:</span>
-        <div class="version-navigation flex items-center">
+        <span class="mr-2 text-sm text-gray-600"
+          >{$_("domains.narratives.versionSelector.label")}:</span
+        >
+        <div class="version-navigation flex items-center gap-1">
           <button
-            class="btn btn-sm-btn-circle btn-ghost-shadow-none"
+            class="btn btn-sm btn-circle btn-ghost shadow-none {selectedVersionIndex >=
+            versions.length - 1
+              ? 'btn-disabled opacity-30'
+              : ''}"
             on:click={goToPreviousVersion}
             disabled={selectedVersionIndex >= versions.length - 1}
             aria-label={$t("forms.versionPrecedente")}
@@ -924,9 +905,9 @@
             <Icon name="chevron-left" size="sm" className="h-4 w-4" />
           </button>
 
-          <div class="relative mx-1">
+          <div class="relative">
             <select
-              class="select select-bordered select-sm bg-white"
+              class="select select-bordered select-sm bg-white min-w-[200px]"
               value={selectedVersionIndex}
               on:change={handleVersionChange}
               aria-label={$t("forms.selectionnerUneVersion")}
@@ -953,7 +934,10 @@
           </div>
 
           <button
-            class="btn btn-sm-btn-circle btn-ghost-shadow-none"
+            class="btn btn-sm btn-circle btn-ghost shadow-none {selectedVersionIndex <=
+            0
+              ? 'btn-disabled opacity-30'
+              : ''}"
             on:click={goToNextVersion}
             disabled={selectedVersionIndex <= 0}
             title={$t("forms.versionSuivante")}
@@ -964,22 +948,7 @@
         </div>
       </div>
 
-      <ActionBar
-        actions={createNarrativeActions(
-          deleteNarrative,
-          fetchAndShowPrompt,
-          downloadDocx,
-          navigateToEdit,
-          {
-            deleting: deletingNarrative,
-            loadingPrompt: loadingPrompt,
-            downloading: downloadingDocx,
-            editDisabled: !currentNarrative,
-            deleteDisabled: !currentNarrative,
-          },
-        )}
-        size="sm"
-      />
+
     </div>
 
     <!-- One-pager display with enhanced styling -->
@@ -991,70 +960,20 @@
         class="flex justify-center bg-gray-100 p-5 min-h-[400px]"
         bind:this={pageContainer}
       >
-        {#if useSimpleDisplay}
-          <!-- Affichage simple et performant -->
-          <div class="bg-white shadow-lg rounded-lg p-8 mx-auto max-w-4xl w-full">
-            <div class="prose prose-lg max-w-none">
-              <h1 class="text-center font-bold text-2xl mb-2">{displaySourceName}</h1>
-              <p class="text-center text-gray-600 mb-8">
-                par {$currentUser?.email || "Alliance Lead"}
-              </p>
-              <div class="narrative-content-html text-justify leading-relaxed">
-                {@html simpleHtmlContent}
-              </div>
+        <!-- Affichage simple et performant -->
+        <div class="bg-white shadow-lg rounded-lg p-8 mx-auto max-w-4xl w-full">
+          <div class="prose prose-lg max-w-none">
+            <h1 class="text-center font-bold text-2xl mb-2">
+              {displaySourceName}
+            </h1>
+            <p class="text-center text-gray-600 mb-8">
+              par {$currentUser?.email || "Alliance Lead"}
+            </p>
+            <div class="narrative-content-html text-justify leading-relaxed">
+              {@html simpleHtmlContent}
             </div>
           </div>
-        {:else}
-          <!-- Affichage avancé avec numérotation des lignes (plus lourd) -->
-          <div class="w-[794px] min-h-[1123px] bg-white shadow-lg relative mx-auto">
-            <div class="pt-12 pb-12 pl-[108px] pr-12 font-['Calibri','Segoe_UI',sans-serif] text-[10pt] leading-[1.2] text-gray-800 relative">
-              {#if showLineNumbers && narrativeLines.length > 0}
-                {#each narrativeLines as line (line.id)}
-                  <div
-                    class="flex relative min-h-[14.4px] mb-0 hover:bg-blue-50/50 group"
-                    class:font-bold={line.isTitle}
-                    class:text-center={line.isTitle || line.isAuthor}
-                    class:h-[14.4px]={line.isEmpty}
-                    class:text-justify={line.isContent}
-                    id="line-{line.id}"
-                    role="button"
-                    tabindex="0"
-                    on:mouseenter={() => (hoveredLine = line.id)}
-                    on:mouseleave={() => (hoveredLine = null)}
-                  >
-                    <div class="absolute -left-[60px] w-[50px] h-full flex items-center justify-end pr-2 border-r border-gray-200 bg-gray-50/80">
-                      <button
-                        aria-label="Copier le lien vers la ligne {line.id}"
-                        class="bg-transparent border-none text-gray-500 text-[8pt] cursor-pointer px-1 py-0.5 rounded-sm transition-all duration-200 font-mono hover:bg-blue-500 hover:text-white hover:scale-110"
-                        on:click={() => copyLineLink(line.id)}
-                        title="Copier le lien vers la ligne {line.id}"
-                      >
-                        {line.id}
-                      </button>
-                    </div>
-                    <div
-                      class="flex-1 break-words whitespace-normal leading-[1.2] text-justify"
-                      style={line.style || ""}
-                    >
-                      {line.content}
-                    </div>
-                  </div>
-                {/each}
-              {:else}
-                <!-- Fallback si les lignes ne sont pas encore calculées -->
-                <div class="prose prose-lg max-w-none p-8">
-                  <h1 class="text-center font-bold text-2xl mb-2">{displaySourceName}</h1>
-                  <p class="text-center text-gray-600 mb-8">
-                    par {$currentUser?.email || "Alliance Lead"}
-                  </p>
-                  <div class="narrative-content-html text-justify leading-relaxed">
-                    {@html simpleHtmlContent}
-                  </div>
-                </div>
-              {/if}
-            </div>
-          </div>
-        {/if}
+        </div>
       </div>
 
       <div class="narrative-footer">
@@ -1067,51 +986,7 @@
         </div>
       </div>
 
-      <!-- Section pour afficher le prompt -->
-      {#if showPrompt}
-        <div class="mt-8 border-t pt-6">
-          <div class="flex justify-between items-center mb-4">
-            <h3 class="text-lg font-semibold text-gray-800">
-              Prompt utilisé pour la génération
-            </h3>
-          </div>
-
-          {#if loadingPrompt}
-            <div class="flex justify-center items-center py-12">
-              <span class="loading loading-spinner loading-lg"></span>
-            </div>
-          {:else if promptContent.includes($t("common.states.error"))}
-            <div class="alert alert-warning">
-              <Icon
-                name="error"
-                size="lg"
-                className="stroke-current shrink-0 h-6 w-6"
-              />
-              <span
-                >Impossible de récupérer le prompt. Veuillez réessayer plus
-                tard.</span
-              >
-            </div>
-          {:else}
-            <div class="bg-gray-50 p-4 rounded-md border border-gray-200">
-              <pre
-                class="whitespace-pre-wrap font-mono text-sm overflow-x-auto">{promptContent}</pre>
-            </div>
-
-            <div class="mt-4 text-sm text-gray-600">
-              <p>
-                Ce prompt est utilisé par le modèle Bedrock pour générer le
-                narrative. Il contient les instructions de formatage et les
-                règles de génération.
-              </p>
-              <p class="mt-2">
-                Les modifications apportées au prompt sont reflétées dans les
-                narratives générés.
-              </p>
-            </div>
-          {/if}
-        </div>
-      {/if}
+      <!-- Section d'affichage du prompt supprimée -->
     </div>
   {:else}
     <div class="py-8 text-center text-gray-500">

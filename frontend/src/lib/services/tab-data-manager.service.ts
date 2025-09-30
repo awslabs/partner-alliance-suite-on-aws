@@ -106,8 +106,16 @@ export class TabDataManager {
         return null;
       }
       
+      // Pour les erreurs CORS ou réseau, retourner null au lieu de throw pour éviter de casser l'UI
+      if (error && typeof error === 'object' && 'code' in error && 
+          (error.code === 'ERR_NETWORK' || error.code === 'NETWORK_ERROR')) {
+        logger.warn("Erreur réseau lors de la récupération des données matrix - probablement CORS");
+        return null;
+      }
+      
       this.handleError(error, businessPlanId, 'matrix');
-      throw error;
+      // Retourner null au lieu de throw pour éviter de casser l'interface
+      return null;
     }
   }
 
@@ -154,8 +162,16 @@ export class TabDataManager {
         return null;
       }
       
+      // Pour les erreurs CORS ou réseau, retourner null au lieu de throw
+      if (error && typeof error === 'object' && 'code' in error && 
+          (error.code === 'ERR_NETWORK' || error.code === 'NETWORK_ERROR')) {
+        logger.warn("Erreur réseau lors de la récupération des données roadmap - probablement CORS");
+        return null;
+      }
+      
       this.handleError(error, businessPlanId, 'roadmap');
-      throw error;
+      // Retourner null au lieu de throw pour éviter de casser l'interface
+      return null;
     }
   }
 

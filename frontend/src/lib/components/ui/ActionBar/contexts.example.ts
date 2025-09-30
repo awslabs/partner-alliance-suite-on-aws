@@ -186,8 +186,8 @@ export function getSwotActions(context: 'edit' | 'advanced-edit', businessPlanId
 export function createReactiveActions(loadingStates: any = {}, disabledStates: any = {}): any {
 	// Exemple d'utilisation avec des stores Svelte
 	return createDetailActions(
-		() => console.log('Back'),
-		() => console.log('Edit'),
+		() => { /* Back action */ },
+		() => { /* Edit action */ },
 		() => console.log('Delete'),
 		{
 			deleteLoading: loadingStates.delete || false,

@@ -481,7 +481,7 @@ export class NarrativeService {
     
     const cacheKey = this.getCacheKey(sourceType, sourceId);
     this.narrativeCache.delete(cacheKey);
-    console.debug('🗑️ Cache invalidé pour:', cacheKey);
+    logger.debug('Cache invalidé pour:', { cacheKey });
   }
   
   /**

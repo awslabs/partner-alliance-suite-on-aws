@@ -3,43 +3,29 @@
   import { page } from "$app/stores";
   import { goto } from "$app/navigation";
 
-  import { NarrativeBlock } from "$lib/components/narrative";
   import {
     businessPlanStore,
     currentBusinessPlan,
     isLoading,
     businessPlanError,
   } from "$lib/stores/business-plan";
-  // tabNavigationStore supprimé - plus nécessaire avec les routes dédiées
-
-  import { useBreadcrumb } from "$lib/hooks/useNavigation";
+  import { NarrativeBlock } from "$lib/components/narrative";
   import Icon from "$lib/components/ui/Icon.svelte";
   import PageHeader from "$lib/components/ui/PageHeader.svelte";
   import { createDetailActions } from "$lib/components/ui/ActionBar/contexts";
+  import BusinessPlanNavigation from "$lib/components/domains/business-plan/BusinessPlanNavigation.svelte";
   import { logger } from "$lib/utils/logger";
   import { _ } from "$lib/i18n";
-  import BusinessPlanNavigation from "$lib/components/domains/business-plan/BusinessPlanNavigation.svelte";
 
   // Get the business plan ID from the URL
   $: businessPlanId = $page.params.id;
 
-  // Declare variables first
-  let breadcrumbItems: any[] = [];
-
-  // Navigation hooks
-  $: ({ breadcrumbItems } = useBreadcrumb(
-    $currentBusinessPlan?.title || "",
-    "swot", // Utiliser un type valide temporairement
-  ));
-
-  // State for action loading
-  let deleteLoading: boolean = false;
+  // State management
+  let deleteLoading = false;
+  let narrativeActions: any[] = [];
 
   onMount(() => {
     if (businessPlanId) {
-      // Plus besoin d'initialiser le store - la route dédiée gère l'état
-
-      // Charger les données du business plan
       businessPlanStore.loadBusinessPlan(businessPlanId);
     }
   });
@@ -57,9 +43,7 @@
   const handleDelete = async () => {
     if (!$currentBusinessPlan || deleteLoading) return;
 
-    const confirmed = confirm(
-      $_("domains.businessPlan.messages.deleteConfirm"),
-    );
+    const confirmed = confirm($_("domains.businessPlan.messages.deleteConfirm"));
 
     if (confirmed) {
       deleteLoading = true;
@@ -75,30 +59,23 @@
     }
   };
 
-  // Action handlers for PageHeader
-  const handleBack = () => {
-    goto("/dashboard/business-plan");
-  };
 
-  const handleEdit = () => {
-    if ($currentBusinessPlan) {
-      goto(`/dashboard/business-plan/${$currentBusinessPlan.id}/edit`);
-    }
-  };
 
-  // Create actions for PageHeader
-  $: headerActions = $currentBusinessPlan
-    ? createDetailActions(handleBack, handleEdit, handleDelete, {
-        deleteLoading,
-      })
-    : [];
+  // Breadcrumb configuration
+  $: breadcrumbItems = [
+    { label: $_("navigation.breadcrumbs.dashboard"), href: "/dashboard" },
+    { label: $_("domains.businessPlan.title"), href: "/dashboard/business-plan" },
+    {
+      label: $currentBusinessPlan ? $currentBusinessPlan.title : $_("navigation.breadcrumbs.detail"),
+      href: $currentBusinessPlan ? `/dashboard/business-plan/${$currentBusinessPlan.id}` : undefined,
+    },
+    { label: $_("domains.narratives.title") },
+  ];
 </script>
 
 <svelte:head>
   <title>
-    Narratives - {$currentBusinessPlan
-      ? $currentBusinessPlan.title
-      : $_("domains.businessPlan.title")} - Partner Alliance Suite on AWS
+    Narratives - {$currentBusinessPlan ? $currentBusinessPlan.title : $_("domains.businessPlan.title")} - Partner Alliance Suite on AWS
   </title>
 </svelte:head>
 
@@ -116,122 +93,95 @@
       <h3 class="font-bold">{$_("common.messages.serverError")}</h3>
       <div class="text-xs">{$businessPlanError}</div>
     </div>
-    <div class="mt-4">
-      <button
-        class="btn btn-sm btn-outline"
-        on:click={() => goto("/dashboard/business-plan")}
-        aria-label="Action"
-      >
-        <Icon name="arrow-left" size="sm" />
-        {$_("common.actions.back")}
-      </button>
-    </div>
   </div>
 {:else if $currentBusinessPlan}
-  <!-- Header with standardized ActionBar -->
   <PageHeader
-    title={$currentBusinessPlan.title}
-    subtitle={`Narratives Stratégiques • Date: ${formatDate($currentBusinessPlan.date)}`}
-    actions={headerActions}
+    title={$currentBusinessPlan ? $currentBusinessPlan.title : $_("domains.businessPlan.title")}
+    subtitle={$currentBusinessPlan ? `Narratives • Date: ${formatDate($currentBusinessPlan.date)}` : undefined}
+    actions={narrativeActions}
     {breadcrumbItems}
   />
 
   <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-    <!-- Navigation entre les sections -->
-    <BusinessPlanNavigation 
-      businessPlanId={businessPlanId} 
-      activeSection="narratives" 
-      businessPlan={$currentBusinessPlan}
-    />
+    <BusinessPlanNavigation {businessPlanId} activeSection="narratives" businessPlan={$currentBusinessPlan} />
 
-    <!-- Narrative Section -->
     <div class="mt-8">
-      {#if canGenerateNarrative}
-        <NarrativeBlock
-          sourceType="business-plan"
-          sourceId={$currentBusinessPlan.id}
-          sourceName={$currentBusinessPlan.title}
-          onNarrativeGenerated={(narrative: any) => {
-            logger.debug($_("domains.businessPlan.messages.narrativeGenerated"), {
-              narrative,
-            });
-          }}
-        />
-      {:else}
-        <div class="card bg-base-100 shadow">
-          <div class="card-body">
-            <div class="flex items-center justify-between mb-4">
-              <div>
-                <h2 class="text-xl font-semibold flex items-center">
-                  <Icon name="document" size="md" className="mr-2" />
-                  Narrative Stratégique
-                </h2>
-                <p class="text-base-content/70 text-sm mt-1">
-                  Document de synthèse généré à partir de vos analyses
-                </p>
-              </div>
-            </div>
-
-            <div class="hero min-h-48">
+          {#if canGenerateNarrative}
+            <NarrativeBlock
+              sourceType="business-plan"
+              sourceId={businessPlanId}
+              sourceName={$currentBusinessPlan.title}
+              onActionsChange={(actions) => narrativeActions = actions}
+            />
+          {:else}
+            <div class="hero min-h-64">
               <div class="hero-content text-center">
                 <div class="max-w-md">
-                  <Icon
-                    name="document"
-                    size="xl"
-                    className="mx-auto text-base-content/30 mb-4"
-                  />
-                  <h4 class="text-lg font-bold">Narrative non disponible</h4>
-                  <div
-                    class="alert bg-gray-50 border-gray-200 text-gray-700 mt-4 mb-4"
-                  >
-                    <Icon name="lightbulb" size="sm" />
-                    <div class="text-sm">
-                      <strong
-                        >J'ai besoin de plus de données pour générer un narrative
-                        de qualité !</strong
-                      >
-                      <ul class="list-disc list-inside mt-2">
-                        {#if !$currentBusinessPlan?.hasSwot}<li>
-                            Analyse SWOT
-                          </li>{/if}
-                        {#if !$currentBusinessPlan?.hasMatrix}<li>
-                            Matrice de Solutions
-                          </li>{/if}
-                        {#if !$currentBusinessPlan?.hasRoadmap}<li>
-                            Roadmap
-                          </li>{/if}
-                      </ul>
+                  <Icon name="document-text" size="xl" className="mx-auto text-base-content/30 mb-4" />
+                  <h4 class="text-lg font-bold">Narratives non disponibles</h4>
+                  <p class="py-4 text-base-content/70 text-sm">
+                    Pour générer des narratives, vous devez d'abord compléter :
+                  </p>
+                  
+                  <div class="text-left space-y-2 mb-6">
+                    <div class="flex items-center gap-2">
+                      <Icon 
+                        name={$currentBusinessPlan.hasSwot ? "check-circle" : "x-circle"} 
+                        size="sm" 
+                        className={$currentBusinessPlan.hasSwot ? "text-success" : "text-error"} 
+                      />
+                      <span class={$currentBusinessPlan.hasSwot ? "text-success" : "text-base-content"}>
+                        Analyse SWOT
+                      </span>
+                    </div>
+                    
+                    <div class="flex items-center gap-2">
+                      <Icon 
+                        name={$currentBusinessPlan.hasMatrix ? "check-circle" : "x-circle"} 
+                        size="sm" 
+                        className={$currentBusinessPlan.hasMatrix ? "text-success" : "text-error"} 
+                      />
+                      <span class={$currentBusinessPlan.hasMatrix ? "text-success" : "text-base-content"}>
+                        Matrice de solutions
+                      </span>
+                    </div>
+                    
+                    <div class="flex items-center gap-2">
+                      <Icon 
+                        name={$currentBusinessPlan.hasRoadmap ? "check-circle" : "x-circle"} 
+                        size="sm" 
+                        className={$currentBusinessPlan.hasRoadmap ? "text-success" : "text-error"} 
+                      />
+                      <span class={$currentBusinessPlan.hasRoadmap ? "text-success" : "text-base-content"}>
+                        Roadmap
+                      </span>
                     </div>
                   </div>
-                  <p class="py-4 text-base-content/70 text-sm">
-                    Complétez d'abord tous les éléments requis pour accéder aux
-                    fonctionnalités de narrative.
-                  </p>
+
                   <div class="flex gap-2 justify-center">
-                    {#if !$currentBusinessPlan?.hasSwot}
+                    {#if !$currentBusinessPlan.hasSwot}
                       <button 
-                        class="btn btn-sm btn-primary"
+                        class="btn btn-sm btn-outline" 
                         on:click={() => goto(`/dashboard/business-plan/${businessPlanId}/swot`)}
                       >
-                        <Icon name="plus" size="sm" />
                         Créer SWOT
                       </button>
                     {/if}
-                    {#if !$currentBusinessPlan?.hasMatrix}
+                    
+                    {#if !$currentBusinessPlan.hasMatrix}
                       <button 
-                        class="btn btn-sm btn-secondary"
+                        class="btn btn-sm btn-outline" 
                         on:click={() => goto(`/dashboard/business-plan/${businessPlanId}/matrix`)}
                       >
-                        <Icon name="plus" size="sm" />
-                        Créer Matrix
+                        Créer Matrice
                       </button>
                     {/if}
-                    {#if !$currentBusinessPlan?.hasRoadmap}
+                    
+                    {#if !$currentBusinessPlan.hasRoadmap}
                       <button 
-                        class="btn btn-sm btn-accent"
+                        class="btn btn-sm btn-outline" 
                         on:click={() => goto(`/dashboard/business-plan/${businessPlanId}/roadmap`)}
                       >
-                        <Icon name="plus" size="sm" />
                         Créer Roadmap
                       </button>
                     {/if}
@@ -239,9 +189,7 @@
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      {/if}
+          {/if}
     </div>
   </main>
 {:else}
@@ -249,19 +197,7 @@
     <Icon name="error" size="lg" />
     <div>
       <h3 class="font-bold">{$_("common.states.notFound")}</h3>
-      <div class="text-xs">
-        Le Business Plan demandé n'existe pas ou a été supprimé.
-      </div>
-    </div>
-    <div class="mt-4">
-      <button
-        class="btn btn-sm btn-outline"
-        on:click={() => goto("/dashboard/business-plan")}
-        aria-label="Action"
-      >
-        <Icon name="arrow-left" size="sm" />
-        {$_("common.actions.back")}
-      </button>
+      <div class="text-xs">Le Business Plan demandé n'existe pas ou a été supprimé.</div>
     </div>
   </div>
 {/if}

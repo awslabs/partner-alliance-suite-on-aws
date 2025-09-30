@@ -2,7 +2,7 @@
   import { createEventDispatcher } from 'svelte';
   import type { RoadmapConfig } from '$lib/types/solution-matrix';
   import type { EnrichedError } from '$lib/services/error-handler.service';
-  // import RoadmapView from '$lib/components/roadmap/RoadmapView.svelte';
+  import RoadmapView from '$lib/components/roadmap/RoadmapView.svelte';
   import LoadingSpinner from '$lib/components/ui/LoadingSpinner.svelte';
   import EnhancedErrorAlert from '$lib/components/common/EnhancedErrorAlert.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
@@ -142,7 +142,7 @@
       }
     : error;
 
-  // Debug logs removed
+  // Debug logs (commented out for production)
 
   // Helper functions to generate quarter options and years
   function generateQuarterOptions(startQuarter: string, endQuarter: string): string[] {
@@ -233,12 +233,14 @@
       {/if}
     </div>
     
-    <!-- RoadmapView component temporarily disabled due to compilation issues -->
-    <div class="p-4 text-center text-gray-500">
-      <p>Roadmap display temporarily unavailable</p>
-      <p class="text-sm">Period: {roadmap.startQuarter} - {roadmap.endQuarter}</p>
-      <p class="text-sm">Quarters: {quarterOptions.length} quarters</p>
-    </div>
+    <!-- RoadmapView component -->
+    <RoadmapView 
+      {roadmap} 
+      readonly={true} 
+      {quarterOptions} 
+      {years} 
+      {quartersByYear} 
+    />
   </div>
 {:else}
   <div class="hero min-h-64">
@@ -249,6 +251,9 @@
         <p class="py-4 text-base-content/70 text-sm">
           Créez votre roadmap pour planifier les initiatives dans le temps et organiser vos chantiers.
         </p>
+        <div class="text-xs text-base-content/50 mt-2">
+          <p>💡 Si vous avez des problèmes de chargement, vérifiez que l'API backend est accessible.</p>
+        </div>
         <button class="btn btn-primary" on:click={handleCreate} aria-label="Créer une roadmap">
           <Icon name="plus" size="sm" />
           Créer une roadmap
