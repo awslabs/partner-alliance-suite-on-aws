@@ -121,7 +121,7 @@
   };
 
   // Fonction de sauvegarde manuelle (appelée uniquement par les actions utilisateur)
-  const triggerSave = () => {
+  export const triggerSave = () => {
     if (readonly) return;
     dispatch("save", swot);
   };
@@ -173,7 +173,7 @@
       key: "strengths" as SwotCategory,
       title: $_("domains.swot.categories.strengths"),
       subtitle: "Strengths",
-      description: "Facteurs internes positifs",
+      description: $_("domains.swot.descriptions.strengths"),
       icon: "plus-circle",
       color: "text-green-700",
       bgColor: "bg-green-50/50",
@@ -186,7 +186,7 @@
       key: "weaknesses" as SwotCategory,
       title: $_("domains.swot.categories.weaknesses"),
       subtitle: "Weaknesses",
-      description: $_("domains.swot.categories.weaknesses"),
+      description: $_("domains.swot.descriptions.weaknesses"),
       icon: "minus-circle",
       color: "text-red-700",
       bgColor: "bg-red-50/50",
@@ -199,7 +199,7 @@
       key: "opportunities" as SwotCategory,
       title: $_("domains.swot.categories.opportunities"),
       subtitle: "Opportunities",
-      description: "Facteurs externes positifs",
+      description: $_("domains.swot.descriptions.opportunities"),
       icon: "arrow-trending-up",
       color: "text-blue-700",
       bgColor: "bg-blue-50/50",
@@ -212,7 +212,7 @@
       key: "threats" as SwotCategory,
       title: $_("domains.swot.categories.threats"),
       subtitle: "Threats",
-      description: $_("domains.swot.categories.threats"),
+      description: $_("domains.swot.descriptions.threats"),
       icon: "error",
       color: "text-orange-700",
       bgColor: "bg-orange-50/50",
@@ -337,25 +337,25 @@
               </p>
               <ul class="list-disc list-inside space-y-1 text-gray-700">
                 {#if category.key === "strengths"}
-                  <li>Compétences uniques de l'équipe</li>
-                  <li>Ressources financières disponibles</li>
-                  <li>Avantages technologiques</li>
-                  <li>Réputation et marque forte</li>
+                  <li>{$_("domains.swot.examples.strengths.uniqueSkills")}</li>
+                  <li>{$_("domains.swot.examples.strengths.financialResources")}</li>
+                  <li>{$_("domains.swot.examples.strengths.techAdvantages")}</li>
+                  <li>{$_("domains.swot.examples.strengths.strongBrand")}</li>
                 {:else if category.key === "weaknesses"}
-                  <li>Manque de ressources ou compétences</li>
-                  <li>Processus inefficaces</li>
-                  <li>Positionnement peu clair</li>
-                  <li>Dépendance à des fournisseurs</li>
+                  <li>{$_("domains.swot.examples.weaknesses.lackResources")}</li>
+                  <li>{$_("domains.swot.examples.weaknesses.inefficientProcesses")}</li>
+                  <li>{$_("domains.swot.examples.weaknesses.unclearPositioning")}</li>
+                  <li>{$_("domains.swot.examples.weaknesses.supplierDependency")}</li>
                 {:else if category.key === "opportunities"}
-                  <li>Évolution des besoins clients</li>
-                  <li>Nouvelles technologies émergentes</li>
-                  <li>Changements réglementaires favorables</li>
-                  <li>Partenariats stratégiques possibles</li>
+                  <li>{$_("domains.swot.examples.opportunities.clientNeeds")}</li>
+                  <li>{$_("domains.swot.examples.opportunities.emergingTech")}</li>
+                  <li>{$_("domains.swot.examples.opportunities.regulatoryChanges")}</li>
+                  <li>{$_("domains.swot.examples.opportunities.strategicPartnerships")}</li>
                 {:else if category.key === "threats"}
-                  <li>Concurrence accrue</li>
-                  <li>Évolution défavorable du marché</li>
-                  <li>Risques économiques ou politiques</li>
-                  <li>Changements technologiques disruptifs</li>
+                  <li>{$_("domains.swot.examples.threats.increasedCompetition")}</li>
+                  <li>{$_("domains.swot.examples.threats.marketEvolution")}</li>
+                  <li>{$_("domains.swot.examples.threats.economicRisks")}</li>
+                  <li>{$_("domains.swot.examples.threats.disruptiveTech")}</li>
                 {/if}
               </ul>
             </div>
