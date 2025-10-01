@@ -2,24 +2,24 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult, Context } from 'aws-lambda
 import {
   SolutionMatrix,
   VotingData
-} from '../../shared/types/index';
+} from '../../../shared/types/index';
 import {
   successResponse,
   errorResponse,
   corsResponse,
   methodNotAllowedResponse
-} from '../../shared/utils/response.utils';
+} from '../../../shared/utils/response.utils';
 import {
   withErrorHandling,
   getPathParameter,
   generateTimestamp,
   logInfo,
   logError
-} from '../../shared/utils/error.utils';
+} from '../../../shared/utils/error.utils';
 import {
   ValidationError
-} from '../../shared/types';
-import { createRepository } from '../../shared/infrastructure/dynamodb-client';
+} from '../../../shared/types';
+import { createRepository } from '../../../shared/infrastructure/dynamodb-client';
 
 // Repository DynamoDB pour Solution Matrix
 const repository = createRepository<SolutionMatrix>(process.env.SOLUTION_MATRIX_TABLE_NAME!);

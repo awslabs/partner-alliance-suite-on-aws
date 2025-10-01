@@ -308,20 +308,9 @@
   const handleRoadmapEdit = async () => {
     if (!roadmapData) return;
 
-    // La roadmap est liée à une matrice, nous devons trouver l'ID de la matrice
-    if (matrixData) {
-      // Créer le contexte de navigation pour revenir au business plan
-      const context = NavigationContextService.createContext(
-        businessPlan.id,
-        "roadmap",
-      );
-      const editUrl = `/dashboard/matrix/${matrixData.id}/roadmap/edit?returnTo=business-plan&businessPlanId=${businessPlan.id}&tab=roadmap`;
-
-      // Naviguer vers l'édition de roadmap avec contexte
-      await goto(editUrl);
-    } else {
-      alert($_('domains.solutionMatrix.errors.matrixNotFound'));
-    }
+    // Naviguer vers l'édition de roadmap du business plan
+    const editUrl = `/dashboard/business-plan/${businessPlan.id}/roadmap/edit`;
+    await goto(editUrl);
   };
 
   const handleRoadmapRefresh = () => {

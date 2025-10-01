@@ -97,7 +97,7 @@
   // Fonctions pour les actions roadmap
   const handleCreateRoadmap = () => {
     if (businessPlanId) {
-      goto(`/dashboard/matrix/${businessPlanId}/roadmap/create?returnTo=business-plan&tab=roadmap`);
+      goto(`/dashboard/business-plan/${businessPlanId}/roadmap/edit`);
     }
   };
 

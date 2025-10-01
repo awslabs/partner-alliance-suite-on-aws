@@ -221,7 +221,7 @@ export class ApiStack extends cdk.Stack {
     // Lambda Function pour Solution Matrix Voting
     this.solutionMatrixVotingFunction = new lambda.Function(this, 'SolutionMatrixVotingFunction', {
       runtime: lambda.Runtime.NODEJS_18_X,
-      handler: 'domains/solution-matrix/voting-handler.handler',
+      handler: 'domains/solution-matrix/handlers/voting-handler.handler',
       code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
       functionName: 'solution-matrix-voting',
       environment: {

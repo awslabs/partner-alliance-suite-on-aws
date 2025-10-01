@@ -59,13 +59,13 @@
 
   const handleCreateMatrix = () => {
     if (businessPlanId) {
-      goto(`/dashboard/matrix/create?businessPlanId=${businessPlanId}&returnTo=business-plan&tab=matrix`);
+      goto(`/dashboard/business-plan/${businessPlanId}/matrix/edit`);
     }
   };
 
   const handleEditMatrix = () => {
     if (matrix) {
-      goto(`/dashboard/matrix/${matrix.id}/edit?returnTo=business-plan&tab=matrix`);
+      goto(`/dashboard/business-plan/${businessPlanId}/matrix/edit`);
     }
   };
 
