@@ -178,8 +178,8 @@
       </div>
     {:else}
       <!-- Table des Business Plans -->
-      <div class="overflow-x-auto">
-        <table class="table table-zebra">
+      <div class="w-full">
+        <table class="table table-zebra w-full">
           <thead>
             <tr>
               <th>{$_("domains.businessPlan.fields.title")}</th>
