@@ -100,7 +100,7 @@
     const handleCreateSwot = () => {
         if (businessPlanId) {
             goto(
-                `/dashboard/swot/create?businessPlanId=${businessPlanId}&returnTo=business-plan&tab=swot`,
+                `/dashboard/business-plan/${businessPlanId}/swot/edit?returnTo=business-plan&tab=swot`,
             );
         }
     };
@@ -108,7 +108,7 @@
     const handleEditSwot = () => {
         if (businessPlanId && swotItems.length > 0) {
             goto(
-                `/dashboard/swot/${swotItems[0].businessPlanId}/edit?returnTo=business-plan&tab=swot`,
+                `/dashboard/business-plan/${businessPlanId}/swot/edit?returnTo=business-plan&tab=swot`,
             );
         }
     };
