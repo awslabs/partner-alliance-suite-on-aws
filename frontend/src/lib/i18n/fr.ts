@@ -2628,4 +2628,6 @@ export const frTranslations = {
     "common.errors.serverError.description": "Une erreur interne du serveur s'est produite.",
     "common.errors.generic.title": "Une erreur est survenue",
     "common.errors.generic.description": "Une erreur inattendue s'est produite.",
+    "common.messages.autoSave": "Sauvegarde automatique",
+    "domains.swot.instructions": "Cliquez dans un quadrant pour ajouter un élément. Cliquez sur un post-it pour l'éditer.",
 };

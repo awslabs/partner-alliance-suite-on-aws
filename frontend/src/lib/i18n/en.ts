@@ -2631,4 +2631,6 @@ export const enTranslations = {
     "common.errors.serverError.description": "An internal server error occurred.",
     "common.errors.generic.title": "An error occurred",
     "common.errors.generic.description": "An unexpected error occurred.",
+    "common.messages.autoSave": "Auto-save",
+    "domains.swot.instructions": "Click in a quadrant to add an element. Click on a post-it to edit it.",
 };

@@ -2,14 +2,12 @@
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
-  import { browser } from '$app/environment';
   import { SwotEditor } from '$lib/components/swot';
   import Icon from '$lib/components/ui/Icon.svelte';
   import PageHeader from '$lib/components/ui/PageHeader.svelte';
   import { createSwotActions } from '$lib/components/ui/ActionBar/contexts';
-  import { NavigationService } from '$lib/services/navigation.service';
   import { SwotService } from '$lib/services/swot.service';
-  import { SwotExportService } from '$lib/services/swot-export.service';
+
   import type { SwotData } from '$lib/types/swot.types';
   import { useBusinessPlanNavigation, useBreadcrumb } from '$lib/hooks/useNavigation';
   import { 
@@ -25,7 +23,7 @@
   $: businessPlanId = $page.params.id;
   
   // Navigation hooks
-  const { contextParams, handleSaveAndReturn, handleCancelAndReturn } = useBusinessPlanNavigation();
+  const { contextParams, handleCancelAndReturn } = useBusinessPlanNavigation();
   $: returnTab = ($contextParams.returnTab as 'swot' | 'matrix' | 'roadmap') || 'swot';
   $: returnUrl = $contextParams.returnUrl || `/dashboard/business-plan/${businessPlanId}/${returnTab}`;
 
@@ -35,30 +33,7 @@
   // Breadcrumb hook
   $: ({ breadcrumbItems } = useBreadcrumb($currentBusinessPlan?.title || '', 'swot'));
 
-  // État pour l'export
-  let exportLoading: boolean = false;
 
-  // Fonction d'export PPTX
-  const handleExportPPTX = async () => {
-    if (!businessPlanId || !$currentBusinessPlan) return;
-
-    try {
-      exportLoading = true;
-      await SwotExportService.exportToPptx(
-        $currentBusinessPlan!,
-        swotItems,
-        {
-          customTitle: $currentBusinessPlan.title,
-          includeActionPlans: true
-        }
-      );
-    } catch (error: any) {
-      logger.error("Erreur lors de l'export PPTX:", error);
-      alert("Erreur lors de l'export PPTX: " + error.message);
-    } finally {
-      exportLoading = false;
-    }
-  };
 
   // Actions pour l'édition avancée avec sauvegarde automatique + export
   $: actions = createSwotActions(
@@ -71,17 +46,8 @@
     }
   );
 
-  // Actions supplémentaires pour l'export
-  $: extraActions = [
-    {
-      icon: 'download',
-      tooltip: 'Exporter PPTX',
-      onClick: handleExportPPTX,
-      loading: exportLoading,
-      colorClass: 'text-blue-500',
-      hoverClass: 'hover:bg-blue-50 hover:text-blue-600'
-    }
-  ];
+  // Pas d'actions supplémentaires en mode édition
+  $: extraActions = [];
 
   // SWOT data
   let swotItems: SwotItem[] = [];
@@ -205,39 +171,16 @@
     }
   };
 
-  const handleSave = async () => {
-    // Sauvegarder et rediriger vers la page du Business Plan avec le bon onglet
-    await handleSaveAndReturn();
-  };
+
 
   const handleCancel = async () => {
     // Annuler et rediriger vers la page du Business Plan
     await handleCancelAndReturn(returnUrl);
   };
 
-  // Export event handlers
-  const handleExportStart = () => {
-    logger.debug($_('common.actions.export'));
-  };
-
-  const handleExportSuccess = () => {
-    logger.debug($_('domains.swot.messages.exportSuccess'));
-  };
-
-  const handleExportError = (event: CustomEvent<{ error: string }>) => {
-    logger.error("Erreur export PowerPoint:", event.detail.error);
-    swotError = event.detail.error;
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('fr-FR');
-  };
 
 
 
-  // Auto-generated variable declarations to fix TypeScript errors
-  let loading: boolean = false;
-  let error: string | null = null;
 
 </script>
 
@@ -304,10 +247,10 @@
             <div>
               <h2 class="text-xl font-semibold flex items-center">
                 <Icon name="chart-bar" size="md" className="mr-2" />
-                Analyse SWOT
+                {$_('domains.swot.title')}
               </h2>
               <p class="text-base-content/70 text-sm mt-1">
-                Cliquez dans un quadrant pour ajouter un élément. Cliquez sur un post-it pour l'éditer.
+                {$_('domains.swot.instructions')}
               </p>
             </div>
             
@@ -323,9 +266,6 @@
             on:itemCreate={handleSwotItemCreate}
             on:itemUpdate={handleSwotItemUpdate}
             on:itemDelete={handleSwotItemDelete}
-            on:exportStart={handleExportStart}
-            on:exportSuccess={handleExportSuccess}
-            on:exportError={handleExportError}
           />
         </div>
       </div>
