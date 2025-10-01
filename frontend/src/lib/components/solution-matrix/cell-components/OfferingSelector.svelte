@@ -1,6 +1,7 @@
 <script lang="ts">
   import { createEventDispatcher } from "svelte";
   import type { PackagedOffering } from "$lib/types/domains.types";
+  import { _ } from "$lib/i18n";
 
   export let availableOfferings: PackagedOffering[] = [];
   export let loading = false;
@@ -13,7 +14,7 @@
 
 <div class="flex flex-col gap-3">
   <h4 class="text-sm font-medium text-gray-700">
-    Sélectionner une offre packagée :
+    {$_('domains.solutionMatrix.form.selectPackagedOffering')}
   </h4>
 
   {#if loading}
@@ -37,7 +38,7 @@
     </div>
   {:else}
     <div class="text-center py-4 text-gray-500 text-sm">
-      Aucune offre disponible
+      {$_('common.states.noOfferingAvailable')}
     </div>
   {/if}
 
@@ -47,7 +48,7 @@
       on:click={() => dispatch('cancel')}
       class="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors"
     >
-      Fermer
+      {$_('common.actions.close')}
     </button>
   </div>
 </div>

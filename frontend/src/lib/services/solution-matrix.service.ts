@@ -246,12 +246,12 @@ export class SolutionMatrixService {
         }
         // Erreurs CORS ou réseau - logger et retourner null
         if ('code' in error && (error.code === 'ERR_NETWORK' || error.code === 'NETWORK_ERROR')) {
-          logger.warn('API non accessible pour récupération matrice (probablement CORS)', { error });
+          console.warn('API non accessible pour récupération matrice (probablement CORS)', { error });
           return null;
         }
       }
       // Pour les autres erreurs, logger et retourner null
-      logger.warn('Erreur lors de la récupération matrice', { error });
+      console.warn('Erreur lors de la récupération matrice', { error });
       return null;
     }
   }

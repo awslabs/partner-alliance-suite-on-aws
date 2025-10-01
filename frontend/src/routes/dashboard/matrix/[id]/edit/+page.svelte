@@ -122,7 +122,7 @@
   $: actions = [
     {
       type: 'cancel' as const,
-      tooltip: translate('common.actions.cancel'),
+      tooltip: $_('common.actions.cancel'),
       onClick: handleMatrixCancel,
       disabled: loading,
       ariaLabel: $_("domains.dashboard.form.annulerLesModifications"),
@@ -130,11 +130,11 @@
     },
     {
       type: 'save' as const,
-      tooltip: translate('common.actions.save'),
+      tooltip: $_('common.actions.save'),
       onClick: handleSave,
       disabled: false,
       loading: loading,
-      ariaLabel: translate('actions.sauvegarderLaMatrice'),
+      ariaLabel: $_('actions.sauvegarderLaMatrice'),
       testId: 'matrix-save-action'
     }
   ] as ActionConfig[];
@@ -150,19 +150,19 @@
 {#if $currentMatrix}
   <PageHeader 
     title={returnContext ? $_("domains.dashboard.form.modifierLaMatriceDuBusines") : `Modifier ${$currentMatrix.name}`}
-    subtitle={returnContext ? translate('domains.modificationDansLeContexteDuBusinessPlan') : $_("domains.dashboard.form.ditionAvecSauvegardeManuell")}
+    subtitle={returnContext ? $_('common.domains.modificationDansLeContexteDuBusinessPlan') : undefined}
     {actions}
     breadcrumbItems={returnContext ? [
       { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
-      { label: translate('navigation.plan.businessPlans'), href: '/dashboard/business-plan' },
+      { label: $_('navigation.plan.businessPlans'), href: '/dashboard/business-plan' },
       { label: businessPlanName, href: `/dashboard/business-plan/${returnContext.businessPlanId}` },
-      { label: translate('navigation.plan.matrix'), href: `/dashboard/business-plan/${returnContext.businessPlanId}/matrix` },
-      { label: translate('common.actions.edit') }
+      { label: $_('navigation.plan.matrix'), href: `/dashboard/business-plan/${returnContext.businessPlanId}/matrix` },
+      { label: $_('common.actions.edit') }
     ] : [
       { label: $_('navigation.breadcrumbs.dashboard'), href: '/dashboard' },
-      { label: translate('domains.matricesDeSolutions'), href: '/dashboard/matrix' },
+      { label: $_('common.domains.matricesDeSolutions'), href: '/dashboard/matrix' },
       { label: $currentMatrix.name, href: `/dashboard/matrix/${$currentMatrix.id}` },
-      { label: translate('navigation.breadcrumbs.edit') }
+      { label: $_('navigation.breadcrumbs.edit') }
     ]}
   />
 {/if}
@@ -179,18 +179,18 @@
         <div class="alert alert-error">
           <Icon name="exclamation-triangle" size="md" />
           <div>
-            <h3 class="font-bold">Erreur de chargement</h3>
+            <h3 class="font-bold">{$_('common.states.loadingError')}</h3>
             <p>{$matrixError}</p>
           </div>
         </div>
         <div class="flex justify-center gap-4 mt-6">
           <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')} aria-label="Action">
             <Icon name="arrow-left" size="sm" />
-            Retour à la liste
+            {$_('common.actions.backToList')}
           </button>
           <button class="btn btn-outline" on:click={() => solutionMatrixStore.loadMatrix(matrixId)} aria-label="Action">
             <Icon name="arrow-clockwise" size="sm" />
-            Réessayer
+            {$_('common.actions.retry')}
           </button>
         </div>
       </div>
@@ -200,7 +200,7 @@
           <div class="alert alert-error">
             <Icon name="exclamation-triangle" size="md" />
             <div>
-              <h3 class="font-bold">{translate('common.states.error')}</h3>
+              <h3 class="font-bold">{$_('common.states.error')}</h3>
               <p>{error}</p>
             </div>
           </div>
@@ -209,19 +209,19 @@
         <!-- Formulaire d'édition des informations de base -->
         <div class="card bg-base-100">
           <div class="card-body">
-            <h2 class="card-title text-xl mb-6">Informations générales</h2>
+            <h2 class="card-title text-xl mb-6">{$_('common.sections.generalInformation')}</h2>
 
             <div class="space-y-6">
               <div class="form-control">
                 <label class="label" for="matrix-name">
-                  <span class="label-text font-medium"></span>
+                  <span class="label-text font-medium">{$_('common.form.labels.name')}</span>
                 </label>
                 <input
                   id="matrix-name"
                   type="text"
                   bind:value={localName}
                   class="input input-bordered w-full"
-                  placeholder={translate('domains.nomDeLaMatrice')}
+                  placeholder={$_('common.domains.nomDeLaMatrice')}
                   on:input={() => {
                     solutionMatrixStore.markAsDirty();
                   }}
@@ -230,13 +230,13 @@
 
               <div class="form-control">
                 <label class="label" for="matrix-description">
-                  <span class="label-text font-medium"></span>
+                  <span class="label-text font-medium">{$_('common.form.labels.description')}</span>
                 </label>
                 <textarea
                   id="matrix-description"
                   bind:value={localDescription}
                   class="textarea textarea-bordered w-full"
-                  placeholder={translate('domains.descriptionDeLaMatrice')}
+                  placeholder={$_('common.domains.descriptionDeLaMatrice')}
                   rows="3"
                   on:input={() => {
                     solutionMatrixStore.markAsDirty();
@@ -246,7 +246,7 @@
 
               <div class="form-control">
                 <label class="label" for="matrix-status">
-                  <span class="label-text font-medium"></span>
+                  <span class="label-text font-medium">{$_('common.form.labels.status')}</span>
                 </label>
                 <select
                   id="matrix-status"
@@ -256,9 +256,9 @@
                     solutionMatrixStore.markAsDirty();
                   }}
                 >
-                  <option value="draft"></option>
-                  <option value="published"></option>
-                  <option value="archived"></option>
+                  <option value="draft">{$_('common.states.draft')}</option>
+                  <option value="published">{$_('common.states.published')}</option>
+                  <option value="archived">{$_('common.states.archived')}</option>
                 </select>
               </div>
             </div>
@@ -279,7 +279,7 @@
           <div class="mt-4">
             <button class="btn btn-outline" on:click={() => goto('/dashboard/matrix')} aria-label="Action">
               <Icon name="arrow-left" size="sm" />
-              Retour à la liste
+              {$_('common.actions.backToList')}
             </button>
           </div>
         </div>

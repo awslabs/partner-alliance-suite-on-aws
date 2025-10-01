@@ -29,7 +29,7 @@
                 class="p-1 text-yellow-700 hover:bg-yellow-200 rounded transition-colors"
                 on:click|stopPropagation={() => dispatch('editText', textItem)}
                 title={translate('common.actions.edit')}
-                aria-label={translate('actions.modifierLeTexte')}
+                aria-label={$_('common.actions.modifierLeTexte')}
               >
                 <Icon name="edit" size="xs" />
               </button>
@@ -37,7 +37,7 @@
                 class="p-1 text-yellow-700 hover:bg-yellow-200 rounded transition-colors"
                 on:click|stopPropagation={() => dispatch('removeText', textItem.id)}
                 title={$_('common.actions.delete')}
-                aria-label={$_('actions.supprimerLeTexte')}
+                aria-label={$_('common.actions.supprimerLeTexte')}
               >
                 <Icon name="trash" size="xs" />
               </button>
@@ -91,8 +91,8 @@
             <button
               class="p-1 text-green-700 hover:bg-green-200 rounded transition-colors"
               on:click|stopPropagation={() => dispatch('removeEntity', { type: 'reference', id: reference.id })}
-              title={$_('actions.supprimer')}
-              aria-label={$_('actions.supprimerLaReferenceClient')}
+              title={$_('common.actions.delete')}
+              aria-label={$_('common.actions.supprimerLaReferenceClient')}
             >
               <Icon name="trash" size="xs" />
             </button>
@@ -106,7 +106,7 @@
     <div class="flex-1 flex items-center justify-center text-sm bg-transparent">
       {#if !readonly}
         <span class="text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-          Cliquez pour ajouter du contenu
+          {$_('domains.solutionMatrix.actions.clickToAddContent')}
         </span>
       {/if}
     </div>
@@ -118,7 +118,7 @@
         on:click|stopPropagation={() => dispatch('addContent')}
       >
         <Icon name="plus" size="sm" />
-        Ajouter un élément
+        {$_('common.actions.addElement')}
       </button>
     </div>
   {/if}

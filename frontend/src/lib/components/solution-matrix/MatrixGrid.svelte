@@ -174,7 +174,7 @@
           <button
             on:click={addVertical}
             class="p-2 text-primary hover:bg-primary/10 rounded transition-colors flex items-center justify-center cursor-pointer"
-            title={$_("domains.solutionMatrix.general.ajouterUneGammeDeServices_")}
+            title={$_("domains.solutionMatrix.actions.addServiceRange")}
           >
             <!-- Icône pour ajouter une ligne (grille horizontale avec +) -->
             <Icon name="add-row" size="md" />
@@ -182,7 +182,7 @@
           <button
             on:click={addHorizontal}
             class="p-2 text-secondary hover:bg-secondary/10 rounded transition-colors flex items-center justify-center cursor-pointer"
-            title={$_("domains.solutionMatrix.general.ajouterUnGroupeDeClientsC")}
+            title={$_("domains.solutionMatrix.actions.addClientGroup")}
           >
             <!-- Icône pour ajouter une colonne (grille verticale avec +) -->
             <Icon name="add-row" size="md" />
@@ -202,7 +202,7 @@
               on:keydown={handleKeydown}
               on:blur={saveVertical}
               class="flex-1 px-2 py-1 text-sm border-2 border-blue-500 rounded focus:outline-none"
-              placeholder={translate('forms.nomDuGroupeDeClients')}
+              placeholder={$_('forms.clientGroupName')}
             />
             <button on:click={saveVertical} class="p-1 text-green-600 hover:bg-green-50 rounded" aria-label={translate('common.actions.save')}>
               <Icon name="check" size="xs" />
@@ -226,7 +226,7 @@
                     on:click={() => startEditingVertical(index)}
                     class="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
                     title={$_('common.actions.edit')}
-                    aria-label={$_('actions.modifierLeGroupeDeClients')}
+                    aria-label={$_('actions.editClientGroup')}
                   >
                     <Icon name="edit" size="xs" />
                   </button>
@@ -235,7 +235,7 @@
                       on:click={() => removeVertical(index)}
                       class="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
                       title={$_('common.actions.delete')}
-                      aria-label={$_('actions.supprimerLeGroupeDeClients')}
+                      aria-label={$_('actions.deleteClientGroup')}
                     >
                       <Icon name="trash" size="xs" />
                     </button>
@@ -249,7 +249,7 @@
                 <button
                   class="flex items-center gap-1 p-1 rounded transition-colors cursor-pointer hover:bg-primary/10 hover:text-primary"
                   on:click={() => handleVoteVertical(index)}
-                  title={$_("domains.solutionMatrix.general.voterPourCetteColonne")}
+                  title={$_("common.actions.voteForColumn")}
                 >
                   <Icon name="thumb-up" size="sm" className="text-primary" />
                   <span class="text-sm font-medium text-primary">{matrix.voting?.verticalVotes[index] || 0}</span>
@@ -257,7 +257,7 @@
                 <button
                   on:click={() => handleResetVerticalVotes(index)}
                   class="p-1 text-gray-300 hover:text-red-400 rounded transition-colors opacity-50 hover:opacity-100"
-                  title={$_('common.remettreAZeroLesVotesDeCetteColonne')}
+                  title={$_('common.actions.resetVotesForColumn')}
                 >
                   <Icon name="x" size="xs" />
                 </button>
@@ -284,7 +284,7 @@
               on:keydown={handleKeydown}
               on:blur={saveHorizontal}
               class="w-full px-2 py-1 text-sm border-2 border-blue-500 rounded focus:outline-none text-center"
-              placeholder={$_('forms.nomDeLaGammeDeServices')}
+              placeholder={$_('forms.serviceRangeName')}
             />
             <div class="flex gap-1">
               <button on:click={saveHorizontal} class="p-1 text-green-600 hover:bg-green-50 rounded" aria-label={$_('common.actions.save')}>
@@ -311,7 +311,7 @@
                     on:click={() => startEditingHorizontal(horizontalIndex)}
                     class="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded"
                     title={$_('common.actions.edit')}
-                    aria-label={$_('actions.modifierLaGammeDeServices')}
+                    aria-label={$_('actions.editServiceRange')}
                   >
                     <Icon name="edit" size="xs" />
                   </button>
@@ -320,7 +320,7 @@
                       on:click={() => removeHorizontal(horizontalIndex)}
                       class="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded"
                       title={$_('common.actions.delete')}
-                      aria-label={$_('actions.supprimerLaGammeDeServices')}
+                      aria-label={$_('actions.deleteServiceRange')}
                     >
                       <Icon name="trash" size="xs" />
                     </button>
@@ -334,7 +334,7 @@
                 <button
                   class="flex items-center gap-1 p-1 rounded transition-colors cursor-pointer hover:bg-primary/10 hover:text-primary"
                   on:click={() => handleVoteHorizontal(horizontalIndex)}
-                  title={$_("domains.solutionMatrix.general.voterPourCetteLigne")}
+                  title={$_("common.actions.voteForRow")}
                 >
                   <Icon name="thumb-up" size="sm" className="text-primary" />
                   <span class="text-sm font-medium text-primary">{matrix.voting?.horizontalVotes[horizontalIndex] || 0}</span>
@@ -342,7 +342,7 @@
                 <button
                   on:click={() => handleResetHorizontalVotes(horizontalIndex)}
                   class="p-1 text-gray-300 hover:text-red-400 rounded transition-colors opacity-50 hover:opacity-100"
-                  title={$_('common.remettreAZeroLesVotesDeCetteLigne')}
+                  title={$_('common.actions.resetVotesForRow')}
                 >
                   <Icon name="x" size="xs" />
                 </button>
@@ -381,7 +381,7 @@
 {:else}
   <div class="flex-1 bg-white rounded-lg shadow-sm">
     <div class="text-center text-gray-500">
-      <p>Aucune donnée de matrice disponible</p>
+      <p>{$_('common.states.noMatrixDataAvailable')}</p>
     </div>
   </div>
 {/if}

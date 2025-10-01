@@ -1,6 +1,7 @@
 <script lang="ts">
   import { createEventDispatcher } from "svelte";
   import Icon from "$lib/components/ui/Icon.svelte";
+  import { _ } from "$lib/i18n";
 
   const dispatch = createEventDispatcher<{
     addReference: void;
@@ -12,7 +13,7 @@
 
 <div class="flex flex-col gap-2">
   <h4 class="text-sm font-medium text-gray-700 mb-2">
-    Ajouter un élément :
+    {$_('common.actions.addElement')} :
   </h4>
 
   <button
@@ -21,7 +22,7 @@
     on:click={() => dispatch('addReference')}
   >
     <Icon name="users" size="sm" />
-    Référence client
+    {$_('domains.solutionMatrix.actions.addClientReference')}
   </button>
 
   <button
@@ -30,7 +31,7 @@
     on:click={() => dispatch('addOffering')}
   >
     <Icon name="cube" size="sm" />
-    Offre packagée
+    {$_('domains.solutionMatrix.actions.addPackagedOffering')}
   </button>
 
   <button
@@ -39,7 +40,7 @@
     on:click={() => dispatch('addText')}
   >
     <Icon name="edit" size="sm" />
-    Description libre
+    {$_('domains.solutionMatrix.actions.addFreeDescription')}
   </button>
 </div>
 
@@ -49,6 +50,6 @@
     on:click={() => dispatch('cancel')}
     class="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors"
   >
-    Fermer
+    {$_('common.actions.close')}
   </button>
 </div>

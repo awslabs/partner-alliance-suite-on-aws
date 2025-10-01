@@ -23,7 +23,7 @@
 
 <div class="flex flex-col gap-3">
   <h4 class="text-sm font-medium text-gray-700">
-    Sélectionner une référence client :
+    {$_('domains.solutionMatrix.form.selectClientReference')}
   </h4>
 
   <div class="relative">
@@ -79,7 +79,7 @@
       on:click={() => dispatch('cancel')}
       class="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors"
     >
-      Fermer
+      {$_('common.actions.close')}
     </button>
   </div>
 </div>

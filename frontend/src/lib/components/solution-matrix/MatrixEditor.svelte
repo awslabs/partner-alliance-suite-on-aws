@@ -189,7 +189,7 @@
 
     const newVerticals = [
       ...matrix.verticals,
-      `Client Group ${matrix.verticals.length + 1}`,
+      `${$_('domains.solutionMatrix.defaults.clientGroup')} ${matrix.verticals.length + 1}`,
     ];
 
     // Ajouter une nouvelle colonne à chaque ligne existante
@@ -234,7 +234,7 @@
 
     const newHorizontals = [
       ...matrix.horizontals,
-      `Service Range ${matrix.horizontals.length + 1}`,
+      `${$_('domains.solutionMatrix.defaults.serviceRange')} ${matrix.horizontals.length + 1}`,
     ];
     const newCells = [...matrix.cells];
 
@@ -284,6 +284,8 @@
       .voteForVertical(matrix.id, index)
       .catch((error: any) => {
         console.error("Erreur lors du vote pour la colonne:", error);
+        // Afficher une notification d'erreur à l'utilisateur
+        alert("Erreur lors du vote. Veuillez réessayer plus tard.");
       });
   }
 
@@ -295,6 +297,8 @@
       .voteForHorizontal(matrix.id, index)
       .catch((error: any) => {
         console.error("Erreur lors du vote pour la ligne:", error);
+        // Afficher une notification d'erreur à l'utilisateur
+        alert("Erreur lors du vote. Veuillez réessayer plus tard.");
       });
   }
 
