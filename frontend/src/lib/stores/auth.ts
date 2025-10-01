@@ -27,11 +27,83 @@ export const authStore = writable<AuthState>(initialAuthState);
 // Store pour les événements d'authentification
 export const authEvents = writable<AuthEventData | null>(null);
 
+// Clé pour la synchronisation entre onglets
+const AUTH_SYNC_KEY = 'aws-partner-alliance-auth-sync';
+
 // Stores dérivés pour un accès facile
 export const isAuthenticated = derived(authStore, $auth => $auth.isAuthenticated);
 export const currentUser = derived(authStore, $auth => $auth.user);
 export const authError = derived(authStore, $auth => $auth.error);
 export const isLoading = derived(authStore, $auth => $auth.isLoading);
+
+/**
+ * Synchronisation entre onglets via localStorage
+ */
+const setupTabSynchronization = () => {
+  if (!browser) return;
+
+  // Écouter les changements dans les autres onglets
+  window.addEventListener('storage', (event) => {
+    if (event.key === AUTH_SYNC_KEY && event.newValue) {
+      try {
+        const syncData = JSON.parse(event.newValue);
+        
+        switch (syncData.action) {
+          case 'signIn':
+            authStore.set({
+              isAuthenticated: true,
+              isLoading: false,
+              user: syncData.user,
+              tokens: syncData.tokens,
+              error: null
+            });
+            break;
+            
+          case 'signOut':
+            authStore.set({
+              ...initialAuthState,
+              isLoading: false
+            });
+            break;
+            
+          case 'tokenRefresh':
+            authStore.update(state => ({
+              ...state,
+              tokens: syncData.tokens,
+              error: null
+            }));
+            break;
+        }
+      } catch (error) {
+        logger.error('Erreur lors de la synchronisation entre onglets:', error);
+      }
+    }
+  });
+};
+
+/**
+ * Notifier les autres onglets d'un changement d'état
+ */
+const notifyOtherTabs = (action: string, data?: any) => {
+  if (!browser) return;
+  
+  try {
+    const syncData = {
+      action,
+      timestamp: Date.now(),
+      ...data
+    };
+    
+    localStorage.setItem(AUTH_SYNC_KEY, JSON.stringify(syncData));
+    
+    // Nettoyer immédiatement pour éviter l'accumulation
+    setTimeout(() => {
+      localStorage.removeItem(AUTH_SYNC_KEY);
+    }, 100);
+  } catch (error) {
+    logger.error('Erreur lors de la notification aux autres onglets:', error);
+  }
+};
 
 /**
  * Actions du store d'authentification
@@ -63,6 +135,7 @@ export const authActions = {
         });
 
         this.emitEvent('signIn', { user, tokens });
+        logger.debug('Session restaurée depuis le stockage partagé');
       } else {
         authStore.set({
           ...initialAuthState,
@@ -114,6 +187,9 @@ export const authActions = {
       error: null
     });
 
+    // Notifier les autres onglets
+    notifyOtherTabs('signIn', { user, tokens });
+
     this.emitEvent('signIn', { user, tokens });
   },
 
@@ -130,6 +206,9 @@ export const authActions = {
         ...initialAuthState,
         isLoading: false
       });
+
+      // Notifier les autres onglets
+      notifyOtherTabs('signOut');
 
       this.emitEvent('signOut');
 
@@ -167,6 +246,9 @@ export const authActions = {
         tokens,
         error: null
       }));
+
+      // Notifier les autres onglets
+      notifyOtherTabs('tokenRefresh', { tokens });
 
       this.emitEvent('tokenRefresh', { tokens });
     } catch (error: any) {
@@ -293,7 +375,8 @@ export const redirectIfAuthenticated = () => {
   return unsubscribe;
 };
 
-// Initialiser l'authentification au chargement du module
+// Initialiser l'authentification et la synchronisation au chargement du module
 if (browser) {
+  setupTabSynchronization();
   authActions.initialize();
 }

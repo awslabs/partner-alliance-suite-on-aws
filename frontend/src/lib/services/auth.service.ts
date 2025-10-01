@@ -1,4 +1,4 @@
-import { UserManager, type User as OidcUser } from 'oidc-client-ts';
+import { UserManager, WebStorageStateStore, type User as OidcUser } from 'oidc-client-ts';
 import type {
   LoginCredentials,
   User,
@@ -23,10 +23,20 @@ if (!validateConfig()) {
   }
 }
 
-// Configuration du UserManager OIDC avec la nouvelle configuration automatique
-export const userManager = new UserManager({
-  ...COGNITO_OIDC_CONFIG,
-});
+// Configuration du UserManager OIDC avec stockage partagé entre onglets
+const createUserManagerConfig = () => {
+  const config: any = { ...COGNITO_OIDC_CONFIG };
+  
+  // Configuration du stockage partagé entre onglets (localStorage au lieu de sessionStorage)
+  if (typeof window !== 'undefined') {
+    config.userStore = new WebStorageStateStore({ store: window.localStorage });
+    config.stateStore = new WebStorageStateStore({ store: window.localStorage });
+  }
+  
+  return config;
+};
+
+export const userManager = new UserManager(createUserManagerConfig());
 
 // Fonction de déconnexion avec redirection locale directe
 export async function signOutRedirect(): Promise<void> {

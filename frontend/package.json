@@ -25,7 +25,9 @@
 		"i18n:add": "tsx src/lib/i18n/scripts/add-key.ts",
 		"i18n:update": "tsx src/lib/i18n/scripts/update-key.ts",
 		"i18n:remove": "tsx src/lib/i18n/scripts/remove-key.ts",
-		"i18n:coverage": "tsx src/lib/i18n/scripts/coverage.ts"
+		"i18n:coverage": "tsx src/lib/i18n/scripts/coverage.ts",
+
+		"test:session-sharing": "node scripts/test-session-sharing.js"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^6.0.0",
