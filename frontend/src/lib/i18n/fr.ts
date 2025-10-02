@@ -2687,4 +2687,10 @@ export const frTranslations = {
     "domains.solutionMatrix.form.dCrivezLLMent": "Décrivez l'élément...",
     "domains.solutionMatrix.form.nouvelleDescription": "Nouvelle description :",
     "domains.solutionMatrix.actions.ajouter": "Ajouter",
+    "domains.narratives.messages.noNarrativeGenerated": "Aucun narrative n'a encore été généré pour {sourceName}.",
+    "domains.narratives.messages.clickToGenerate": "pour créer un narrative basé sur les données actuelles.",
+    "common.actions.clickOn": "Cliquez sur",
+    "domains.narratives.languageSelector.label": "Langue",
+    "domains.narratives.languageSelector.french": "Français",
+    "domains.narratives.languageSelector.english": "Anglais",
 };

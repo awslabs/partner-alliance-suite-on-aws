@@ -19,6 +19,27 @@ export class BusinessPlanGenerator extends BaseNarrativeGenerator {
     userName: string,
     language: string = 'fr'
   ): string {
+    // Générer les instructions spécifiques pour l'entreprise dans la langue appropriée
+    const enterpriseInstructions = sourceData.enterpriseContext ? 
+      this.buildEnterpriseInstructions(sourceData.enterpriseContext, language) : '';
+
+    if (language === 'en') {
+      return this.buildEnglishPrompt(sourceData, extractedData, swotData, userName, enterpriseInstructions);
+    }
+    
+    return this.buildFrenchPrompt(sourceData, extractedData, swotData, userName, enterpriseInstructions);
+  }
+
+  /**
+   * Construit le prompt en français
+   */
+  private buildFrenchPrompt(
+    sourceData: SourceData, 
+    extractedData: string, 
+    swotData: string | null, 
+    userName: string,
+    enterpriseInstructions: string
+  ): string {
     // Enrichir le contexte de base avec les informations d'entreprise
     let baseContext = '- Role: Alliance Lead AWS\n' +
       '- Audience: Executifs partenaire + Leadership AWS\n' +
@@ -27,10 +48,6 @@ export class BusinessPlanGenerator extends BaseNarrativeGenerator {
 
     const enrichedContext = sourceData.enterpriseContext ? 
       this.enrichContextWithEnterprise(baseContext, sourceData.enterpriseContext) : baseContext;
-
-    // Générer les instructions spécifiques pour l'entreprise
-    const enterpriseInstructions = sourceData.enterpriseContext ? 
-      this.buildEnterpriseInstructions(sourceData.enterpriseContext) : '';
 
     const prompt = 'TACHE: Rediger un business plan AWS Partnership (3500 caracteres max)\n\n' +
       'CONTEXTE:\n' +
@@ -86,6 +103,84 @@ export class BusinessPlanGenerator extends BaseNarrativeGenerator {
       (sourceData.enterpriseContext ? 
         '- CRITIQUE: Utiliser UNIQUEMENT "' + sourceData.enterpriseContext.name + '" - JAMAIS "notre entreprise", "nous", "notre"\n' +
         '- STYLE: Parler de "' + sourceData.enterpriseContext.name + '" à la troisième personne comme d\'un partenaire externe'
+        : '');
+
+    return prompt;
+  }
+
+  /**
+   * Construit le prompt en anglais
+   */
+  private buildEnglishPrompt(
+    sourceData: SourceData, 
+    extractedData: string, 
+    swotData: string | null, 
+    userName: string,
+    enterpriseInstructions: string
+  ): string {
+    // Base context in English
+    let baseContext = '- Role: AWS Alliance Lead\n' +
+      '- Audience: Partner Executives + AWS Leadership\n' +
+      '- Period: December 2023 - August 2027\n' +
+      '- Focus: Cloud Migration (maturity 3/5)\n';
+
+    const enrichedContext = sourceData.enterpriseContext ? 
+      this.enrichContextWithEnterprise(baseContext, sourceData.enterpriseContext) : baseContext;
+
+    const prompt = 'TASK: Write an AWS Partnership business plan (3500 characters max)\n\n' +
+      'CONTEXT:\n' +
+      enrichedContext + '\n' +
+      'DATA:\n' +
+      extractedData + '\n\n' +
+      (swotData ? 
+        'INTEGRATED SWOT ANALYSIS:\n' + swotData + '\n' +
+        'SPECIAL SWOT INSTRUCTIONS:\n' +
+        '- Integrate SWOT analysis into the narrative structure\n' +
+        '- Use SWOT action plans to enrich recommendations\n' +
+        '- Clearly distinguish internal factors (strengths/weaknesses) from external factors (opportunities/threats)\n' +
+        '- Structure recommendations around amplification and mitigation plans\n' +
+        '- Strengths: Highlight with their amplification plans\n' +
+        '- Weaknesses: Address with mitigation plans\n' +
+        '- Opportunities: Exploit with acceleration plans\n' +
+        '- Threats: Manage with addressing plans\n\n'
+        : ''
+      ) +
+      'FORMAT: 7 fluid paragraphs covering (WITHOUT SECTION TITLES):\n' +
+      '1. Strategic partnership vision (do not write this title)\n' +
+      '2. Current business challenges' + (swotData ? ' (integrate SWOT weaknesses and threats)' : '') + ' (do not write this title)\n' +
+      '3. Proposed AWS solutions' + (swotData ? ' (leverage SWOT strengths and opportunities)' : '') + ' (do not write this title)\n' +
+      '4. Benefits and risks' + (swotData ? ' (use complete SWOT analysis)' : '') + ' (do not write this title)\n' +
+      '5. Recommendations' + (swotData ? ' (integrate SWOT action plans)' : '') + ' (do not write this title)\n' +
+      '6. Roadmap (workstreams) (do not write this title)\n' +
+      '7. Call to action (do not write this title)\n\n' +
+      'STYLE:\n' +
+      '- Professional English\n' +
+      '- Short sentences (15-20 words)\n' +
+      '- ABSOLUTE PROHIBITION: no titles, subtitles, lists, bold, formatting\n' +
+      '- ABSOLUTE PROHIBITION: do not write "Strategic vision", "Business challenges", etc.\n' +
+      '- Tone: factual data, humble\n' +
+      '- Style: continuous narrative flow\n\n' +
+      'CRITICAL PROHIBITIONS:\n' +
+      '- NEVER write "Strategic partnership vision"\n' +
+      '- NEVER write "Current business challenges"\n' +
+      '- NEVER write "Proposed AWS solutions"\n' +
+      '- NEVER write "Benefits and risks"\n' +
+      '- NEVER write "Recommendations"\n' +
+      '- NEVER write "Roadmap (workstreams)" or "Roadmap"\n' +
+      '- NEVER write "Call to action"\n' +
+      '- NEVER use titles, subtitles, or section markers\n' +
+      '- NEVER write "SWOT", "Strengths", "Weaknesses", "Opportunities", "Threats" as titles\n\n' +
+      enterpriseInstructions +
+      'IMPORTANT:\n' +
+      '- Start directly with content, without introduction or title\n' +
+      '- Each paragraph must begin directly with substantial content\n' +
+      '- Continuous narrative flow like an essay\n' +
+      (swotData ? '- Naturally integrate SWOT insights without explicitly mentioning "SWOT analysis"\n' : '') +
+      '- The narrative must reflect the specific perspective and needs of the partner enterprise\n' +
+      '- Use language adapted to the business sector and company size\n' +
+      (sourceData.enterpriseContext ? 
+        '- CRITICAL: Use ONLY "' + sourceData.enterpriseContext.name + '" - NEVER "our company", "we", "our"\n' +
+        '- STYLE: Speak of "' + sourceData.enterpriseContext.name + '" in third person as an external partner'
         : '');
 
     return prompt;

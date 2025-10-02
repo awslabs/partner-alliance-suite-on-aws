@@ -431,8 +431,9 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
         // 🔍 DEBUG: Tracer le flux de génération
 
-        // ✅ NOUVEAU: Utiliser le service de génération avec différenciation CVP
-        const narrative = await narrativeGenerationService.generateNarrative(sourceType, sourceId, userId);
+        // ✅ NOUVEAU: Utiliser le service de génération avec différenciation CVP et langue
+        const language = requestBody.language || 'fr'; // Utiliser la langue spécifiée ou français par défaut
+        const narrative = await narrativeGenerationService.generateNarrative(sourceType, sourceId, userId, language);
 
         // 🔍 DEBUG: Vérifier le narrative généré
 

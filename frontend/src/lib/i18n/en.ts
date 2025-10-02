@@ -2690,4 +2690,10 @@ export const enTranslations = {
     "domains.solutionMatrix.form.dCrivezLLMent": "Describe the element...",
     "domains.solutionMatrix.form.nouvelleDescription": "New description:",
     "domains.solutionMatrix.actions.ajouter": "Add",
+    "domains.narratives.messages.noNarrativeGenerated": "No narrative has been generated yet for {sourceName}.",
+    "domains.narratives.messages.clickToGenerate": "to create a narrative based on current data.",
+    "common.actions.clickOn": "Click on",
+    "domains.narratives.languageSelector.label": "Language",
+    "domains.narratives.languageSelector.french": "French",
+    "domains.narratives.languageSelector.english": "English",
 };

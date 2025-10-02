@@ -53,6 +53,9 @@
   let versions: NarrativeMetadata[] = [];
   let selectedVersionIndex: number = 0;
 
+  // Sélection de langue pour la génération
+  let selectedLanguage: string = $locale || "fr";
+
   // Variables pour la gestion des modèles Bedrock
   let availableModels: BedrockModel[] = [];
   let organizedModels: { [provider: string]: BedrockModel[] } = {};
@@ -242,7 +245,7 @@
 
       const request = {
         userId: "current-user", // À remplacer par l'ID de l'utilisateur actuel
-        language: $locale || "fr", // Utiliser la langue courante de l'utilisateur
+        language: selectedLanguage, // Utiliser la langue sélectionnée par l'utilisateur
         modelId: selectedModel.id,
         ...(sourceType === "solution-matrix"
           ? { solutionMatrixId: sourceId }
@@ -843,6 +846,29 @@
         </select>
       </div>
 
+      <!-- Sélection de la langue -->
+      <div class="flex items-center gap-3">
+        <label
+          for="language-select"
+          class="text-sm text-gray-600 whitespace-nowrap"
+          >{$_("domains.narratives.languageSelector.label")}:</label
+        >
+        <select
+          id="language-select"
+          bind:value={selectedLanguage}
+          class="select select-bordered select-sm w-32"
+          disabled={generating}
+          title="Sélectionner la langue de génération"
+        >
+          <option value="fr"
+            >{$_("domains.narratives.languageSelector.french")}</option
+          >
+          <option value="en"
+            >{$_("domains.narratives.languageSelector.english")}</option
+          >
+        </select>
+      </div>
+
       <button
         aria-label={versions.length > 0
           ? $_("common.regenerer")
@@ -947,8 +973,6 @@
           </button>
         </div>
       </div>
-
-
     </div>
 
     <!-- One-pager display with enhanced styling -->
@@ -991,11 +1015,14 @@
   {:else}
     <div class="py-8 text-center text-gray-500">
       <p class="mb-4">
-        Aucun narrative n'a encore été généré pour {displaySourceName}.
+        {$t("domains.narratives.messages.noNarrativeGenerated", {
+          values: { sourceName: displaySourceName },
+        })}
       </p>
       <p>
-        Cliquez sur {$t("common.generer")} pour créer un narrative basé sur les données
-        actuelles.
+        {$t("common.actions.clickOn")}
+        {$t("common.generer")}
+        {$t("domains.narratives.messages.clickToGenerate")}
       </p>
     </div>
   {/if}
