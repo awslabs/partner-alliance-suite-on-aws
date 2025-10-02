@@ -33,7 +33,7 @@
   <h4 class="text-sm font-medium text-gray-700">
     {isEditing
       ? $_('actions.modifierLaDescription')
-      : "Nouvelle description :"}
+      : $_('domains.solutionMatrix.form.nouvelleDescription')}
   </h4>
 
   <textarea
@@ -51,14 +51,14 @@
       on:click={handleSave}
       class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
     >
-      {isEditing ? $_('common.actions.edit') : "Ajouter"}
+      {isEditing ? $_('common.actions.edit') : $_('domains.solutionMatrix.actions.ajouter')}
     </button>
     <button
       type="button"
       on:click={() => dispatch('cancel')}
       class="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700 transition-colors"
     >
-      Annuler
+      {$_('common.actions.cancel')}
     </button>
   </div>
 </div>

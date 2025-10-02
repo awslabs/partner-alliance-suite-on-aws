@@ -38,6 +38,20 @@
       businessPlanStore.loadBusinessPlan(businessPlanId);
       loadMatrixData();
     }
+
+    // Recharger les données quand la page devient visible (ex: retour via bouton navigateur)
+    const handleVisibilityChange = () => {
+      if (!document.hidden && businessPlanId) {
+        loadMatrixData();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // Cleanup
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   });
 
   // Load Matrix data

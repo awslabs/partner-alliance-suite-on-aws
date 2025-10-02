@@ -109,6 +109,9 @@
 
       // Charger la matrice dans le store
       await solutionMatrixStore.loadMatrix(createdMatrix.id);
+
+      // Invalider le cache pour s'assurer que les nouvelles données seront chargées
+      tabDataManager.invalidateCache(businessPlanId, "matrix");
     } catch (err) {
       console.error("Erreur lors de la création de la matrice:", err);
       error = "Erreur lors de la création de la matrice";
@@ -131,6 +134,9 @@
       };
 
       await solutionMatrixStore.updateMatrix($currentMatrix.id, matrixToSave);
+
+      // IMPORTANT: Invalider le cache du tabDataManager pour forcer le rechargement
+      tabDataManager.invalidateCache(businessPlanId, "matrix");
 
       // Rediriger vers la page matrix du business plan
       goto(`/dashboard/business-plan/${businessPlanId}/matrix`);

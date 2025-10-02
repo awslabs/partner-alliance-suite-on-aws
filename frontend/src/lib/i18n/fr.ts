@@ -2684,4 +2684,7 @@ export const frTranslations = {
     "domains.solutionMatrix.actions.addFreeDescription": "Description libre",
     "domains.solutionMatrix.defaults.clientGroup": "Groupe de clients",
     "domains.solutionMatrix.defaults.serviceRange": "Gamme de services",
+    "domains.solutionMatrix.form.dCrivezLLMent": "Décrivez l'élément...",
+    "domains.solutionMatrix.form.nouvelleDescription": "Nouvelle description :",
+    "domains.solutionMatrix.actions.ajouter": "Ajouter",
 };
