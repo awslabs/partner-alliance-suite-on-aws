@@ -259,6 +259,48 @@ export class TabDataManager {
   }
 
   /**
+   * Sauvegarde les données de roadmap pour un Business Plan
+   */
+  async saveRoadmapData(businessPlanId: string, roadmapData: RoadmapConfig): Promise<void> {
+    try {
+      // Récupérer la matrice existante ou créer une nouvelle
+      let matrix = await this.getMatrixData(businessPlanId);
+      
+      if (!matrix) {
+        // Créer une nouvelle matrice avec la roadmap
+        matrix = {
+          id: '', // Will be set by the service
+          businessPlanId,
+          name: 'Matrice de solutions',
+          description: 'Matrice générée automatiquement',
+          elements: [],
+          roadmap: roadmapData,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+        
+        // Créer la nouvelle matrice
+        await SolutionMatrixService.create(matrix);
+      } else {
+        // Mettre à jour la roadmap dans la matrice existante
+        matrix.roadmap = roadmapData;
+        matrix.updatedAt = new Date().toISOString();
+        
+        // Sauvegarder la matrice mise à jour
+        await SolutionMatrixService.update(matrix.id, matrix);
+      }
+      
+      // Invalider le cache pour forcer le rechargement
+      this.invalidateCache(businessPlanId, 'roadmap');
+      this.invalidateCache(businessPlanId, 'matrix');
+      
+    } catch (error) {
+      logger.error("TabDataManager: Error saving roadmap data:", error);
+      throw error;
+    }
+  }
+
+  /**
    * Invalide le cache pour un Business Plan spécifique
    */
   invalidateCache(businessPlanId: string, type?: 'matrix' | 'roadmap' | 'swot'): void {
