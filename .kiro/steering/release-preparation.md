@@ -43,43 +43,50 @@ npm run build
 - Vérifier les imports et exports
 - Relancer `npm run build` jusqu'à succès complet
 
-#### 1.2 Tests Backend
+#### 1.2 Rapport de Tests Backend Complet
 ```bash
 cd cdk
 npm run test
 ```
 
-**Critères de Réussite:**
-- ✅ Tous les tests passent (0 failed)
-- ✅ Aucun test skippé sans justification
-- ✅ Aucune erreur d'exécution
+**Le rapport généré fournit :**
+- 📊 **Statistiques globales** : Nombre total de tests, succès, échecs
+- 🎯 **Couverture détaillée** : Par fichier, fonction et ligne
+- 🔍 **Analyse des échecs** : Tests en échec avec détails des erreurs
+- 📈 **Métriques de qualité** : Pourcentages de couverture par domaine
+- 🚨 **Points d'attention** : Fichiers sous-couverts ou problématiques
 
-**Actions en cas d'échec:**
-- Identifier les tests en échec
-- Corriger le code ou les tests selon le cas
-- Relancer `npm run test` jusqu'à 100% de réussite
+**Critères de Réussite (basés sur le rapport) :**
+- ✅ **Tests** : 0 test en échec (Success Rate = 100%)
+- ✅ **Couverture globale** : ≥ 90% (affiché dans le rapport)
+- ✅ **Services critiques** : 100% de couverture (détaillé par domaine)
+- ✅ **Aucun fichier** dans la section "Fichiers sous-couverts"
 
-#### 1.3 Couverture de Code Backend
-```bash
-cd cdk
-npm run test:coverage
-```
+**Services Critiques (100% requis) :**
+- Services de génération de narratives (`domains/narratives/`)
+- Services d'export PPTX (`domains/*/services/*pptx*`)
+- Services de stockage DynamoDB (`shared/infrastructure/`)
+- Services d'authentification (`shared/auth/`)
 
-**Critères de Réussite:**
-- ✅ Couverture globale ≥ 90%
-- ✅ Couverture des services critiques = 100%
-- ✅ Aucune fonction critique non testée
+**Actions en cas d'échec (guidées par le rapport) :**
 
-**Services Critiques (100% requis):**
-- Services de génération de narratives
-- Services d'export PPTX
-- Services de stockage DynamoDB
-- Services d'authentification
+1. **Tests en échec** :
+   - Consulter la section "Tests en échec" du rapport
+   - Identifier les erreurs spécifiques listées
+   - Corriger les tests ou le code selon les détails fournis
+   - Relancer `npm run test` pour vérifier les corrections
 
-**Actions en cas d'échec:**
-- Ajouter des tests pour les fonctions non couvertes
-- Prioriser les services critiques
-- Relancer jusqu'à atteindre les objectifs
+2. **Couverture insuffisante** :
+   - Consulter la section "Couverture par fichier" 
+   - Identifier les fichiers avec couverture < 90%
+   - Prioriser les services critiques listés dans "Fichiers sous-couverts"
+   - Ajouter des tests pour les fonctions non couvertes
+   - Utiliser `npm run test:basic` pour tests rapides pendant le développement
+
+3. **Analyse des métriques** :
+   - Vérifier que tous les domaines atteignent les seuils requis
+   - S'assurer qu'aucun service critique n'apparaît sous-couvert
+   - Valider que le taux de succès global est de 100%
 
 ### Phase 2: Vérification Frontend
 
@@ -169,14 +176,33 @@ npm outdated
 
 ## 📊 Rapport de Release
 
-### Template de Rapport
+### Template de Rapport (Basé sur le Rapport de Tests Automatique)
 ```markdown
 # Rapport de Release - [Date] - [Version]
 
 ## ✅ Backend (CDK)
-- [ ] Build: ✅ 0 erreur
-- [ ] Tests: ✅ X/X tests passés
-- [ ] Couverture: ✅ X% globale
+- [ ] Build: ✅ 0 erreur de compilation
+- [ ] Tests: ✅ [X/X] tests passés (Success Rate: 100%)
+- [ ] Couverture globale: ✅ [X]% (≥ 90% requis)
+- [ ] Services critiques: ✅ 100% de couverture
+- [ ] Fichiers sous-couverts: ✅ Aucun fichier critique
+
+### 📋 Détails du Rapport de Tests
+**Statistiques extraites du rapport automatique :**
+- Total des tests : [X]
+- Tests réussis : [X] 
+- Tests échoués : [0]
+- Couverture des statements : [X]%
+- Couverture des branches : [X]%
+- Couverture des fonctions : [X]%
+- Couverture des lignes : [X]%
+
+**Domaines validés :**
+- [ ] Narratives : [X]% de couverture
+- [ ] Business Plans : [X]% de couverture  
+- [ ] SWOT Analysis : [X]% de couverture
+- [ ] Solution Matrix : [X]% de couverture
+- [ ] Infrastructure partagée : [X]% de couverture
 
 ## ✅ Frontend
 - [ ] TypeScript: ✅ 0 erreur
@@ -192,7 +218,22 @@ npm outdated
 - [Ajouts/modifications importantes]
 - [Points d'attention pour le déploiement]
 - [Tests manuels recommandés]
+- [Fichiers nécessitant attention selon le rapport]
 ```
+
+### Utilisation du Rapport Automatique
+
+**Extraction des Métriques :**
+1. Lancer `npm run test` dans le répertoire `cdk/`
+2. Copier les statistiques du rapport généré
+3. Vérifier que tous les critères sont respectés
+4. Documenter les éventuels points d'attention
+
+**Validation des Seuils :**
+- **Couverture globale** : Doit être ≥ 90%
+- **Services critiques** : Doivent tous être à 100%
+- **Tests en échec** : Doit être 0
+- **Fichiers sous-couverts** : Aucun fichier critique autorisé
 
 ## 🚨 Procédure d'Urgence
 
@@ -231,6 +272,8 @@ npm outdated
 - [PPTX Export Standards](./pptx-export-standards.md)
 
 ### Scripts Utiles
+- `npm run test` - Rapport complet de tests avec couverture (CDK)
+- `npm run test:basic` - Tests Jest classiques pour développement (CDK)
 - `npm run console:check` - Vérification des console.log
 - `npm run check:filter -- [path]` - Vérification TypeScript ciblée
 - `npm run i18n:coverage` - Couverture des traductions
@@ -239,5 +282,5 @@ npm outdated
 
 **Note**: Cette procédure doit être exécutée intégralement avant chaque release. Aucune exception n'est autorisée pour garantir la qualité en production.
 
-**Dernière mise à jour**: 2025-10-02
-**Version du document**: 1.0
+**Dernière mise à jour**: 2025-10-03
+**Version du document**: 2.0 - Intégration du rapport de tests automatique
