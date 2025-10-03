@@ -14,6 +14,12 @@
 npm run build
 npm test
 
+# Tests en mode développement
+npm run test:watch
+
+# Rapport HTML complet (génère + ouvre automatiquement)
+npm run test:report
+
 # Déploiement
 npm run deploy
 
@@ -21,37 +27,25 @@ npm run deploy
 npm run clean:commit
 ```
 
-## 📊 Système de Rapport de Tests
+## 🧪 Tests
 
-### Commandes Rapides
+### Workflow Simplifié
 ```bash
-# Résumé rapide (score + erreurs)
-npm run test:coverage
+# Développement actif
+npm run test:watch    # Mode watch rapide (sans coverage)
 
-# Rapport HTML complet
-npm run test:report
+# Vérification avant commit
+npm test              # Tests + coverage + erreurs visibles
 
-# Cycle complet (recommandé)
-npm run test:full
+# Analyse détaillée
+npm run test:report   # Génère rapport HTML + ouvre automatiquement
 ```
 
-### Affichage Terminal Simplifié
-```
-═══════════════════════════════════════════════════════════════
-                    📊 RÉSUMÉ BACKEND
-═══════════════════════════════════════════════════════════════
-📊 Score Global Coverage: 49.4% 🔴
-🐛 Erreurs Identifiées:   1 ❌
-═══════════════════════════════════════════════════════════════
-```
-
-### Rapports HTML Persistés
+### Rapports HTML
 - **Coverage détaillé** par fichier avec métriques
-- **Erreurs de compilation** TypeScript avec localisation
-- **Tests échoués** avec messages d'erreur complets
-- **Sauvegarde** dans `reports/latest-test-report.html`
-
-📚 **Documentation complète** : `docs/test-reporting-system.md`
+- **Erreurs TypeScript** avec suggestions de correction
+- **Tests échoués** avec stack traces complets
+- **Ouverture automatique** dans le navigateur
 
 ## Scripts de Nettoyage
 
