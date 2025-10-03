@@ -73,7 +73,7 @@
 
   // Charger les traductions quand la langue change
   $: if ($locale) {
-    loadDomainTranslations(TranslationDomain.ENTERPRISE, $locale);
+    loadDomainTranslations(TranslationDomain.ENTERPRISE);
   }
 
   // Réactivité pour les données pré-remplies
@@ -226,7 +226,7 @@
         if (value.trim().length < 2)
           return $_("domains.enterprise.form.sections.general.fields.name.minLength");
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_NAME_LENGTH) {
-          return $_("domains.enterprise.form.sections.general.fields.name.maxLength", { max: ENTERPRISE_FORM_CONSTANTS.MAX_NAME_LENGTH });
+          return $_("domains.enterprise.form.sections.general.fields.name.maxLength");
         }
         break;
 
@@ -238,25 +238,25 @@
 
       case "description":
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH) {
-          return $_("domains.enterprise.form.sections.description.fields.description.maxLength", { max: ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH });
+          return $_("domains.enterprise.form.sections.description.fields.description.maxLength");
         }
         break;
 
       case "strategy":
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH) {
-          return $_("domains.enterprise.form.sections.description.fields.strategy.maxLength", { max: ENTERPRISE_FORM_CONSTANTS.MAX_DESCRIPTION_LENGTH });
+          return $_("domains.enterprise.form.sections.description.fields.strategy.maxLength");
         }
         break;
 
       case "sector":
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_SECTOR_LENGTH) {
-          return $_("domains.enterprise.form.sections.general.fields.sector.maxLength", { max: ENTERPRISE_FORM_CONSTANTS.MAX_SECTOR_LENGTH });
+          return $_("domains.enterprise.form.sections.general.fields.sector.maxLength");
         }
         break;
 
       case "headquarters":
         if (value.length > ENTERPRISE_FORM_CONSTANTS.MAX_HEADQUARTERS_LENGTH) {
-          return $_("domains.enterprise.form.sections.contact.fields.headquarters.maxLength", { max: ENTERPRISE_FORM_CONSTANTS.MAX_HEADQUARTERS_LENGTH });
+          return $_("domains.enterprise.form.sections.contact.fields.headquarters.maxLength");
         }
         break;
 
@@ -267,7 +267,7 @@
             return $_("domains.enterprise.form.sections.financial.fields.revenue.validation.positive");
           }
           if (numValue > ENTERPRISE_FORM_CONSTANTS.MAX_REVENUE) {
-            return $_("domains.enterprise.form.sections.financial.fields.revenue.validation.max", { max: ENTERPRISE_FORM_CONSTANTS.MAX_REVENUE });
+            return $_("domains.enterprise.form.sections.financial.fields.revenue.validation.max");
           }
         }
         break;
@@ -279,7 +279,7 @@
             return $_("domains.enterprise.form.sections.financial.fields.employeeCount.validation.positive");
           }
           if (numValue > ENTERPRISE_FORM_CONSTANTS.MAX_EMPLOYEES) {
-            return $_("domains.enterprise.form.sections.financial.fields.employeeCount.validation.max", { max: ENTERPRISE_FORM_CONSTANTS.MAX_EMPLOYEES });
+            return $_("domains.enterprise.form.sections.financial.fields.employeeCount.validation.max");
           }
         }
         break;

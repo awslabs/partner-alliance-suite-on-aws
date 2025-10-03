@@ -132,6 +132,12 @@ src/**/*.js.map
 # Test output
 test-results/
 coverage/
+test/output/
 
 # Output directory for generated files
 output/
+
+# Temporary documentation files
+*_SUMMARY.md
+*_CLEANUP*.md
+TEMP_*.md

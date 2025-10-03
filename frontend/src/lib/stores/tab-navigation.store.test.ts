@@ -1,5 +1,6 @@
 import { get } from 'svelte/store';
 import { tabNavigationStore } from './tab-navigation.store';
+import { describe, beforeEach, it, expect } from 'vitest';
 
 describe('TabNavigationStore', () => {
   beforeEach(() => {

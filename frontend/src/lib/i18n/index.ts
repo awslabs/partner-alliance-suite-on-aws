@@ -84,8 +84,11 @@ export function getCurrentLocale(): string {
   return getCurrentLanguage();
 }
 
-export function getAvailableLocales(): string[] {
-  return getSupportedLanguages();
+export function getAvailableLocales(): Array<{code: string, name: string, flag: string}> {
+  return [
+    { code: 'fr', name: 'Français', flag: '🇫🇷' },
+    { code: 'en', name: 'English', flag: '🇺🇸' }
+  ];
 }
 
 export function translate(key: string, values?: any): string {
@@ -121,11 +124,27 @@ export enum InitializationState {
   IDLE = 'idle',
   LOADING = 'loading',
   READY = 'ready',
-  ERROR = 'error'
+  ERROR = 'error',
+  NOT_STARTED = 'not_started',
+  INITIALIZING = 'initializing',
+  PRELOADING_ESSENTIALS = 'preloading_essentials',
+  VALIDATING = 'validating',
+  FALLBACK_MODE = 'fallback_mode'
 }
 
 export function waitForI18nReady(): Promise<void> {
   return Promise.resolve();
+}
+
+// Fonctions manquantes pour la compatibilité
+export function initializeI18nRobust(): Promise<void> {
+  return initI18n();
+}
+
+export const translationErrors = { subscribe: (fn: any) => fn([]) };
+
+export function clearTranslationErrors(): void {
+  // Pas d'erreurs dans le système simplifié
 }
 
 // Re-export des fonctions svelte-i18n

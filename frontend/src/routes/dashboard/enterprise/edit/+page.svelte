@@ -25,7 +25,7 @@
 
   // Charger les traductions quand la langue change
   $: if ($locale) {
-    loadDomainTranslations(TranslationDomain.ENTERPRISE, $locale);
+    loadDomainTranslations(TranslationDomain.ENTERPRISE);
   }
 
   // Actions de la barre d'actions

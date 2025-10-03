@@ -537,14 +537,20 @@
     // Créer un élément de mesure réutilisable
     if (!measureElement) {
       measureElement = document.createElement("div");
-      measureElement.style.position = "absolute";
-      measureElement.style.visibility = "hidden";
-      measureElement.style.whiteSpace = "nowrap";
-      measureElement.style.fontFamily = 'Calibri, "Segoe UI", sans-serif';
-      measureElement.style.fontSize = "10pt";
-      measureElement.style.lineHeight = "1.2";
-      measureElement.style.width = "auto";
-      document.body.appendChild(measureElement);
+    }
+    
+    // Utiliser l'assertion non-null car nous venons de créer l'élément
+    const element = measureElement!;
+    element.style.position = "absolute";
+    element.style.visibility = "hidden";
+    element.style.whiteSpace = "nowrap";
+    element.style.fontFamily = 'Calibri, "Segoe UI", sans-serif';
+    element.style.fontSize = "10pt";
+    element.style.lineHeight = "1.2";
+    element.style.width = "auto";
+    
+    if (!element.parentNode) {
+      document.body.appendChild(element);
     }
 
     const lines = [];
@@ -614,7 +620,7 @@
     // Désactivé
     // Debouncer les recalculs avec un délai plus long
     if (recalculateTimeout) {
-      clearTimeout(recalculateTimeout);
+      clearTimeout(recalculateTimeout as NodeJS.Timeout);
     }
 
     recalculateTimeout = setTimeout(() => {
@@ -688,7 +694,7 @@
     return;
 
     if (recalculateTimeout) {
-      clearTimeout(recalculateTimeout);
+      clearTimeout(recalculateTimeout as NodeJS.Timeout);
     }
 
     recalculateTimeout = setTimeout(() => {
@@ -780,7 +786,7 @@
       window.removeEventListener("hashchange", scrollToLineFromUrl);
 
       // Nettoyer l'élément de mesure
-      if (measureElement && measureElement.parentNode) {
+      if (measureElement?.parentNode) {
         measureElement.parentNode.removeChild(measureElement);
         measureElement = null;
       }

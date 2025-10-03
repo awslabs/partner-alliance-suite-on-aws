@@ -186,7 +186,7 @@ describe('Enterprise Demo Generation', () => {
 
     it('should warn about size coherence issues but not reject', () => {
       const enterprise = generateDefaultDemoEnterprise();
-      enterprise.size = 'TPE'; // TPE with 85 employees is incoherent
+      enterprise.size = '1-10'; // 1-10 with 85 employees is incoherent
       enterprise.employeeCount = 85; // Should be < 10 for TPE
       
       // Should still validate (warning only)
@@ -243,21 +243,21 @@ describe('Enterprise Demo Generation', () => {
       enterprises.forEach(enterprise => {
         if (enterprise.size && enterprise.revenue && enterprise.employeeCount) {
           switch (enterprise.size) {
-            case 'TPE':
+            case '1-10':
               expect(enterprise.employeeCount).toBeLessThan(10);
               expect(enterprise.revenue).toBeLessThan(2000000);
               break;
-            case 'PME':
+            case '11-250':
               expect(enterprise.employeeCount).toBeGreaterThanOrEqual(10);
               expect(enterprise.employeeCount).toBeLessThan(250);
               expect(enterprise.revenue).toBeLessThan(50000000);
               break;
-            case 'ETI':
+            case '251-5000':
               expect(enterprise.employeeCount).toBeGreaterThanOrEqual(250);
               expect(enterprise.employeeCount).toBeLessThan(5000);
               expect(enterprise.revenue).toBeLessThan(1500000000);
               break;
-            case 'Grande Entreprise':
+            case '5000+':
               expect(
                 enterprise.employeeCount >= 5000 || enterprise.revenue >= 1500000000
               ).toBe(true);

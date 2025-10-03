@@ -213,14 +213,16 @@ export class RoadmapPptxService {
         quarterWidth,
         quarterHeaderHeight,
         300 + index,
-        ROADMAP_COLORS.header
+        ROADMAP_COLORS.quarterHeader
       );
     }).join('');
 
     // Générer les workstreams
     const workstreamShapes = roadmapData.workstreams.map((workstream, wsIndex) => {
       const y = roadmapStartY + (wsIndex * workstreamHeight);
-      const colors = ROADMAP_COLORS.workstream[wsIndex % ROADMAP_COLORS.workstream.length];
+      const workstreamColorKeys = Object.keys(ROADMAP_COLORS.workstreamColors) as (keyof typeof ROADMAP_COLORS.workstreamColors)[];
+      const colorKey = workstreamColorKeys[wsIndex % workstreamColorKeys.length];
+      const colors = ROADMAP_COLORS.workstreamColors[colorKey];
 
       // Label du workstream
       const workstreamLabel = this.createRectangleShape(
@@ -230,7 +232,7 @@ export class RoadmapPptxService {
         workstreamLabelWidth,
         workstreamHeight,
         400 + wsIndex,
-        colors
+        { bg: colors.bg, border: colors.bg, text: colors.text }
       );
 
       // Activités du workstream
@@ -252,7 +254,7 @@ export class RoadmapPptxService {
           activityWidth,
           activityHeight,
           500 + (wsIndex * 100) + actIndex,
-          { bg: colors.bg, border: colors.border, text: colors.text }
+          { bg: colors.bg, border: colors.bg, text: colors.text }
         );
       }).join('');
 

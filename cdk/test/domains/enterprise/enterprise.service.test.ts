@@ -44,7 +44,7 @@ const mockEnterprise: Enterprise = {
   id: mockEnterpriseId,
   name: 'Test Enterprise',
   sector: 'Technology',
-  size: 'PME',
+  size: '11-250',
   revenue: 1000000,
   revenueCurrency: 'EUR',
   employeeCount: 50,
@@ -61,7 +61,7 @@ const mockEnterprise: Enterprise = {
 const mockCreateRequest: CreateEnterpriseRequest = {
   name: 'New Enterprise',
   sector: 'Finance',
-  size: 'ETI',
+  size: '251-5000',
   revenue: 5000000,
   revenueCurrency: 'EUR',
   employeeCount: 200,

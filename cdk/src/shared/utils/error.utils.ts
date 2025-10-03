@@ -62,11 +62,12 @@ export function handleError(error: unknown, requestId?: string): APIGatewayProxy
   }
 
   // Erreur générique - log détaillé pour debug
+  const errorForLogging = error as any;
   console.error('Unexpected error details:', {
     error: error,
-    message: error?.message,
-    stack: error?.stack,
-    name: error?.name,
+    message: errorForLogging?.message,
+    stack: errorForLogging?.stack,
+    name: errorForLogging?.name,
     requestId
   });
   

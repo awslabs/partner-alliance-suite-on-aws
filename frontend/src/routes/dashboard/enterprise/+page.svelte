@@ -45,7 +45,7 @@
   onMount(async () => {
     // Ensure navigation domain is loaded for breadcrumbs
     try {
-      await loadDomainTranslations(TranslationDomain.NAVIGATION);
+      await loadDomainTranslations(TranslationDomain.ENTERPRISE);
     } catch (error) {
       console.warn('⚠️ Failed to load navigation domain:', error);
     }

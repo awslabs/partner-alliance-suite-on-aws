@@ -192,5 +192,17 @@ export class NavigationService {
     return this.buildUrl(`/dashboard/business-plan/${businessPlanId}/${editType}/edit`, params);
   }
 
+  static async navigateToEdit(businessPlanId: string, editType: string, returnTab: string): Promise<void> {
+    const editUrl = this.buildEditUrl(businessPlanId, editType, returnTab);
+    await this.navigateTo(editUrl);
+  }
+
+  static async updateActiveTab(businessPlanId: string, tab: string): Promise<void> {
+    const url = `/dashboard/business-plan/${businessPlanId}/${tab}`;
+    if (browser) {
+      replaceState(url, {});
+    }
+  }
+
 
 }

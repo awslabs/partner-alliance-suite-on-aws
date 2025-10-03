@@ -268,19 +268,17 @@ export class TabDataManager {
       
       if (!matrix) {
         // Créer une nouvelle matrice avec la roadmap
-        matrix = {
-          id: '', // Will be set by the service
+        const newMatrix = {
           businessPlanId,
           name: 'Matrice de solutions',
           description: 'Matrice générée automatiquement',
-          elements: [],
-          roadmap: roadmapData,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
+          verticals: [],
+          horizontals: [],
+          roadmap: roadmapData
         };
         
         // Créer la nouvelle matrice
-        await SolutionMatrixService.create(matrix);
+        matrix = await SolutionMatrixService.create(newMatrix);
       } else {
         // Mettre à jour la roadmap dans la matrice existante
         matrix.roadmap = roadmapData;

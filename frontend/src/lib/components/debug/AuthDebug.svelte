@@ -57,7 +57,6 @@
         }
       });
       
-      console.log('Stockage d\'authentification nettoyé');
     }
   };
 </script>
@@ -100,5 +99,4 @@
   <div class="text-xs mt-2 opacity-70">
     💡 Ouvrez un nouvel onglet pour tester le partage de session
   </div>
-</div>
 </div>

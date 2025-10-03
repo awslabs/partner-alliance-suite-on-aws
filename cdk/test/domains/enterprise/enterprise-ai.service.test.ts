@@ -33,7 +33,7 @@ const mockValidBedrockResponse = {
     content: [{
       text: JSON.stringify({
         sector: 'Technology',
-        size: 'PME',
+        size: '11-250',
         description: 'Une entreprise de technologie innovante spécialisée dans le développement de solutions cloud.',
         website: 'https://test-company.com',
         estimatedRevenue: 2000000,
@@ -148,7 +148,7 @@ describe('EnterpriseAIService', () => {
       expect(result.success).toBe(true);
       expect(result.data).toEqual({
         sector: 'Technology',
-        size: 'PME',
+        size: '11-250',
         description: 'Une entreprise de technologie innovante spécialisée dans le développement de solutions cloud.',
         website: 'https://test-company.com',
         estimatedRevenue: 2000000,

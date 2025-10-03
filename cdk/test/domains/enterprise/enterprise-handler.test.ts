@@ -139,7 +139,7 @@ const mockEnterprise: Enterprise = {
   id: 'enterprise-1',
   name: 'Test Enterprise',
   sector: 'Technology',
-  size: 'PME',
+  size: '11-250',
   revenue: 1000000,
   revenueCurrency: 'EUR',
   employeeCount: 50,
@@ -157,7 +157,7 @@ const mockEnterprise: Enterprise = {
 const mockCreateRequest: CreateEnterpriseRequest = {
   name: 'New Enterprise',
   sector: 'Technology',
-  size: 'PME',
+  size: '11-250',
   revenue: 500000,
   revenueCurrency: 'EUR',
   employeeCount: 25,
@@ -180,7 +180,7 @@ const mockAIPopulateResponse: AIPopulateResponse = {
   success: true,
   data: {
     sector: 'Technology',
-    size: 'Grande Entreprise',
+    size: '5000+',
     description: 'Microsoft Corporation is a multinational technology company',
     website: 'https://microsoft.com',
     estimatedRevenue: 200000000000,
