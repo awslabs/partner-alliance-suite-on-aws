@@ -36,7 +36,8 @@ module.exports = {
   coverageReporters: [
     'text',
     'lcov',
-    'html'
+    'html',
+    'json'
   ],
   setupFiles: ['<rootDir>/test/aws-sdk-polyfill.ts'],
   setupFilesAfterEnv: ['<rootDir>/test/setup.ts'],

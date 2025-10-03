@@ -43,6 +43,10 @@ export class NarrativeTitleService {
    */
   public static async generateDisplayTitleFromNarrative(narrative: any): Promise<string> {
     try {
+      if (!narrative) {
+        throw new Error('Narrative sans source identifiable');
+      }
+      
       if (narrative.cvpId) {
         return await this.generateDisplayTitle(SourceType.CVP, narrative.cvpId);
       } else if (narrative.businessPlanId) {
@@ -64,6 +68,7 @@ export class NarrativeTitleService {
    * @returns Type de source
    */
   public static getSourceTypeFromNarrative(narrative: any): string {
+    if (!narrative) return 'unknown';
     if (narrative.cvpId) return 'cvp';
     if (narrative.businessPlanId) return 'business-plan';
     if (narrative.solutionMatrixId) return 'solution-matrix';

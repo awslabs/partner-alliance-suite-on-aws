@@ -21,6 +21,38 @@ npm run deploy
 npm run clean:commit
 ```
 
+## 📊 Système de Rapport de Tests
+
+### Commandes Rapides
+```bash
+# Résumé rapide (score + erreurs)
+npm run test:coverage
+
+# Rapport HTML complet
+npm run test:report
+
+# Cycle complet (recommandé)
+npm run test:full
+```
+
+### Affichage Terminal Simplifié
+```
+═══════════════════════════════════════════════════════════════
+                    📊 RÉSUMÉ BACKEND
+═══════════════════════════════════════════════════════════════
+📊 Score Global Coverage: 49.4% 🔴
+🐛 Erreurs Identifiées:   1 ❌
+═══════════════════════════════════════════════════════════════
+```
+
+### Rapports HTML Persistés
+- **Coverage détaillé** par fichier avec métriques
+- **Erreurs de compilation** TypeScript avec localisation
+- **Tests échoués** avec messages d'erreur complets
+- **Sauvegarde** dans `reports/latest-test-report.html`
+
+📚 **Documentation complète** : `docs/test-reporting-system.md`
+
 ## Scripts de Nettoyage
 
 ```bash

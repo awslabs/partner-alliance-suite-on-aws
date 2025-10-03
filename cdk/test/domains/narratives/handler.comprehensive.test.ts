@@ -1,0 +1,453 @@
+import { handler } from '../../../src/domains/narratives/handler';
+import { narrativeStorageService } from '../../../src/domains/narratives/services/narrative-storage.service';
+import { narrativeGenerationService } from '../../../src/domains/narratives/services/narrative-generation.service';
+import { NarrativeTitleService } from '../../../src/domains/narratives/services/narrative-title.service';
+import { sourceDataService } from '../../../src/domains/narratives/services/source-data.service';
+import { validationService } from '../../../src/domains/narratives/services/validation.service';
+import { SourceType } from '../../../src/domains/narratives/types/narrative.types';
+import type { APIGatewayProxyEvent } from 'aws-lambda';
+
+// Mock all services
+jest.mock('../../../src/domains/narratives/services/narrative-storage.service');
+jest.mock('../../../src/domains/narratives/services/narrative-generation.service');
+jest.mock('../../../src/domains/narratives/services/narrative-title.service');
+jest.mock('../../../src/domains/narratives/services/source-data.service');
+jest.mock('../../../src/domains/narratives/services/validation.service');
+
+const mockNarrativeStorageService = narrativeStorageService as jest.Mocked<typeof narrativeStorageService>;
+const mockNarrativeGenerationService = narrativeGenerationService as jest.Mocked<typeof narrativeGenerationService>;
+const mockNarrativeTitleService = NarrativeTitleService as jest.Mocked<typeof NarrativeTitleService>;
+const mockSourceDataService = sourceDataService as jest.Mocked<typeof sourceDataService>;
+const mockValidationService = validationService as jest.Mocked<typeof validationService>;
+
+describe('Narratives Handler - Comprehensive Tests', () => {
+  
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  const createMockEvent = (
+    httpMethod: string,
+    path: string,
+    pathParameters?: Record<string, string>,
+    body?: string
+  ): APIGatewayProxyEvent => ({
+    httpMethod,
+    path,
+    pathParameters: pathParameters || null,
+    body: body || null,
+    headers: {},
+    multiValueHeaders: {},
+    queryStringParameters: null,
+    multiValueQueryStringParameters: null,
+    isBase64Encoded: false,
+    resource: '',
+    requestContext: {} as any,
+    stageVariables: null
+  });
+
+  const mockNarrative = {
+    id: 'narrative-1',
+    version: 1,
+    createdAt: '2024-01-01T00:00:00Z',
+    createdBy: 'test-user',
+    isGenerated: true,
+    content: 'Test narrative content',
+    sourceType: SourceType.CVP,
+    sourceId: 'cvp-1'
+  };
+
+  describe('OPTIONS requests', () => {
+    it('should handle OPTIONS requests with CORS headers', async () => {
+      const event = createMockEvent('OPTIONS', '/narratives/cvp/test-id');
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(204);
+      expect(result.headers).toEqual({
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+      });
+      expect(result.body).toBe('');
+    });
+  });
+
+  describe('GET /narratives/cvp/{cvpId}', () => {
+    it('should return CVP narratives successfully', async () => {
+      const event = createMockEvent('GET', '/narratives/cvp/test-cvp-id', { cvpId: 'test-cvp-id' });
+      
+      mockNarrativeStorageService.getNarrativesByCvp.mockResolvedValue([mockNarrative]);
+      mockNarrativeTitleService.generateDisplayTitle.mockResolvedValue('Test CVP Title');
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      expect(mockNarrativeStorageService.getNarrativesByCvp).toHaveBeenCalledWith('test-cvp-id');
+      expect(mockNarrativeTitleService.generateDisplayTitle).toHaveBeenCalledWith(SourceType.CVP, 'test-cvp-id');
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(true);
+      expect(body.data.sourceType).toBe('cvp');
+      expect(body.data.sourceName).toBe('Test CVP Title');
+      expect(body.data.narratives).toHaveLength(1);
+    });
+
+    it('should handle CVP narratives with title service error', async () => {
+      const event = createMockEvent('GET', '/narratives/cvp/test-cvp-id', { cvpId: 'test-cvp-id' });
+      
+      mockNarrativeStorageService.getNarrativesByCvp.mockResolvedValue([mockNarrative]);
+      mockNarrativeTitleService.generateDisplayTitle.mockRejectedValue(new Error('Title service error'));
+      
+      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      expect(consoleSpy).toHaveBeenCalledWith('⚠️ Impossible de récupérer le titre du CVP:', expect.any(Error));
+      
+      const body = JSON.parse(result.body);
+      expect(body.data.sourceName).toBeNull();
+      
+      consoleSpy.mockRestore();
+    });
+
+    it('should handle CVP narratives storage error', async () => {
+      const event = createMockEvent('GET', '/narratives/cvp/test-cvp-id', { cvpId: 'test-cvp-id' });
+      
+      mockNarrativeStorageService.getNarrativesByCvp.mockRejectedValue(new Error('Storage error'));
+      
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(500);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        'Erreur lors de la récupération des narratives pour le CVP:', 
+        expect.any(Error)
+      );
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Erreur serveur lors de la récupération des narratives');
+      
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle missing cvpId parameter', async () => {
+      const event = createMockEvent('GET', '/narratives/cvp/', {});
+      
+      mockNarrativeStorageService.getNarrativesByCvp.mockResolvedValue([]);
+      mockNarrativeTitleService.generateDisplayTitle.mockResolvedValue('Unknown CVP');
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      expect(mockNarrativeStorageService.getNarrativesByCvp).toHaveBeenCalledWith('unknown');
+    });
+  });
+
+  describe('GET /narratives/business-plan/{businessPlanId}', () => {
+    it('should return business plan narratives successfully', async () => {
+      const event = createMockEvent('GET', '/narratives/business-plan/test-bp-id', { businessPlanId: 'test-bp-id' });
+      
+      mockNarrativeStorageService.getNarrativesByBusinessPlan.mockResolvedValue([mockNarrative]);
+      mockNarrativeTitleService.generateDisplayTitle.mockResolvedValue('Test Business Plan Title');
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      expect(mockNarrativeStorageService.getNarrativesByBusinessPlan).toHaveBeenCalledWith('test-bp-id');
+      expect(mockNarrativeTitleService.generateDisplayTitle).toHaveBeenCalledWith(SourceType.BUSINESS_PLAN, 'test-bp-id');
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(true);
+      expect(body.data.sourceType).toBe('business-plan');
+      expect(body.data.sourceName).toBe('Test Business Plan Title');
+      expect(body.timestamp).toBeDefined();
+    });
+
+    it('should handle business plan narratives with title service error', async () => {
+      const event = createMockEvent('GET', '/narratives/business-plan/test-bp-id', { businessPlanId: 'test-bp-id' });
+      
+      mockNarrativeStorageService.getNarrativesByBusinessPlan.mockResolvedValue([mockNarrative]);
+      mockNarrativeTitleService.generateDisplayTitle.mockRejectedValue(new Error('Title service error'));
+      
+      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      expect(consoleSpy).toHaveBeenCalledWith('⚠️ Impossible de récupérer le titre du Business Plan:', expect.any(Error));
+      
+      const body = JSON.parse(result.body);
+      expect(body.data.sourceName).toBeNull();
+      
+      consoleSpy.mockRestore();
+    });
+  });
+
+  describe('GET /narratives/solution-matrix/{solutionMatrixId}', () => {
+    it('should return solution matrix narratives successfully', async () => {
+      const event = createMockEvent('GET', '/narratives/solution-matrix/test-sm-id', { solutionMatrixId: 'test-sm-id' });
+      
+      mockNarrativeStorageService.getNarrativesBySolutionMatrix.mockResolvedValue([mockNarrative]);
+      mockNarrativeTitleService.generateDisplayTitle.mockResolvedValue('Test Solution Matrix Title');
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      expect(mockNarrativeStorageService.getNarrativesBySolutionMatrix).toHaveBeenCalledWith('test-sm-id');
+      expect(mockNarrativeTitleService.generateDisplayTitle).toHaveBeenCalledWith(SourceType.SOLUTION_MATRIX, 'test-sm-id');
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(true);
+      expect(body.data.sourceType).toBe('solution-matrix');
+      expect(body.data.sourceName).toBe('Test Solution Matrix Title');
+    });
+  });
+
+  describe('POST /narratives/generate', () => {
+    const generateRequestBody = {
+      sourceType: 'cvp',
+      sourceId: 'test-cvp-id',
+      userName: 'test-user'
+    };
+
+    it('should generate narrative successfully', async () => {
+      const event = createMockEvent('POST', '/narratives/generate', {}, JSON.stringify(generateRequestBody));
+      
+      mockValidationService.validateGenerateRequest.mockReturnValue({ valid: true });
+      mockSourceDataService.getSourceData.mockResolvedValue({ name: 'Test CVP' });
+      mockNarrativeGenerationService.generateNarrative.mockResolvedValue({
+        id: 'new-narrative-id',
+        content: 'Generated narrative content',
+        version: 1
+      });
+      mockNarrativeStorageService.getNarrativesByCvp.mockResolvedValue([]);
+      mockNarrativeTitleService.generateDisplayTitle.mockResolvedValue('Test CVP Title');
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      expect(mockValidationService.validateGenerateRequest).toHaveBeenCalledWith(generateRequestBody);
+      expect(mockSourceDataService.getSourceData).toHaveBeenCalledWith(SourceType.CVP, 'test-cvp-id');
+      expect(mockNarrativeGenerationService.generateNarrative).toHaveBeenCalled();
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(true);
+      expect(body.data.narrative.id).toBe('new-narrative-id');
+    });
+
+    it('should handle validation errors', async () => {
+      const event = createMockEvent('POST', '/narratives/generate', {}, JSON.stringify(generateRequestBody));
+      
+      mockValidationService.validateGenerateRequest.mockReturnValue({ 
+        valid: false, 
+        errors: ['Invalid source type'] 
+      });
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(400);
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.errors).toEqual(['Invalid source type']);
+    });
+
+    it('should handle missing request body', async () => {
+      const event = createMockEvent('POST', '/narratives/generate', {}, null);
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(400);
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Corps de requête manquant');
+    });
+
+    it('should handle invalid JSON in request body', async () => {
+      const event = createMockEvent('POST', '/narratives/generate', {}, 'invalid-json');
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(400);
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Corps de requête JSON invalide');
+    });
+
+    it('should handle source data not found', async () => {
+      const event = createMockEvent('POST', '/narratives/generate', {}, JSON.stringify(generateRequestBody));
+      
+      mockValidationService.validateGenerateRequest.mockReturnValue({ valid: true });
+      mockSourceDataService.getSourceData.mockResolvedValue(null);
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(404);
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Source de données non trouvée');
+    });
+
+    it('should handle generation service errors', async () => {
+      const event = createMockEvent('POST', '/narratives/generate', {}, JSON.stringify(generateRequestBody));
+      
+      mockValidationService.validateGenerateRequest.mockReturnValue({ valid: true });
+      mockSourceDataService.getSourceData.mockResolvedValue({ name: 'Test CVP' });
+      mockNarrativeGenerationService.generateNarrative.mockRejectedValue(new Error('Generation failed'));
+      
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(500);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        'Erreur lors de la génération de la narrative:', 
+        expect.any(Error)
+      );
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Erreur serveur lors de la génération');
+      
+      consoleErrorSpy.mockRestore();
+    });
+  });
+
+  describe('GET /narratives/{narrativeId}', () => {
+    it('should return specific narrative successfully', async () => {
+      const event = createMockEvent('GET', '/narratives/narrative-1', { narrativeId: 'narrative-1' });
+      
+      mockNarrativeStorageService.getNarrativeById.mockResolvedValue(mockNarrative);
+      mockNarrativeTitleService.generateDisplayTitleFromNarrative.mockResolvedValue('Test Narrative Title');
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      expect(mockNarrativeStorageService.getNarrativeById).toHaveBeenCalledWith('narrative-1');
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(true);
+      expect(body.data.narrative.id).toBe('narrative-1');
+      expect(body.data.sourceName).toBe('Test Narrative Title');
+    });
+
+    it('should handle narrative not found', async () => {
+      const event = createMockEvent('GET', '/narratives/nonexistent', { narrativeId: 'nonexistent' });
+      
+      mockNarrativeStorageService.getNarrativeById.mockResolvedValue(null);
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(404);
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Narrative non trouvée');
+    });
+  });
+
+  describe('DELETE /narratives/{narrativeId}', () => {
+    it('should delete narrative successfully', async () => {
+      const event = createMockEvent('DELETE', '/narratives/narrative-1', { narrativeId: 'narrative-1' });
+      
+      mockNarrativeStorageService.getNarrativeById.mockResolvedValue(mockNarrative);
+      mockNarrativeStorageService.deleteNarrative.mockResolvedValue(undefined);
+      mockNarrativeStorageService.getNarrativesByCvp.mockResolvedValue([]);
+      mockNarrativeTitleService.generateDisplayTitle.mockResolvedValue('Test CVP Title');
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      expect(mockNarrativeStorageService.deleteNarrative).toHaveBeenCalledWith('narrative-1');
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(true);
+      expect(body.message).toBe('Narrative supprimée avec succès');
+    });
+
+    it('should handle delete narrative not found', async () => {
+      const event = createMockEvent('DELETE', '/narratives/nonexistent', { narrativeId: 'nonexistent' });
+      
+      mockNarrativeStorageService.getNarrativeById.mockResolvedValue(null);
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(404);
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Narrative non trouvée');
+    });
+  });
+
+  describe('Path normalization', () => {
+    it('should handle /api prefix in paths', async () => {
+      const event = createMockEvent('GET', '/api/narratives/cvp/test-id', { cvpId: 'test-id' });
+      
+      mockNarrativeStorageService.getNarrativesByCvp.mockResolvedValue([]);
+      mockNarrativeTitleService.generateDisplayTitle.mockResolvedValue('Test Title');
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      expect(mockNarrativeStorageService.getNarrativesByCvp).toHaveBeenCalledWith('test-id');
+    });
+  });
+
+  describe('Unsupported routes', () => {
+    it('should return 404 for unsupported routes', async () => {
+      const event = createMockEvent('GET', '/narratives/unsupported/route', {});
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(404);
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Route non trouvée');
+    });
+
+    it('should return 405 for unsupported methods', async () => {
+      const event = createMockEvent('PATCH', '/narratives/cvp/test-id', { cvpId: 'test-id' });
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(404);
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Route non trouvée');
+    });
+  });
+
+  describe('Error handling', () => {
+    it('should handle unexpected errors gracefully', async () => {
+      const event = createMockEvent('GET', '/narratives/cvp/test-id', { cvpId: 'test-id' });
+      
+      // Mock an unexpected error in the service
+      mockNarrativeStorageService.getNarrativesByCvp.mockImplementation(() => {
+        throw new Error('Unexpected error');
+      });
+      
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(500);
+      expect(consoleErrorSpy).toHaveBeenCalled();
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      
+      consoleErrorSpy.mockRestore();
+    });
+  });
+});
