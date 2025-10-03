@@ -10,7 +10,7 @@
     "build:lambda": "node scripts/build-lambdas.js",
     "test": "jest --coverage --verbose=false --silent=false",
     "test:watch": "jest --watch --coverage=false",
-    "test:report": "node scripts/generate-test-report.js && node scripts/open-report.js",
+    "test:report": "node scripts/generate-test-report.js",
     "clean:commit": "node scripts/clean-for-commit.js",
     "clean:docs": "node scripts/clean-obsolete-docs.js",
     "watch": "tsc -w",

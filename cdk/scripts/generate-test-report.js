@@ -49,124 +49,232 @@ class TestReportGenerator {
     console.log(`${colors.blue}🧪 Exécution des tests avec coverage...${colors.reset}`);
 
     try {
-      // Exécuter Jest avec capture de sortie
-      const result = execSync('npx jest --coverage --verbose=false --silent=false --json', {
+      // Exécuter Jest avec coverage et capture complète
+      const result = execSync('npx jest --coverage --verbose', {
         cwd: path.join(__dirname, '..'),
         encoding: 'utf8',
         stdio: ['pipe', 'pipe', 'pipe']
       });
 
-      const testResults = JSON.parse(result);
-      this.processTestResults(testResults);
-
+      // Si ça passe, pas d'échecs à capturer
+      console.log(`${colors.green}✅ Tous les tests passent${colors.reset}`);
+      
     } catch (error) {
       // Jest retourne un code d'erreur même avec des tests qui échouent
+      let fullOutput = '';
+      
       if (error.stdout) {
+        fullOutput += error.stdout;
+      }
+      
+      if (error.stderr) {
+        fullOutput += '\n' + error.stderr;
+      }
+      
+      if (fullOutput) {
+        // Essayer d'abord de parser le JSON s'il existe
         try {
-          const testResults = JSON.parse(error.stdout);
-          this.processTestResults(testResults);
+          const jsonMatch = fullOutput.match(/\{[\s\S]*"success"[\s\S]*\}/);
+          if (jsonMatch) {
+            const testResults = JSON.parse(jsonMatch[0]);
+            this.processTestResults(testResults);
+          }
         } catch (parseError) {
-          console.error(`${colors.red}❌ Erreur lors du parsing des résultats de test${colors.reset}`);
-          // Essayer de parser les erreurs depuis stderr
-          this.parseTestErrorsFromOutput(error.stderr || error.stdout || error.message);
+          // Ignorer l'erreur de parsing JSON
         }
+        
+        // Toujours parser la sortie détaillée pour capturer les échecs
+        this.parseDetailedTestOutput(fullOutput);
+        
+        // Fallback pour capturer au moins le résumé
+        this.parseTestErrorsFromOutput(fullOutput);
       } else {
-        // Pas de sortie JSON, essayer de parser les erreurs textuelles
-        this.parseTestErrorsFromOutput(error.stderr || error.stdout || error.message);
+        console.error(`${colors.red}❌ Aucune sortie de test à analyser${colors.reset}`);
       }
     }
   }
 
   processTestResults(testResults) {
+    if (!testResults) {
+      console.log(`${colors.yellow}⚠️  Aucun résultat de test à traiter${colors.reset}`);
+      return;
+    }
+
     // Traiter les échecs de tests
-    if (testResults.testResults) {
+    if (testResults.testResults && Array.isArray(testResults.testResults)) {
       testResults.testResults.forEach(suiteResult => {
-        if (suiteResult.assertionResults) {
+        if (suiteResult.assertionResults && Array.isArray(suiteResult.assertionResults)) {
           suiteResult.assertionResults.forEach(testResult => {
             if (testResult.status === 'failed') {
               this.reportData.testFailures.push({
-                suite: path.basename(suiteResult.name),
-                test: testResult.title,
-                error: testResult.failureMessages.join('\n'),
-                duration: testResult.duration
+                suite: path.basename(suiteResult.name || 'Unknown'),
+                test: testResult.title || 'Unknown test',
+                error: Array.isArray(testResult.failureMessages) 
+                  ? testResult.failureMessages.join('\n') 
+                  : (testResult.failureMessages || 'No error message'),
+                duration: testResult.duration || 0,
+                file: suiteResult.name
               });
             }
           });
         }
-      });
-    }
-
-    // Traiter les erreurs de compilation
-    if (testResults.startTime && testResults.numFailedTests > 0) {
-      // Les erreurs de compilation sont souvent dans les messages d'erreur
-      this.extractCompilationErrors(testResults);
-    }
-  }
-
-  extractCompilationErrors(testResults) {
-    if (testResults.testResults) {
-      testResults.testResults.forEach(suiteResult => {
-        if (suiteResult.message && suiteResult.message.includes('TypeScript')) {
-          this.reportData.compilationErrors.push({
-            file: suiteResult.name,
-            error: suiteResult.message
-          });
+        
+        // Traiter les erreurs de compilation au niveau de la suite
+        if (suiteResult.message && suiteResult.message.includes('error TS')) {
+          this.parseCompilationErrorsFromMessage(suiteResult.message, suiteResult.name);
         }
       });
     }
+
+    // Log du résumé
+    if (testResults.numFailedTests !== undefined) {
+      console.log(`${colors.cyan}📊 Résumé Jest: ${testResults.numPassedTests || 0} réussis, ${testResults.numFailedTests} échoués${colors.reset}`);
+    }
   }
 
-  parseTestErrorsFromOutput(output) {
-    if (!output) return;
-
-    // Nettoyer les codes ANSI de toute la sortie d'abord
-    const cleanOutput = this.cleanAnsiCodes(output);
-    const lines = cleanOutput.split('\n');
-    let currentFile = null;
-    let currentError = null;
-
+  parseCompilationErrorsFromMessage(message, fileName) {
+    if (!message) return;
+    
+    const cleanMessage = this.cleanAnsiCodes(message);
+    const lines = cleanMessage.split('\n');
+    
     lines.forEach(line => {
-      const cleanLine = line.trim();
-
-      // Détecter les fichiers de test en échec
-      if (cleanLine.includes('FAIL') && cleanLine.includes('.test.ts')) {
-        const match = cleanLine.match(/FAIL\s+\w+\s+(.+\.test\.ts)/);
-        if (match) {
-          currentFile = match[1];
+      if (line.includes('error TS')) {
+        // Essayer différents patterns d'erreur TypeScript
+        let tsMatch = line.match(/(.+?)\((\d+),(\d+)\):\s*error\s+(TS\d+):\s*(.+)/);
+        if (!tsMatch) {
+          tsMatch = line.match(/(.+?):(\d+):(\d+)\s*-\s*error\s+(TS\d+):\s*(.+)/);
         }
-      }
-
-      // Détecter les erreurs TypeScript avec pattern amélioré
-      if (cleanLine.includes('error TS') && currentFile) {
-        // Pattern pour capturer les erreurs TypeScript avec ou sans codes ANSI
-        const tsMatch = cleanLine.match(/(.+?):(\d+):(\d+)\s*-\s*error\s+(TS\d+):\s*(.+)/);
-        if (tsMatch) {
+        if (!tsMatch) {
+          tsMatch = line.match(/(TS\d+):\s*(.+)/);
+          if (tsMatch) {
+            this.reportData.compilationErrors.push({
+              file: fileName || 'Unknown',
+              line: 0,
+              column: 0,
+              code: tsMatch[1],
+              message: this.cleanAnsiCodes(tsMatch[2])
+            });
+          }
+        } else {
           this.reportData.compilationErrors.push({
             file: this.cleanAnsiCodes(tsMatch[1]),
-            line: parseInt(tsMatch[2]),
-            column: parseInt(tsMatch[3]),
+            line: parseInt(tsMatch[2]) || 0,
+            column: parseInt(tsMatch[3]) || 0,
             code: tsMatch[4],
             message: this.cleanAnsiCodes(tsMatch[5])
           });
         }
       }
+    });
+  }
 
-      // Détecter les tests qui échouent
-      if (cleanLine.includes('● ') && currentFile) {
-        currentError = cleanLine.replace('● ', '').trim();
+  parseDetailedTestOutput(output) {
+    if (!output) return;
+
+    const cleanOutput = this.cleanAnsiCodes(output);
+    const lines = cleanOutput.split('\n');
+    let currentSuite = null;
+    let currentTest = null;
+    let inErrorBlock = false;
+    let errorLines = [];
+    let captureNext = false;
+
+    lines.forEach((line, index) => {
+      const cleanLine = line.trim();
+
+      // Détecter les suites de tests qui échouent
+      if (cleanLine.includes('FAIL') && (cleanLine.includes('.test.ts') || cleanLine.includes('.test.js'))) {
+        const match = cleanLine.match(/FAIL.*?([^\s]+\.test\.[tj]s)/);
+        if (match) {
+          currentSuite = path.basename(match[1]);
+        }
       }
 
-      // Détecter les messages d'erreur de test
-      if (currentError && cleanLine && !cleanLine.includes('●') && !cleanLine.includes('FAIL')) {
-        this.reportData.testFailures.push({
-          suite: path.basename(currentFile || 'Unknown'),
-          test: this.cleanAnsiCodes(currentError),
-          error: this.cleanAnsiCodes(cleanLine),
-          file: currentFile
-        });
-        currentError = null;
+      // Détecter les tests individuels qui échouent avec ●
+      if (cleanLine.startsWith('●')) {
+        // Sauvegarder le test précédent s'il existe
+        if (currentTest && errorLines.length > 0) {
+          this.addDetailedTestFailure(currentSuite, currentTest, errorLines.join('\n'));
+        }
+
+        // Nouveau test qui échoue
+        currentTest = cleanLine.replace(/^●\s*/, '').trim();
+        inErrorBlock = true;
+        errorLines = [];
+        captureNext = true;
+      }
+
+      // Capturer les détails d'erreur
+      if (inErrorBlock && currentTest) {
+        // Capturer les erreurs importantes
+        if (cleanLine.includes('expect(') || cleanLine.includes('Expected:') || cleanLine.includes('Received:') ||
+            cleanLine.includes('TypeError:') || cleanLine.includes('Error:') || cleanLine.includes('is not a function') ||
+            cleanLine.match(/^\s*>\s*\d+\s*\|/) || cleanLine.match(/^\s*\d+\s*\|/) ||
+            (captureNext && cleanLine.length > 5)) {
+          
+          errorLines.push(cleanLine);
+          captureNext = false;
+        }
+
+        // Fin du bloc d'erreur
+        if (cleanLine.startsWith('●') || cleanLine.includes('FAIL') || 
+            (cleanLine === '' && errorLines.length > 2) || index === lines.length - 1) {
+          
+          if (currentTest && errorLines.length > 0) {
+            this.addDetailedTestFailure(currentSuite, currentTest, errorLines.join('\n'));
+          }
+          
+          if (!cleanLine.startsWith('●')) {
+            inErrorBlock = false;
+            currentTest = null;
+            errorLines = [];
+          }
+        }
       }
     });
+
+    // Ajouter le dernier test s'il existe
+    if (currentTest && errorLines.length > 0) {
+      this.addDetailedTestFailure(currentSuite, currentTest, errorLines.join('\n'));
+    }
+  }
+
+  addDetailedTestFailure(suite, test, errorDetails) {
+    // Éviter les doublons
+    const existingFailure = this.reportData.testFailures.find(f => 
+      f.suite === suite && f.test === test
+    );
+
+    if (!existingFailure) {
+      this.reportData.testFailures.push({
+        suite: suite || 'Unknown Suite',
+        test: test,
+        error: errorDetails || 'Test failed - no detailed error captured',
+        file: suite
+      });
+    }
+  }
+
+  parseTestErrorsFromOutput(output) {
+    // Méthode de fallback simplifiée
+    if (!output) return;
+
+    const cleanOutput = this.cleanAnsiCodes(output);
+    if (cleanOutput.includes('Tests:') && cleanOutput.includes('failed')) {
+      const summaryMatch = cleanOutput.match(/(\d+)\s+failed/);
+      if (summaryMatch) {
+        const failedCount = parseInt(summaryMatch[1]);
+        if (failedCount > 0 && this.reportData.testFailures.length === 0) {
+          this.reportData.testFailures.push({
+            suite: 'Jest Summary',
+            test: 'Tests Failed',
+            error: `${failedCount} test(s) failed - exécutez 'npm test' pour voir les détails`,
+            file: 'Multiple files'
+          });
+        }
+      }
+    }
   }
 
   checkTypeScriptErrors() {
@@ -348,9 +456,8 @@ class TestReportGenerator {
     fs.writeFileSync(latestReportPath, html, 'utf8');
 
     return { reportPath, latestReportPath };
-  }
-
-  buildHtmlContent() {
+  } 
+ buildHtmlContent() {
     const globalScore = this.reportData.globalScore || 0;
     const errorCount = this.reportData.compilationErrors.length + this.reportData.testFailures.length;
 
@@ -569,10 +676,12 @@ class TestReportGenerator {
       return `
         <div class="section">
             <div class="section-header">
-                <h2>🔧 Erreurs de Compilation</h2>
+                <h2>🔧 Erreurs de Compilation TypeScript</h2>
             </div>
             <div class="section-content">
-                <div class="no-data">✅ Aucune erreur de compilation TypeScript</div>
+                <div class="no-data">
+                    <span class="badge success">✅ Aucune erreur de compilation</span>
+                </div>
             </div>
         </div>`;
     }
@@ -590,94 +699,42 @@ class TestReportGenerator {
     let errorsHtml = '';
     Object.entries(errorsByFile).forEach(([fileName, fileErrors]) => {
       errorsHtml += `
-        <div style="margin-bottom: 25px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
-          <div style="background: #f8fafc; padding: 15px; border-bottom: 1px solid #e5e7eb;">
-            <h4 style="margin: 0; color: #374151;">📄 ${fileName} (${fileErrors.length} erreur${fileErrors.length > 1 ? 's' : ''})</h4>
-          </div>
-          <div style="padding: 15px;">`;
-
-      fileErrors.forEach((error, index) => {
-        const actionableInfo = this.extractCompilationActionableInfo(error);
-
+        <div class="error-item">
+          <h4>🔴 ${this.escapeHtml(fileName)} (${fileErrors.length} erreur${fileErrors.length > 1 ? 's' : ''})</h4>
+          <div style="margin-bottom: 10px;">
+            <span class="badge danger">${fileErrors.length} erreur${fileErrors.length > 1 ? 's' : ''}</span>
+          </div>`;
+      
+      fileErrors.forEach(error => {
+        const location = error.line && error.column 
+          ? `Ligne ${error.line}, Colonne ${error.column}` 
+          : 'Position inconnue';
+        
         errorsHtml += `
-          <div class="error-item" style="margin-bottom: ${index < fileErrors.length - 1 ? '15px' : '0'};">
-              <h5 style="color: #dc2626; margin-bottom: 8px;">
-                ${error.code || 'TS Error'} 
-                ${error.line ? `(ligne ${error.line}:${error.column})` : ''}
-              </h5>
-              
-              ${actionableInfo.summary ? `
-                <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 4px; padding: 8px; margin: 8px 0; font-size: 14px;">
-                  <strong>🎯 Problème:</strong> ${actionableInfo.summary}
-                </div>
-              ` : ''}
-              
-              ${actionableInfo.solution ? `
-                <div style="background: #d1fae5; border: 1px solid #10b981; border-radius: 4px; padding: 8px; margin: 8px 0; font-size: 14px;">
-                  <strong>💡 Solution:</strong> ${actionableInfo.solution}
-                </div>
-              ` : ''}
-              
-              <div class="error-details" style="font-size: 13px;">${this.escapeHtml(error.message || error.error)}</div>
+          <div style="margin-bottom: 15px; padding-left: 15px; border-left: 3px solid #ef4444;">
+            <div style="margin-bottom: 5px;">
+              <span class="badge warning">${this.escapeHtml(error.code || 'TS Error')}</span>
+              <span style="margin-left: 8px; font-size: 12px; color: #6b7280;">${location}</span>
+            </div>
+            <div class="error-details">${this.escapeHtml(error.message || 'Message d\'erreur non disponible')}</div>
           </div>`;
       });
-
-      errorsHtml += `
-          </div>
-        </div>`;
+      
+      errorsHtml += `</div>`;
     });
 
     return `
         <div class="section">
             <div class="section-header">
-                <h2>🔧 Erreurs de Compilation (${errors.length})</h2>
+                <h2>🔧 Erreurs de Compilation TypeScript</h2>
+                <div style="margin-top: 8px;">
+                    <span class="badge danger">${errors.length} erreur${errors.length > 1 ? 's' : ''} trouvée${errors.length > 1 ? 's' : ''}</span>
+                </div>
             </div>
             <div class="section-content">
                 ${errorsHtml}
             </div>
         </div>`;
-  }
-
-  extractCompilationActionableInfo(error) {
-    const info = { summary: null, solution: null };
-    const message = error.message || error.error || '';
-
-    // Analyser les erreurs TypeScript communes
-    if (message.includes('Property') && message.includes('is missing')) {
-      const propMatch = message.match(/Property '(\w+)' is missing/);
-      if (propMatch) {
-        info.summary = `Propriété '${propMatch[1]}' manquante dans le type`;
-        info.solution = `Ajouter la propriété '${propMatch[1]}' à l'interface ou au mock`;
-      }
-    }
-
-    if (message.includes('does not exist on type')) {
-      const methodMatch = message.match(/Property '(\w+)' does not exist/);
-      if (methodMatch) {
-        info.summary = `Propriété '${methodMatch[1]}' inexistante`;
-        info.solution = `Vérifier l'orthographe ou ajouter la propriété au type`;
-      }
-    }
-
-    if (message.includes('is not assignable to parameter of type')) {
-      info.summary = 'Types incompatibles';
-      info.solution = 'Vérifier les types des paramètres et les ajuster';
-    }
-
-    if (message.includes('Cannot find module')) {
-      const moduleMatch = message.match(/Cannot find module '([^']+)'/);
-      if (moduleMatch) {
-        info.summary = `Module '${moduleMatch[1]}' introuvable`;
-        info.solution = `Vérifier le chemin d'import ou installer la dépendance`;
-      }
-    }
-
-    if (message.includes('Argument of type') && message.includes('is not assignable')) {
-      info.summary = 'Type d\'argument incorrect';
-      info.solution = 'Ajuster le type de l\'argument ou utiliser une assertion de type';
-    }
-
-    return info;
   }
 
   buildTestFailuresSection() {
@@ -687,83 +744,66 @@ class TestReportGenerator {
       return `
         <div class="section">
             <div class="section-header">
-                <h2>🧪 Tests Échoués</h2>
+                <h2>🧪 Échecs de Tests</h2>
             </div>
             <div class="section-content">
-                <div class="no-data">✅ Tous les tests sont passés avec succès</div>
+                <div class="no-data">
+                    <span class="badge success">✅ Tous les tests passent</span>
+                </div>
             </div>
         </div>`;
     }
 
-    let failuresHtml = '';
-    failures.forEach((failure, index) => {
-      // Extraire des informations actionables de l'erreur
-      const actionableInfo = this.extractActionableInfo(failure.error);
+    // Grouper les échecs par suite de tests
+    const failuresBySuite = {};
+    failures.forEach(failure => {
+      const suiteName = failure.suite || 'Suite inconnue';
+      if (!failuresBySuite[suiteName]) {
+        failuresBySuite[suiteName] = [];
+      }
+      failuresBySuite[suiteName].push(failure);
+    });
 
+    let failuresHtml = '';
+    Object.entries(failuresBySuite).forEach(([suiteName, suiteFailures]) => {
       failuresHtml += `
         <div class="error-item">
-            <h4>Test ${index + 1}: ${this.escapeHtml(failure.test)}</h4>
-            <div><strong>Fichier:</strong> ${failure.file || failure.suite}</div>
-            ${failure.duration ? `<div><strong>Durée:</strong> ${failure.duration}ms</div>` : ''}
-            
-            ${actionableInfo.summary ? `
-              <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 4px; padding: 10px; margin: 10px 0;">
-                <strong>🎯 Résumé:</strong> ${actionableInfo.summary}
-              </div>
-            ` : ''}
-            
-            ${actionableInfo.solution ? `
-              <div style="background: #d1fae5; border: 1px solid #10b981; border-radius: 4px; padding: 10px; margin: 10px 0;">
-                <strong>💡 Solution suggérée:</strong> ${actionableInfo.solution}
-              </div>
-            ` : ''}
-            
-            <div class="error-details">${this.escapeHtml(failure.error)}</div>
-        </div>`;
+          <h4>🔴 ${this.escapeHtml(suiteName)} (${suiteFailures.length} échec${suiteFailures.length > 1 ? 's' : ''})</h4>
+          <div style="margin-bottom: 10px;">
+            <span class="badge danger">${suiteFailures.length} test${suiteFailures.length > 1 ? 's' : ''} en échec</span>
+            <span style="margin-left: 10px; font-family: 'Monaco', 'Menlo', monospace; font-size: 12px; color: #6b7280;">
+              ${this.escapeHtml(suiteFailures[0].file || 'Fichier inconnu')}
+            </span>
+          </div>`;
+      
+      suiteFailures.forEach(failure => {
+        const duration = failure.duration ? `${failure.duration}ms` : 'Durée inconnue';
+        
+        failuresHtml += `
+          <div style="margin-bottom: 15px; padding-left: 15px; border-left: 3px solid #ef4444;">
+            <div style="margin-bottom: 5px;">
+              <strong>${this.escapeHtml(failure.test || 'Test inconnu')}</strong>
+              <span class="badge warning" style="margin-left: 8px;">${duration}</span>
+            </div>
+            <div class="error-details">${this.escapeHtml(failure.error || 'Message d\'erreur non disponible')}</div>
+          </div>`;
+      });
+      
+      failuresHtml += `</div>`;
     });
 
     return `
         <div class="section">
             <div class="section-header">
-                <h2>🧪 Tests Échoués (${failures.length})</h2>
+                <h2>🧪 Échecs de Tests</h2>
+                <div style="margin-top: 8px;">
+                    <span class="badge danger">${failures.length} test${failures.length > 1 ? 's' : ''} en échec</span>
+                </div>
             </div>
             <div class="section-content">
                 ${failuresHtml}
             </div>
         </div>`;
-  }
-
-  extractActionableInfo(errorMessage) {
-    const info = { summary: null, solution: null };
-
-    // Analyser les erreurs TypeScript communes
-    if (errorMessage.includes('Property') && errorMessage.includes('is missing')) {
-      const propMatch = errorMessage.match(/Property '(\w+)' is missing/);
-      if (propMatch) {
-        info.summary = `Propriété manquante: ${propMatch[1]}`;
-        info.solution = `Ajouter la propriété '${propMatch[1]}' à l'objet mock ou au type`;
-      }
-    }
-
-    if (errorMessage.includes('does not exist on type')) {
-      const methodMatch = errorMessage.match(/Property '(\w+)' does not exist on type/);
-      if (methodMatch) {
-        info.summary = `Méthode inexistante: ${methodMatch[1]}`;
-        info.solution = `Vérifier le nom de la méthode ou ajouter le mock manquant`;
-      }
-    }
-
-    if (errorMessage.includes('is not assignable to parameter of type')) {
-      info.summary = 'Type incompatible dans les paramètres';
-      info.solution = 'Vérifier les types des paramètres et ajuster les mocks';
-    }
-
-    if (errorMessage.includes('Your test suite must contain at least one test')) {
-      info.summary = 'Fichier de test vide';
-      info.solution = 'Ajouter au moins un test ou supprimer le fichier';
-    }
-
-    return info;
   }
 
   getScoreClass(score) {
@@ -862,7 +902,6 @@ class TestReportGenerator {
       console.log(`${colors.green}✅ Rapport HTML généré:${colors.reset}`);
       console.log(`   📄 ${reportPath}`);
       console.log(`   🔗 ${latestReportPath}`);
-      console.log(`\n${colors.cyan}💡 Utilisez 'npm run test:open' pour ouvrir le rapport automatiquement${colors.reset}\n`);
 
       return {
         success: true,

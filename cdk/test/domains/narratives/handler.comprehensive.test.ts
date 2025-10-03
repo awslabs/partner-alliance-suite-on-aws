@@ -1,9 +1,9 @@
 import { handler } from '../../../src/domains/narratives/handler';
-import { narrativeStorageService } from '../../../src/domains/narratives/services/narrative-storage.service';
+import { narrativeStorageService, NarrativeStorageService } from '../../../src/domains/narratives/services/narrative-storage.service';
 import { narrativeGenerationService } from '../../../src/domains/narratives/services/narrative-generation.service';
 import { NarrativeTitleService } from '../../../src/domains/narratives/services/narrative-title.service';
-import { sourceDataService } from '../../../src/domains/narratives/services/source-data.service';
-import { validationService } from '../../../src/domains/narratives/services/validation.service';
+import { sourceDataService, SourceDataService } from '../../../src/domains/narratives/services/source-data.service';
+import { validationService, ValidationService } from '../../../src/domains/narratives/services/validation.service';
 import { SourceType } from '../../../src/domains/narratives/types/narrative.types';
 import type { APIGatewayProxyEvent } from 'aws-lambda';
 
@@ -14,11 +14,11 @@ jest.mock('../../../src/domains/narratives/services/narrative-title.service');
 jest.mock('../../../src/domains/narratives/services/source-data.service');
 jest.mock('../../../src/domains/narratives/services/validation.service');
 
-const mockNarrativeStorageService = narrativeStorageService as jest.Mocked<typeof narrativeStorageService>;
+const mockNarrativeStorageService = narrativeStorageService as jest.Mocked<NarrativeStorageService>;
 const mockNarrativeGenerationService = narrativeGenerationService as jest.Mocked<typeof narrativeGenerationService>;
 const mockNarrativeTitleService = NarrativeTitleService as jest.Mocked<typeof NarrativeTitleService>;
-const mockSourceDataService = sourceDataService as jest.Mocked<typeof sourceDataService>;
-const mockValidationService = validationService as jest.Mocked<typeof validationService>;
+const mockSourceDataService = sourceDataService as jest.Mocked<SourceDataService>;
+const mockValidationService = validationService as jest.Mocked<ValidationService>;
 
 describe('Narratives Handler - Comprehensive Tests', () => {
   
@@ -50,6 +50,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
     id: 'narrative-1',
     version: 1,
     createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z',
     createdBy: 'test-user',
     isGenerated: true,
     content: 'Test narrative content',
@@ -218,12 +219,20 @@ describe('Narratives Handler - Comprehensive Tests', () => {
     it('should generate narrative successfully', async () => {
       const event = createMockEvent('POST', '/narratives/generate', {}, JSON.stringify(generateRequestBody));
       
-      mockValidationService.validateGenerateRequest.mockReturnValue({ valid: true });
-      mockSourceDataService.getSourceData.mockResolvedValue({ name: 'Test CVP' });
+      mockValidationService.validateSourceData.mockResolvedValue({ isValid: true });
+      mockSourceDataService.getSourceData.mockResolvedValue({ 
+        id: 'test-cvp-id',
+        name: 'Test CVP',
+        description: 'Test CVP description'
+      });
       mockNarrativeGenerationService.generateNarrative.mockResolvedValue({
         id: 'new-narrative-id',
         content: 'Generated narrative content',
-        version: 1
+        version: 1,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user',
+        isGenerated: true
       });
       mockNarrativeStorageService.getNarrativesByCvp.mockResolvedValue([]);
       mockNarrativeTitleService.generateDisplayTitle.mockResolvedValue('Test CVP Title');
@@ -231,7 +240,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
       const result = await handler(event);
       
       expect(result.statusCode).toBe(200);
-      expect(mockValidationService.validateGenerateRequest).toHaveBeenCalledWith(generateRequestBody);
+      expect(mockValidationService.validateSourceData).toHaveBeenCalledWith('cvp', 'test-cvp-id');
       expect(mockSourceDataService.getSourceData).toHaveBeenCalledWith(SourceType.CVP, 'test-cvp-id');
       expect(mockNarrativeGenerationService.generateNarrative).toHaveBeenCalled();
       
@@ -243,9 +252,9 @@ describe('Narratives Handler - Comprehensive Tests', () => {
     it('should handle validation errors', async () => {
       const event = createMockEvent('POST', '/narratives/generate', {}, JSON.stringify(generateRequestBody));
       
-      mockValidationService.validateGenerateRequest.mockReturnValue({ 
-        valid: false, 
-        errors: ['Invalid source type'] 
+      mockValidationService.validateSourceData.mockResolvedValue({ 
+        isValid: false, 
+        errorMessage: 'Invalid source type' 
       });
       
       const result = await handler(event);
@@ -258,7 +267,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
     });
 
     it('should handle missing request body', async () => {
-      const event = createMockEvent('POST', '/narratives/generate', {}, null);
+      const event = createMockEvent('POST', '/narratives/generate', {}, undefined);
       
       const result = await handler(event);
       
@@ -284,8 +293,8 @@ describe('Narratives Handler - Comprehensive Tests', () => {
     it('should handle source data not found', async () => {
       const event = createMockEvent('POST', '/narratives/generate', {}, JSON.stringify(generateRequestBody));
       
-      mockValidationService.validateGenerateRequest.mockReturnValue({ valid: true });
-      mockSourceDataService.getSourceData.mockResolvedValue(null);
+      mockValidationService.validateSourceData.mockResolvedValue({ isValid: true });
+      mockSourceDataService.getSourceData.mockRejectedValue(new Error('Source not found'));
       
       const result = await handler(event);
       
@@ -299,8 +308,12 @@ describe('Narratives Handler - Comprehensive Tests', () => {
     it('should handle generation service errors', async () => {
       const event = createMockEvent('POST', '/narratives/generate', {}, JSON.stringify(generateRequestBody));
       
-      mockValidationService.validateGenerateRequest.mockReturnValue({ valid: true });
-      mockSourceDataService.getSourceData.mockResolvedValue({ name: 'Test CVP' });
+      mockValidationService.validateSourceData.mockResolvedValue({ isValid: true });
+      mockSourceDataService.getSourceData.mockResolvedValue({ 
+        id: 'test-cvp-id',
+        name: 'Test CVP',
+        description: 'Test CVP description'
+      });
       mockNarrativeGenerationService.generateNarrative.mockRejectedValue(new Error('Generation failed'));
       
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
@@ -325,13 +338,13 @@ describe('Narratives Handler - Comprehensive Tests', () => {
     it('should return specific narrative successfully', async () => {
       const event = createMockEvent('GET', '/narratives/narrative-1', { narrativeId: 'narrative-1' });
       
-      mockNarrativeStorageService.getNarrativeById.mockResolvedValue(mockNarrative);
+      mockNarrativeStorageService.getNarrative.mockResolvedValue(mockNarrative);
       mockNarrativeTitleService.generateDisplayTitleFromNarrative.mockResolvedValue('Test Narrative Title');
       
       const result = await handler(event);
       
       expect(result.statusCode).toBe(200);
-      expect(mockNarrativeStorageService.getNarrativeById).toHaveBeenCalledWith('narrative-1');
+      expect(mockNarrativeStorageService.getNarrative).toHaveBeenCalledWith('narrative-1');
       
       const body = JSON.parse(result.body);
       expect(body.success).toBe(true);
@@ -342,7 +355,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
     it('should handle narrative not found', async () => {
       const event = createMockEvent('GET', '/narratives/nonexistent', { narrativeId: 'nonexistent' });
       
-      mockNarrativeStorageService.getNarrativeById.mockResolvedValue(null);
+      mockNarrativeStorageService.getNarrative.mockResolvedValue(null);
       
       const result = await handler(event);
       
@@ -358,7 +371,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
     it('should delete narrative successfully', async () => {
       const event = createMockEvent('DELETE', '/narratives/narrative-1', { narrativeId: 'narrative-1' });
       
-      mockNarrativeStorageService.getNarrativeById.mockResolvedValue(mockNarrative);
+      mockNarrativeStorageService.getNarrative.mockResolvedValue(mockNarrative);
       mockNarrativeStorageService.deleteNarrative.mockResolvedValue(undefined);
       mockNarrativeStorageService.getNarrativesByCvp.mockResolvedValue([]);
       mockNarrativeTitleService.generateDisplayTitle.mockResolvedValue('Test CVP Title');
@@ -376,7 +389,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
     it('should handle delete narrative not found', async () => {
       const event = createMockEvent('DELETE', '/narratives/nonexistent', { narrativeId: 'nonexistent' });
       
-      mockNarrativeStorageService.getNarrativeById.mockResolvedValue(null);
+      mockNarrativeStorageService.getNarrative.mockResolvedValue(null);
       
       const result = await handler(event);
       
