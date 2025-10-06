@@ -711,6 +711,22 @@ Erreur originale: ${error.message}`;
   }
 
   /**
+   * Génère une narrative à partir d'un prompt (alias pour generateText)
+   * @param prompt Le prompt à envoyer au modèle
+   * @param modelId ID du modèle à utiliser (optionnel)
+   * @returns Le texte généré
+   */
+  public async generateNarrative(prompt: string, modelId?: string): Promise<string> {
+    // Validation du prompt
+    if (!prompt || typeof prompt !== 'string' || prompt.trim() === '') {
+      throw new Error('Prompt is required');
+    }
+
+    // Déléguer à generateText
+    return this.generateText(prompt.trim(), modelId);
+  }
+
+  /**
    * Vérifie si le service Bedrock est correctement configuré
    * @returns true si le service est configuré, false sinon
    */

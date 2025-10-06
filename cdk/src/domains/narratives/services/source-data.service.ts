@@ -42,6 +42,15 @@ export class SourceDataService {
    * @returns Données complètes de la source et sa roadmap
    */
   public async getSourceData(sourceType: SourceType, sourceId: string, userId?: string): Promise<SourceData> {
+    // Validation des paramètres d'entrée
+    if (!sourceType) {
+      throw new Error('Source type is required');
+    }
+
+    if (!sourceId || typeof sourceId !== 'string' || sourceId.trim() === '') {
+      throw new Error('Source ID is required');
+    }
+
     try {
       // Récupérer les données de base de la source
       const sourceData = await this.getBasicSourceData(sourceType, sourceId);

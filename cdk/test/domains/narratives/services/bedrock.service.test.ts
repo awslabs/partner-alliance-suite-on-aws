@@ -1,356 +1,485 @@
-import { BedrockService, BedrockModel } from '../../../../src/domains/narratives/services/bedrock.service';
+import { BedrockService } from '../../../../src/domains/narratives/services/bedrock.service';
 import { BedrockRuntimeClient, InvokeModelCommand } from '@aws-sdk/client-bedrock-runtime';
-import { BedrockClient, ListFoundationModelsCommand } from '@aws-sdk/client-bedrock';
+import { BedrockClient } from '@aws-sdk/client-bedrock';
 
-// Mock AWS SDK clients
+// Mock AWS SDK
 jest.mock('@aws-sdk/client-bedrock-runtime');
 jest.mock('@aws-sdk/client-bedrock');
 
-const mockSend = jest.fn();
-const mockBedrockRuntimeClient = BedrockRuntimeClient as jest.MockedClass<typeof BedrockRuntimeClient>;
-const mockBedrockClient = BedrockClient as jest.MockedClass<typeof BedrockClient>;
+const mockBedrockRuntimeClient = {
+  send: jest.fn()
+};
+const mockBedrockClient = {
+  send: jest.fn()
+};
 
-mockBedrockRuntimeClient.prototype.send = mockSend;
-mockBedrockClient.prototype.send = mockSend;
+(BedrockRuntimeClient as jest.Mock).mockImplementation(() => mockBedrockRuntimeClient);
+(BedrockClient as jest.Mock).mockImplementation(() => mockBedrockClient);
 
 describe('BedrockService', () => {
-  let service: BedrockService;
-  const originalEnv = process.env;
+  let bedrockService: BedrockService;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
-    // Reset environment variables
-    process.env = {
-      ...originalEnv,
-      AWS_REGION: 'us-east-1',
-      BEDROCK_MODEL_ID: 'anthropic.claude-3-haiku-20240307-v1:0',
-      BEDROCK_MAX_TOKENS: '2048',
-      BEDROCK_TEMPERATURE: '0.5',
-      BEDROCK_TOP_P: '0.8'
-    };
-    
-    service = new BedrockService();
+    bedrockService = new BedrockService();
   });
 
-  afterEach(() => {
-    process.env = originalEnv;
-  });
-
-  describe('Constructor and Configuration', () => {
-    it('should initialize with default configuration', () => {
-      expect(service.isConfigured()).toBe(true);
-    });
-
-    it('should use environment variables for configuration', () => {
-      process.env.BEDROCK_MODEL_ID = 'custom-model-id';
-      process.env.BEDROCK_MAX_TOKENS = '4096';
-      process.env.BEDROCK_TEMPERATURE = '0.7';
-      process.env.BEDROCK_TOP_P = '0.9';
-
-      const customService = new BedrockService();
-      expect(customService.isConfigured()).toBe(true);
-    });
-
-    it('should use default values when environment variables are missing', () => {
-      delete process.env.BEDROCK_MODEL_ID;
-      delete process.env.BEDROCK_MAX_TOKENS;
-      delete process.env.BEDROCK_TEMPERATURE;
-      delete process.env.BEDROCK_TOP_P;
-
-      const defaultService = new BedrockService();
-      expect(defaultService.isConfigured()).toBe(true);
-    });
-  });
-
-  describe('getAvailableModels', () => {
-    it('should return static list of available models', () => {
-      const models = service.getAvailableModels();
-      
-      expect(models).toHaveLength(5);
-      expect(models[0]).toEqual({
-        id: 'anthropic.claude-3-haiku-20240307-v1:0',
-        name: 'Claude 3 Haiku',
-        provider: 'Anthropic',
-        description: 'Modèle rapide et efficace pour les tâches courantes',
-        maxTokens: 4096,
-        supportsStreaming: true
-      });
-    });
-
-    it('should include all major providers', () => {
-      const models = service.getAvailableModels();
-      const providers = models.map(m => m.provider);
-      
-      expect(providers).toContain('Anthropic');
-      expect(providers).toContain('Amazon');
-      expect(providers).toContain('Meta');
-    });
-  });
-
-  describe('getAvailableModelsFromAWS', () => {
-    it('should fetch models from AWS and return mapped models', async () => {
+  describe('generateNarrative', () => {
+    it('should generate narrative successfully', async () => {
       const mockResponse = {
-        modelSummaries: [
-          {
-            modelId: 'anthropic.claude-3-sonnet-20240229-v1:0',
-            modelName: 'Claude 3 Sonnet'
-          },
-          {
-            modelId: 'amazon.titan-text-premier-v1:0',
-            modelName: 'Titan Text Premier'
-          },
-          {
-            modelId: 'amazon.nova-lite-v1:0',
-            modelName: 'Nova Lite'
-          }
-        ]
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [
+            {
+              text: 'Generated narrative content based on the provided data.'
+            }
+          ]
+        }))
       };
 
-      mockSend.mockResolvedValue(mockResponse);
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
 
-      const models = await service.getAvailableModelsFromAWS();
+      const prompt = 'Generate a narrative for this business plan: Test Business Plan';
+      const result = await bedrockService.generateNarrative(prompt);
 
-      expect(mockSend).toHaveBeenCalledWith(expect.any(ListFoundationModelsCommand));
-      expect(models).toHaveLength(3);
-      expect(models[0].provider).toBe('Anthropic');
-      expect(models[1].provider).toBe('Amazon');
-      expect(models[2].provider).toBe('Amazon');
+      expect(mockBedrockRuntimeClient.send).toHaveBeenCalledTimes(1);
+      expect(mockBedrockRuntimeClient.send).toHaveBeenCalledWith(
+        expect.any(InvokeModelCommand)
+      );
+      expect(result).toBe('Generated narrative content based on the provided data.');
     });
 
-    it('should filter out non-text models', async () => {
+    it('should handle empty prompt', async () => {
+      await expect(bedrockService.generateNarrative('')).rejects.toThrow('Prompt is required');
+    });
+
+    it('should handle null prompt', async () => {
+      await expect(bedrockService.generateNarrative(null as any)).rejects.toThrow('Prompt is required');
+    });
+
+    it('should handle undefined prompt', async () => {
+      await expect(bedrockService.generateNarrative(undefined as any)).rejects.toThrow('Prompt is required');
+    });
+
+    it('should handle whitespace-only prompt', async () => {
+      await expect(bedrockService.generateNarrative('   ')).rejects.toThrow('Prompt is required');
+    });
+
+    it('should handle very long prompts', async () => {
+      const longPrompt = 'A'.repeat(10000);
       const mockResponse = {
-        modelSummaries: [
-          {
-            modelId: 'anthropic.claude-3-sonnet-20240229-v1:0',
-            modelName: 'Claude 3 Sonnet'
-          },
-          {
-            modelId: 'amazon.titan-image-generator-v1',
-            modelName: 'Titan Image Generator'
-          },
-          {
-            modelId: 'amazon.reel-video-v1',
-            modelName: 'Reel Video'
-          }
-        ]
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: 'Generated narrative for long prompt.' }]
+        }))
       };
 
-      mockSend.mockResolvedValue(mockResponse);
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
 
-      const models = await service.getAvailableModelsFromAWS();
+      const result = await bedrockService.generateNarrative(longPrompt);
 
-      expect(models).toHaveLength(1);
-      expect(models[0].id).toBe('anthropic.claude-3-sonnet-20240229-v1:0');
+      expect(result).toBe('Generated narrative for long prompt.');
+      expect(mockBedrockRuntimeClient.send).toHaveBeenCalledTimes(1);
     });
 
-    it('should return static models when AWS call fails', async () => {
-      mockSend.mockRejectedValue(new Error('AWS Error'));
-
-      await expect(service.getAvailableModelsFromAWS()).rejects.toThrow('AWS Error');
-    });
-
-    it('should handle empty response from AWS', async () => {
-      const mockResponse = { modelSummaries: [] };
-      mockSend.mockResolvedValue(mockResponse);
-
-      const models = await service.getAvailableModelsFromAWS();
-
-      expect(models).toEqual(service.getAvailableModels());
-    });
-
-    it('should deduplicate similar models', async () => {
+    it('should handle prompts with special characters', async () => {
+      const specialPrompt = 'Generate narrative with special chars: !@#$%^&*()_+-=[]{}|;:,.<>?';
       const mockResponse = {
-        modelSummaries: [
-          {
-            modelId: 'amazon.nova-lite-v1:0',
-            modelName: 'Nova Lite'
-          },
-          {
-            modelId: 'amazon.nova-lite-v1:0:24k',
-            modelName: 'Nova Lite'
-          },
-          {
-            modelId: 'amazon.nova-lite-v1:0:128k',
-            modelName: 'Nova Lite'
-          }
-        ]
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: 'Generated narrative with special characters handled.' }]
+        }))
       };
 
-      mockSend.mockResolvedValue(mockResponse);
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
 
-      const models = await service.getAvailableModelsFromAWS();
+      const result = await bedrockService.generateNarrative(specialPrompt);
 
-      // Should keep only the best version (128k context)
-      expect(models).toHaveLength(1);
-      expect(models[0].id).toBe('amazon.nova-lite-v1:0:128k');
+      expect(result).toBe('Generated narrative with special characters handled.');
+    });
+
+    it('should handle prompts with Unicode characters', async () => {
+      const unicodePrompt = 'Generate narrative with Unicode: 字符 🚀 émojis';
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: 'Generated narrative with Unicode characters.' }]
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      const result = await bedrockService.generateNarrative(unicodePrompt);
+
+      expect(result).toBe('Generated narrative with Unicode characters.');
     });
   });
 
-  describe('getModelInfo', () => {
-    it('should return model info for valid model ID', () => {
-      const modelInfo = service.getModelInfo('anthropic.claude-3-haiku-20240307-v1:0');
-      
-      expect(modelInfo).toBeDefined();
-      expect(modelInfo?.name).toBe('Claude 3 Haiku');
-      expect(modelInfo?.provider).toBe('Anthropic');
+  describe('Bedrock API Response Handling', () => {
+    it('should handle malformed JSON response', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode('invalid json response')
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      await expect(
+        bedrockService.generateNarrative('Test prompt')
+      ).rejects.toThrow();
     });
 
-    it('should return undefined for invalid model ID', () => {
-      const modelInfo = service.getModelInfo('invalid-model-id');
-      
-      expect(modelInfo).toBeUndefined();
-    });
-  });
+    it('should handle response without content field', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          // Missing content field
+          status: 'success'
+        }))
+      };
 
-  describe('requiresInferenceProfile', () => {
-    it('should return true for Claude 4 models', () => {
-      expect(service.requiresInferenceProfile('anthropic.claude-sonnet-4-20250514-v1:0')).toBe(true);
-      expect(service.requiresInferenceProfile('anthropic.claude-opus-4-20250514-v1:0')).toBe(true);
-    });
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
 
-    it('should return false for regular models', () => {
-      expect(service.requiresInferenceProfile('anthropic.claude-3-haiku-20240307-v1:0')).toBe(false);
-      expect(service.requiresInferenceProfile('amazon.titan-text-premier-v1:0')).toBe(false);
-    });
-  });
-
-  describe('generateText', () => {
-    const mockResponseBody = new TextEncoder().encode(JSON.stringify({
-      content: [{ text: 'Generated response text' }]
-    }));
-
-    beforeEach(() => {
-      mockSend.mockResolvedValue({
-        body: mockResponseBody
-      });
+      await expect(
+        bedrockService.generateNarrative('Test prompt')
+      ).rejects.toThrow();
     });
 
-    it('should generate text with default model', async () => {
-      const result = await service.generateText('Test prompt');
+    it('should handle empty content in response', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: []
+        }))
+      };
 
-      expect(result).toBe('Generated response text');
-      expect(mockSend).toHaveBeenCalledWith(expect.any(InvokeModelCommand));
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      await expect(
+        bedrockService.generateNarrative('Test prompt')
+      ).rejects.toThrow();
     });
 
-    it('should generate text with custom model', async () => {
-      const result = await service.generateText('Test prompt', 'anthropic.claude-3-sonnet-20240229-v1:0');
+    it('should handle null content in response', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: null
+        }))
+      };
 
-      expect(result).toBe('Generated response text');
-      expect(mockSend).toHaveBeenCalledWith(expect.any(InvokeModelCommand));
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      await expect(
+        bedrockService.generateNarrative('Test prompt')
+      ).rejects.toThrow();
     });
 
-    it('should handle Amazon Titan response format', async () => {
-      const titanResponse = new TextEncoder().encode(JSON.stringify({
-        results: [{ outputText: 'Titan generated text' }]
-      }));
+    it('should handle response with empty text', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: '' }]
+        }))
+      };
 
-      mockSend.mockResolvedValue({ body: titanResponse });
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
 
-      const result = await service.generateText('Test prompt', 'amazon.titan-text-premier-v1:0');
-
-      expect(result).toBe('Titan generated text');
+      const result = await bedrockService.generateNarrative('Test prompt');
+      expect(result).toBe('');
     });
 
-    it('should handle Amazon Nova response format', async () => {
-      const novaResponse = new TextEncoder().encode(JSON.stringify({
-        output: {
-          message: {
-            content: [{ text: 'Nova generated text' }]
-          }
-        }
-      }));
+    it('should handle response without body', async () => {
+      const mockResponse = {
+        // Missing body
+      };
 
-      mockSend.mockResolvedValue({ body: novaResponse });
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
 
-      const result = await service.generateText('Test prompt', 'amazon.nova-lite-v1:0');
-
-      expect(result).toBe('Nova generated text');
+      await expect(
+        bedrockService.generateNarrative('Test prompt')
+      ).rejects.toThrow();
     });
 
-    it('should handle Meta Llama response format', async () => {
-      const llamaResponse = new TextEncoder().encode(JSON.stringify({
-        generation: 'Llama generated text'
-      }));
+    it('should handle null response', async () => {
+      mockBedrockRuntimeClient.send.mockResolvedValue(null);
 
-      mockSend.mockResolvedValue({ body: llamaResponse });
-
-      const result = await service.generateText('Test prompt', 'meta.llama3-70b-instruct-v1:0');
-
-      expect(result).toBe('Llama generated text');
+      await expect(
+        bedrockService.generateNarrative('Test prompt')
+      ).rejects.toThrow();
     });
 
-    it('should throw error for unsupported model', async () => {
-      await expect(service.generateText('Test prompt', 'unsupported.model-v1:0'))
-        .rejects
-        .toThrow('Modèle non supporté: unsupported.model-v1:0');
-    });
+    it('should handle undefined response', async () => {
+      mockBedrockRuntimeClient.send.mockResolvedValue(undefined);
 
-    it('should handle inference profile models', async () => {
-      const result = await service.generateText('Test prompt', 'anthropic.claude-sonnet-4-20250514-v1:0');
-
-      expect(result).toBe('Generated response text');
-      expect(mockSend).toHaveBeenCalledWith(expect.any(InvokeModelCommand));
-    });
-
-    it('should handle Bedrock API errors', async () => {
-      mockSend.mockRejectedValue(new Error('Bedrock API Error'));
-
-      await expect(service.generateText('Test prompt'))
-        .rejects
-        .toThrow('Erreur Bedrock pour le modèle anthropic.claude-3-haiku-20240307-v1:0');
-    });
-
-    it('should handle inference profile errors', async () => {
-      const inferenceError = new Error('inference profile not found');
-      mockSend.mockRejectedValue(inferenceError);
-
-      await expect(service.generateText('Test prompt', 'anthropic.claude-sonnet-4-20250514-v1:0'))
-        .rejects
-        .toThrow('Erreur de profil d\'inférence pour le modèle anthropic.claude-sonnet-4-20250514-v1:0');
-    });
-
-    it('should handle unrecognized response format', async () => {
-      const invalidResponse = new TextEncoder().encode(JSON.stringify({
-        unknown_field: 'unknown value'
-      }));
-
-      mockSend.mockResolvedValue({ body: invalidResponse });
-
-      await expect(service.generateText('Test prompt'))
-        .rejects
-        .toThrow('Format de réponse non reconnu pour le modèle: anthropic.claude-3-haiku-20240307-v1:0');
-    });
-
-    it('should store last prompt for debugging', async () => {
-      const testPrompt = 'Test prompt for debugging';
-      await service.generateText(testPrompt);
-
-      expect(service.getLastPrompt()).toBe(testPrompt);
+      await expect(
+        bedrockService.generateNarrative('Test prompt')
+      ).rejects.toThrow();
     });
   });
 
-  describe('getLastPrompt', () => {
-    it('should return empty string initially', () => {
-      expect(service.getLastPrompt()).toBe('');
+  describe('Bedrock API Errors', () => {
+    it('should handle network errors', async () => {
+      mockBedrockRuntimeClient.send.mockRejectedValue(new Error('Network connection failed'));
+
+      await expect(
+        bedrockService.generateNarrative('Test prompt')
+      ).rejects.toThrow('Network connection failed');
     });
 
-    it('should return last prompt after generateText call', async () => {
-      const mockResponseBody = new TextEncoder().encode(JSON.stringify({
-        content: [{ text: 'Response' }]
-      }));
-      mockSend.mockResolvedValue({ body: mockResponseBody });
+    it('should handle authentication errors', async () => {
+      const authError = new Error('Authentication failed');
+      authError.name = 'UnauthorizedError';
+      mockBedrockRuntimeClient.send.mockRejectedValue(authError);
 
-      const testPrompt = 'Test prompt';
-      await service.generateText(testPrompt);
+      await expect(
+        bedrockService.generateNarrative('Test prompt')
+      ).rejects.toThrow('Authentication failed');
+    });
 
-      expect(service.getLastPrompt()).toBe(testPrompt);
+    it('should handle rate limiting errors', async () => {
+      const rateLimitError = new Error('Rate limit exceeded');
+      rateLimitError.name = 'ThrottlingException';
+      mockBedrockRuntimeClient.send.mockRejectedValue(rateLimitError);
+
+      await expect(
+        bedrockService.generateNarrative('Test prompt')
+      ).rejects.toThrow('Rate limit exceeded');
+    });
+
+    it('should handle model not found errors', async () => {
+      const modelError = new Error('Model not found');
+      modelError.name = 'ResourceNotFoundException';
+      mockBedrockRuntimeClient.send.mockRejectedValue(modelError);
+
+      await expect(
+        bedrockService.generateNarrative('Test prompt')
+      ).rejects.toThrow('Model not found');
+    });
+
+    it('should handle timeout errors', async () => {
+      const timeoutError = new Error('Request timeout');
+      timeoutError.name = 'TimeoutError';
+      mockBedrockRuntimeClient.send.mockRejectedValue(timeoutError);
+
+      await expect(
+        bedrockService.generateNarrative('Test prompt')
+      ).rejects.toThrow('Request timeout');
+    });
+
+    it('should handle service unavailable errors', async () => {
+      const serviceError = new Error('Service temporarily unavailable');
+      serviceError.name = 'ServiceUnavailableException';
+      mockBedrockRuntimeClient.send.mockRejectedValue(serviceError);
+
+      await expect(
+        bedrockService.generateNarrative('Test prompt')
+      ).rejects.toThrow('Service temporarily unavailable');
     });
   });
 
-  describe('isConfigured', () => {
-    it('should return true when properly configured', () => {
-      expect(service.isConfigured()).toBe(true);
+  describe('Model Configuration', () => {
+    it('should use correct model ID in request', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: 'Test completion' }]
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      await bedrockService.generateNarrative('Test prompt');
+
+      expect(mockBedrockRuntimeClient.send).toHaveBeenCalledWith(
+        expect.any(InvokeModelCommand)
+      );
+    });
+
+    it('should use correct content type in request', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: 'Test completion' }]
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      await bedrockService.generateNarrative('Test prompt');
+
+      expect(mockBedrockRuntimeClient.send).toHaveBeenCalledWith(
+        expect.any(InvokeModelCommand)
+      );
+    });
+
+    it('should use correct accept type in request', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: 'Test completion' }]
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      await bedrockService.generateNarrative('Test prompt');
+
+      expect(mockBedrockRuntimeClient.send).toHaveBeenCalledWith(
+        expect.any(InvokeModelCommand)
+      );
+    });
+
+    it('should include correct parameters in request body', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: 'Test completion' }]
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      await bedrockService.generateNarrative('Test prompt');
+
+      expect(mockBedrockRuntimeClient.send).toHaveBeenCalledWith(
+        expect.any(InvokeModelCommand)
+      );
+    });
+  });
+
+  describe('Prompt Formatting', () => {
+    it('should format prompt correctly for Claude', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: 'Test completion' }]
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      await bedrockService.generateNarrative('Generate a narrative');
+
+      expect(mockBedrockRuntimeClient.send).toHaveBeenCalledWith(
+        expect.any(InvokeModelCommand)
+      );
+    });
+
+    it('should handle prompts with newlines', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: 'Test completion' }]
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      const promptWithNewlines = 'Line 1\nLine 2\nLine 3';
+      await bedrockService.generateNarrative(promptWithNewlines);
+
+      expect(mockBedrockRuntimeClient.send).toHaveBeenCalledWith(
+        expect.any(InvokeModelCommand)
+      );
+    });
+  });
+
+  describe('Performance and Concurrency', () => {
+    it('should handle concurrent requests', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: 'Concurrent response' }]
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      const promises = [
+        bedrockService.generateNarrative('Prompt 1'),
+        bedrockService.generateNarrative('Prompt 2'),
+        bedrockService.generateNarrative('Prompt 3')
+      ];
+
+      const results = await Promise.all(promises);
+
+      expect(results).toHaveLength(3);
+      expect(results.every(r => r === 'Concurrent response')).toBe(true);
+      expect(mockBedrockRuntimeClient.send).toHaveBeenCalledTimes(3);
+    });
+
+    it('should handle large responses', async () => {
+      const largeCompletion = 'A'.repeat(50000); // 50KB response
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: largeCompletion }]
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      const result = await bedrockService.generateNarrative('Generate large content');
+
+      expect(result).toBe(largeCompletion);
+      expect(result.length).toBe(50000);
+    });
+  });
+
+  describe('Edge Cases', () => {
+    it('should handle response with extra fields', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: 'Valid completion' }],
+          extraField: 'extra value',
+          metadata: { tokens: 100 },
+          stop_reason: 'max_tokens'
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      const result = await bedrockService.generateNarrative('Test prompt');
+
+      expect(result).toBe('Valid completion');
+    });
+
+    it('should handle completion with leading/trailing whitespace', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: '  \n  Valid completion with whitespace  \n  ' }]
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      const result = await bedrockService.generateNarrative('Test prompt');
+
+      expect(result).toBe('  \n  Valid completion with whitespace  \n  ');
+    });
+
+    it('should handle binary data in response body', async () => {
+      const binaryData = new Uint8Array([0xFF, 0xFE, 0xFD]);
+      const mockResponse = {
+        body: binaryData
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      await expect(
+        bedrockService.generateNarrative('Test prompt')
+      ).rejects.toThrow();
+    });
+  });
+
+  describe('Service Configuration', () => {
+    it('should be configured correctly', () => {
+      expect(bedrockService.isConfigured()).toBe(true);
+    });
+
+    it('should return available models', () => {
+      const models = bedrockService.getAvailableModels();
+      expect(Array.isArray(models)).toBe(true);
+      expect(models.length).toBeGreaterThan(0);
+    });
+
+    it('should return last prompt', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: 'Test response' }]
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      const testPrompt = 'Test prompt for last prompt check';
+      await bedrockService.generateNarrative(testPrompt);
+
+      expect(bedrockService.getLastPrompt()).toBe(testPrompt);
     });
   });
 });

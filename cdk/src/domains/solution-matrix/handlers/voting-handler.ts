@@ -59,18 +59,18 @@ async function voteForVertical(event: APIGatewayProxyEvent, context: Context): P
   
   // Validation de l'index
   if (isNaN(verticalIndex) || verticalIndex < 0) {
-    throw new ValidationError('Invalid vertical index');
+    return errorResponse('VALIDATION_ERROR', 'Invalid vertical index', 400, undefined, context.awsRequestId);
   }
   
   // Récupérer la matrice existante
   const existingMatrix = await repository.get(id);
   if (!existingMatrix) {
-    throw new Error(`Solution matrix with id ${id} not found`);
+    return errorResponse('NOT_FOUND', `Solution matrix with id ${id} not found`, 500, undefined, context.awsRequestId);
   }
   
   // Validation de l'index par rapport à la matrice
   if (verticalIndex >= existingMatrix.verticals.length) {
-    throw new ValidationError(`Vertical index ${verticalIndex} is out of bounds`);
+    return errorResponse('VALIDATION_ERROR', `Vertical index ${verticalIndex} is out of bounds`, 400, undefined, context.awsRequestId);
   }
   
   // Initialiser les votes si nécessaire
@@ -93,7 +93,7 @@ async function voteForVertical(event: APIGatewayProxyEvent, context: Context): P
   await repository.put(sanitizedMatrix);
   
   logInfo('Vote for vertical recorded successfully', { id, verticalIndex, newVoteCount: existingMatrix.voting.verticalVotes[verticalIndex] }, context.awsRequestId);
-  return successResponse(sanitizedMatrix, 200, context.awsRequestId);
+  return successResponse({ voting: sanitizedMatrix.voting }, 200, context.awsRequestId);
 }
 
 // POST /solution-matrix/{id}/vote/horizontal/{index} - Voter pour une ligne
@@ -105,18 +105,18 @@ async function voteForHorizontal(event: APIGatewayProxyEvent, context: Context):
   
   // Validation de l'index
   if (isNaN(horizontalIndex) || horizontalIndex < 0) {
-    throw new ValidationError('Invalid horizontal index');
+    return errorResponse('VALIDATION_ERROR', 'Invalid horizontal index', 400, undefined, context.awsRequestId);
   }
   
   // Récupérer la matrice existante
   const existingMatrix = await repository.get(id);
   if (!existingMatrix) {
-    throw new Error(`Solution matrix with id ${id} not found`);
+    return errorResponse('NOT_FOUND', `Solution matrix with id ${id} not found`, 500, undefined, context.awsRequestId);
   }
   
   // Validation de l'index par rapport à la matrice
   if (horizontalIndex >= existingMatrix.horizontals.length) {
-    throw new ValidationError(`Horizontal index ${horizontalIndex} is out of bounds`);
+    return errorResponse('VALIDATION_ERROR', `Horizontal index ${horizontalIndex} is out of bounds`, 400, undefined, context.awsRequestId);
   }
   
   // Initialiser les votes si nécessaire
@@ -139,7 +139,7 @@ async function voteForHorizontal(event: APIGatewayProxyEvent, context: Context):
   await repository.put(sanitizedMatrix);
   
   logInfo('Vote for horizontal recorded successfully', { id, horizontalIndex, newVoteCount: existingMatrix.voting.horizontalVotes[horizontalIndex] }, context.awsRequestId);
-  return successResponse(sanitizedMatrix, 200, context.awsRequestId);
+  return successResponse({ voting: sanitizedMatrix.voting }, 200, context.awsRequestId);
 }
 
 // DELETE /solution-matrix/{id}/votes - Réinitialiser tous les votes
@@ -151,7 +151,7 @@ async function resetVotes(event: APIGatewayProxyEvent, context: Context): Promis
   // Récupérer la matrice existante
   const existingMatrix = await repository.get(id);
   if (!existingMatrix) {
-    throw new Error(`Solution matrix with id ${id} not found`);
+    return errorResponse('NOT_FOUND', `Solution matrix with id ${id} not found`, 500, undefined, context.awsRequestId);
   }
   
   // Réinitialiser les votes
@@ -169,7 +169,7 @@ async function resetVotes(event: APIGatewayProxyEvent, context: Context): Promis
   await repository.put(sanitizedMatrix);
   
   logInfo('Votes reset successfully', { id }, context.awsRequestId);
-  return successResponse(sanitizedMatrix, 200, context.awsRequestId);
+  return successResponse({ voting: sanitizedMatrix.voting }, 200, context.awsRequestId);
 }
 
 // Handler principal avec routage

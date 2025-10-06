@@ -16,7 +16,7 @@ export interface RoadmapExportRequest {
 /**
  * Handler pour l'export PPTX des roadmaps de business plans
  */
-export const roadmapExportHandler = withErrorHandling(async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+export const handler = withErrorHandling(async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   
   // Gestion CORS pour les requêtes OPTIONS
   if (event.httpMethod === 'OPTIONS') {
@@ -126,3 +126,6 @@ function logExportMetrics(
   duration: number
 ): void {
 }
+
+// Export de l'alias pour compatibilité
+export const roadmapExportHandler = handler;

@@ -1,12 +1,24 @@
 // Types pour l'export PPTX/PDF - Backend
 // Synchronisés avec frontend/src/lib/types/export.types.ts
 
-export type ExportFormat = 'pptx' | 'pdf';
+export type ExportFormat = 'pptx' | 'pdf' | 'csv' | 'json';
+
+// Enum pour les formats d'export (pour compatibilité avec les tests)
+export const ExportFormat = {
+  PPTX: 'pptx' as const,
+  PDF: 'pdf' as const,
+  CSV: 'csv' as const,
+  JSON: 'json' as const
+} as const;
 
 export interface ExportOptions {
-  includeMatrix: boolean;
-  includeRoadmap: boolean;
+  includeMatrix?: boolean;
+  includeRoadmap?: boolean;
   customTitle?: string;
+  format?: ExportFormat;
+  includeVoting?: boolean;
+  includeMetadata?: boolean;
+  templateId?: string;
 }
 
 // Données reçues du frontend pour l'export
@@ -118,6 +130,42 @@ export interface ExportResponse {
   fileName?: string;
   error?: string;
   fileSize?: number;
+}
+
+// Types additionnels pour les tests
+export interface ExportResult {
+  success: boolean;
+  data?: any;
+  filename?: string;
+  mimeType?: string;
+  size?: number;
+  error?: ExportError;
+}
+
+export enum ExportStatus {
+  PENDING = 'pending',
+  IN_PROGRESS = 'in_progress',
+  COMPLETED = 'completed',
+  FAILED = 'failed'
+}
+
+export interface SolutionMatrixExportData extends MatrixExportData {
+  // Alias pour compatibilité
+  id?: string;
+  solutions?: any[];
+  metadata?: any;
+}
+
+export interface ExportMetadata {
+  exportedAt: string;
+  exportedBy: string;
+  version: string;
+  format: ExportFormat;
+  createdAt?: string;
+  updatedAt?: string;
+  createdBy?: string;
+  tags?: string[];
+  businessPlanId?: string;
 }
 
 // Erreurs spécifiques à l'export
