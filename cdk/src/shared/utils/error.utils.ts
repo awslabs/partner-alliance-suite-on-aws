@@ -101,7 +101,7 @@ export function parseJsonBody<T>(body: string | null, isBase64Encoded?: boolean)
     }
 
     const parsed = JSON.parse(decodedBody);
-    if (typeof parsed !== 'object' || parsed === null) {
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
       throw new ValidationError('Request body must be a valid JSON object');
     }
     return parsed as T;
@@ -207,7 +207,7 @@ export function generateTimestamp(): string {
 export function checkPermission(user: any, resource: string, action: string): void {
   // Implémentation future pour les permissions granulaires
   // Pour l'instant, tous les utilisateurs authentifiés ont accès
-  if (!user.userId) {
+  if (!user || !user.userId) {
     throw new UnauthorizedError('User not authenticated');
   }
 }

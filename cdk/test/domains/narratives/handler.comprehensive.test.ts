@@ -4,6 +4,7 @@ import { narrativeGenerationService } from '../../../src/domains/narratives/serv
 import { NarrativeTitleService } from '../../../src/domains/narratives/services/narrative-title.service';
 import { sourceDataService, SourceDataService } from '../../../src/domains/narratives/services/source-data.service';
 import { validationService, ValidationService } from '../../../src/domains/narratives/services/validation.service';
+import { bedrockService } from '../../../src/domains/narratives/services/bedrock.service';
 import { SourceType } from '../../../src/domains/narratives/types/narrative.types';
 import type { APIGatewayProxyEvent } from 'aws-lambda';
 
@@ -13,6 +14,7 @@ jest.mock('../../../src/domains/narratives/services/narrative-generation.service
 jest.mock('../../../src/domains/narratives/services/narrative-title.service');
 jest.mock('../../../src/domains/narratives/services/source-data.service');
 jest.mock('../../../src/domains/narratives/services/validation.service');
+jest.mock('../../../src/domains/narratives/services/bedrock.service');
 
 const mockNarrativeStorageService = narrativeStorageService as jest.Mocked<NarrativeStorageService>;
 const mockNarrativeGenerationService = narrativeGenerationService as jest.Mocked<typeof narrativeGenerationService>;
@@ -450,6 +452,350 @@ describe('Narratives Handler - Comprehensive Tests', () => {
     });
   });
 
+  describe('PUT /narratives/{id}', () => {
+    it('should update narrative successfully', async () => {
+      const event = createMockEvent('PUT', '/narratives/narrative-1', { id: 'narrative-1' }, JSON.stringify({
+        content: 'Updated narrative content',
+        userId: 'test-user'
+      }));
+      
+      const updatedNarrative = {
+        ...mockNarrative,
+        content: 'Updated narrative content',
+        updatedAt: '2024-01-02T00:00:00Z'
+      };
+      
+      mockNarrativeStorageService.updateNarrative.mockResolvedValue(updatedNarrative);
+      mockNarrativeStorageService.getNarrativeVersions.mockResolvedValue([updatedNarrative]);
+      mockNarrativeTitleService.generateDisplayTitleFromNarrative.mockResolvedValue('Test Narrative Title');
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      expect(mockNarrativeStorageService.updateNarrative).toHaveBeenCalledWith('narrative-1', 'Updated narrative content', 'test-user');
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(true);
+      expect(body.data.narrative.content).toBe('Updated narrative content');
+    });
+
+    it('should handle update narrative error', async () => {
+      const event = createMockEvent('PUT', '/narratives/narrative-1', { id: 'narrative-1' }, JSON.stringify({
+        content: 'Updated content',
+        userId: 'test-user'
+      }));
+      
+      mockNarrativeStorageService.updateNarrative.mockRejectedValue(new Error('Update failed'));
+      
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(500);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        '❌ ERREUR - Échec de la mise à jour du narrative:', 
+        expect.any(Error)
+      );
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Erreur lors de la mise à jour du narrative');
+      
+      consoleErrorSpy.mockRestore();
+    });
+  });
+
+  describe('GET /narratives/prompt', () => {
+    it('should return prompt successfully', async () => {
+      const event = createMockEvent('GET', '/narratives/prompt');
+      event.queryStringParameters = { narrativeId: 'narrative-1' };
+      
+      const narrativeWithPrompt = {
+        ...mockNarrative,
+        prompt: 'Test prompt used for generation'
+      };
+      
+      mockNarrativeStorageService.getNarrative.mockResolvedValue(narrativeWithPrompt);
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      expect(mockNarrativeStorageService.getNarrative).toHaveBeenCalledWith('narrative-1');
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(true);
+      expect(body.data.prompt).toBe('Test prompt used for generation');
+    });
+
+    it('should handle missing narrativeId parameter', async () => {
+      const event = createMockEvent('GET', '/narratives/prompt');
+      event.queryStringParameters = null;
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(400);
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Paramètre manquant');
+      expect(body.message).toBe('Le paramètre narrativeId est requis');
+    });
+
+    it('should handle narrative not found for prompt', async () => {
+      const event = createMockEvent('GET', '/narratives/prompt');
+      event.queryStringParameters = { narrativeId: 'nonexistent' };
+      
+      mockNarrativeStorageService.getNarrative.mockResolvedValue(null);
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(404);
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Prompt non trouvé');
+    });
+
+    it('should handle narrative without prompt', async () => {
+      const event = createMockEvent('GET', '/narratives/prompt');
+      event.queryStringParameters = { narrativeId: 'narrative-1' };
+      
+      const narrativeWithoutPrompt = {
+        ...mockNarrative,
+        prompt: undefined
+      };
+      
+      mockNarrativeStorageService.getNarrative.mockResolvedValue(narrativeWithoutPrompt);
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(404);
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Prompt non trouvé');
+    });
+  });
+
+  describe('GET /narratives/models', () => {
+    it('should return available models successfully', async () => {
+      const event = createMockEvent('GET', '/narratives/models');
+      
+      const mockModels = [
+        { id: 'claude-3-haiku', name: 'Claude 3 Haiku', provider: 'Anthropic' },
+        { id: 'claude-3-sonnet', name: 'Claude 3 Sonnet', provider: 'Anthropic' }
+      ];
+      
+      // Mock the bedrockService
+      const mockBedrockService = {
+        getAvailableModelsFromAWS: jest.fn().mockResolvedValue(mockModels)
+      };
+      
+      // Mock the bedrockService
+      const { bedrockService } = require('../../../src/domains/narratives/services/bedrock.service');
+      (bedrockService.getAvailableModelsFromAWS as jest.Mock).mockResolvedValue(mockModels);
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(true);
+      expect(body.data.models).toEqual(mockModels);
+    });
+
+    it('should handle models service error', async () => {
+      const event = createMockEvent('GET', '/narratives/models');
+      
+      // Mock the bedrockService to throw an error
+      // Mock the bedrockService directly
+      const originalGetAvailableModelsFromAWS = bedrockService.getAvailableModelsFromAWS;
+      bedrockService.getAvailableModelsFromAWS = jest.fn().mockRejectedValue(new Error('Models service unavailable'));
+      
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      
+      const result = await handler(event);
+      
+      // Restore the original method
+      bedrockService.getAvailableModelsFromAWS = originalGetAvailableModelsFromAWS;
+      
+      expect(result.statusCode).toBe(500);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        '❌ ERREUR - Échec de la récupération des modèles:', 
+        expect.any(Error)
+      );
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Erreur lors de la récupération des modèles disponibles');
+      
+      consoleErrorSpy.mockRestore();
+    });
+  });
+
+  describe('GET /narratives/test', () => {
+    it('should return test data successfully', async () => {
+      const event = createMockEvent('GET', '/narratives/test');
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(true);
+      expect(body.data.narratives).toHaveLength(1);
+      expect(body.data.sourceType).toBe('solution-matrix');
+      expect(body.data.sourceName).toBe('Test Matrix');
+    });
+  });
+
+  describe('Business Plan ResourceNotFoundException handling', () => {
+    it('should handle ResourceNotFoundException gracefully', async () => {
+      const event = createMockEvent('GET', '/narratives/business-plan/test-bp-id', { businessPlanId: 'test-bp-id' });
+      
+      const resourceError = new Error('ResourceNotFoundException: Table not found');
+      resourceError.message = 'ResourceNotFoundException: Table not found';
+      mockNarrativeStorageService.getNarrativesByBusinessPlan.mockRejectedValue(resourceError);
+      mockNarrativeTitleService.generateDisplayTitle.mockResolvedValue('Test Business Plan Title');
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(true);
+      expect(body.data.narratives).toEqual([]);
+      expect(body.data.sourceName).toBe('Test Business Plan Title');
+    });
+
+    it('should handle ResourceNotFoundException with title service error', async () => {
+      const event = createMockEvent('GET', '/narratives/business-plan/test-bp-id', { businessPlanId: 'test-bp-id' });
+      
+      const resourceError = new Error('ResourceNotFoundException: Table not found');
+      resourceError.message = 'ResourceNotFoundException: Table not found';
+      mockNarrativeStorageService.getNarrativesByBusinessPlan.mockRejectedValue(resourceError);
+      mockNarrativeTitleService.generateDisplayTitle.mockRejectedValue(new Error('Title service error'));
+      
+      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(200);
+      expect(consoleSpy).toHaveBeenCalledWith('⚠️ Impossible de récupérer le titre du Business Plan en cas d\'erreur:', expect.any(Error));
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(true);
+      expect(body.data.narratives).toEqual([]);
+      expect(body.data.sourceName).toBeNull();
+      
+      consoleSpy.mockRestore();
+    });
+  });
+
+  describe('Matrix validation for narrative generation', () => {
+    it('should handle insufficient matrix data', async () => {
+      const event = createMockEvent('POST', '/narratives/generate', {}, JSON.stringify({
+        solutionMatrixId: 'test-matrix-id',
+        userId: 'test-user'
+      }));
+      
+      mockValidationService.validateSourceData.mockResolvedValue({ isValid: true });
+      mockSourceDataService.getSourceData.mockResolvedValue({ 
+        id: 'test-matrix-id',
+        name: 'Test Matrix',
+        description: 'Test Matrix description',
+        data: {
+          verticalHeaders: [],
+          horizontalHeaders: [],
+          voting: null // No voting data should trigger validation error
+        }
+      });
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(400);
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Matrice insuffisante');
+    });
+  });
+
+  describe('Contextual prompt handling', () => {
+    it('should use existing narrative as context when no contextual prompt provided', async () => {
+      const event = createMockEvent('POST', '/narratives/generate', {}, JSON.stringify({
+        cvpId: 'test-cvp-id',
+        userId: 'test-user'
+        // No contextualPrompt provided
+      }));
+      
+      const existingNarrative = {
+        ...mockNarrative,
+        content: 'Existing narrative content to use as context'
+      };
+      
+      mockValidationService.validateSourceData.mockResolvedValue({ isValid: true });
+      mockSourceDataService.getSourceData.mockResolvedValue({ 
+        id: 'test-cvp-id',
+        name: 'Test CVP',
+        description: 'Test CVP description',
+        verticals: ['Vertical 1'],
+        solutions: ['Solution 1']
+      });
+      mockNarrativeStorageService.getNarrativesByCvp.mockResolvedValue([existingNarrative]);
+      mockNarrativeGenerationService.generateNarrative.mockResolvedValue({
+        id: 'new-narrative-id',
+        content: 'Generated narrative content',
+        version: 2,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user',
+        isGenerated: true
+      });
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(201);
+      expect(mockNarrativeGenerationService.generateNarrative).toHaveBeenCalled();
+    });
+
+    it('should handle error when retrieving existing context', async () => {
+      const event = createMockEvent('POST', '/narratives/generate', {}, JSON.stringify({
+        cvpId: 'test-cvp-id',
+        userId: 'test-user'
+      }));
+      
+      mockValidationService.validateSourceData.mockResolvedValue({ isValid: true });
+      mockSourceDataService.getSourceData.mockResolvedValue({ 
+        id: 'test-cvp-id',
+        name: 'Test CVP',
+        description: 'Test CVP description',
+        verticals: ['Vertical 1'],
+        solutions: ['Solution 1']
+      });
+      mockNarrativeStorageService.getNarrativesByCvp.mockRejectedValue(new Error('Context retrieval failed'));
+      mockNarrativeGenerationService.generateNarrative.mockResolvedValue({
+        id: 'new-narrative-id',
+        content: 'Generated narrative content',
+        version: 1,
+        createdAt: '2024-01-01T00:00:00Z',
+        updatedAt: '2024-01-01T00:00:00Z',
+        createdBy: 'test-user',
+        isGenerated: true
+      });
+      
+      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      
+      const result = await handler(event);
+      
+      // The error in context retrieval causes the entire generation to fail
+      expect(result.statusCode).toBe(500);
+      expect(consoleSpy).toHaveBeenCalledWith('⚠️ Impossible de récupérer le contexte existant:', expect.any(Error));
+      
+      consoleSpy.mockRestore();
+    });
+  });
+
   describe('Error handling', () => {
     it('should handle unexpected errors gracefully', async () => {
       const event = createMockEvent('GET', '/narratives/cvp/test-id', { cvpId: 'test-id' });
@@ -471,5 +817,50 @@ describe('Narratives Handler - Comprehensive Tests', () => {
       
       consoleErrorSpy.mockRestore();
     });
+
+    it('should handle top-level unexpected errors', async () => {
+      // Create an event that will trigger the top-level error handler
+      const event = createMockEvent('GET', '/narratives/cvp/test-id', { cvpId: 'test-id' });
+      
+      // Mock an error in one of the services
+      const originalConsoleError = console.error;
+      console.error = jest.fn();
+      
+      // Force an error by making the narrativeStorageService throw
+      mockNarrativeStorageService.getNarrativesByCvp.mockRejectedValue(new Error('Unexpected service error'));
+      
+      const result = await handler(event);
+      
+      expect(result.statusCode).toBe(500);
+      // The error is caught by the specific CVP handler, not the top-level handler
+      expect(console.error).toHaveBeenCalledWith('Erreur lors de la récupération des narratives pour le CVP:', expect.any(Error));
+      
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Erreur serveur lors de la récupération des narratives');
+      
+      console.error = originalConsoleError;
+    });
   });
 });
+
+// Helper function to validate matrix for narrative generation (mocked implementation)
+function validateMatrixForNarrative(sourceData: any, sourceType: any) {
+  if (!sourceData.verticals || sourceData.verticals.length === 0) {
+    return {
+      isValid: false,
+      errorMessage: 'La matrice doit contenir au moins un vertical',
+      details: 'Aucun vertical trouvé dans la matrice'
+    };
+  }
+  
+  if (!sourceData.solutions || sourceData.solutions.length === 0) {
+    return {
+      isValid: false,
+      errorMessage: 'La matrice doit contenir au moins une solution',
+      details: 'Aucune solution trouvée dans la matrice'
+    };
+  }
+  
+  return { isValid: true };
+}

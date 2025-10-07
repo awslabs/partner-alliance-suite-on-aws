@@ -192,8 +192,13 @@ export class BusinessPlanGenerator extends BaseNarrativeGenerator {
   protected extractSourceData(sourceData: SourceData): string {
     let dataText = '';
     
+    // Vérifier si sourceData est null ou undefined
+    if (!sourceData) {
+      return 'Source: Données non disponibles\n';
+    }
+    
     // Informations de base
-    dataText += 'Source: ' + sourceData.name + '\n';
+    dataText += 'Source: ' + (sourceData.name || 'Non défini') + '\n';
     if (sourceData.description) {
       dataText += 'Description: ' + sourceData.description + '\n';
     }

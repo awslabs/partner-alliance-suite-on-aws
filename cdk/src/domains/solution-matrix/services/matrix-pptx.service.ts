@@ -71,13 +71,32 @@ export class MatrixPptxService {
       return pptxBuffer;
 
     } catch (error: any) {
-      console.error('❌ Erreur lors de la génération PPTX Matrix:', {
-        error: error.message,
-        stack: error.stack,
-        name: error.name,
-        code: error.code
-      });
-      throw new Error(`Erreur de génération PPTX Matrix: ${error.message || 'Unknown error'}`);
+      // Handle cases where error might be undefined, null, or not an Error object
+      let errorMessage = 'Unknown error';
+      
+      if (error === null) {
+        errorMessage = 'Null error';
+      } else if (error === undefined) {
+        errorMessage = 'Undefined error';
+      } else if (typeof error === 'string') {
+        errorMessage = error;
+      } else if (error instanceof Error) {
+        errorMessage = error.message;
+      } else if (error && typeof error === 'object') {
+        errorMessage = error.message || error.toString() || 'Object error without message';
+      } else {
+        errorMessage = String(error);
+      }
+      
+      const errorDetails = {
+        error: errorMessage,
+        stack: error?.stack || 'No stack trace available',
+        name: error?.name || 'Unknown',
+        code: error?.code || 'No code'
+      };
+      
+      console.error('❌ Erreur lors de la génération PPTX Matrix:', errorDetails);
+      throw new Error(`Erreur de génération PPTX Matrix: ${errorMessage}`);
     }
   }
 

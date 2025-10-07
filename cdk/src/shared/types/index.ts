@@ -548,8 +548,8 @@ export interface APIGatewayProxyEventWithAuth {
 
 export class DomainError extends Error {
   constructor(
-    message: string,
     public code: string,
+    message: string,
     public statusCode: number = 400,
     public details?: unknown
   ) {
@@ -560,21 +560,21 @@ export class DomainError extends Error {
 
 export class ValidationError extends DomainError {
   constructor(message: string, details?: unknown) {
-    super(message, 'VALIDATION_ERROR', 400, details);
+    super('VALIDATION_ERROR', message, 400, details);
     this.name = 'ValidationError';
   }
 }
 
 export class NotFoundError extends DomainError {
   constructor(resource: string, id: string) {
-    super(`${resource} with id ${id} not found`, 'NOT_FOUND', 404);
+    super('NOT_FOUND', `${resource} with id ${id} not found`, 404);
     this.name = 'NotFoundError';
   }
 }
 
 export class UnauthorizedError extends DomainError {
   constructor(message: string = 'Unauthorized') {
-    super(message, 'UNAUTHORIZED', 401);
+    super('UNAUTHORIZED', message, 401);
     this.name = 'UnauthorizedError';
   }
 }

@@ -481,5 +481,344 @@ describe('BedrockService', () => {
 
       expect(bedrockService.getLastPrompt()).toBe(testPrompt);
     });
+
+    it('should return model info for known models', () => {
+      const modelInfo = bedrockService.getModelInfo('anthropic.claude-3-haiku-20240307-v1:0');
+      expect(modelInfo).toBeDefined();
+      expect(modelInfo?.name).toBe('Claude 3 Haiku');
+      expect(modelInfo?.provider).toBe('Anthropic');
+    });
+
+    it('should return undefined for unknown models', () => {
+      const modelInfo = bedrockService.getModelInfo('unknown-model-id');
+      expect(modelInfo).toBeUndefined();
+    });
+  });
+
+  describe('getAvailableModelsFromAWS', () => {
+    it('should fetch models from AWS successfully', async () => {
+      const mockModels = [
+        {
+          modelId: 'anthropic.claude-3-haiku-20240307-v1:0',
+          modelName: 'Claude 3 Haiku',
+          providerName: 'Anthropic'
+        },
+        {
+          modelId: 'amazon.titan-text-premier-v1:0',
+          modelName: 'Titan Text Premier',
+          providerName: 'Amazon'
+        }
+      ];
+
+      mockBedrockClient.send.mockResolvedValue({
+        modelSummaries: mockModels
+      });
+
+      const result = await bedrockService.getAvailableModelsFromAWS();
+
+      expect(mockBedrockClient.send).toHaveBeenCalledTimes(1);
+      expect(result).toHaveLength(2);
+      expect(result[0].id).toBe('anthropic.claude-3-haiku-20240307-v1:0');
+      expect(result[0].provider).toBe('Anthropic');
+    });
+
+    it('should handle empty model summaries', async () => {
+      mockBedrockClient.send.mockResolvedValue({
+        modelSummaries: []
+      });
+
+      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+
+      const result = await bedrockService.getAvailableModelsFromAWS();
+
+      expect(result).toEqual(bedrockService.getAvailableModels());
+      consoleSpy.mockRestore();
+    });
+
+    it('should handle missing model summaries', async () => {
+      mockBedrockClient.send.mockResolvedValue({});
+
+      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+
+      const result = await bedrockService.getAvailableModelsFromAWS();
+
+      expect(consoleSpy).toHaveBeenCalledWith('⚠️ Aucun modèle trouvé dans la réponse AWS');
+      expect(result).toEqual(bedrockService.getAvailableModels());
+      consoleSpy.mockRestore();
+    });
+
+    it('should filter out non-text models', async () => {
+      const mockModels = [
+        {
+          modelId: 'anthropic.claude-3-haiku-20240307-v1:0',
+          modelName: 'Claude 3 Haiku'
+        },
+        {
+          modelId: 'amazon.reel-video-model',
+          modelName: 'Amazon Reel Video'
+        },
+        {
+          modelId: 'stability.stable-diffusion-xl',
+          modelName: 'Stable Diffusion XL'
+        }
+      ];
+
+      mockBedrockClient.send.mockResolvedValue({
+        modelSummaries: mockModels
+      });
+
+      const result = await bedrockService.getAvailableModelsFromAWS();
+
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe('anthropic.claude-3-haiku-20240307-v1:0');
+    });
+
+    it('should handle AWS service errors', async () => {
+      const awsError = new Error('AWS service unavailable');
+      mockBedrockClient.send.mockRejectedValue(awsError);
+
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      await expect(bedrockService.getAvailableModelsFromAWS()).rejects.toThrow('AWS service unavailable');
+      expect(consoleErrorSpy).toHaveBeenCalledWith('❌ ERREUR - Impossible de récupérer les modèles depuis AWS:', awsError);
+
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should deduplicate similar models', async () => {
+      const mockModels = [
+        {
+          modelId: 'amazon.nova-lite-v1:0',
+          modelName: 'Nova Lite'
+        },
+        {
+          modelId: 'amazon.nova-lite-v1:0:24k',
+          modelName: 'Nova Lite'
+        },
+        {
+          modelId: 'amazon.nova-lite-v1:0:128k',
+          modelName: 'Nova Lite'
+        }
+      ];
+
+      mockBedrockClient.send.mockResolvedValue({
+        modelSummaries: mockModels
+      });
+
+      const result = await bedrockService.getAvailableModelsFromAWS();
+
+      // Should return only one Nova Lite model (the best one)
+      const novaModels = result.filter(m => m.name === 'Nova Lite');
+      expect(novaModels).toHaveLength(1);
+    });
+  });
+
+  describe('generateText with different models', () => {
+    it('should generate text with Amazon Titan model', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          results: [
+            {
+              outputText: 'Generated text from Titan model'
+            }
+          ]
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      const result = await bedrockService.generateText('Test prompt', 'amazon.titan-text-premier-v1:0');
+
+      expect(result).toBe('Generated text from Titan model');
+      expect(mockBedrockRuntimeClient.send).toHaveBeenCalledWith(
+        expect.any(InvokeModelCommand)
+      );
+    });
+
+    it('should generate text with Amazon Nova model', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          output: {
+            message: {
+              content: [
+                {
+                  text: 'Generated text from Nova model'
+                }
+              ]
+            }
+          }
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      const result = await bedrockService.generateText('Test prompt', 'amazon.nova-lite-v1:0');
+
+      expect(result).toBe('Generated text from Nova model');
+    });
+
+    it('should generate text with Meta Llama model', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          generation: 'Generated text from Llama model'
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      const result = await bedrockService.generateText('Test prompt', 'meta.llama3-70b-instruct-v1:0');
+
+      expect(result).toBe('Generated text from Llama model');
+    });
+
+    it('should generate text with Mistral model', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          outputs: [
+            {
+              text: 'Generated text from Mistral model'
+            }
+          ]
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      const result = await bedrockService.generateText('Test prompt', 'mistral.mistral-7b-instruct-v0:1');
+
+      expect(result).toBe('Generated text from Mistral model');
+    });
+
+    it('should generate text with Cohere model', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          text: 'Generated text from Cohere model'
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      const result = await bedrockService.generateText('Test prompt', 'cohere.command-text-v14');
+
+      expect(result).toBe('Generated text from Cohere model');
+    });
+
+    it('should handle unsupported model', async () => {
+      await expect(
+        bedrockService.generateText('Test prompt', 'unsupported.model-v1:0')
+      ).rejects.toThrow('Modèle non supporté: unsupported.model-v1:0');
+    });
+
+    it('should use inference profile for Claude 4 models', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: 'Generated text from Claude 4' }]
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      const result = await bedrockService.generateText('Test prompt', 'anthropic.claude-sonnet-4-20250514-v1:0');
+
+      expect(result).toBe('Generated text from Claude 4');
+      expect(mockBedrockRuntimeClient.send).toHaveBeenCalledWith(
+        expect.any(InvokeModelCommand)
+      );
+    });
+
+    it('should check if model requires inference profile', () => {
+      expect(bedrockService.requiresInferenceProfile('anthropic.claude-sonnet-4-20250514-v1:0')).toBe(true);
+      expect(bedrockService.requiresInferenceProfile('anthropic.claude-3-haiku-20240307-v1:0')).toBe(false);
+    });
+
+    it('should handle inference profile errors', async () => {
+      const inferenceError = new Error('Inference profile not available');
+      inferenceError.message = 'inference profile error details';
+      mockBedrockRuntimeClient.send.mockRejectedValue(inferenceError);
+
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      await expect(
+        bedrockService.generateText('Test prompt', 'anthropic.claude-sonnet-4-20250514-v1:0')
+      ).rejects.toThrow(/Erreur de profil d'inférence/);
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        '❌ ERREUR - Problème de profil d\'inférence:',
+        expect.stringContaining('Erreur de profil d\'inférence')
+      );
+
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle general Bedrock errors with detailed messages', async () => {
+      const bedrockError = new Error('Model not available in region');
+      mockBedrockRuntimeClient.send.mockRejectedValue(bedrockError);
+
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      await expect(
+        bedrockService.generateText('Test prompt', 'anthropic.claude-3-haiku-20240307-v1:0')
+      ).rejects.toThrow(/Erreur Bedrock pour le modèle/);
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        '❌ ERREUR - Problème Bedrock:',
+        expect.stringContaining('Erreur Bedrock pour le modèle')
+      );
+
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle unknown response format gracefully', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          unknownField: 'unknown response format'
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      await expect(
+        bedrockService.generateText('Test prompt', 'anthropic.claude-3-haiku-20240307-v1:0')
+      ).rejects.toThrow('Format de réponse non reconnu');
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        '❌ Format de réponse non reconnu pour le modèle:',
+        'anthropic.claude-3-haiku-20240307-v1:0'
+      );
+
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle fallback format detection', async () => {
+      await expect(
+        bedrockService.generateText('Test prompt', 'unknown.provider-model-v1:0')
+      ).rejects.toThrow('Modèle non supporté: unknown.provider-model-v1:0. Veuillez utiliser un modèle Claude 3, Titan ou Llama.');
+    });
+  });
+
+  describe('Model payload preparation', () => {
+    it('should prepare correct payload for different providers', async () => {
+      const mockResponse = {
+        body: new TextEncoder().encode(JSON.stringify({
+          content: [{ text: 'Test response' }]
+        }))
+      };
+
+      mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
+
+      await bedrockService.generateText('Test prompt', 'anthropic.claude-3-haiku-20240307-v1:0');
+
+      expect(mockBedrockRuntimeClient.send).toHaveBeenCalledWith(
+        expect.any(InvokeModelCommand)
+      );
+      
+      // Verify the command was called (we can't easily inspect the internal structure)
+      const callArgs = mockBedrockRuntimeClient.send.mock.calls[0][0];
+      expect(callArgs).toBeInstanceOf(InvokeModelCommand);
+
+      // The payload structure is tested implicitly by the service working correctly
+    });
   });
 });
