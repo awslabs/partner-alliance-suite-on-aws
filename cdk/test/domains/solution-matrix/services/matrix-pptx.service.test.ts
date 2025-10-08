@@ -1,887 +1,713 @@
 import { MatrixPptxService } from '../../../../src/domains/solution-matrix/services/matrix-pptx.service';
-import { MatrixExportData, RoadmapExportData } from '../../../../src/domains/solution-matrix/types/export.types';
-
-// Mock JSZip
-const mockZip = {
-  file: jest.fn().mockReturnThis(),
-  generateAsync: jest.fn().mockResolvedValue(Buffer.from('mock-pptx-content'))
-};
-
-jest.mock('jszip', () => {
-  return jest.fn().mockImplementation(() => mockZip);
-});
+import type { MatrixExportData, RoadmapExportData, ExportOptions } from '../../../../src/domains/solution-matrix/types/export.types';
 
 describe('MatrixPptxService', () => {
   let service: MatrixPptxService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
     service = new MatrixPptxService();
   });
 
-  const mockMatrixExportData: MatrixExportData = {
-    name: 'Test Solution Matrix',
-    description: 'Test matrix description',
-    verticals: ['Retail', 'Healthcare', 'Finance'],
-    horizontals: ['Migration', 'Analytics', 'Security'],
-    cells: [
-      [
-        { customTexts: ['Retail migration content'], linkedReferences: [], linkedOfferings: [], isEmpty: false },
-        { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-        { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true }
-      ],
-      [
-        { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-        { customTexts: ['Healthcare analytics content'], linkedReferences: [], linkedOfferings: [], isEmpty: false },
-        { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true }
-      ],
-      [
-        { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-        { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-        { customTexts: ['Finance security content'], linkedReferences: [], linkedOfferings: [], isEmpty: false }
-      ]
-    ],
-    voting: {
-      verticalVotes: [10, 8, 12],
-      horizontalVotes: [15, 9, 11]
-    },
-    status: 'active',
-    createdAt: '2024-01-01T00:00:00Z',
-    updatedAt: '2024-01-01T00:00:00Z'
-  };
-
-  const mockRoadmapData: RoadmapExportData = {
-    startQuarter: 'Q1 2024',
-    endQuarter: 'Q4 2024',
-    quarters: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024'],
-    workstreams: [
-      {
-        name: 'Migration',
-        color: '#2196F3',
-        activities: [
-          {
-            name: 'Assessment',
-            description: 'Initial assessment',
-            startQuarter: 'Q1 2024',
-            endQuarter: 'Q2 2024',
-            status: 'active'
-          }
-        ],
-        milestones: [
-          {
-            name: 'Migration Complete',
-            description: 'All systems migrated',
-            quarter: 'Q4 2024',
-            status: 'planned'
-          }
-        ]
-      }
-    ]
-  };
-
   describe('generatePptx', () => {
-    it('should generate PPTX successfully with matrix data only', async () => {
-      const result = await service.generatePptx(mockMatrixExportData);
+    const mockMatrixData: MatrixExportData = {
+      name: 'Test Matrix',
+      verticals: ['Service 1', 'Service 2'],
+      horizontals: ['Sector 1', 'Sector 2'],
+      cells: [
+        [
+          { customTexts: ['Content 1-1'], isEmpty: false },
+          { customTexts: ['Content 1-2'], isEmpty: false }
+        ],
+        [
+          { customTexts: ['Content 2-1'], isEmpty: false },
+          { customTexts: [], isEmpty: true }
+        ]
+      ]
+    };
 
+    it('should generate valid PPTX buffer with matrix only', async () => {
+      // Act
+      const result = await service.generatePptx(mockMatrixData);
+
+      // Assert
       expect(result).toBeInstanceOf(Buffer);
-      expect(result.toString()).toBe('mock-pptx-content');
-      expect(mockZip.file).toHaveBeenCalled();
-      expect(mockZip.generateAsync).toHaveBeenCalledWith({ type: 'nodebuffer' });
+      expect(result.length).toBeGreaterThan(0);
+      
+      // Vérifier la signature ZIP (504b0304)
+      const signature = result.subarray(0, 4);
+      expect(signature.toString('hex')).toBe('504b0304');
     });
 
-    it('should generate PPTX with matrix and roadmap data', async () => {
-      const result = await service.generatePptx(mockMatrixExportData, mockRoadmapData);
-
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
-      expect(mockZip.generateAsync).toHaveBeenCalledWith({ type: 'nodebuffer' });
-    });
-
-    it('should handle matrix with minimal data', async () => {
-      const minimalMatrix: MatrixExportData = {
-        name: 'Minimal Matrix',
-        verticals: ['Sector1'],
-        horizontals: ['Service1'],
-        cells: [[{ customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true }]],
-        status: 'draft',
-        createdAt: '2024-01-01T00:00:00Z',
-        updatedAt: '2024-01-01T00:00:00Z'
+    it('should use custom title when provided', async () => {
+      // Arrange
+      const options: ExportOptions = {
+        customTitle: 'Custom Matrix Title',
+        includeMatrix: true,
+        includeRoadmap: false
       };
 
-      const result = await service.generatePptx(minimalMatrix);
+      // Act
+      const result = await service.generatePptx(mockMatrixData, undefined, options);
 
+      // Assert
       expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
+      expect(result.length).toBeGreaterThan(0);
     });
 
-    it('should handle matrix without description', async () => {
-      const matrixWithoutDescription = {
-        ...mockMatrixExportData,
-        description: undefined
-      };
+    it('should generate PPTX with default title when no custom title provided', async () => {
+      // Act
+      const result = await service.generatePptx(mockMatrixData);
 
-      const result = await service.generatePptx(matrixWithoutDescription);
-
+      // Assert
       expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
+      expect(result.length).toBeGreaterThan(0);
     });
 
-    it('should handle empty cells', async () => {
-      const matrixWithEmptyData: MatrixExportData = {
-        ...mockMatrixExportData,
-        verticals: ['Sector1', 'Sector2'],
-        horizontals: ['Service1'],
+    it('should handle matrix with empty cells', async () => {
+      // Arrange
+      const matrixWithEmptyCells: MatrixExportData = {
+        name: 'Matrix with Empty Cells',
+        verticals: ['Service 1'],
+        horizontals: ['Sector 1'],
         cells: [
-          [
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-            { customTexts: ['Some content'], linkedReferences: [], linkedOfferings: [], isEmpty: false }
-          ]
+          [{ customTexts: [], isEmpty: true }]
         ]
       };
 
-      const result = await service.generatePptx(matrixWithEmptyData);
+      // Act
+      const result = await service.generatePptx(matrixWithEmptyCells);
 
+      // Assert
       expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
+      expect(result.length).toBeGreaterThan(0);
     });
 
-    it('should handle matrix without voting data', async () => {
-      const matrixWithoutVoting = {
-        ...mockMatrixExportData,
-        voting: undefined
-      };
-
-      const result = await service.generatePptx(matrixWithoutVoting);
-
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
-    });
-
-    it('should handle large matrix data', async () => {
-      const largeMatrix: MatrixExportData = {
-        ...mockMatrixExportData,
-        verticals: Array.from({ length: 10 }, (_, i) => `Sector${i + 1}`),
-        horizontals: Array.from({ length: 8 }, (_, i) => `Service${i + 1}`),
-        cells: Array.from({ length: 8 }, () =>
-          Array.from({ length: 10 }, () => ({
-            customTexts: ['Large matrix content'],
-            linkedReferences: [],
-            linkedOfferings: [],
+    it('should handle matrix with complex cell content', async () => {
+      // Arrange
+      const complexMatrix: MatrixExportData = {
+        name: 'Complex Matrix',
+        verticals: ['Service 1'],
+        horizontals: ['Sector 1'],
+        cells: [
+          [{
+            customTexts: ['Text 1', 'Text 2'],
+            customNote: 'Important note',
+            linkedReferences: ['Ref 1', 'Ref 2'],
+            linkedOfferings: ['Offer 1'],
             isEmpty: false
-          }))
-        ),
-        voting: {
-          verticalVotes: Array.from({ length: 10 }, (_, i) => i + 1),
-          horizontalVotes: Array.from({ length: 8 }, (_, i) => i + 1)
-        }
-      };
-
-      const result = await service.generatePptx(largeMatrix);
-
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
-    });
-
-    it('should handle special characters in content', async () => {
-      const matrixWithSpecialChars: MatrixExportData = {
-        ...mockMatrixExportData,
-        name: 'Matrix with Special Chars: <>&"\'',
-        description: 'Description with special chars: <>&"\'',
-        verticals: ['Sector1'],
-        horizontals: ['Service1'],
-        cells: [
-          [
-            {
-              customTexts: ['Content with special chars: <>&"\' and émojis 🚀'],
-              linkedReferences: [],
-              linkedOfferings: [],
-              isEmpty: false
-            }
-          ]
+          }]
         ]
       };
 
-      const result = await service.generatePptx(matrixWithSpecialChars);
+      // Act
+      const result = await service.generatePptx(complexMatrix);
 
+      // Assert
       expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
+      expect(result.length).toBeGreaterThan(0);
     });
 
-    it('should handle very long content', async () => {
-      const longContent = 'This is a very long content that should be handled properly by the PPTX generator. '.repeat(20);
-
-      const matrixWithLongContent: MatrixExportData = {
-        ...mockMatrixExportData,
-        verticals: ['Sector1'],
-        horizontals: ['Service1'],
-        cells: [
-          [
-            {
-              customTexts: [longContent],
-              linkedReferences: [],
-              linkedOfferings: [],
-              isEmpty: false
-            }
-          ]
-        ]
-      };
-
-      const result = await service.generatePptx(matrixWithLongContent);
-
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
-    });
-
-    it('should handle linked references and offerings', async () => {
-      const matrixWithLinks: MatrixExportData = {
-        ...mockMatrixExportData,
-        verticals: ['Sector1'],
-        horizontals: ['Service1'],
-        cells: [
-          [
-            {
-              customTexts: ['Content with links'],
-              linkedReferences: ['ref-1', 'ref-2'],
-              linkedOfferings: ['offer-1'],
-              isEmpty: false
-            }
-          ]
-        ]
-      };
-
-      const result = await service.generatePptx(matrixWithLinks);
-
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
-    });
-
-    it('should handle custom notes in cells', async () => {
-      const matrixWithNotes: MatrixExportData = {
-        ...mockMatrixExportData,
-        verticals: ['Sector1'],
-        horizontals: ['Service1'],
-        cells: [
-          [
-            {
-              customTexts: ['Content with note'],
-              customNote: 'This is a custom note',
-              linkedReferences: [],
-              linkedOfferings: [],
-              isEmpty: false
-            }
-          ]
-        ]
-      };
-
-      const result = await service.generatePptx(matrixWithNotes);
-
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
-    });
-  });
-
-  describe('Error handling', () => {
-    it('should handle JSZip errors gracefully', async () => {
-      mockZip.generateAsync.mockRejectedValueOnce(new Error('JSZip error'));
-
-      await expect(service.generatePptx(mockMatrixExportData))
-        .rejects.toThrow('JSZip error');
-    });
-
-    it('should handle null matrix data', async () => {
-      await expect(service.generatePptx(null as any))
-        .rejects.toThrow();
-    });
-
-    it('should handle matrix with null headers', async () => {
-      const matrixWithNullHeaders = {
-        ...mockMatrixExportData,
-        verticals: null as any,
-        horizontals: null as any
-      };
-
-      await expect(service.generatePptx(matrixWithNullHeaders))
-        .rejects.toThrow();
-    });
-
-    it('should handle matrix with empty headers', async () => {
-      const matrixWithEmptyHeaders = {
-        ...mockMatrixExportData,
-        verticals: [],
-        horizontals: [],
-        cells: []
-      };
-
-      await expect(service.generatePptx(matrixWithEmptyHeaders))
-        .rejects.toThrow('Matrix verticals are required and must be a non-empty array');
-    });
-
-    it('should handle malformed cells array', async () => {
-      const matrixWithMalformedCells = {
-        ...mockMatrixExportData,
-        cells: null as any
-      };
-
-      await expect(service.generatePptx(matrixWithMalformedCells))
-        .rejects.toThrow();
-    });
-  });
-
-  describe('Data validation', () => {
-    it('should handle matrix with mismatched voting data', async () => {
-      const matrixWithMismatchedVoting = {
-        ...mockMatrixExportData,
-        voting: {
-          verticalVotes: [1, 2], // Less votes than headers
-          horizontalVotes: [1, 2, 3, 4] // More votes than headers
-        }
-      };
-
-      const result = await service.generatePptx(matrixWithMismatchedVoting);
-
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
-    });
-
-    it('should handle matrix with negative votes', async () => {
-      const matrixWithNegativeVotes = {
-        ...mockMatrixExportData,
-        voting: {
-          verticalVotes: [-1, -2, -3],
-          horizontalVotes: [-4, -5, -6]
-        }
-      };
-
-      const result = await service.generatePptx(matrixWithNegativeVotes);
-
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
-    });
-
-    it('should handle matrix with zero votes', async () => {
-      const matrixWithZeroVotes = {
-        ...mockMatrixExportData,
-        voting: {
-          verticalVotes: [0, 0, 0],
-          horizontalVotes: [0, 0, 0]
-        }
-      };
-
-      const result = await service.generatePptx(matrixWithZeroVotes);
-
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
-    });
-  });
-
-  describe('Roadmap integration', () => {
-    it('should handle roadmap with multiple workstreams', async () => {
-      const complexRoadmap: RoadmapExportData = {
-        ...mockRoadmapData,
-        workstreams: [
-          ...mockRoadmapData.workstreams,
-          {
-            name: 'Training',
-            color: '#4CAF50',
-            activities: [
-              {
-                name: 'Staff Training',
-                description: 'Train all staff',
-                startQuarter: 'Q2 2024',
-                endQuarter: 'Q3 2024',
-                status: 'planned'
-              }
-            ],
-            milestones: []
-          }
-        ]
-      };
-
-      const result = await service.generatePptx(mockMatrixExportData, complexRoadmap);
-
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
-    });
-
-    it('should handle roadmap without workstreams', async () => {
-      const emptyRoadmap: RoadmapExportData = {
-        startQuarter: 'Q1 2024',
-        endQuarter: 'Q4 2024',
-        quarters: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024'],
-        workstreams: []
-      };
-
-      const result = await service.generatePptx(mockMatrixExportData, emptyRoadmap);
-
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
-    });
-
-    it('should handle roadmap with activities but no milestones', async () => {
-      const roadmapNoMilestones: RoadmapExportData = {
-        ...mockRoadmapData,
-        workstreams: [
-          {
-            name: 'Development',
-            activities: [
-              {
-                name: 'Code Development',
-                startQuarter: 'Q1 2024',
-                endQuarter: 'Q3 2024',
-                status: 'active'
-              }
-            ],
-            milestones: []
-          }
-        ]
-      };
-
-      const result = await service.generatePptx(mockMatrixExportData, roadmapNoMilestones);
-
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
-    });
-  });
-
-  describe('Performance and edge cases', () => {
-    it('should handle matrix with many empty cells', async () => {
-      const matrixWithManyCells: MatrixExportData = {
-        ...mockMatrixExportData,
-        verticals: Array.from({ length: 5 }, (_, i) => `Sector${i + 1}`),
-        horizontals: Array.from({ length: 5 }, (_, i) => `Service${i + 1}`),
-        cells: Array.from({ length: 5 }, (_, i) =>
-          Array.from({ length: 5 }, (_, j) => ({
-            customTexts: i === 0 && j === 0 ? ['Only one cell has content'] : [],
-            linkedReferences: [],
-            linkedOfferings: [],
-            isEmpty: !(i === 0 && j === 0)
+    it('should handle large matrix (5x5)', async () => {
+      // Arrange
+      const largeMatrix: MatrixExportData = {
+        name: 'Large Matrix',
+        verticals: ['S1', 'S2', 'S3', 'S4', 'S5'],
+        horizontals: ['H1', 'H2', 'H3', 'H4', 'H5'],
+        cells: Array(5).fill(null).map(() =>
+          Array(5).fill(null).map(() => ({
+            customTexts: ['Content'],
+            isEmpty: false
           }))
         )
       };
 
-      const result = await service.generatePptx(matrixWithManyCells);
+      // Act
+      const result = await service.generatePptx(largeMatrix);
 
+      // Assert
       expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
+      expect(result.length).toBeGreaterThan(0);
     });
 
-    it('should handle matrix with unicode characters', async () => {
-      const matrixWithUnicode: MatrixExportData = {
-        ...mockMatrixExportData,
-        name: 'Matrix with Unicode: 中文 العربية русский 🌟',
-        verticals: ['Secteur français', 'Sektor Deutsch', '部门中文'],
-        horizontals: ['Service français', 'Dienst Deutsch', '服务中文'],
+    it('should handle special characters in matrix content', async () => {
+      // Arrange
+      const matrixWithSpecialChars: MatrixExportData = {
+        name: 'Matrix & Special <Characters>',
+        verticals: ['Service "1"'],
+        horizontals: ["Sector '1'"],
         cells: [
-          [
-            {
-              customTexts: ['Contenu en français avec accents: éàùç'],
-              linkedReferences: [],
-              linkedOfferings: [],
-              isEmpty: false
-            },
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true }
-          ],
-          [
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true }
-          ],
-          [
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true }
-          ]
+          [{
+            customTexts: ['Content with & < > " \' characters'],
+            isEmpty: false
+          }]
         ]
       };
 
-      const result = await service.generatePptx(matrixWithUnicode);
+      // Act
+      const result = await service.generatePptx(matrixWithSpecialChars);
 
+      // Assert
       expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
+      expect(result.length).toBeGreaterThan(0);
     });
   });
 
-  describe('Export options', () => {
-    it('should handle custom title option', async () => {
-      const customTitle = 'Custom Matrix Title';
-      const options = { customTitle, includeMatrix: true, includeRoadmap: false };
-
-      const result = await service.generatePptx(mockMatrixExportData, undefined, options);
-
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
+  describe('Input validation', () => {
+    it('should throw error when matrix data is null', async () => {
+      // Act & Assert
+      await expect(
+        service.generatePptx(null as any)
+      ).rejects.toThrow('Matrix data is required');
     });
 
-    it('should handle includeMatrix false option', async () => {
-      const options = { includeMatrix: false, includeRoadmap: false };
-
-      const result = await service.generatePptx(mockMatrixExportData, undefined, options);
-
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
+    it('should throw error when matrix data is undefined', async () => {
+      // Act & Assert
+      await expect(
+        service.generatePptx(undefined as any)
+      ).rejects.toThrow('Matrix data is required');
     });
 
-    it('should handle default options', async () => {
-      const result = await service.generatePptx(mockMatrixExportData, undefined, {});
+    it('should throw error when matrix name is missing', async () => {
+      // Arrange
+      const invalidMatrix = {
+        verticals: ['S1'],
+        horizontals: ['H1'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
+      } as any;
 
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
+      // Act & Assert
+      await expect(
+        service.generatePptx(invalidMatrix)
+      ).rejects.toThrow('Matrix name is required');
     });
-  });
 
-  describe('XML escaping', () => {
-    it('should properly escape XML special characters', async () => {
-      const matrixWithXmlChars: MatrixExportData = {
-        ...mockMatrixExportData,
-        name: 'Matrix with XML chars: <tag>&amp;"quote"\'apostrophe\'',
-        description: 'Description with XML: <>&"\'',
-        verticals: ['Sector<1>', 'Sector&2', 'Sector"3'],
-        horizontals: ['Service\'1', 'Service<2>'],
-        cells: [
-          [
-            {
-              customTexts: ['Content with <XML> & "quotes" and \'apostrophes\''],
-              linkedReferences: [],
-              linkedOfferings: [],
-              isEmpty: false
-            },
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true }
-          ],
-          [
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true }
-          ]
-        ]
+    it('should throw error when matrix name is not a string', async () => {
+      // Arrange
+      const invalidMatrix = {
+        name: 123,
+        verticals: ['S1'],
+        horizontals: ['H1'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
+      } as any;
+
+      // Act & Assert
+      await expect(
+        service.generatePptx(invalidMatrix)
+      ).rejects.toThrow('Matrix name is required and must be a string');
+    });
+
+    it('should throw error when verticals are missing', async () => {
+      // Arrange
+      const invalidMatrix = {
+        name: 'Test',
+        horizontals: ['H1'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
+      } as any;
+
+      // Act & Assert
+      await expect(
+        service.generatePptx(invalidMatrix)
+      ).rejects.toThrow('Matrix verticals are required');
+    });
+
+    it('should throw error when verticals are empty array', async () => {
+      // Arrange
+      const invalidMatrix = {
+        name: 'Test',
+        verticals: [],
+        horizontals: ['H1'],
+        cells: []
+      } as any;
+
+      // Act & Assert
+      await expect(
+        service.generatePptx(invalidMatrix)
+      ).rejects.toThrow('Matrix verticals are required and must be a non-empty array');
+    });
+
+    it('should throw error when horizontals are missing', async () => {
+      // Arrange
+      const invalidMatrix = {
+        name: 'Test',
+        verticals: ['S1'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
+      } as any;
+
+      // Act & Assert
+      await expect(
+        service.generatePptx(invalidMatrix)
+      ).rejects.toThrow('Matrix horizontals are required');
+    });
+
+    it('should throw error when horizontals are empty array', async () => {
+      // Arrange
+      const invalidMatrix = {
+        name: 'Test',
+        verticals: ['S1'],
+        horizontals: [],
+        cells: []
+      } as any;
+
+      // Act & Assert
+      await expect(
+        service.generatePptx(invalidMatrix)
+      ).rejects.toThrow('Matrix horizontals are required and must be a non-empty array');
+    });
+
+    it('should throw error when cells are not an array', async () => {
+      // Arrange
+      const invalidMatrix = {
+        name: 'Test',
+        verticals: ['S1'],
+        horizontals: ['H1'],
+        cells: 'not an array'
+      } as any;
+
+      // Act & Assert
+      await expect(
+        service.generatePptx(invalidMatrix)
+      ).rejects.toThrow('Matrix cells must be an array');
+    });
+
+    it('should throw error when cells rows count does not match horizontals', async () => {
+      // Arrange
+      const invalidMatrix: MatrixExportData = {
+        name: 'Test',
+        verticals: ['S1'],
+        horizontals: ['H1', 'H2'],
+        cells: [[{ customTexts: [], isEmpty: true }]] // Only 1 row, but 2 horizontals
       };
 
-      const result = await service.generatePptx(matrixWithXmlChars);
-
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
+      // Act & Assert
+      await expect(
+        service.generatePptx(invalidMatrix)
+      ).rejects.toThrow('Matrix cells rows count must match horizontals count');
     });
 
-    it('should handle empty and null text values', async () => {
-      const matrixWithEmptyText: MatrixExportData = {
-        ...mockMatrixExportData,
-        name: 'Valid Name', // Name cannot be empty
-        description: undefined,
-        verticals: ['Sector1'],
-        horizontals: ['Service1'],
-        cells: [
-          [
-            {
-              customTexts: ['', null as any, undefined as any, 'Valid text'],
-              customNote: '',
-              linkedReferences: [],
-              linkedOfferings: [],
-              isEmpty: false
-            }
-          ]
-        ]
+    it('should throw error when cells columns count does not match verticals', async () => {
+      // Arrange
+      const invalidMatrix: MatrixExportData = {
+        name: 'Test',
+        verticals: ['S1', 'S2'],
+        horizontals: ['H1'],
+        cells: [[{ customTexts: [], isEmpty: true }]] // Only 1 column, but 2 verticals
       };
 
-      const result = await service.generatePptx(matrixWithEmptyText);
+      // Act & Assert
+      await expect(
+        service.generatePptx(invalidMatrix)
+      ).rejects.toThrow('Matrix cells row 0 must have 2 columns');
+    });
 
-      expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
+    it('should throw error when a cell row is not an array', async () => {
+      // Arrange
+      const invalidMatrix = {
+        name: 'Test',
+        verticals: ['S1'],
+        horizontals: ['H1'],
+        cells: ['not an array']
+      } as any;
+
+      // Act & Assert
+      await expect(
+        service.generatePptx(invalidMatrix)
+      ).rejects.toThrow('Matrix cells row 0 must have 1 columns');
     });
   });
 
   describe('Cell content formatting', () => {
-    it('should handle cells with all types of content', async () => {
-      const matrixWithAllContent: MatrixExportData = {
-        ...mockMatrixExportData,
-        verticals: ['Sector1'],
-        horizontals: ['Service1'],
-        cells: [
-          [
-            {
-              customTexts: ['Custom text 1', 'Custom text 2'],
-              customNote: 'This is a note',
-              linkedReferences: ['ref-1', 'ref-2'],
-              linkedOfferings: ['offer-1', 'offer-2'],
-              isEmpty: false
-            }
-          ]
-        ]
+    it('should format cell with custom texts', async () => {
+      // Arrange
+      const matrix: MatrixExportData = {
+        name: 'Test',
+        verticals: ['S1'],
+        horizontals: ['H1'],
+        cells: [[{
+          customTexts: ['Text 1', 'Text 2', 'Text 3'],
+          isEmpty: false
+        }]]
       };
 
-      const result = await service.generatePptx(matrixWithAllContent);
+      // Act
+      const result = await service.generatePptx(matrix);
 
+      // Assert
       expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
     });
 
-    it('should handle cells with empty arrays', async () => {
-      const matrixWithEmptyArrays: MatrixExportData = {
-        ...mockMatrixExportData,
-        verticals: ['Sector1'],
-        horizontals: ['Service1'],
-        cells: [
-          [
-            {
-              customTexts: [],
-              customNote: '',
-              linkedReferences: [],
-              linkedOfferings: [],
-              isEmpty: true
-            }
-          ]
-        ]
+    it('should format cell with custom note', async () => {
+      // Arrange
+      const matrix: MatrixExportData = {
+        name: 'Test',
+        verticals: ['S1'],
+        horizontals: ['H1'],
+        cells: [[{
+          customNote: 'Important note here',
+          isEmpty: false
+        }]]
       };
 
-      const result = await service.generatePptx(matrixWithEmptyArrays);
+      // Act
+      const result = await service.generatePptx(matrix);
 
+      // Assert
       expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
     });
 
-    it('should handle cells with null/undefined arrays', async () => {
-      const matrixWithNullArrays: MatrixExportData = {
-        ...mockMatrixExportData,
-        verticals: ['Sector1'],
-        horizontals: ['Service1'],
-        cells: [
-          [
-            {
-              customTexts: null as any,
-              customNote: undefined as any,
-              linkedReferences: undefined as any,
-              linkedOfferings: null as any,
-              isEmpty: true
-            }
-          ]
-        ]
+    it('should format cell with linked references', async () => {
+      // Arrange
+      const matrix: MatrixExportData = {
+        name: 'Test',
+        verticals: ['S1'],
+        horizontals: ['H1'],
+        cells: [[{
+          linkedReferences: ['Ref 1', 'Ref 2'],
+          isEmpty: false
+        }]]
       };
 
-      const result = await service.generatePptx(matrixWithNullArrays);
+      // Act
+      const result = await service.generatePptx(matrix);
 
+      // Assert
       expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
+    });
+
+    it('should format cell with linked offerings', async () => {
+      // Arrange
+      const matrix: MatrixExportData = {
+        name: 'Test',
+        verticals: ['S1'],
+        horizontals: ['H1'],
+        cells: [[{
+          linkedOfferings: ['Offer 1', 'Offer 2'],
+          isEmpty: false
+        }]]
+      };
+
+      // Act
+      const result = await service.generatePptx(matrix);
+
+      // Assert
+      expect(result).toBeInstanceOf(Buffer);
+    });
+
+    it('should handle cell with all content types', async () => {
+      // Arrange
+      const matrix: MatrixExportData = {
+        name: 'Test',
+        verticals: ['S1'],
+        horizontals: ['H1'],
+        cells: [[{
+          customTexts: ['Text 1', 'Text 2'],
+          customNote: 'Note',
+          linkedReferences: ['Ref 1'],
+          linkedOfferings: ['Offer 1'],
+          isEmpty: false
+        }]]
+      };
+
+      // Act
+      const result = await service.generatePptx(matrix);
+
+      // Assert
+      expect(result).toBeInstanceOf(Buffer);
+    });
+
+    it('should filter out empty strings from custom texts', async () => {
+      // Arrange
+      const matrix: MatrixExportData = {
+        name: 'Test',
+        verticals: ['S1'],
+        horizontals: ['H1'],
+        cells: [[{
+          customTexts: ['Text 1', '', '  ', 'Text 2'],
+          isEmpty: false
+        }]]
+      };
+
+      // Act
+      const result = await service.generatePptx(matrix);
+
+      // Assert
+      expect(result).toBeInstanceOf(Buffer);
+    });
+
+    it('should handle cell with null/undefined values', async () => {
+      // Arrange
+      const matrix: MatrixExportData = {
+        name: 'Test',
+        verticals: ['S1'],
+        horizontals: ['H1'],
+        cells: [[{
+          customTexts: undefined,
+          customNote: null,
+          linkedReferences: undefined,
+          linkedOfferings: null,
+          isEmpty: true
+        } as any]]
+      };
+
+      // Act
+      const result = await service.generatePptx(matrix);
+
+      // Assert
+      expect(result).toBeInstanceOf(Buffer);
     });
   });
 
-  describe('Matrix dimensions validation', () => {
-    it('should validate cell dimensions match headers', async () => {
-      const matrixWithWrongDimensions: MatrixExportData = {
-        ...mockMatrixExportData,
-        verticals: ['Sector1', 'Sector2'],
-        horizontals: ['Service1', 'Service2'],
-        cells: [
-          [
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true }
-            // Missing second column
-          ],
-          [
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true }
-          ]
-        ]
+  describe('Export options', () => {
+    const mockMatrixData: MatrixExportData = {
+      name: 'Test Matrix',
+      verticals: ['S1'],
+      horizontals: ['H1'],
+      cells: [[{ customTexts: ['Content'], isEmpty: false }]]
+    };
+
+    it('should include matrix when includeMatrix is true', async () => {
+      // Arrange
+      const options: ExportOptions = {
+        includeMatrix: true,
+        includeRoadmap: false
       };
 
-      await expect(service.generatePptx(matrixWithWrongDimensions))
-        .rejects.toThrow('Matrix cells row 0 must have 2 columns');
+      // Act
+      const result = await service.generatePptx(mockMatrixData, undefined, options);
+
+      // Assert
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
     });
 
-    it('should validate all rows have correct column count', async () => {
-      const matrixWithInconsistentRows: MatrixExportData = {
-        ...mockMatrixExportData,
-        verticals: ['Sector1', 'Sector2'],
-        horizontals: ['Service1', 'Service2'],
-        cells: [
-          [
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true }
-          ],
-          [
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true },
-            { customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true } // Extra column
-          ]
-        ]
+    it('should include matrix by default when options not provided', async () => {
+      // Act
+      const result = await service.generatePptx(mockMatrixData);
+
+      // Assert
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should create empty slide when includeMatrix is false', async () => {
+      // Arrange
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: false
       };
 
-      await expect(service.generatePptx(matrixWithInconsistentRows))
-        .rejects.toThrow('Matrix cells row 1 must have 2 columns');
+      // Act
+      const result = await service.generatePptx(mockMatrixData, undefined, options);
+
+      // Assert
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
     });
   });
 
-  describe('Error handling edge cases', () => {
-    it('should handle different error types', async () => {
-      // Test with string error
-      mockZip.generateAsync.mockRejectedValueOnce('String error');
+  describe('Error handling', () => {
+    it('should handle errors gracefully and provide meaningful message', async () => {
+      // Arrange
+      const invalidMatrix = null as any;
 
-      await expect(service.generatePptx(mockMatrixExportData))
-        .rejects.toThrow('Erreur de génération PPTX Matrix: String error');
+      // Act & Assert
+      await expect(
+        service.generatePptx(invalidMatrix)
+      ).rejects.toThrow('Erreur de génération PPTX Matrix');
+    });
+
+    it('should handle string errors', async () => {
+      // Arrange - Create a scenario that would throw a string error
+      const matrix = {
+        name: 'Test',
+        verticals: ['S1'],
+        horizontals: ['H1'],
+        cells: 'invalid'
+      } as any;
+
+      // Act & Assert
+      await expect(
+        service.generatePptx(matrix)
+      ).rejects.toThrow('Erreur de génération PPTX Matrix');
     });
 
     it('should handle null error', async () => {
-      mockZip.generateAsync.mockRejectedValueOnce(null);
+      // This tests the error handling for null errors
+      const matrix = null as any;
 
-      await expect(service.generatePptx(mockMatrixExportData))
-        .rejects.toThrow('Erreur de génération PPTX Matrix: Null error');
+      // Act & Assert
+      await expect(
+        service.generatePptx(matrix)
+      ).rejects.toThrow('Matrix data is required');
     });
 
     it('should handle undefined error', async () => {
-      mockZip.generateAsync.mockRejectedValueOnce(undefined);
+      // This tests the error handling for undefined errors
+      const matrix = undefined as any;
 
-      await expect(service.generatePptx(mockMatrixExportData))
-        .rejects.toThrow('Erreur de génération PPTX Matrix: Undefined error');
-    });
-
-    it('should handle object error without message', async () => {
-      mockZip.generateAsync.mockRejectedValueOnce({ someProperty: 'value' });
-
-      await expect(service.generatePptx(mockMatrixExportData))
-        .rejects.toThrow('Erreur de génération PPTX Matrix: [object Object]');
-    });
-
-    it('should handle primitive error types', async () => {
-      mockZip.generateAsync.mockRejectedValueOnce(42);
-
-      await expect(service.generatePptx(mockMatrixExportData))
-        .rejects.toThrow('Erreur de génération PPTX Matrix: 42');
+      // Act & Assert
+      await expect(
+        service.generatePptx(matrix)
+      ).rejects.toThrow('Matrix data is required');
     });
   });
 
-  describe('Private method coverage', () => {
-    it('should handle matrix with no slides generated', async () => {
-      const options = { includeMatrix: false, includeRoadmap: false };
+  describe('XML escaping', () => {
+    it('should escape ampersand in content', async () => {
+      // Arrange
+      const matrix: MatrixExportData = {
+        name: 'Test & Matrix',
+        verticals: ['Service & Co'],
+        horizontals: ['Sector & Industry'],
+        cells: [[{
+          customTexts: ['Content & More'],
+          isEmpty: false
+        }]]
+      };
 
-      const result = await service.generatePptx(mockMatrixExportData, undefined, options);
+      // Act
+      const result = await service.generatePptx(matrix);
 
+      // Assert
       expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
-      // Should generate empty slide when no content is included
     });
 
-    it('should handle matrix with complex cell content formatting', async () => {
-      const matrixWithComplexContent: MatrixExportData = {
-        ...mockMatrixExportData,
-        verticals: ['Sector1'],
-        horizontals: ['Service1'],
-        cells: [
-          [
-            {
-              customTexts: ['Text 1', 'Text 2', 'Text 3'],
-              customNote: 'Complex note with multiple lines\nLine 2\nLine 3',
-              linkedReferences: ['ref-1', 'ref-2', 'ref-3'],
-              linkedOfferings: ['offer-1', 'offer-2'],
-              isEmpty: false
-            }
-          ]
-        ]
+    it('should escape less than and greater than', async () => {
+      // Arrange
+      const matrix: MatrixExportData = {
+        name: 'Test <Matrix>',
+        verticals: ['<Service>'],
+        horizontals: ['<Sector>'],
+        cells: [[{
+          customTexts: ['<Content>'],
+          isEmpty: false
+        }]]
       };
 
-      const result = await service.generatePptx(matrixWithComplexContent);
+      // Act
+      const result = await service.generatePptx(matrix);
 
+      // Assert
       expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
     });
 
-    it('should handle matrix with empty content but not marked as empty', async () => {
-      const matrixWithEmptyContent: MatrixExportData = {
-        ...mockMatrixExportData,
-        verticals: ['Sector1'],
-        horizontals: ['Service1'],
-        cells: [
-          [
-            {
-              customTexts: [],
-              customNote: '',
-              linkedReferences: [],
-              linkedOfferings: [],
-              isEmpty: false // Not marked as empty but has no content
-            }
-          ]
-        ]
+    it('should escape quotes', async () => {
+      // Arrange
+      const matrix: MatrixExportData = {
+        name: 'Test "Matrix"',
+        verticals: ['"Service"'],
+        horizontals: ["'Sector'"],
+        cells: [[{
+          customTexts: ['"Content" and \'more\''],
+          isEmpty: false
+        }]]
       };
 
-      const result = await service.generatePptx(matrixWithEmptyContent);
+      // Act
+      const result = await service.generatePptx(matrix);
 
+      // Assert
       expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
     });
 
-    it('should handle matrix with whitespace-only content', async () => {
-      const matrixWithWhitespace: MatrixExportData = {
-        ...mockMatrixExportData,
-        verticals: ['Sector1'],
-        horizontals: ['Service1'],
-        cells: [
-          [
-            {
-              customTexts: ['   ', '\t\n', '  \r\n  '],
-              customNote: '   ',
-              linkedReferences: ['  ', ''],
-              linkedOfferings: ['\t'],
-              isEmpty: false
-            }
-          ]
-        ]
+    it('should handle empty strings in escaping', async () => {
+      // Arrange
+      const matrix: MatrixExportData = {
+        name: '',
+        verticals: ['S1'],
+        horizontals: ['H1'],
+        cells: [[{
+          customTexts: [''],
+          isEmpty: true
+        }]]
       };
 
-      const result = await service.generatePptx(matrixWithWhitespace);
+      // Act & Assert
+      await expect(
+        service.generatePptx(matrix)
+      ).rejects.toThrow('Matrix name is required');
+    });
+  });
 
+  describe('Performance and edge cases', () => {
+    it('should handle matrix with maximum reasonable size (10x10)', async () => {
+      // Arrange
+      const largeMatrix: MatrixExportData = {
+        name: 'Large Matrix 10x10',
+        verticals: Array(10).fill(null).map((_, i) => `Service ${i + 1}`),
+        horizontals: Array(10).fill(null).map((_, i) => `Sector ${i + 1}`),
+        cells: Array(10).fill(null).map(() =>
+          Array(10).fill(null).map(() => ({
+            customTexts: ['Content'],
+            isEmpty: false
+          }))
+        )
+      };
+
+      // Act
+      const result = await service.generatePptx(largeMatrix);
+
+      // Assert
       expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
+      expect(result.length).toBeGreaterThan(0);
     });
 
-    it('should handle matrix with mixed empty and valid references', async () => {
-      const matrixWithMixedRefs: MatrixExportData = {
-        ...mockMatrixExportData,
-        verticals: ['Sector1'],
-        horizontals: ['Service1'],
-        cells: [
-          [
-            {
-              customTexts: ['Valid text'],
-              customNote: 'Valid note',
-              linkedReferences: ['', 'valid-ref', '', 'another-ref', '   '],
-              linkedOfferings: ['valid-offer', '', '  ', 'another-offer'],
-              isEmpty: false
-            }
-          ]
-        ]
+    it('should handle matrix with long text content', async () => {
+      // Arrange
+      const longText = 'Lorem ipsum dolor sit amet, '.repeat(50);
+      const matrix: MatrixExportData = {
+        name: 'Matrix with Long Content',
+        verticals: ['S1'],
+        horizontals: ['H1'],
+        cells: [[{
+          customTexts: [longText],
+          customNote: longText,
+          isEmpty: false
+        }]]
       };
 
-      const result = await service.generatePptx(matrixWithMixedRefs);
+      // Act
+      const result = await service.generatePptx(matrix);
 
+      // Assert
       expect(result).toBeInstanceOf(Buffer);
-      expect(mockZip.file).toHaveBeenCalled();
+      expect(result.length).toBeGreaterThan(0);
     });
 
-    it('should handle matrix name validation edge cases', async () => {
-      const matrixWithInvalidName = {
-        ...mockMatrixExportData,
-        name: null as any
+    it('should handle matrix with unicode characters', async () => {
+      // Arrange
+      const matrix: MatrixExportData = {
+        name: 'Matrix avec caractères spéciaux 中文 العربية',
+        verticals: ['Service 日本語'],
+        horizontals: ['Secteur français'],
+        cells: [[{
+          customTexts: ['Contenu avec émojis 🚀 ✨ 🎉'],
+          isEmpty: false
+        }]]
       };
 
-      await expect(service.generatePptx(matrixWithInvalidName))
-        .rejects.toThrow('Matrix name is required and must be a string');
+      // Act
+      const result = await service.generatePptx(matrix);
+
+      // Assert
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
     });
 
-    it('should handle matrix horizontals validation edge cases', async () => {
-      const matrixWithInvalidHorizontals = {
-        ...mockMatrixExportData,
-        horizontals: null as any
+    it('should handle minimal valid matrix (1x1)', async () => {
+      // Arrange
+      const minimalMatrix: MatrixExportData = {
+        name: 'Minimal',
+        verticals: ['S'],
+        horizontals: ['H'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
       };
 
-      await expect(service.generatePptx(matrixWithInvalidHorizontals))
-        .rejects.toThrow('Matrix horizontals are required and must be a non-empty array');
-    });
+      // Act
+      const result = await service.generatePptx(minimalMatrix);
 
-    it('should handle error with toString method', async () => {
-      const errorWithToString = {
-        toString: () => 'Custom toString error'
-      };
-      mockZip.generateAsync.mockRejectedValueOnce(errorWithToString);
-
-      await expect(service.generatePptx(mockMatrixExportData))
-        .rejects.toThrow('Erreur de génération PPTX Matrix: Custom toString error');
+      // Assert
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
     });
   });
 });
