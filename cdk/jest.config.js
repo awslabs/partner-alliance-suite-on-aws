@@ -33,12 +33,15 @@ module.exports = {
     '!**/*.d.ts',
   ],
   coverageDirectory: 'coverage',
+  coverageProvider: 'babel',
   coverageReporters: [
     'text',
     'lcov',
     'html',
     'json'
   ],
+  // Force Jest to collect coverage for all files, not just those imported by tests
+  forceCoverageMatch: ['**/*.ts'],
   setupFiles: ['<rootDir>/test/aws-sdk-polyfill.ts'],
   setupFilesAfterEnv: ['<rootDir>/test/setup.ts'],
   // Configuration pour gérer les handles ouverts
@@ -58,83 +61,5 @@ module.exports = {
       "showSkipped": false,
       "showSummary": true
     }]
-  ],
-  // Groupes de tests
-  projects: [
-    {
-      preset: 'ts-jest',
-      displayName: 'unit',
-      testEnvironment: 'node',
-      testMatch: ['<rootDir>/test/domains/**/*.test.ts'],
-      testTimeout: 10000,
-      transform: {
-        '^.+\\.tsx?$': ['ts-jest', {
-          tsconfig: 'tsconfig.test.json'
-        }]
-      },
-      modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
-      watchPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
-      testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
-      modulePaths: ['<rootDir>/src/node_modules', '<rootDir>/node_modules'],
-      // Configuration pour PptxGenJS
-      testEnvironmentOptions: {
-        node: {
-          experimentalVmModules: true
-        }
-      },
-      moduleNameMapper: {
-        '^pptxgenjs$': '<rootDir>/test/__mocks__/pptxgenjs.ts'
-      }
-    },
-    {
-      preset: 'ts-jest',
-      displayName: 'integration',
-      testEnvironment: 'node',
-      testMatch: ['<rootDir>/test/integration/**/*.test.ts'],
-      testTimeout: 60000,
-      transform: {
-        '^.+\\.tsx?$': ['ts-jest', {
-          tsconfig: 'tsconfig.test.json'
-        }]
-      },
-      modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
-      watchPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
-      testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
-      modulePaths: ['<rootDir>/src/node_modules', '<rootDir>/node_modules'],
-      // Configuration pour PptxGenJS
-      testEnvironmentOptions: {
-        node: {
-          experimentalVmModules: true
-        }
-      },
-      moduleNameMapper: {
-        '^pptxgenjs$': '<rootDir>/test/__mocks__/pptxgenjs.ts'
-      }
-    },
-    {
-      preset: 'ts-jest',
-      displayName: 'validation',
-      testEnvironment: 'node',
-      testMatch: ['<rootDir>/test/validation/**/*.test.ts'],
-      testTimeout: 30000,
-      transform: {
-        '^.+\\.tsx?$': ['ts-jest', {
-          tsconfig: 'tsconfig.test.json'
-        }]
-      },
-      modulePathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
-      watchPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
-      testPathIgnorePatterns: ['<rootDir>/dist/', '<rootDir>/cdk.out/'],
-      modulePaths: ['<rootDir>/src/node_modules', '<rootDir>/node_modules'],
-      // Configuration pour PptxGenJS
-      testEnvironmentOptions: {
-        node: {
-          experimentalVmModules: true
-        }
-      },
-      moduleNameMapper: {
-        '^pptxgenjs$': '<rootDir>/test/__mocks__/pptxgenjs.ts'
-      }
-    }
   ]
 };
