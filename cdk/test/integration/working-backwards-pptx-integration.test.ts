@@ -4,6 +4,8 @@ import { workingBackwardsExportHandler } from '../../src/domains/cvp/handlers/wo
 import type { APIGatewayProxyEvent } from 'aws-lambda';
 import type { WorkingBackwardsExportRequest } from '../../src/domains/cvp/types/working-backwards-export.types';
 import type { WorkingBackwardsAnalysis, WorkingBackwardsPostIt } from '../../src/shared/types/index';
+import { afterAll, beforeAll, describe, expect, it, test } from 'vitest';
+
 
 describe('Working Backwards PPTX Integration Tests', () => {
   const outputDir = path.join(__dirname, '../output');

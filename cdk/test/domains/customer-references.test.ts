@@ -3,19 +3,21 @@
 import { APIGatewayProxyEvent, Context } from 'aws-lambda';
 
 // Mock des modules AWS
-jest.mock('@aws-sdk/client-dynamodb');
-jest.mock('@aws-sdk/lib-dynamodb');
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('@aws-sdk/client-dynamodb');
+vi.mock('@aws-sdk/lib-dynamodb');
 
 // Mock du repository
 const mockRepository = {
-  get: jest.fn(),
-  put: jest.fn(),
-  scan: jest.fn(),
-  delete: jest.fn(),
+  get: vi.fn(),
+  put: vi.fn(),
+  scan: vi.fn(),
+  delete: vi.fn(),
 };
 
-jest.mock('../../src/shared/infrastructure/dynamodb-client', () => ({
-  createRepository: jest.fn(() => mockRepository),
+vi.mock('../../src/shared/infrastructure/dynamodb-client', () => ({
+  createRepository: vi.fn(() => mockRepository),
 }));
 
 // Import du handler après les mocks
@@ -82,14 +84,14 @@ const mockContext: Context = {
   logGroupName: '/aws/lambda/test-function',
   logStreamName: '2024/01/01/[$LATEST]test-stream',
   getRemainingTimeInMillis: () => 30000,
-  done: jest.fn(),
-  fail: jest.fn(),
-  succeed: jest.fn(),
+  done: vi.fn(),
+  fail: vi.fn(),
+  succeed: vi.fn(),
 };
 
 describe('Customer References Handler', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     process.env.CUSTOMER_REFERENCES_TABLE_NAME = 'test-customer-references-table';
     process.env.NODE_ENV = 'test';
   });

@@ -2,6 +2,8 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, PutCommand, GetCommand, ScanCommand, DeleteCommand } from '@aws-sdk/lib-dynamodb';
 import { createRepository } from '../../src/shared/infrastructure/dynamodb-client';
 import { APNDesignation, CustomerReference, PackagedOffering } from '../../src/shared/types';
+import { afterAll, beforeAll, describe, expect, it, test } from 'vitest';
+
 
 describe('DynamoDB Connectivity Tests', () => {
   let dynamoClient: DynamoDBDocumentClient;

@@ -3,6 +3,7 @@
 // ============================================================================
 
 import { APIGatewayProxyEvent, Context } from 'aws-lambda';
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
 import {
   Enterprise,
   CreateEnterpriseRequest,
@@ -72,9 +73,9 @@ const mockContext: Context = {
   logGroupName: '/aws/lambda/test-function',
   logStreamName: '2023/01/01/[$LATEST]test-stream',
   getRemainingTimeInMillis: () => 30000,
-  done: jest.fn(),
-  fail: jest.fn(),
-  succeed: jest.fn(),
+  done: vi.fn(),
+  fail: vi.fn(),
+  succeed: vi.fn(),
 };
 
 // ============================================================================
@@ -85,32 +86,32 @@ const mockContext: Context = {
  * Mock Enterprise Service
  */
 const mockEnterpriseService = {
-  getEnterprise: jest.fn(),
-  createOrUpdateEnterprise: jest.fn(),
-  resetEnterprise: jest.fn(),
-  checkEnterpriseExists: jest.fn(),
+  getEnterprise: vi.fn(),
+  createOrUpdateEnterprise: vi.fn(),
+  resetEnterprise: vi.fn(),
+  checkEnterpriseExists: vi.fn(),
 };
 
 /**
  * Mock Enterprise AI Service
  */
 const mockEnterpriseAIService = {
-  populateEnterpriseData: jest.fn(),
+  populateEnterpriseData: vi.fn(),
 };
 
 // Mock the services
-jest.mock('../../../src/domains/enterprise/services/enterprise.service', () => ({
+vi.mock('../../../src/domains/enterprise/services/enterprise.service', () => ({
   enterpriseService: mockEnterpriseService,
 }));
 
-jest.mock('../../../src/domains/enterprise/services/enterprise-ai.service', () => ({
+vi.mock('../../../src/domains/enterprise/services/enterprise-ai.service', () => ({
   enterpriseAIService: mockEnterpriseAIService,
 }));
 
 // Mock error handling wrapper - use the real error handling logic
 const { handleError } = jest.requireActual('../../../src/shared/utils/error.utils');
 
-jest.mock('../../../src/shared/utils/error.utils', () => ({
+vi.mock('../../../src/shared/utils/error.utils', () => ({
   ...jest.requireActual('../../../src/shared/utils/error.utils'),
   withErrorHandling: (fn: any) => async (event: any, context: any) => {
     try {
@@ -195,7 +196,7 @@ const mockAIPopulateResponse: AIPopulateResponse = {
 
 describe('Enterprise Handler Integration Tests', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // ============================================================================

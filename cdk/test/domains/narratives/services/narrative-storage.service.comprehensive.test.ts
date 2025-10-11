@@ -2,23 +2,25 @@ import { NarrativeStorageService } from '../../../../src/domains/narratives/serv
 import { Narrative } from '../../../../src/domains/narratives/types/narrative.types';
 
 // Mock AWS SDK
-const mockSend = jest.fn();
+import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
 
-jest.mock('@aws-sdk/client-dynamodb', () => ({
-  DynamoDBClient: jest.fn(() => ({}))
+const mockSend = vi.fn();
+
+vi.mock('@aws-sdk/client-dynamodb', () => ({
+  DynamoDBClient: vi.fn(() => ({}))
 }));
 
-jest.mock('@aws-sdk/lib-dynamodb', () => {
+vi.mock('@aws-sdk/lib-dynamodb', () => {
   return {
     DynamoDBDocumentClient: {
-      from: jest.fn(() => ({
-        send: jest.fn()
+      from: vi.fn(() => ({
+        send: vi.fn()
       }))
     },
-    PutCommand: jest.fn((params) => ({ name: 'PutCommand', params })),
-    GetCommand: jest.fn((params) => ({ name: 'GetCommand', params })),
-    QueryCommand: jest.fn((params) => ({ name: 'QueryCommand', params })),
-    DeleteCommand: jest.fn((params) => ({ name: 'DeleteCommand', params }))
+    PutCommand: vi.fn((params) => ({ name: 'PutCommand', params })),
+    GetCommand: vi.fn((params) => ({ name: 'GetCommand', params })),
+    QueryCommand: vi.fn((params) => ({ name: 'QueryCommand', params })),
+    DeleteCommand: vi.fn((params) => ({ name: 'DeleteCommand', params }))
   };
 });
 
@@ -28,7 +30,7 @@ describe('NarrativeStorageService - Comprehensive Tests', () => {
 
   beforeEach(() => {
     // Reset mocks
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockSend.mockReset();
     
     // Set environment variable

@@ -2,6 +2,8 @@ import { BaseNarrativeGenerator, SourceData, GenerationResult } from '../../../.
 import { SourceType } from '../../../../../src/domains/narratives/types/narrative.types';
 
 // Classe concrète pour tester la classe abstraite
+import { beforeEach, describe, expect, it, test } from 'vitest';
+
 class TestNarrativeGenerator extends BaseNarrativeGenerator {
   constructor() {
     super(SourceType.CVP);

@@ -8,19 +8,21 @@ import { bedrockService } from '../../../src/domains/narratives/services/bedrock
 import type { APIGatewayProxyEvent } from 'aws-lambda';
 
 // Mock all services
-jest.mock('../../../src/domains/narratives/services/narrative-storage.service');
-jest.mock('../../../src/domains/narratives/services/narrative-generation.service');
-jest.mock('../../../src/domains/narratives/services/narrative-title.service');
-jest.mock('../../../src/domains/narratives/services/source-data.service');
-jest.mock('../../../src/domains/narratives/services/validation.service', () => ({
-    ValidationService: jest.fn().mockImplementation(() => ({
-        validateSourceData: jest.fn()
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('../../../src/domains/narratives/services/narrative-storage.service');
+vi.mock('../../../src/domains/narratives/services/narrative-generation.service');
+vi.mock('../../../src/domains/narratives/services/narrative-title.service');
+vi.mock('../../../src/domains/narratives/services/source-data.service');
+vi.mock('../../../src/domains/narratives/services/validation.service', () => ({
+    ValidationService: vi.fn().mockImplementation(() => ({
+        validateSourceData: vi.fn()
     })),
     validationService: {
-        validateSourceData: jest.fn()
+        validateSourceData: vi.fn()
     }
 }));
-jest.mock('../../../src/domains/narratives/services/bedrock.service');
+vi.mock('../../../src/domains/narratives/services/bedrock.service');
 
 const mockNarrativeStorageService = narrativeStorageService as jest.Mocked<typeof narrativeStorageService>;
 const mockNarrativeGenerationService = narrativeGenerationService as jest.Mocked<typeof narrativeGenerationService>;
@@ -32,7 +34,7 @@ const mockBedrockService = bedrockService as jest.Mocked<typeof bedrockService>;
 describe('Narratives Handler - Basic Coverage', () => {
 
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     const createMockEvent = (

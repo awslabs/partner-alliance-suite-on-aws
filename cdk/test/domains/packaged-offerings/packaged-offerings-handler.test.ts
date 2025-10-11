@@ -3,22 +3,24 @@
 import { APIGatewayProxyEvent, Context } from 'aws-lambda';
 
 // Mock des modules AWS
-jest.mock('@aws-sdk/client-dynamodb');
-jest.mock('@aws-sdk/lib-dynamodb');
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('@aws-sdk/client-dynamodb');
+vi.mock('@aws-sdk/lib-dynamodb');
 
 // Mock du repository
 const mockRepository = {
-  get: jest.fn(),
-  put: jest.fn(),
-  delete: jest.fn(),
-  scan: jest.fn(),
-  queryByIndex: jest.fn()
+  get: vi.fn(),
+  put: vi.fn(),
+  delete: vi.fn(),
+  scan: vi.fn(),
+  queryByIndex: vi.fn()
 };
 
-jest.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
-  createRepository: jest.fn(() => mockRepository),
+vi.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
+  createRepository: vi.fn(() => mockRepository),
   dynamoDbClient: {
-    send: jest.fn()
+    send: vi.fn()
   }
 }));
 
@@ -87,14 +89,14 @@ const mockContext: Context = {
   logGroupName: '/aws/lambda/test-function',
   logStreamName: '2024/01/01/[$LATEST]test-stream',
   getRemainingTimeInMillis: () => 30000,
-  done: jest.fn(),
-  fail: jest.fn(),
-  succeed: jest.fn(),
+  done: vi.fn(),
+  fail: vi.fn(),
+  succeed: vi.fn(),
 };
 
 describe('Packaged Offerings Handler', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     process.env.PACKAGED_OFFERINGS_TABLE_NAME = 'test-packaged-offerings-table';
     process.env.NODE_ENV = 'test';
   });

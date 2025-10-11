@@ -4,9 +4,11 @@ import { BedrockService, BedrockModel } from '../../../../src/domains/narratives
 import { BedrockRuntimeClient, InvokeModelCommand } from '@aws-sdk/client-bedrock-runtime';
 
 // Mock AWS SDK
-jest.mock('@aws-sdk/client-bedrock-runtime');
+import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
 
-const mockSend = jest.fn();
+vi.mock('@aws-sdk/client-bedrock-runtime');
+
+const mockSend = vi.fn();
 const mockBedrockRuntimeClient = {
   send: mockSend
 } as unknown as BedrockRuntimeClient;
@@ -45,11 +47,11 @@ describe('BedrockService - Comprehensive Tests', () => {
   let service: BedrockService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     
     // Mock console methods to avoid noise in tests
-    jest.spyOn(console, 'log').mockImplementation(() => {});
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     
     // Reset environment variables
     process.env.AWS_REGION = 'us-east-1';
@@ -63,7 +65,7 @@ describe('BedrockService - Comprehensive Tests', () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('constructor', () => {

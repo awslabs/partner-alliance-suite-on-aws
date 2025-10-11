@@ -2,6 +2,8 @@ import { App } from 'aws-cdk-lib';
 import { ApiStack } from '../../lib/api-stack';
 import { AuthStack } from '../../lib/auth-stack';
 import { DatabaseStack } from '../../lib/database-stack';
+import { afterEach, beforeEach, describe, expect, it, test } from 'vitest';
+
 
 describe('Stack Instantiation Tests', () => {
   let app: App;

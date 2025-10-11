@@ -1,24 +1,26 @@
 import { APIGatewayProxyEvent } from 'aws-lambda';
 
 // Create mock service instance
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
 const mockServiceInstance = {
-  getAnalysisById: jest.fn(),
-  getAnalysisByCvpId: jest.fn(),
-  createAnalysis: jest.fn(),
-  updateAnalysis: jest.fn(),
-  deleteAnalysis: jest.fn(),
-  getPostItById: jest.fn(),
-  getPostItsByAnalysisId: jest.fn(),
-  createPostIt: jest.fn(),
-  updatePostIt: jest.fn(),
-  deletePostIt: jest.fn(),
-  voteForPostIt: jest.fn(),
-  unvoteForPostIt: jest.fn()
+  getAnalysisById: vi.fn(),
+  getAnalysisByCvpId: vi.fn(),
+  createAnalysis: vi.fn(),
+  updateAnalysis: vi.fn(),
+  deleteAnalysis: vi.fn(),
+  getPostItById: vi.fn(),
+  getPostItsByAnalysisId: vi.fn(),
+  createPostIt: vi.fn(),
+  updatePostIt: vi.fn(),
+  deletePostIt: vi.fn(),
+  voteForPostIt: vi.fn(),
+  unvoteForPostIt: vi.fn()
 };
 
 // Mock the WorkingBackwardsService
-jest.mock('../../../../src/domains/cvp/services/working-backwards.service', () => ({
-  WorkingBackwardsService: jest.fn().mockImplementation(() => mockServiceInstance)
+vi.mock('../../../../src/domains/cvp/services/working-backwards.service', () => ({
+  WorkingBackwardsService: vi.fn().mockImplementation(() => mockServiceInstance)
 }));
 
 import { 
@@ -34,7 +36,7 @@ describe('Working Backwards Handlers', () => {
   let mockService: typeof mockServiceInstance;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockService = mockServiceInstance;
   });
 
@@ -287,7 +289,7 @@ describe('Working Backwards Handlers', () => {
         const event = createMockEvent('GET', { id: 'analysis-1' });
         mockService.getAnalysisById.mockRejectedValue(new Error('Service error'));
 
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+        const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
 
         const result = await workingBackwardsAnalysisHandler(event);
 
@@ -467,7 +469,7 @@ describe('Working Backwards Handlers', () => {
       it('should handle JSON parsing errors', async () => {
         const event = createMockEvent('PUT', { id: 'postit-1' }, {}, 'invalid json');
 
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+        const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
 
         const result = await workingBackwardsPostItHandler(event);
 
@@ -511,7 +513,7 @@ describe('Working Backwards Handlers', () => {
         const event = createMockEvent('GET', { id: 'postit-1' });
         mockService.getPostItById.mockRejectedValue(new Error('Service error'));
 
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+        const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
 
         const result = await workingBackwardsPostItHandler(event);
 
@@ -613,7 +615,7 @@ describe('Working Backwards Handlers', () => {
         const event = createMockEvent('POST', { id: 'postit-1', action: 'vote' });
         mockService.voteForPostIt.mockRejectedValue(new Error('Service error'));
 
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+        const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
 
         const result = await workingBackwardsPostItActionHandler(event);
 

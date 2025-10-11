@@ -1,3 +1,5 @@
+import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
+
 /**
  * Tests spécifiques pour la gestion du cache du CompletionCalculatorService
  */
@@ -6,9 +8,9 @@ import { CompletionCalculatorService } from '../../../src/shared/services/comple
 import { SwotItem, SolutionMatrix } from '../../../src/shared/types/index';
 
 // Mock du createRepository
-jest.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
-  createRepository: jest.fn(() => ({
-    queryByIndex: jest.fn()
+vi.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
+  createRepository: vi.fn(() => ({
+    queryByIndex: vi.fn()
   }))
 }));
 
@@ -18,15 +20,15 @@ const mockCreateRepository = createRepository as jest.MockedFunction<typeof crea
 
 // Create mock repositories
 const mockSwotRepository = {
-  queryByIndex: jest.fn()
+  queryByIndex: vi.fn()
 };
 
 const mockMatrixRepository = {
-  queryByIndex: jest.fn()
+  queryByIndex: vi.fn()
 };
 
 const mockNarrativeRepository = {
-  queryByIndex: jest.fn()
+  queryByIndex: vi.fn()
 };
 
 describe('CompletionCalculatorService - Cache Management', () => {
@@ -39,7 +41,7 @@ describe('CompletionCalculatorService - Cache Management', () => {
     process.env.SOLUTION_MATRIX_TABLE_NAME = 'TestSolutionMatrixTable';
     process.env.NARRATIVES_TABLE_NAME = 'TestNarrativesTable';
     
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     
     // Configure mock repository returns
     mockCreateRepository.mockImplementation((tableName: string) => {
@@ -137,7 +139,7 @@ describe('CompletionCalculatorService - Cache Management', () => {
       // Arrange - Mock Date.now to control time
       const originalDateNow = Date.now;
       let currentTime = 1000000;
-      Date.now = jest.fn(() => currentTime);
+      Date.now = vi.fn(() => currentTime);
 
       const swotItems: SwotItem[] = [
         { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }

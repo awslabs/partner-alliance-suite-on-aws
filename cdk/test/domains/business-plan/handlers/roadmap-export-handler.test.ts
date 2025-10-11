@@ -3,9 +3,11 @@ import { handler } from '../../../../src/domains/business-plan/handlers/roadmap-
 import { RoadmapPptxService } from '../../../../src/domains/business-plan/services/roadmap-pptx.service';
 
 // Mock du service PPTX
-jest.mock('../../../../src/domains/business-plan/services/roadmap-pptx.service');
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('../../../../src/domains/business-plan/services/roadmap-pptx.service');
 const mockRoadmapPptxService = {
-  generatePptx: jest.fn()
+  generatePptx: vi.fn()
 };
 (RoadmapPptxService as jest.Mock).mockImplementation(() => mockRoadmapPptxService);
 
@@ -17,7 +19,7 @@ describe('Roadmap Export Handler', () => {
   let mockRoadmapData: any;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     
     // Reset the service mock implementation
     (RoadmapPptxService as jest.Mock).mockImplementation(() => mockRoadmapPptxService);
@@ -34,9 +36,9 @@ describe('Roadmap Export Handler', () => {
       logStreamName: 'test-log-stream',
       identity: undefined,
       clientContext: undefined,
-      done: jest.fn(),
-      fail: jest.fn(),
-      succeed: jest.fn()
+      done: vi.fn(),
+      fail: vi.fn(),
+      succeed: vi.fn()
     };
 
     mockRoadmapData = {

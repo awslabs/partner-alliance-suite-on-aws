@@ -1,3 +1,4 @@
+import { describe, expect, it, test, vi } from 'vitest';
 import {
   handleError,
   withErrorHandling,
@@ -151,7 +152,7 @@ describe('error.utils', () => {
   describe('withErrorHandling', () => {
     it('should return handler result on success', async () => {
       // Arrange
-      const mockHandler = jest.fn().mockResolvedValue({
+      const mockHandler = vi.fn().mockResolvedValue({
         statusCode: 200,
         body: JSON.stringify({ success: true })
       });
@@ -169,7 +170,7 @@ describe('error.utils', () => {
 
     it('should handle errors thrown by handler', async () => {
       // Arrange
-      const mockHandler = jest.fn().mockRejectedValue(new ValidationError('Test error'));
+      const mockHandler = vi.fn().mockRejectedValue(new ValidationError('Test error'));
       const wrappedHandler = withErrorHandling(mockHandler);
       const mockEvent = {} as APIGatewayProxyEvent;
       const mockContext = { awsRequestId: 'test-id' } as Context;

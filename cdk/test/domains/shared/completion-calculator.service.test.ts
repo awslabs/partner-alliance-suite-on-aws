@@ -1,3 +1,5 @@
+import { beforeAll, beforeEach, describe, expect, it, test, vi } from 'vitest';
+
 /**
  * Tests unitaires pour le service de calcul de completion
  */
@@ -6,21 +8,21 @@ import { CompletionCalculatorService } from '../../../src/shared/services/comple
 import { SwotItem, SolutionMatrix, CompletionStatus } from '../../../src/shared/types/index';
 
 // Mock du createRepository avec factory function
-jest.mock('../../../src/shared/infrastructure/dynamodb-client', () => {
+vi.mock('../../../src/shared/infrastructure/dynamodb-client', () => {
   const mockSwotRepository = {
-    queryByIndex: jest.fn()
+    queryByIndex: vi.fn()
   };
 
   const mockMatrixRepository = {
-    queryByIndex: jest.fn()
+    queryByIndex: vi.fn()
   };
 
   const mockNarrativeRepository = {
-    queryByIndex: jest.fn()
+    queryByIndex: vi.fn()
   };
 
   return {
-    createRepository: jest.fn().mockImplementation((tableName: string) => {
+    createRepository: vi.fn().mockImplementation((tableName: string) => {
       if (tableName === 'SwotTable') return mockSwotRepository;
       if (tableName === 'SolutionMatrixTable') return mockMatrixRepository;
       if (tableName === 'NarrativesTable') return mockNarrativeRepository;
@@ -52,7 +54,7 @@ describe('CompletionCalculatorService', () => {
 
   beforeEach(() => {
     service = new CompletionCalculatorService();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('calculateCompletionStatus', () => {

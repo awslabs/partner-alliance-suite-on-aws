@@ -2,15 +2,17 @@ import { APIGatewayProxyEvent, Context } from 'aws-lambda';
 import { SolutionMatrix, VotingData, SolutionMatrixStatus } from '../../../../src/shared/types/index';
 
 // Mock du repository DynamoDB
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
 const mockRepository = {
-  get: jest.fn(),
-  put: jest.fn(),
-  scan: jest.fn(),
-  delete: jest.fn()
+  get: vi.fn(),
+  put: vi.fn(),
+  scan: vi.fn(),
+  delete: vi.fn()
 };
 
-jest.mock('../../../../src/shared/infrastructure/dynamodb-client', () => ({
-  createRepository: jest.fn(() => mockRepository)
+vi.mock('../../../../src/shared/infrastructure/dynamodb-client', () => ({
+  createRepository: vi.fn(() => mockRepository)
 }));
 
 // Mock des variables d'environnement
@@ -24,7 +26,7 @@ describe('Solution Matrix Voting Handler', () => {
   let mockSolutionMatrix: SolutionMatrix;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     mockContext = {
       awsRequestId: 'test-request-id',
@@ -38,9 +40,9 @@ describe('Solution Matrix Voting Handler', () => {
       logStreamName: 'test-log-stream',
       identity: undefined,
       clientContext: undefined,
-      done: jest.fn(),
-      fail: jest.fn(),
-      succeed: jest.fn()
+      done: vi.fn(),
+      fail: vi.fn(),
+      succeed: vi.fn()
     };
 
     mockSolutionMatrix = {

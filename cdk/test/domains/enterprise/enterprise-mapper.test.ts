@@ -2,7 +2,8 @@
 // ENTERPRISE MAPPER UNIT TESTS
 // ============================================================================
 
-import { 
+import { describe, expect, it, test } from 'vitest';
+import {
   Enterprise, 
   CreateEnterpriseRequest, 
   UpdateEnterpriseRequest,

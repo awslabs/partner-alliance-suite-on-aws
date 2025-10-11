@@ -2,7 +2,8 @@
 // ENTERPRISE SERVICE - TESTS UNITAIRES
 // ============================================================================
 
-import { 
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+import {
   EnterpriseService, 
   createEnterpriseService 
 } from '../../../src/domains/enterprise/services/enterprise.service';
@@ -24,13 +25,13 @@ import {
 
 // Mock du repository
 const mockRepository = {
-  getEnterprise: jest.fn(),
-  createEnterprise: jest.fn(),
-  updateEnterprise: jest.fn(),
-  resetEnterprise: jest.fn(),
-  checkEnterpriseExists: jest.fn(),
-  getAllEnterprises: jest.fn(),
-  getTableStats: jest.fn()
+  getEnterprise: vi.fn(),
+  createEnterprise: vi.fn(),
+  updateEnterprise: vi.fn(),
+  resetEnterprise: vi.fn(),
+  checkEnterpriseExists: vi.fn(),
+  getAllEnterprises: vi.fn(),
+  getTableStats: vi.fn()
 } as unknown as jest.Mocked<EnterpriseRepository>;
 
 // ============================================================================
@@ -86,7 +87,7 @@ describe('EnterpriseService', () => {
 
   beforeEach(() => {
     // Réinitialiser tous les mocks
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     
     // Créer une nouvelle instance du service avec le mock repository
     service = createEnterpriseService(mockRepository);

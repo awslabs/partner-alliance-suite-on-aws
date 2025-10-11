@@ -1,4 +1,6 @@
 import { AWSTestHelper, TestUser, StackOutputs } from '../utils/aws-test-helper';
+import { afterAll, beforeAll, describe, expect, it, test } from 'vitest';
+
 
 describe('Tests End-to-End - Cognito + API Gateway + Lambda + DynamoDB', () => {
   let testHelper: AWSTestHelper;

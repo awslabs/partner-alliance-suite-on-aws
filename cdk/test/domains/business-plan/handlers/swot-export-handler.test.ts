@@ -3,7 +3,9 @@ import { swotExportHandler, swotExportOptionsHandler } from '../../../../src/dom
 import { SwotPptxService } from '../../../../src/domains/business-plan/services/swot-pptx.service';
 
 // Mock the SwotPptxService
-jest.mock('../../../../src/domains/business-plan/services/swot-pptx.service');
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('../../../../src/domains/business-plan/services/swot-pptx.service');
 const MockSwotPptxService = SwotPptxService as jest.MockedClass<typeof SwotPptxService>;
 
 describe('SWOT Export Handler', () => {
@@ -11,10 +13,10 @@ describe('SWOT Export Handler', () => {
   let mockGeneratePptx: jest.Mock;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     
     // Setup mock for SwotPptxService
-    mockGeneratePptx = jest.fn();
+    mockGeneratePptx = vi.fn();
     MockSwotPptxService.mockImplementation(() => ({
       generatePptx: mockGeneratePptx
     } as any));

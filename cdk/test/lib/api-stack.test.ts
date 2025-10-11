@@ -4,6 +4,8 @@ import * as cognito from 'aws-cdk-lib/aws-cognito';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import { ApiStack } from '../../lib/api-stack';
+import { beforeEach, describe, expect, it, test } from 'vitest';
+
 
 describe('ApiStack', () => {
   let app: App;

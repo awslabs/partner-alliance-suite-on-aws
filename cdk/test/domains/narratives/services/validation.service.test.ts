@@ -3,12 +3,14 @@ import { sourceDataService } from '../../../../src/domains/narratives/services/s
 import { SourceType } from '../../../../src/domains/narratives/types/narrative.types';
 
 // Mock du service de données source
-jest.mock('../../../../src/domains/narratives/services/source-data.service', () => ({
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('../../../../src/domains/narratives/services/source-data.service', () => ({
   sourceDataService: {
-    getSourceData: jest.fn(),
-    isSourceDataComplete: jest.fn(),
-    isRoadmapComplete: jest.fn(),
-    isSwotAnalysisComplete: jest.fn()
+    getSourceData: vi.fn(),
+    isSourceDataComplete: vi.fn(),
+    isRoadmapComplete: vi.fn(),
+    isSwotAnalysisComplete: vi.fn()
   }
 }));
 
@@ -17,7 +19,7 @@ describe('ValidationService', () => {
   const mockSourceDataService = sourceDataService as jest.Mocked<typeof sourceDataService>;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     validationService = new ValidationService();
   });
 

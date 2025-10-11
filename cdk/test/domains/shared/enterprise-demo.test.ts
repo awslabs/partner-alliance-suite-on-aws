@@ -1,3 +1,5 @@
+import { describe, expect, it, test } from 'vitest';
+
 /**
  * Tests pour les scripts de génération de données de démonstration Enterprise
  */

@@ -3,29 +3,31 @@
 import { APIGatewayProxyEvent, Context } from 'aws-lambda';
 
 // Mock des modules AWS
-jest.mock('@aws-sdk/client-dynamodb');
-jest.mock('@aws-sdk/lib-dynamodb');
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('@aws-sdk/client-dynamodb');
+vi.mock('@aws-sdk/lib-dynamodb');
 
 // Mock du repository
 const mockRepository = {
-  get: jest.fn(),
-  put: jest.fn(),
-  delete: jest.fn(),
-  scan: jest.fn(),
-  queryByIndex: jest.fn()
+  get: vi.fn(),
+  put: vi.fn(),
+  delete: vi.fn(),
+  scan: vi.fn(),
+  queryByIndex: vi.fn()
 };
 
-jest.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
-  createRepository: jest.fn(() => mockRepository),
+vi.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
+  createRepository: vi.fn(() => mockRepository),
   dynamoDbClient: {
-    send: jest.fn()
+    send: vi.fn()
   }
 }));
 
 // Mock des handlers d'export
-jest.mock('../../../src/domains/solution-matrix/handlers/export-handler', () => ({
-  exportHandler: jest.fn(),
-  exportOptionsHandler: jest.fn()
+vi.mock('../../../src/domains/solution-matrix/handlers/export-handler', () => ({
+  exportHandler: vi.fn(),
+  exportOptionsHandler: vi.fn()
 }));
 
 // Import du handler après les mocks
@@ -92,14 +94,14 @@ const mockContext: Context = {
   logGroupName: '/aws/lambda/test-function',
   logStreamName: '2024/01/01/[$LATEST]test-stream',
   getRemainingTimeInMillis: () => 30000,
-  done: jest.fn(),
-  fail: jest.fn(),
-  succeed: jest.fn(),
+  done: vi.fn(),
+  fail: vi.fn(),
+  succeed: vi.fn(),
 };
 
 describe('Solution Matrix Handler - Business Plan Integration', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     process.env.SOLUTION_MATRIX_TABLE_NAME = 'test-solution-matrix-table';
     process.env.CUSTOMER_REFERENCES_TABLE_NAME = 'test-customer-references-table';
     process.env.PACKAGED_OFFERINGS_TABLE_NAME = 'test-packaged-offerings-table';

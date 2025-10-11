@@ -4,10 +4,12 @@ import type { WorkingBackwardsExportRequest } from '../../../../src/domains/cvp/
 import type { WorkingBackwardsAnalysis, WorkingBackwardsPostIt } from '../../../../src/shared/types/index';
 
 // Mock du service PPTX
-jest.mock('../../../../src/domains/cvp/services/working-backwards-pptx.service', () => {
+import { describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('../../../../src/domains/cvp/services/working-backwards-pptx.service', () => {
   return {
-    WorkingBackwardsPptxService: jest.fn().mockImplementation(() => ({
-      generatePptx: jest.fn().mockResolvedValue(Buffer.from('fake-pptx-content'))
+    WorkingBackwardsPptxService: vi.fn().mockImplementation(() => ({
+      generatePptx: vi.fn().mockResolvedValue(Buffer.from('fake-pptx-content'))
     }))
   };
 });

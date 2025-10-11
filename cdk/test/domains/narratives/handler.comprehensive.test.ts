@@ -9,35 +9,37 @@ import { SourceType } from '../../../src/domains/narratives/types/narrative.type
 import type { APIGatewayProxyEvent } from 'aws-lambda';
 
 // Mock all services
-jest.mock('../../../src/domains/narratives/services/narrative-storage.service');
-jest.mock('../../../src/domains/narratives/services/narrative-generation.service');
-jest.mock('../../../src/domains/narratives/services/narrative-title.service');
-jest.mock('../../../src/domains/narratives/services/source-data.service');
-jest.mock('../../../src/domains/narratives/services/validation.service');
-jest.mock('../../../src/domains/narratives/services/bedrock.service');
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('../../../src/domains/narratives/services/narrative-storage.service');
+vi.mock('../../../src/domains/narratives/services/narrative-generation.service');
+vi.mock('../../../src/domains/narratives/services/narrative-title.service');
+vi.mock('../../../src/domains/narratives/services/source-data.service');
+vi.mock('../../../src/domains/narratives/services/validation.service');
+vi.mock('../../../src/domains/narratives/services/bedrock.service');
 
 const mockNarrativeStorageService = narrativeStorageService as jest.Mocked<NarrativeStorageService>;
 const mockNarrativeGenerationService = narrativeGenerationService as jest.Mocked<typeof narrativeGenerationService>;
 const mockNarrativeTitleService = NarrativeTitleService as jest.Mocked<typeof NarrativeTitleService>;
 // Mock du sourceDataService avec jest.spyOn
 const mockSourceDataService = {
-  getSourceData: jest.fn()
+  getSourceData: vi.fn()
 };
 // Mock du validationService avec jest.spyOn
 const mockValidationService = {
-  validateSourceData: jest.fn()
+  validateSourceData: vi.fn()
 };
 
 describe('Narratives Handler - Comprehensive Tests', () => {
   
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     
     // Spy sur le validationService
-    jest.spyOn(validationService, 'validateSourceData').mockImplementation(mockValidationService.validateSourceData);
+    vi.spyOn(validationService, 'validateSourceData').mockImplementation(mockValidationService.validateSourceData);
     
     // Spy sur le sourceDataService
-    jest.spyOn(sourceDataService, 'getSourceData').mockImplementation(mockSourceDataService.getSourceData);
+    vi.spyOn(sourceDataService, 'getSourceData').mockImplementation(mockSourceDataService.getSourceData);
   });
 
   const createMockEvent = (
@@ -115,7 +117,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
       mockNarrativeStorageService.getNarrativesByCvp.mockResolvedValue([mockNarrative]);
       mockNarrativeTitleService.generateDisplayTitle.mockRejectedValue(new Error('Title service error'));
       
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       const result = await handler(event);
       
@@ -133,7 +135,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
       
       mockNarrativeStorageService.getNarrativesByCvp.mockRejectedValue(new Error('Storage error'));
       
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
       
       const result = await handler(event);
       
@@ -189,7 +191,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
       mockNarrativeStorageService.getNarrativesByBusinessPlan.mockResolvedValue([mockNarrative]);
       mockNarrativeTitleService.generateDisplayTitle.mockRejectedValue(new Error('Title service error'));
       
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       const result = await handler(event);
       
@@ -327,7 +329,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
       });
       mockNarrativeGenerationService.generateNarrative.mockRejectedValue(new Error('Generation failed'));
       
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
       
       const result = await handler(event);
       
@@ -487,7 +489,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
       
       mockNarrativeStorageService.updateNarrative.mockRejectedValue(new Error('Update failed'));
       
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
       
       const result = await handler(event);
       
@@ -588,7 +590,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
       
       // Mock the bedrockService
       const mockBedrockService = {
-        getAvailableModelsFromAWS: jest.fn().mockResolvedValue(mockModels)
+        getAvailableModelsFromAWS: vi.fn().mockResolvedValue(mockModels)
       };
       
       // Mock the bedrockService
@@ -610,9 +612,9 @@ describe('Narratives Handler - Comprehensive Tests', () => {
       // Mock the bedrockService to throw an error
       // Mock the bedrockService directly
       const originalGetAvailableModelsFromAWS = bedrockService.getAvailableModelsFromAWS;
-      bedrockService.getAvailableModelsFromAWS = jest.fn().mockRejectedValue(new Error('Models service unavailable'));
+      bedrockService.getAvailableModelsFromAWS = vi.fn().mockRejectedValue(new Error('Models service unavailable'));
       
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
       
       const result = await handler(event);
       
@@ -676,7 +678,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
       mockNarrativeStorageService.getNarrativesByBusinessPlan.mockRejectedValue(resourceError);
       mockNarrativeTitleService.generateDisplayTitle.mockRejectedValue(new Error('Title service error'));
       
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       const result = await handler(event);
       
@@ -784,7 +786,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
         isGenerated: true
       });
       
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       const result = await handler(event);
       
@@ -805,7 +807,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
         throw new Error('Unexpected error');
       });
       
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
       
       const result = await handler(event);
       
@@ -824,7 +826,7 @@ describe('Narratives Handler - Comprehensive Tests', () => {
       
       // Mock an error in one of the services
       const originalConsoleError = console.error;
-      console.error = jest.fn();
+      console.error = vi.fn();
       
       // Force an error by making the narrativeStorageService throw
       mockNarrativeStorageService.getNarrativesByCvp.mockRejectedValue(new Error('Unexpected service error'));

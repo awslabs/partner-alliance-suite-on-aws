@@ -3,14 +3,16 @@ import { BedrockRuntimeClient, InvokeModelCommand } from '@aws-sdk/client-bedroc
 import { BedrockClient } from '@aws-sdk/client-bedrock';
 
 // Mock AWS SDK
-jest.mock('@aws-sdk/client-bedrock-runtime');
-jest.mock('@aws-sdk/client-bedrock');
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('@aws-sdk/client-bedrock-runtime');
+vi.mock('@aws-sdk/client-bedrock');
 
 const mockBedrockRuntimeClient = {
-  send: jest.fn()
+  send: vi.fn()
 };
 const mockBedrockClient = {
-  send: jest.fn()
+  send: vi.fn()
 };
 
 (BedrockRuntimeClient as jest.Mock).mockImplementation(() => mockBedrockRuntimeClient);
@@ -20,7 +22,7 @@ describe('BedrockService', () => {
   let bedrockService: BedrockService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     bedrockService = new BedrockService();
   });
 
@@ -527,7 +529,7 @@ describe('BedrockService', () => {
         modelSummaries: []
       });
 
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
 
       const result = await bedrockService.getAvailableModelsFromAWS();
 
@@ -538,7 +540,7 @@ describe('BedrockService', () => {
     it('should handle missing model summaries', async () => {
       mockBedrockClient.send.mockResolvedValue({});
 
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
 
       const result = await bedrockService.getAvailableModelsFromAWS();
 
@@ -577,7 +579,7 @@ describe('BedrockService', () => {
       const awsError = new Error('AWS service unavailable');
       mockBedrockClient.send.mockRejectedValue(awsError);
 
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
 
       await expect(bedrockService.getAvailableModelsFromAWS()).rejects.toThrow('AWS service unavailable');
       expect(consoleErrorSpy).toHaveBeenCalledWith('❌ ERREUR - Impossible de récupérer les modèles depuis AWS:', awsError);
@@ -736,7 +738,7 @@ describe('BedrockService', () => {
       inferenceError.message = 'inference profile error details';
       mockBedrockRuntimeClient.send.mockRejectedValue(inferenceError);
 
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
 
       await expect(
         bedrockService.generateText('Test prompt', 'anthropic.claude-sonnet-4-20250514-v1:0')
@@ -754,7 +756,7 @@ describe('BedrockService', () => {
       const bedrockError = new Error('Model not available in region');
       mockBedrockRuntimeClient.send.mockRejectedValue(bedrockError);
 
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
 
       await expect(
         bedrockService.generateText('Test prompt', 'anthropic.claude-3-haiku-20240307-v1:0')
@@ -777,7 +779,7 @@ describe('BedrockService', () => {
 
       mockBedrockRuntimeClient.send.mockResolvedValue(mockResponse);
 
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
 
       await expect(
         bedrockService.generateText('Test prompt', 'anthropic.claude-3-haiku-20240307-v1:0')

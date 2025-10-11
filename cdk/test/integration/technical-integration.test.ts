@@ -1,4 +1,6 @@
 import { AWSTestHelper } from '../utils/aws-test-helper';
+import { beforeAll, describe, expect, it, test } from 'vitest';
+
 
 describe('Tests d\'intégration technique - Infrastructure AWS', () => {
   let testHelper: AWSTestHelper;

@@ -1,3 +1,5 @@
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
 /**
  * Tests unitaires pour le service de calcul de completion
  */
@@ -7,20 +9,20 @@ import { SwotItem, SolutionMatrix, CompletionStatus } from '../../../src/shared/
 
 // Mock du repository
 const mockSwotRepository = {
-  queryByIndex: jest.fn()
+  queryByIndex: vi.fn()
 };
 
 const mockMatrixRepository = {
-  queryByIndex: jest.fn()
+  queryByIndex: vi.fn()
 };
 
 const mockNarrativeRepository = {
-  queryByIndex: jest.fn()
+  queryByIndex: vi.fn()
 };
 
 // Mock du createRepository
-jest.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
-  createRepository: jest.fn((tableName: string) => {
+vi.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
+  createRepository: vi.fn((tableName: string) => {
     if (tableName?.includes('Swot')) return mockSwotRepository;
     if (tableName?.includes('SolutionMatrix')) return mockMatrixRepository;
     if (tableName?.includes('Narratives')) return mockNarrativeRepository;
@@ -34,7 +36,7 @@ describe('CompletionCalculatorService', () => {
 
   beforeEach(() => {
     service = new CompletionCalculatorService();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('calculateCompletionStatus', () => {
@@ -318,7 +320,7 @@ describe('CompletionCalculatorService', () => {
       // Arrange - Mock Date.now to control time
       const originalDateNow = Date.now;
       let currentTime = 1000000;
-      Date.now = jest.fn(() => currentTime);
+      Date.now = vi.fn(() => currentTime);
 
       const swotItems: SwotItem[] = [
         { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }

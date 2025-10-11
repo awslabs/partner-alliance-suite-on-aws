@@ -1,4 +1,6 @@
 import { WorkingBackwardsConnectionValidationService } from '../../../../src/domains/cvp/services/working-backwards-connection-validation.service';
+import { describe, expect, it, test, vi } from 'vitest';
+
 
 describe('WorkingBackwardsConnectionValidationService', () => {
     describe('isValidConnection', () => {
@@ -36,7 +38,7 @@ describe('WorkingBackwardsConnectionValidationService', () => {
 
         it('should reject connection to unknown source question', () => {
             // Arrange
-            const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
 
             // Act
             const result = WorkingBackwardsConnectionValidationService.isValidConnection('unknown', 'problem');
@@ -50,7 +52,7 @@ describe('WorkingBackwardsConnectionValidationService', () => {
 
         it('should reject connection to unknown target question', () => {
             // Arrange
-            const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
 
             // Act
             const result = WorkingBackwardsConnectionValidationService.isValidConnection('customer', 'unknown');
@@ -88,7 +90,7 @@ describe('WorkingBackwardsConnectionValidationService', () => {
 
         it('should handle empty string questions', () => {
             // Arrange
-            const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
 
             // Act
             const result = WorkingBackwardsConnectionValidationService.isValidConnection('', 'problem');
@@ -102,7 +104,7 @@ describe('WorkingBackwardsConnectionValidationService', () => {
 
         it('should handle null questions', () => {
             // Arrange
-            const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
 
             // Act
             const result = WorkingBackwardsConnectionValidationService.isValidConnection(null as any, 'problem');
@@ -116,7 +118,7 @@ describe('WorkingBackwardsConnectionValidationService', () => {
 
         it('should handle undefined questions', () => {
             // Arrange
-            const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
 
             // Act
             const result = WorkingBackwardsConnectionValidationService.isValidConnection('customer', undefined as any);
@@ -140,7 +142,7 @@ describe('WorkingBackwardsConnectionValidationService', () => {
 
         it('should handle whitespace in question names', () => {
             // Arrange
-            const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
 
             // Act
             const result = WorkingBackwardsConnectionValidationService.isValidConnection(' customer ', 'problem');

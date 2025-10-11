@@ -1,5 +1,7 @@
 import { BusinessPlanGenerator } from '../../../../../src/domains/narratives/services/generators/business-plan-generator';
 import { SourceType } from '../../../../../src/domains/narratives/types/narrative.types';
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
 
 describe('BusinessPlanGenerator', () => {
   let generator: BusinessPlanGenerator;
@@ -92,7 +94,7 @@ describe('BusinessPlanGenerator', () => {
       };
 
       // Mock the extractRoadmapData method
-      const extractRoadmapSpy = jest.spyOn(generator as any, 'extractRoadmapData').mockReturnValue(
+      const extractRoadmapSpy = vi.spyOn(generator as any, 'extractRoadmapData').mockReturnValue(
         '\nROADMAP:\n- Migration (Q1 2024)\n- Training (Q2 2024)\n'
       );
 
@@ -157,9 +159,9 @@ describe('BusinessPlanGenerator', () => {
       };
 
       // Mock the enterprise-related methods
-      const buildEnterpriseInstructionsSpy = jest.spyOn(generator as any, 'buildEnterpriseInstructions')
+      const buildEnterpriseInstructionsSpy = vi.spyOn(generator as any, 'buildEnterpriseInstructions')
         .mockReturnValue('ENTERPRISE INSTRUCTIONS: Use Acme Corporation context');
-      const enrichContextSpy = jest.spyOn(generator as any, 'enrichContextWithEnterprise')
+      const enrichContextSpy = vi.spyOn(generator as any, 'enrichContextWithEnterprise')
         .mockReturnValue('- Role: Alliance Lead AWS\n- Enterprise: Acme Corporation\n');
 
       const extractedData = 'Source: Test Business Plan';
@@ -228,9 +230,9 @@ describe('BusinessPlanGenerator', () => {
       };
 
       // Mock the enterprise-related methods
-      const buildEnterpriseInstructionsSpy = jest.spyOn(generator as any, 'buildEnterpriseInstructions')
+      const buildEnterpriseInstructionsSpy = vi.spyOn(generator as any, 'buildEnterpriseInstructions')
         .mockReturnValue('ENTERPRISE INSTRUCTIONS: Use Global Tech Inc context');
-      const enrichContextSpy = jest.spyOn(generator as any, 'enrichContextWithEnterprise')
+      const enrichContextSpy = vi.spyOn(generator as any, 'enrichContextWithEnterprise')
         .mockReturnValue('- Role: AWS Alliance Lead\n- Enterprise: Global Tech Inc\n');
 
       const extractedData = 'Source: Test Business Plan';
@@ -291,7 +293,7 @@ describe('BusinessPlanGenerator', () => {
         roadmapData: { workstreams: [] }
       };
 
-      const extractRoadmapSpy = jest.spyOn(generator as any, 'extractRoadmapData');
+      const extractRoadmapSpy = vi.spyOn(generator as any, 'extractRoadmapData');
       
       generator['extractSourceData'](sourceData);
       
@@ -307,7 +309,7 @@ describe('BusinessPlanGenerator', () => {
         swotData: { strengths: ['Innovation'] }
       };
 
-      const extractSwotSpy = jest.spyOn(generator as any, 'extractSwotData').mockReturnValue('SWOT: Innovation');
+      const extractSwotSpy = vi.spyOn(generator as any, 'extractSwotData').mockReturnValue('SWOT: Innovation');
       
       // This would be called by the base class generate method
       const swotData = generator['extractSwotData'](sourceData);
@@ -346,9 +348,9 @@ describe('BusinessPlanGenerator', () => {
         enterpriseContext: {}
       };
 
-      const buildEnterpriseInstructionsSpy = jest.spyOn(generator as any, 'buildEnterpriseInstructions')
+      const buildEnterpriseInstructionsSpy = vi.spyOn(generator as any, 'buildEnterpriseInstructions')
         .mockReturnValue('');
-      const enrichContextSpy = jest.spyOn(generator as any, 'enrichContextWithEnterprise')
+      const enrichContextSpy = vi.spyOn(generator as any, 'enrichContextWithEnterprise')
         .mockReturnValue('- Role: Alliance Lead AWS\n');
 
       const result = generator['buildPrompt'](sourceData, 'test data', null, 'testuser', 'fr');

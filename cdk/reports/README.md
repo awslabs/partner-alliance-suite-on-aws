@@ -1,48 +1,49 @@
-# Rapports de Tests Backend
+# Rapports de Tests Backend (Vitest)
 
-Ce répertoire contient les rapports HTML générés automatiquement pour les tests backend.
+Ce répertoire contient les rapports générés par Vitest.
 
-## Fichiers Générés
+## 📁 Fichiers Générés
 
-- `latest-test-report.html` - Dernier rapport généré (toujours à jour)
-- `test-report-YYYY-MM-DDTHH-MM-SS.html` - Rapports horodatés
+### `test-results.json`
+- **Type** : Rapport JSON brut
+- **Contenu** :
+  - Résultats détaillés de chaque test
+  - État (pass/fail) par fichier
+  - Messages d'erreur complets
+  - Durées d'exécution
+- **Usage** : Scripts automatisés, CI/CD, analyse
+- **Mise à jour** : À chaque exécution de `npm test`
 
-## Génération des Rapports
+## 🚀 Génération des Rapports
 
 ```bash
-# Générer un rapport complet HTML
-npm run test:report
-
-# Afficher uniquement le résumé dans le terminal
-npm run test:coverage
+cd cdk
+npm test  # Génère automatiquement tous les rapports
 ```
 
-## Contenu des Rapports
+## 📊 Rapport de Coverage
 
-### Rapport HTML Complet
-- **Coverage détaillé** par fichier avec métriques (statements, functions, branches, lines)
-- **Erreurs de compilation TypeScript** avec localisation précise
-- **Tests échoués** avec messages d'erreur complets
-- **Score global** et visualisations graphiques
+Le rapport de coverage principal se trouve dans :
+- **Fichier** : `../coverage/index.html`
+- **Contenu** : Coverage interactif avec code source annoté
+- **Ouverture** : Automatique dans le navigateur
 
-### Résumé Terminal
-- **Score global de coverage** (pourcentage)
-- **Nombre total d'erreurs** identifiées
-- **Conseils** selon l'état du projet
+## 🧹 Nettoyage
 
-## Utilisation
+Les anciens rapports Jest ont été supprimés lors de la migration vers Vitest (2025-10-11).
 
-1. **Développement quotidien** : `npm run test:coverage` pour un aperçu rapide
-2. **Analyse approfondie** : `npm run test:report` pour générer le rapport HTML complet
-3. **CI/CD** : Utiliser `npm run test:report` pour archiver les rapports
+Seuls les fichiers Vitest sont conservés :
+- ✅ `test-results.json` - Données brutes
+- ✅ `.gitignore` - Configuration Git
 
-## Seuils de Qualité
+## 📚 Documentation
 
-- **Coverage excellent** : ≥ 90% ✅
-- **Coverage bon** : ≥ 80% 🟢  
-- **Coverage acceptable** : ≥ 70% 🟡
-- **Coverage insuffisant** : < 70% 🔴
+Pour plus d'informations, voir :
+- **Guide complet** : `../README-TESTS.md`
+- **Quick start** : `../QUICK-START.md`
+- **Migration** : `../MIGRATION-COMPLETE.md`
 
-## Intégration Continue
+---
 
-Les rapports HTML peuvent être archivés dans votre système CI/CD pour suivre l'évolution de la qualité du code dans le temps.
+**Système de tests** : Vitest 2.1.8
+**Dernière mise à jour** : 2025-10-11

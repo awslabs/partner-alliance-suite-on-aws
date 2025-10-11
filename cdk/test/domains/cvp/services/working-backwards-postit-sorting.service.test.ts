@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from '@jest/globals';
 import { WorkingBackwardsPostItSortingService } from '../../../../src/domains/cvp/services/working-backwards-postit-sorting.service';
 import type { WorkingBackwardsPostIt } from '../../../../src/shared/types/index';
+import { beforeEach, describe, expect, it, test } from 'vitest';
+
 
 describe('WorkingBackwardsPostItSortingService', () => {
   let mockPostIts: WorkingBackwardsPostIt[];

@@ -138,6 +138,12 @@ test/output/
 output/
 
 # Temporary documentation files
-*_SUMMARY.md
-*_CLEANUP*.md
 TEMP_*.md
+
+# Keep important migration docs (not temporary)
+!MIGRATION-VITEST.md
+!MIGRATION-COMPLETE.md
+!CLEANUP-SUMMARY.md
+!FINAL-SUMMARY.md
+!README-TESTS.md
+!QUICK-START.md

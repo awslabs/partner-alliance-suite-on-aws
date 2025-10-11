@@ -2,6 +2,8 @@ import { handler as apnHandler } from '../../src/domains/apn-designations/handle
 import { handler as customerHandler } from '../../src/domains/customer-references/handler';
 import { handler as offeringsHandler } from '../../src/domains/packaged-offerings/handler';
 import { APIGatewayProxyEvent, Context } from 'aws-lambda';
+import { beforeAll, describe, expect, it, test } from 'vitest';
+
 
 describe('Lambda-DynamoDB Integration Tests', () => {
   // Mock context pour les tests

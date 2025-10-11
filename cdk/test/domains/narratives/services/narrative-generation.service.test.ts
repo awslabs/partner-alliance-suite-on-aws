@@ -5,16 +5,18 @@ import { validationService } from '../../../../src/domains/narratives/services/v
 import { SourceType } from '../../../../src/domains/narratives/types/narrative.types';
 
 // Mock des services
-jest.mock('../../../../src/domains/narratives/services/bedrock.service', () => ({
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('../../../../src/domains/narratives/services/bedrock.service', () => ({
   bedrockService: {
-    generateText: jest.fn().mockResolvedValue('Generated narrative content'),
-    isConfigured: jest.fn().mockReturnValue(true)
+    generateText: vi.fn().mockResolvedValue('Generated narrative content'),
+    isConfigured: vi.fn().mockReturnValue(true)
   }
 }));
 
-jest.mock('../../../../src/domains/narratives/services/source-data.service', () => ({
+vi.mock('../../../../src/domains/narratives/services/source-data.service', () => ({
   sourceDataService: {
-    getSourceData: jest.fn().mockResolvedValue({
+    getSourceData: vi.fn().mockResolvedValue({
       id: 'test-matrix-1',
       name: 'Test Solution Matrix',
       description: 'Test description',
@@ -49,9 +51,9 @@ jest.mock('../../../../src/domains/narratives/services/source-data.service', () 
   }
 }));
 
-jest.mock('../../../../src/domains/narratives/services/validation.service', () => ({
+vi.mock('../../../../src/domains/narratives/services/validation.service', () => ({
   validationService: {
-    validateSourceData: jest.fn().mockResolvedValue({
+    validateSourceData: vi.fn().mockResolvedValue({
       isValid: true,
       errorMessage: null
     })
@@ -66,7 +68,7 @@ describe('NarrativeGenerationService - Version simplifiée', () => {
 
   beforeEach(() => {
     service = new NarrativeGenerationService();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('generateNarrative', () => {

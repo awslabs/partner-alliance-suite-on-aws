@@ -1,6 +1,8 @@
 
 import { WorkingBackwardsConnectionValidationService } from '../../../../src/domains/cvp/services/working-backwards-connection-validation.service';
 import type { WorkingBackwardsPostIt } from '../../../../src/shared/types/index';
+import { describe, expect, it, test, vi } from 'vitest';
+
 
 describe('WorkingBackwardsConnectionValidationService - Comprehensive Tests', () => {
     
@@ -50,7 +52,7 @@ describe('WorkingBackwardsConnectionValidationService - Comprehensive Tests', ()
         });
 
         it('should handle unknown questions', () => {
-            const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
             
             expect(WorkingBackwardsConnectionValidationService.isValidConnection('unknown', 'problem')).toBe(false);
             expect(WorkingBackwardsConnectionValidationService.isValidConnection('customer', 'unknown')).toBe(false);
@@ -155,7 +157,7 @@ describe('WorkingBackwardsConnectionValidationService - Comprehensive Tests', ()
         });
 
         it('should handle missing target post-its', () => {
-            const consoleSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const consoleSpy = vi.spyOn(console, 'warn').mockImplementation();
             
             const postIts = [
                 createMockPostIt('customer-1', 'customer', 'Customer', ['missing-target'])

@@ -2,6 +2,8 @@ import { APIGatewayProxyEvent, Context } from 'aws-lambda';
 import { SwotItem, BusinessPlan, CreateSwotItemRequest, UpdateSwotItemRequest } from '../../../src/shared/types';
 
 // Helper function to create mock API Gateway events
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
 function createMockEvent(
   httpMethod: string,
   path: string,
@@ -39,25 +41,25 @@ function createMockEvent(
 
 // Mock du repository
 const mockSwotRepository = {
-  get: jest.fn(),
-  put: jest.fn(),
-  delete: jest.fn(),
-  scan: jest.fn(),
-  query: jest.fn(),
-  queryByIndex: jest.fn(),
+  get: vi.fn(),
+  put: vi.fn(),
+  delete: vi.fn(),
+  scan: vi.fn(),
+  query: vi.fn(),
+  queryByIndex: vi.fn(),
 };
 
 const mockBusinessPlansRepository = {
-  get: jest.fn(),
-  put: jest.fn(),
-  delete: jest.fn(),
-  scan: jest.fn(),
-  query: jest.fn(),
-  queryByIndex: jest.fn(),
+  get: vi.fn(),
+  put: vi.fn(),
+  delete: vi.fn(),
+  scan: vi.fn(),
+  query: vi.fn(),
+  queryByIndex: vi.fn(),
 };
 
-jest.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
-  createRepository: jest.fn((tableName: string) => {
+vi.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
+  createRepository: vi.fn((tableName: string) => {
     if (tableName === 'test-swot-table') {
       return mockSwotRepository;
     }
@@ -86,9 +88,9 @@ describe('SWOT Handler', () => {
     logGroupName: '/aws/lambda/test-function',
     logStreamName: '2023/01/01/[$LATEST]test-stream',
     getRemainingTimeInMillis: () => 30000,
-    done: jest.fn(),
-    fail: jest.fn(),
-    succeed: jest.fn(),
+    done: vi.fn(),
+    fail: vi.fn(),
+    succeed: vi.fn(),
   };
 
   const mockUser = {
@@ -108,7 +110,7 @@ describe('SWOT Handler', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('GET /swot/business-plan/{businessPlanId}', () => {

@@ -7,13 +7,15 @@
 // ============================================================================
 
 // Mock du module AWS SDK
-const mockSend = jest.fn();
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
 
-jest.mock('@aws-sdk/client-bedrock-runtime', () => ({
-  BedrockRuntimeClient: jest.fn().mockImplementation(() => ({
+const mockSend = vi.fn();
+
+vi.mock('@aws-sdk/client-bedrock-runtime', () => ({
+  BedrockRuntimeClient: vi.fn().mockImplementation(() => ({
     send: mockSend
   })),
-  InvokeModelCommand: jest.fn((params) => params)
+  InvokeModelCommand: vi.fn((params) => params)
 }));
 
 import { EnterpriseAIService } from '../../../src/domains/enterprise/services/enterprise-ai.service';
@@ -99,7 +101,7 @@ describe('EnterpriseAIService', () => {
 
   beforeEach(() => {
     // Réinitialiser tous les mocks
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     
     // Créer une nouvelle instance du service
     service = new EnterpriseAIService();

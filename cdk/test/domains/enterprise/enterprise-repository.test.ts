@@ -2,7 +2,8 @@
 // ENTERPRISE REPOSITORY UNIT TESTS
 // ============================================================================
 
-import { 
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+import {
   Enterprise, 
   CreateEnterpriseRequest, 
   UpdateEnterpriseRequest,
@@ -16,25 +17,25 @@ import {
 } from '../../../src/domains/enterprise/infrastructure';
 
 // Mock du DynamoDB client
-const mockSend = jest.fn();
+const mockSend = vi.fn();
 
-jest.mock('@aws-sdk/client-dynamodb', () => ({
-  DynamoDBClient: jest.fn(() => ({}))
+vi.mock('@aws-sdk/client-dynamodb', () => ({
+  DynamoDBClient: vi.fn(() => ({}))
 }));
 
-jest.mock('@aws-sdk/lib-dynamodb', () => {
+vi.mock('@aws-sdk/lib-dynamodb', () => {
   return {
     DynamoDBDocumentClient: {
-      from: jest.fn(() => ({
-        send: jest.fn()
+      from: vi.fn(() => ({
+        send: vi.fn()
       }))
     },
-    GetCommand: jest.fn((params) => ({ name: 'GetCommand', params })),
-    PutCommand: jest.fn((params) => ({ name: 'PutCommand', params })),
-    UpdateCommand: jest.fn((params) => ({ name: 'UpdateCommand', params })),
-    DeleteCommand: jest.fn((params) => ({ name: 'DeleteCommand', params })),
-    ScanCommand: jest.fn((params) => ({ name: 'ScanCommand', params })),
-    QueryCommand: jest.fn((params) => ({ name: 'QueryCommand', params }))
+    GetCommand: vi.fn((params) => ({ name: 'GetCommand', params })),
+    PutCommand: vi.fn((params) => ({ name: 'PutCommand', params })),
+    UpdateCommand: vi.fn((params) => ({ name: 'UpdateCommand', params })),
+    DeleteCommand: vi.fn((params) => ({ name: 'DeleteCommand', params })),
+    ScanCommand: vi.fn((params) => ({ name: 'ScanCommand', params })),
+    QueryCommand: vi.fn((params) => ({ name: 'QueryCommand', params }))
   };
 });
 
@@ -45,7 +46,7 @@ describe('EnterpriseRepository Unit Tests', () => {
 
   beforeEach(() => {
     // Reset mocks
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockSend.mockReset();
     
     // Replace the send method with our mock (we need to import dynamoDbClient)

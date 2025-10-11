@@ -2,48 +2,50 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { handler } from '../../../src/domains/narratives/handler';
 
 // Mock des services
-jest.mock('../../../src/domains/narratives/services/narrative-storage.service', () => ({
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('../../../src/domains/narratives/services/narrative-storage.service', () => ({
   narrativeStorageService: {
-    getNarrativesByBusinessPlan: jest.fn(),
-    getNarrative: jest.fn(),
-    getNarrativeVersions: jest.fn(),
-    storeNarrative: jest.fn(),
-    updateNarrative: jest.fn(),
-    deleteNarrative: jest.fn()
+    getNarrativesByBusinessPlan: vi.fn(),
+    getNarrative: vi.fn(),
+    getNarrativeVersions: vi.fn(),
+    storeNarrative: vi.fn(),
+    updateNarrative: vi.fn(),
+    deleteNarrative: vi.fn()
   }
 }));
 
-jest.mock('../../../src/domains/narratives/services/bedrock.service', () => ({
+vi.mock('../../../src/domains/narratives/services/bedrock.service', () => ({
   bedrockService: {
-    generateText: jest.fn(),
-    getAvailableModels: jest.fn(),
-    getLastPrompt: jest.fn()
+    generateText: vi.fn(),
+    getAvailableModels: vi.fn(),
+    getLastPrompt: vi.fn()
   }
 }));
 
-jest.mock('../../../src/domains/narratives/services/narrative-generation.service', () => ({
+vi.mock('../../../src/domains/narratives/services/narrative-generation.service', () => ({
   narrativeGenerationService: {
-    generateNarrative: jest.fn(),
-    getLastPrompt: jest.fn()
+    generateNarrative: vi.fn(),
+    getLastPrompt: vi.fn()
   }
 }));
 
-jest.mock('../../../src/domains/narratives/services/narrative-title.service', () => ({
+vi.mock('../../../src/domains/narratives/services/narrative-title.service', () => ({
   NarrativeTitleService: {
-    generateDisplayTitle: jest.fn(),
-    generateDisplayTitleFromNarrative: jest.fn()
+    generateDisplayTitle: vi.fn(),
+    generateDisplayTitleFromNarrative: vi.fn()
   }
 }));
 
-jest.mock('../../../src/domains/narratives/services/source-data.service', () => ({
+vi.mock('../../../src/domains/narratives/services/source-data.service', () => ({
   sourceDataService: {
-    getSourceData: jest.fn()
+    getSourceData: vi.fn()
   }
 }));
 
-jest.mock('../../../src/domains/narratives/services/validation.service', () => ({
+vi.mock('../../../src/domains/narratives/services/validation.service', () => ({
   validationService: {
-    validateSourceData: jest.fn()
+    validateSourceData: vi.fn()
   }
 }));
 
@@ -76,7 +78,7 @@ describe('Narratives Handler - Unified Tests', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     // Reset environment
     delete process.env.NODE_ENV;
   });

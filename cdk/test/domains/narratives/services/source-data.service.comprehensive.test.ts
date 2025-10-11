@@ -5,16 +5,18 @@ import { SourceType, SourceData, RoadmapData } from '../../../../src/domains/nar
 import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 
 // Mock DynamoDB
-jest.mock('@aws-sdk/client-dynamodb');
-jest.mock('@aws-sdk/lib-dynamodb');
+import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
 
-const mockSend = jest.fn();
+vi.mock('@aws-sdk/client-dynamodb');
+vi.mock('@aws-sdk/lib-dynamodb');
+
+const mockSend = vi.fn();
 const mockDynamoDBDocumentClient = {
   send: mockSend
 } as unknown as DynamoDBDocumentClient;
 
 // Mock DynamoDBDocumentClient.from
-jest.mocked(DynamoDBDocumentClient.from).mockReturnValue(mockDynamoDBDocumentClient);
+vi.mocked(DynamoDBDocumentClient.from).mockReturnValue(mockDynamoDBDocumentClient);
 
 // Données de test
 const mockSolutionMatrixData = {
@@ -157,11 +159,11 @@ describe('SourceDataService - Comprehensive Tests', () => {
   let service: SourceDataService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     
     // Mock console methods to avoid noise in tests
-    jest.spyOn(console, 'log').mockImplementation(() => {});
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     
     // Set environment variables
     process.env.SOLUTION_MATRIX_TABLE_NAME = 'test-solution-matrix-table';
@@ -174,7 +176,7 @@ describe('SourceDataService - Comprehensive Tests', () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('constructor', () => {

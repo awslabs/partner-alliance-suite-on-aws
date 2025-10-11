@@ -4,6 +4,8 @@ import { SourceType } from '../../../../src/domains/narratives/types/narrative.t
 import { mockClient } from 'aws-sdk-client-mock';
 
 // Mock DynamoDB Document Client
+import { beforeEach, describe, expect, it, test } from 'vitest';
+
 const ddbMock = mockClient(DynamoDBDocumentClient);
 
 describe('SourceDataService', () => {

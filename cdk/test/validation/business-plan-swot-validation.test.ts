@@ -1,4 +1,6 @@
 import { CompletionCalculatorService } from '../../src/shared/services/completion-calculator.service';
+import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
+
 
 /**
  * Tests de validation pour vérifier la conformité aux exigences
@@ -18,7 +20,7 @@ describe('Business Plan and SWOT Requirements Validation', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     delete process.env.BUSINESS_PLANS_TABLE_NAME;
     delete process.env.SWOT_TABLE_NAME;
     delete process.env.NARRATIVES_TABLE_NAME;

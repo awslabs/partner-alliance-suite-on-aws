@@ -2,6 +2,8 @@ import { APIGatewayProxyEvent, Context } from 'aws-lambda';
 import { BusinessPlan, CreateBusinessPlanRequest, UpdateBusinessPlanRequest, CompletionStatus } from '../../../src/shared/types';
 
 // Helper function to create mock API Gateway events
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
 function createMockEvent(
   httpMethod: string,
   path: string,
@@ -39,30 +41,30 @@ function createMockEvent(
 
 // Mock du repository
 const mockRepository = {
-  get: jest.fn(),
-  put: jest.fn(),
-  delete: jest.fn(),
-  scan: jest.fn(),
-  query: jest.fn(),
-  queryByIndex: jest.fn(),
+  get: vi.fn(),
+  put: vi.fn(),
+  delete: vi.fn(),
+  scan: vi.fn(),
+  query: vi.fn(),
+  queryByIndex: vi.fn(),
 };
 
-jest.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
-  createRepository: jest.fn(() => mockRepository),
+vi.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
+  createRepository: vi.fn(() => mockRepository),
 }));
 
 // Mock du service de calcul de completion
 const mockCompletionCalculatorService = {
-  calculateCompletionStatus: jest.fn(),
-  calculateBulkCompletionStatus: jest.fn(),
+  calculateCompletionStatus: vi.fn(),
+  calculateBulkCompletionStatus: vi.fn(),
 };
 
-jest.mock('../../../src/shared/services/completion-calculator.service', () => ({
+vi.mock('../../../src/shared/services/completion-calculator.service', () => ({
   completionCalculatorService: mockCompletionCalculatorService,
 }));
 
 // Mock de withErrorHandling pour gérer les erreurs correctement
-jest.mock('../../../src/shared/utils/error.utils', () => ({
+vi.mock('../../../src/shared/utils/error.utils', () => ({
   ...jest.requireActual('../../../src/shared/utils/error.utils'),
   withErrorHandling: (fn: any) => async (event: any, context: any) => {
     try {
@@ -109,9 +111,9 @@ describe('Business Plan Handler', () => {
     logGroupName: '/aws/lambda/test-function',
     logStreamName: '2023/01/01/[$LATEST]test-stream',
     getRemainingTimeInMillis: () => 30000,
-    done: jest.fn(),
-    fail: jest.fn(),
-    succeed: jest.fn(),
+    done: vi.fn(),
+    fail: vi.fn(),
+    succeed: vi.fn(),
   };
 
   const mockUser = {
@@ -121,7 +123,7 @@ describe('Business Plan Handler', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     
     // Mock par défaut pour le service de completion
     const mockCompletionStatus: CompletionStatus = {

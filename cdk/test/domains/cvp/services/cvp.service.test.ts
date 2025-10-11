@@ -1,31 +1,33 @@
 // Mock AWS SDK
-const mockSend = jest.fn();
+import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
 
-jest.mock('@aws-sdk/client-dynamodb', () => ({
-  DynamoDBClient: jest.fn(() => ({}))
+const mockSend = vi.fn();
+
+vi.mock('@aws-sdk/client-dynamodb', () => ({
+  DynamoDBClient: vi.fn(() => ({}))
 }));
 
-jest.mock('@aws-sdk/lib-dynamodb', () => {
+vi.mock('@aws-sdk/lib-dynamodb', () => {
   return {
     DynamoDBDocumentClient: {
-      from: jest.fn(() => ({
+      from: vi.fn(() => ({
         send: mockSend
       }))
     },
-    PutCommand: jest.fn((params) => ({ name: 'PutCommand', input: params })),
-    GetCommand: jest.fn((params) => ({ name: 'GetCommand', input: params })),
-    UpdateCommand: jest.fn((params) => ({ name: 'UpdateCommand', input: params })),
-    DeleteCommand: jest.fn((params) => ({ name: 'DeleteCommand', input: params })),
-    ScanCommand: jest.fn((params) => ({ name: 'ScanCommand', input: params })),
-    QueryCommand: jest.fn((params) => ({ name: 'QueryCommand', input: params }))
+    PutCommand: vi.fn((params) => ({ name: 'PutCommand', input: params })),
+    GetCommand: vi.fn((params) => ({ name: 'GetCommand', input: params })),
+    UpdateCommand: vi.fn((params) => ({ name: 'UpdateCommand', input: params })),
+    DeleteCommand: vi.fn((params) => ({ name: 'DeleteCommand', input: params })),
+    ScanCommand: vi.fn((params) => ({ name: 'ScanCommand', input: params })),
+    QueryCommand: vi.fn((params) => ({ name: 'QueryCommand', input: params }))
   };
 });
 
 // Mock seulement randomUUID, pas tout le module crypto
 const mockUuid = 'test-uuid-123';
-jest.mock('crypto', () => ({
+vi.mock('crypto', () => ({
   ...jest.requireActual('crypto'),
-  randomUUID: jest.fn(() => mockUuid)
+  randomUUID: vi.fn(() => mockUuid)
 }));
 
 import { CVPService } from '../../../../src/domains/cvp/services/cvp.service';
@@ -47,7 +49,7 @@ describe('CVPService', () => {
 
   beforeEach(() => {
     // Reset mocks
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockSend.mockReset();
 
     // Mock environment
@@ -59,12 +61,12 @@ describe('CVPService', () => {
     (cvpService as any).docClient.send = mockSend;
 
     // Mock console methods
-    jest.spyOn(console, 'log').mockImplementation();
-    jest.spyOn(console, 'error').mockImplementation();
+    vi.spyOn(console, 'log').mockImplementation();
+    vi.spyOn(console, 'error').mockImplementation();
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('createCVP', () => {

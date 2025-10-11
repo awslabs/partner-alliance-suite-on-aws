@@ -1,5 +1,6 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { 
+import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
+import {
   workingBackwardsExportHandler,
   workingBackwardsExportOptionsHandler
 } from '../../../../src/domains/cvp/handlers/working-backwards-export-handler';
@@ -7,9 +8,9 @@ import type { WorkingBackwardsExportRequest } from '../../../../src/domains/cvp/
 import type { WorkingBackwardsAnalysis, WorkingBackwardsPostIt, WorkingBackwardsQuestion } from '../../../../src/shared/types/index';
 
 // Mock du service PPTX
-const mockGeneratePptx = jest.fn();
-jest.mock('../../../../src/domains/cvp/services/working-backwards-pptx.service', () => ({
-  WorkingBackwardsPptxService: jest.fn().mockImplementation(() => ({
+const mockGeneratePptx = vi.fn();
+vi.mock('../../../../src/domains/cvp/services/working-backwards-pptx.service', () => ({
+  WorkingBackwardsPptxService: vi.fn().mockImplementation(() => ({
     generatePptx: mockGeneratePptx
   }))
 }));
@@ -84,14 +85,14 @@ describe('Working Backwards Export Handler - Comprehensive Tests', () => {
   ];
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     // Mock console methods to avoid noise in tests
-    jest.spyOn(console, 'log').mockImplementation();
-    jest.spyOn(console, 'error').mockImplementation();
+    vi.spyOn(console, 'log').mockImplementation();
+    vi.spyOn(console, 'error').mockImplementation();
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('Successful PPTX Generation', () => {

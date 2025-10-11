@@ -1,3 +1,5 @@
+import { describe, expect, it, test } from 'vitest';
+
 describe('Simple Connections Test', () => {
     it('should show connections data structure', () => {
         console.log('🔗 TEST: Vérification de la structure des connexions');

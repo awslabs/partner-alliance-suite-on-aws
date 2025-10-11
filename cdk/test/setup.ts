@@ -1,27 +1,24 @@
-// Configuration globale pour les tests Jest
+// Configuration globale pour les tests Vitest
 
 // Importer le polyfill AWS SDK en premier
 import './aws-sdk-polyfill';
+import { beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
 
-// Sauvegarde de la console Jest pour pouvoir la restaurer si nécessaire
-const jestConsole = console;
+// Sauvegarde de la console pour pouvoir la restaurer si nécessaire
+const originalConsole = console;
 
-// Remplacer la console Jest par la console Node.js standard pour éviter les logs verbeux
-// Solution proposée par h3xstream pour résoudre le problème de verbosité des logs Jest sur Windows
+// Remplacer la console par la console Node.js standard pour éviter les logs verbeux
 beforeEach(() => {
   global.console = require('console');
 });
 
-// Restaurer la console Jest après chaque test
+// Restaurer la console après chaque test
 afterEach(() => {
-  global.console = jestConsole;
+  global.console = originalConsole;
 });
 
 // Configuration AWS pour les tests
 beforeAll(() => {
-  // Configuration du timeout par défaut pour les opérations AWS
-  jest.setTimeout(60000);
-  
   // Variables d'environnement pour les tests
   process.env.NODE_ENV = 'test';
   process.env.AWS_REGION = process.env.AWS_REGION || 'us-east-1';
@@ -32,7 +29,7 @@ beforeAll(() => {
     global.crypto = require('crypto');
   }
   
-  console.log('🔧 Configuration des tests initialisée');
+  console.log('🔧 Configuration des tests Vitest initialisée');
   console.log(`   AWS Region: ${process.env.AWS_REGION}`);
   console.log(`   AWS Profile: ${process.env.AWS_PROFILE || 'default'}`);
 });

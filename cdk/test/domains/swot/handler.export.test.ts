@@ -2,14 +2,16 @@ import { APIGatewayProxyEvent, Context } from 'aws-lambda';
 import { BusinessPlan, SwotItem } from '../../../src/shared/types';
 
 // Mock dependencies BEFORE importing the handler
-jest.mock('../../../src/shared/infrastructure/dynamodb-client');
-jest.mock('../../../src/domains/business-plan/services/swot-pptx.service');
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('../../../src/shared/infrastructure/dynamodb-client');
+vi.mock('../../../src/domains/business-plan/services/swot-pptx.service');
 
 // Mock JSZip for the new SWOT PPTX service
-jest.mock('jszip', () => {
-  return jest.fn().mockImplementation(() => ({
-    file: jest.fn(),
-    generateAsync: jest.fn().mockResolvedValue(Buffer.from('mock-pptx-content'))
+vi.mock('jszip', () => {
+  return vi.fn().mockImplementation(() => ({
+    file: vi.fn(),
+    generateAsync: vi.fn().mockResolvedValue(Buffer.from('mock-pptx-content'))
   }));
 });
 
@@ -18,19 +20,19 @@ process.env.SWOT_TABLE_NAME = 'swot-table';
 process.env.BUSINESS_PLANS_TABLE_NAME = 'business-plans-table';
 
 const mockRepository = {
-  get: jest.fn(),
-  put: jest.fn(),
-  delete: jest.fn(),
-  queryByIndex: jest.fn(),
-  scan: jest.fn()
+  get: vi.fn(),
+  put: vi.fn(),
+  delete: vi.fn(),
+  queryByIndex: vi.fn(),
+  scan: vi.fn()
 };
 
 const mockBusinessPlansRepository = {
-  get: jest.fn(),
-  put: jest.fn(),
-  delete: jest.fn(),
-  queryByIndex: jest.fn(),
-  scan: jest.fn()
+  get: vi.fn(),
+  put: vi.fn(),
+  delete: vi.fn(),
+  queryByIndex: vi.fn(),
+  scan: vi.fn()
 };
 
 import { createRepository } from '../../../src/shared/infrastructure/dynamodb-client';
@@ -49,7 +51,7 @@ import { handler } from '../../../src/domains/swot/handler';
 
 // Mock the SwotPptxService
 const mockSwotPptxService = {
-  generatePptx: jest.fn()
+  generatePptx: vi.fn()
 };
 
 (SwotPptxService as jest.MockedClass<typeof SwotPptxService>).mockImplementation(() => mockSwotPptxService as any);
@@ -77,9 +79,9 @@ describe('SWOT Handler - PowerPoint Export', () => {
     logGroupName: '/aws/lambda/test-function',
     logStreamName: '2024/01/01/[$LATEST]test-stream',
     getRemainingTimeInMillis: () => 30000,
-    done: jest.fn(),
-    fail: jest.fn(),
-    succeed: jest.fn()
+    done: vi.fn(),
+    fail: vi.fn(),
+    succeed: vi.fn()
   };
 
   const mockBusinessPlan: BusinessPlan = {
@@ -119,7 +121,7 @@ describe('SWOT Handler - PowerPoint Export', () => {
   ];
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     
     // Configure mocks
     mockSwotPptxService.generatePptx.mockResolvedValue(Buffer.from('mock-pptx-content'));

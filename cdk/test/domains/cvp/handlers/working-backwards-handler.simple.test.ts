@@ -1,26 +1,27 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { 
+import { describe, expect, it, test, vi } from 'vitest';
+import {
   workingBackwardsAnalysisHandler,
   workingBackwardsPostItHandler,
   workingBackwardsPostItActionHandler
 } from '../../../../src/domains/cvp/handlers/working-backwards-handler';
 
 // Mock du service avec une approche plus simple
-jest.mock('../../../../src/domains/cvp/services/working-backwards.service', () => {
+vi.mock('../../../../src/domains/cvp/services/working-backwards.service', () => {
   return {
-    WorkingBackwardsService: jest.fn().mockImplementation(() => ({
-      getAnalysisById: jest.fn(),
-      getAnalysisByCvpId: jest.fn(),
-      createAnalysis: jest.fn(),
-      updateAnalysis: jest.fn(),
-      deleteAnalysis: jest.fn(),
-      getPostItById: jest.fn(),
-      getPostItsByAnalysisId: jest.fn(),
-      createPostIt: jest.fn(),
-      updatePostIt: jest.fn(),
-      deletePostIt: jest.fn(),
-      voteForPostIt: jest.fn(),
-      unvoteForPostIt: jest.fn()
+    WorkingBackwardsService: vi.fn().mockImplementation(() => ({
+      getAnalysisById: vi.fn(),
+      getAnalysisByCvpId: vi.fn(),
+      createAnalysis: vi.fn(),
+      updateAnalysis: vi.fn(),
+      deleteAnalysis: vi.fn(),
+      getPostItById: vi.fn(),
+      getPostItsByAnalysisId: vi.fn(),
+      createPostIt: vi.fn(),
+      updatePostIt: vi.fn(),
+      deletePostIt: vi.fn(),
+      voteForPostIt: vi.fn(),
+      unvoteForPostIt: vi.fn()
     }))
   };
 });

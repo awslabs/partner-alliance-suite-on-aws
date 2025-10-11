@@ -1,6 +1,8 @@
 import { App, Stack } from 'aws-cdk-lib';
 import { Template } from 'aws-cdk-lib/assertions';
 import { DatabaseStack } from '../../lib/database-stack';
+import { beforeEach, describe, expect, it, test } from 'vitest';
+
 
 describe('DatabaseStack', () => {
   let app: App;

@@ -3,18 +3,20 @@
 import { APIGatewayProxyEvent } from 'aws-lambda';
 
 // Mock des modules AWS
-jest.mock('@aws-sdk/client-dynamodb');
-jest.mock('@aws-sdk/lib-dynamodb');
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('@aws-sdk/client-dynamodb');
+vi.mock('@aws-sdk/lib-dynamodb');
 
 // Mock du service CVP
-jest.mock('../../../../src/domains/cvp/services/cvp.service', () => ({
-  CVPService: jest.fn().mockImplementation(() => ({
-    createCVP: jest.fn(),
-    getCVP: jest.fn(),
-    updateCVP: jest.fn(),
-    deleteCVP: jest.fn(),
-    listCVPs: jest.fn(),
-    getStats: jest.fn()
+vi.mock('../../../../src/domains/cvp/services/cvp.service', () => ({
+  CVPService: vi.fn().mockImplementation(() => ({
+    createCVP: vi.fn(),
+    getCVP: vi.fn(),
+    updateCVP: vi.fn(),
+    deleteCVP: vi.fn(),
+    listCVPs: vi.fn(),
+    getStats: vi.fn()
   }))
 }));
 
@@ -76,7 +78,7 @@ describe('CVP Handler - Simple Tests', () => {
   let mockCVPService: any;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockCVPService = new (CVPService as any)();
   });
 

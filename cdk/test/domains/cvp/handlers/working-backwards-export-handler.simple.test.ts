@@ -1,5 +1,6 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
-import { 
+import { describe, expect, it, test } from 'vitest';
+import {
   workingBackwardsExportHandler,
   workingBackwardsExportOptionsHandler
 } from '../../../../src/domains/cvp/handlers/working-backwards-export-handler';

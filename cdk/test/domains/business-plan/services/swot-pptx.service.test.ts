@@ -1,5 +1,7 @@
 import { SwotPptxService } from '../../../../src/domains/business-plan/services/swot-pptx.service';
 import type { BusinessPlan, SwotItem } from '../../../../src/shared/types/index';
+import { beforeEach, describe, expect, it, test } from 'vitest';
+
 
 describe('SwotPptxService', () => {
   let service: SwotPptxService;

@@ -4,24 +4,26 @@ import { APIGatewayProxyEvent } from 'aws-lambda';
 import { Narrative } from '../../../../src/domains/narratives/types/narrative.types';
 
 // Mock des services
-jest.mock('../../../../src/domains/narratives/services/narrative-storage.service', () => ({
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('../../../../src/domains/narratives/services/narrative-storage.service', () => ({
   narrativeStorageService: {
-    getNarrative: jest.fn(),
-    deleteNarrative: jest.fn()
+    getNarrative: vi.fn(),
+    deleteNarrative: vi.fn()
   }
 }));
 
 // Mock des services supplémentaires pour éviter les erreurs d'importation
-jest.mock('../../../../src/domains/narratives/services/bedrock.service', () => ({
+vi.mock('../../../../src/domains/narratives/services/bedrock.service', () => ({
   bedrockService: {
-    generateText: jest.fn(),
-    isConfigured: jest.fn()
+    generateText: vi.fn(),
+    isConfigured: vi.fn()
   }
 }));
 
-jest.mock('../../../../src/domains/narratives/services/narrative-generation.service', () => ({
+vi.mock('../../../../src/domains/narratives/services/narrative-generation.service', () => ({
   narrativeGenerationService: {
-    generateNarrative: jest.fn()
+    generateNarrative: vi.fn()
   }
 }));
 
@@ -31,7 +33,7 @@ describe('NarrativeController - deleteNarrative', () => {
 
   beforeEach(() => {
     // Réinitialiser les mocks
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     
     // Créer une nouvelle instance du contrôleur
     controller = new NarrativeController();

@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
 import {
   handleError,
   withErrorHandling,
@@ -30,8 +31,8 @@ const originalConsoleWarn = console.warn;
 
 describe('Error Utils', () => {
   beforeEach(() => {
-    console.error = jest.fn();
-    console.warn = jest.fn();
+    console.error = vi.fn();
+    console.warn = vi.fn();
   });
 
   afterEach(() => {
@@ -215,7 +216,7 @@ describe('Error Utils', () => {
 
   describe('withErrorHandling', () => {
     it('should return handler result when no error occurs', async () => {
-      const mockHandler = jest.fn().mockResolvedValue({
+      const mockHandler = vi.fn().mockResolvedValue({
         statusCode: 200,
         body: JSON.stringify({ success: true })
       });
@@ -231,7 +232,7 @@ describe('Error Utils', () => {
     });
 
     it('should handle errors thrown by handler', async () => {
-      const mockHandler = jest.fn().mockRejectedValue(new ValidationError('Handler error'));
+      const mockHandler = vi.fn().mockRejectedValue(new ValidationError('Handler error'));
 
       const wrappedHandler = withErrorHandling(mockHandler);
       const mockEvent = { test: 'event' };
@@ -250,7 +251,7 @@ describe('Error Utils', () => {
     });
 
     it('should handle context without awsRequestId', async () => {
-      const mockHandler = jest.fn().mockRejectedValue(new Error('Test error'));
+      const mockHandler = vi.fn().mockRejectedValue(new Error('Test error'));
 
       const wrappedHandler = withErrorHandling(mockHandler);
       const mockEvent = { test: 'event' };

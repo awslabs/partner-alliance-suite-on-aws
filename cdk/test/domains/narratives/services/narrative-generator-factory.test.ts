@@ -2,6 +2,8 @@ import { NarrativeGeneratorFactory } from '../../../../src/domains/narratives/se
 import { SourceType } from '../../../../src/domains/narratives/types/narrative.types';
 import { BusinessPlanGenerator } from '../../../../src/domains/narratives/services/generators/business-plan-generator';
 import { CVPGenerator } from '../../../../src/domains/narratives/services/generators/cvp-generator';
+import { beforeEach, describe, expect, it, test } from 'vitest';
+
 
 describe('NarrativeGeneratorFactory', () => {
   beforeEach(() => {

@@ -5,9 +5,11 @@ import { exportHandler } from '../../../../src/domains/solution-matrix/handlers/
 import { ExportRequest, MatrixExportData, RoadmapExportData } from '../../../../src/domains/solution-matrix/types/export.types';
 
 // Mock du MatrixPptxService
-const mockGeneratePptx = jest.fn();
-jest.mock('../../../../src/domains/solution-matrix/services/matrix-pptx.service', () => ({
-  MatrixPptxService: jest.fn().mockImplementation(() => ({
+import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+const mockGeneratePptx = vi.fn();
+vi.mock('../../../../src/domains/solution-matrix/services/matrix-pptx.service', () => ({
+  MatrixPptxService: vi.fn().mockImplementation(() => ({
     generatePptx: mockGeneratePptx
   }))
 }));
@@ -130,14 +132,14 @@ const mockRoadmapData: RoadmapExportData = {
 
 describe('Solution Matrix Export Handler', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     // Mock console methods to avoid logs during tests
-    jest.spyOn(console, 'log').mockImplementation(() => {});
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('exportHandler', () => {

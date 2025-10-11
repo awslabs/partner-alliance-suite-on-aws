@@ -4,22 +4,24 @@ import { NarrativeStorageService } from '../../src/domains/narratives/services/n
 import type { Narrative } from '../../src/domains/narratives/types/narrative.types';
 
 // Mock DynamoDB globally
-jest.mock('@aws-sdk/lib-dynamodb', () => ({
+import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('@aws-sdk/lib-dynamodb', () => ({
   ...jest.requireActual('@aws-sdk/lib-dynamodb'),
   DynamoDBDocumentClient: {
-    from: jest.fn()
+    from: vi.fn()
   }
 }));
 
 // Mock createRepository
-jest.mock('../../src/shared/infrastructure/dynamodb-client', () => ({
-  createRepository: jest.fn()
+vi.mock('../../src/shared/infrastructure/dynamodb-client', () => ({
+  createRepository: vi.fn()
 }));
 
 // Mock BedrockService
-jest.mock('../../src/domains/narratives/services/bedrock.service', () => ({
+vi.mock('../../src/domains/narratives/services/bedrock.service', () => ({
   BedrockService: {
-    generateNarrative: jest.fn()
+    generateNarrative: vi.fn()
   }
 }));
 
@@ -169,13 +171,13 @@ class MockSwotService {
 }
 
 // Mock AWS clients
-jest.mock('@aws-sdk/client-dynamodb');
-jest.mock('@aws-sdk/lib-dynamodb');
+vi.mock('@aws-sdk/client-dynamodb');
+vi.mock('@aws-sdk/lib-dynamodb');
 
 // Mock Bedrock service for narrative generation
-jest.mock('../../src/domains/narratives/services/bedrock.service', () => ({
+vi.mock('../../src/domains/narratives/services/bedrock.service', () => ({
   BedrockService: {
-    generateNarrative: jest.fn()
+    generateNarrative: vi.fn()
   }
 }));
 
@@ -256,7 +258,7 @@ describe('Business Plan and SWOT Integration Tests', () => {
 
     // Mock DynamoDB client
     mockDynamoDb = {
-      send: jest.fn()
+      send: vi.fn()
     } as any;
 
     (DynamoDBDocumentClient.from as jest.Mock).mockReturnValue(mockDynamoDb);
@@ -274,7 +276,7 @@ describe('Business Plan and SWOT Integration Tests', () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     delete process.env.BUSINESS_PLANS_TABLE_NAME;
     delete process.env.SWOT_TABLE_NAME;
     delete process.env.NARRATIVES_TABLE_NAME;
@@ -291,7 +293,7 @@ describe('Business Plan and SWOT Integration Tests', () => {
       // Configure createRepository mock to use the same stored items
       const { createRepository } = require('../../src/shared/infrastructure/dynamodb-client');
       (createRepository as jest.Mock).mockReturnValue({
-        queryByIndex: jest.fn().mockImplementation(() => {
+        queryByIndex: vi.fn().mockImplementation(() => {
           const filteredItems = storedItems.filter((item: any) => item.businessPlanId === 'bp-test-123');
           return Promise.resolve(filteredItems);
         })
@@ -464,7 +466,7 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       // Configure createRepository mock for this test
       const { createRepository } = require('../../src/shared/infrastructure/dynamodb-client');
       (createRepository as jest.Mock).mockReturnValue({
-        queryByIndex: jest.fn().mockImplementation(() => {
+        queryByIndex: vi.fn().mockImplementation(() => {
           return Promise.resolve(partialSwotItems);
         })
       });
@@ -508,9 +510,9 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       // Simulate storing context (would be done by NavigationService)
       const contextKey = 'businessPlan_navigationContext';
       const mockLocalStorage = {
-        getItem: jest.fn().mockReturnValue(JSON.stringify(navigationContext)),
-        setItem: jest.fn(),
-        removeItem: jest.fn()
+        getItem: vi.fn().mockReturnValue(JSON.stringify(navigationContext)),
+        setItem: vi.fn(),
+        removeItem: vi.fn()
       };
 
       // Mock localStorage
@@ -671,7 +673,7 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
 
       // Mock the PowerPoint export service
       const mockPowerpointService = {
-        generateSwotPresentation: jest.fn()
+        generateSwotPresentation: vi.fn()
       };
 
       // Test with complete SWOT
@@ -835,7 +837,7 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       // Configure createRepository mock for this test
       const { createRepository } = require('../../src/shared/infrastructure/dynamodb-client');
       (createRepository as jest.Mock).mockReturnValue({
-        queryByIndex: jest.fn().mockImplementation(() => {
+        queryByIndex: vi.fn().mockImplementation(() => {
           return Promise.resolve(largeSwotDataset);
         })
       });

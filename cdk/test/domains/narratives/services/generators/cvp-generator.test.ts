@@ -1,5 +1,7 @@
 import { CVPGenerator } from '../../../../../src/domains/narratives/services/generators/cvp-generator';
 import { SourceData } from '../../../../../src/domains/narratives/services/generators/base-narrative-generator';
+import { beforeEach, describe, expect, it, test } from 'vitest';
+
 
 describe('CVPGenerator', () => {
   let generator: CVPGenerator;

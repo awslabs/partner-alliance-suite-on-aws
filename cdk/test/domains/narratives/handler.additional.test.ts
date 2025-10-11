@@ -9,19 +9,21 @@ import { SourceType } from '../../../src/domains/narratives/types/narrative.type
 import type { APIGatewayProxyEvent } from 'aws-lambda';
 
 // Mock all services
-jest.mock('../../../src/domains/narratives/services/narrative-storage.service');
-jest.mock('../../../src/domains/narratives/services/narrative-generation.service');
-jest.mock('../../../src/domains/narratives/services/narrative-title.service');
-jest.mock('../../../src/domains/narratives/services/source-data.service');
-jest.mock('../../../src/domains/narratives/services/validation.service', () => ({
-  ValidationService: jest.fn().mockImplementation(() => ({
-    validateSourceData: jest.fn()
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('../../../src/domains/narratives/services/narrative-storage.service');
+vi.mock('../../../src/domains/narratives/services/narrative-generation.service');
+vi.mock('../../../src/domains/narratives/services/narrative-title.service');
+vi.mock('../../../src/domains/narratives/services/source-data.service');
+vi.mock('../../../src/domains/narratives/services/validation.service', () => ({
+  ValidationService: vi.fn().mockImplementation(() => ({
+    validateSourceData: vi.fn()
   })),
   validationService: {
-    validateSourceData: jest.fn()
+    validateSourceData: vi.fn()
   }
 }));
-jest.mock('../../../src/domains/narratives/services/bedrock.service');
+vi.mock('../../../src/domains/narratives/services/bedrock.service');
 
 const mockNarrativeStorageService = narrativeStorageService as jest.Mocked<typeof narrativeStorageService>;
 const mockNarrativeGenerationService = narrativeGenerationService as jest.Mocked<typeof narrativeGenerationService>;
@@ -33,7 +35,7 @@ const mockBedrockService = bedrockService as jest.Mocked<typeof bedrockService>;
 describe('Narratives Handler - Additional Coverage Tests', () => {
   
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   const createMockEvent = (
@@ -108,7 +110,7 @@ describe('Narratives Handler - Additional Coverage Tests', () => {
       
       mockNarrativeStorageService.getNarrative.mockRejectedValue(new Error('Storage error'));
       
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
       
       const result = await handler(event);
       
@@ -247,7 +249,7 @@ describe('Narratives Handler - Additional Coverage Tests', () => {
       mockNarrativeStorageService.storeNarrative.mockRejectedValue(new Error('Storage failed'));
       mockNarrativeTitleService.generateDisplayTitleFromNarrative.mockResolvedValue('Test CVP Title');
       
-      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       const result = await handler(event);
       
@@ -295,7 +297,7 @@ describe('Narratives Handler - Additional Coverage Tests', () => {
       mockNarrativeTitleService.generateDisplayTitleFromNarrative.mockRejectedValue(new Error('Title service error'));
       mockNarrativeTitleService.generateDisplayTitle.mockRejectedValue(new Error('Direct title service error'));
       
-      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       const result = await handler(event);
       
@@ -329,7 +331,7 @@ describe('Narratives Handler - Additional Coverage Tests', () => {
       mockNarrativeTitleService.generateDisplayTitleFromNarrative.mockRejectedValue(new Error('Title service error'));
       mockNarrativeTitleService.generateDisplayTitle.mockResolvedValue('Fallback Business Plan Title');
       
-      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       const result = await handler(event);
       
@@ -390,7 +392,7 @@ describe('Narratives Handler - Additional Coverage Tests', () => {
       mockNarrativeTitleService.generateDisplayTitleFromNarrative.mockRejectedValue(new Error('Title service error'));
       mockNarrativeTitleService.generateDisplayTitle.mockRejectedValue(new Error('Direct title service error'));
       
-      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       const result = await handler(event);
       
@@ -411,7 +413,7 @@ describe('Narratives Handler - Additional Coverage Tests', () => {
       
       mockNarrativeStorageService.deleteNarrative.mockRejectedValue(new Error('Delete failed'));
       
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
       
       const result = await handler(event);
       
@@ -436,7 +438,7 @@ describe('Narratives Handler - Additional Coverage Tests', () => {
       
       mockNarrativeStorageService.getNarrative.mockRejectedValue(new Error('Service error'));
       
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
       
       const result = await handler(event);
       
@@ -463,7 +465,7 @@ describe('Narratives Handler - Additional Coverage Tests', () => {
         throw new Error('Unexpected error');
       });
       
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
       
       const result = await handler(event);
       
@@ -488,7 +490,7 @@ describe('Narratives Handler - Additional Coverage Tests', () => {
         throw 'String error';
       });
       
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
       
       const result = await handler(event);
       
@@ -513,7 +515,7 @@ describe('Narratives Handler - Additional Coverage Tests', () => {
       
       mockNarrativeStorageService.getNarrativesBySolutionMatrix.mockRejectedValue(new Error('Storage error'));
       
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation();
       
       const result = await handler(event);
       
@@ -536,7 +538,7 @@ describe('Narratives Handler - Additional Coverage Tests', () => {
       mockNarrativeStorageService.getNarrativesBySolutionMatrix.mockResolvedValue([mockNarrative]);
       mockNarrativeTitleService.generateDisplayTitle.mockRejectedValue(new Error('Title service error'));
       
-      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       const result = await handler(event);
       
@@ -591,7 +593,7 @@ describe('Narratives Handler - Additional Coverage Tests', () => {
       });
       mockNarrativeTitleService.generateDisplayTitleFromNarrative.mockResolvedValue('Test CVP Title');
       
-      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation();
       
       const result = await handler(event);
       

@@ -4,10 +4,12 @@ import { WorkingBackwardsPptxService } from '../../../../src/domains/cvp/service
 import type { WorkingBackwardsAnalysis, WorkingBackwardsPostIt, WorkingBackwardsQuestion } from '../../../../src/shared/types/index';
 
 // Mock JSZip
-jest.mock('jszip', () => {
-  return jest.fn().mockImplementation(() => ({
-    file: jest.fn(),
-    generateAsync: jest.fn().mockResolvedValue(Buffer.from('mock-pptx-content'))
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+
+vi.mock('jszip', () => {
+  return vi.fn().mockImplementation(() => ({
+    file: vi.fn(),
+    generateAsync: vi.fn().mockResolvedValue(Buffer.from('mock-pptx-content'))
   }));
 });
 
