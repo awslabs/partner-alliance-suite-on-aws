@@ -1,9 +1,7 @@
-/// <reference types="jest" />
-
 import { APIGatewayProxyEvent } from 'aws-lambda';
 
 // Mock des modules AWS
-import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@aws-sdk/client-dynamodb');
 vi.mock('@aws-sdk/lib-dynamodb');

@@ -4,7 +4,7 @@ import type { WorkingBackwardsExportRequest } from '../../../../src/domains/cvp/
 import type { WorkingBackwardsAnalysis, WorkingBackwardsPostIt } from '../../../../src/shared/types/index';
 
 // Mock du service PPTX
-import { describe, expect, it, test, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../../src/domains/cvp/services/working-backwards-pptx.service', () => {
   return {

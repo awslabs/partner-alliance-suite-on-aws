@@ -22,6 +22,7 @@ function createResponse(statusCode: number, data: any, message?: string): APIGat
   } : {
     success: false,
     error: data.error || data,
+    details: data.details,
     message: message || 'Une erreur est survenue',
     timestamp: new Date().toISOString()
   };

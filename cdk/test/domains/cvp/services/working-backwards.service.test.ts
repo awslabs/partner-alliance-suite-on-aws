@@ -1,11 +1,14 @@
-// Mock seulement randomUUID, pas tout le module crypto
-import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Mock seulement randomUUID, pas tout le module crypto
 const mockUuid = 'test-uuid-123';
-vi.mock('crypto', () => ({
-  ...jest.requireActual('crypto'),
-  randomUUID: vi.fn(() => mockUuid)
-}));
+vi.mock('crypto', async (importOriginal) => {
+  const actual = await importOriginal() as any;
+  return {
+    ...actual,
+    randomUUID: vi.fn(() => mockUuid)
+  };
+});
 
 // Mock AWS SDK
 const mockSend = vi.fn();

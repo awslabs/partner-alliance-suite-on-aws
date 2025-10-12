@@ -1,5 +1,5 @@
 // Mock AWS SDK
-import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockSend = vi.fn();
 
@@ -25,10 +25,13 @@ vi.mock('@aws-sdk/lib-dynamodb', () => {
 
 // Mock seulement randomUUID, pas tout le module crypto
 const mockUuid = 'test-uuid-123';
-vi.mock('crypto', () => ({
-  ...jest.requireActual('crypto'),
-  randomUUID: vi.fn(() => mockUuid)
-}));
+vi.mock('crypto', async (importOriginal) => {
+  const actual = await importOriginal() as any;
+  return {
+    ...actual,
+    randomUUID: vi.fn(() => mockUuid)
+  };
+});
 
 import { CVPService } from '../../../../src/domains/cvp/services/cvp.service';
 import { CreateCVPRequest, UpdateCVPRequest, CVP, CVPStatus } from '../../../../src/domains/cvp/types';

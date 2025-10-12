@@ -1,22 +1,23 @@
 import { APIGatewayProxyEvent } from 'aws-lambda';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Create mock service instance
-import { beforeEach, describe, expect, it, test, vi } from 'vitest';
-
-const mockServiceInstance = {
-  getAnalysisById: vi.fn(),
-  getAnalysisByCvpId: vi.fn(),
-  createAnalysis: vi.fn(),
-  updateAnalysis: vi.fn(),
-  deleteAnalysis: vi.fn(),
-  getPostItById: vi.fn(),
-  getPostItsByAnalysisId: vi.fn(),
-  createPostIt: vi.fn(),
-  updatePostIt: vi.fn(),
-  deletePostIt: vi.fn(),
-  voteForPostIt: vi.fn(),
-  unvoteForPostIt: vi.fn()
-};
+// Create mock service instance with vi.hoisted
+const { mockServiceInstance } = vi.hoisted(() => ({
+  mockServiceInstance: {
+    getAnalysisById: vi.fn(),
+    getAnalysisByCvpId: vi.fn(),
+    createAnalysis: vi.fn(),
+    updateAnalysis: vi.fn(),
+    deleteAnalysis: vi.fn(),
+    getPostItById: vi.fn(),
+    getPostItsByAnalysisId: vi.fn(),
+    createPostIt: vi.fn(),
+    updatePostIt: vi.fn(),
+    deletePostIt: vi.fn(),
+    voteForPostIt: vi.fn(),
+    unvoteForPostIt: vi.fn()
+  }
+}));
 
 // Mock the WorkingBackwardsService
 vi.mock('../../../../src/domains/cvp/services/working-backwards.service', () => ({
@@ -28,9 +29,6 @@ import {
   workingBackwardsPostItHandler,
   workingBackwardsPostItActionHandler 
 } from '../../../../src/domains/cvp/handlers/working-backwards-handler';
-import { WorkingBackwardsService } from '../../../../src/domains/cvp/services/working-backwards.service';
-
-const mockWorkingBackwardsService = WorkingBackwardsService as jest.MockedClass<typeof WorkingBackwardsService>;
 
 describe('Working Backwards Handlers', () => {
   let mockService: typeof mockServiceInstance;

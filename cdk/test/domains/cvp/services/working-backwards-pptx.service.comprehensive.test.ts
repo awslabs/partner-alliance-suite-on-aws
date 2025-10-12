@@ -1,17 +1,15 @@
-/// <reference types="jest" />
-
 import { WorkingBackwardsPptxService } from '../../../../src/domains/cvp/services/working-backwards-pptx.service';
 import type { WorkingBackwardsAnalysis, WorkingBackwardsPostIt } from '../../../../src/shared/types/index';
 
 // Mock JSZip
-import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('jszip', () => {
-  return vi.fn().mockImplementation(() => ({
+vi.mock('jszip', () => ({
+  default: vi.fn().mockImplementation(() => ({
     file: vi.fn(),
     generateAsync: vi.fn().mockResolvedValue(Buffer.from('mock-pptx-content'))
-  }));
-});
+  }))
+}));
 
 describe('WorkingBackwardsPptxService - Comprehensive Tests', () => {
   let service: WorkingBackwardsPptxService;

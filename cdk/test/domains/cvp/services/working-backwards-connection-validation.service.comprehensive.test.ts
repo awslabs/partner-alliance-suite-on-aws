@@ -1,7 +1,7 @@
 
 import { WorkingBackwardsConnectionValidationService } from '../../../../src/domains/cvp/services/working-backwards-connection-validation.service';
 import type { WorkingBackwardsPostIt } from '../../../../src/shared/types/index';
-import { describe, expect, it, test, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 
 describe('WorkingBackwardsConnectionValidationService - Comprehensive Tests', () => {

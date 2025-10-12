@@ -37,7 +37,13 @@ export default defineConfig({
         '**/dist/**',
         '**/cdk.out/**',
         '**/__tests__/**',
-        '**/__mocks__/**'
+        '**/__mocks__/**',
+        // Exclure les fichiers de types purs (interfaces/types seulement)
+        '**/types/**/*.types.ts',
+        '**/types/*.types.ts',
+        // Exclure les fichiers de types dans les dossiers types/
+        'src/domains/*/types/*.ts',
+        'src/shared/types/*.ts'
       ],
       
       // ✅ Pas de seuils pour permettre la génération même avec faible couverture
