@@ -1,20 +1,24 @@
 import { APIGatewayProxyEvent, Context } from 'aws-lambda';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Mock des modules AWS
-import { beforeEach, describe, expect, it, test, vi } from 'vitest';
-
 vi.mock('@aws-sdk/client-dynamodb');
 vi.mock('@aws-sdk/lib-dynamodb');
 
-// Mock du repository
-const mockRepository = {
-    get: vi.fn(),
-    put: vi.fn(),
-    delete: vi.fn(),
-    scan: vi.fn(),
-    queryByIndex: vi.fn()
-};
+// Utiliser vi.hoisted pour garantir que le mock est disponible avant l'import
+const { mockRepository } = vi.hoisted(() => {
+    return {
+        mockRepository: {
+            get: vi.fn(),
+            put: vi.fn(),
+            delete: vi.fn(),
+            scan: vi.fn(),
+            queryByIndex: vi.fn()
+        }
+    };
+});
 
+// Mock du module dynamodb-client
 vi.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
     createRepository: vi.fn(() => mockRepository),
     dynamoDbClient: {

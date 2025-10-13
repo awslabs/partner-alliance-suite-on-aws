@@ -1,22 +1,25 @@
-/// <reference types="jest" />
-
 import { APIGatewayProxyEvent, Context } from 'aws-lambda';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { PackagedOffering } from '../../../src/shared/types';
 
 // Mock des modules AWS
-import { beforeEach, describe, expect, it, test, vi } from 'vitest';
-
 vi.mock('@aws-sdk/client-dynamodb');
 vi.mock('@aws-sdk/lib-dynamodb');
 
-// Mock du repository
-const mockRepository = {
-  get: vi.fn(),
-  put: vi.fn(),
-  delete: vi.fn(),
-  scan: vi.fn(),
-  queryByIndex: vi.fn()
-};
+// Utiliser vi.hoisted pour garantir que le mock est disponible avant l'import
+const { mockRepository } = vi.hoisted(() => {
+  return {
+    mockRepository: {
+      get: vi.fn(),
+      put: vi.fn(),
+      delete: vi.fn(),
+      scan: vi.fn(),
+      queryByIndex: vi.fn()
+    }
+  };
+});
 
+// Mock du module dynamodb-client
 vi.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
   createRepository: vi.fn(() => mockRepository),
   dynamoDbClient: {
@@ -26,7 +29,6 @@ vi.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
 
 // Import du handler après les mocks
 import { handler } from '../../../src/domains/packaged-offerings/handler';
-import { PackagedOffering } from '../../../src/shared/types';
 
 // Helper pour créer un événement API Gateway de test
 function createAPIGatewayEvent(
@@ -380,7 +382,7 @@ describe('Packaged Offerings Handler', () => {
       expect(body.error.message).toContain('must be between');
     });
 
-    it('should validate arrays are non-empty', async () => {
+    it('should validate arrays are non-empty - services', async () => {
       const invalidRequest = {
         name: 'Valid Name',
         description: 'Valid description that is long enough',
@@ -395,6 +397,156 @@ describe('Packaged Offerings Handler', () => {
         pricing: { model: 'fixed', amount: 50000, currency: 'USD' },
         status: 'active',
         tags: ['tag1']
+      };
+
+      const event = createAPIGatewayEvent('POST', '/packaged-offerings', JSON.stringify(invalidRequest));
+      const result = await handler(event, mockContext);
+
+      expect([400, 500]).toContain(result.statusCode);
+      const body = JSON.parse(result.body);
+      expect(body.error).toBeDefined();
+    });
+
+    it('should validate arrays are non-empty - targetAudience', async () => {
+      const invalidRequest = {
+        name: 'Valid Name',
+        description: 'Valid description that is long enough',
+        category: 'Valid category',
+        services: ['Service1'],
+        features: ['Feature1'],
+        benefits: ['Benefit1'],
+        targetAudience: [], // Empty array
+        prerequisites: ['Prereq1'],
+        deliverables: ['Deliverable1'],
+        duration: { min: 8, max: 16, unit: 'weeks' },
+        pricing: { model: 'fixed', amount: 50000, currency: 'USD' },
+        status: 'active',
+        tags: ['tag1']
+      };
+
+      const event = createAPIGatewayEvent('POST', '/packaged-offerings', JSON.stringify(invalidRequest));
+      const result = await handler(event, mockContext);
+
+      expect([400, 500]).toContain(result.statusCode);
+      const body = JSON.parse(result.body);
+      expect(body.error).toBeDefined();
+    });
+
+    it('should validate arrays are non-empty - deliverables', async () => {
+      const invalidRequest = {
+        name: 'Valid Name',
+        description: 'Valid description that is long enough',
+        category: 'Valid category',
+        services: ['Service1'],
+        features: ['Feature1'],
+        benefits: ['Benefit1'],
+        targetAudience: ['Audience1'],
+        prerequisites: ['Prereq1'],
+        deliverables: [], // Empty array
+        duration: { min: 8, max: 16, unit: 'weeks' },
+        pricing: { model: 'fixed', amount: 50000, currency: 'USD' },
+        status: 'active',
+        tags: ['tag1']
+      };
+
+      const event = createAPIGatewayEvent('POST', '/packaged-offerings', JSON.stringify(invalidRequest));
+      const result = await handler(event, mockContext);
+
+      expect([400, 500]).toContain(result.statusCode);
+      const body = JSON.parse(result.body);
+      expect(body.error).toBeDefined();
+    });
+
+    it('should validate arrays are non-empty - benefits', async () => {
+      const invalidRequest = {
+        name: 'Valid Name',
+        description: 'Valid description that is long enough',
+        category: 'Valid category',
+        services: ['Service1'],
+        features: ['Feature1'],
+        benefits: [], // Empty array
+        targetAudience: ['Audience1'],
+        prerequisites: ['Prereq1'],
+        deliverables: ['Deliverable1'],
+        duration: { min: 8, max: 16, unit: 'weeks' },
+        pricing: { model: 'fixed', amount: 50000, currency: 'USD' },
+        status: 'active',
+        tags: ['tag1']
+      };
+
+      const event = createAPIGatewayEvent('POST', '/packaged-offerings', JSON.stringify(invalidRequest));
+      const result = await handler(event, mockContext);
+
+      expect([400, 500]).toContain(result.statusCode);
+      const body = JSON.parse(result.body);
+      expect(body.error).toBeDefined();
+    });
+
+    it('should validate arrays are non-empty - features', async () => {
+      const invalidRequest = {
+        name: 'Valid Name',
+        description: 'Valid description that is long enough',
+        category: 'Valid category',
+        services: ['Service1'],
+        features: [], // Empty array
+        benefits: ['Benefit1'],
+        targetAudience: ['Audience1'],
+        prerequisites: ['Prereq1'],
+        deliverables: ['Deliverable1'],
+        duration: { min: 8, max: 16, unit: 'weeks' },
+        pricing: { model: 'fixed', amount: 50000, currency: 'USD' },
+        status: 'active',
+        tags: ['tag1']
+      };
+
+      const event = createAPIGatewayEvent('POST', '/packaged-offerings', JSON.stringify(invalidRequest));
+      const result = await handler(event, mockContext);
+
+      expect([400, 500]).toContain(result.statusCode);
+      const body = JSON.parse(result.body);
+      expect(body.error).toBeDefined();
+    });
+
+    it('should validate prerequisites is an array', async () => {
+      const invalidRequest = {
+        name: 'Valid Name',
+        description: 'Valid description that is long enough',
+        category: 'Valid category',
+        services: ['Service1'],
+        features: ['Feature1'],
+        benefits: ['Benefit1'],
+        targetAudience: ['Audience1'],
+        prerequisites: 'not an array', // Invalid type
+        deliverables: ['Deliverable1'],
+        duration: { min: 8, max: 16, unit: 'weeks' },
+        pricing: { model: 'fixed', amount: 50000, currency: 'USD' },
+        status: 'active',
+        tags: ['tag1']
+      };
+
+      const event = createAPIGatewayEvent('POST', '/packaged-offerings', JSON.stringify(invalidRequest));
+      const result = await handler(event, mockContext);
+
+      expect([400, 500]).toContain(result.statusCode);
+      const body = JSON.parse(result.body);
+      expect(body.error).toBeDefined();
+    });
+
+    it('should validate tags is an array', async () => {
+      const invalidRequest = {
+        name: 'Valid Name',
+        description: 'Valid description that is long enough',
+        category: 'Valid category',
+        services: ['Service1'],
+        features: ['Feature1'],
+        benefits: ['Benefit1'],
+        targetAudience: ['Audience1'],
+        prerequisites: ['Prereq1'],
+        deliverables: ['Deliverable1'],
+        duration: { min: 8, max: 16, unit: 'weeks' },
+        pricing: { model: 'fixed', amount: 50000, currency: 'USD' },
+        status: 'active',
+        tags: 'not an array' // Invalid type
       };
 
       const event = createAPIGatewayEvent('POST', '/packaged-offerings', JSON.stringify(invalidRequest));
