@@ -168,11 +168,14 @@ describe('SourceDataService - Comprehensive Tests', () => {
     // Set environment variables
     process.env.SOLUTION_MATRIX_TABLE_NAME = 'test-solution-matrix-table';
     process.env.CVP_TABLE_NAME = 'test-cvp-table';
+    process.env.BUSINESS_PLAN_TABLE_NAME = 'test-business-plan-table';
+    process.env.SWOT_TABLE_NAME = 'test-swot-table';
+    process.env.ENTERPRISE_TABLE_NAME = 'test-enterprise-table';
     
     service = new SourceDataService();
     
-    // Replace the send method with our mock (comme dans les tests CVP et Working Backwards)
-    (service as any).dynamoDb.send = mockSend;
+    // Replace the dynamoDb instance with our mock
+    (service as any).dynamoDb = mockDynamoDBDocumentClient;
   });
 
   afterEach(() => {

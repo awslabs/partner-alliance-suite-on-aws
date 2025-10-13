@@ -299,18 +299,20 @@ export class ApiStack extends cdk.Stack {
     // Lambda Function pour Narratives (avec plus de ressources pour Bedrock et génération de contenu)
     this.narrativesFunction = new lambda.Function(this, 'NarrativesFunction', {
       runtime: lambda.Runtime.NODEJS_18_X,
-      handler: 'domains/narratives/handler.handler',
+      handler: 'domains/narratives/handler-refactored.handler',
       code: lambda.Code.fromAsset(path.join(__dirname, '../dist/src')),
       functionName: 'narratives',
       environment: {
         NARRATIVES_TABLE_NAME: props.tables.narratives.tableName,
         SOLUTION_MATRIX_TABLE_NAME: props.tables.solutionMatrix.tableName,
         CVP_TABLE_NAME: props.tables.cvp.tableName,
+        BUSINESS_PLANS_TABLE_NAME: props.tables.businessPlans.tableName,
+        SWOT_TABLE_NAME: props.tables.swot.tableName,
         NODE_ENV: 'production',
       },
       timeout: cdk.Duration.seconds(120), // Augmenté pour les appels Bedrock
       memorySize: 1024, // Augmenté pour le traitement de contenu
-      description: 'Narratives domain handler with Amazon Bedrock integration',
+      description: 'Narratives domain handler with Amazon Bedrock integration (Refactored)',
     });
 
     // Lambda Function pour Business Plans

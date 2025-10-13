@@ -14,7 +14,7 @@ const mockBedrockRuntimeClient = {
 } as unknown as BedrockRuntimeClient;
 
 // Mock BedrockRuntimeClient constructor
-(BedrockRuntimeClient as jest.MockedClass<typeof BedrockRuntimeClient>).mockImplementation(() => mockBedrockRuntimeClient);
+vi.mocked(BedrockRuntimeClient).mockImplementation(() => mockBedrockRuntimeClient);
 
 // Mock responses for different models
 const mockClaude3Response = {
@@ -61,7 +61,12 @@ describe('BedrockService - Comprehensive Tests', () => {
     process.env.BEDROCK_TOP_P = '0.8';
     process.env.NODE_ENV = 'test';
     
+    // Configure default mock response for Claude 3
+    mockSend.mockResolvedValue(mockClaude3Response);
+    
     service = new BedrockService();
+    // Replace the client with our mock
+    (service as any).client = mockBedrockRuntimeClient;
   });
 
   afterEach(() => {
@@ -268,6 +273,7 @@ describe('BedrockService - Comprehensive Tests', () => {
         // Set high max tokens in environment
         process.env.BEDROCK_MAX_TOKENS = '10000';
         const newService = new BedrockService();
+        (newService as any).client = mockBedrockRuntimeClient;
         
         const prompt = 'Generate text';
         const result = await newService.generateText(prompt);
@@ -295,6 +301,7 @@ describe('BedrockService - Comprehensive Tests', () => {
         // Set high max tokens in environment
         process.env.BEDROCK_MAX_TOKENS = '10000';
         const newService = new BedrockService();
+        (newService as any).client = mockBedrockRuntimeClient;
         
         const prompt = 'Generate text';
         const modelId = 'amazon.titan-text-premier-v1:0';
@@ -323,6 +330,7 @@ describe('BedrockService - Comprehensive Tests', () => {
         // Set high max tokens in environment
         process.env.BEDROCK_MAX_TOKENS = '10000';
         const newService = new BedrockService();
+        (newService as any).client = mockBedrockRuntimeClient;
         
         const prompt = 'Generate text';
         const modelId = 'meta.llama3-70b-instruct-v1:0';
@@ -434,6 +442,7 @@ describe('BedrockService - Comprehensive Tests', () => {
         process.env.BEDROCK_TEMPERATURE = '0.7';
         process.env.BEDROCK_TOP_P = '0.9';
         const newService = new BedrockService();
+        (newService as any).client = mockBedrockRuntimeClient;
         
         const prompt = 'Generate text';
         const result = await newService.generateText(prompt);
@@ -451,6 +460,7 @@ describe('BedrockService - Comprehensive Tests', () => {
         
         // Should not throw during construction
         const newService = new BedrockService();
+        (newService as any).client = mockBedrockRuntimeClient;
         expect(newService).toBeDefined();
         
         // Should still work with fallback values
