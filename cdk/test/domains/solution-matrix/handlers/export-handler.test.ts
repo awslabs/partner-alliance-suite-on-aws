@@ -1,11 +1,9 @@
-/// <reference types="jest" />
-
 import { APIGatewayProxyEvent } from 'aws-lambda';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { exportHandler } from '../../../../src/domains/solution-matrix/handlers/export-handler';
 import { ExportRequest, MatrixExportData, RoadmapExportData } from '../../../../src/domains/solution-matrix/types/export.types';
 
 // Mock du MatrixPptxService
-import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
 
 const mockGeneratePptx = vi.fn();
 vi.mock('../../../../src/domains/solution-matrix/services/matrix-pptx.service', () => ({
@@ -133,13 +131,11 @@ const mockRoadmapData: RoadmapExportData = {
 describe('Solution Matrix Export Handler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Reset mock to return a default buffer
+    mockGeneratePptx.mockResolvedValue(Buffer.from('default-mock-pptx-content'));
     // Mock console methods to avoid logs during tests
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe('exportHandler', () => {
