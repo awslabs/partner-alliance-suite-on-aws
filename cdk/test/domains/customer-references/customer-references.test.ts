@@ -325,7 +325,7 @@ describe('Customer References Handler', () => {
 
     it('should validate maximum 100 IDs', async () => {
       const manyIds = Array.from({ length: 101 }, (_, i) => `id-${i}`);
-      
+
       const event = createAPIGatewayEvent(
         'POST',
         '/customer-references/batch',
@@ -652,6 +652,656 @@ describe('Customer References Handler', () => {
       expect(result.statusCode).toBe(500);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
+    });
+  });
+
+  describe('Branch Coverage - Additional Tests', () => {
+    describe('sanitizeForDynamoDB edge cases', () => {
+      it('should handle empty arrays in services', async () => {
+        const referenceWithEmptyItems = {
+          clientName: 'Test Client',
+          projectName: 'Test Project',
+          description: 'Test Description for validation',
+          industry: 'Technology',
+          region: 'US',
+          services: ['EC2', '', 'S3'], // Empty string in array
+          outcomes: ['Cost reduction'],
+          status: 'active',
+          isPublic: true,
+          tags: ['test', '', 'valid'], // Empty strings
+        };
+
+        mockRepository.put.mockResolvedValue(undefined);
+
+        const event = createAPIGatewayEvent(
+          'POST',
+          '/customer-references',
+          JSON.stringify(referenceWithEmptyItems)
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(201);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(true);
+      });
+
+      it('should handle nested objects with empty strings', async () => {
+        const referenceWithContact = {
+          clientName: 'Test Client',
+          projectName: 'Test Project',
+          description: 'Test Description for validation',
+          industry: 'Technology',
+          region: 'US',
+          services: ['EC2', 'S3'],
+          outcomes: ['Cost reduction'],
+          status: 'active',
+          isPublic: true,
+          tags: ['test'],
+          contactPerson: {
+            name: 'John Doe',
+            email: 'john@example.com',
+            phone: '', // Empty string
+            role: 'Manager'
+          }
+        };
+
+        mockRepository.put.mockResolvedValue(undefined);
+
+        const event = createAPIGatewayEvent(
+          'POST',
+          '/customer-references',
+          JSON.stringify(referenceWithContact)
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(201);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(true);
+      });
+    });
+
+    describe('GET /customer-references - search branches', () => {
+      it('should search in projectName field', async () => {
+        const mockReferences = [
+          { ...mockReference, clientName: 'Company A', projectName: 'Migration Project' },
+          { ...mockReference, id: '2', clientName: 'Company B', projectName: 'Setup Project' }
+        ];
+
+        mockRepository.scan.mockResolvedValue({ items: mockReferences });
+
+        const event = createAPIGatewayEvent(
+          'GET',
+          '/customer-references',
+          undefined,
+          undefined,
+          { search: 'migration' }
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(200);
+        const body = JSON.parse(result.body);
+        expect(body.data).toHaveLength(1);
+        expect(body.data[0].projectName).toBe('Migration Project');
+      });
+
+      it('should search in description field', async () => {
+        const mockReferences = [
+          { ...mockReference, description: 'Cloud migration with AWS services' },
+          { ...mockReference, id: '2', description: 'On-premise setup' }
+        ];
+
+        mockRepository.scan.mockResolvedValue({ items: mockReferences });
+
+        const event = createAPIGatewayEvent(
+          'GET',
+          '/customer-references',
+          undefined,
+          undefined,
+          { search: 'cloud' }
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(200);
+        const body = JSON.parse(result.body);
+        expect(body.data).toHaveLength(1);
+        expect(body.data[0].description).toContain('Cloud');
+      });
+    });
+
+    describe('GET /customer-references/stats - industry grouping', () => {
+      it('should handle references without industry field', async () => {
+        const mockReferences = [
+          { ...mockReference, industry: 'Technology' },
+          { ...mockReference, id: '2', industry: undefined } // Missing industry
+        ];
+
+        mockRepository.scan.mockResolvedValue({ items: mockReferences });
+
+        const event = createAPIGatewayEvent('GET', '/customer-references/stats');
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(200);
+        const body = JSON.parse(result.body);
+        expect(body.data.byIndustry.Unknown).toBe(1);
+        expect(body.data.byIndustry.Technology).toBe(1);
+      });
+
+      it('should handle references without status field', async () => {
+        const mockReferences = [
+          { ...mockReference, status: 'active' },
+          { ...mockReference, id: '2', status: undefined } // Missing status
+        ];
+
+        mockRepository.scan.mockResolvedValue({ items: mockReferences });
+
+        const event = createAPIGatewayEvent('GET', '/customer-references/stats');
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(200);
+        const body = JSON.parse(result.body);
+        expect(body.data.byStatus.unknown).toBe(1);
+        expect(body.data.byStatus.active).toBe(1);
+      });
+    });
+
+    describe('POST /customer-references - validation branches', () => {
+      it('should validate services array is not empty', async () => {
+        const invalidReference = {
+          clientName: 'Test Client',
+          projectName: 'Test Project',
+          description: 'Test Description for validation',
+          industry: 'Technology',
+          region: 'US',
+          services: [], // Empty array
+          outcomes: ['Cost reduction'],
+          status: 'active',
+          isPublic: true,
+          tags: ['test']
+        };
+
+        const event = createAPIGatewayEvent(
+          'POST',
+          '/customer-references',
+          JSON.stringify(invalidReference)
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(400);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(false);
+        expect(body.error.message).toContain('Services must be a non-empty array');
+      });
+
+      it('should validate outcomes array is not empty', async () => {
+        const invalidReference = {
+          clientName: 'Test Client',
+          projectName: 'Test Project',
+          description: 'Test Description for validation',
+          industry: 'Technology',
+          region: 'US',
+          services: ['EC2', 'S3'],
+          outcomes: [], // Empty array
+          status: 'active',
+          isPublic: true,
+          tags: ['test']
+        };
+
+        const event = createAPIGatewayEvent(
+          'POST',
+          '/customer-references',
+          JSON.stringify(invalidReference)
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(400);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(false);
+        expect(body.error.message).toContain('Outcomes must be a non-empty array');
+      });
+
+      it('should validate tags is an array', async () => {
+        const invalidReference = {
+          clientName: 'Test Client',
+          projectName: 'Test Project',
+          description: 'Test Description for validation',
+          industry: 'Technology',
+          region: 'US',
+          services: ['EC2', 'S3'],
+          outcomes: ['Cost reduction'],
+          status: 'active',
+          isPublic: true,
+          tags: 'not-an-array' // Invalid type
+        };
+
+        const event = createAPIGatewayEvent(
+          'POST',
+          '/customer-references',
+          JSON.stringify(invalidReference)
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(400);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(false);
+      });
+
+      it('should validate publishedDate format', async () => {
+        const invalidReference = {
+          clientName: 'Test Client',
+          projectName: 'Test Project',
+          description: 'Test Description for validation',
+          industry: 'Technology',
+          region: 'US',
+          services: ['EC2', 'S3'],
+          outcomes: ['Cost reduction'],
+          status: 'active',
+          isPublic: true,
+          tags: ['test'],
+          publishedDate: 'invalid-date'
+        };
+
+        const event = createAPIGatewayEvent(
+          'POST',
+          '/customer-references',
+          JSON.stringify(invalidReference)
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(400);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(false);
+        expect(body.error.message).toContain('Invalid published date format');
+      });
+
+      it('should accept valid publishedDate', async () => {
+        const validReference = {
+          clientName: 'Test Client',
+          projectName: 'Test Project',
+          description: 'Test Description for validation',
+          industry: 'Technology',
+          region: 'US',
+          services: ['EC2', 'S3'],
+          outcomes: ['Cost reduction'],
+          status: 'active',
+          isPublic: true,
+          tags: ['test'],
+          publishedDate: '2024-01-01'
+        };
+
+        mockRepository.put.mockResolvedValue(undefined);
+
+        const event = createAPIGatewayEvent(
+          'POST',
+          '/customer-references',
+          JSON.stringify(validReference)
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(201);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(true);
+        expect(body.data.publishedDate).toBe('2024-01-01');
+      });
+
+      it('should validate caseStudyUrl format', async () => {
+        const invalidReference = {
+          clientName: 'Test Client',
+          projectName: 'Test Project',
+          description: 'Test Description for validation',
+          industry: 'Technology',
+          region: 'US',
+          services: ['EC2', 'S3'],
+          outcomes: ['Cost reduction'],
+          status: 'active',
+          isPublic: true,
+          tags: ['test'],
+          caseStudyUrl: 'not-a-url'
+        };
+
+        const event = createAPIGatewayEvent(
+          'POST',
+          '/customer-references',
+          JSON.stringify(invalidReference)
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(500);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(false);
+      });
+    });
+
+    describe('PUT /customer-references/{id} - validation branches', () => {
+      it('should validate clientName length on update', async () => {
+        mockRepository.get.mockResolvedValue(mockReference);
+
+        const updateData = {
+          clientName: 'A' // Too short
+        };
+
+        const event = createAPIGatewayEvent(
+          'PUT',
+          '/customer-references/1',
+          JSON.stringify(updateData),
+          { id: '1' }
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(500);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(false);
+      });
+
+      it('should validate projectName length on update', async () => {
+        mockRepository.get.mockResolvedValue(mockReference);
+
+        const updateData = {
+          projectName: 'A' // Too short
+        };
+
+        const event = createAPIGatewayEvent(
+          'PUT',
+          '/customer-references/1',
+          JSON.stringify(updateData),
+          { id: '1' }
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(500);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(false);
+      });
+
+      it('should validate description length on update', async () => {
+        mockRepository.get.mockResolvedValue(mockReference);
+
+        const updateData = {
+          description: 'Short' // Too short
+        };
+
+        const event = createAPIGatewayEvent(
+          'PUT',
+          '/customer-references/1',
+          JSON.stringify(updateData),
+          { id: '1' }
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(500);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(false);
+      });
+
+      it('should validate caseStudyUrl on update', async () => {
+        mockRepository.get.mockResolvedValue(mockReference);
+
+        const updateData = {
+          caseStudyUrl: 'invalid-url'
+        };
+
+        const event = createAPIGatewayEvent(
+          'PUT',
+          '/customer-references/1',
+          JSON.stringify(updateData),
+          { id: '1' }
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(500);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(false);
+      });
+
+      it('should validate contactPerson on update', async () => {
+        mockRepository.get.mockResolvedValue(mockReference);
+
+        const updateData = {
+          contactPerson: {
+            name: 'John Doe',
+            email: 'invalid-email', // Invalid email
+            role: 'Manager'
+          }
+        };
+
+        const event = createAPIGatewayEvent(
+          'PUT',
+          '/customer-references/1',
+          JSON.stringify(updateData),
+          { id: '1' }
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(500);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(false);
+      });
+
+      it('should validate status on update', async () => {
+        mockRepository.get.mockResolvedValue(mockReference);
+
+        const updateData = {
+          status: 'invalid-status'
+        };
+
+        const event = createAPIGatewayEvent(
+          'PUT',
+          '/customer-references/1',
+          JSON.stringify(updateData),
+          { id: '1' }
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(500);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(false);
+      });
+
+      it('should validate publishedDate on update', async () => {
+        mockRepository.get.mockResolvedValue(mockReference);
+
+        const updateData = {
+          publishedDate: 'invalid-date'
+        };
+
+        const event = createAPIGatewayEvent(
+          'PUT',
+          '/customer-references/1',
+          JSON.stringify(updateData),
+          { id: '1' }
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(500);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(false);
+      });
+
+      it('should accept valid updates with all optional fields', async () => {
+        mockRepository.get.mockResolvedValue(mockReference);
+        mockRepository.put.mockResolvedValue(undefined);
+
+        const updateData = {
+          clientName: 'Updated Client Name',
+          projectName: 'Updated Project Name',
+          description: 'Updated description with enough length',
+          status: 'inactive',
+          publishedDate: '2024-06-01',
+          logoUrl: 'https://example.com/logo.png',
+          caseStudyUrl: 'https://example.com/case-study',
+          contactPerson: {
+            name: 'Jane Doe',
+            email: 'jane@example.com',
+            role: 'Director'
+          }
+        };
+
+        const event = createAPIGatewayEvent(
+          'PUT',
+          '/customer-references/1',
+          JSON.stringify(updateData),
+          { id: '1' }
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(200);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(true);
+        expect(body.data.clientName).toBe('Updated Client Name');
+        expect(body.data.status).toBe('inactive');
+      });
+    });
+
+    describe('Direct Lambda invocation (non-API Gateway)', () => {
+      it('should handle direct Lambda test event without httpMethod', async () => {
+        const directEvent = {
+          test: 'direct-invocation'
+        } as any;
+
+        const result = await handler(directEvent, mockContext);
+
+        expect(result.statusCode).toBe(200);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(true);
+        expect(body.data.message).toContain('Customer References Lambda function is working correctly');
+        expect(body.data.functionName).toBe('customer-references');
+      });
+    });
+
+    describe('GET /customer-references/{id} - production mode', () => {
+      it('should use scan in production mode', async () => {
+        // Temporarily set to production mode
+        const originalEnv = process.env.NODE_ENV;
+        process.env.NODE_ENV = 'production';
+
+        mockRepository.scan.mockResolvedValue({
+          items: [mockReference]
+        });
+
+        const event = createAPIGatewayEvent(
+          'GET',
+          '/customer-references/1',
+          undefined,
+          { id: '1' }
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(200);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(true);
+        expect(body.data.id).toBe('1');
+        expect(mockRepository.scan).toHaveBeenCalled();
+
+        // Restore original env
+        process.env.NODE_ENV = originalEnv;
+      });
+
+      it('should return error when not found in production mode', async () => {
+        const originalEnv = process.env.NODE_ENV;
+        process.env.NODE_ENV = 'production';
+
+        mockRepository.scan.mockResolvedValue({
+          items: [] // No items found
+        });
+
+        const event = createAPIGatewayEvent(
+          'GET',
+          '/customer-references/999',
+          undefined,
+          { id: '999' }
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(500);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(false);
+
+        process.env.NODE_ENV = originalEnv;
+      });
+    });
+
+    describe('PUT /customer-references/{id} - production mode', () => {
+      it('should use scan in production mode for update', async () => {
+        const originalEnv = process.env.NODE_ENV;
+        process.env.NODE_ENV = 'production';
+
+        mockRepository.scan.mockResolvedValue({
+          items: [mockReference]
+        });
+        mockRepository.put.mockResolvedValue(undefined);
+
+        const updateData = {
+          clientName: 'Updated Client'
+        };
+
+        const event = createAPIGatewayEvent(
+          'PUT',
+          '/customer-references/1',
+          JSON.stringify(updateData),
+          { id: '1' }
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(200);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(true);
+        expect(mockRepository.scan).toHaveBeenCalled();
+
+        process.env.NODE_ENV = originalEnv;
+      });
+    });
+
+    describe('DELETE /customer-references/{id} - production mode', () => {
+      it('should use createdAt in production mode for delete', async () => {
+        const originalEnv = process.env.NODE_ENV;
+        process.env.NODE_ENV = 'production';
+
+        mockRepository.scan.mockResolvedValue({
+          items: [mockReference]
+        });
+        mockRepository.delete.mockResolvedValue(undefined);
+
+        const event = createAPIGatewayEvent(
+          'DELETE',
+          '/customer-references/1',
+          undefined,
+          { id: '1' }
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(204);
+        expect(mockRepository.delete).toHaveBeenCalledWith('1', mockReference.createdAt);
+
+        process.env.NODE_ENV = originalEnv;
+      });
+    });
+
+    describe('Routing edge cases', () => {
+      it('should return method not allowed for PUT without id', async () => {
+        const event = createAPIGatewayEvent(
+          'PUT',
+          '/customer-references',
+          JSON.stringify({ clientName: 'Test' })
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(405);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(false);
+        expect(body.error.code).toBe('METHOD_NOT_ALLOWED');
+      });
+
+      it('should return method not allowed for DELETE without id', async () => {
+        const event = createAPIGatewayEvent(
+          'DELETE',
+          '/customer-references'
+        );
+        const result = await handler(event, mockContext);
+
+        expect(result.statusCode).toBe(405);
+        const body = JSON.parse(result.body);
+        expect(body.success).toBe(false);
+        expect(body.error.code).toBe('METHOD_NOT_ALLOWED');
+      });
     });
   });
 });
