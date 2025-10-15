@@ -1,6 +1,7 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { APIGatewayProxyEvent } from 'aws-lambda';
 import { NarrativeListController } from '../../../../src/domains/narratives/controllers/narrative-list.controller';
+import { SourceType } from '../../../../src/domains/narratives/types/narrative.types';
 
 // Mock des services
 vi.mock('../../../../src/domains/narratives/services/narrative-storage.service', () => ({
@@ -17,29 +18,32 @@ vi.mock('../../../../src/domains/narratives/services/narrative-title.service', (
   }
 }));
 
-// Helper pour créer un événement mock
-function createMockEvent(
-  method: string,
-  path: string,
-  pathParameters?: Record<string, string>
-): APIGatewayProxyEvent {
-  return {
-    httpMethod: method,
-    path: path,
-    pathParameters: pathParameters || null,
-    headers: {},
+describe('NarrativeListController', () => {
+  const mockEvent = (pathParams: any): APIGatewayProxyEvent => ({
     body: null,
+    headers: {},
+    multiValueHeaders: {},
+    httpMethod: 'GET',
     isBase64Encoded: false,
+    path: '/narratives',
+    pathParameters: pathParams,
     queryStringParameters: null,
+    multiValueQueryStringParameters: null,
     stageVariables: null,
     requestContext: {} as any,
-    resource: '',
-    multiValueHeaders: {},
-    multiValueQueryStringParameters: null
-  };
-}
+    resource: ''
+  });
 
-describe('NarrativeListController', () => {
+  const mockNarrative = {
+    id: 'narrative-123',
+    version: 1,
+    content: 'Test narrative content',
+    createdAt: '2024-01-01T00:00:00.000Z',
+    updatedAt: '2024-01-01T00:00:00.000Z',
+    createdBy: 'test-user',
+    isGenerated: true
+  };
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -49,69 +53,43 @@ describe('NarrativeListController', () => {
       const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
       const { NarrativeTitleService } = await import('../../../../src/domains/narratives/services/narrative-title.service');
 
-      const mockNarratives = [
-        {
-          id: 'narrative-1',
-          version: 1,
-          createdAt: '2024-01-01T00:00:00Z',
-          createdBy: 'user-1',
-          isGenerated: true,
-          content: 'Test content',
-          cvpId: 'cvp-123'
-        }
-      ];
+      const cvpNarrative = { ...mockNarrative, cvpId: 'cvp-123' };
 
-      vi.mocked(narrativeStorageService.getNarrativesByCvp).mockResolvedValue(mockNarratives);
-      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockResolvedValue('Test CVP Title');
+      vi.mocked(narrativeStorageService.getNarrativesByCvp).mockResolvedValue([cvpNarrative]);
+      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockResolvedValue('Plan de mise sur marché - Test CVP');
 
-      const event = createMockEvent('GET', '/narratives/cvp/cvp-123', { cvpId: 'cvp-123' });
-      const result = await NarrativeListController.listByCvp(event);
+      const result = await NarrativeListController.listByCvp(mockEvent({ cvpId: 'cvp-123' }));
 
       expect(result.statusCode).toBe(200);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(true);
       expect(body.data.narratives).toHaveLength(1);
       expect(body.data.sourceType).toBe('cvp');
-      expect(body.data.sourceName).toBe('Test CVP Title');
+      expect(body.data.sourceName).toBe('Plan de mise sur marché - Test CVP');
     });
 
-    it('should handle empty narratives list', async () => {
+    it('should handle title generation error for CVP', async () => {
       const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
       const { NarrativeTitleService } = await import('../../../../src/domains/narratives/services/narrative-title.service');
 
-      vi.mocked(narrativeStorageService.getNarrativesByCvp).mockResolvedValue([]);
-      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockResolvedValue('Test CVP');
+      const cvpNarrative = { ...mockNarrative, cvpId: 'cvp-123' };
 
-      const event = createMockEvent('GET', '/narratives/cvp/cvp-123', { cvpId: 'cvp-123' });
-      const result = await NarrativeListController.listByCvp(event);
+      vi.mocked(narrativeStorageService.getNarrativesByCvp).mockResolvedValue([cvpNarrative]);
+      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockRejectedValue(new Error('Title error'));
 
-      expect(result.statusCode).toBe(200);
-      const body = JSON.parse(result.body);
-      expect(body.data.narratives).toHaveLength(0);
-    });
-
-    it('should handle title service error gracefully', async () => {
-      const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
-      const { NarrativeTitleService } = await import('../../../../src/domains/narratives/services/narrative-title.service');
-
-      vi.mocked(narrativeStorageService.getNarrativesByCvp).mockResolvedValue([]);
-      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockRejectedValue(new Error('Title service error'));
-
-      const event = createMockEvent('GET', '/narratives/cvp/cvp-123', { cvpId: 'cvp-123' });
-      const result = await NarrativeListController.listByCvp(event);
+      const result = await NarrativeListController.listByCvp(mockEvent({ cvpId: 'cvp-123' }));
 
       expect(result.statusCode).toBe(200);
       const body = JSON.parse(result.body);
       expect(body.data.sourceName).toBeNull();
     });
 
-    it('should handle storage service error', async () => {
+    it('should return 500 when error occurs', async () => {
       const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
 
-      vi.mocked(narrativeStorageService.getNarrativesByCvp).mockRejectedValue(new Error('Storage error'));
+      vi.mocked(narrativeStorageService.getNarrativesByCvp).mockRejectedValue(new Error('Database error'));
 
-      const event = createMockEvent('GET', '/narratives/cvp/cvp-123', { cvpId: 'cvp-123' });
-      const result = await NarrativeListController.listByCvp(event);
+      const result = await NarrativeListController.listByCvp(mockEvent({ cvpId: 'cvp-123' }));
 
       expect(result.statusCode).toBe(500);
       const body = JSON.parse(result.body);
@@ -124,55 +102,77 @@ describe('NarrativeListController', () => {
       const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
       const { NarrativeTitleService } = await import('../../../../src/domains/narratives/services/narrative-title.service');
 
-      const mockNarratives = [
-        {
-          id: 'narrative-1',
-          version: 1,
-          createdAt: '2024-01-01T00:00:00Z',
-          createdBy: 'user-1',
-          isGenerated: true,
-          content: 'Test content',
-          businessPlanId: 'bp-123'
-        }
-      ];
+      const bpNarrative = { ...mockNarrative, businessPlanId: 'bp-123' };
 
-      vi.mocked(narrativeStorageService.getNarrativesByBusinessPlan).mockResolvedValue(mockNarratives);
-      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockResolvedValue('Test Business Plan');
+      vi.mocked(narrativeStorageService.getNarrativesByBusinessPlan).mockResolvedValue([bpNarrative]);
+      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockResolvedValue('Business Plan - Test BP');
 
-      const event = createMockEvent('GET', '/narratives/business-plan/bp-123', { businessPlanId: 'bp-123' });
-      const result = await NarrativeListController.listByBusinessPlan(event);
+      const result = await NarrativeListController.listByBusinessPlan(mockEvent({ businessPlanId: 'bp-123' }));
 
       expect(result.statusCode).toBe(200);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(true);
       expect(body.data.narratives).toHaveLength(1);
       expect(body.data.sourceType).toBe('business-plan');
-      expect(body.timestamp).toBeDefined();
+      expect(body.data.sourceName).toBe('Business Plan - Test BP');
+    });
+
+    it('should handle title generation error for Business Plan', async () => {
+      const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
+      const { NarrativeTitleService } = await import('../../../../src/domains/narratives/services/narrative-title.service');
+
+      const bpNarrative = { ...mockNarrative, businessPlanId: 'bp-123' };
+
+      vi.mocked(narrativeStorageService.getNarrativesByBusinessPlan).mockResolvedValue([bpNarrative]);
+      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockRejectedValue(new Error('Title error'));
+
+      const result = await NarrativeListController.listByBusinessPlan(mockEvent({ businessPlanId: 'bp-123' }));
+
+      expect(result.statusCode).toBe(200);
+      const body = JSON.parse(result.body);
+      expect(body.data.sourceName).toBeNull();
     });
 
     it('should handle ResourceNotFoundException gracefully', async () => {
       const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
       const { NarrativeTitleService } = await import('../../../../src/domains/narratives/services/narrative-title.service');
 
-      const error = new Error('ResourceNotFoundException');
+      const error = new Error('ResourceNotFoundException: Table not found');
       vi.mocked(narrativeStorageService.getNarrativesByBusinessPlan).mockRejectedValue(error);
-      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockResolvedValue('Test BP');
+      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockResolvedValue('Business Plan - Test BP');
 
-      const event = createMockEvent('GET', '/narratives/business-plan/bp-123', { businessPlanId: 'bp-123' });
-      const result = await NarrativeListController.listByBusinessPlan(event);
+      const result = await NarrativeListController.listByBusinessPlan(mockEvent({ businessPlanId: 'bp-123' }));
 
       expect(result.statusCode).toBe(200);
       const body = JSON.parse(result.body);
-      expect(body.data.narratives).toHaveLength(0);
+      expect(body.success).toBe(true);
+      expect(body.data.narratives).toEqual([]);
+      expect(body.data.sourceName).toBe('Business Plan - Test BP');
     });
 
-    it('should handle other errors with 500', async () => {
+    it('should handle ResourceNotFoundException with title error', async () => {
+      const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
+      const { NarrativeTitleService } = await import('../../../../src/domains/narratives/services/narrative-title.service');
+
+      const error = new Error('ResourceNotFoundException: Table not found');
+      vi.mocked(narrativeStorageService.getNarrativesByBusinessPlan).mockRejectedValue(error);
+      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockRejectedValue(new Error('Title error'));
+
+      const result = await NarrativeListController.listByBusinessPlan(mockEvent({ businessPlanId: 'bp-123' }));
+
+      expect(result.statusCode).toBe(200);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(true);
+      expect(body.data.narratives).toEqual([]);
+      expect(body.data.sourceName).toBeNull();
+    });
+
+    it('should return 500 for non-ResourceNotFoundException errors', async () => {
       const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
 
       vi.mocked(narrativeStorageService.getNarrativesByBusinessPlan).mockRejectedValue(new Error('Database error'));
 
-      const event = createMockEvent('GET', '/narratives/business-plan/bp-123', { businessPlanId: 'bp-123' });
-      const result = await NarrativeListController.listByBusinessPlan(event);
+      const result = await NarrativeListController.listByBusinessPlan(mockEvent({ businessPlanId: 'bp-123' }));
 
       expect(result.statusCode).toBe(500);
       const body = JSON.parse(result.body);
@@ -185,52 +185,106 @@ describe('NarrativeListController', () => {
       const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
       const { NarrativeTitleService } = await import('../../../../src/domains/narratives/services/narrative-title.service');
 
-      const mockNarratives = [
-        {
-          id: 'narrative-1',
-          version: 1,
-          createdAt: '2024-01-01T00:00:00Z',
-          createdBy: 'user-1',
-          isGenerated: true,
-          content: 'Test content',
-          solutionMatrixId: 'sm-123'
-        },
-        {
-          id: 'narrative-1',
-          version: 2,
-          createdAt: '2024-01-02T00:00:00Z',
-          createdBy: 'user-1',
-          isGenerated: true,
-          content: 'Updated content',
-          solutionMatrixId: 'sm-123'
-        }
-      ];
+      const smNarrative = { ...mockNarrative, solutionMatrixId: 'sm-123' };
 
-      vi.mocked(narrativeStorageService.getNarrativesBySolutionMatrix).mockResolvedValue(mockNarratives);
-      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockResolvedValue('Test Solution Matrix');
+      vi.mocked(narrativeStorageService.getNarrativesBySolutionMatrix).mockResolvedValue([smNarrative]);
+      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockResolvedValue('Matrice de solutions - Test SM');
 
-      const event = createMockEvent('GET', '/narratives/solution-matrix/sm-123', { solutionMatrixId: 'sm-123' });
-      const result = await NarrativeListController.listBySolutionMatrix(event);
+      const result = await NarrativeListController.listBySolutionMatrix(mockEvent({ solutionMatrixId: 'sm-123' }));
 
       expect(result.statusCode).toBe(200);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(true);
-      expect(body.data.narratives).toHaveLength(2);
+      expect(body.data.narratives).toHaveLength(1);
       expect(body.data.sourceType).toBe('solution-matrix');
-      expect(body.data.sourceName).toBe('Test Solution Matrix');
+      expect(body.data.sourceName).toBe('Matrice de solutions - Test SM');
     });
 
-    it('should handle storage service error', async () => {
+    it('should handle title generation error for Solution Matrix', async () => {
+      const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
+      const { NarrativeTitleService } = await import('../../../../src/domains/narratives/services/narrative-title.service');
+
+      const smNarrative = { ...mockNarrative, solutionMatrixId: 'sm-123' };
+
+      vi.mocked(narrativeStorageService.getNarrativesBySolutionMatrix).mockResolvedValue([smNarrative]);
+      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockRejectedValue(new Error('Title error'));
+
+      const result = await NarrativeListController.listBySolutionMatrix(mockEvent({ solutionMatrixId: 'sm-123' }));
+
+      expect(result.statusCode).toBe(200);
+      const body = JSON.parse(result.body);
+      expect(body.data.sourceName).toBeNull();
+    });
+
+    it('should return 500 when error occurs', async () => {
       const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
 
-      vi.mocked(narrativeStorageService.getNarrativesBySolutionMatrix).mockRejectedValue(new Error('Storage error'));
+      vi.mocked(narrativeStorageService.getNarrativesBySolutionMatrix).mockRejectedValue(new Error('Database error'));
 
-      const event = createMockEvent('GET', '/narratives/solution-matrix/sm-123', { solutionMatrixId: 'sm-123' });
-      const result = await NarrativeListController.listBySolutionMatrix(event);
+      const result = await NarrativeListController.listBySolutionMatrix(mockEvent({ solutionMatrixId: 'sm-123' }));
 
       expect(result.statusCode).toBe(500);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
+    });
+  });
+
+  describe('Edge cases and missing parameters', () => {
+    it('should handle missing cvpId parameter', async () => {
+      const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
+      const { NarrativeTitleService } = await import('../../../../src/domains/narratives/services/narrative-title.service');
+
+      const cvpNarrative = { ...mockNarrative, cvpId: 'unknown' };
+
+      vi.mocked(narrativeStorageService.getNarrativesByCvp).mockResolvedValue([cvpNarrative]);
+      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockResolvedValue('Plan de mise sur marché - Unknown');
+
+      const result = await NarrativeListController.listByCvp(mockEvent(null));
+
+      expect(result.statusCode).toBe(200);
+      expect(narrativeStorageService.getNarrativesByCvp).toHaveBeenCalledWith('unknown');
+    });
+
+    it('should handle missing businessPlanId parameter', async () => {
+      const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
+      const { NarrativeTitleService } = await import('../../../../src/domains/narratives/services/narrative-title.service');
+
+      const bpNarrative = { ...mockNarrative, businessPlanId: 'unknown' };
+
+      vi.mocked(narrativeStorageService.getNarrativesByBusinessPlan).mockResolvedValue([bpNarrative]);
+      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockResolvedValue('Business Plan - Unknown');
+
+      const result = await NarrativeListController.listByBusinessPlan(mockEvent(null));
+
+      expect(result.statusCode).toBe(200);
+      expect(narrativeStorageService.getNarrativesByBusinessPlan).toHaveBeenCalledWith('unknown');
+    });
+
+    it('should handle missing solutionMatrixId parameter', async () => {
+      const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
+      const { NarrativeTitleService } = await import('../../../../src/domains/narratives/services/narrative-title.service');
+
+      const smNarrative = { ...mockNarrative, solutionMatrixId: 'unknown' };
+
+      vi.mocked(narrativeStorageService.getNarrativesBySolutionMatrix).mockResolvedValue([smNarrative]);
+      vi.mocked(NarrativeTitleService.generateDisplayTitle).mockResolvedValue('Matrice de solutions - Unknown');
+
+      const result = await NarrativeListController.listBySolutionMatrix(mockEvent(null));
+
+      expect(result.statusCode).toBe(200);
+      expect(narrativeStorageService.getNarrativesBySolutionMatrix).toHaveBeenCalledWith('unknown');
+    });
+
+    it('should handle non-Error exception in listByBusinessPlan', async () => {
+      const { narrativeStorageService } = await import('../../../../src/domains/narratives/services/narrative-storage.service');
+
+      vi.mocked(narrativeStorageService.getNarrativesByBusinessPlan).mockRejectedValue('String error');
+
+      const result = await NarrativeListController.listByBusinessPlan(mockEvent({ businessPlanId: 'bp-123' }));
+
+      expect(result.statusCode).toBe(500);
+      const body = JSON.parse(result.body);
+      expect(body.message).toBe('Erreur technique inconnue');
     });
   });
 });

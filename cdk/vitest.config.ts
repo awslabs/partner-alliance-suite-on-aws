@@ -43,7 +43,14 @@ export default defineConfig({
         '**/types/*.types.ts',
         // Exclure les fichiers de types dans les dossiers types/
         'src/domains/*/types/*.ts',
-        'src/shared/types/*.ts'
+        'src/shared/types/*.ts',
+        // Exclure TOUS les fichiers index.ts (barrel exports)
+        '**/index.ts',
+        'src/**/index.ts',
+        'lib/**/index.ts',
+        // Exclure spécifiquement les index.ts des controllers
+        'src/domains/*/controllers/index.ts',
+        'src/domains/narratives/controllers/index.ts'
       ],
       
       // ✅ Pas de seuils pour permettre la génération même avec faible couverture
