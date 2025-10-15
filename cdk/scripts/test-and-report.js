@@ -53,7 +53,82 @@ const vitest = spawn(
 );
 
 vitest.on('close', (code) => {
-  log('\nEtape 2/2: Ouverture du rapport de coverage...', 'cyan');
+  log('\nEtape 2/3: Analyse des échecs de tests...', 'cyan');
+  
+  // Analyser les échecs si le fichier JSON existe
+  const testResultsFile = path.join(REPORTS_DIR, 'test-results.json');
+  if (fs.existsSync(testResultsFile)) {
+    try {
+      const testResults = JSON.parse(fs.readFileSync(testResultsFile, 'utf8'));
+      
+      // Extraire les échecs
+      const failures = [];
+      if (testResults.testResults) {
+        testResults.testResults.forEach(fileResult => {
+          if (fileResult.assertionResults) {
+            fileResult.assertionResults.forEach(test => {
+              if (test.status === 'failed') {
+                failures.push({
+                  file: fileResult.name,
+                  testName: test.fullName || test.title,
+                  error: test.failureMessages ? test.failureMessages.join('\n') : 'Unknown error',
+                  stackTrace: []
+                });
+              }
+            });
+          }
+        });
+      }
+      
+      if (failures.length > 0) {
+        // Sauvegarder le rapport d'échecs
+        const failuresReport = {
+          timestamp: new Date().toISOString(),
+          summary: {
+            totalFailures: failures.length,
+            totalPassed: testResults.numPassedTests || 0,
+            totalTests: (testResults.numPassedTests || 0) + failures.length,
+            successRate: testResults.success ? 100 : 
+              (((testResults.numPassedTests || 0) / ((testResults.numPassedTests || 0) + failures.length)) * 100).toFixed(2),
+            failedFiles: new Set(failures.map(f => f.file)).size,
+            byFile: {},
+            errorTypes: {}
+          },
+          failures
+        };
+        
+        // Grouper par fichier
+        failures.forEach(failure => {
+          if (!failuresReport.summary.byFile[failure.file]) {
+            failuresReport.summary.byFile[failure.file] = [];
+          }
+          failuresReport.summary.byFile[failure.file].push(failure);
+        });
+        
+        const failuresFile = path.join(REPORTS_DIR, 'test-failures.json');
+        fs.writeFileSync(failuresFile, JSON.stringify(failuresReport, null, 2));
+        
+        // Générer le rapport HTML
+        try {
+          require('./generate-html-report-inline')(failuresReport, REPORTS_DIR);
+          log(`\n⚠️  ${failures.length} tests en échec détectés`, 'yellow');
+          log(`📄 Rapport JSON: ${failuresFile}`, 'cyan');
+          log(`🌐 Rapport HTML: reports/test-failures.html`, 'cyan');
+          log(`💡 Analysez avec: npm run test:analyze-failures`, 'cyan');
+        } catch (error) {
+          log(`\n⚠️  ${failures.length} tests en échec détectés`, 'yellow');
+          log(`📄 Rapport d'échecs sauvegardé: ${failuresFile}`, 'cyan');
+          log(`💡 Générez le HTML avec: npm run test:generate-html`, 'cyan');
+        }
+      } else {
+        log('\n✅ Tous les tests sont passés!', 'green');
+      }
+    } catch (error) {
+      log('\n⚠️  Impossible d\'analyser les résultats des tests', 'yellow');
+    }
+  }
+  
+  log('\nEtape 3/3: Ouverture du rapport de coverage...', 'cyan');
   
   // Vérifier si le coverage HTML existe
   if (fs.existsSync(COVERAGE_HTML)) {
@@ -61,6 +136,9 @@ vitest.on('close', (code) => {
     log('\nRapports disponibles:', 'blue');
     log('  - Coverage HTML: coverage/index.html', 'cyan');
     log('  - Rapport JSON: reports/test-results.json', 'cyan');
+    if (fs.existsSync(path.join(REPORTS_DIR, 'test-failures.json'))) {
+      log('  - Échecs de tests: reports/test-failures.json', 'cyan');
+    }
     
     // Ouvrir le rapport de coverage dans le navigateur (compatible Windows/Linux/Mac)
     log('\nOuverture du rapport dans le navigateur...', 'yellow');

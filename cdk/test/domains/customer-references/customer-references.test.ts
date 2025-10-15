@@ -700,7 +700,7 @@ describe('Customer References Handler', () => {
           contactPerson: {
             name: 'John Doe',
             email: 'john@example.com',
-            phone: '', // Empty string
+            // phone field omitted (empty strings are not allowed)
             role: 'Manager'
           }
         };
@@ -987,7 +987,7 @@ describe('Customer References Handler', () => {
         );
         const result = await handler(event, mockContext);
 
-        expect(result.statusCode).toBe(500);
+        expect(result.statusCode).toBe(400);
         const body = JSON.parse(result.body);
         expect(body.success).toBe(false);
       });
@@ -1007,7 +1007,7 @@ describe('Customer References Handler', () => {
         );
         const result = await handler(event, mockContext);
 
-        expect(result.statusCode).toBe(500);
+        expect(result.statusCode).toBe(400);
         const body = JSON.parse(result.body);
         expect(body.success).toBe(false);
       });
@@ -1027,7 +1027,7 @@ describe('Customer References Handler', () => {
         );
         const result = await handler(event, mockContext);
 
-        expect(result.statusCode).toBe(500);
+        expect(result.statusCode).toBe(400);
         const body = JSON.parse(result.body);
         expect(body.success).toBe(false);
       });
@@ -1047,7 +1047,7 @@ describe('Customer References Handler', () => {
         );
         const result = await handler(event, mockContext);
 
-        expect(result.statusCode).toBe(500);
+        expect(result.statusCode).toBe(400);
         const body = JSON.parse(result.body);
         expect(body.success).toBe(false);
       });
@@ -1071,7 +1071,7 @@ describe('Customer References Handler', () => {
         );
         const result = await handler(event, mockContext);
 
-        expect(result.statusCode).toBe(500);
+        expect(result.statusCode).toBe(400);
         const body = JSON.parse(result.body);
         expect(body.success).toBe(false);
       });

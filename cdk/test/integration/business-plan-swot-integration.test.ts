@@ -2,6 +2,7 @@ import { DynamoDBDocumentClient, PutCommand, GetCommand, QueryCommand, DeleteCom
 import { CompletionCalculatorService } from '../../src/shared/services/completion-calculator.service';
 import { NarrativeStorageService } from '../../src/domains/narratives/services/narrative-storage.service';
 import type { Narrative } from '../../src/domains/narratives/types/narrative.types';
+import { createRepository } from '../../src/shared/infrastructure/dynamodb-client';
 
 // Mock DynamoDB globally
 import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
@@ -294,18 +295,17 @@ describe('Business Plan and SWOT Integration Tests', () => {
       const storedItems: any[] = [];
 
       // Configure createRepository mock to use the same stored items
-      const { createRepository } = require('../../src/shared/infrastructure/dynamodb-client');
-      (createRepository as jest.Mock).mockReturnValue({
+      vi.mocked(createRepository).mockReturnValue({
         queryByIndex: vi.fn().mockImplementation(() => {
           const filteredItems = storedItems.filter((item: any) => item.businessPlanId === 'bp-test-123');
           return Promise.resolve(filteredItems);
         })
-      });
+      } as any);
 
       // Create completion calculator service after mock configuration
       completionCalculatorService = new CompletionCalculatorService();
 
-      mockDynamoDb.send.mockImplementation((command) => {
+      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
         if (command instanceof PutCommand) {
           const item = command.input?.Item;
           if (item && command.input?.TableName === 'TestSwotTable') {
@@ -467,17 +467,16 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       const partialSwotItems = testSwotItems.slice(0, 2); // Only strengths and weaknesses
 
       // Configure createRepository mock for this test
-      const { createRepository } = require('../../src/shared/infrastructure/dynamodb-client');
-      (createRepository as jest.Mock).mockReturnValue({
+      vi.mocked(createRepository).mockReturnValue({
         queryByIndex: vi.fn().mockImplementation(() => {
           return Promise.resolve(partialSwotItems);
         })
-      });
+      } as any);
 
       // Create completion calculator service after mock configuration
       completionCalculatorService = new CompletionCalculatorService();
 
-      mockDynamoDb.send.mockImplementation((command) => {
+      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
         if (command instanceof QueryCommand && command.input?.TableName === 'TestSwotTable') {
           const businessPlanId = command.input?.ExpressionAttributeValues?.[':businessPlanId'];
           if (businessPlanId === 'bp-test-123') {
@@ -552,7 +551,7 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       // Mock DynamoDB operations for SWOT persistence
       let storedItems: SwotItem[] = [];
 
-      mockDynamoDb.send.mockImplementation((command) => {
+      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
         if (command instanceof PutCommand) {
           const item = command.input?.Item as SwotItem;
           if (item) {
@@ -631,7 +630,7 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
 
       let storedItem: SwotItem | undefined = undefined;
 
-      mockDynamoDb.send.mockImplementation((command) => {
+      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
         if (command instanceof PutCommand) {
           storedItem = command.input?.Item as SwotItem;
           return Promise.resolve({});
@@ -680,7 +679,7 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       };
 
       // Test with complete SWOT
-      mockDynamoDb.send.mockImplementation((command) => {
+      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
         if (command instanceof QueryCommand) {
           return Promise.resolve({ Items: testSwotItems });
         } else if (command instanceof GetCommand) {
@@ -719,7 +718,7 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       expect(exportData.categorizedItems.threats).toHaveLength(1);
 
       // Test with empty SWOT
-      mockDynamoDb.send.mockImplementation((command) => {
+      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
         if (command instanceof QueryCommand) {
           return Promise.resolve({ Items: [] });
         } else if (command instanceof GetCommand) {
@@ -740,7 +739,7 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       // Testing error handling
 
       // Mock DynamoDB error
-      mockDynamoDb.send.mockImplementation(() => {
+      vi.mocked(mockDynamoDb.send).mockImplementation(() => {
         throw new Error('DynamoDB service unavailable');
       });
 
@@ -766,7 +765,7 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
     it('should handle missing Business Plan gracefully', async () => {
       // Testing missing Business Plan handling
 
-      mockDynamoDb.send.mockImplementation((command) => {
+      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
         if (command instanceof GetCommand) {
           return Promise.resolve({}); // No Item returned
         }
@@ -785,7 +784,7 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       let operationCount = 0;
       const storedItems: SwotItem[] = [];
 
-      mockDynamoDb.send.mockImplementation((command) => {
+      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
         if (command instanceof PutCommand) {
           operationCount++;
           const item = command.input?.Item as SwotItem;
@@ -838,17 +837,16 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       }
 
       // Configure createRepository mock for this test
-      const { createRepository } = require('../../src/shared/infrastructure/dynamodb-client');
-      (createRepository as jest.Mock).mockReturnValue({
+      vi.mocked(createRepository).mockReturnValue({
         queryByIndex: vi.fn().mockImplementation(() => {
           return Promise.resolve(largeSwotDataset);
         })
-      });
+      } as any);
 
       // Create completion calculator service after mock configuration
       completionCalculatorService = new CompletionCalculatorService();
 
-      mockDynamoDb.send.mockImplementation((command) => {
+      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
         if (command instanceof QueryCommand) {
           const businessPlanId = command.input?.ExpressionAttributeValues?.[':businessPlanId'];
           if (businessPlanId === 'bp-test-123') {

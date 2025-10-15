@@ -39,7 +39,7 @@ import { createRepository } from '../../../src/shared/infrastructure/dynamodb-cl
 import { SwotPptxService } from '../../../src/domains/business-plan/services/swot-pptx.service';
 
 // Configure mocks BEFORE importing the handler
-(createRepository as jest.Mock).mockImplementation((tableName: string) => {
+vi.mocked(createRepository).mockImplementation((tableName: string) => {
   if (tableName === 'business-plans-table') {
     return mockBusinessPlansRepository;
   }
@@ -54,7 +54,7 @@ const mockSwotPptxService = {
   generatePptx: vi.fn()
 };
 
-(SwotPptxService as jest.MockedClass<typeof SwotPptxService>).mockImplementation(() => mockSwotPptxService as any);
+vi.mocked(SwotPptxService).mockImplementation(() => mockSwotPptxService as any);
 
 describe('SWOT Handler - PowerPoint Export', () => {
   // Skip these tests for now as they have complex mocking issues

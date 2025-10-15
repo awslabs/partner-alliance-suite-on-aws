@@ -12,6 +12,7 @@
     "test:ui": "vitest --ui --coverage",
     "test:watch": "vitest watch",
     "test:coverage": "vitest run --coverage",
+    "test:analyze-failures": "node scripts/analyze-test-failures.js",
     "clean:commit": "node scripts/clean-for-commit.js",
     "clean:docs": "node scripts/clean-obsolete-docs.js",
     "watch": "tsc -w",

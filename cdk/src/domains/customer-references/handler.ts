@@ -3,7 +3,8 @@ import {
   CustomerReference,
   CreateCustomerReferenceRequest,
   UpdateCustomerReferenceRequest,
-  CustomerReferenceStatus
+  CustomerReferenceStatus,
+  ValidationError
 } from '../../shared/types';
 import { createRepository, dynamoDbClient } from '../../shared/infrastructure/dynamodb-client';
 import { BatchGetCommand } from '@aws-sdk/lib-dynamodb';
@@ -46,6 +47,11 @@ function sanitizeForDynamoDB(obj: any): any {
   
   if (Array.isArray(obj)) {
     return obj.filter(item => item !== null && item !== undefined && item !== '').map(sanitizeForDynamoDB);
+  }
+  
+  // Handle Date objects - return them as-is
+  if (obj instanceof Date) {
+    return obj;
   }
   
   if (typeof obj === 'object') {
@@ -92,7 +98,7 @@ function validateCustomerReference(data: CreateCustomerReferenceRequest): void {
   // Validation du status
   const validStatuses: CustomerReferenceStatus[] = ['active', 'inactive', 'pending', 'archived'];
   if (!validStatuses.includes(data.status as CustomerReferenceStatus)) {
-    throw new Error(`Invalid status. Must be one of: ${validStatuses.join(', ')}`);
+    throw new ValidationError(`Invalid status. Must be one of: ${validStatuses.join(', ')}`);
   }
 
   // Validation des longueurs
@@ -102,26 +108,26 @@ function validateCustomerReference(data: CreateCustomerReferenceRequest): void {
 
   // Validation des tableaux
   if (!Array.isArray(data.services) || data.services.length === 0) {
-    throw new Error('Services must be a non-empty array');
+    throw new ValidationError('Services must be a non-empty array');
   }
   if (!Array.isArray(data.outcomes) || data.outcomes.length === 0) {
-    throw new Error('Outcomes must be a non-empty array');
+    throw new ValidationError('Outcomes must be a non-empty array');
   }
   if (!Array.isArray(data.tags)) {
-    throw new Error('Tags must be an array');
+    throw new ValidationError('Tags must be an array');
   }
 
   // Validation des URLs
   if (data.logoUrl && !isValidUrl(data.logoUrl)) {
-    throw new Error('Invalid logo URL format');
+    throw new ValidationError('Invalid logo URL format');
   }
   if (data.caseStudyUrl && !isValidUrl(data.caseStudyUrl)) {
-    throw new Error('Invalid case study URL format');
+    throw new ValidationError('Invalid case study URL format');
   }
 
   // Validation de la date de publication
   if (data.publishedDate && !isValidISODate(data.publishedDate)) {
-    throw new Error('Invalid published date format. Use ISO date format (YYYY-MM-DD)');
+    throw new ValidationError('Invalid published date format. Use ISO date format (YYYY-MM-DD)');
   }
 
   // Validation du contact
@@ -384,10 +390,10 @@ async function updateCustomerReference(event: APIGatewayProxyEvent, context: Con
   if (data.projectName) validateStringLength(data.projectName, 2, 200, 'projectName');
   if (data.description) validateStringLength(data.description, 10, 2000, 'description');
   if (data.logoUrl && !isValidUrl(data.logoUrl)) {
-    throw new Error('Invalid logo URL format');
+    throw new ValidationError('Invalid logo URL format');
   }
   if (data.caseStudyUrl && !isValidUrl(data.caseStudyUrl)) {
-    throw new Error('Invalid case study URL format');
+    throw new ValidationError('Invalid case study URL format');
   }
   if (data.contactPerson) validateContactPerson(data.contactPerson);
   
@@ -395,7 +401,7 @@ async function updateCustomerReference(event: APIGatewayProxyEvent, context: Con
   if (data.status) {
     const validStatuses: CustomerReferenceStatus[] = ['active', 'inactive', 'pending', 'archived'];
     if (!validStatuses.includes(data.status as CustomerReferenceStatus)) {
-      throw new Error(`Invalid status. Must be one of: ${validStatuses.join(', ')}`);
+      throw new ValidationError(`Invalid status. Must be one of: ${validStatuses.join(', ')}`);
     }
   }
   
