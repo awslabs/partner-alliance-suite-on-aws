@@ -1,5 +1,12 @@
 // Configuration globale pour les tests Vitest
 
+// ⚠️ IMPORTANT: Définir les variables d'environnement AVANT tout import
+// pour qu'elles soient disponibles lors du chargement des modules
+process.env.NODE_ENV = 'test';
+process.env.AWS_REGION = process.env.AWS_REGION || 'us-east-1';
+process.env.SWOT_TABLE_NAME = process.env.SWOT_TABLE_NAME || 'test-swot-table';
+process.env.BUSINESS_PLANS_TABLE_NAME = process.env.BUSINESS_PLANS_TABLE_NAME || 'test-business-plans-table';
+
 // Importer le polyfill AWS SDK en premier
 import './aws-sdk-polyfill';
 import { beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
@@ -19,10 +26,6 @@ afterEach(() => {
 
 // Configuration AWS pour les tests
 beforeAll(() => {
-  // Variables d'environnement pour les tests
-  process.env.NODE_ENV = 'test';
-  process.env.AWS_REGION = process.env.AWS_REGION || 'us-east-1';
-  
   // Configuration pour résoudre le problème avec le module crypto
   // Assurer que les modules Node.js natifs sont disponibles
   if (!global.crypto) {
@@ -32,6 +35,8 @@ beforeAll(() => {
   console.log('🔧 Configuration des tests Vitest initialisée');
   console.log(`   AWS Region: ${process.env.AWS_REGION}`);
   console.log(`   AWS Profile: ${process.env.AWS_PROFILE || 'default'}`);
+  console.log(`   SWOT Table: ${process.env.SWOT_TABLE_NAME}`);
+  console.log(`   Business Plans Table: ${process.env.BUSINESS_PLANS_TABLE_NAME}`);
 });
 
 // Nettoyage après tous les tests

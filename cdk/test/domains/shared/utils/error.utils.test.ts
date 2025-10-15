@@ -46,14 +46,11 @@ describe('Error Utils', () => {
       const result = handleError(error, 'test-request-id');
 
       expect(result.statusCode).toBe(400);
-      expect(JSON.parse(result.body)).toMatchObject({
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: 'Invalid input',
-          details: { field: 'name' }
-        }
-      });
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error.code).toBe('VALIDATION_ERROR');
+      expect(body.error.message).toBe('Invalid input');
+      expect(body.error.details).toEqual({ field: 'name' });
     });
 
     it('should handle NotFoundError correctly', () => {
@@ -89,14 +86,11 @@ describe('Error Utils', () => {
       const result = handleError(error, 'test-request-id');
 
       expect(result.statusCode).toBe(422);
-      expect(JSON.parse(result.body)).toMatchObject({
-        success: false,
-        error: {
-          code: 'BUSINESS_LOGIC_ERROR',
-          message: 'Business rule violated',
-          details: { rule: 'max_items' }
-        }
-      });
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error.code).toBe('BUSINESS_LOGIC_ERROR');
+      expect(body.error.message).toBe('Business rule violated');
+      expect(body.error.details).toEqual({ rule: 'max_items' });
     });
 
     it('should handle ConditionalCheckFailedException', () => {

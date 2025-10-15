@@ -486,7 +486,7 @@ Pour migrer un service existant vers ces standards :
 npx ts-node test-pptx-validity.ts [fichier].pptx
 
 # Test d'un service
-npx jest [service-name].test.ts
+npx vitest run [service-name].test.ts
 
 # Génération de référence
 npx ts-node generate-[domain]-pptx.ts

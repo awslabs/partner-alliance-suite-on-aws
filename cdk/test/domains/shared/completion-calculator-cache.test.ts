@@ -14,9 +14,9 @@ vi.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
   }))
 }));
 
-// Get the mocked function
-const { createRepository } = require('../../../src/shared/infrastructure/dynamodb-client');
-const mockCreateRepository = createRepository as jest.MockedFunction<typeof createRepository>;
+// Import the mocked function
+import { createRepository } from '../../../src/shared/infrastructure/dynamodb-client';
+const mockCreateRepository = createRepository as ReturnType<typeof vi.fn>;
 
 // Create mock repositories
 const mockSwotRepository = {

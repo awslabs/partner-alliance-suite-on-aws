@@ -146,7 +146,8 @@ describe('EnterpriseRepository', () => {
 
       expect(result).toBeDefined();
       expect(result.name).toBe(createRequest.name);
-      expect(result.userId).toBe(mockUserId);
+      expect(result.createdBy).toBe(mockUserId);
+      expect(result.updatedBy).toBe(mockUserId);
       expect(mockSend).toHaveBeenCalledTimes(2);
       expect(mockSend).toHaveBeenCalledWith(expect.any(PutCommand));
     });

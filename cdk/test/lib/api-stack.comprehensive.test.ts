@@ -11,11 +11,80 @@ describe('ApiStack', () => {
 
   beforeEach(() => {
     app = new cdk.App();
+
+    // Create dependencies
+    const tempStack = new cdk.Stack(app, 'TempStack', {
+      env: { account: '123456789012', region: 'us-east-1' }
+    });
+
+    const userPool = new cdk.aws_cognito.UserPool(tempStack, 'TestUserPool', {
+      userPoolName: 'test-user-pool'
+    });
+    const userPoolClient = new cdk.aws_cognito.UserPoolClient(tempStack, 'TestUserPoolClient', {
+      userPool,
+      userPoolClientName: 'test-client'
+    });
+    const authenticatedRole = new cdk.aws_iam.Role(tempStack, 'TestAuthRole', {
+      assumedBy: new cdk.aws_iam.ServicePrincipal('lambda.amazonaws.com'),
+      roleName: 'test-auth-role'
+    });
+
+    const tables = {
+      customerReferences: new cdk.aws_dynamodb.Table(tempStack, 'CustomerReferences', {
+        partitionKey: { name: 'id', type: cdk.aws_dynamodb.AttributeType.STRING },
+        tableName: 'test-customer-references'
+      }),
+      packagedOfferings: new cdk.aws_dynamodb.Table(tempStack, 'PackagedOfferings', {
+        partitionKey: { name: 'id', type: cdk.aws_dynamodb.AttributeType.STRING },
+        tableName: 'test-packaged-offerings'
+      }),
+      apnDesignations: new cdk.aws_dynamodb.Table(tempStack, 'ApnDesignations', {
+        partitionKey: { name: 'id', type: cdk.aws_dynamodb.AttributeType.STRING },
+        tableName: 'test-apn-designations'
+      }),
+      solutionMatrix: new cdk.aws_dynamodb.Table(tempStack, 'SolutionMatrix', {
+        partitionKey: { name: 'id', type: cdk.aws_dynamodb.AttributeType.STRING },
+        tableName: 'test-solution-matrix'
+      }),
+      cvp: new cdk.aws_dynamodb.Table(tempStack, 'CVP', {
+        partitionKey: { name: 'id', type: cdk.aws_dynamodb.AttributeType.STRING },
+        tableName: 'test-cvp'
+      }),
+      workingBackwardsAnalysis: new cdk.aws_dynamodb.Table(tempStack, 'WorkingBackwardsAnalysis', {
+        partitionKey: { name: 'id', type: cdk.aws_dynamodb.AttributeType.STRING },
+        tableName: 'test-working-backwards-analysis'
+      }),
+      workingBackwardsPostIt: new cdk.aws_dynamodb.Table(tempStack, 'WorkingBackwardsPostIt', {
+        partitionKey: { name: 'id', type: cdk.aws_dynamodb.AttributeType.STRING },
+        tableName: 'test-working-backwards-postit'
+      }),
+      narratives: new cdk.aws_dynamodb.Table(tempStack, 'Narratives', {
+        partitionKey: { name: 'id', type: cdk.aws_dynamodb.AttributeType.STRING },
+        tableName: 'test-narratives'
+      }),
+      businessPlans: new cdk.aws_dynamodb.Table(tempStack, 'BusinessPlans', {
+        partitionKey: { name: 'id', type: cdk.aws_dynamodb.AttributeType.STRING },
+        tableName: 'test-business-plans'
+      }),
+      swot: new cdk.aws_dynamodb.Table(tempStack, 'Swot', {
+        partitionKey: { name: 'id', type: cdk.aws_dynamodb.AttributeType.STRING },
+        tableName: 'test-swot'
+      }),
+      enterprise: new cdk.aws_dynamodb.Table(tempStack, 'Enterprise', {
+        partitionKey: { name: 'id', type: cdk.aws_dynamodb.AttributeType.STRING },
+        tableName: 'test-enterprise'
+      })
+    };
+
     stack = new ApiStack(app, 'TestApiStack', {
       env: {
         account: '123456789012',
         region: 'us-east-1'
-      }
+      },
+      userPool,
+      userPoolClient,
+      authenticatedRole,
+      tables
     });
     template = Template.fromStack(stack);
   });
@@ -426,7 +495,7 @@ describe('ApiStack', () => {
     it('should not exceed AWS service limits', () => {
       const lambdaFunctions = template.findResources('AWS::Lambda::Function');
       const apiResources = template.findResources('AWS::ApiGateway::Resource');
-      
+
       // Basic sanity checks for resource counts
       expect(Object.keys(lambdaFunctions).length).toBeLessThan(100);
       expect(Object.keys(apiResources).length).toBeLessThan(300);
@@ -444,12 +513,12 @@ describe('ApiStack', () => {
     it('should reference database stack resources correctly', () => {
       // Check that the API stack properly references database resources
       const lambdaFunctions = template.findResources('AWS::Lambda::Function');
-      
+
       Object.values(lambdaFunctions).forEach((func: any) => {
         if (func.Properties?.Environment?.Variables) {
           // Should have table name environment variables
           const envVars = func.Properties.Environment.Variables;
-          const hasTableEnvVar = Object.keys(envVars).some(key => 
+          const hasTableEnvVar = Object.keys(envVars).some(key =>
             key.includes('TABLE_NAME') || key.includes('TABLE')
           );
           // This might not always be true for all functions, so we just check structure
@@ -461,7 +530,7 @@ describe('ApiStack', () => {
     it('should reference auth stack resources correctly', () => {
       // Check that the API stack properly references auth resources
       const methods = template.findResources('AWS::ApiGateway::Method');
-      
+
       // Should have methods configured
       expect(Object.keys(methods).length).toBeGreaterThan(0);
     });

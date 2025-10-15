@@ -273,7 +273,7 @@ npm outdated
 
 ### Scripts Utiles
 - `npm run test` - Rapport complet de tests avec couverture (CDK)
-- `npm run test:basic` - Tests Jest classiques pour développement (CDK)
+- `npm run test:watch` - Tests Vitest en mode watch pour développement (CDK)
 - `npm run console:check` - Vérification des console.log
 - `npm run check:filter -- [path]` - Vérification TypeScript ciblée
 - `npm run i18n:coverage` - Couverture des traductions

@@ -1,12 +1,27 @@
+import { beforeEach, describe, expect, it, test, vi } from 'vitest';
 import { SourceDataService } from '../../../../src/domains/narratives/services/source-data.service';
 import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
 import { SourceType } from '../../../../src/domains/narratives/types/narrative.types';
-import { mockClient } from 'aws-sdk-client-mock';
 
 // Mock DynamoDB Document Client
-import { beforeEach, describe, expect, it, test } from 'vitest';
+const mockSend = vi.fn();
 
-const ddbMock = mockClient(DynamoDBDocumentClient);
+vi.mock('@aws-sdk/lib-dynamodb', () => ({
+  DynamoDBDocumentClient: {
+    from: vi.fn(() => ({
+      send: mockSend
+    }))
+  },
+  GetCommand: vi.fn((input) => ({ input }))
+}));
+
+const ddbMock = {
+  reset: () => mockSend.mockReset(),
+  on: (command: any) => ({
+    resolves: (value: any) => mockSend.mockResolvedValue(value),
+    rejects: (error: any) => mockSend.mockRejectedValue(error)
+  })
+};
 
 describe('SourceDataService', () => {
   let service: SourceDataService;

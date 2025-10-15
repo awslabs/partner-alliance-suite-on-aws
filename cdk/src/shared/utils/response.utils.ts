@@ -67,13 +67,19 @@ export function errorResponse(
   details?: unknown,
   requestId?: string
 ): APIGatewayProxyResult {
+  const error: any = {
+    code,
+    message,
+  };
+  
+  // Only include details if it's defined
+  if (details !== undefined) {
+    error.details = details;
+  }
+  
   const response: ApiResponse<null> = {
     success: false,
-    error: {
-      code,
-      message,
-      details,
-    },
+    error,
     metadata: getMetadata(requestId),
   };
 

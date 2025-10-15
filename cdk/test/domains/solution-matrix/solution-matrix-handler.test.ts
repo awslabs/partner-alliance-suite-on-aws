@@ -9,7 +9,34 @@ const mocks = vi.hoisted(() => ({
     delete: vi.fn(),
     scan: vi.fn(),
     queryByIndex: vi.fn()
-  }
+  },
+  mockCrudHandler: {
+    listMatrices: vi.fn(),
+    getMatrix: vi.fn(),
+    getMatrixByBusinessPlan: vi.fn(),
+    createMatrix: vi.fn(),
+    updateMatrix: vi.fn(),
+    patchMatrix: vi.fn(),
+    deleteMatrix: vi.fn()
+  },
+  mockCellHandler: {
+    updateCell: vi.fn()
+  },
+  mockLinkedDataHandler: {
+    getLinkedData: vi.fn(),
+    validateLinks: vi.fn()
+  },
+  mockRoadmapHandler: {
+    getRoadmap: vi.fn(),
+    createRoadmap: vi.fn(),
+    updateRoadmap: vi.fn(),
+    deleteRoadmap: vi.fn(),
+    createWorkstream: vi.fn(),
+    createMilestone: vi.fn(),
+    createActivity: vi.fn()
+  },
+  mockExportHandler: vi.fn(),
+  mockVotingHandler: vi.fn()
 }));
 
 // Mock des modules AWS
@@ -23,10 +50,16 @@ vi.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
   }
 }));
 
-// Mock des handlers d'export
+// Mock des handlers
+vi.mock('../../../src/domains/solution-matrix/handlers/crud-handler', () => mocks.mockCrudHandler);
+vi.mock('../../../src/domains/solution-matrix/handlers/cell-handler', () => mocks.mockCellHandler);
+vi.mock('../../../src/domains/solution-matrix/handlers/linked-data-handler', () => mocks.mockLinkedDataHandler);
+vi.mock('../../../src/domains/solution-matrix/handlers/roadmap-handler', () => mocks.mockRoadmapHandler);
 vi.mock('../../../src/domains/solution-matrix/handlers/export-handler', () => ({
-  exportHandler: vi.fn(),
-  exportOptionsHandler: vi.fn()
+  exportHandler: mocks.mockExportHandler
+}));
+vi.mock('../../../src/domains/solution-matrix/handlers/voting-handler', () => ({
+  handler: mocks.mockVotingHandler
 }));
 
 // Import du handler après les mocks
@@ -125,71 +158,336 @@ describe('Solution Matrix Handler', () => {
     });
   });
 
-  describe('GET /solution-matrix', () => {
-    it('should list solution matrices', async () => {
-      const mockMatrices = [
-        {
-          id: 'matrix-1',
-          name: 'Matrix 1',
-          version: 1,
-          verticals: ['V1'],
-          horizontals: ['H1'],
-          cells: [[{ customTexts: [], linkedReferences: [], linkedOfferings: [], isEmpty: true }]],
-          status: 'draft',
-          createdAt: '2024-01-01T00:00:00Z',
-          updatedAt: '2024-01-01T00:00:00Z',
-          createdBy: 'test-user',
-          updatedBy: 'test-user'
-        }
-      ];
+  describe('Export Routes', () => {
+    it('should route to export handler for PPTX export', async () => {
+      const mockResponse = {
+        statusCode: 200,
+        body: JSON.stringify({ success: true }),
+        headers: {}
+      };
+      mocks.mockExportHandler.mockResolvedValue(mockResponse);
 
-      // Mock pour le scan qui retourne les matrices
-      mocks.mockRepository.scan.mockResolvedValue({ items: mockMatrices });
+      const event = createAPIGatewayEvent('POST', '/solution-matrix/matrix-1/export/pptx');
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockExportHandler).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+  });
+
+  describe('Voting Routes', () => {
+    it('should route to voting handler', async () => {
+      const mockResponse = {
+        statusCode: 200,
+        body: JSON.stringify({ success: true }),
+        headers: {}
+      };
+      mocks.mockVotingHandler.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent('POST', '/solution-matrix/matrix-1/vote');
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockVotingHandler).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+  });
+
+  describe('Roadmap Routes', () => {
+    it('should create milestone', async () => {
+      const mockResponse = {
+        statusCode: 201,
+        body: JSON.stringify({ success: true }),
+        headers: {}
+      };
+      mocks.mockRoadmapHandler.createMilestone.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent(
+        'POST',
+        '/solution-matrix/matrix-1/roadmap/workstreams/ws-1/milestones'
+      );
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockRoadmapHandler.createMilestone).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('should create activity', async () => {
+      const mockResponse = {
+        statusCode: 201,
+        body: JSON.stringify({ success: true }),
+        headers: {}
+      };
+      mocks.mockRoadmapHandler.createActivity.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent(
+        'POST',
+        '/solution-matrix/matrix-1/roadmap/workstreams/ws-1/activities'
+      );
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockRoadmapHandler.createActivity).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('should create workstream', async () => {
+      const mockResponse = {
+        statusCode: 201,
+        body: JSON.stringify({ success: true }),
+        headers: {}
+      };
+      mocks.mockRoadmapHandler.createWorkstream.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent(
+        'POST',
+        '/solution-matrix/matrix-1/roadmap/workstreams'
+      );
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockRoadmapHandler.createWorkstream).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('should get roadmap', async () => {
+      const mockResponse = {
+        statusCode: 200,
+        body: JSON.stringify({ success: true }),
+        headers: {}
+      };
+      mocks.mockRoadmapHandler.getRoadmap.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent('GET', '/solution-matrix/matrix-1/roadmap');
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockRoadmapHandler.getRoadmap).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('should create roadmap', async () => {
+      const mockResponse = {
+        statusCode: 201,
+        body: JSON.stringify({ success: true }),
+        headers: {}
+      };
+      mocks.mockRoadmapHandler.createRoadmap.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent('POST', '/solution-matrix/matrix-1/roadmap');
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockRoadmapHandler.createRoadmap).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('should update roadmap', async () => {
+      const mockResponse = {
+        statusCode: 200,
+        body: JSON.stringify({ success: true }),
+        headers: {}
+      };
+      mocks.mockRoadmapHandler.updateRoadmap.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent('PUT', '/solution-matrix/matrix-1/roadmap');
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockRoadmapHandler.updateRoadmap).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('should delete roadmap', async () => {
+      const mockResponse = {
+        statusCode: 204,
+        body: '',
+        headers: {}
+      };
+      mocks.mockRoadmapHandler.deleteRoadmap.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent('DELETE', '/solution-matrix/matrix-1/roadmap');
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockRoadmapHandler.deleteRoadmap).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+  });
+
+  describe('Cell Routes', () => {
+    it('should update cell', async () => {
+      const mockResponse = {
+        statusCode: 200,
+        body: JSON.stringify({ success: true }),
+        headers: {}
+      };
+      mocks.mockCellHandler.updateCell.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent('PUT', '/solution-matrix/matrix-1/cell/0/1');
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockCellHandler.updateCell).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+  });
+
+  describe('Linked Data Routes', () => {
+    it('should get linked data', async () => {
+      const mockResponse = {
+        statusCode: 200,
+        body: JSON.stringify({ success: true }),
+        headers: {}
+      };
+      mocks.mockLinkedDataHandler.getLinkedData.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent('GET', '/solution-matrix/matrix-1/linked-data');
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockLinkedDataHandler.getLinkedData).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('should validate links', async () => {
+      const mockResponse = {
+        statusCode: 200,
+        body: JSON.stringify({ success: true }),
+        headers: {}
+      };
+      mocks.mockLinkedDataHandler.validateLinks.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent('POST', '/solution-matrix/matrix-1/validate-links');
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockLinkedDataHandler.validateLinks).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+  });
+
+  describe('CRUD Routes', () => {
+    it('should list matrices', async () => {
+      const mockResponse = {
+        statusCode: 200,
+        body: JSON.stringify({ success: true, data: [] }),
+        headers: {}
+      };
+      mocks.mockCrudHandler.listMatrices.mockResolvedValue(mockResponse);
 
       const event = createAPIGatewayEvent('GET', '/solution-matrix');
       const result = await handler(event, mockContext);
 
-      expect(result.statusCode).toBe(200);
-      const body = JSON.parse(result.body);
-      expect(body.success).toBe(true);
-      expect(body.data).toHaveLength(1);
-    });
-  });
-
-  describe('POST /solution-matrix', () => {
-    it('should create a new solution matrix', async () => {
-      const createRequest = {
-        name: 'New Matrix',
-        description: 'Test description',
-        verticals: ['V1', 'V2'],
-        horizontals: ['H1', 'H2']
-      };
-
-      mocks.mockRepository.put.mockResolvedValue(undefined);
-
-      const event = createAPIGatewayEvent('POST', '/solution-matrix', JSON.stringify(createRequest));
-      const result = await handler(event, mockContext);
-
-      expect(result.statusCode).toBe(201);
-      const body = JSON.parse(result.body);
-      expect(body.success).toBe(true);
+      expect(mocks.mockCrudHandler.listMatrices).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
     });
 
-    it('should return 400 for invalid request', async () => {
-      const invalidRequest = {
-        // Missing required fields
+    it('should get matrix by business plan', async () => {
+      const mockResponse = {
+        statusCode: 200,
+        body: JSON.stringify({ success: true }),
+        headers: {}
       };
+      mocks.mockCrudHandler.getMatrixByBusinessPlan.mockResolvedValue(mockResponse);
 
-      const event = createAPIGatewayEvent('POST', '/solution-matrix', JSON.stringify(invalidRequest));
+      const event = createAPIGatewayEvent('GET', '/solution-matrix/by-business-plan/bp-1');
       const result = await handler(event, mockContext);
 
-      expect(result.statusCode).toBe(400);
+      expect(mocks.mockCrudHandler.getMatrixByBusinessPlan).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('should get matrix by id', async () => {
+      const mockResponse = {
+        statusCode: 200,
+        body: JSON.stringify({ success: true }),
+        headers: {}
+      };
+      mocks.mockCrudHandler.getMatrix.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent('GET', '/solution-matrix/matrix-1', undefined, { id: 'matrix-1' });
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockCrudHandler.getMatrix).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('should create matrix', async () => {
+      const mockResponse = {
+        statusCode: 201,
+        body: JSON.stringify({ success: true }),
+        headers: {}
+      };
+      mocks.mockCrudHandler.createMatrix.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent('POST', '/solution-matrix', JSON.stringify({ name: 'Test' }));
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockCrudHandler.createMatrix).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('should update matrix', async () => {
+      const mockResponse = {
+        statusCode: 200,
+        body: JSON.stringify({ success: true }),
+        headers: {}
+      };
+      mocks.mockCrudHandler.updateMatrix.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent('PUT', '/solution-matrix/matrix-1', JSON.stringify({ name: 'Updated' }), { id: 'matrix-1' });
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockCrudHandler.updateMatrix).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('should patch matrix', async () => {
+      const mockResponse = {
+        statusCode: 200,
+        body: JSON.stringify({ success: true }),
+        headers: {}
+      };
+      mocks.mockCrudHandler.patchMatrix.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent('PATCH', '/solution-matrix/matrix-1', JSON.stringify({ name: 'Patched' }), { id: 'matrix-1' });
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockCrudHandler.patchMatrix).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('should delete matrix', async () => {
+      const mockResponse = {
+        statusCode: 204,
+        body: '',
+        headers: {}
+      };
+      mocks.mockCrudHandler.deleteMatrix.mockResolvedValue(mockResponse);
+
+      const event = createAPIGatewayEvent('DELETE', '/solution-matrix/matrix-1', undefined, { id: 'matrix-1' });
+      const result = await handler(event, mockContext);
+
+      expect(mocks.mockCrudHandler.deleteMatrix).toHaveBeenCalledWith(event, mockContext);
+      expect(result).toEqual(mockResponse);
     });
   });
 
   describe('Method Not Allowed', () => {
-    it('should return 405 for unsupported methods', async () => {
+    it('should return 405 for unsupported PUT without id', async () => {
+      const event = createAPIGatewayEvent('PUT', '/solution-matrix');
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(405);
+    });
+
+    it('should return 405 for unsupported PATCH without id', async () => {
       const event = createAPIGatewayEvent('PATCH', '/solution-matrix');
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(405);
+    });
+
+    it('should return 405 for unsupported DELETE without id', async () => {
+      const event = createAPIGatewayEvent('DELETE', '/solution-matrix');
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(405);
+    });
+
+    it('should return 405 for completely unsupported method', async () => {
+      const event = createAPIGatewayEvent('HEAD', '/solution-matrix');
       const result = await handler(event, mockContext);
 
       expect(result.statusCode).toBe(405);

@@ -27,7 +27,7 @@ export default defineConfig({
       all: true,
       
       // Fichiers à inclure dans la couverture
-      include: ['src/**/*.ts'],
+      include: ['src/**/*.ts', 'lib/**/*.ts'],
       
       // Fichiers à exclure
       exclude: [

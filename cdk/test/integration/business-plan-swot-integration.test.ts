@@ -6,12 +6,15 @@ import type { Narrative } from '../../src/domains/narratives/types/narrative.typ
 // Mock DynamoDB globally
 import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
 
-vi.mock('@aws-sdk/lib-dynamodb', () => ({
-  ...jest.requireActual('@aws-sdk/lib-dynamodb'),
-  DynamoDBDocumentClient: {
-    from: vi.fn()
-  }
-}));
+vi.mock('@aws-sdk/lib-dynamodb', async () => {
+  const actual = await vi.importActual('@aws-sdk/lib-dynamodb');
+  return {
+    ...actual,
+    DynamoDBDocumentClient: {
+      from: vi.fn()
+    }
+  };
+});
 
 // Mock createRepository
 vi.mock('../../src/shared/infrastructure/dynamodb-client', () => ({

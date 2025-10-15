@@ -87,8 +87,33 @@ describe('Stack Instantiation Tests', () => {
 
   describe('ApiStack Instantiation', () => {
     it('should instantiate ApiStack successfully', () => {
-      const stack = new ApiStack(app, 'TestApiStack', {
+      // Create dependencies first
+      const authStack = new AuthStack(app, 'TestAuthStackForApi', {
         env: { account: '123456789012', region: 'us-east-1' }
+      });
+      
+      const databaseStack = new DatabaseStack(app, 'TestDatabaseStackForApi', {
+        env: { account: '123456789012', region: 'us-east-1' }
+      });
+
+      const stack = new ApiStack(app, 'TestApiStack', {
+        env: { account: '123456789012', region: 'us-east-1' },
+        userPool: authStack.userPool,
+        userPoolClient: authStack.userPoolClient,
+        authenticatedRole: authStack.authenticatedRole,
+        tables: {
+          customerReferences: databaseStack.customerReferencesTable,
+          packagedOfferings: databaseStack.packagedOfferingsTable,
+          apnDesignations: databaseStack.apnDesignationsTable,
+          solutionMatrix: databaseStack.solutionMatrixTable,
+          cvp: databaseStack.cvpTable,
+          workingBackwardsAnalysis: databaseStack.workingBackwardsAnalysisTable,
+          workingBackwardsPostIt: databaseStack.workingBackwardsPostItTable,
+          narratives: databaseStack.narrativesTable,
+          businessPlans: databaseStack.businessPlansTable,
+          swot: databaseStack.swotTable,
+          enterprise: databaseStack.enterpriseTable
+        }
       });
 
       expect(stack).toBeDefined();
@@ -101,8 +126,32 @@ describe('Stack Instantiation Tests', () => {
       const regions = ['us-east-1', 'us-west-2', 'eu-west-1'];
       
       regions.forEach(region => {
-        const stack = new ApiStack(app, `TestApiStack-${region}`, {
+        const authStack = new AuthStack(app, `TestAuthStack-${region}`, {
           env: { account: '123456789012', region }
+        });
+        
+        const databaseStack = new DatabaseStack(app, `TestDatabaseStack-${region}`, {
+          env: { account: '123456789012', region }
+        });
+
+        const stack = new ApiStack(app, `TestApiStack-${region}`, {
+          env: { account: '123456789012', region },
+          userPool: authStack.userPool,
+          userPoolClient: authStack.userPoolClient,
+          authenticatedRole: authStack.authenticatedRole,
+          tables: {
+            customerReferences: databaseStack.customerReferencesTable,
+            packagedOfferings: databaseStack.packagedOfferingsTable,
+            apnDesignations: databaseStack.apnDesignationsTable,
+            solutionMatrix: databaseStack.solutionMatrixTable,
+            cvp: databaseStack.cvpTable,
+            workingBackwardsAnalysis: databaseStack.workingBackwardsAnalysisTable,
+            workingBackwardsPostIt: databaseStack.workingBackwardsPostItTable,
+            narratives: databaseStack.narrativesTable,
+            businessPlans: databaseStack.businessPlansTable,
+            swot: databaseStack.swotTable,
+            enterprise: databaseStack.enterpriseTable
+          }
         });
 
         expect(stack).toBeDefined();
@@ -111,7 +160,27 @@ describe('Stack Instantiation Tests', () => {
     });
 
     it('should instantiate ApiStack without explicit environment', () => {
-      const stack = new ApiStack(app, 'TestApiStackNoEnv');
+      const authStack = new AuthStack(app, 'TestAuthStackNoEnv');
+      const databaseStack = new DatabaseStack(app, 'TestDatabaseStackNoEnv');
+
+      const stack = new ApiStack(app, 'TestApiStackNoEnv', {
+        userPool: authStack.userPool,
+        userPoolClient: authStack.userPoolClient,
+        authenticatedRole: authStack.authenticatedRole,
+        tables: {
+          customerReferences: databaseStack.customerReferencesTable,
+          packagedOfferings: databaseStack.packagedOfferingsTable,
+          apnDesignations: databaseStack.apnDesignationsTable,
+          solutionMatrix: databaseStack.solutionMatrixTable,
+          cvp: databaseStack.cvpTable,
+          workingBackwardsAnalysis: databaseStack.workingBackwardsAnalysisTable,
+          workingBackwardsPostIt: databaseStack.workingBackwardsPostItTable,
+          narratives: databaseStack.narrativesTable,
+          businessPlans: databaseStack.businessPlansTable,
+          swot: databaseStack.swotTable,
+          enterprise: databaseStack.enterpriseTable
+        }
+      });
 
       expect(stack).toBeDefined();
       expect(stack.stackName).toBe('TestApiStackNoEnv');
@@ -129,7 +198,23 @@ describe('Stack Instantiation Tests', () => {
       });
 
       const apiStack = new ApiStack(app, 'IntegrationApiStack', {
-        env: { account: '123456789012', region: 'us-east-1' }
+        env: { account: '123456789012', region: 'us-east-1' },
+        userPool: authStack.userPool,
+        userPoolClient: authStack.userPoolClient,
+        authenticatedRole: authStack.authenticatedRole,
+        tables: {
+          customerReferences: databaseStack.customerReferencesTable,
+          packagedOfferings: databaseStack.packagedOfferingsTable,
+          apnDesignations: databaseStack.apnDesignationsTable,
+          solutionMatrix: databaseStack.solutionMatrixTable,
+          cvp: databaseStack.cvpTable,
+          workingBackwardsAnalysis: databaseStack.workingBackwardsAnalysisTable,
+          workingBackwardsPostIt: databaseStack.workingBackwardsPostItTable,
+          narratives: databaseStack.narrativesTable,
+          businessPlans: databaseStack.businessPlansTable,
+          swot: databaseStack.swotTable,
+          enterprise: databaseStack.enterpriseTable
+        }
       });
 
       expect(databaseStack).toBeDefined();
@@ -152,9 +237,25 @@ describe('Stack Instantiation Tests', () => {
         env: { account: '123456789012', region: 'us-east-1' }
       });
 
-      // ApiStack might depend on both database and auth stacks
+      // ApiStack depends on both database and auth stacks
       const apiStack = new ApiStack(app, 'DepApiStack', {
-        env: { account: '123456789012', region: 'us-east-1' }
+        env: { account: '123456789012', region: 'us-east-1' },
+        userPool: authStack.userPool,
+        userPoolClient: authStack.userPoolClient,
+        authenticatedRole: authStack.authenticatedRole,
+        tables: {
+          customerReferences: databaseStack.customerReferencesTable,
+          packagedOfferings: databaseStack.packagedOfferingsTable,
+          apnDesignations: databaseStack.apnDesignationsTable,
+          solutionMatrix: databaseStack.solutionMatrixTable,
+          cvp: databaseStack.cvpTable,
+          workingBackwardsAnalysis: databaseStack.workingBackwardsAnalysisTable,
+          workingBackwardsPostIt: databaseStack.workingBackwardsPostItTable,
+          narratives: databaseStack.narrativesTable,
+          businessPlans: databaseStack.businessPlansTable,
+          swot: databaseStack.swotTable,
+          enterprise: databaseStack.enterpriseTable
+        }
       });
 
       // Verify all stacks are created successfully
@@ -212,8 +313,31 @@ describe('Stack Instantiation Tests', () => {
     });
 
     it('should have correct stack properties for ApiStack', () => {
-      const stack = new ApiStack(app, 'PropsTestApiStack', {
+      const authStack = new AuthStack(app, 'PropsTestAuthStackForApi', {
         env: { account: '123456789012', region: 'us-east-1' }
+      });
+      const databaseStack = new DatabaseStack(app, 'PropsTestDatabaseStackForApi', {
+        env: { account: '123456789012', region: 'us-east-1' }
+      });
+
+      const stack = new ApiStack(app, 'PropsTestApiStack', {
+        env: { account: '123456789012', region: 'us-east-1' },
+        userPool: authStack.userPool,
+        userPoolClient: authStack.userPoolClient,
+        authenticatedRole: authStack.authenticatedRole,
+        tables: {
+          customerReferences: databaseStack.customerReferencesTable,
+          packagedOfferings: databaseStack.packagedOfferingsTable,
+          apnDesignations: databaseStack.apnDesignationsTable,
+          solutionMatrix: databaseStack.solutionMatrixTable,
+          cvp: databaseStack.cvpTable,
+          workingBackwardsAnalysis: databaseStack.workingBackwardsAnalysisTable,
+          workingBackwardsPostIt: databaseStack.workingBackwardsPostItTable,
+          narratives: databaseStack.narrativesTable,
+          businessPlans: databaseStack.businessPlansTable,
+          swot: databaseStack.swotTable,
+          enterprise: databaseStack.enterpriseTable
+        }
       });
 
       expect(stack.stackName).toBe('PropsTestApiStack');

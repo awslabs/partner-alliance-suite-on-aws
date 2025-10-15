@@ -138,7 +138,7 @@ import { page } from '$app/stores';
 expect(element).toBeInTheDocument();
 
 // ✅ Solution: Import testing library extensions
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom'; // Still works with Vitest
 // OR ensure vitest.config.ts includes setupFiles
 ```
 

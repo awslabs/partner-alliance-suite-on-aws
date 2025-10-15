@@ -16,51 +16,68 @@ describe('ApiStack', () => {
   beforeEach(() => {
     app = new App();
     
-    // Create a temporary stack for dependencies
-    const tempStack = new Stack(app, 'TempStack');
+    // Create a temporary stack for dependencies with explicit environment
+    const tempStack = new Stack(app, 'TempStack', {
+      env: { account: '123456789012', region: 'us-east-1' }
+    });
     
     // Create mock dependencies
-    const userPool = new cognito.UserPool(tempStack, 'TestUserPool');
+    const userPool = new cognito.UserPool(tempStack, 'TestUserPool', {
+      userPoolName: 'test-user-pool'
+    });
     const userPoolClient = new cognito.UserPoolClient(tempStack, 'TestUserPoolClient', {
-      userPool
+      userPool,
+      userPoolClientName: 'test-client'
     });
     const authenticatedRole = new iam.Role(tempStack, 'TestAuthRole', {
-      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com')
+      assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com'),
+      roleName: 'test-auth-role'
     });
     
     const tables = {
       customerReferences: new dynamodb.Table(tempStack, 'CustomerReferences', {
-        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING }
+        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
+        tableName: 'test-customer-references'
       }),
       packagedOfferings: new dynamodb.Table(tempStack, 'PackagedOfferings', {
-        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING }
+        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
+        tableName: 'test-packaged-offerings'
       }),
       apnDesignations: new dynamodb.Table(tempStack, 'ApnDesignations', {
-        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING }
+        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
+        tableName: 'test-apn-designations'
       }),
       solutionMatrix: new dynamodb.Table(tempStack, 'SolutionMatrix', {
-        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING }
+        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
+        tableName: 'test-solution-matrix'
       }),
       cvp: new dynamodb.Table(tempStack, 'CVP', {
-        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING }
+        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
+        tableName: 'test-cvp'
       }),
       workingBackwardsAnalysis: new dynamodb.Table(tempStack, 'WorkingBackwardsAnalysis', {
-        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING }
+        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
+        tableName: 'test-working-backwards-analysis'
       }),
       workingBackwardsPostIt: new dynamodb.Table(tempStack, 'WorkingBackwardsPostIt', {
-        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING }
+        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
+        tableName: 'test-working-backwards-postit'
       }),
       narratives: new dynamodb.Table(tempStack, 'Narratives', {
-        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING }
+        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
+        tableName: 'test-narratives'
       }),
       businessPlans: new dynamodb.Table(tempStack, 'BusinessPlans', {
-        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING }
+        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
+        tableName: 'test-business-plans'
       }),
       swot: new dynamodb.Table(tempStack, 'Swot', {
-        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING }
+        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
+        tableName: 'test-swot'
       }),
       enterprise: new dynamodb.Table(tempStack, 'Enterprise', {
-        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING }
+        partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
+        tableName: 'test-enterprise'
       })
     };
     

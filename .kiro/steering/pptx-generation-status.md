@@ -137,20 +137,19 @@ class MixedService {
 
 ## Configuration et Tests
 
-### Jest Configuration
-```javascript
-// jest.config.js - Configuration épurée
-module.exports = {
-  testEnvironment: 'node',
-  testEnvironmentOptions: {
-    node: {
-      experimental: {
-        vmModules: true  // Support ES modules pour JSZip
-      }
+### Vitest Configuration
+```typescript
+// vitest.config.ts - Configuration épurée
+export default defineConfig({
+  test: {
+    environment: 'node',
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'json', 'html', 'lcov']
     }
   }
   // Plus de configuration spéciale PptxGenJS pour SWOT
-};
+});
 ```
 
 ### Tests JSZip
@@ -173,11 +172,11 @@ describe('SwotPptxService', () => {
 ### Tests PptxGenJS (Legacy)
 ```typescript
 // Mock PptxGenJS pour les tests Solution Matrix
-jest.mock('pptxgenjs', () => ({
+vi.mock('pptxgenjs', () => ({
   __esModule: true,
-  default: jest.fn().mockImplementation(() => ({
-    addSlide: jest.fn(),
-    writeFile: jest.fn().mockResolvedValue(Buffer.from('mock-content'))
+  default: vi.fn().mockImplementation(() => ({
+    addSlide: vi.fn(),
+    writeFile: vi.fn().mockResolvedValue(Buffer.from('mock-content'))
   }))
 }));
 ```

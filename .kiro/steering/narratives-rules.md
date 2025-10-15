@@ -168,7 +168,7 @@ try {
 describe('Narrative Title Handling', () => {
   it('should use NarrativeTitleService for title generation', async () => {
     const mockTitle = 'Plan de mise sur marché - Test CVP';
-    jest.spyOn(NarrativeTitleService, 'generateDisplayTitle')
+    vi.spyOn(NarrativeTitleService, 'generateDisplayTitle')
         .mockResolvedValue(mockTitle);
     
     const result = await handler(mockEvent);
@@ -179,7 +179,7 @@ describe('Narrative Title Handling', () => {
   });
   
   it('should use generic fallback when service fails', async () => {
-    jest.spyOn(NarrativeTitleService, 'generateDisplayTitle')
+    vi.spyOn(NarrativeTitleService, 'generateDisplayTitle')
         .mockRejectedValue(new Error('Service unavailable'));
     
     const result = await handler(mockEvent);

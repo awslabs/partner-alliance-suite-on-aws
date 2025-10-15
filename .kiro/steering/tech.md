@@ -331,7 +331,7 @@ frontend/src/lib/i18n/locales/
 
 ### ✅ CORRECT Debugging Approach
 - **Isolate the problem** by commenting out parts of the original file
-- **Use focused test patterns** with Jest: `npx jest --testNamePattern="specific test"`
+- **Use focused test patterns** with Vitest: `npx vitest run --testNamePattern="specific test"`
 - **Fix issues in place** rather than creating new files
 - **Clean up immediately** any temporary files if absolutely necessary
 
@@ -795,11 +795,11 @@ describe('SwotPptxService', () => {
 #### PptxGenJS Services Testing
 ```typescript
 // Mock PptxGenJS for testing
-jest.mock('pptxgenjs', () => ({
+vi.mock('pptxgenjs', () => ({
   __esModule: true,
-  default: jest.fn().mockImplementation(() => ({
-    addSlide: jest.fn(),
-    writeFile: jest.fn().mockResolvedValue(Buffer.from('mock-content'))
+  default: vi.fn().mockImplementation(() => ({
+    addSlide: vi.fn(),
+    writeFile: vi.fn().mockResolvedValue(Buffer.from('mock-content'))
   }))
 }));
 ```

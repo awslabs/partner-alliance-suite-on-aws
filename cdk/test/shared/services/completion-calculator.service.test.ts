@@ -35,6 +35,11 @@ describe('CompletionCalculatorService', () => {
   const businessPlanId = 'test-business-plan-id';
 
   beforeEach(() => {
+    // Set environment variables for table names
+    process.env.SWOT_TABLE_NAME = 'Swot';
+    process.env.SOLUTION_MATRIX_TABLE_NAME = 'SolutionMatrix';
+    process.env.NARRATIVES_TABLE_NAME = 'Narratives';
+    
     service = new CompletionCalculatorService();
     vi.clearAllMocks();
   });

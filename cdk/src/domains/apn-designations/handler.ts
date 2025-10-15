@@ -27,6 +27,7 @@ import {
   generateTimestamp,
   logInfo
 } from '../../shared/utils/error.utils';
+import { ValidationError } from '../../shared/types';
 import {
   validateRequiredFields,
   validateFieldTypes,
@@ -95,15 +96,15 @@ function validateAPNDesignation(data: CreateAPNDesignationRequest): void {
   // Validation que la désignation existe pour le type donné
   const availableDesignations = AVAILABLE_DESIGNATIONS[data.type];
   if (!availableDesignations.includes(data.designation)) {
-    throw new Error(`La désignation "${data.designation}" n'est pas disponible pour le type "${data.type}"`);
+    throw new ValidationError(`La désignation "${data.designation}" n'est pas disponible pour le type "${data.type}"`);
   }
 
   // Validation des dates si fournies
   if (data.dateObtention && !isValidISODate(data.dateObtention)) {
-    throw new Error('Format de date d\'obtention invalide');
+    throw new ValidationError('Format de date d\'obtention invalide');
   }
   if (data.dateRenouvellement && !isValidISODate(data.dateRenouvellement)) {
-    throw new Error('Format de date de renouvellement invalide');
+    throw new ValidationError('Format de date de renouvellement invalide');
   }
 
   // Validation logique des dates
@@ -310,7 +311,7 @@ async function updateAPNDesignation(event: APIGatewayProxyEvent, context: Contex
       const typeToCheck = data.type;
       const availableDesignations = AVAILABLE_DESIGNATIONS[typeToCheck];
       if (!availableDesignations.includes(designationToCheck)) {
-        throw new Error(`La désignation "${designationToCheck}" n'est pas disponible pour le type "${typeToCheck}"`);
+        throw new ValidationError(`La désignation "${designationToCheck}" n'est pas disponible pour le type "${typeToCheck}"`);
       }
     }
   }
@@ -322,10 +323,10 @@ async function updateAPNDesignation(event: APIGatewayProxyEvent, context: Contex
 
   // Validation des dates si fournies
   if (data.dateObtention && !isValidISODate(data.dateObtention)) {
-    throw new Error('Format de date d\'obtention invalide');
+    throw new ValidationError('Format de date d\'obtention invalide');
   }
   if (data.dateRenouvellement && !isValidISODate(data.dateRenouvellement)) {
-    throw new Error('Format de date de renouvellement invalide');
+    throw new ValidationError('Format de date de renouvellement invalide');
   }
 
   // Validation logique des dates

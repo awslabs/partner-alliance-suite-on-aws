@@ -662,7 +662,7 @@ Configuration du prompt étendue :
 ### 3. Couverture de Code
 
 - **Objectif** : Maintenir une couverture de tests d'au moins 80%
-- **Mesure** : Utilisation des outils de couverture existants (Jest, etc.)
+- **Mesure** : Utilisation des outils de couverture existants (Vitest avec V8 coverage)
 - **Validation** : Intégration dans le pipeline CI/CD
 
 

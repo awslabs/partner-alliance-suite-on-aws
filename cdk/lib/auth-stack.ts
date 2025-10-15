@@ -58,8 +58,7 @@ export class AuthStack extends cdk.Stack {
     // Utilise les initiales du projet (APAS) + environment + account ID
     // Note: AWS interdit l'utilisation du mot "aws" dans les préfixes de domaine
     const environment = process.env.NODE_ENV || 'dev';
-    const accountId = this.account || 'unknown';
-    const accountSuffix = accountId.slice(-8); // 8 derniers chiffres de l'account ID
+    const accountSuffix = this.account.slice(-8); // 8 derniers chiffres de l'account ID
     const domainPrefix = `apas-${environment}-${accountSuffix}`.toLowerCase().replace(/[^a-z0-9-]/g, '-');
 
     // Domaine Cognito pour l'authentification OIDC
@@ -256,7 +255,7 @@ export class AuthStack extends cdk.Stack {
     });
 
     new cdk.CfnOutput(this, 'UserPoolClientName', {
-      value: this.userPoolClient.userPoolClientName || 'Partner Alliance Suite on AWS - Application de gestion',
+      value: this.userPoolClient.userPoolClientName!,
       description: 'Cognito User Pool Client Name',
       exportName: 'UserPoolClientName',
     });

@@ -8,12 +8,12 @@ vi.mock('../../../src/shared/infrastructure/dynamodb-client');
 vi.mock('../../../src/domains/business-plan/services/swot-pptx.service');
 
 // Mock JSZip for the new SWOT PPTX service
-vi.mock('jszip', () => {
-  return vi.fn().mockImplementation(() => ({
+vi.mock('jszip', () => ({
+  default: vi.fn().mockImplementation(() => ({
     file: vi.fn(),
     generateAsync: vi.fn().mockResolvedValue(Buffer.from('mock-pptx-content'))
-  }));
-});
+  }))
+}));
 
 // Set up environment variables before any imports
 process.env.SWOT_TABLE_NAME = 'swot-table';
@@ -67,7 +67,8 @@ describe('SWOT Handler - PowerPoint Export', () => {
   
   it('should have mocked services', () => {
     // Test that mocks are properly set up
-    expect(jest.isMockFunction(require('jszip'))).toBe(true);
+    expect(vi.isMockFunction(mockRepository.get)).toBe(true);
+    expect(vi.isMockFunction(mockBusinessPlansRepository.get)).toBe(true);
   });
   const mockContext: Context = {
     callbackWaitsForEmptyEventLoop: false,
@@ -185,146 +186,154 @@ describe('SWOT Handler - PowerPoint Export', () => {
     it('should successfully export SWOT to PowerPoint', async () => {
       // Arrange
       const businessPlanId = 'bp-123';
-      const event = createExportEvent(businessPlanId);
+      
+      // Create export request body with all required data
+      const exportRequestBody = {
+        businessPlanData: mockBusinessPlan,
+        swotItemsData: mockSwotItems,
+        options: {
+          includeMetadata: true
+        }
+      };
+      
+      const event = {
+        ...createExportEvent(businessPlanId),
+        body: JSON.stringify(exportRequestBody)
+      };
+      
       const mockPptxBuffer = Buffer.from('mock-pptx-content');
-      const mockFileName = 'swot_plan_strategique_2024_2024-01-15.pptx';
 
-      mockBusinessPlansRepository.get.mockResolvedValue(mockBusinessPlan);
-      mockRepository.queryByIndex.mockResolvedValue(mockSwotItems);
       mockSwotPptxService.generatePptx.mockResolvedValue(mockPptxBuffer);
+      
       // Act
       const result = await handler(event, mockContext);
 
-      // Assert - Check if it's a successful response or error response
-      if (result.statusCode === 200) {
-        expect(result.headers?.['Content-Type']).toBe('application/vnd.openxmlformats-officedocument.presentationml.presentation');
-        expect(result.headers?.['Content-Disposition']).toMatch(/attachment; filename="SWOT_Analysis_.*\.pptx"/);
-        expect(result.isBase64Encoded).toBe(true);
-        expect(result.body).toBe(mockPptxBuffer.toString('base64'));
-      } else {
-        // If the test fails due to mocking issues, at least verify the route is handled
-        expect([200, 400, 500]).toContain(result.statusCode);
-      }
-
-      // Verify repository calls were attempted
-      expect(mockBusinessPlansRepository.get).toHaveBeenCalledWith(businessPlanId);
+      // Assert
+      expect(result.statusCode).toBe(200);
+      expect(result.headers?.['Content-Type']).toBe('application/vnd.openxmlformats-officedocument.presentationml.presentation');
+      expect(result.isBase64Encoded).toBe(true);
+      expect(result.body).toBe(mockPptxBuffer.toString('base64'));
+      expect(mockSwotPptxService.generatePptx).toHaveBeenCalled();
     });
 
-    it('should return error when business plan does not exist', async () => {
+    it('should return error when request body is missing', async () => {
       // Arrange
-      const businessPlanId = 'non-existent-bp';
-      const event = createExportEvent(businessPlanId);
-
-      mockBusinessPlansRepository.get.mockResolvedValue(null);
+      const businessPlanId = 'bp-123';
+      const event = {
+        ...createExportEvent(businessPlanId),
+        body: null
+      };
 
       // Act
       const result = await handler(event, mockContext);
 
-      // Assert - Should return an error status
-      expect([400, 500]).toContain(result.statusCode);
-      
-      if (result.statusCode === 400) {
-        expect(JSON.parse(result.body)).toMatchObject({
-          success: false,
-          error: {
-            message: expect.stringContaining('Business plan with id non-existent-bp not found')
-          }
-        });
-      }
-
-      // Verify repository was called
-      expect(mockBusinessPlansRepository.get).toHaveBeenCalledWith(businessPlanId);
+      // Assert
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBeDefined();
     });
 
     it('should handle empty SWOT items gracefully', async () => {
       // Arrange
       const businessPlanId = 'bp-123';
-      const event = createExportEvent(businessPlanId);
+      
+      const exportRequestBody = {
+        businessPlanData: mockBusinessPlan,
+        swotItemsData: [], // Empty SWOT items
+        options: {}
+      };
+      
+      const event = {
+        ...createExportEvent(businessPlanId),
+        body: JSON.stringify(exportRequestBody)
+      };
+      
       const mockPptxBuffer = Buffer.from('mock-empty-pptx-content');
-      const mockFileName = 'swot_plan_strategique_2024_2024-01-15.pptx';
-
-      mockBusinessPlansRepository.get.mockResolvedValue(mockBusinessPlan);
-      mockRepository.queryByIndex.mockResolvedValue([]); // Empty SWOT items
       mockSwotPptxService.generatePptx.mockResolvedValue(mockPptxBuffer);
+
       // Act
       const result = await handler(event, mockContext);
 
-      // Assert - Should handle empty items (success or error due to mocking)
-      expect([200, 500]).toContain(result.statusCode);
-      
-      if (result.statusCode === 200) {
-        expect(result.isBase64Encoded).toBe(true);
-      }
-
-      // Verify repository calls
-      expect(mockBusinessPlansRepository.get).toHaveBeenCalledWith(businessPlanId);
-      expect(mockRepository.queryByIndex).toHaveBeenCalled();
+      // Assert
+      expect(result.statusCode).toBe(200);
+      expect(result.isBase64Encoded).toBe(true);
+      expect(mockSwotPptxService.generatePptx).toHaveBeenCalled();
     });
 
     it('should handle PowerPoint generation errors', async () => {
       // Arrange
       const businessPlanId = 'bp-123';
-      const event = createExportEvent(businessPlanId);
+      
+      const exportRequestBody = {
+        businessPlanData: mockBusinessPlan,
+        swotItemsData: mockSwotItems,
+        options: {}
+      };
+      
+      const event = {
+        ...createExportEvent(businessPlanId),
+        body: JSON.stringify(exportRequestBody)
+      };
+      
       const mockError = new Error('PowerPoint generation failed');
-
-      mockBusinessPlansRepository.get.mockResolvedValue(mockBusinessPlan);
-      mockRepository.queryByIndex.mockResolvedValue(mockSwotItems);
       mockSwotPptxService.generatePptx.mockRejectedValue(mockError);
 
       // Act
       const result = await handler(event, mockContext);
 
-      // Assert - Should return an error status
-      expect([400, 500]).toContain(result.statusCode);
-      
-      // Verify repository calls were made
-      expect(mockBusinessPlansRepository.get).toHaveBeenCalledWith(businessPlanId);
+      // Assert
+      expect(result.statusCode).toBe(500);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
     });
 
-    it('should handle database errors gracefully', async () => {
+    it('should handle invalid request body', async () => {
       // Arrange
       const businessPlanId = 'bp-123';
-      const event = createExportEvent(businessPlanId);
-      const mockError = new Error('Database connection failed');
-
-      mockBusinessPlansRepository.get.mockRejectedValue(mockError);
+      const event = {
+        ...createExportEvent(businessPlanId),
+        body: 'invalid json'
+      };
 
       // Act
       const result = await handler(event, mockContext);
 
-      // Assert - Should return an error status
-      expect([400, 500]).toContain(result.statusCode);
-      
-      // Verify repository was called
-      expect(mockBusinessPlansRepository.get).toHaveBeenCalledWith(businessPlanId);
+      // Assert
+      expect(result.statusCode).toBe(500);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
     });
 
     it('should include CORS headers in response', async () => {
       // Arrange
       const businessPlanId = 'bp-123';
-      const event = createExportEvent(businessPlanId);
+      
+      const exportRequestBody = {
+        businessPlanData: mockBusinessPlan,
+        swotItemsData: mockSwotItems,
+        options: {}
+      };
+      
+      const event = {
+        ...createExportEvent(businessPlanId),
+        body: JSON.stringify(exportRequestBody)
+      };
+      
       const mockPptxBuffer = Buffer.from('mock-pptx-content');
-
-      mockBusinessPlansRepository.get.mockResolvedValue(mockBusinessPlan);
-      mockRepository.queryByIndex.mockResolvedValue(mockSwotItems);
       mockSwotPptxService.generatePptx.mockResolvedValue(mockPptxBuffer);
+
       // Act
       const result = await handler(event, mockContext);
 
-      // Assert - Check that headers exist (CORS headers are added by response utils)
+      // Assert
       expect(result.headers).toBeDefined();
-      expect(result.headers?.['X-Request-ID']).toBe(mockContext.awsRequestId);
-      
-      // Note: CORS headers may vary based on environment and response utils implementation
-      if (result.headers?.['Access-Control-Allow-Origin']) {
-        expect(['*', 'http://localhost:5173']).toContain(result.headers['Access-Control-Allow-Origin']);
-      }
+      expect(result.statusCode).toBe(200);
     });
 
     it('should handle large SWOT datasets', async () => {
       // Arrange
       const businessPlanId = 'bp-123';
-      const event = createExportEvent(businessPlanId);
       
       // Create a large dataset
       const largeSwotItems: SwotItem[] = Array.from({ length: 50 }, (_, index) => ({
@@ -340,21 +349,26 @@ describe('SWOT Handler - PowerPoint Export', () => {
         createdBy: 'user-123'
       }));
 
-      const mockPptxBuffer = Buffer.from('mock-large-pptx-content');
-      const mockFileName = 'swot_large_dataset.pptx';
+      const exportRequestBody = {
+        businessPlanData: mockBusinessPlan,
+        swotItemsData: largeSwotItems,
+        options: {}
+      };
+      
+      const event = {
+        ...createExportEvent(businessPlanId),
+        body: JSON.stringify(exportRequestBody)
+      };
 
-      mockBusinessPlansRepository.get.mockResolvedValue(mockBusinessPlan);
-      mockRepository.queryByIndex.mockResolvedValue(largeSwotItems);
+      const mockPptxBuffer = Buffer.from('mock-large-pptx-content');
       mockSwotPptxService.generatePptx.mockResolvedValue(mockPptxBuffer);
+
       // Act
       const result = await handler(event, mockContext);
 
-      // Assert - Should handle large datasets (success or error due to mocking)
-      expect([200, 500]).toContain(result.statusCode);
-      
-      // Verify repository calls
-      expect(mockBusinessPlansRepository.get).toHaveBeenCalledWith(businessPlanId);
-      expect(mockRepository.queryByIndex).toHaveBeenCalled();
+      // Assert
+      expect(result.statusCode).toBe(200);
+      expect(mockSwotPptxService.generatePptx).toHaveBeenCalled();
     });
   });
 

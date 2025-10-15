@@ -692,7 +692,16 @@ describe('APN Designations Handler', () => {
         statut: 'passée'
       };
 
+      const updatedDesignation = {
+        ...existingDesignation,
+        nom: 'Updated Designation',
+        statut: 'passée',
+        updatedAt: '2024-01-02T00:00:00Z'
+      };
+
       mockRepository.get.mockResolvedValue(existingDesignation);
+      mockRepository.put.mockResolvedValue(updatedDesignation);
+      
       const event = createAPIGatewayEvent('PUT', '/api/apn-designations/1', JSON.stringify(updateRequest), { id: '1' });
       const result = await handler(event, mockContext);
 

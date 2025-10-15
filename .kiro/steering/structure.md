@@ -45,7 +45,7 @@ cdk/
 ├── lib/               # CDK stack definitions
 ├── src/               # Lambda function source code
 ├── dist/              # Compiled output
-├── test/              # Jest test files
+├── test/              # Vitest test files
 ├── scripts/           # Backend utility scripts
 ├── payloads/          # Test payloads and data
 ├── docs/              # Backend-specific documentation
@@ -58,7 +58,7 @@ cdk/
 - `tsconfig.json` - Main TypeScript configuration
 - `tsconfig.lambda.json` - Lambda-specific TypeScript configuration
 - `tsconfig.test.json` - Test TypeScript configuration
-- `jest.config.js` - Jest testing configuration
+- `vitest.config.ts` - Vitest testing configuration
 - `*.json` - AWS configuration files (trust policies, identity pool config)
 
 ## Documentation Structure (`docs/`)

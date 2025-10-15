@@ -78,7 +78,9 @@ async function getSwotItemsByBusinessPlan(event: APIGatewayProxyEvent, context: 
   // Vérifier que le Business Plan existe
   const businessPlan = await businessPlansRepository.get(businessPlanId);
   if (!businessPlan) {
-    throw new Error(`Business plan with id ${businessPlanId} not found`);
+    const error = new Error(`Business plan with id ${businessPlanId} not found`);
+    (error as any).statusCode = 404;
+    throw error;
   }
   
   // Récupérer les éléments SWOT via l'index BusinessPlanIndex
@@ -126,11 +128,19 @@ async function createSwotItem(event: APIGatewayProxyEvent, context: Context): Pr
   // Vérifier que le Business Plan existe
   const businessPlan = await businessPlansRepository.get(businessPlanId);
   if (!businessPlan) {
-    throw new Error(`Business plan with id ${businessPlanId} not found`);
+    const error = new Error(`Business plan with id ${businessPlanId} not found`);
+    (error as any).statusCode = 404;
+    throw error;
   }
   
   // Validation
-  validateSwotItem(data);
+  try {
+    validateSwotItem(data);
+  } catch (validationError) {
+    const error = validationError as Error;
+    (error as any).statusCode = 400;
+    throw error;
+  }
   
   // Création de l'entité
   const now = generateTimestamp();
@@ -170,19 +180,31 @@ async function updateSwotItem(event: APIGatewayProxyEvent, context: Context): Pr
   // Vérifier que l'élément SWOT existe
   const existing = await repository.get(id);
   if (!existing) {
-    throw new Error(`SWOT item with id ${id} not found`);
+    const error = new Error(`SWOT item with id ${id} not found`);
+    (error as any).statusCode = 404;
+    throw error;
   }
   
   // Validation des données de mise à jour
-  if (data.title) validateStringLength(data.title, 1, 100, 'title');
-  if (data.description) validateStringLength(data.description, 1, 1000, 'description');
-  if (data.actionPlan) validateStringLength(data.actionPlan, 1, 1000, 'actionPlan');
-  if (data.category) {
-    const validCategories = SWOT_CATEGORIES.map(cat => cat.value);
-    validateEnumField(data.category, validCategories, 'category');
-  }
-  if (data.position && (typeof data.position.x !== 'number' || typeof data.position.y !== 'number')) {
-    throw new Error('Position must be an object with numeric x and y properties');
+  try {
+    if (data.title) validateStringLength(data.title, 1, 100, 'title');
+    if (data.description) validateStringLength(data.description, 1, 1000, 'description');
+    if (data.actionPlan) validateStringLength(data.actionPlan, 1, 1000, 'actionPlan');
+    if (data.category) {
+      const validCategories = SWOT_CATEGORIES.map(cat => cat.value);
+      validateEnumField(data.category, validCategories, 'category');
+    }
+    if (data.position && (typeof data.position.x !== 'number' || typeof data.position.y !== 'number')) {
+      const error = new Error('Position must be an object with numeric x and y properties');
+      (error as any).statusCode = 400;
+      throw error;
+    }
+  } catch (validationError) {
+    const error = validationError as Error;
+    if (!(error as any).statusCode) {
+      (error as any).statusCode = 400;
+    }
+    throw error;
   }
   
   // Mise à jour
@@ -213,7 +235,9 @@ async function deleteSwotItem(event: APIGatewayProxyEvent, context: Context): Pr
   // Vérifier que l'élément SWOT existe
   const existing = await repository.get(id);
   if (!existing) {
-    throw new Error(`SWOT item with id ${id} not found`);
+    const error = new Error(`SWOT item with id ${id} not found`);
+    (error as any).statusCode = 404;
+    throw error;
   }
   
   await repository.delete(id);
@@ -234,7 +258,9 @@ async function exportSwotToPowerPoint(event: APIGatewayProxyEvent, context: Cont
   // Vérifier que le Business Plan existe
   const businessPlan = await businessPlansRepository.get(businessPlanId);
   if (!businessPlan) {
-    throw new Error(`Business plan with id ${businessPlanId} not found`);
+    const error = new Error(`Business plan with id ${businessPlanId} not found`);
+    (error as any).statusCode = 404;
+    throw error;
   }
   
   // Récupérer les éléments SWOT
