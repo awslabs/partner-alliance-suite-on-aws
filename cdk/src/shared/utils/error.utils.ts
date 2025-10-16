@@ -22,23 +22,7 @@ export function handleError(error: unknown, requestId?: string): APIGatewayProxy
     timestamp: new Date().toISOString(),
   });
 
-  // Vérifier si l'erreur a un code de statut personnalisé
-  const customStatusCode = (error as any)?.statusCode;
-  if (customStatusCode) {
-    if (customStatusCode === 404) {
-      return notFoundResponse('Resource', errorObj.message.split(' ')[0], requestId);
-    }
-    if (customStatusCode === 400) {
-      return validationErrorResponse(errorObj.message, undefined, requestId);
-    }
-    if (customStatusCode === 401 || customStatusCode === 403) {
-      return unauthorizedResponse(errorObj.message, requestId);
-    }
-    // Autres codes de statut personnalisés
-    return errorResponse('CUSTOM_ERROR', errorObj.message, customStatusCode, undefined, requestId);
-  }
-
-  // Erreurs de domaine personnalisées
+  // Erreurs de domaine personnalisées (vérifier AVANT customStatusCode)
   if (error instanceof ValidationError) {
     return validationErrorResponse(error.message, error.details, requestId);
   }
@@ -53,6 +37,22 @@ export function handleError(error: unknown, requestId?: string): APIGatewayProxy
 
   if (error instanceof DomainError) {
     return errorResponse(error.code, error.message, error.statusCode, error.details, requestId);
+  }
+
+  // Vérifier si l'erreur a un code de statut personnalisé (pour les erreurs non-DomainError)
+  const customStatusCode = (error as any)?.statusCode;
+  if (customStatusCode) {
+    if (customStatusCode === 404) {
+      return notFoundResponse('Resource', errorObj.message.split(' ')[0], requestId);
+    }
+    if (customStatusCode === 400) {
+      return validationErrorResponse(errorObj.message, undefined, requestId);
+    }
+    if (customStatusCode === 401 || customStatusCode === 403) {
+      return unauthorizedResponse(errorObj.message, requestId);
+    }
+    // Autres codes de statut personnalisés
+    return errorResponse('CUSTOM_ERROR', errorObj.message, customStatusCode, undefined, requestId);
   }
 
   // Erreurs AWS SDK

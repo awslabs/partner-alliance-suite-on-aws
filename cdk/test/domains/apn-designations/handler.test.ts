@@ -675,6 +675,7 @@ describe('APN Designations Handler', () => {
       type: 'Competency',
       designation: 'Migration Competency',
       statut: 'en cours',
+      dateObtention: '2024-01-01',
       customerReferenceIds: ['ref1'],
       createdAt: '2024-01-01T00:00:00Z',
       updatedAt: '2024-01-01T00:00:00Z',
@@ -704,6 +705,11 @@ describe('APN Designations Handler', () => {
       
       const event = createAPIGatewayEvent('PUT', '/api/apn-designations/1', JSON.stringify(updateRequest), { id: '1' });
       const result = await handler(event, mockContext);
+
+      // Debug: log error if status is 500
+      if (result.statusCode !== 200) {
+        console.log('Error response:', result.statusCode, result.body);
+      }
 
       expect(result.statusCode).toBe(200);
       const body = JSON.parse(result.body);

@@ -53,9 +53,9 @@ const vitest = spawn(
 );
 
 vitest.on('close', (code) => {
-  log('\nEtape 2/3: Analyse des échecs de tests...', 'cyan');
+  log('\nEtape 2/3: Analyse des résultats de tests...', 'cyan');
   
-  // Analyser les échecs si le fichier JSON existe
+  // Analyser les résultats si le fichier JSON existe
   const testResultsFile = path.join(REPORTS_DIR, 'test-results.json');
   if (fs.existsSync(testResultsFile)) {
     try {
@@ -80,51 +80,54 @@ vitest.on('close', (code) => {
         });
       }
       
-      if (failures.length > 0) {
-        // Sauvegarder le rapport d'échecs
-        const failuresReport = {
-          timestamp: new Date().toISOString(),
-          summary: {
-            totalFailures: failures.length,
-            totalPassed: testResults.numPassedTests || 0,
-            totalTests: (testResults.numPassedTests || 0) + failures.length,
-            successRate: testResults.success ? 100 : 
-              (((testResults.numPassedTests || 0) / ((testResults.numPassedTests || 0) + failures.length)) * 100).toFixed(2),
-            failedFiles: new Set(failures.map(f => f.file)).size,
-            byFile: {},
-            errorTypes: {}
-          },
-          failures
-        };
+      // Créer le rapport (même si aucun échec)
+      const failuresReport = {
+        timestamp: new Date().toISOString(),
+        summary: {
+          totalFailures: failures.length,
+          totalPassed: testResults.numPassedTests || 0,
+          totalTests: testResults.numTotalTests || ((testResults.numPassedTests || 0) + failures.length),
+          successRate: failures.length === 0 ? '100.00' : 
+            (((testResults.numPassedTests || 0) / (testResults.numTotalTests || 1)) * 100).toFixed(2),
+          failedFiles: new Set(failures.map(f => f.file)).size,
+          byFile: {},
+          errorTypes: {}
+        },
+        failures
+      };
+      
+      // Grouper par fichier
+      failures.forEach(failure => {
+        if (!failuresReport.summary.byFile[failure.file]) {
+          failuresReport.summary.byFile[failure.file] = [];
+        }
+        failuresReport.summary.byFile[failure.file].push(failure);
+      });
+      
+      const failuresFile = path.join(REPORTS_DIR, 'test-failures.json');
+      fs.writeFileSync(failuresFile, JSON.stringify(failuresReport, null, 2));
+      
+      // Générer le rapport HTML (toujours)
+      try {
+        require('./generate-html-report-inline')(failuresReport, REPORTS_DIR);
         
-        // Grouper par fichier
-        failures.forEach(failure => {
-          if (!failuresReport.summary.byFile[failure.file]) {
-            failuresReport.summary.byFile[failure.file] = [];
-          }
-          failuresReport.summary.byFile[failure.file].push(failure);
-        });
-        
-        const failuresFile = path.join(REPORTS_DIR, 'test-failures.json');
-        fs.writeFileSync(failuresFile, JSON.stringify(failuresReport, null, 2));
-        
-        // Générer le rapport HTML
-        try {
-          require('./generate-html-report-inline')(failuresReport, REPORTS_DIR);
+        if (failures.length > 0) {
           log(`\n⚠️  ${failures.length} tests en échec détectés`, 'yellow');
           log(`📄 Rapport JSON: ${failuresFile}`, 'cyan');
           log(`🌐 Rapport HTML: reports/test-failures.html`, 'cyan');
           log(`💡 Analysez avec: npm run test:analyze-failures`, 'cyan');
-        } catch (error) {
-          log(`\n⚠️  ${failures.length} tests en échec détectés`, 'yellow');
-          log(`📄 Rapport d'échecs sauvegardé: ${failuresFile}`, 'cyan');
-          log(`💡 Générez le HTML avec: npm run test:generate-html`, 'cyan');
+        } else {
+          log('\n✅ Tous les tests sont passés!', 'green');
+          log(`�  Rapport JSON: ${failuresFile}`, 'cyan');
+          log(`🌐 Rapport HTML: reports/test-failures.html`, 'cyan');
         }
-      } else {
-        log('\n✅ Tous les tests sont passés!', 'green');
+      } catch (error) {
+        log(`\n⚠️  Erreur lors de la génération du rapport HTML: ${error.message}`, 'yellow');
+        log(`📄 Rapport JSON sauvegardé: ${failuresFile}`, 'cyan');
       }
     } catch (error) {
       log('\n⚠️  Impossible d\'analyser les résultats des tests', 'yellow');
+      log(`Erreur: ${error.message}`, 'yellow');
     }
   }
   

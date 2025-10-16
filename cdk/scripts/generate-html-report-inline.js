@@ -33,10 +33,12 @@ module.exports = function generateHtmlReport(report, reportsDir) {
   
   // Calculer les types d'erreurs
   const errorTypes = {};
-  failures.forEach(failure => {
-    const type = categorizeError(failure.error);
-    errorTypes[type] = (errorTypes[type] || 0) + 1;
-  });
+  if (failures && failures.length > 0) {
+    failures.forEach(failure => {
+      const type = categorizeError(failure.error);
+      errorTypes[type] = (errorTypes[type] || 0) + 1;
+    });
+  }
   
   const html = `<!DOCTYPE html>
 <html lang="fr">
@@ -229,6 +231,7 @@ module.exports = function generateHtmlReport(report, reportsDir) {
       </div>
     </div>
     
+    ${failures && failures.length > 0 ? `
     <div class="error-types">
       <h2>🏷️ Types d'Erreurs</h2>
       ${Object.entries(errorTypes)
@@ -240,7 +243,16 @@ module.exports = function generateHtmlReport(report, reportsDir) {
           </div>
         `).join('')}
     </div>
+    ` : `
+    <div class="error-types">
+      <h2>✅ Aucune Erreur</h2>
+      <div class="error-type-item">
+        <span>Tous les tests sont passés avec succès!</span>
+      </div>
+    </div>
+    `}
     
+    ${failures && failures.length > 0 ? `
     <div class="failures">
       <h2>🔍 Détails des Échecs (${failures.length})</h2>
       
@@ -266,6 +278,16 @@ module.exports = function generateHtmlReport(report, reportsDir) {
         `).join('')}
       </div>
     </div>
+    ` : `
+    <div class="failures">
+      <h2>🎉 Félicitations!</h2>
+      <div style="text-align: center; padding: 40px; background: white; border-radius: 8px;">
+        <div style="font-size: 4em; margin-bottom: 20px;">✅</div>
+        <h3 style="color: #38a169; margin-bottom: 10px;">Tous les tests sont passés!</h3>
+        <p style="color: #666;">Aucun échec détecté dans cette exécution de tests.</p>
+      </div>
+    </div>
+    `}
   </div>
   
   <script>

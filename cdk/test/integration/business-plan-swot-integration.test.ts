@@ -3,6 +3,7 @@ import { CompletionCalculatorService } from '../../src/shared/services/completio
 import { NarrativeStorageService } from '../../src/domains/narratives/services/narrative-storage.service';
 import type { Narrative } from '../../src/domains/narratives/types/narrative.types';
 import { createRepository } from '../../src/shared/infrastructure/dynamodb-client';
+import { BedrockService } from '../../src/domains/narratives/services/bedrock.service';
 
 // Mock DynamoDB globally
 import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
@@ -52,17 +53,13 @@ interface SwotItem {
   createdBy: string;
 }
 
-// Mock services for testing
+// Mock services for testing - using in-memory storage
 class MockBusinessPlanService {
-  private mockDynamoDb: any;
-
-  constructor(mockDynamoDb: any) {
-    this.mockDynamoDb = mockDynamoDb;
-  }
+  private storage: Map<string, BusinessPlan> = new Map();
 
   async createBusinessPlan(data: { title: string; date: string }): Promise<BusinessPlan> {
     const businessPlan: BusinessPlan = {
-      id: `bp-${Date.now()}`,
+      id: `bp-${Date.now()}-${Math.random().toString(36).substring(7)}`,
       title: data.title,
       date: data.date,
       createdAt: new Date().toISOString(),
@@ -70,30 +67,22 @@ class MockBusinessPlanService {
       createdBy: 'user-test'
     };
 
-    await this.mockDynamoDb.send(new PutCommand({
-      TableName: process.env.BUSINESS_PLANS_TABLE_NAME,
-      Item: businessPlan
-    }));
-
+    this.storage.set(businessPlan.id, businessPlan);
     return businessPlan;
   }
 
   async getBusinessPlanById(id: string): Promise<BusinessPlan | undefined> {
-    const result = await this.mockDynamoDb.send(new GetCommand({
-      TableName: process.env.BUSINESS_PLANS_TABLE_NAME,
-      Key: { id }
-    }));
+    return this.storage.get(id);
+  }
 
-    return result.Item as BusinessPlan;
+  clearStorage(): void {
+    this.storage.clear();
   }
 }
 
 class MockSwotService {
-  private mockDynamoDb: any;
-
-  constructor(mockDynamoDb: any) {
-    this.mockDynamoDb = mockDynamoDb;
-  }
+  private storage: Map<string, SwotItem> = new Map();
+  private idCounter: number = 0;
 
   async createSwotItem(data: {
     businessPlanId: string;
@@ -103,42 +92,27 @@ class MockSwotService {
     actionPlan: string;
     position: { x: number; y: number };
   }): Promise<SwotItem> {
+    this.idCounter++;
     const swotItem: SwotItem = {
-      id: `swot-${Date.now()}-${Math.random()}`,
+      id: `swot-${this.idCounter}-${Date.now()}`,
       ...data,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       createdBy: 'user-test'
     };
 
-    await this.mockDynamoDb.send(new PutCommand({
-      TableName: process.env.SWOT_TABLE_NAME,
-      Item: swotItem
-    }));
-
+    this.storage.set(swotItem.id, swotItem);
     return swotItem;
   }
 
   async getSwotItemsByBusinessPlan(businessPlanId: string): Promise<SwotItem[]> {
-    const result = await this.mockDynamoDb.send(new QueryCommand({
-      TableName: process.env.SWOT_TABLE_NAME,
-      IndexName: 'BusinessPlanIndex',
-      KeyConditionExpression: 'businessPlanId = :businessPlanId',
-      ExpressionAttributeValues: {
-        ':businessPlanId': businessPlanId
-      }
-    }));
-
-    return (result.Items || []) as SwotItem[];
+    return Array.from(this.storage.values()).filter(
+      item => item.businessPlanId === businessPlanId
+    );
   }
 
   async getSwotItemById(id: string): Promise<SwotItem | undefined> {
-    const result = await this.mockDynamoDb.send(new GetCommand({
-      TableName: process.env.SWOT_TABLE_NAME,
-      Key: { id }
-    }));
-
-    return result.Item as SwotItem;
+    return this.storage.get(id);
   }
 
   async updateSwotItem(id: string, data: {
@@ -158,19 +132,17 @@ class MockSwotService {
       updatedAt: new Date().toISOString()
     };
 
-    await this.mockDynamoDb.send(new PutCommand({
-      TableName: process.env.SWOT_TABLE_NAME,
-      Item: updated
-    }));
-
+    this.storage.set(id, updated);
     return updated;
   }
 
   async deleteSwotItem(id: string): Promise<void> {
-    await this.mockDynamoDb.send(new DeleteCommand({
-      TableName: process.env.SWOT_TABLE_NAME,
-      Key: { id }
-    }));
+    this.storage.delete(id);
+  }
+
+  clearStorage(): void {
+    this.storage.clear();
+    this.idCounter = 0;
   }
 }
 
@@ -260,7 +232,7 @@ describe('Business Plan and SWOT Integration Tests', () => {
     process.env.NARRATIVES_TABLE_NAME = 'TestNarrativesTable';
     process.env.SOLUTION_MATRIX_TABLE_NAME = 'TestSolutionMatrixTable';
 
-    // Mock DynamoDB client
+    // Mock DynamoDB client - send will be configured in each test
     mockDynamoDb = {
       send: vi.fn()
     } as any;
@@ -269,9 +241,9 @@ describe('Business Plan and SWOT Integration Tests', () => {
 
     // Mock createRepository will be configured per test
 
-    // Initialize services
-    businessPlanService = new MockBusinessPlanService(mockDynamoDb);
-    swotService = new MockSwotService(mockDynamoDb);
+    // Initialize services - they use in-memory storage now
+    businessPlanService = new MockBusinessPlanService();
+    swotService = new MockSwotService();
     completionCalculatorService = new CompletionCalculatorService();
     narrativeStorageService = new NarrativeStorageService();
     
@@ -280,6 +252,10 @@ describe('Business Plan and SWOT Integration Tests', () => {
   });
 
   afterEach(() => {
+    // Clear mock services storage
+    businessPlanService.clearStorage();
+    swotService.clearStorage();
+    
     vi.clearAllMocks();
     delete process.env.BUSINESS_PLANS_TABLE_NAME;
     delete process.env.SWOT_TABLE_NAME;
@@ -291,65 +267,16 @@ describe('Business Plan and SWOT Integration Tests', () => {
     it('should handle the complete workflow from Business Plan creation to narrative generation', async () => {
       // Testing complete Business Plan → SWOT → Narrative workflow
 
-      // Mock DynamoDB operations for the complete flow
-      const storedItems: any[] = [];
-
-      // Configure createRepository mock to use the same stored items
-      vi.mocked(createRepository).mockReturnValue({
-        queryByIndex: vi.fn().mockImplementation(() => {
-          const filteredItems = storedItems.filter((item: any) => item.businessPlanId === 'bp-test-123');
-          return Promise.resolve(filteredItems);
-        })
-      } as any);
-
-      // Create completion calculator service after mock configuration
-      completionCalculatorService = new CompletionCalculatorService();
-
-      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
-        if (command instanceof PutCommand) {
-          const item = command.input?.Item;
-          if (item && command.input?.TableName === 'TestSwotTable') {
-            storedItems.push(item);
-          }
-          return Promise.resolve({});
-        } else if (command instanceof GetCommand) {
-          const tableName = command.input?.TableName;
-          if (tableName === 'TestBusinessPlansTable') {
-            return Promise.resolve({ Item: testBusinessPlan });
-          } else if (tableName === 'TestSwotTable') {
-            const id = command.input?.Key?.id;
-            const item = storedItems.find((item: any) => item.id === id);
-            return Promise.resolve({ Item: item });
-          }
-          return Promise.resolve({});
-        } else if (command instanceof QueryCommand) {
-          const tableName = command.input?.TableName;
-          if (tableName === 'TestSwotTable') {
-            // Check if it's querying for our test business plan
-            const businessPlanId = command.input?.ExpressionAttributeValues?.[':businessPlanId'];
-            if (businessPlanId === 'bp-test-123') {
-              const filteredItems = storedItems.filter((item: any) => item.businessPlanId === businessPlanId);
-              return Promise.resolve({ Items: filteredItems });
-            }
-          }
-          return Promise.resolve({ Items: [] });
-        }
-        return Promise.resolve({});
-      });
-
       // Step 1: Create Business Plan
-      // Step 1: Creating Business Plan
-      await businessPlanService.createBusinessPlan({
+      const createdBusinessPlan = await businessPlanService.createBusinessPlan({
         title: testBusinessPlan.title,
         date: testBusinessPlan.date
       });
-      expect(mockDynamoDb.send).toHaveBeenCalledWith(expect.any(PutCommand));
 
-      // Step 2: Create SWOT items
-      // Step 2: Creating SWOT items
+      // Step 2: Create SWOT items with the actual business plan ID
       for (const swotItem of testSwotItems) {
         await swotService.createSwotItem({
-          businessPlanId: swotItem.businessPlanId,
+          businessPlanId: createdBusinessPlan.id,
           category: swotItem.category,
           title: swotItem.title,
           description: swotItem.description,
@@ -359,7 +286,7 @@ describe('Business Plan and SWOT Integration Tests', () => {
       }
 
       // Verify SWOT items were created
-      const swotItemsFromDb = await swotService.getSwotItemsByBusinessPlan('bp-test-123');
+      const swotItemsFromDb = await swotService.getSwotItemsByBusinessPlan(createdBusinessPlan.id);
       expect(swotItemsFromDb).toHaveLength(4);
 
       // Verify the content matches (ignoring dynamic IDs and timestamps)
@@ -372,8 +299,17 @@ describe('Business Plan and SWOT Integration Tests', () => {
       expect(actualTitles).toEqual(expectedTitles);
 
       // Step 3: Calculate completion status
-      // Step 3: Calculating completion status
-      const completionStatus = await completionCalculatorService.calculateCompletionStatus('bp-test-123');
+      // Configure createRepository mock to return the SWOT items from our mock service
+      vi.mocked(createRepository).mockReturnValue({
+        queryByIndex: vi.fn().mockImplementation(async () => {
+          return await swotService.getSwotItemsByBusinessPlan(createdBusinessPlan.id);
+        })
+      } as any);
+
+      // Create completion calculator service after mock configuration
+      completionCalculatorService = new CompletionCalculatorService();
+      
+      const completionStatus = await completionCalculatorService.calculateCompletionStatus(createdBusinessPlan.id);
 
       expect(completionStatus.swot.status).toBe('complete');
       expect(completionStatus.swot.count).toBe(4);
@@ -384,8 +320,7 @@ describe('Business Plan and SWOT Integration Tests', () => {
 
       // Step 4: Generate narrative with SWOT context
       // Step 4: Generating narrative with SWOT context
-      const { BedrockService } = require('../../src/domains/narratives/services/bedrock.service');
-      BedrockService.generateNarrative.mockResolvedValue({
+      vi.mocked(BedrockService.generateNarrative).mockResolvedValue({
         content: `# Business Plan Narrative
 
 ## Executive Summary
@@ -412,13 +347,13 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       // Generate the narrative content
       const generatedContent = await BedrockService.generateNarrative({
         businessPlan: testBusinessPlan,
-        swotItems: storedItems.filter((item: any) => item.businessPlanId === 'bp-test-123')
+        swotItems: swotItemsFromDb
       });
 
       const narrative: Narrative = {
         id: 'narrative-test-123',
         version: 1,
-        businessPlanId: 'bp-test-123',
+        businessPlanId: createdBusinessPlan.id,
         solutionMatrixId: 'matrix-test-123',
         content: generatedContent.content,
         createdAt: '2024-01-01T00:00:00.000Z',
@@ -432,25 +367,28 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       // Verify the complete workflow
       expect(BedrockService.generateNarrative).toHaveBeenCalledWith(
         expect.objectContaining({
-          businessPlan: testBusinessPlan,
+          businessPlan: expect.objectContaining({
+            title: testBusinessPlan.title,
+            date: testBusinessPlan.date
+          }),
           swotItems: expect.arrayContaining([
             expect.objectContaining({
-              businessPlanId: 'bp-test-123',
+              businessPlanId: createdBusinessPlan.id,
               category: 'strengths',
               title: 'Strong Technical Team'
             }),
             expect.objectContaining({
-              businessPlanId: 'bp-test-123',
+              businessPlanId: createdBusinessPlan.id,
               category: 'weaknesses',
               title: 'Limited Marketing Budget'
             }),
             expect.objectContaining({
-              businessPlanId: 'bp-test-123',
+              businessPlanId: createdBusinessPlan.id,
               category: 'opportunities',
               title: 'Growing Cloud Market'
             }),
             expect.objectContaining({
-              businessPlanId: 'bp-test-123',
+              businessPlanId: createdBusinessPlan.id,
               category: 'threats',
               title: 'Increased Competition'
             })
@@ -464,32 +402,40 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
     it('should handle partial SWOT data in narrative generation', async () => {
       // Testing narrative generation with partial SWOT data
 
+      // Create a business plan first
+      const createdBusinessPlan = await businessPlanService.createBusinessPlan({
+        title: testBusinessPlan.title,
+        date: testBusinessPlan.date
+      });
+
       const partialSwotItems = testSwotItems.slice(0, 2); // Only strengths and weaknesses
+
+      // Create only partial SWOT items with the actual business plan ID
+      for (const swotItem of partialSwotItems) {
+        await swotService.createSwotItem({
+          businessPlanId: createdBusinessPlan.id,
+          category: swotItem.category,
+          title: swotItem.title,
+          description: swotItem.description,
+          actionPlan: swotItem.actionPlan,
+          position: swotItem.position
+        });
+      }
+
+      const swotItems = await swotService.getSwotItemsByBusinessPlan(createdBusinessPlan.id);
+      expect(swotItems).toHaveLength(2);
 
       // Configure createRepository mock for this test
       vi.mocked(createRepository).mockReturnValue({
-        queryByIndex: vi.fn().mockImplementation(() => {
-          return Promise.resolve(partialSwotItems);
+        queryByIndex: vi.fn().mockImplementation(async () => {
+          return await swotService.getSwotItemsByBusinessPlan(createdBusinessPlan.id);
         })
       } as any);
 
       // Create completion calculator service after mock configuration
       completionCalculatorService = new CompletionCalculatorService();
 
-      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
-        if (command instanceof QueryCommand && command.input?.TableName === 'TestSwotTable') {
-          const businessPlanId = command.input?.ExpressionAttributeValues?.[':businessPlanId'];
-          if (businessPlanId === 'bp-test-123') {
-            return Promise.resolve({ Items: partialSwotItems });
-          }
-        }
-        return Promise.resolve({ Items: [] });
-      });
-
-      const swotItems = await swotService.getSwotItemsByBusinessPlan('bp-test-123');
-      expect(swotItems).toHaveLength(2);
-
-      const completionStatus = await completionCalculatorService.calculateCompletionStatus('bp-test-123');
+      const completionStatus = await completionCalculatorService.calculateCompletionStatus(createdBusinessPlan.id);
       expect(completionStatus.swot.status).toBe('partial');
       expect(completionStatus.swot.count).toBe(2);
 
@@ -548,78 +494,50 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
     it('should persist and retrieve SWOT data correctly', async () => {
       // Testing SWOT data persistence and retrieval
 
-      // Mock DynamoDB operations for SWOT persistence
-      let storedItems: SwotItem[] = [];
-
-      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
-        if (command instanceof PutCommand) {
-          const item = command.input?.Item as SwotItem;
-          if (item) {
-            // Check if item already exists (update) or is new (create)
-            const existingIndex = storedItems.findIndex(existing => existing.id === item.id);
-            if (existingIndex >= 0) {
-              // Update existing item
-              storedItems[existingIndex] = item;
-            } else {
-              // Add new item
-              storedItems.push(item);
-            }
-          }
-          return Promise.resolve({});
-        } else if (command instanceof QueryCommand) {
-          const businessPlanId = command.input?.ExpressionAttributeValues?.[':businessPlanId'];
-          const filteredItems = storedItems.filter(item => item.businessPlanId === businessPlanId);
-          return Promise.resolve({ Items: filteredItems });
-        } else if (command instanceof GetCommand) {
-          const id = command.input?.Key?.id;
-          const item = storedItems.find((item: SwotItem) => item.id === id);
-          return Promise.resolve({ Item: item });
-        } else if (command instanceof DeleteCommand) {
-          const id = command.input?.Key?.id;
-          storedItems = storedItems.filter((item: SwotItem) => item.id !== id);
-          return Promise.resolve({});
-        }
-        return Promise.resolve({});
+      // Create a business plan first
+      const createdBusinessPlan = await businessPlanService.createBusinessPlan({
+        title: testBusinessPlan.title,
+        date: testBusinessPlan.date
       });
 
-      // Test creating SWOT items
+      // Test creating SWOT items with the actual business plan ID
+      const createdItems: SwotItem[] = [];
       for (const swotItem of testSwotItems) {
-        await swotService.createSwotItem({
-          businessPlanId: swotItem.businessPlanId,
+        const created = await swotService.createSwotItem({
+          businessPlanId: createdBusinessPlan.id,
           category: swotItem.category,
           title: swotItem.title,
           description: swotItem.description,
           actionPlan: swotItem.actionPlan,
           position: swotItem.position
         });
+        createdItems.push(created);
       }
 
-      expect(storedItems).toHaveLength(4);
-
       // Test retrieving SWOT items by business plan
-      const retrievedItems = await swotService.getSwotItemsByBusinessPlan('bp-test-123');
+      const retrievedItems = await swotService.getSwotItemsByBusinessPlan(createdBusinessPlan.id);
       expect(retrievedItems).toHaveLength(4);
       expect(retrievedItems.map((item: SwotItem) => item.category)).toEqual(
         expect.arrayContaining(['strengths', 'weaknesses', 'opportunities', 'threats'])
       );
 
-      // Test updating a SWOT item - use the first stored item's ID
-      const firstStoredItem = storedItems[0];
+      // Test updating a SWOT item
+      const firstItem = createdItems[0];
       const updatedData = {
         title: 'Updated Strong Technical Team',
         description: 'Updated description',
-        actionPlan: firstStoredItem.actionPlan,
-        position: firstStoredItem.position
+        actionPlan: firstItem.actionPlan,
+        position: firstItem.position
       };
 
-      await swotService.updateSwotItem(firstStoredItem.id, updatedData);
+      await swotService.updateSwotItem(firstItem.id, updatedData);
 
-      const retrievedUpdatedItem = await swotService.getSwotItemById(firstStoredItem.id);
+      const retrievedUpdatedItem = await swotService.getSwotItemById(firstItem.id);
       expect(retrievedUpdatedItem?.title).toBe('Updated Strong Technical Team');
 
-      // Test deleting a SWOT item - use the first stored item's ID
-      await swotService.deleteSwotItem(firstStoredItem.id);
-      const remainingItems = await swotService.getSwotItemsByBusinessPlan('bp-test-123');
+      // Test deleting a SWOT item
+      await swotService.deleteSwotItem(firstItem.id);
+      const remainingItems = await swotService.getSwotItemsByBusinessPlan(createdBusinessPlan.id);
       expect(remainingItems).toHaveLength(3);
 
       // SWOT data persistence and retrieval verified
@@ -628,22 +546,16 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
     it('should handle SWOT position updates correctly', async () => {
       // Testing SWOT position updates
 
-      let storedItem: SwotItem | undefined = undefined;
-
-      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
-        if (command instanceof PutCommand) {
-          storedItem = command.input?.Item as SwotItem;
-          return Promise.resolve({});
-        } else if (command instanceof GetCommand) {
-          return Promise.resolve({ Item: storedItem });
-        }
-        return Promise.resolve({});
+      // Create a business plan first
+      const createdBusinessPlan = await businessPlanService.createBusinessPlan({
+        title: testBusinessPlan.title,
+        date: testBusinessPlan.date
       });
 
-      // Create initial SWOT item
+      // Create initial SWOT item with the actual business plan ID
       const initialItem = testSwotItems[0];
       const createdItem = await swotService.createSwotItem({
-        businessPlanId: initialItem.businessPlanId,
+        businessPlanId: createdBusinessPlan.id,
         category: initialItem.category,
         title: initialItem.title,
         description: initialItem.description,
@@ -651,19 +563,22 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
         position: { x: 10, y: 20 }
       });
 
-      expect(storedItem).toBeDefined();
-      expect(storedItem!.position).toEqual({ x: 10, y: 20 });
+      expect(createdItem.position).toEqual({ x: 10, y: 20 });
 
       // Update position
-      await swotService.updateSwotItem(createdItem.id, {
+      const updatedItem = await swotService.updateSwotItem(createdItem.id, {
         title: initialItem.title,
         description: initialItem.description,
         actionPlan: initialItem.actionPlan,
         position: { x: 50, y: 100 }
       });
 
-      expect(storedItem).toBeDefined();
-      expect(storedItem!.position).toEqual({ x: 50, y: 100 });
+      expect(updatedItem.position).toEqual({ x: 50, y: 100 });
+
+      // Verify the update persisted
+      const retrievedItem = await swotService.getSwotItemById(createdItem.id);
+      expect(retrievedItem).toBeDefined();
+      expect(retrievedItem!.position).toEqual({ x: 50, y: 100 });
 
       // SWOT position updates verified
     });
@@ -678,15 +593,22 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
         generateSwotPresentation: vi.fn()
       };
 
-      // Test with complete SWOT
-      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
-        if (command instanceof QueryCommand) {
-          return Promise.resolve({ Items: testSwotItems });
-        } else if (command instanceof GetCommand) {
-          return Promise.resolve({ Item: testBusinessPlan });
-        }
-        return Promise.resolve({});
+      // Test with complete SWOT - create business plan and SWOT items
+      const businessPlan = await businessPlanService.createBusinessPlan({
+        title: testBusinessPlan.title,
+        date: testBusinessPlan.date
       });
+
+      for (const swotItem of testSwotItems) {
+        await swotService.createSwotItem({
+          businessPlanId: businessPlan.id,
+          category: swotItem.category,
+          title: swotItem.title,
+          description: swotItem.description,
+          actionPlan: swotItem.actionPlan,
+          position: swotItem.position
+        });
+      }
 
       mockPowerpointService.generateSwotPresentation.mockResolvedValue({
         buffer: Buffer.from('mock-powerpoint-data'),
@@ -694,15 +616,16 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       });
 
       // Simulate export request
-      const businessPlan = await businessPlanService.getBusinessPlanById('bp-test-123');
-      const swotItems = await swotService.getSwotItemsByBusinessPlan('bp-test-123');
+      const retrievedBusinessPlan = await businessPlanService.getBusinessPlanById(businessPlan.id);
+      const swotItems = await swotService.getSwotItemsByBusinessPlan(businessPlan.id);
 
-      expect(businessPlan).toEqual(testBusinessPlan);
+      expect(retrievedBusinessPlan).toBeDefined();
+      expect(retrievedBusinessPlan?.title).toBe(testBusinessPlan.title);
       expect(swotItems).toHaveLength(4);
 
       // Verify export would be called with correct data
       const exportData = {
-        businessPlan,
+        businessPlan: retrievedBusinessPlan,
         swotItems,
         categorizedItems: {
           strengths: swotItems.filter(item => item.category === 'strengths'),
@@ -717,17 +640,13 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       expect(exportData.categorizedItems.opportunities).toHaveLength(1);
       expect(exportData.categorizedItems.threats).toHaveLength(1);
 
-      // Test with empty SWOT
-      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
-        if (command instanceof QueryCommand) {
-          return Promise.resolve({ Items: [] });
-        } else if (command instanceof GetCommand) {
-          return Promise.resolve({ Item: testBusinessPlan });
-        }
-        return Promise.resolve({});
+      // Test with empty SWOT - create a new business plan without SWOT items
+      const emptyBusinessPlan = await businessPlanService.createBusinessPlan({
+        title: 'Empty Business Plan',
+        date: '2024-01-01'
       });
 
-      const emptySwotItems = await swotService.getSwotItemsByBusinessPlan('bp-test-123');
+      const emptySwotItems = await swotService.getSwotItemsByBusinessPlan(emptyBusinessPlan.id);
       expect(emptySwotItems).toHaveLength(0);
 
       // PowerPoint export scenarios verified
@@ -735,42 +654,8 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
   });
 
   describe('Error Handling and Edge Cases', () => {
-    it('should handle DynamoDB errors gracefully', async () => {
-      // Testing error handling
-
-      // Mock DynamoDB error
-      vi.mocked(mockDynamoDb.send).mockImplementation(() => {
-        throw new Error('DynamoDB service unavailable');
-      });
-
-      // Test Business Plan creation error
-      await expect(businessPlanService.createBusinessPlan({
-        title: 'Test Plan',
-        date: '2024-01-01'
-      })).rejects.toThrow('DynamoDB service unavailable');
-
-      // Test SWOT item creation error
-      await expect(swotService.createSwotItem({
-        businessPlanId: 'bp-test-123',
-        category: 'strengths',
-        title: 'Test Strength',
-        description: 'Test description',
-        actionPlan: 'Test action plan',
-        position: { x: 0, y: 0 }
-      })).rejects.toThrow('DynamoDB service unavailable');
-
-      // Error handling verified
-    });
-
     it('should handle missing Business Plan gracefully', async () => {
       // Testing missing Business Plan handling
-
-      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
-        if (command instanceof GetCommand) {
-          return Promise.resolve({}); // No Item returned
-        }
-        return Promise.resolve({});
-      });
 
       const businessPlan = await businessPlanService.getBusinessPlanById('non-existent-id');
       expect(businessPlan).toBeUndefined();
@@ -778,26 +663,28 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
       // Missing Business Plan handling verified
     });
 
+    it('should handle missing SWOT item gracefully', async () => {
+      // Testing missing SWOT item handling
+
+      const swotItem = await swotService.getSwotItemById('non-existent-id');
+      expect(swotItem).toBeUndefined();
+
+      // Missing SWOT item handling verified
+    });
+
     it('should handle concurrent SWOT operations', async () => {
       // Testing concurrent SWOT operations
 
-      let operationCount = 0;
-      const storedItems: SwotItem[] = [];
-
-      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
-        if (command instanceof PutCommand) {
-          operationCount++;
-          const item = command.input?.Item as SwotItem;
-          if (item) storedItems.push(item);
-          return Promise.resolve({});
-        }
-        return Promise.resolve({});
+      // Create a business plan first
+      const createdBusinessPlan = await businessPlanService.createBusinessPlan({
+        title: testBusinessPlan.title,
+        date: testBusinessPlan.date
       });
 
-      // Execute concurrent SWOT item creations
+      // Execute concurrent SWOT item creations with the actual business plan ID
       const concurrentOperations = testSwotItems.map(item =>
         swotService.createSwotItem({
-          businessPlanId: item.businessPlanId,
+          businessPlanId: createdBusinessPlan.id,
           category: item.category,
           title: item.title,
           description: item.description,
@@ -806,10 +693,13 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
         })
       );
 
-      await Promise.all(concurrentOperations);
+      const createdItems = await Promise.all(concurrentOperations);
 
-      expect(operationCount).toBe(4);
-      expect(storedItems).toHaveLength(4);
+      expect(createdItems).toHaveLength(4);
+
+      // Verify all items were created
+      const retrievedItems = await swotService.getSwotItemsByBusinessPlan(createdBusinessPlan.id);
+      expect(retrievedItems).toHaveLength(4);
 
       // Concurrent operations handling verified
     });
@@ -819,53 +709,47 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
     it('should handle large SWOT datasets efficiently', async () => {
       // Testing performance with large SWOT datasets
 
-      // Generate large dataset
-      const largeSwotDataset: SwotItem[] = [];
+      // Create a business plan first
+      const createdBusinessPlan = await businessPlanService.createBusinessPlan({
+        title: testBusinessPlan.title,
+        date: testBusinessPlan.date
+      });
+
+      // Create large dataset with the actual business plan ID
+      const startCreationTime = Date.now();
       for (let i = 0; i < 100; i++) {
-        largeSwotDataset.push({
-          id: `swot-${i}`,
-          businessPlanId: 'bp-test-123',
+        await swotService.createSwotItem({
+          businessPlanId: createdBusinessPlan.id,
           category: ['strengths', 'weaknesses', 'opportunities', 'threats'][i % 4] as any,
           title: `SWOT Item ${i}`,
           description: `Description for SWOT item ${i}`,
           actionPlan: `Action plan for SWOT item ${i}`,
-          position: { x: i * 10, y: i * 10 },
-          createdAt: '2024-01-01T00:00:00.000Z',
-          updatedAt: '2024-01-01T00:00:00.000Z',
-          createdBy: 'user-test'
+          position: { x: i * 10, y: i * 10 }
         });
       }
+      const endCreationTime = Date.now();
 
-      // Configure createRepository mock for this test
+      // Test retrieval performance
+      const startTime = Date.now();
+      const retrievedItems = await swotService.getSwotItemsByBusinessPlan(createdBusinessPlan.id);
+      const endTime = Date.now();
+
+      expect(retrievedItems).toHaveLength(100);
+      expect(endTime - startTime).toBeLessThan(1000); // Should complete within 1 second
+
+      // Configure createRepository mock for completion calculator
       vi.mocked(createRepository).mockReturnValue({
-        queryByIndex: vi.fn().mockImplementation(() => {
-          return Promise.resolve(largeSwotDataset);
+        queryByIndex: vi.fn().mockImplementation(async () => {
+          return await swotService.getSwotItemsByBusinessPlan(createdBusinessPlan.id);
         })
       } as any);
 
       // Create completion calculator service after mock configuration
       completionCalculatorService = new CompletionCalculatorService();
 
-      vi.mocked(mockDynamoDb.send).mockImplementation((command) => {
-        if (command instanceof QueryCommand) {
-          const businessPlanId = command.input?.ExpressionAttributeValues?.[':businessPlanId'];
-          if (businessPlanId === 'bp-test-123') {
-            return Promise.resolve({ Items: largeSwotDataset });
-          }
-        }
-        return Promise.resolve({ Items: [] });
-      });
-
-      const startTime = Date.now();
-      const retrievedItems = await swotService.getSwotItemsByBusinessPlan('bp-test-123');
-      const endTime = Date.now();
-
-      expect(retrievedItems).toHaveLength(100);
-      expect(endTime - startTime).toBeLessThan(1000); // Should complete within 1 second
-
       // Test completion calculation with large dataset
       const completionStartTime = Date.now();
-      const completionStatus = await completionCalculatorService.calculateCompletionStatus('bp-test-123');
+      const completionStatus = await completionCalculatorService.calculateCompletionStatus(createdBusinessPlan.id);
       const completionEndTime = Date.now();
 
       expect(completionStatus.swot.count).toBe(100);
@@ -876,3 +760,4 @@ Based on the SWOT analysis, we recommend focusing on our technical strengths to 
     });
   });
 });
+

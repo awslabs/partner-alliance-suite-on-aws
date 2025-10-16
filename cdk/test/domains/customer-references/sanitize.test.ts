@@ -15,6 +15,11 @@ function sanitizeForDynamoDB(obj: any): any {
     return obj.filter(item => item !== null && item !== undefined && item !== '').map(sanitizeForDynamoDB);
   }
   
+  // Handle Date objects - return them as-is
+  if (obj instanceof Date) {
+    return obj;
+  }
+  
   if (typeof obj === 'object') {
     const cleaned: any = {};
     for (const [key, value] of Object.entries(obj)) {

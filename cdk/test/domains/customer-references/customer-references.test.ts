@@ -504,7 +504,7 @@ describe('Customer References Handler', () => {
       );
       const result = await handler(event, mockContext);
 
-      expect(result.statusCode).toBe(500);
+      expect(result.statusCode).toBe(400); // Validation errors return 400
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
     });
@@ -566,7 +566,7 @@ describe('Customer References Handler', () => {
       );
       const result = await handler(event, mockContext);
 
-      expect(result.statusCode).toBe(500);
+      expect(result.statusCode).toBe(400); // Validation errors return 400
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
     });
@@ -699,12 +699,14 @@ describe('Customer References Handler', () => {
           tags: ['test'],
           contactPerson: {
             name: 'John Doe',
-            email: 'john@example.com',
+            title: 'Manager',
+            email: 'john@example.com'
             // phone field omitted (empty strings are not allowed)
-            role: 'Manager'
           }
         };
 
+        // Mock scan pour la vérification des doublons - retourner un tableau vide
+        mockRepository.scan.mockResolvedValue({ items: [] });
         mockRepository.put.mockResolvedValue(undefined);
 
         const event = createAPIGatewayEvent(
@@ -713,6 +715,11 @@ describe('Customer References Handler', () => {
           JSON.stringify(referenceWithContact)
         );
         const result = await handler(event, mockContext);
+
+        // Debug: log error if status is 400
+        if (result.statusCode === 400) {
+          console.log('Validation error:', result.body);
+        }
 
         expect(result.statusCode).toBe(201);
         const body = JSON.parse(result.body);
@@ -965,7 +972,7 @@ describe('Customer References Handler', () => {
         );
         const result = await handler(event, mockContext);
 
-        expect(result.statusCode).toBe(500);
+        expect(result.statusCode).toBe(400); // Validation errors return 400
         const body = JSON.parse(result.body);
         expect(body.success).toBe(false);
       });
@@ -1091,7 +1098,7 @@ describe('Customer References Handler', () => {
         );
         const result = await handler(event, mockContext);
 
-        expect(result.statusCode).toBe(500);
+        expect(result.statusCode).toBe(400); // Validation errors return 400
         const body = JSON.parse(result.body);
         expect(body.success).toBe(false);
       });
@@ -1118,6 +1125,8 @@ describe('Customer References Handler', () => {
 
       it('should accept valid updates with all optional fields', async () => {
         mockRepository.get.mockResolvedValue(mockReference);
+        // Mock scan pour la vérification des doublons - retourner seulement la référence actuelle
+        mockRepository.scan.mockResolvedValue({ items: [mockReference] });
         mockRepository.put.mockResolvedValue(undefined);
 
         const updateData = {
@@ -1130,8 +1139,8 @@ describe('Customer References Handler', () => {
           caseStudyUrl: 'https://example.com/case-study',
           contactPerson: {
             name: 'Jane Doe',
-            email: 'jane@example.com',
-            role: 'Director'
+            title: 'Director',
+            email: 'jane@example.com'
           }
         };
 
@@ -1142,6 +1151,11 @@ describe('Customer References Handler', () => {
           { id: '1' }
         );
         const result = await handler(event, mockContext);
+
+        // Debug: log error if status is 400
+        if (result.statusCode === 400) {
+          console.log('Validation error:', result.body);
+        }
 
         expect(result.statusCode).toBe(200);
         const body = JSON.parse(result.body);

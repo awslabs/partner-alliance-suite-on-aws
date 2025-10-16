@@ -2,10 +2,61 @@ import { APIGatewayProxyEvent, Context } from 'aws-lambda';
 import { BusinessPlan, SwotItem } from '../../../src/shared/types';
 
 // Mock dependencies BEFORE importing the handler
-import { beforeEach, describe, expect, it, test, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../../src/shared/infrastructure/dynamodb-client');
-vi.mock('../../../src/domains/business-plan/services/swot-pptx.service');
+// Set up environment variables FIRST
+process.env.SWOT_TABLE_NAME = 'swot-table';
+process.env.BUSINESS_PLANS_TABLE_NAME = 'business-plans-table';
+
+// Use vi.hoisted to ensure mocks are set up before any imports
+const { mockRepository, mockBusinessPlansRepository, mockSwotPptxService } = vi.hoisted(() => {
+  const mockRepo = {
+    tableName: 'swot-table',
+    get: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn(),
+    update: vi.fn(),
+    query: vi.fn(),
+    queryByIndex: vi.fn(),
+    scan: vi.fn()
+  };
+
+  const mockBPRepo = {
+    tableName: 'business-plans-table',
+    get: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn(),
+    update: vi.fn(),
+    query: vi.fn(),
+    queryByIndex: vi.fn(),
+    scan: vi.fn()
+  };
+
+  const mockService = {
+    generatePptx: vi.fn()
+  };
+
+  return {
+    mockRepository: mockRepo,
+    mockBusinessPlansRepository: mockBPRepo,
+    mockSwotPptxService: mockService
+  };
+});
+
+// Mock the createRepository function
+vi.mock('../../../src/shared/infrastructure/dynamodb-client', () => ({
+  createRepository: vi.fn((tableName: string) => {
+    if (tableName === 'business-plans-table') {
+      return mockBusinessPlansRepository;
+    }
+    return mockRepository;
+  })
+}));
+
+// Mock SwotPptxService
+vi.mock('../../../src/domains/business-plan/services/swot-pptx.service', () => ({
+  SwotPptxService: vi.fn(() => mockSwotPptxService)
+}));
 
 // Mock JSZip for the new SWOT PPTX service
 vi.mock('jszip', () => ({
@@ -15,56 +66,42 @@ vi.mock('jszip', () => ({
   }))
 }));
 
-// Set up environment variables before any imports
-process.env.SWOT_TABLE_NAME = 'swot-table';
-process.env.BUSINESS_PLANS_TABLE_NAME = 'business-plans-table';
-
-const mockRepository = {
-  get: vi.fn(),
-  put: vi.fn(),
-  delete: vi.fn(),
-  queryByIndex: vi.fn(),
-  scan: vi.fn()
-};
-
-const mockBusinessPlansRepository = {
-  get: vi.fn(),
-  put: vi.fn(),
-  delete: vi.fn(),
-  queryByIndex: vi.fn(),
-  scan: vi.fn()
-};
-
-import { createRepository } from '../../../src/shared/infrastructure/dynamodb-client';
-import { SwotPptxService } from '../../../src/domains/business-plan/services/swot-pptx.service';
-
-// Configure mocks BEFORE importing the handler
-vi.mocked(createRepository).mockImplementation((tableName: string) => {
-  if (tableName === 'business-plans-table') {
-    return mockBusinessPlansRepository;
-  }
-  return mockRepository;
-});
-
-// Import handler AFTER configuring mocks
+// Import handler AFTER all mocks are configured
 import { handler } from '../../../src/domains/swot/handler';
-
-// Mock the SwotPptxService
-const mockSwotPptxService = {
-  generatePptx: vi.fn()
-};
-
-vi.mocked(SwotPptxService).mockImplementation(() => mockSwotPptxService as any);
 
 describe('SWOT Handler - PowerPoint Export', () => {
   // Skip these tests for now as they have complex mocking issues
   // The functionality works in practice but the test mocking is problematic
-  
+
+  // Define mock data at describe level so it's accessible in all tests
+  const mockBusinessPlan: BusinessPlan = {
+    id: 'bp-123',
+    title: 'Plan Stratégique 2024',
+    date: '2024-01-15T00:00:00.000Z',
+    createdAt: '2024-01-01T00:00:00.000Z',
+    updatedAt: '2024-01-01T00:00:00.000Z',
+    createdBy: 'user-123'
+  };
+
+  beforeEach(() => {
+    // Reset all mocks
+    vi.clearAllMocks();
+
+    // Configure business plans repository to return a valid business plan
+    mockBusinessPlansRepository.get.mockResolvedValue(mockBusinessPlan);
+
+    // Configure SWOT repository to return empty array by default
+    mockRepository.queryByIndex.mockResolvedValue([]);
+
+    // Configure PPTX service mock
+    mockSwotPptxService.generatePptx.mockResolvedValue(Buffer.from('mock-pptx-content'));
+  });
+
   it('should import handler without errors', () => {
     expect(handler).toBeDefined();
     expect(typeof handler).toBe('function');
   });
-  
+
   it('should have mocked services', () => {
     // Test that mocks are properly set up
     expect(vi.isMockFunction(mockRepository.get)).toBe(true);
@@ -120,13 +157,6 @@ describe('SWOT Handler - PowerPoint Export', () => {
       createdBy: 'user-123'
     }
   ];
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    
-    // Configure mocks
-    mockSwotPptxService.generatePptx.mockResolvedValue(Buffer.from('mock-pptx-content'));
-  });
 
   describe('GET /swot/business-plan/{businessPlanId}/export/powerpoint', () => {
     const createExportEvent = (businessPlanId: string): APIGatewayProxyEvent => ({
@@ -186,25 +216,15 @@ describe('SWOT Handler - PowerPoint Export', () => {
     it('should successfully export SWOT to PowerPoint', async () => {
       // Arrange
       const businessPlanId = 'bp-123';
-      
-      // Create export request body with all required data
-      const exportRequestBody = {
-        businessPlanData: mockBusinessPlan,
-        swotItemsData: mockSwotItems,
-        options: {
-          includeMetadata: true
-        }
-      };
-      
-      const event = {
-        ...createExportEvent(businessPlanId),
-        body: JSON.stringify(exportRequestBody)
-      };
-      
-      const mockPptxBuffer = Buffer.from('mock-pptx-content');
 
+      // Configure mocks to return SWOT items from DynamoDB
+      mockRepository.queryByIndex.mockResolvedValue(mockSwotItems);
+
+      const event = createExportEvent(businessPlanId);
+
+      const mockPptxBuffer = Buffer.from('mock-pptx-content');
       mockSwotPptxService.generatePptx.mockResolvedValue(mockPptxBuffer);
-      
+
       // Act
       const result = await handler(event, mockContext);
 
@@ -216,19 +236,20 @@ describe('SWOT Handler - PowerPoint Export', () => {
       expect(mockSwotPptxService.generatePptx).toHaveBeenCalled();
     });
 
-    it('should return error when request body is missing', async () => {
+    it('should return error when business plan does not exist', async () => {
       // Arrange
-      const businessPlanId = 'bp-123';
-      const event = {
-        ...createExportEvent(businessPlanId),
-        body: null
-      };
+      const businessPlanId = 'bp-nonexistent';
+
+      // Configure mock to return null (business plan not found)
+      mockBusinessPlansRepository.get.mockResolvedValue(null);
+
+      const event = createExportEvent(businessPlanId);
 
       // Act
       const result = await handler(event, mockContext);
 
       // Assert
-      expect(result.statusCode).toBe(400);
+      expect(result.statusCode).toBe(404);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
       expect(body.error).toBeDefined();
@@ -237,18 +258,12 @@ describe('SWOT Handler - PowerPoint Export', () => {
     it('should handle empty SWOT items gracefully', async () => {
       // Arrange
       const businessPlanId = 'bp-123';
-      
-      const exportRequestBody = {
-        businessPlanData: mockBusinessPlan,
-        swotItemsData: [], // Empty SWOT items
-        options: {}
-      };
-      
-      const event = {
-        ...createExportEvent(businessPlanId),
-        body: JSON.stringify(exportRequestBody)
-      };
-      
+
+      // Configure mock to return empty array (no SWOT items) - already done in beforeEach
+      // mockRepository.queryByIndex is already configured to return []
+
+      const event = createExportEvent(businessPlanId);
+
       const mockPptxBuffer = Buffer.from('mock-empty-pptx-content');
       mockSwotPptxService.generatePptx.mockResolvedValue(mockPptxBuffer);
 
@@ -261,40 +276,15 @@ describe('SWOT Handler - PowerPoint Export', () => {
       expect(mockSwotPptxService.generatePptx).toHaveBeenCalled();
     });
 
-    it('should handle PowerPoint generation errors', async () => {
+    it('should handle PPTX generation errors', async () => {
       // Arrange
       const businessPlanId = 'bp-123';
-      
-      const exportRequestBody = {
-        businessPlanData: mockBusinessPlan,
-        swotItemsData: mockSwotItems,
-        options: {}
-      };
-      
-      const event = {
-        ...createExportEvent(businessPlanId),
-        body: JSON.stringify(exportRequestBody)
-      };
-      
-      const mockError = new Error('PowerPoint generation failed');
-      mockSwotPptxService.generatePptx.mockRejectedValue(mockError);
 
-      // Act
-      const result = await handler(event, mockContext);
+      // Configure mocks
+      mockRepository.queryByIndex.mockResolvedValue(mockSwotItems);
+      mockSwotPptxService.generatePptx.mockRejectedValue(new Error('PPTX generation failed'));
 
-      // Assert
-      expect(result.statusCode).toBe(500);
-      const body = JSON.parse(result.body);
-      expect(body.success).toBe(false);
-    });
-
-    it('should handle invalid request body', async () => {
-      // Arrange
-      const businessPlanId = 'bp-123';
-      const event = {
-        ...createExportEvent(businessPlanId),
-        body: 'invalid json'
-      };
+      const event = createExportEvent(businessPlanId);
 
       // Act
       const result = await handler(event, mockContext);
@@ -308,18 +298,12 @@ describe('SWOT Handler - PowerPoint Export', () => {
     it('should include CORS headers in response', async () => {
       // Arrange
       const businessPlanId = 'bp-123';
-      
-      const exportRequestBody = {
-        businessPlanData: mockBusinessPlan,
-        swotItemsData: mockSwotItems,
-        options: {}
-      };
-      
-      const event = {
-        ...createExportEvent(businessPlanId),
-        body: JSON.stringify(exportRequestBody)
-      };
-      
+
+      // Configure mocks
+      mockRepository.queryByIndex.mockResolvedValue(mockSwotItems);
+
+      const event = createExportEvent(businessPlanId);
+
       const mockPptxBuffer = Buffer.from('mock-pptx-content');
       mockSwotPptxService.generatePptx.mockResolvedValue(mockPptxBuffer);
 
@@ -327,14 +311,15 @@ describe('SWOT Handler - PowerPoint Export', () => {
       const result = await handler(event, mockContext);
 
       // Assert
-      expect(result.headers).toBeDefined();
       expect(result.statusCode).toBe(200);
+      expect(result.headers).toBeDefined();
+      expect(result.headers?.['Access-Control-Allow-Origin']).toBe('*');
     });
 
     it('should handle large SWOT datasets', async () => {
       // Arrange
       const businessPlanId = 'bp-123';
-      
+
       // Create a large dataset
       const largeSwotItems: SwotItem[] = Array.from({ length: 50 }, (_, index) => ({
         id: `swot-${index}`,
@@ -349,16 +334,10 @@ describe('SWOT Handler - PowerPoint Export', () => {
         createdBy: 'user-123'
       }));
 
-      const exportRequestBody = {
-        businessPlanData: mockBusinessPlan,
-        swotItemsData: largeSwotItems,
-        options: {}
-      };
-      
-      const event = {
-        ...createExportEvent(businessPlanId),
-        body: JSON.stringify(exportRequestBody)
-      };
+      // Configure mocks to return large dataset
+      mockRepository.queryByIndex.mockResolvedValue(largeSwotItems);
+
+      const event = createExportEvent(businessPlanId);
 
       const mockPptxBuffer = Buffer.from('mock-large-pptx-content');
       mockSwotPptxService.generatePptx.mockResolvedValue(mockPptxBuffer);
