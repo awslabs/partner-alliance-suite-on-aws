@@ -281,11 +281,34 @@ vitest.on('close', () => {
     });
   }
 
-  log('\n========================================', 'blue');
-  log('  ✓ TESTS TERMINÉS', 'green');
-  log('========================================\n', 'blue');
+  // Lancer l'analyse Kiro
+  log('\n🤖 Génération du rapport Kiro...', 'cyan');
+  
+  const kiroAnalysis = spawn(
+    'node',
+    [path.join(__dirname, 'analyze-coverage-for-kiro.js')],
+    {
+      cwd: path.join(__dirname, '..'),
+      stdio: 'inherit',
+      shell: true
+    }
+  );
 
-  process.exit(0);
+  kiroAnalysis.on('close', (code) => {
+    log('\n========================================', 'blue');
+    log('  ✓ TESTS TERMINÉS', 'green');
+    log('========================================\n', 'blue');
+
+    process.exit(code || 0);
+  });
+
+  kiroAnalysis.on('error', (error) => {
+    log('⚠️  Erreur lors de la génération du rapport Kiro', 'yellow');
+    log('\n========================================', 'blue');
+    log('  ✓ TESTS TERMINÉS', 'green');
+    log('========================================\n', 'blue');
+    process.exit(0);
+  });
 });
 
 vitest.on('error', (error) => {

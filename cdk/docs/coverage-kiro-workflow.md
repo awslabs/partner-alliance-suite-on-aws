@@ -6,17 +6,22 @@ Ce workflow permet à Kiro d'analyser et d'améliorer le coverage de code de man
 
 ## Commandes
 
-### 1. Générer le Coverage
+### 1. Générer le Coverage et l'Analyse Kiro (Automatique)
 ```bash
 npm test
 ```
-Cette commande génère le coverage complet et crée `coverage/coverage-final.json`.
+Cette commande :
+1. Exécute tous les tests avec coverage
+2. Génère `coverage/coverage-final.json`
+3. **Lance automatiquement** l'analyse Kiro
+4. Crée `coverage/kiro-analysis.json` avec uniquement les zones non couvertes
 
-### 2. Analyser pour Kiro
+### 2. Analyser pour Kiro (Manuel - si besoin)
 ```bash
 npm run coverage:kiro
 ```
-Cette commande lit `coverage-final.json` et génère `coverage/kiro-analysis.json` avec uniquement les zones non couvertes.
+Cette commande lit `coverage-final.json` existant et régénère `coverage/kiro-analysis.json`.
+Utile si vous voulez relancer l'analyse sans refaire tous les tests.
 
 ## Structure du Rapport JSON
 
@@ -42,11 +47,11 @@ Cette commande lit `coverage-final.json` et génère `coverage/kiro-analysis.jso
 
 ## Workflow Kiro
 
-### Étape 1 : Lire le Rapport
+### Étape 1 : Lire le Rapport (Automatiquement Généré)
 ```bash
-npm run coverage:kiro
+npm test
 ```
-Puis lire `coverage/kiro-analysis.json`
+Le rapport `coverage/kiro-analysis.json` est automatiquement généré à la fin des tests.
 
 ### Étape 2 : Identifier les Priorités
 Les fichiers sont triés par nombre de lignes non couvertes (décroissant).
@@ -73,14 +78,16 @@ Comparer les statistiques avant/après.
 ## Exemple de Workflow
 
 ```bash
-# 1. Générer le coverage initial
+# 1. Générer le coverage initial (l'analyse Kiro est automatique)
 npm test
+# Output final:
+# ✅ Analyse terminée
+# 📊 43/59 fichiers avec couverture incomplète
+# 📝 577 lignes non couvertes
+# 🔀 285 branches non couvertes
+# 📄 Rapport: .\coverage\kiro-analysis.json
 
-# 2. Analyser pour Kiro
-npm run coverage:kiro
-# Output: 43/59 fichiers avec couverture incomplète, 577 lignes non couvertes
-
-# 3. Lire le rapport
+# 2. Lire le rapport (déjà généré automatiquement)
 cat coverage/kiro-analysis.json
 
 # 4. Identifier le premier fichier prioritaire
@@ -90,9 +97,8 @@ cat coverage/kiro-analysis.json
 
 # 6. Créer/compléter les tests dans test/domains/solution-matrix/services/matrix-pptx.service.test.ts
 
-# 7. Vérifier l'amélioration
+# 7. Vérifier l'amélioration (l'analyse Kiro est automatique)
 npm test
-npm run coverage:kiro
 # Output: 42/59 fichiers avec couverture incomplète, 490 lignes non couvertes
 ```
 
