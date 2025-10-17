@@ -13,6 +13,7 @@
     "test:watch": "vitest watch",
     "test:coverage": "vitest run --coverage",
     "test:analyze-failures": "node scripts/analyze-test-failures.js",
+    "coverage:kiro": "node scripts/analyze-coverage-for-kiro.js",
     "clean:commit": "node scripts/clean-for-commit.js",
     "clean:docs": "node scripts/clean-obsolete-docs.js",
     "watch": "tsc -w",
