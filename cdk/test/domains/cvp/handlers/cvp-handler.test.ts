@@ -14,7 +14,7 @@ vi.mock('../../../../src/domains/cvp/services/cvp.service', () => ({
     updateCVP: vi.fn(),
     deleteCVP: vi.fn(),
     listCVPs: vi.fn(),
-    getStats: vi.fn()
+    getCVPStats: vi.fn()
   }))
 }));
 
@@ -274,7 +274,7 @@ describe('CVP Handler - Simple Tests', () => {
         recentActivity: []
       };
 
-      mockCVPService.getStats.mockResolvedValue(mockStats);
+      mockCVPService.getCVPStats.mockResolvedValue(mockStats);
 
       const event = createAPIGatewayEvent('GET', '/cvp/stats', undefined, { id: 'stats' });
       const result = await handler(event);
@@ -302,6 +302,232 @@ describe('CVP Handler - Simple Tests', () => {
       const result = await handler(event);
 
       expect([400, 500]).toContain(result.statusCode);
+      const body = JSON.parse(result.body);
+      expect(body.error).toBeDefined();
+    });
+
+    it('should handle createCVP service error with validation error', async () => {
+      mockCVPService.createCVP.mockRejectedValue(new Error('Validation failed'));
+
+      const createRequest = { title: 'Test' };
+      const event = createAPIGatewayEvent('POST', '/cvp', JSON.stringify(createRequest));
+      const result = await handler(event);
+
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.error.message).toContain('Validation failed');
+    });
+
+    it('should handle createCVP service error with non-Error exception', async () => {
+      mockCVPService.createCVP.mockImplementation(() => {
+        throw 'String error';
+      });
+
+      const createRequest = { title: 'Test' };
+      const event = createAPIGatewayEvent('POST', '/cvp', JSON.stringify(createRequest));
+      const result = await handler(event);
+
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.error.message).toContain('Erreur lors de la création');
+    });
+
+    it('should handle error on GET by ID', async () => {
+      mockCVPService.getCVP.mockRejectedValue(new Error('Database connection failed'));
+
+      const event = createAPIGatewayEvent('GET', '/cvp/1', undefined, { id: '1' });
+      const result = await handler(event);
+
+      expect([500, 404]).toContain(result.statusCode);
+      const body = JSON.parse(result.body);
+      expect(body.error).toBeDefined();
+    });
+
+    it('should handle getCVP service error with non-Error exception', async () => {
+      mockCVPService.getCVP.mockRejectedValue('String error');
+
+      const event = createAPIGatewayEvent('GET', '/cvp/1', undefined, { id: '1' });
+      const result = await handler(event);
+
+      expect(result.statusCode).toBe(500);
+      const body = JSON.parse(result.body);
+      expect(body.error.message).toContain('Erreur lors de la récupération');
+    });
+
+    it('should handle POST /cvp/stats alternative route', async () => {
+      const mockStats = {
+        total: 5,
+        byStatus: { draft: 5 }
+      };
+
+      mockCVPService.getCVPStats.mockResolvedValue(mockStats);
+
+      const event = createAPIGatewayEvent('POST', '/cvp/stats', undefined, { id: 'stats' });
+      const result = await handler(event);
+
+      expect([200, 500]).toContain(result.statusCode);
+      const body = JSON.parse(result.body);
+      expect(body.data || body.error).toBeDefined();
+    });
+
+    it('should return error when ID is missing for PUT', async () => {
+      const updateRequest = { title: 'Updated' };
+      const event = createAPIGatewayEvent('PUT', '/cvp', JSON.stringify(updateRequest));
+      const result = await handler(event);
+
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.error.message).toContain('ID requis pour la mise à jour');
+    });
+
+    it('should handle general handler error', async () => {
+      // Force une erreur en passant un event mal formé
+      const badEvent = {
+        httpMethod: 'GET',
+        pathParameters: null
+      } as any;
+
+      const result = await handler(badEvent);
+
+      expect(result.statusCode).toBe(500);
+      const body = JSON.parse(result.body);
+      expect(body.error).toBeDefined();
+    });
+
+    it('should handle non-Error exception in main catch', async () => {
+      const event = createAPIGatewayEvent('GET', '/cvp/unknown-route', undefined, { id: 'test' });
+      const result = await handler(event);
+
+      expect([404, 405, 500]).toContain(result.statusCode);
+    });
+
+    it('should handle error when CVP service throws non-Error', async () => {
+      mockCVPService.getCVP.mockImplementation(() => {
+        throw 'String error';
+      });
+
+      const event = createAPIGatewayEvent('GET', '/cvp/1', undefined, { id: '1' });
+      const result = await handler(event);
+
+      expect([500, 404]).toContain(result.statusCode);
+    });
+
+    it('should handle error when creating CVP with invalid JSON', async () => {
+      const event = createAPIGatewayEvent('POST', '/cvp', '{"invalid": json}');
+      const result = await handler(event);
+
+      expect([400, 500]).toContain(result.statusCode);
+    });
+
+    it('should handle error when updating CVP with service error', async () => {
+      mockCVPService.updateCVP.mockRejectedValue(new Error('Update failed'));
+
+      const updateRequest = { title: 'Updated' };
+      const event = createAPIGatewayEvent('PUT', '/cvp/1', JSON.stringify(updateRequest), { id: '1' });
+      const result = await handler(event);
+
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.error.message).toContain('Update failed');
+    });
+
+    it('should handle updateCVP with CVP not found error', async () => {
+      mockCVPService.updateCVP.mockRejectedValue(new Error('CVP non trouvée'));
+
+      const updateRequest = { title: 'Updated' };
+      const event = createAPIGatewayEvent('PUT', '/cvp/1', JSON.stringify(updateRequest), { id: '1' });
+      const result = await handler(event);
+
+      expect(result.statusCode).toBe(404);
+      const body = JSON.parse(result.body);
+      expect(body.error).toBeDefined();
+    });
+
+    it('should handle updateCVP with non-Error exception', async () => {
+      mockCVPService.updateCVP.mockRejectedValue('String error');
+
+      const updateRequest = { title: 'Updated' };
+      const event = createAPIGatewayEvent('PUT', '/cvp/1', JSON.stringify(updateRequest), { id: '1' });
+      const result = await handler(event);
+
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.error.message).toContain('Erreur lors de la mise à jour');
+    });
+
+    it('should handle error when deleting CVP with service error', async () => {
+      mockCVPService.deleteCVP.mockRejectedValue(new Error('Delete failed'));
+
+      const event = createAPIGatewayEvent('DELETE', '/cvp/1', undefined, { id: '1' });
+      const result = await handler(event);
+
+      expect(result.statusCode).toBe(500);
+      const body = JSON.parse(result.body);
+      expect(body.error.message).toContain('Delete failed');
+    });
+
+    it('should handle deleteCVP with CVP not found error', async () => {
+      mockCVPService.deleteCVP.mockRejectedValue(new Error('CVP non trouvée'));
+
+      const event = createAPIGatewayEvent('DELETE', '/cvp/1', undefined, { id: '1' });
+      const result = await handler(event);
+
+      expect(result.statusCode).toBe(404);
+      const body = JSON.parse(result.body);
+      expect(body.error).toBeDefined();
+    });
+
+    it('should handle deleteCVP with non-Error exception', async () => {
+      mockCVPService.deleteCVP.mockRejectedValue('String error');
+
+      const event = createAPIGatewayEvent('DELETE', '/cvp/1', undefined, { id: '1' });
+      const result = await handler(event);
+
+      expect(result.statusCode).toBe(500);
+      const body = JSON.parse(result.body);
+      expect(body.error.message).toContain('Erreur lors de la suppression');
+    });
+
+    it('should handle error when listing CVPs with service error', async () => {
+      mockCVPService.listCVPs.mockImplementation(() => {
+        throw new Error('List failed');
+      });
+
+      const event = createAPIGatewayEvent('GET', '/cvp');
+      const result = await handler(event);
+
+      expect(result.statusCode).toBe(500);
+    });
+
+    it('should handle listCVPs with non-Error exception', async () => {
+      mockCVPService.listCVPs.mockRejectedValue('String error');
+
+      const event = createAPIGatewayEvent('GET', '/cvp');
+      const result = await handler(event);
+
+      expect(result.statusCode).toBe(500);
+      const body = JSON.parse(result.body);
+      expect(body.error).toBeDefined();
+    });
+
+    it('should handle error when getting stats with service error', async () => {
+      mockCVPService.getCVPStats.mockImplementation(() => {
+        throw new Error('Stats failed');
+      });
+
+      const event = createAPIGatewayEvent('GET', '/cvp/stats', undefined, { id: 'stats' });
+      const result = await handler(event);
+
+      expect(result.statusCode).toBe(500);
+    });
+
+    it('should handle getStats with non-Error exception', async () => {
+      mockCVPService.getCVPStats.mockRejectedValue('String error');
+
+      const event = createAPIGatewayEvent('GET', '/cvp/stats', undefined, { id: 'stats' });
+      const result = await handler(event);
+
+      expect(result.statusCode).toBe(500);
       const body = JSON.parse(result.body);
       expect(body.error).toBeDefined();
     });

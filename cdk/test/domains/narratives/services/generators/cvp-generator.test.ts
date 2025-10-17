@@ -1,6 +1,6 @@
 import { CVPGenerator } from '../../../../../src/domains/narratives/services/generators/cvp-generator';
 import { SourceData } from '../../../../../src/domains/narratives/services/generators/base-narrative-generator';
-import { beforeEach, describe, expect, it, test } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 
 describe('CVPGenerator', () => {
@@ -479,6 +479,404 @@ describe('CVPGenerator', () => {
 
       expect(result.extractedData).toContain('CVP & Special <Characters>');
       expect(result.extractedData).toContain('Problems & challenges <important>');
+    });
+
+    it('should handle empty data object', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Empty CVP',
+        data: {}
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).toContain('CVP: Empty CVP');
+      expect(result.prompt).toBeDefined();
+    });
+
+    it('should handle undefined optional fields', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Test CVP',
+        data: {
+          workingBackwards: {
+            questions: undefined,
+            customerProblems: undefined,
+            businessChallenges: undefined,
+            solution: undefined,
+            uniqueValue: undefined
+          }
+        }
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).toContain('CVP: Test CVP');
+      expect(result.extractedData).toContain('ANALYSE WORKING BACKWARDS:');
+    });
+
+    it('should handle null values in working backwards', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Test CVP',
+        data: {
+          workingBackwards: {
+            questions: null as any,
+            customerProblems: null as any
+          }
+        }
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).toContain('CVP: Test CVP');
+    });
+
+    it('should handle empty strings in packaged offering', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Test CVP',
+        data: {},
+        packagedOffering: {
+          name: '',
+          description: '',
+          targetMarket: '',
+          valueProposition: ''
+        }
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).toContain('OFFRE PACKAGEE ASSOCIEE:');
+    });
+  });
+
+  describe('Roadmap GTM data extraction', () => {
+    it('should extract complete roadmap with workstreams and activities', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Test CVP',
+        data: {},
+        roadmap: {
+          workstreams: [
+            {
+              name: 'Marketing Campaign',
+              description: 'Launch comprehensive marketing campaign',
+              activities: [
+                {
+                  name: 'Social Media Campaign',
+                  description: 'Execute social media strategy',
+                  startDate: '2024-Q1',
+                  endDate: '2024-Q2'
+                },
+                {
+                  name: 'Content Creation',
+                  description: 'Develop marketing content',
+                  startDate: '2024-Q1',
+                  endDate: '2024-Q3'
+                }
+              ]
+            },
+            {
+              name: 'Sales Enablement',
+              description: 'Enable sales team',
+              activities: [
+                {
+                  name: 'Training Program',
+                  startDate: '2024-Q2',
+                  endDate: '2024-Q2'
+                }
+              ]
+            }
+          ]
+        }
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).toContain('PLAN D\'EXECUTION GTM:');
+      expect(result.extractedData).toContain('Workstream: Marketing Campaign');
+      expect(result.extractedData).toContain('Objectif: Launch comprehensive marketing campaign');
+      expect(result.extractedData).toContain('Activites cles:');
+      expect(result.extractedData).toContain('- Social Media Campaign (2024-Q1 - 2024-Q2)');
+      expect(result.extractedData).toContain('Execute social media strategy');
+      expect(result.extractedData).toContain('- Content Creation (2024-Q1 - 2024-Q3)');
+      expect(result.extractedData).toContain('Workstream: Sales Enablement');
+      expect(result.extractedData).toContain('- Training Program (2024-Q2 - 2024-Q2)');
+    });
+
+    it('should extract roadmap with milestones', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Test CVP',
+        data: {},
+        roadmap: {
+          milestones: [
+            {
+              name: 'Product Launch',
+              description: 'Official product launch event',
+              targetDate: '2024-06-15'
+            },
+            {
+              name: 'Market Expansion',
+              description: 'Expand to new markets',
+              targetDate: '2024-12-01'
+            },
+            {
+              name: 'Partnership Announcement',
+              targetDate: '2024-09-30'
+            }
+          ]
+        }
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).toContain('JALONS CRITIQUES GTM:');
+      expect(result.extractedData).toContain('- Product Launch (2024-06-15)');
+      expect(result.extractedData).toContain('Impact: Official product launch event');
+      expect(result.extractedData).toContain('- Market Expansion (2024-12-01)');
+      expect(result.extractedData).toContain('Impact: Expand to new markets');
+      expect(result.extractedData).toContain('- Partnership Announcement (2024-09-30)');
+    });
+
+    it('should handle roadmap with milestone without target date', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Test CVP',
+        data: {},
+        roadmap: {
+          milestones: [
+            {
+              name: 'Future Milestone',
+              description: 'To be scheduled'
+            }
+          ]
+        }
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).toContain('JALONS CRITIQUES GTM:');
+      expect(result.extractedData).toContain('- Future Milestone (Date a definir)');
+      expect(result.extractedData).toContain('Impact: To be scheduled');
+    });
+
+    it('should handle roadmap with workstreams but no activities', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Test CVP',
+        data: {},
+        roadmap: {
+          workstreams: [
+            {
+              name: 'Empty Workstream',
+              description: 'Workstream without activities',
+              activities: []
+            }
+          ]
+        }
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).toContain('PLAN D\'EXECUTION GTM:');
+      expect(result.extractedData).toContain('Workstream: Empty Workstream');
+      expect(result.extractedData).toContain('Objectif: Workstream without activities');
+      expect(result.extractedData).not.toContain('Activites cles:');
+    });
+
+    it('should handle roadmap with activities without dates', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Test CVP',
+        data: {},
+        roadmap: {
+          workstreams: [
+            {
+              name: 'Flexible Workstream',
+              activities: [
+                {
+                  name: 'Activity without dates',
+                  description: 'Flexible timing'
+                }
+              ]
+            }
+          ]
+        }
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).toContain('PLAN D\'EXECUTION GTM:');
+      expect(result.extractedData).toContain('- Activity without dates\n');
+      expect(result.extractedData).toContain('Flexible timing');
+    });
+
+    it('should handle roadmap with activities without description', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Test CVP',
+        data: {},
+        roadmap: {
+          workstreams: [
+            {
+              name: 'Simple Workstream',
+              activities: [
+                {
+                  name: 'Simple Activity',
+                  startDate: '2024-Q1',
+                  endDate: '2024-Q2'
+                }
+              ]
+            }
+          ]
+        }
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).toContain('- Simple Activity (2024-Q1 - 2024-Q2)');
+      // Should not have description line
+      const lines = result.extractedData.split('\n');
+      const activityIndex = lines.findIndex(l => l.includes('Simple Activity'));
+      expect(lines[activityIndex + 1]).not.toContain('      ');
+    });
+
+    it('should handle roadmap with workstream without description', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Test CVP',
+        data: {},
+        roadmap: {
+          workstreams: [
+            {
+              name: 'Workstream without description',
+              activities: [
+                {
+                  name: 'Activity 1',
+                  startDate: '2024-Q1',
+                  endDate: '2024-Q2'
+                }
+              ]
+            }
+          ]
+        }
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).toContain('Workstream: Workstream without description');
+      expect(result.extractedData).not.toContain('Objectif:');
+      expect(result.extractedData).toContain('Activites cles:');
+    });
+
+    it('should handle roadmap with milestone without description', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Test CVP',
+        data: {},
+        roadmap: {
+          milestones: [
+            {
+              name: 'Simple Milestone',
+              targetDate: '2024-12-31'
+            }
+          ]
+        }
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).toContain('- Simple Milestone (2024-12-31)');
+      // Should not have Impact line
+      const lines = result.extractedData.split('\n');
+      const milestoneIndex = lines.findIndex(l => l.includes('Simple Milestone'));
+      if (milestoneIndex + 1 < lines.length) {
+        expect(lines[milestoneIndex + 1]).not.toContain('Impact:');
+      }
+    });
+
+    it('should handle complete roadmap with both workstreams and milestones', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Test CVP',
+        data: {},
+        roadmap: {
+          workstreams: [
+            {
+              name: 'GTM Execution',
+              description: 'Execute go-to-market strategy',
+              activities: [
+                {
+                  name: 'Phase 1',
+                  description: 'Initial launch',
+                  startDate: '2024-Q1',
+                  endDate: '2024-Q2'
+                }
+              ]
+            }
+          ],
+          milestones: [
+            {
+              name: 'Launch Event',
+              description: 'Public launch',
+              targetDate: '2024-06-01'
+            }
+          ]
+        }
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).toContain('PLAN D\'EXECUTION GTM:');
+      expect(result.extractedData).toContain('Workstream: GTM Execution');
+      expect(result.extractedData).toContain('JALONS CRITIQUES GTM:');
+      expect(result.extractedData).toContain('- Launch Event (2024-06-01)');
+    });
+
+    it('should handle empty roadmap object', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Test CVP',
+        data: {},
+        roadmap: {}
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).not.toContain('PLAN D\'EXECUTION GTM:');
+      expect(result.extractedData).not.toContain('JALONS CRITIQUES GTM:');
+    });
+
+    it('should handle roadmap with empty workstreams array', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Test CVP',
+        data: {},
+        roadmap: {
+          workstreams: []
+        }
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).not.toContain('PLAN D\'EXECUTION GTM:');
+    });
+
+    it('should handle roadmap with empty milestones array', () => {
+      const mockSourceData: SourceData = {
+        id: 'cvp-123',
+        name: 'Test CVP',
+        data: {},
+        roadmap: {
+          milestones: []
+        }
+      };
+
+      const result = generator.generatePrompt(mockSourceData, 'testuser');
+
+      expect(result.extractedData).not.toContain('JALONS CRITIQUES GTM:');
     });
   });
 

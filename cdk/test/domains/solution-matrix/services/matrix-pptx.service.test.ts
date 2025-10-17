@@ -1299,6 +1299,159 @@ describe('MatrixPptxService', () => {
     });
   });
 
+  describe('Roadmap generation - comprehensive coverage', () => {
+    const mockMatrixData: MatrixExportData = {
+      name: 'Test Matrix',
+      verticals: ['S1'],
+      horizontals: ['H1'],
+      cells: [[{ customTexts: ['Content'], isEmpty: false }]]
+    };
+
+    it('should handle roadmap with 6 quarters', async () => {
+      const roadmap: RoadmapExportData = {
+        quarters: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024', 'Q1 2025', 'Q2 2025'],
+        workstreams: [
+          {
+            name: 'Workstream 1',
+            activities: [
+              { name: 'Activity 1', startQuarter: 'Q1 2024', endQuarter: 'Q2 2024' },
+              { name: 'Activity 2', startQuarter: 'Q3 2024', endQuarter: 'Q1 2025' }
+            ]
+          }
+        ]
+      };
+
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: true
+      };
+
+      const result = await service.generatePptx(mockMatrixData, roadmap, options);
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should handle roadmap with 7 workstreams', async () => {
+      const roadmap: RoadmapExportData = {
+        quarters: ['Q1 2024', 'Q2 2024', 'Q3 2024'],
+        workstreams: Array(7).fill(null).map((_, i) => ({
+          name: `Workstream ${i + 1}`,
+          activities: [
+            {
+              name: `Activity ${i + 1}`,
+              startQuarter: 'Q1 2024',
+              endQuarter: 'Q2 2024'
+            }
+          ]
+        }))
+      };
+
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: true
+      };
+
+      const result = await service.generatePptx(mockMatrixData, roadmap, options);
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should handle roadmap with activities at different positions', async () => {
+      const roadmap: RoadmapExportData = {
+        quarters: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024'],
+        workstreams: [
+          {
+            name: 'WS 1',
+            activities: [
+              { name: 'Early', startQuarter: 'Q1 2024', endQuarter: 'Q1 2024' }
+            ]
+          },
+          {
+            name: 'WS 2',
+            activities: [
+              { name: 'Middle', startQuarter: 'Q2 2024', endQuarter: 'Q3 2024' }
+            ]
+          },
+          {
+            name: 'WS 3',
+            activities: [
+              { name: 'Late', startQuarter: 'Q4 2024', endQuarter: 'Q4 2024' }
+            ]
+          }
+        ]
+      };
+
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: true
+      };
+
+      const result = await service.generatePptx(mockMatrixData, roadmap, options);
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should handle roadmap with very long workstream and activity names', async () => {
+      const longName = 'Very Long Name That Should Be Handled Properly '.repeat(5);
+      const roadmap: RoadmapExportData = {
+        quarters: ['Q1 2024', 'Q2 2024'],
+        workstreams: [
+          {
+            name: longName,
+            activities: [
+              {
+                name: longName,
+                startQuarter: 'Q1 2024',
+                endQuarter: 'Q2 2024'
+              }
+            ]
+          }
+        ]
+      };
+
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: true
+      };
+
+      const result = await service.generatePptx(mockMatrixData, roadmap, options);
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should handle roadmap with mixed empty and filled workstreams', async () => {
+      const roadmap: RoadmapExportData = {
+        quarters: ['Q1 2024', 'Q2 2024', 'Q3 2024'],
+        workstreams: [
+          {
+            name: 'Empty WS 1',
+            activities: []
+          },
+          {
+            name: 'Filled WS',
+            activities: [
+              { name: 'Activity 1', startQuarter: 'Q1 2024', endQuarter: 'Q2 2024' },
+              { name: 'Activity 2', startQuarter: 'Q2 2024', endQuarter: 'Q3 2024' }
+            ]
+          },
+          {
+            name: 'Empty WS 2',
+            activities: []
+          }
+        ]
+      };
+
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: true
+      };
+
+      const result = await service.generatePptx(mockMatrixData, roadmap, options);
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+  });
+
   describe('Combined matrix and roadmap scenarios', () => {
     const mockMatrixData: MatrixExportData = {
       name: 'Test Matrix',
@@ -1440,6 +1593,268 @@ describe('MatrixPptxService', () => {
       const result = await service.generatePptx(specialCharsMatrix, specialCharsRoadmap, options);
 
       // Assert
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('Roadmap edge cases and complex scenarios', () => {
+    const mockMatrixData: MatrixExportData = {
+      name: 'Test Matrix',
+      verticals: ['S1'],
+      horizontals: ['H1'],
+      cells: [[{ customTexts: ['Content'], isEmpty: false }]]
+    };
+
+    it('should handle roadmap with single workstream and multiple activities', async () => {
+      const roadmap: RoadmapExportData = {
+        quarters: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024'],
+        workstreams: [
+          {
+            name: 'Single Workstream',
+            activities: [
+              { name: 'Activity 1', startQuarter: 'Q1 2024', endQuarter: 'Q1 2024' },
+              { name: 'Activity 2', startQuarter: 'Q2 2024', endQuarter: 'Q3 2024' },
+              { name: 'Activity 3', startQuarter: 'Q4 2024', endQuarter: 'Q4 2024' }
+            ]
+          }
+        ]
+      };
+
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: true
+      };
+
+      const result = await service.generatePptx(mockMatrixData, roadmap, options);
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should handle roadmap with overlapping activities', async () => {
+      const roadmap: RoadmapExportData = {
+        quarters: ['Q1 2024', 'Q2 2024', 'Q3 2024'],
+        workstreams: [
+          {
+            name: 'Workstream 1',
+            activities: [
+              { name: 'Activity A', startQuarter: 'Q1 2024', endQuarter: 'Q3 2024' },
+              { name: 'Activity B', startQuarter: 'Q1 2024', endQuarter: 'Q2 2024' },
+              { name: 'Activity C', startQuarter: 'Q2 2024', endQuarter: 'Q3 2024' }
+            ]
+          }
+        ]
+      };
+
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: true
+      };
+
+      const result = await service.generatePptx(mockMatrixData, roadmap, options);
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should handle roadmap with gaps between activities', async () => {
+      const roadmap: RoadmapExportData = {
+        quarters: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024'],
+        workstreams: [
+          {
+            name: 'Workstream with Gaps',
+            activities: [
+              { name: 'Activity 1', startQuarter: 'Q1 2024', endQuarter: 'Q1 2024' },
+              { name: 'Activity 2', startQuarter: 'Q4 2024', endQuarter: 'Q4 2024' }
+            ]
+          }
+        ]
+      };
+
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: true
+      };
+
+      const result = await service.generatePptx(mockMatrixData, roadmap, options);
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should handle roadmap with very short quarter names', async () => {
+      const roadmap: RoadmapExportData = {
+        quarters: ['Q1', 'Q2', 'Q3'],
+        workstreams: [
+          {
+            name: 'WS',
+            activities: [
+              { name: 'A', startQuarter: 'Q1', endQuarter: 'Q3' }
+            ]
+          }
+        ]
+      };
+
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: true
+      };
+
+      const result = await service.generatePptx(mockMatrixData, roadmap, options);
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should handle roadmap with mixed activity durations', async () => {
+      const roadmap: RoadmapExportData = {
+        quarters: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024', 'Q1 2025'],
+        workstreams: [
+          {
+            name: 'Mixed Duration Workstream',
+            activities: [
+              { name: 'Short', startQuarter: 'Q1 2024', endQuarter: 'Q1 2024' },
+              { name: 'Medium', startQuarter: 'Q2 2024', endQuarter: 'Q3 2024' },
+              { name: 'Long', startQuarter: 'Q1 2024', endQuarter: 'Q1 2025' }
+            ]
+          }
+        ]
+      };
+
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: true
+      };
+
+      const result = await service.generatePptx(mockMatrixData, roadmap, options);
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should handle roadmap with maximum complexity', async () => {
+      const roadmap: RoadmapExportData = {
+        quarters: Array(12).fill(null).map((_, i) => `Q${(i % 4) + 1} ${2024 + Math.floor(i / 4)}`),
+        workstreams: Array(15).fill(null).map((_, wsIndex) => ({
+          name: `Workstream ${wsIndex + 1}`,
+          activities: Array(5).fill(null).map((_, actIndex) => ({
+            name: `Activity ${wsIndex + 1}.${actIndex + 1}`,
+            startQuarter: `Q${(actIndex % 4) + 1} ${2024 + Math.floor(actIndex / 4)}`,
+            endQuarter: `Q${((actIndex + 1) % 4) + 1} ${2024 + Math.floor((actIndex + 1) / 4)}`
+          }))
+        }))
+      };
+
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: true
+      };
+
+      const result = await service.generatePptx(mockMatrixData, roadmap, options);
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should handle roadmap with unicode in all fields', async () => {
+      const roadmap: RoadmapExportData = {
+        quarters: ['T1 2024 🚀', 'T2 2024 ✨', 'T3 2024 🎯'],
+        workstreams: [
+          {
+            name: 'Flux de travail 中文 العربية',
+            activities: [
+              {
+                name: 'Activité 日本語 🌟',
+                startQuarter: 'T1 2024 🚀',
+                endQuarter: 'T3 2024 🎯'
+              }
+            ]
+          }
+        ]
+      };
+
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: true
+      };
+
+      const result = await service.generatePptx(mockMatrixData, roadmap, options);
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should handle roadmap with all workstreams having empty activities', async () => {
+      const roadmap: RoadmapExportData = {
+        quarters: ['Q1 2024', 'Q2 2024'],
+        workstreams: [
+          { name: 'Empty WS 1', activities: [] },
+          { name: 'Empty WS 2', activities: [] },
+          { name: 'Empty WS 3', activities: [] }
+        ]
+      };
+
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: true
+      };
+
+      const result = await service.generatePptx(mockMatrixData, roadmap, options);
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should handle roadmap with activities at boundaries', async () => {
+      const roadmap: RoadmapExportData = {
+        quarters: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024'],
+        workstreams: [
+          {
+            name: 'Boundary Activities',
+            activities: [
+              { name: 'First Quarter Only', startQuarter: 'Q1 2024', endQuarter: 'Q1 2024' },
+              { name: 'Last Quarter Only', startQuarter: 'Q4 2024', endQuarter: 'Q4 2024' },
+              { name: 'Full Span', startQuarter: 'Q1 2024', endQuarter: 'Q4 2024' }
+            ]
+          }
+        ]
+      };
+
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: true
+      };
+
+      const result = await service.generatePptx(mockMatrixData, roadmap, options);
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should handle roadmap with alternating workstream patterns', async () => {
+      const roadmap: RoadmapExportData = {
+        quarters: ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024'],
+        workstreams: [
+          {
+            name: 'WS 1 - Many Activities',
+            activities: [
+              { name: 'A1', startQuarter: 'Q1 2024', endQuarter: 'Q1 2024' },
+              { name: 'A2', startQuarter: 'Q2 2024', endQuarter: 'Q2 2024' },
+              { name: 'A3', startQuarter: 'Q3 2024', endQuarter: 'Q3 2024' },
+              { name: 'A4', startQuarter: 'Q4 2024', endQuarter: 'Q4 2024' }
+            ]
+          },
+          {
+            name: 'WS 2 - Single Long Activity',
+            activities: [
+              { name: 'Long Activity', startQuarter: 'Q1 2024', endQuarter: 'Q4 2024' }
+            ]
+          },
+          {
+            name: 'WS 3 - No Activities',
+            activities: []
+          }
+        ]
+      };
+
+      const options: ExportOptions = {
+        includeMatrix: false,
+        includeRoadmap: true
+      };
+
+      const result = await service.generatePptx(mockMatrixData, roadmap, options);
       expect(result).toBeInstanceOf(Buffer);
       expect(result.length).toBeGreaterThan(0);
     });

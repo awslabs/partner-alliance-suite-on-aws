@@ -216,4 +216,95 @@ describe('RoadmapPptxService', () => {
       expect(escapeXml(undefined)).toBe('');
     });
   });
+
+  describe('Activity layers calculation', () => {
+    it('should handle empty quarters array', () => {
+      const service = new RoadmapPptxService();
+      const calculateActivityLayers = (service as any).calculateActivityLayers.bind(service);
+      
+      const activities = [
+        { id: 'act1', startQuarter: 'Q1 2024', endQuarter: 'Q2 2024' },
+        { id: 'act2', startQuarter: 'Q2 2024', endQuarter: 'Q3 2024' },
+        { id: 'act3', startQuarter: 'Q3 2024', endQuarter: 'Q4 2024' }
+      ];
+      
+      const layers = calculateActivityLayers(activities, []);
+      
+      expect(layers.size).toBe(3);
+      expect(layers.get('act1')).toBe(0);
+      expect(layers.get('act2')).toBe(1);
+      expect(layers.get('act3')).toBe(2);
+    });
+
+    it('should calculate layers for overlapping activities', () => {
+      const service = new RoadmapPptxService();
+      const calculateActivityLayers = (service as any).calculateActivityLayers.bind(service);
+      
+      const quarters = ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024'];
+      const activities = [
+        { id: 'act1', startQuarter: 'Q1 2024', endQuarter: 'Q3 2024' },
+        { id: 'act2', startQuarter: 'Q2 2024', endQuarter: 'Q4 2024' },
+        { id: 'act3', startQuarter: 'Q1 2024', endQuarter: 'Q2 2024' }
+      ];
+      
+      const layers = calculateActivityLayers(activities, quarters);
+      
+      expect(layers.size).toBe(3);
+      expect(layers.get('act1')).toBeDefined();
+      expect(layers.get('act2')).toBeDefined();
+      expect(layers.get('act3')).toBeDefined();
+    });
+
+    it('should handle activities with invalid quarter references', () => {
+      const service = new RoadmapPptxService();
+      const calculateActivityLayers = (service as any).calculateActivityLayers.bind(service);
+      
+      const quarters = ['Q1 2024', 'Q2 2024'];
+      const activities = [
+        { id: 'act1', startQuarter: 'Q3 2024', endQuarter: 'Q4 2024' },
+        { id: 'act2', startQuarter: 'Q1 2024', endQuarter: 'Q2 2024' }
+      ];
+      
+      const layers = calculateActivityLayers(activities, quarters);
+      
+      expect(layers.size).toBe(2);
+      expect(layers.get('act1')).toBeDefined();
+      expect(layers.get('act2')).toBeDefined();
+    });
+
+    it('should handle activities with same start quarter', () => {
+      const service = new RoadmapPptxService();
+      const calculateActivityLayers = (service as any).calculateActivityLayers.bind(service);
+      
+      const quarters = ['Q1 2024', 'Q2 2024', 'Q3 2024'];
+      const activities = [
+        { id: 'act1', startQuarter: 'Q1 2024', endQuarter: 'Q1 2024' },
+        { id: 'act2', startQuarter: 'Q1 2024', endQuarter: 'Q2 2024' },
+        { id: 'act3', startQuarter: 'Q1 2024', endQuarter: 'Q3 2024' }
+      ];
+      
+      const layers = calculateActivityLayers(activities, quarters);
+      
+      expect(layers.size).toBe(3);
+      const layerValues = Array.from(layers.values());
+      expect(new Set(layerValues).size).toBe(3);
+    });
+
+    it('should handle non-overlapping activities on same layer', () => {
+      const service = new RoadmapPptxService();
+      const calculateActivityLayers = (service as any).calculateActivityLayers.bind(service);
+      
+      const quarters = ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024'];
+      const activities = [
+        { id: 'act1', startQuarter: 'Q1 2024', endQuarter: 'Q1 2024' },
+        { id: 'act2', startQuarter: 'Q3 2024', endQuarter: 'Q4 2024' }
+      ];
+      
+      const layers = calculateActivityLayers(activities, quarters);
+      
+      expect(layers.size).toBe(2);
+      expect(layers.get('act1')).toBe(0);
+      expect(layers.get('act2')).toBe(0);
+    });
+  });
 });

@@ -377,8 +377,109 @@ describe('EnterpriseService', () => {
     });
 
     // ==========================================================================
-    // DATA VALIDATION
+    // DATA VALIDATION - TYPE CHECKS
     // ==========================================================================
 
+    describe('Type validation coverage', () => {
+        it('should validate name is a string', async () => {
+            vi.spyOn(mockRepository, 'getEnterprise').mockResolvedValue(null);
 
+            const invalidRequest = { ...mockCreateRequest, name: 123 as any };
+
+            await expect(
+                service.createOrUpdateEnterprise(invalidRequest, mockUserId)
+            ).rejects.toThrow(EnterpriseValidationError);
+        });
+
+        it('should validate sector is a string', async () => {
+            vi.spyOn(mockRepository, 'getEnterprise').mockResolvedValue(null);
+
+            const invalidRequest = { ...mockCreateRequest, sector: 123 as any };
+
+            await expect(
+                service.createOrUpdateEnterprise(invalidRequest, mockUserId)
+            ).rejects.toThrow(EnterpriseValidationError);
+        });
+
+        it('should validate website is a string', async () => {
+            vi.spyOn(mockRepository, 'getEnterprise').mockResolvedValue(null);
+
+            const invalidRequest = { ...mockCreateRequest, website: 123 as any };
+
+            await expect(
+                service.createOrUpdateEnterprise(invalidRequest, mockUserId)
+            ).rejects.toThrow(EnterpriseValidationError);
+        });
+
+        it('should validate description is a string', async () => {
+            vi.spyOn(mockRepository, 'getEnterprise').mockResolvedValue(null);
+
+            const invalidRequest = { ...mockCreateRequest, description: 123 as any };
+
+            await expect(
+                service.createOrUpdateEnterprise(invalidRequest, mockUserId)
+            ).rejects.toThrow(EnterpriseValidationError);
+        });
+
+        it('should validate headquarters is a string', async () => {
+            vi.spyOn(mockRepository, 'getEnterprise').mockResolvedValue(null);
+
+            const invalidRequest = { ...mockCreateRequest, headquarters: 123 as any };
+
+            await expect(
+                service.createOrUpdateEnterprise(invalidRequest, mockUserId)
+            ).rejects.toThrow(EnterpriseValidationError);
+        });
+
+        it('should validate strategy is a string', async () => {
+            vi.spyOn(mockRepository, 'getEnterprise').mockResolvedValue(null);
+
+            const invalidRequest = { ...mockCreateRequest, strategy: 123 as any };
+
+            await expect(
+                service.createOrUpdateEnterprise(invalidRequest, mockUserId)
+            ).rejects.toThrow(EnterpriseValidationError);
+        });
+
+        it('should validate revenueCurrency is a string', async () => {
+            vi.spyOn(mockRepository, 'getEnterprise').mockResolvedValue(null);
+
+            const invalidRequest = { ...mockCreateRequest, revenueCurrency: 123 as any };
+
+            await expect(
+                service.createOrUpdateEnterprise(invalidRequest, mockUserId)
+            ).rejects.toThrow(EnterpriseValidationError);
+        });
+
+        it('should accept valid website with empty string', async () => {
+            vi.spyOn(mockRepository, 'getEnterprise').mockResolvedValue(null);
+            vi.spyOn(mockRepository, 'createEnterprise').mockResolvedValue(mockEnterprise);
+
+            const validRequest = { ...mockCreateRequest, website: '   ' };
+
+            const result = await service.createOrUpdateEnterprise(validRequest, mockUserId);
+
+            expect(result).toBeDefined();
+        });
+
+        it('should validate revenue is a number', async () => {
+            vi.spyOn(mockRepository, 'getEnterprise').mockResolvedValue(null);
+
+            const invalidRequest = { ...mockCreateRequest, revenue: '1000' as any };
+
+            await expect(
+                service.createOrUpdateEnterprise(invalidRequest, mockUserId)
+            ).rejects.toThrow(EnterpriseValidationError);
+        });
+
+        it('should validate employeeCount is a number', async () => {
+            vi.spyOn(mockRepository, 'getEnterprise').mockResolvedValue(null);
+
+            const invalidRequest = { ...mockCreateRequest, employeeCount: '100' as any };
+
+            await expect(
+                service.createOrUpdateEnterprise(invalidRequest, mockUserId)
+            ).rejects.toThrow(EnterpriseValidationError);
+        });
+    });
 });

@@ -32,6 +32,11 @@ import { handler } from '../../../src/domains/enterprise/handler';
 import { enterpriseService } from '../../../src/domains/enterprise/services/enterprise.service';
 import { enterpriseAIService } from '../../../src/domains/enterprise/services/enterprise-ai.service';
 import type { Enterprise, AIPopulateResponse } from '../../../src/shared/types/index';
+import { 
+  EnterpriseValidationError, 
+  EnterpriseNotFoundError, 
+  AIServiceError 
+} from '../../../src/domains/enterprise/types/enterprise.types';
 
 // ============================================================================
 // TEST HELPERS
@@ -177,6 +182,20 @@ describe('Enterprise Handler', () => {
       expect(body.success).toBe(false);
     });
 
+    it('should handle validation errors', async () => {
+      vi.mocked(enterpriseService.getEnterprise).mockRejectedValue(
+        new EnterpriseValidationError('userId', 'Invalid user ID')
+      );
+
+      const event = createAPIGatewayEvent('GET', '/enterprise');
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error.message).toContain('Invalid user ID');
+    });
+
     it('should handle internal errors', async () => {
       vi.mocked(enterpriseService.getEnterprise).mockRejectedValue(
         new Error('Database error')
@@ -234,6 +253,20 @@ describe('Enterprise Handler', () => {
       expect(body.success).toBe(true);
     });
 
+    it('should handle validation errors', async () => {
+      vi.mocked(enterpriseService.createOrUpdateEnterprise).mockRejectedValue(
+        new EnterpriseValidationError('name', 'Name is required')
+      );
+
+      const event = createAPIGatewayEvent('PUT', '/enterprise', createRequest);
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error.message).toContain('Name is required');
+    });
+
     it('should handle internal errors', async () => {
       vi.mocked(enterpriseService.createOrUpdateEnterprise).mockRejectedValue(
         new Error('Database error')
@@ -261,6 +294,32 @@ describe('Enterprise Handler', () => {
 
       expect(result.statusCode).toBe(204);
       expect(enterpriseService.resetEnterprise).toHaveBeenCalledWith('test-user-123');
+    });
+
+    it('should handle not found errors', async () => {
+      vi.mocked(enterpriseService.resetEnterprise).mockRejectedValue(
+        new EnterpriseNotFoundError('test-user-123')
+      );
+
+      const event = createAPIGatewayEvent('DELETE', '/enterprise');
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(404);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+    });
+
+    it('should handle validation errors', async () => {
+      vi.mocked(enterpriseService.resetEnterprise).mockRejectedValue(
+        new EnterpriseValidationError('userId', 'Invalid user ID')
+      );
+
+      const event = createAPIGatewayEvent('DELETE', '/enterprise');
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
     });
 
     it('should handle internal errors', async () => {
@@ -303,6 +362,19 @@ describe('Enterprise Handler', () => {
       expect(result.statusCode).toBe(200);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(true);
+      expect(body.data.exists).toBe(false);
+    });
+
+    it('should handle validation errors', async () => {
+      vi.mocked(enterpriseService.checkEnterpriseExists).mockRejectedValue(
+        new EnterpriseValidationError('userId', 'Invalid user ID')
+      );
+
+      const event = createAPIGatewayEvent('GET', '/enterprise/exists');
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(200);
+      const body = JSON.parse(result.body);
       expect(body.data.exists).toBe(false);
     });
 
@@ -356,6 +428,34 @@ describe('Enterprise Handler', () => {
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
       expect(body.success).toBe(false);
+      expect(body.error.message).toContain('Company name is required');
+    });
+
+    it('should handle empty company name', async () => {
+      const event = createAPIGatewayEvent('POST', '/enterprise/ai-populate', { companyName: '' });
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+    });
+
+    it('should handle whitespace-only company name', async () => {
+      const event = createAPIGatewayEvent('POST', '/enterprise/ai-populate', { companyName: '   ' });
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+    });
+
+    it('should handle non-string company name', async () => {
+      const event = createAPIGatewayEvent('POST', '/enterprise/ai-populate', { companyName: 123 });
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
     });
 
     it('should handle AI service errors gracefully', async () => {
@@ -372,6 +472,47 @@ describe('Enterprise Handler', () => {
       const body = JSON.parse(result.body);
       expect(body.data.success).toBe(false);
       expect(body.data.error).toBeDefined();
+    });
+
+    it('should handle AIServiceError exceptions', async () => {
+      vi.mocked(enterpriseAIService.populateEnterpriseData).mockRejectedValue(
+        new AIServiceError('AI service error: Service unavailable')
+      );
+
+      const event = createAPIGatewayEvent('POST', '/enterprise/ai-populate', aiRequest);
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(200);
+      const body = JSON.parse(result.body);
+      expect(body.data.success).toBe(false);
+      expect(body.data.error).toBe('Service unavailable');
+    });
+
+    it('should handle validation errors', async () => {
+      vi.mocked(enterpriseAIService.populateEnterpriseData).mockRejectedValue(
+        new EnterpriseValidationError('companyName', 'Invalid company name')
+      );
+
+      const event = createAPIGatewayEvent('POST', '/enterprise/ai-populate', aiRequest);
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+    });
+
+    it('should handle generic errors with fallback response', async () => {
+      vi.mocked(enterpriseAIService.populateEnterpriseData).mockRejectedValue(
+        new Error('Unexpected error')
+      );
+
+      const event = createAPIGatewayEvent('POST', '/enterprise/ai-populate', aiRequest);
+      const result = await handler(event, mockContext);
+
+      expect(result.statusCode).toBe(200);
+      const body = JSON.parse(result.body);
+      expect(body.data.success).toBe(false);
+      expect(body.data.error).toBe('Service d\'IA temporairement indisponible');
     });
   });
 

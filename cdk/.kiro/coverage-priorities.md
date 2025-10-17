@@ -2,7 +2,7 @@
 
 Ce fichier est généré à partir de `coverage/kiro-analysis.json` et liste les fichiers à prioriser pour améliorer le coverage.
 
-**Dernière mise à jour:** 17/10/2025 14:33:04
+**Dernière mise à jour:** 17/10/2025 17:37:08
 
 ## Comment utiliser ce fichier
 
@@ -16,8 +16,8 @@ Quand Kiro reçoit la demande "améliore le coverage", il doit :
 
 - **Fichiers analysés:** 59
 - **Fichiers avec problèmes:** 43
-- **Lignes non couvertes:** 468
-- **Branches non couvertes:** 255
+- **Lignes non couvertes:** 322
+- **Branches non couvertes:** 215
 
 ## Top 5 des fichiers à améliorer
 
@@ -25,21 +25,21 @@ Quand Kiro reçoit la demande "améliore le coverage", il doit :
    - Chemin: `/src/domains/solution-matrix/services/matrix-pptx.service.ts`
    - Lignes: 78, 80, 82, 86, 87, 88, 89, 358, 359, 360...
 
-2. **narrative.controller.ts** - 85% coverage - 35 lignes non couvertes
-   - Chemin: `/src/domains/narratives/controllers/narrative.controller.ts`
-   - Lignes: 78, 80, 82, 83, 84, 87, 90, 91, 92, 93...
-
-3. **cvp-handler.ts** - 77% coverage - 32 lignes non couvertes
+2. **cvp-handler.ts** - 77% coverage - 33 lignes non couvertes
    - Chemin: `/src/domains/cvp/handlers/cvp-handler.ts`
-   - Lignes: 49, 60, 61, 75, 76, 77, 78, 79, 116, 117...
+   - Lignes: 75, 76, 77, 78, 79, 116, 117, 118, 119, 120...
 
-4. **cvp-generator.ts** - 76% coverage - 31 lignes non couvertes
-   - Chemin: `/src/domains/narratives/services/generators/cvp-generator.ts`
-   - Lignes: 276, 278, 279, 280, 281, 282, 283, 284, 286, 287...
+3. **completion-calculator.service.ts** - 94% coverage - 19 lignes non couvertes
+   - Chemin: `/src/shared/services/completion-calculator.service.ts`
+   - Lignes: 295, 296, 297, 321, 322, 323, 347, 348, 349, 380...
 
-5. **handler.ts** - 83% coverage - 29 lignes non couvertes
-   - Chemin: `/src/domains/enterprise/handler.ts`
-   - Lignes: 70, 71, 115, 116, 141, 142, 145, 146, 184, 186...
+4. **handler.ts** - 95% coverage - 17 lignes non couvertes
+   - Chemin: `/src/domains/apn-designations/handler.ts`
+   - Lignes: 239, 243, 244, 326, 327, 329, 330, 353, 354, 361...
+
+5. **handler.ts** - 93% coverage - 17 lignes non couvertes
+   - Chemin: `/src/domains/business-plan/handler.ts`
+   - Lignes: 256, 257, 288, 289, 368, 369, 370, 371, 372, 373...
 
 ## Règles pour Kiro
 

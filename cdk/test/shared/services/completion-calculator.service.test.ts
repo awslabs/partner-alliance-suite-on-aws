@@ -442,4 +442,141 @@ describe('CompletionCalculatorService', () => {
       expect(result.overall.percentage).toBe(50);
     });
   });
+
+  describe('Error handling in data fetching', () => {
+    it('should handle errors when fetching SWOT items', async () => {
+      // Arrange
+      mockSwotRepository.queryByIndex.mockRejectedValue(new Error('Database error'));
+      mockMatrixRepository.queryByIndex.mockResolvedValue([]);
+      mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
+
+      // Act
+      const result = await service.calculateCompletionStatus(businessPlanId, false);
+
+      // Assert - Should return empty status when SWOT fetch fails
+      expect(result.swot.status).toBe('empty');
+      expect(result.swot.count).toBe(0);
+    });
+
+    it('should handle errors when fetching matrices', async () => {
+      // Arrange
+      const swotItems: SwotItem[] = [
+        { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '2', businessPlanId, category: 'weaknesses', title: 'Faiblesse 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '3', businessPlanId, category: 'opportunities', title: 'Opportunité 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '4', businessPlanId, category: 'threats', title: 'Menace 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+
+      mockSwotRepository.queryByIndex.mockResolvedValue(swotItems);
+      mockMatrixRepository.queryByIndex.mockRejectedValue(new Error('Database error'));
+      mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
+
+      // Act
+      const result = await service.calculateCompletionStatus(businessPlanId, false);
+
+      // Assert - Should still calculate SWOT status even if matrix fetch fails
+      expect(result.swot.status).toBe('complete');
+      expect(result.matrix.status).toBe('absent');
+    });
+
+    it('should handle errors when fetching narratives', async () => {
+      // Arrange
+      const swotItems: SwotItem[] = [
+        { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '2', businessPlanId, category: 'weaknesses', title: 'Faiblesse 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '3', businessPlanId, category: 'opportunities', title: 'Opportunité 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '4', businessPlanId, category: 'threats', title: 'Menace 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+
+      mockSwotRepository.queryByIndex.mockResolvedValue(swotItems);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([]);
+      mockNarrativeRepository.queryByIndex.mockRejectedValue(new Error('Database error'));
+
+      // Act
+      const result = await service.calculateCompletionStatus(businessPlanId, false);
+
+      // Assert - Should still calculate other statuses even if narrative fetch fails
+      expect(result.swot.status).toBe('complete');
+      expect(result.narrative.status).toBe('absent');
+    });
+
+    it('should handle multiple errors gracefully', async () => {
+      // Arrange
+      mockSwotRepository.queryByIndex.mockRejectedValue(new Error('SWOT error'));
+      mockMatrixRepository.queryByIndex.mockRejectedValue(new Error('Matrix error'));
+      mockNarrativeRepository.queryByIndex.mockRejectedValue(new Error('Narrative error'));
+
+      // Act
+      const result = await service.calculateCompletionStatus(businessPlanId, false);
+
+      // Assert - Should return all empty/absent statuses
+      expect(result.swot.status).toBe('empty');
+      expect(result.matrix.status).toBe('absent');
+      expect(result.narrative.status).toBe('absent');
+      expect(result.overall.score).toBe(0);
+    });
+  });
+
+  describe('Grouping methods edge cases', () => {
+    it('should handle matrices without businessPlanId', async () => {
+      // Arrange
+      const swotItems: SwotItem[] = [
+        { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '2', businessPlanId, category: 'weaknesses', title: 'Faiblesse 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '3', businessPlanId, category: 'opportunities', title: 'Opportunité 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '4', businessPlanId, category: 'threats', title: 'Menace 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+
+      const matrixWithoutBPId: any = {
+        id: 'matrix-1',
+        // businessPlanId is missing
+        name: 'Test Matrix',
+        verticals: ['V1'],
+        horizontals: ['H1'],
+        cells: [[]],
+        status: 'published',
+        version: 1,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      mockSwotRepository.queryByIndex.mockResolvedValue(swotItems);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([matrixWithoutBPId]);
+      mockNarrativeRepository.queryByIndex.mockResolvedValue([]);
+
+      // Act
+      const result = await service.calculateCompletionStatus(businessPlanId, false);
+
+      // Assert - Matrix without businessPlanId should still be counted as present
+      expect(result.matrix.status).toBe('present');
+    });
+
+    it('should handle narratives without businessPlanId', async () => {
+      // Arrange
+      const swotItems: SwotItem[] = [
+        { id: '1', businessPlanId, category: 'strengths', title: 'Force 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '2', businessPlanId, category: 'weaknesses', title: 'Faiblesse 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '3', businessPlanId, category: 'opportunities', title: 'Opportunité 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: '4', businessPlanId, category: 'threats', title: 'Menace 1', description: 'Desc', actionPlan: 'Plan', position: { x: 0, y: 0 }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+
+      const narrativeWithoutBPId: any = {
+        id: 'narrative-1',
+        // businessPlanId is missing
+        content: 'Test narrative',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      mockSwotRepository.queryByIndex.mockResolvedValue(swotItems);
+      mockMatrixRepository.queryByIndex.mockResolvedValue([]);
+      mockNarrativeRepository.queryByIndex.mockResolvedValue([narrativeWithoutBPId]);
+
+      // Act
+      const result = await service.calculateCompletionStatus(businessPlanId, false);
+
+      // Assert - Narrative without businessPlanId should still be counted as present
+      expect(result.narrative.status).toBe('present');
+    });
+  });
 });
