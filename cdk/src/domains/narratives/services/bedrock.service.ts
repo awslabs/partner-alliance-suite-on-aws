@@ -144,7 +144,8 @@ export class BedrockService {
           supportsStreaming = true;
           if (model.modelId.includes('claude-3.5')) {
             description = `Claude 3.5 - ${model.modelName}`;
-          } else if (model.modelId.includes('claude-4')) {
+          } else if (model.modelId.match(/claude-(?:sonnet-|opus-|haiku-)?4/)) {
+            // Détecte claude-4, claude-sonnet-4, claude-opus-4, etc.
             description = `Claude 4 - ${model.modelName}`;
           } else if (model.modelId.includes('claude-3')) {
             description = `Claude 3 - ${model.modelName}`;

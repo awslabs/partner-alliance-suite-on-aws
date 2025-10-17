@@ -316,8 +316,8 @@ export function extractUserIdFromPK(partitionKey: string): string {
  * Vérifie si un item DynamoDB est une Enterprise
  */
 export function isEnterpriseItem(item: any): item is EnterpriseDynamoDBItem {
-  return item && 
+  return !!(item && 
          item.entityType === ENTERPRISE_DYNAMODB_CONSTANTS.ENTITY_TYPE &&
          item.SK === ENTERPRISE_DYNAMODB_CONSTANTS.ENTERPRISE_SK &&
-         typeof item.name === 'string';
+         typeof item.name === 'string');
 }

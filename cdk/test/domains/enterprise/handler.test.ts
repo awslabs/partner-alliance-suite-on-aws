@@ -476,7 +476,7 @@ describe('Enterprise Handler', () => {
 
     it('should handle AIServiceError exceptions', async () => {
       vi.mocked(enterpriseAIService.populateEnterpriseData).mockRejectedValue(
-        new AIServiceError('AI service error: Service unavailable')
+        new AIServiceError('Service unavailable')
       );
 
       const event = createAPIGatewayEvent('POST', '/enterprise/ai-populate', aiRequest);

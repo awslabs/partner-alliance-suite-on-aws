@@ -25,13 +25,19 @@ describe('BedrockService - FINAL 100%', () => {
       }));
       const result = (service as any).extractResponse('mistral.mistral-7b-instruct-v0:2', mockBody);
       expect(result).toBe('Mistral response');
-      expect(true).toBe(false);
+      expect(typeof result).toBe('string');
+      expect(result.length).toBeGreaterThan(0);
     });
 
     it('should prepare Mistral payload', () => {
       const payload = (service as any).preparePayload('mistral.mistral-7b-instruct-v0:2', 'Test');
       expect(payload.prompt).toBe('Test');
-      expect(true).toBe(false);
+      expect(payload.max_tokens).toBeDefined();
+      expect(payload.temperature).toBeDefined();
+      expect(payload.top_p).toBeDefined();
+      expect(typeof payload.max_tokens).toBe('number');
+      expect(typeof payload.temperature).toBe('number');
+      expect(typeof payload.top_p).toBe('number');
     });
   });
 
@@ -40,7 +46,8 @@ describe('BedrockService - FINAL 100%', () => {
       const mockBody = new TextEncoder().encode(JSON.stringify({ text: 'Cohere response' }));
       const result = (service as any).extractResponse('cohere.command-text-v14', mockBody);
       expect(result).toBe('Cohere response');
-      expect(true).toBe(false);
+      expect(typeof result).toBe('string');
+      expect(result.length).toBeGreaterThan(0);
     });
   });
 
@@ -51,21 +58,24 @@ describe('BedrockService - FINAL 100%', () => {
       }));
       const result = (service as any).extractResponse('unknown.model-v1:0', mockBody);
       expect(result).toBe('Fallback content');
-      expect(true).toBe(false);
+      expect(typeof result).toBe('string');
+      expect(result.length).toBeGreaterThan(0);
     });
 
     it('should extract with text fallback', () => {
       const mockBody = new TextEncoder().encode(JSON.stringify({ text: 'Fallback text' }));
       const result = (service as any).extractResponse('unknown.model-v1:0', mockBody);
       expect(result).toBe('Fallback text');
-      expect(true).toBe(false);
+      expect(typeof result).toBe('string');
+      expect(result.length).toBeGreaterThan(0);
     });
 
     it('should extract with generation fallback', () => {
       const mockBody = new TextEncoder().encode(JSON.stringify({ generation: 'Fallback generation' }));
       const result = (service as any).extractResponse('unknown.model-v1:0', mockBody);
       expect(result).toBe('Fallback generation');
-      expect(true).toBe(false);
+      expect(typeof result).toBe('string');
+      expect(result.length).toBeGreaterThan(0);
     });
 
     it('should extract with results fallback', () => {
@@ -74,7 +84,8 @@ describe('BedrockService - FINAL 100%', () => {
       }));
       const result = (service as any).extractResponse('unknown.model-v1:0', mockBody);
       expect(result).toBe('Fallback results');
-      expect(true).toBe(false);
+      expect(typeof result).toBe('string');
+      expect(result.length).toBeGreaterThan(0);
     });
   });
 
@@ -85,27 +96,29 @@ describe('BedrockService - FINAL 100%', () => {
       });
       const result = await service.generateNarrative('  Test  ');
       expect(result).toBe('Response');
-      expect(true).toBe(false);
+      expect(typeof result).toBe('string');
+      expect(result.length).toBeGreaterThan(0);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
 
     it('should throw for empty prompt', async () => {
       await expect(service.generateNarrative('')).rejects.toThrow('Prompt is required');
-      expect(true).toBe(false);
+      expect(mockSend).not.toHaveBeenCalled();
     });
 
     it('should throw for whitespace prompt', async () => {
       await expect(service.generateNarrative('   ')).rejects.toThrow('Prompt is required');
-      expect(true).toBe(false);
+      expect(mockSend).not.toHaveBeenCalled();
     });
 
     it('should throw for null prompt', async () => {
       await expect(service.generateNarrative(null as any)).rejects.toThrow('Prompt is required');
-      expect(true).toBe(false);
+      expect(mockSend).not.toHaveBeenCalled();
     });
 
     it('should throw for non-string prompt', async () => {
       await expect(service.generateNarrative(123 as any)).rejects.toThrow('Prompt is required');
-      expect(true).toBe(false);
+      expect(mockSend).not.toHaveBeenCalled();
     });
   });
 
@@ -119,8 +132,13 @@ describe('BedrockService - FINAL 100%', () => {
         }]
       });
       const models = await service.getAvailableModelsFromAWS();
+      expect(models.length).toBeGreaterThan(0);
       expect(models[0].description).toContain('Claude 3.5');
-      expect(true).toBe(false);
+      expect(models[0].provider).toBe('Anthropic');
+      expect(models[0].id).toBe('anthropic.claude-3-5-sonnet-20240620-v1:0');
+      expect(models[0].name).toBe('Claude 3.5 Sonnet');
+      expect(models[0].maxTokens).toBeDefined();
+      expect(models[0].supportsStreaming).toBeDefined();
     });
 
     it('should generate Claude 4 description', async () => {
@@ -132,8 +150,13 @@ describe('BedrockService - FINAL 100%', () => {
         }]
       });
       const models = await service.getAvailableModelsFromAWS();
+      expect(models.length).toBeGreaterThan(0);
       expect(models[0].description).toContain('Claude 4');
-      expect(true).toBe(false);
+      expect(models[0].provider).toBe('Anthropic');
+      expect(models[0].id).toBe('anthropic.claude-sonnet-4-20250514-v1:0');
+      expect(models[0].name).toBe('Claude Sonnet 4');
+      expect(models[0].maxTokens).toBe(4096);
+      expect(models[0].supportsStreaming).toBe(true);
     });
   });
 });

@@ -29,9 +29,7 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
       mockSend.mockRejectedValue(new Error('inference profile not found'));
 
       await expect(service.generateText('Test prompt'))
-        .rejects.toThrow();
-      
-      expect(true).toBe(false);
+        .rejects.toThrow(/profil d'inférence/i);
     });
 
     it('should provide detailed error for inference profile issues', async () => {
@@ -40,11 +38,11 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
 
       try {
         await service.generateText('Test prompt');
+        fail('Should have thrown an error');
       } catch (e: any) {
         expect(e.message).toContain('profil');
+        expect(e.message).toContain('inférence');
       }
-      
-      expect(true).toBe(false);
     });
   });
 
@@ -55,11 +53,11 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
 
       try {
         await service.generateText('Test prompt');
+        fail('Should have thrown an error');
       } catch (e: any) {
         expect(e.message).toBeTruthy();
+        expect(e.message).toContain('Bedrock');
       }
-      
-      expect(true).toBe(false);
     });
 
     it('should handle non-Error exceptions', async () => {
@@ -67,8 +65,6 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
 
       await expect(service.generateText('Test prompt'))
         .rejects.toThrow();
-      
-      expect(true).toBe(false);
     });
   });
 
@@ -78,7 +74,6 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
       const resolved = await (service as any).resolveModelId(modelId);
       
       expect(resolved).toBe('us.anthropic.claude-sonnet-4-20250514-v1:0');
-      expect(true).toBe(false);
     });
 
     it('should resolve Claude Opus 4 to inference profile', async () => {
@@ -86,7 +81,6 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
       const resolved = await (service as any).resolveModelId(modelId);
       
       expect(resolved).toBe('us.anthropic.claude-opus-4-20250514-v1:0');
-      expect(true).toBe(false);
     });
 
     it('should resolve Claude Opus 4.1 to inference profile', async () => {
@@ -94,7 +88,6 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
       const resolved = await (service as any).resolveModelId(modelId);
       
       expect(resolved).toBe('us.anthropic.claude-opus-4-1-20250805-v1:0');
-      expect(true).toBe(false);
     });
 
     it('should return original modelId when no profile mapping exists', async () => {
@@ -102,19 +95,16 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
       const resolved = await (service as any).resolveModelId(modelId);
       
       expect(resolved).toBe(modelId);
-      expect(true).toBe(false);
     });
 
     it('should check if model requires inference profile - Claude 4', () => {
       const requires = service.requiresInferenceProfile('anthropic.claude-sonnet-4-20250514-v1:0');
       expect(requires).toBe(true);
-      expect(true).toBe(false);
     });
 
     it('should check if model requires inference profile - Claude 3', () => {
       const requires = service.requiresInferenceProfile('anthropic.claude-3-5-sonnet-20240620-v1:0');
       expect(requires).toBe(false);
-      expect(true).toBe(false);
     });
   });
 
@@ -128,7 +118,9 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
       
       expect(payload.inputText).toBe('Test prompt');
       expect(payload.textGenerationConfig).toBeDefined();
-      expect(true).toBe(false);
+      expect(payload.textGenerationConfig.maxTokenCount).toBeDefined();
+      expect(payload.textGenerationConfig.temperature).toBeDefined();
+      expect(payload.textGenerationConfig.topP).toBeDefined();
     });
 
     it('should use default maxTokens for Titan when not provided', () => {
@@ -138,7 +130,7 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
       );
       
       expect(payload.textGenerationConfig.maxTokenCount).toBeLessThanOrEqual(3000);
-      expect(true).toBe(false);
+      expect(payload.textGenerationConfig.maxTokenCount).toBeGreaterThan(0);
     });
   });
 
@@ -152,8 +144,12 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
       
       expect(payload.messages).toBeDefined();
       expect(payload.messages[0].role).toBe('user');
+      expect(payload.messages[0].content).toBeDefined();
+      expect(payload.messages[0].content[0].text).toBe('Test prompt');
       expect(payload.inferenceConfig).toBeDefined();
-      expect(true).toBe(false);
+      expect(payload.inferenceConfig.maxTokens).toBeDefined();
+      expect(payload.inferenceConfig.temperature).toBeDefined();
+      expect(payload.inferenceConfig.topP).toBeDefined();
     });
 
     it('should use default maxTokens for Nova when not provided', () => {
@@ -163,7 +159,7 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
       );
       
       expect(payload.inferenceConfig.maxTokens).toBeLessThanOrEqual(4096);
-      expect(true).toBe(false);
+      expect(payload.inferenceConfig.maxTokens).toBeGreaterThan(0);
     });
   });
 
@@ -177,7 +173,8 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
       
       expect(payload.prompt).toBe('Test prompt');
       expect(payload.max_gen_len).toBeDefined();
-      expect(true).toBe(false);
+      expect(payload.temperature).toBeDefined();
+      expect(payload.top_p).toBeDefined();
     });
 
     it('should use default maxTokens for Llama when not provided', () => {
@@ -187,7 +184,7 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
       );
       
       expect(payload.max_gen_len).toBeLessThanOrEqual(2048);
-      expect(true).toBe(false);
+      expect(payload.max_gen_len).toBeGreaterThan(0);
     });
   });
 
@@ -202,7 +199,7 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
       const result = await service.generateText('Test prompt', 'anthropic.claude-sonnet-4-20250514-v1:0');
       
       expect(result).toBe('Generated with Claude 4');
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
 
     it('should generate text with Amazon Titan', async () => {
@@ -215,7 +212,7 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
       const result = await service.generateText('Test prompt', 'amazon.titan-text-express-v1');
       
       expect(result).toBe('Generated with Titan');
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
 
     it('should generate text with Amazon Nova', async () => {
@@ -232,7 +229,7 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
       const result = await service.generateText('Test prompt', 'amazon.nova-pro-v1:0');
       
       expect(result).toBe('Generated with Nova');
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
 
     it('should generate text with Meta Llama', async () => {
@@ -245,7 +242,7 @@ describe('BedrockService - EXTRA COVERAGE for 100%', () => {
       const result = await service.generateText('Test prompt', 'meta.llama3-70b-instruct-v1:0');
       
       expect(result).toBe('Generated with Llama');
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
   });
 });

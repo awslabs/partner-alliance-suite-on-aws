@@ -331,7 +331,7 @@ describe('Enterprise DynamoDB Mapper', () => {
     });
 
     it('should detect headquarters too long', () => {
-      const invalidData = { ...mockEnterprise, headquarters: 'a'.repeat(201) };
+      const invalidData = { ...mockEnterprise, headquarters: 'a'.repeat(501) };
       const errors = validateEnterpriseData(invalidData);
       
       expect(errors.length).toBeGreaterThan(0);

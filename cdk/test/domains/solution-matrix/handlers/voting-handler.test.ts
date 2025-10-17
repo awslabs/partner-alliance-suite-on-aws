@@ -156,8 +156,8 @@ describe('Solution Matrix Voting Handler', () => {
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
-      expect(body.error).toBe('VALIDATION_ERROR');
-      expect(body.message).toContain('Invalid vertical index');
+      expect(body.error.code).toBe('VALIDATION_ERROR');
+      expect(body.error.message).toContain('Invalid vertical index');
     });
 
     it('should return 400 for negative vertical index', async () => {
@@ -171,7 +171,7 @@ describe('Solution Matrix Voting Handler', () => {
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
-      expect(body.error).toBe('VALIDATION_ERROR');
+      expect(body.error.code).toBe('VALIDATION_ERROR');
     });
 
     it('should return 500 when matrix not found', async () => {
@@ -187,7 +187,7 @@ describe('Solution Matrix Voting Handler', () => {
 
       expect(result.statusCode).toBe(500);
       const body = JSON.parse(result.body);
-      expect(body.error).toBe('NOT_FOUND');
+      expect(body.error.code).toBe('NOT_FOUND');
     });
 
     it('should return 400 for out of bounds vertical index', async () => {
@@ -203,8 +203,8 @@ describe('Solution Matrix Voting Handler', () => {
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
-      expect(body.error).toBe('VALIDATION_ERROR');
-      expect(body.message).toContain('out of bounds');
+      expect(body.error.code).toBe('VALIDATION_ERROR');
+      expect(body.error.message).toContain('out of bounds');
     });
 
     it('should initialize voting data if not present', async () => {
@@ -269,8 +269,8 @@ describe('Solution Matrix Voting Handler', () => {
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
-      expect(body.error).toBe('VALIDATION_ERROR');
-      expect(body.message).toContain('Invalid horizontal index');
+      expect(body.error.code).toBe('VALIDATION_ERROR');
+      expect(body.error.message).toContain('Invalid horizontal index');
     });
 
     it('should return 400 for negative horizontal index', async () => {
@@ -312,7 +312,7 @@ describe('Solution Matrix Voting Handler', () => {
 
       expect(result.statusCode).toBe(400);
       const body = JSON.parse(result.body);
-      expect(body.message).toContain('out of bounds');
+      expect(body.error.message).toContain('out of bounds');
     });
 
     it('should initialize voting data if not present', async () => {
@@ -375,7 +375,7 @@ describe('Solution Matrix Voting Handler', () => {
 
       expect(result.statusCode).toBe(500);
       const body = JSON.parse(result.body);
-      expect(body.error).toBe('NOT_FOUND');
+      expect(body.error.code).toBe('NOT_FOUND');
     });
 
     it('should reset all votes to zero', async () => {

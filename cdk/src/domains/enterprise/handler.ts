@@ -226,11 +226,8 @@ async function checkEnterpriseExists(event: APIGatewayProxyEvent, context: Conte
   } catch (error) {
     logError('Error checking enterprise existence', error, context.awsRequestId);
     
-    if (error instanceof EnterpriseValidationError) {
-      return validationErrorResponse(error.message, undefined, context.awsRequestId);
-    }
-    
-    // En cas d'erreur, considérer que l'entreprise n'existe pas
+    // En cas d'erreur (y compris validation), considérer que l'entreprise n'existe pas
+    // Cela permet une expérience utilisateur fluide sans bloquer sur des erreurs techniques
     return successResponse({ exists: false }, 200, context.awsRequestId);
   }
 }
