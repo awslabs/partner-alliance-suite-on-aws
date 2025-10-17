@@ -683,4 +683,314 @@ describe('WorkingBackwardsService', () => {
         .rejects.toThrow('DynamoDB error');
     });
   });
+
+  describe('updateAnalysis', () => {
+    it('should update analysis with all fields', async () => {
+      const updateRequest: UpdateWorkingBackwardsAnalysisRequest = {
+        id: 'analysis-123',
+        title: 'Updated Title',
+        description: 'Updated Description',
+        postIts: ['postit-1', 'postit-2'],
+        currentStep: 'solution',
+        isCompleted: true
+      };
+
+      const updatedAnalysis = { ...mockAnalysis, ...updateRequest };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedAnalysis });
+
+      const result = await workingBackwardsService.updateAnalysis(updateRequest, 'user-456');
+
+      expect(result).toEqual(updatedAnalysis);
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            TableName: 'test-analysis-table',
+            Key: { id: 'analysis-123' },
+            UpdateExpression: expect.stringContaining('SET'),
+            ReturnValues: 'ALL_NEW'
+          })
+        })
+      );
+    });
+
+    it('should update analysis with only title', async () => {
+      const updateRequest: UpdateWorkingBackwardsAnalysisRequest = {
+        id: 'analysis-123',
+        title: 'New Title Only'
+      };
+
+      const updatedAnalysis = { ...mockAnalysis, title: 'New Title Only' };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedAnalysis });
+
+      const result = await workingBackwardsService.updateAnalysis(updateRequest);
+
+      expect(result).toEqual(updatedAnalysis);
+      expect(mockSend).toHaveBeenCalled();
+    });
+
+    it('should update analysis with only description', async () => {
+      const updateRequest: UpdateWorkingBackwardsAnalysisRequest = {
+        id: 'analysis-123',
+        description: 'New Description Only'
+      };
+
+      const updatedAnalysis = { ...mockAnalysis, description: 'New Description Only' };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedAnalysis });
+
+      const result = await workingBackwardsService.updateAnalysis(updateRequest);
+
+      expect(result).toEqual(updatedAnalysis);
+    });
+
+    it('should update analysis with only postIts', async () => {
+      const updateRequest: UpdateWorkingBackwardsAnalysisRequest = {
+        id: 'analysis-123',
+        postIts: ['new-postit-1']
+      };
+
+      const updatedAnalysis = { ...mockAnalysis, postIts: ['new-postit-1'] };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedAnalysis });
+
+      const result = await workingBackwardsService.updateAnalysis(updateRequest);
+
+      expect(result).toEqual(updatedAnalysis);
+    });
+
+    it('should update analysis with only currentStep', async () => {
+      const updateRequest: UpdateWorkingBackwardsAnalysisRequest = {
+        id: 'analysis-123',
+        currentStep: 'value'
+      };
+
+      const updatedAnalysis = { ...mockAnalysis, currentStep: 'value' };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedAnalysis });
+
+      const result = await workingBackwardsService.updateAnalysis(updateRequest);
+
+      expect(result).toEqual(updatedAnalysis);
+    });
+
+    it('should update analysis with only isCompleted', async () => {
+      const updateRequest: UpdateWorkingBackwardsAnalysisRequest = {
+        id: 'analysis-123',
+        isCompleted: true
+      };
+
+      const updatedAnalysis = { ...mockAnalysis, isCompleted: true };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedAnalysis });
+
+      const result = await workingBackwardsService.updateAnalysis(updateRequest);
+
+      expect(result).toEqual(updatedAnalysis);
+    });
+
+    it('should update analysis without userId', async () => {
+      const updateRequest: UpdateWorkingBackwardsAnalysisRequest = {
+        id: 'analysis-123',
+        title: 'Updated without user'
+      };
+
+      const updatedAnalysis = { ...mockAnalysis, title: 'Updated without user' };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedAnalysis });
+
+      const result = await workingBackwardsService.updateAnalysis(updateRequest);
+
+      expect(result).toEqual(updatedAnalysis);
+    });
+  });
+
+  describe('updatePostIt', () => {
+    it('should update post-it with all fields', async () => {
+      const updateRequest: UpdateWorkingBackwardsPostItRequest = {
+        id: 'postit-123',
+        content: 'Updated content',
+        question: 'solution',
+        votes: 5,
+        position: { x: 200, y: 300 },
+        connections: ['conn-1'],
+        stackParentId: 'parent-123',
+        stackChildren: ['child-1'],
+        stackOrder: 2,
+        connectionsRight: ['right-1'],
+        connectionsLeft: ['left-1']
+      };
+
+      const updatedPostIt = { ...mockPostIt, ...updateRequest };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedPostIt });
+
+      const result = await workingBackwardsService.updatePostIt(updateRequest, 'user-456');
+
+      expect(result).toEqual(updatedPostIt);
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            TableName: 'test-postit-table',
+            Key: { id: 'postit-123' },
+            ReturnValues: 'ALL_NEW'
+          })
+        })
+      );
+    });
+
+    it('should update post-it with only content', async () => {
+      const updateRequest: UpdateWorkingBackwardsPostItRequest = {
+        id: 'postit-123',
+        content: 'New content only'
+      };
+
+      const updatedPostIt = { ...mockPostIt, content: 'New content only' };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedPostIt });
+
+      const result = await workingBackwardsService.updatePostIt(updateRequest);
+
+      expect(result).toEqual(updatedPostIt);
+    });
+
+    it('should update post-it with only question', async () => {
+      const updateRequest: UpdateWorkingBackwardsPostItRequest = {
+        id: 'postit-123',
+        question: 'value'
+      };
+
+      const updatedPostIt = { ...mockPostIt, question: 'value' };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedPostIt });
+
+      const result = await workingBackwardsService.updatePostIt(updateRequest);
+
+      expect(result).toEqual(updatedPostIt);
+    });
+
+    it('should update post-it with only votes', async () => {
+      const updateRequest: UpdateWorkingBackwardsPostItRequest = {
+        id: 'postit-123',
+        votes: 10
+      };
+
+      const updatedPostIt = { ...mockPostIt, votes: 10 };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedPostIt });
+
+      const result = await workingBackwardsService.updatePostIt(updateRequest);
+
+      expect(result).toEqual(updatedPostIt);
+    });
+
+    it('should update post-it with only position', async () => {
+      const updateRequest: UpdateWorkingBackwardsPostItRequest = {
+        id: 'postit-123',
+        position: { x: 500, y: 600 }
+      };
+
+      const updatedPostIt = { ...mockPostIt, position: { x: 500, y: 600 } };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedPostIt });
+
+      const result = await workingBackwardsService.updatePostIt(updateRequest);
+
+      expect(result).toEqual(updatedPostIt);
+    });
+
+    it('should update post-it with only connections', async () => {
+      const updateRequest: UpdateWorkingBackwardsPostItRequest = {
+        id: 'postit-123',
+        connections: ['new-conn-1', 'new-conn-2']
+      };
+
+      const updatedPostIt = { ...mockPostIt, connections: ['new-conn-1', 'new-conn-2'] };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedPostIt });
+
+      const result = await workingBackwardsService.updatePostIt(updateRequest);
+
+      expect(result).toEqual(updatedPostIt);
+    });
+
+    it('should remove stackParentId when set to null', async () => {
+      const updateRequest: UpdateWorkingBackwardsPostItRequest = {
+        id: 'postit-123',
+        stackParentId: null
+      };
+
+      const updatedPostIt = { ...mockPostIt, stackParentId: undefined };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedPostIt });
+
+      const result = await workingBackwardsService.updatePostIt(updateRequest);
+
+      expect(result).toEqual(updatedPostIt);
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: expect.objectContaining({
+            UpdateExpression: expect.stringContaining('REMOVE stackParentId')
+          })
+        })
+      );
+    });
+
+    it('should update post-it with stackParentId', async () => {
+      const updateRequest: UpdateWorkingBackwardsPostItRequest = {
+        id: 'postit-123',
+        stackParentId: 'new-parent-id'
+      };
+
+      const updatedPostIt = { ...mockPostIt, stackParentId: 'new-parent-id' };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedPostIt });
+
+      const result = await workingBackwardsService.updatePostIt(updateRequest);
+
+      expect(result).toEqual(updatedPostIt);
+    });
+
+    it('should update post-it with stackChildren', async () => {
+      const updateRequest: UpdateWorkingBackwardsPostItRequest = {
+        id: 'postit-123',
+        stackChildren: ['child-1', 'child-2']
+      };
+
+      const updatedPostIt = { ...mockPostIt, stackChildren: ['child-1', 'child-2'] };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedPostIt });
+
+      const result = await workingBackwardsService.updatePostIt(updateRequest);
+
+      expect(result).toEqual(updatedPostIt);
+    });
+
+    it('should update post-it with stackOrder', async () => {
+      const updateRequest: UpdateWorkingBackwardsPostItRequest = {
+        id: 'postit-123',
+        stackOrder: 5
+      };
+
+      const updatedPostIt = { ...mockPostIt, stackOrder: 5 };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedPostIt });
+
+      const result = await workingBackwardsService.updatePostIt(updateRequest);
+
+      expect(result).toEqual(updatedPostIt);
+    });
+
+    it('should update post-it with connectionsRight', async () => {
+      const updateRequest: UpdateWorkingBackwardsPostItRequest = {
+        id: 'postit-123',
+        connectionsRight: ['right-1', 'right-2']
+      };
+
+      const updatedPostIt = { ...mockPostIt, connectionsRight: ['right-1', 'right-2'] };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedPostIt });
+
+      const result = await workingBackwardsService.updatePostIt(updateRequest);
+
+      expect(result).toEqual(updatedPostIt);
+    });
+
+    it('should update post-it with connectionsLeft', async () => {
+      const updateRequest: UpdateWorkingBackwardsPostItRequest = {
+        id: 'postit-123',
+        connectionsLeft: ['left-1', 'left-2']
+      };
+
+      const updatedPostIt = { ...mockPostIt, connectionsLeft: ['left-1', 'left-2'] };
+      mockSend.mockResolvedValueOnce({ Attributes: updatedPostIt });
+
+      const result = await workingBackwardsService.updatePostIt(updateRequest);
+
+      expect(result).toEqual(updatedPostIt);
+    });
+  });
 });

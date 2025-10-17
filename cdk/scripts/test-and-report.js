@@ -295,11 +295,31 @@ vitest.on('close', () => {
   );
 
   kiroAnalysis.on('close', (code) => {
-    log('\n========================================', 'blue');
-    log('  ✓ TESTS TERMINÉS', 'green');
-    log('========================================\n', 'blue');
+    // Mettre à jour les priorités de coverage pour Kiro
+    const updatePriorities = spawn(
+      'node',
+      [path.join(__dirname, 'update-coverage-priorities.js')],
+      {
+        cwd: path.join(__dirname, '..'),
+        stdio: 'inherit',
+        shell: true
+      }
+    );
 
-    process.exit(code || 0);
+    updatePriorities.on('close', () => {
+      log('\n========================================', 'blue');
+      log('  ✓ TESTS TERMINÉS', 'green');
+      log('========================================\n', 'blue');
+
+      process.exit(code || 0);
+    });
+
+    updatePriorities.on('error', () => {
+      log('\n========================================', 'blue');
+      log('  ✓ TESTS TERMINÉS', 'green');
+      log('========================================\n', 'blue');
+      process.exit(code || 0);
+    });
   });
 
   kiroAnalysis.on('error', (error) => {
