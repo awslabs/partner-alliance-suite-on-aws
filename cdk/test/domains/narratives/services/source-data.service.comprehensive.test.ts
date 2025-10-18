@@ -269,13 +269,23 @@ describe('SourceDataService - Comprehensive Tests', () => {
     });
 
     it('should handle source without roadmap', async () => {
-      const dataWithoutRoadmap = { ...mockSolutionMatrixData, roadmap: undefined };
+      const dataWithoutRoadmap = { 
+        id: 'no-roadmap',
+        name: 'Matrix Without Roadmap',
+        verticalHeaders: ['V1'],
+        horizontalHeaders: ['H1'],
+        cells: { '0-0': { content: 'Cell' } }
+      };
       
-      mockSend.mockResolvedValue({ Item: dataWithoutRoadmap });
+      mockSend
+        .mockResolvedValueOnce({ Item: dataWithoutRoadmap })  // getBasicSourceData
+        .mockResolvedValueOnce({ Item: dataWithoutRoadmap }); // getRoadmapData
 
-      await expect(service.getSourceData(SourceType.SOLUTION_MATRIX, 'no-roadmap'))
-        .rejects
-        .toThrow('Roadmap non trouvée pour la source solution-matrix avec ID no-roadmap');
+      const result = await service.getSourceData(SourceType.SOLUTION_MATRIX, 'no-roadmap');
+      
+      expect(result.id).toBe('no-roadmap');
+      expect(result.name).toBe('Matrix Without Roadmap');
+      expect(result.roadmap).toEqual({ workstreams: [], milestones: [] });
     });
 
     it('should use correct table name for solution matrix', async () => {

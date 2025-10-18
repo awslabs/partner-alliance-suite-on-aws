@@ -18,6 +18,8 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
 
   beforeEach(() => {
     mockSend.mockReset();
+    // Mock par défaut pour tous les appels non configurés
+    mockSend.mockResolvedValue({ Item: undefined });
     service = new SourceDataService();
     process.env.SOLUTION_MATRIX_TABLE_NAME = 'SolutionMatrix';
     process.env.CVP_TABLE_NAME = 'CVP';
@@ -39,14 +41,12 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
         createdAt: '2024-01-01',
         updatedAt: '2024-01-02',
         createdBy: 'user-1',
-        data: {
-          verticalHeaders: ['V1', 'V2', 'V3'],
-          horizontalHeaders: ['H1', 'H2'],
-          cells: {
-            'V1-H1': { content: 'Cell 1-1', notes: 'Notes' },
-            'V1-H2': { content: 'Cell 1-2' },
-            'V2-H1': { content: 'Cell 2-1' }
-          }
+        verticalHeaders: ['V1', 'V2', 'V3'],
+        horizontalHeaders: ['H1', 'H2'],
+        cells: {
+          'V1-H1': { content: 'Cell 1-1', notes: 'Notes' },
+          'V1-H2': { content: 'Cell 1-2' },
+          'V2-H1': { content: 'Cell 2-1' }
         },
         roadmap: {
           workstreams: [
@@ -56,34 +56,40 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce({ Item: mockMatrix });
+      mockSend
+        .mockResolvedValueOnce({ Item: mockMatrix })
+        .mockResolvedValueOnce({ Item: mockMatrix }); // Pour getRoadmapData
 
       const result = await service.getSourceData(SourceType.SOLUTION_MATRIX, 'matrix-1');
       
       expect(result.id).toBe('matrix-1');
       expect(result.name).toBe('Complete Matrix');
       expect(result.data).toBeDefined();
+      expect(result.data.verticalHeaders).toEqual(['V1', 'V2', 'V3']);
+      expect(result.data.horizontalHeaders).toEqual(['H1', 'H2']);
       expect(result.roadmap).toBeDefined();
-      expect(true).toBe(false);
+      expect(result.roadmap?.workstreams).toHaveLength(1);
+      expect(result.roadmap?.milestones).toHaveLength(1);
     });
 
     it('should handle matrix without roadmap', async () => {
       const mockMatrix = {
         id: 'matrix-1',
         name: 'Matrix No Roadmap',
-        data: {
-          verticalHeaders: ['V1'],
-          horizontalHeaders: ['H1'],
-          cells: { 'V1-H1': { content: 'Cell' } }
-        }
+        verticalHeaders: ['V1'],
+        horizontalHeaders: ['H1'],
+        cells: { 'V1-H1': { content: 'Cell' } }
       };
 
-      mockSend.mockResolvedValueOnce({ Item: mockMatrix });
+      mockSend
+        .mockResolvedValueOnce({ Item: mockMatrix })
+        .mockResolvedValueOnce({ Item: mockMatrix }); // Pour getRoadmapData
 
       const result = await service.getSourceData(SourceType.SOLUTION_MATRIX, 'matrix-1');
       
+      expect(result.id).toBe('matrix-1');
+      expect(result.name).toBe('Matrix No Roadmap');
       expect(result.roadmap).toEqual({ workstreams: [], milestones: [] });
-      expect(true).toBe(false);
     });
   });
 
@@ -106,15 +112,18 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce({ Item: mockCVP });
+      mockSend
+        .mockResolvedValueOnce({ Item: mockCVP })
+        .mockResolvedValueOnce({ Item: mockCVP }); // Pour getRoadmapData
 
       const result = await service.getSourceData(SourceType.CVP, 'cvp-1');
       
       expect(result.id).toBe('cvp-1');
       expect(result.name).toBe('Complete CVP');
+      expect(result.description).toBe('Description');
       expect(result.data.problem).toBe('Problem statement');
       expect(result.data.solution).toBe('Solution statement');
-      expect(true).toBe(false);
+      expect(result.roadmap?.workstreams).toHaveLength(1);
     });
 
     it('should handle CVP without optional fields', async () => {
@@ -125,13 +134,17 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
         solution: 'Solution'
       };
 
-      mockSend.mockResolvedValueOnce({ Item: mockCVP });
+      mockSend
+        .mockResolvedValueOnce({ Item: mockCVP })
+        .mockResolvedValueOnce({ Item: mockCVP }); // Pour getRoadmapData
 
       const result = await service.getSourceData(SourceType.CVP, 'cvp-1');
       
       expect(result.id).toBe('cvp-1');
+      expect(result.name).toBe('Minimal CVP');
+      expect(result.data.problem).toBe('Problem');
+      expect(result.data.solution).toBe('Solution');
       expect(result.roadmap).toEqual({ workstreams: [], milestones: [] });
-      expect(true).toBe(false);
     });
   });
 
@@ -158,19 +171,20 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       };
 
       mockSend
-        .mockResolvedValueOnce({ Item: mockBP })
-        .mockResolvedValueOnce({ Item: mockSwot })
-        .mockResolvedValueOnce({ Item: null })
-        .mockResolvedValueOnce({ Item: null });
+        .mockResolvedValueOnce({ Item: mockBP })          // getBasicSourceData
+        .mockResolvedValueOnce({ Item: null })            // getRoadmapData - matrix
+        .mockResolvedValueOnce({ Item: null })            // getRoadmapData - CVP
+        .mockResolvedValueOnce({ Item: mockSwot });       // getSwotAnalysis
 
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-1');
       
+      expect(result.id).toBe('bp-1');
+      expect(result.name).toBe('Complete BP');
       expect(result.swotAnalysis).toBeDefined();
       expect(result.swotAnalysis?.strengths).toHaveLength(2);
       expect(result.swotAnalysis?.weaknesses).toHaveLength(1);
       expect(result.swotAnalysis?.opportunities).toHaveLength(1);
       expect(result.swotAnalysis?.threats).toHaveLength(1);
-      expect(true).toBe(false);
     });
 
     it('should get business plan with roadmap from solution matrix', async () => {
@@ -200,10 +214,11 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
 
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-1');
       
+      expect(result.id).toBe('bp-1');
+      expect(result.name).toBe('BP with Matrix');
       expect(result.roadmap).toBeDefined();
       expect(result.roadmap?.workstreams).toHaveLength(2);
       expect(result.roadmap?.milestones).toHaveLength(2);
-      expect(true).toBe(false);
     });
 
     it('should get business plan with roadmap from CVP', async () => {
@@ -221,16 +236,16 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       };
 
       mockSend
-        .mockResolvedValueOnce({ Item: mockBP })
-        .mockResolvedValueOnce({ Item: null })
-        .mockResolvedValueOnce({ Item: null })
-        .mockResolvedValueOnce({ Item: mockCVP });
+        .mockResolvedValueOnce({ Item: mockBP })      // getBasicSourceData
+        .mockResolvedValueOnce({ Item: null })        // getRoadmapData - matrix
+        .mockResolvedValueOnce({ Item: mockCVP })     // getRoadmapData - CVP
+        .mockResolvedValueOnce({ Item: null });       // getSwotAnalysis
 
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-1');
       
       expect(result.roadmap).toBeDefined();
       expect(result.roadmap?.workstreams).toHaveLength(1);
-      expect(true).toBe(false);
+      expect(result.id).toBe('bp-1');
     });
 
     it('should handle business plan without matrix or CVP', async () => {
@@ -248,7 +263,7 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-1');
       
       expect(result.roadmap).toEqual({ workstreams: [], milestones: [] });
-      expect(true).toBe(false);
+      expect(result.id).toBe('bp-1');
     });
   });
 
@@ -272,14 +287,17 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
 
       mockSend
         .mockResolvedValueOnce({ Item: mockCVP })
-        .mockResolvedValueOnce({ Item: mockEnterprise });
+        .mockResolvedValueOnce({ Item: mockCVP }) // getRoadmapData
+        .mockResolvedValueOnce({ Item: mockEnterprise }); // getEnterpriseContext
 
       const result = await service.getSourceData(SourceType.CVP, 'cvp-1', 'user-1');
       
+      expect(result.id).toBe('cvp-1');
       expect(result.enterpriseContext).toBeDefined();
       expect(result.enterpriseContext?.name).toBe('Enterprise Name');
       expect(result.enterpriseContext?.sector).toBe('Technology');
-      expect(true).toBe(false);
+      expect(result.enterpriseContext?.size).toBe('Large');
+      expect(result.enterpriseContext?.revenue).toBe('100M');
     });
 
     it('should handle enterprise context with minimal fields', async () => {
@@ -291,13 +309,14 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
 
       mockSend
         .mockResolvedValueOnce({ Item: mockCVP })
-        .mockResolvedValueOnce({ Item: mockEnterprise });
+        .mockResolvedValueOnce({ Item: mockCVP }) // getRoadmapData
+        .mockResolvedValueOnce({ Item: mockEnterprise }); // getEnterpriseContext
 
       const result = await service.getSourceData(SourceType.CVP, 'cvp-1', 'user-1');
       
+      expect(result.id).toBe('cvp-1');
       expect(result.enterpriseContext).toBeDefined();
       expect(result.enterpriseContext?.name).toBe('Minimal Enterprise');
-      expect(true).toBe(false);
     });
 
     it('should return null enterprise context when not found', async () => {
@@ -305,12 +324,13 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
 
       mockSend
         .mockResolvedValueOnce({ Item: mockCVP })
-        .mockResolvedValueOnce({ Item: null });
+        .mockResolvedValueOnce({ Item: mockCVP }) // getRoadmapData
+        .mockResolvedValueOnce({ Item: null }); // getEnterpriseContext
 
       const result = await service.getSourceData(SourceType.CVP, 'cvp-1', 'user-1');
       
-      expect(result.enterpriseContext).toBeNull();
-      expect(true).toBe(false);
+      expect(result.id).toBe('cvp-1');
+      expect(result.enterpriseContext).toBeUndefined();
     });
 
     it('should handle enterprise context errors gracefully', async () => {
@@ -318,12 +338,13 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
 
       mockSend
         .mockResolvedValueOnce({ Item: mockCVP })
-        .mockRejectedValueOnce(new Error('Enterprise DB error'));
+        .mockResolvedValueOnce({ Item: mockCVP }) // getRoadmapData
+        .mockRejectedValueOnce(new Error('Enterprise DB error')); // getEnterpriseContext
 
       const result = await service.getSourceData(SourceType.CVP, 'cvp-1', 'user-1');
       
-      expect(result.enterpriseContext).toBeNull();
-      expect(true).toBe(false);
+      expect(result.id).toBe('cvp-1');
+      expect(result.enterpriseContext).toBeUndefined();
     });
   });
 
@@ -341,7 +362,7 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
 
       const result = service.isSourceDataComplete(sourceData);
       expect(result).toBe(false);
-      expect(true).toBe(false);
+
     });
 
     it('should validate solution matrix without data property', () => {
@@ -352,7 +373,7 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
 
       const result = service.isSourceDataComplete(sourceData);
       expect(result).toBe(false);
-      expect(true).toBe(false);
+
     });
 
     it('should validate CVP with all required fields', () => {
@@ -369,7 +390,7 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
 
       const result = service.isSourceDataComplete(sourceData);
       expect(result).toBe(true);
-      expect(true).toBe(false);
+
     });
 
     it('should validate business plan with title and description', () => {
@@ -385,19 +406,17 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
 
       const result = service.isSourceDataComplete(sourceData);
       expect(result).toBe(true);
-      expect(true).toBe(false);
+
     });
 
     it('should return false for undefined sourceData', () => {
       const result = service.isSourceDataComplete(undefined as any);
       expect(result).toBe(false);
-      expect(true).toBe(false);
     });
 
     it('should return false for null sourceData', () => {
       const result = service.isSourceDataComplete(null as any);
       expect(result).toBe(false);
-      expect(true).toBe(false);
     });
   });
 
@@ -405,7 +424,7 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
     it('should return false for null swotAnalysis', () => {
       const result = service.isSwotAnalysisComplete(null as any);
       expect(result).toBe(false);
-      expect(true).toBe(false);
+
     });
 
     it('should return false when strengths is undefined', () => {
@@ -416,7 +435,6 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       };
       const result = service.isSwotAnalysisComplete(swotAnalysis);
       expect(result).toBe(false);
-      expect(true).toBe(false);
     });
 
     it('should return false when weaknesses is undefined', () => {
@@ -427,7 +445,6 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       };
       const result = service.isSwotAnalysisComplete(swotAnalysis);
       expect(result).toBe(false);
-      expect(true).toBe(false);
     });
 
     it('should return false when opportunities is undefined', () => {
@@ -438,7 +455,6 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       };
       const result = service.isSwotAnalysisComplete(swotAnalysis);
       expect(result).toBe(false);
-      expect(true).toBe(false);
     });
 
     it('should return false when threats is undefined', () => {
@@ -449,7 +465,6 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       };
       const result = service.isSwotAnalysisComplete(swotAnalysis);
       expect(result).toBe(false);
-      expect(true).toBe(false);
     });
 
     it('should return true when all categories have items', () => {
@@ -461,7 +476,7 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       };
       const result = service.isSwotAnalysisComplete(swotAnalysis);
       expect(result).toBe(true);
-      expect(true).toBe(false);
+
     });
   });
 
@@ -469,21 +484,21 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
     it('should return false for null roadmap', () => {
       const result = service.isRoadmapComplete(null as any);
       expect(result).toBe(false);
-      expect(true).toBe(false);
+
     });
 
     it('should return false when workstreams is undefined', () => {
       const roadmap: any = { milestones: [] };
       const result = service.isRoadmapComplete(roadmap);
       expect(result).toBe(false);
-      expect(true).toBe(false);
+
     });
 
     it('should return false when workstreams is null', () => {
       const roadmap: any = { workstreams: null, milestones: [] };
       const result = service.isRoadmapComplete(roadmap);
       expect(result).toBe(false);
-      expect(true).toBe(false);
+
     });
 
     it('should return true when workstreams has items', () => {
@@ -496,7 +511,7 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       };
       const result = service.isRoadmapComplete(roadmap);
       expect(result).toBe(true);
-      expect(true).toBe(false);
+
     });
   });
 
@@ -507,7 +522,7 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       await expect(service.getSourceData(SourceType.SOLUTION_MATRIX, 'matrix-1'))
         .rejects.toThrow();
       
-      expect(true).toBe(false);
+
     });
 
     it('should handle DynamoDB errors for CVP', async () => {
@@ -516,7 +531,7 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       await expect(service.getSourceData(SourceType.CVP, 'cvp-1'))
         .rejects.toThrow();
       
-      expect(true).toBe(false);
+
     });
 
     it('should handle DynamoDB errors for BUSINESS_PLAN', async () => {
@@ -525,7 +540,7 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       await expect(service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-1'))
         .rejects.toThrow();
       
-      expect(true).toBe(false);
+
     });
 
     it('should handle SWOT retrieval errors', async () => {
@@ -545,7 +560,7 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
         opportunities: [],
         threats: []
       });
-      expect(true).toBe(false);
+
     });
 
     it('should handle roadmap retrieval errors for matrix', async () => {
@@ -563,7 +578,7 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-1');
       
       expect(result.roadmap).toEqual({ workstreams: [], milestones: [] });
-      expect(true).toBe(false);
+
     });
 
     it('should handle roadmap retrieval errors for CVP', async () => {
@@ -582,7 +597,7 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-1');
       
       expect(result.roadmap).toEqual({ workstreams: [], milestones: [] });
-      expect(true).toBe(false);
+
     });
   });
 
@@ -603,18 +618,19 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       };
 
       mockSend
-        .mockResolvedValueOnce({ Item: mockBP })
-        .mockResolvedValueOnce({ Item: mockSwot })
-        .mockResolvedValueOnce({ Item: null })
-        .mockResolvedValueOnce({ Item: null });
+        .mockResolvedValueOnce({ Item: mockBP })          // getBasicSourceData
+        .mockResolvedValueOnce({ Item: null })            // getRoadmapData - matrix
+        .mockResolvedValueOnce({ Item: null })            // getRoadmapData - CVP
+        .mockResolvedValueOnce({ Item: mockSwot });       // getSwotAnalysis
 
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-1');
       
+      expect(result.id).toBe('bp-1');
+      expect(result.swotAnalysis).toBeDefined();
       expect(result.swotAnalysis?.strengths).toHaveLength(2);
       expect(result.swotAnalysis?.weaknesses).toHaveLength(2);
       expect(result.swotAnalysis?.opportunities).toHaveLength(1);
       expect(result.swotAnalysis?.threats).toHaveLength(2);
-      expect(true).toBe(false);
     });
 
     it('should handle SWOT items with unknown category', async () => {
@@ -628,15 +644,19 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       };
 
       mockSend
-        .mockResolvedValueOnce({ Item: mockBP })
-        .mockResolvedValueOnce({ Item: mockSwot })
-        .mockResolvedValueOnce({ Item: null })
-        .mockResolvedValueOnce({ Item: null });
+        .mockResolvedValueOnce({ Item: mockBP })          // getBasicSourceData
+        .mockResolvedValueOnce({ Item: null })            // getRoadmapData - matrix
+        .mockResolvedValueOnce({ Item: null })            // getRoadmapData - CVP
+        .mockResolvedValueOnce({ Item: mockSwot });       // getSwotAnalysis
 
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-1');
       
+      expect(result.id).toBe('bp-1');
+      expect(result.swotAnalysis).toBeDefined();
       expect(result.swotAnalysis?.strengths).toHaveLength(1);
-      expect(true).toBe(false);
+      expect(result.swotAnalysis?.weaknesses).toHaveLength(0);
+      expect(result.swotAnalysis?.opportunities).toHaveLength(0);
+      expect(result.swotAnalysis?.threats).toHaveLength(0);
     });
   });
 
@@ -645,35 +665,35 @@ describe('SourceDataService - MEGA COVERAGE for 100%', () => {
       await expect(service.getSourceData(null as any, 'test-id'))
         .rejects.toThrow();
       
-      expect(true).toBe(false);
+
     });
 
     it('should throw error for undefined sourceType', async () => {
       await expect(service.getSourceData(undefined as any, 'test-id'))
         .rejects.toThrow();
       
-      expect(true).toBe(false);
+
     });
 
     it('should throw error for null sourceId', async () => {
       await expect(service.getSourceData(SourceType.CVP, null as any))
         .rejects.toThrow();
       
-      expect(true).toBe(false);
+
     });
 
     it('should throw error for undefined sourceId', async () => {
       await expect(service.getSourceData(SourceType.CVP, undefined as any))
         .rejects.toThrow();
       
-      expect(true).toBe(false);
+
     });
 
     it('should throw error for non-string sourceId', async () => {
       await expect(service.getSourceData(SourceType.CVP, 123 as any))
         .rejects.toThrow();
       
-      expect(true).toBe(false);
+
     });
   });
 });

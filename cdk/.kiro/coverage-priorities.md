@@ -2,7 +2,7 @@
 
 Ce fichier est généré à partir de `coverage/kiro-analysis.json` et liste les fichiers à prioriser pour améliorer le coverage.
 
-**Dernière mise à jour:** 17/10/2025 19:36:18
+**Dernière mise à jour:** 18/10/2025 17:17:42
 
 ## Comment utiliser ce fichier
 
@@ -16,8 +16,8 @@ Quand Kiro reçoit la demande "améliore le coverage", il doit :
 
 - **Fichiers analysés:** 59
 - **Fichiers avec problèmes:** 42
-- **Lignes non couvertes:** 290
-- **Branches non couvertes:** 208
+- **Lignes non couvertes:** 280
+- **Branches non couvertes:** 210
 
 ## Top 5 des fichiers à améliorer
 
@@ -37,9 +37,9 @@ Quand Kiro reçoit la demande "améliore le coverage", il doit :
    - Chemin: `/src/domains/business-plan/handler.ts`
    - Lignes: 256, 257, 288, 289, 368, 369, 370, 371, 372, 373...
 
-5. **source-data.service.ts** - 95% coverage - 17 lignes non couvertes
-   - Chemin: `/src/domains/narratives/services/source-data.service.ts`
-   - Lignes: 263, 430, 540, 541, 543, 545, 546, 547, 548, 549...
+5. **working-backwards-export-handler.ts** - 88% coverage - 14 lignes non couvertes
+   - Chemin: `/src/domains/cvp/handlers/working-backwards-export-handler.ts`
+   - Lignes: 14, 15, 58, 59, 60, 82, 83, 84, 85, 86...
 
 ## Règles pour Kiro
 

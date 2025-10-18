@@ -274,16 +274,12 @@ export class SourceDataService {
         throw new Error(`Source ${sourceType} avec ID ${sourceId} non trouvée pour récupération de roadmap`);
       }
 
-      // Pour les CVP, la roadmap est optionnelle - retourner une roadmap vide si elle n'existe pas
-      if (sourceType === SourceType.CVP && !result.Item.roadmap) {
+      // Pour les CVP et Solution Matrix, la roadmap est optionnelle - retourner une roadmap vide si elle n'existe pas
+      if (!result.Item.roadmap) {
         return {
           workstreams: [],
           milestones: []
         };
-      }
-
-      if (!result.Item.roadmap) {
-        throw new Error(`Roadmap non trouvée pour la source ${sourceType} avec ID ${sourceId}`);
       }
 
       // Formater les données de la roadmap
@@ -335,6 +331,11 @@ export class SourceDataService {
    * @returns true si les données sont complètes, false sinon
    */
   public isSourceDataComplete(sourceData: SourceData): boolean {
+
+    // Vérifier que sourceData existe
+    if (!sourceData || sourceData === null || sourceData === undefined) {
+      return false;
+    }
 
     // Vérifier les données de base
     if (!sourceData.id || !sourceData.name) {
@@ -503,6 +504,14 @@ export class SourceDataService {
   public isSwotAnalysisComplete(swotAnalysis?: SwotAnalysis): boolean {
 
     if (!swotAnalysis) {
+      return false;
+    }
+
+    // Vérifier que toutes les catégories existent (pas undefined)
+    if (swotAnalysis.strengths === undefined || 
+        swotAnalysis.weaknesses === undefined || 
+        swotAnalysis.opportunities === undefined || 
+        swotAnalysis.threats === undefined) {
       return false;
     }
 

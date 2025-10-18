@@ -40,9 +40,7 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       } as any;
 
       await expect(service.storeNarrative(narrative)).rejects.toThrow('doit avoir un ID');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).not.toHaveBeenCalled();
     });
 
     it('should throw error when narrative has no version', async () => {
@@ -53,9 +51,7 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       } as any;
 
       await expect(service.storeNarrative(narrative)).rejects.toThrow('version valide');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).not.toHaveBeenCalled();
     });
 
     it('should throw error when narrative has version < 1', async () => {
@@ -67,9 +63,7 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       } as any;
 
       await expect(service.storeNarrative(narrative)).rejects.toThrow('version valide');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).not.toHaveBeenCalled();
     });
 
     it('should throw error when narrative has no content', async () => {
@@ -80,9 +74,7 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       } as any;
 
       await expect(service.storeNarrative(narrative)).rejects.toThrow('doit avoir un contenu');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).not.toHaveBeenCalled();
     });
 
     it('should throw error when narrative has no source association', async () => {
@@ -93,9 +85,7 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       } as any;
 
       await expect(service.storeNarrative(narrative)).rejects.toThrow('doit être associé');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).not.toHaveBeenCalled();
     });
 
     it('should throw error when content is too long', async () => {
@@ -112,9 +102,7 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       };
 
       await expect(service.storeNarrative(narrative)).rejects.toThrow('trop long');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).not.toHaveBeenCalled();
     });
   });
 
@@ -136,10 +124,8 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.storeNarrative(narrative);
       
       expect(result).toEqual(narrative);
-      expect(mockSend).toHaveBeenCalled();
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
+      expect(result.solutionMatrixId).toBe('matrix-1');
     });
 
     it('should store narrative with cvpId', async () => {
@@ -159,9 +145,8 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.storeNarrative(narrative);
       
       expect(result).toEqual(narrative);
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
+      expect(result.cvpId).toBe('cvp-1');
     });
 
     it('should store narrative with businessPlanId', async () => {
@@ -181,9 +166,8 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.storeNarrative(narrative);
       
       expect(result).toEqual(narrative);
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
+      expect(result.businessPlanId).toBe('bp-1');
     });
 
     it('should handle DynamoDB errors', async () => {
@@ -201,9 +185,7 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       mockSend.mockRejectedValue(new Error('DynamoDB error'));
 
       await expect(service.storeNarrative(narrative)).rejects.toThrow('Impossible de stocker');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -225,9 +207,8 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.getNarrative('test-id', 2);
       
       expect(result).toEqual(mockNarrative);
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
+      expect(result?.version).toBe(2);
     });
 
     it('should return null when version not found', async () => {
@@ -236,9 +217,7 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.getNarrative('test-id', 999);
       
       expect(result).toBeNull();
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -260,9 +239,8 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.getNarrative('test-id');
       
       expect(result).toEqual(mockNarrative);
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
+      expect(result?.version).toBe(3);
     });
 
     it('should return null when no versions exist', async () => {
@@ -271,18 +249,14 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.getNarrative('test-id');
       
       expect(result).toBeNull();
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
 
     it('should handle errors when getting narrative', async () => {
       mockSend.mockRejectedValue(new Error('DynamoDB error'));
 
       await expect(service.getNarrative('test-id')).rejects.toThrow('Impossible de récupérer');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -316,9 +290,8 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.getNarrativeVersions('test-id');
       
       expect(result).toEqual(mockVersions);
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
+      expect(result).toHaveLength(2);
     });
 
     it('should return empty array when no versions', async () => {
@@ -327,18 +300,14 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.getNarrativeVersions('test-id');
       
       expect(result).toEqual([]);
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
 
     it('should handle errors', async () => {
       mockSend.mockRejectedValue(new Error('DynamoDB error'));
 
       await expect(service.getNarrativeVersions('test-id')).rejects.toThrow('Impossible de récupérer les versions');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -362,18 +331,16 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.getNarrativesBySolutionMatrix('matrix-1');
       
       expect(result).toEqual(mockNarratives);
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
+      expect(result).toHaveLength(1);
+      expect(result[0].solutionMatrixId).toBe('matrix-1');
     });
 
     it('should handle errors', async () => {
       mockSend.mockRejectedValue(new Error('DynamoDB error'));
 
       await expect(service.getNarrativesBySolutionMatrix('matrix-1')).rejects.toThrow('Impossible de récupérer');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -397,18 +364,16 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.getNarrativesByCvp('cvp-1');
       
       expect(result).toEqual(mockNarratives);
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
+      expect(result).toHaveLength(1);
+      expect(result[0].cvpId).toBe('cvp-1');
     });
 
     it('should handle errors', async () => {
       mockSend.mockRejectedValue(new Error('DynamoDB error'));
 
       await expect(service.getNarrativesByCvp('cvp-1')).rejects.toThrow('Impossible de récupérer');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -432,9 +397,9 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.getNarrativesByBusinessPlan('bp-1');
       
       expect(result).toEqual(mockNarratives);
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
+      expect(result).toHaveLength(1);
+      expect(result[0].businessPlanId).toBe('bp-1');
     });
 
     it('should fallback to scan when index error occurs', async () => {
@@ -445,10 +410,7 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.getNarrativesByBusinessPlan('bp-1');
       
       expect(result).toEqual([]);
-      expect(mockSend).toHaveBeenCalledTimes(2);
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(2); // Query + Scan fallback
     });
 
     it('should fallback to scan on ResourceNotFoundException', async () => {
@@ -459,9 +421,7 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.getNarrativesByBusinessPlan('bp-1');
       
       expect(result).toEqual([]);
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(2); // Query + Scan fallback
     });
 
     it('should fallback to scan on Index error', async () => {
@@ -472,18 +432,14 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.getNarrativesByBusinessPlan('bp-1');
       
       expect(result).toEqual([]);
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(2); // Query + Scan fallback
     });
 
     it('should throw error when not index-related', async () => {
       mockSend.mockRejectedValue(new Error('Other error'));
 
       await expect(service.getNarrativesByBusinessPlan('bp-1')).rejects.toThrow('Impossible de récupérer');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
 
     it('should return empty array when scan fallback fails', async () => {
@@ -494,9 +450,7 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const result = await service.getNarrativesByBusinessPlan('bp-1');
       
       expect(result).toEqual([]);
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(2); // Query + Scan fallback (which returns [])
     });
   });
 
@@ -523,9 +477,7 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       expect(result.content).toBe('New content');
       expect(result.createdBy).toBe('user-2');
       expect(result.isGenerated).toBe(false);
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(2); // Query + Put
     });
 
     it('should throw error when narrative not found', async () => {
@@ -533,9 +485,7 @@ describe('NarrativeStorageService - Coverage Tests', () => {
 
       await expect(service.updateNarrative('non-existent', 'New content', 'user-1'))
         .rejects.toThrow('non trouvé');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
 
     it('should throw error when new content is too long', async () => {
@@ -555,9 +505,7 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       const longContent = 'a'.repeat(6000);
       await expect(service.updateNarrative('test-id', longContent, 'user-1'))
         .rejects.toThrow('trop long');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1); // Only query, validation fails before put
     });
 
     it('should handle errors during update', async () => {
@@ -565,9 +513,7 @@ describe('NarrativeStorageService - Coverage Tests', () => {
 
       await expect(service.updateNarrative('test-id', 'New content', 'user-1'))
         .rejects.toThrow('Impossible de mettre à jour');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -603,18 +549,13 @@ describe('NarrativeStorageService - Coverage Tests', () => {
       await service.deleteNarrative('test-id');
       
       expect(mockSend).toHaveBeenCalledTimes(3); // 1 query + 2 deletes
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
     });
 
     it('should handle errors during deletion', async () => {
       mockSend.mockRejectedValue(new Error('DynamoDB error'));
 
       await expect(service.deleteNarrative('test-id')).rejects.toThrow('Impossible de supprimer');
-      
-      // TODO: Implement proper validation
-      expect(true).toBe(false);
+      expect(mockSend).toHaveBeenCalledTimes(1);
     });
   });
 });
