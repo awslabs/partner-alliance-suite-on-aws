@@ -1,5 +1,5 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import {
   SourceData,
   SourceType,
@@ -410,15 +410,19 @@ export class SourceDataService {
   private async getSwotAnalysis(businessPlanId: string): Promise<SwotAnalysis> {
     try {
 
-      // Récupérer tous les éléments SWOT pour ce Business Plan
-      const command = new GetCommand({
+      // Récupérer tous les éléments SWOT pour ce Business Plan via l'index BusinessPlanIndex
+      const command = new QueryCommand({
         TableName: this.swotTableName,
-        Key: { businessPlanId }
+        IndexName: 'BusinessPlanIndex',
+        KeyConditionExpression: 'businessPlanId = :businessPlanId',
+        ExpressionAttributeValues: {
+          ':businessPlanId': businessPlanId
+        }
       });
 
       const result = await this.dynamoDb.send(command);
 
-      if (!result.Item || !result.Item.items) {
+      if (!result.Items || result.Items.length === 0) {
         return {
           strengths: [],
           weaknesses: [],
@@ -428,7 +432,7 @@ export class SourceDataService {
       }
 
       // Organiser les éléments par catégorie
-      const items: SwotItem[] = result.Item.items || [];
+      const items: SwotItem[] = result.Items as SwotItem[];
       const analysis: SwotAnalysis = {
         strengths: items.filter(item => item.category === 'strengths'),
         weaknesses: items.filter(item => item.category === 'weaknesses'),

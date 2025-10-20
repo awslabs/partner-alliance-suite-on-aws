@@ -22,7 +22,7 @@ describe('SourceDataService - Branch Coverage', () => {
   let service: SourceDataService;
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    mockSend.mockClear(); // Clear only mockSend, not all mocks
     service = new SourceDataService();
   });
 
@@ -39,13 +39,17 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockMatrix);
+      // Mock both calls: getBasicSourceData and getRoadmapData
+      mockSend
+        .mockResolvedValueOnce(mockMatrix) // getBasicSourceData
+        .mockResolvedValueOnce(mockMatrix); // getRoadmapData
 
       const result = await service.getSourceData(SourceType.SOLUTION_MATRIX, 'matrix-123');
 
       expect(result).toBeDefined();
       expect(result.name).toBe('Test Matrix');
-      expect(result.roadmap).toBeNull();
+      expect(result.roadmap).toBeDefined();
+      expect(result.roadmap?.workstreams).toEqual([]);
     });
 
     it('should handle matrix with roadmap but no workstreams', async () => {
@@ -64,7 +68,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockMatrix);
+      mockSend
+        .mockResolvedValueOnce(mockMatrix)
+        .mockResolvedValueOnce(mockMatrix);
 
       const result = await service.getSourceData(SourceType.SOLUTION_MATRIX, 'matrix-123');
 
@@ -95,7 +101,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockMatrix);
+      mockSend
+        .mockResolvedValueOnce(mockMatrix)
+        .mockResolvedValueOnce(mockMatrix);
 
       const result = await service.getSourceData(SourceType.SOLUTION_MATRIX, 'matrix-123');
 
@@ -133,7 +141,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockMatrix);
+      mockSend
+        .mockResolvedValueOnce(mockMatrix)
+        .mockResolvedValueOnce(mockMatrix);
 
       const result = await service.getSourceData(SourceType.SOLUTION_MATRIX, 'matrix-123');
 
@@ -157,7 +167,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockMatrix);
+      mockSend
+        .mockResolvedValueOnce(mockMatrix)
+        .mockResolvedValueOnce(mockMatrix);
 
       const result = await service.getSourceData(SourceType.SOLUTION_MATRIX, 'matrix-123');
 
@@ -176,7 +188,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockCVP);
+      mockSend
+        .mockResolvedValueOnce(mockCVP)
+        .mockResolvedValueOnce(mockCVP);
 
       const result = await service.getSourceData(SourceType.CVP, 'cvp-123');
 
@@ -199,7 +213,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockCVP);
+      mockSend
+        .mockResolvedValueOnce(mockCVP)
+        .mockResolvedValueOnce(mockCVP);
 
       const result = await service.getSourceData(SourceType.CVP, 'cvp-123');
 
@@ -215,7 +231,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockCVP);
+      mockSend
+        .mockResolvedValueOnce(mockCVP)
+        .mockResolvedValueOnce(mockCVP);
 
       const result = await service.getSourceData(SourceType.CVP, 'cvp-123');
 
@@ -231,7 +249,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockCVP);
+      mockSend
+        .mockResolvedValueOnce(mockCVP)
+        .mockResolvedValueOnce(mockCVP);
 
       const result = await service.getSourceData(SourceType.CVP, 'cvp-123');
 
@@ -251,7 +271,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockBusinessPlan);
+      mockSend
+        .mockResolvedValueOnce(mockBusinessPlan)
+        .mockResolvedValueOnce(mockBusinessPlan);
 
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-123');
 
@@ -272,17 +294,18 @@ describe('SourceDataService - Branch Coverage', () => {
       const mockSwotItems = []; // Empty SWOT items
 
       mockSend
-        .mockResolvedValueOnce(mockBusinessPlan)
-        .mockResolvedValueOnce(mockSwotItems);
+        .mockResolvedValueOnce(mockBusinessPlan) // getBasicSourceData
+        .mockResolvedValueOnce(mockBusinessPlan) // getRoadmapData
+        .mockResolvedValueOnce({ Items: mockSwotItems }); // getSwotAnalysis - QueryCommand returns Items array
 
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-123');
 
       expect(result).toBeDefined();
-      expect(result.swot).toBeDefined();
-      expect(result.swot?.strengths).toEqual([]);
-      expect(result.swot?.weaknesses).toEqual([]);
-      expect(result.swot?.opportunities).toEqual([]);
-      expect(result.swot?.threats).toEqual([]);
+      expect(result.swotAnalysis).toBeDefined();
+      expect(result.swotAnalysis?.strengths).toEqual([]);
+      expect(result.swotAnalysis?.weaknesses).toEqual([]);
+      expect(result.swotAnalysis?.opportunities).toEqual([]);
+      expect(result.swotAnalysis?.threats).toEqual([]);
     });
 
     it('should handle business plan with SWOT items missing action plans', async () => {
@@ -315,14 +338,20 @@ describe('SourceDataService - Branch Coverage', () => {
       ];
 
       mockSend
-        .mockResolvedValueOnce(mockBusinessPlan)
-        .mockResolvedValueOnce(mockSwotItems);
+        .mockResolvedValueOnce(mockBusinessPlan) // getBasicSourceData
+        .mockResolvedValueOnce({ Item: null }) // getRoadmapData - SolutionMatrix (no roadmap)
+        .mockResolvedValueOnce({ Item: null }) // getRoadmapData - CVP (no roadmap)
+        .mockResolvedValueOnce({ Items: mockSwotItems }); // getSwotAnalysis - QueryCommand returns Items array
 
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-123');
 
+      // Verify mockSend was called 4 times
+      expect(mockSend).toHaveBeenCalledTimes(4);
+      
       expect(result).toBeDefined();
-      expect(result.swot?.strengths).toHaveLength(1);
-      expect(result.swot?.weaknesses).toHaveLength(1);
+      expect(result.swotAnalysis).toBeDefined();
+      expect(result.swotAnalysis?.strengths).toHaveLength(1);
+      expect(result.swotAnalysis?.weaknesses).toHaveLength(1);
     });
 
     it('should handle business plan with only one SWOT category', async () => {
@@ -348,16 +377,22 @@ describe('SourceDataService - Branch Coverage', () => {
       ];
 
       mockSend
-        .mockResolvedValueOnce(mockBusinessPlan)
-        .mockResolvedValueOnce(mockSwotItems);
+        .mockResolvedValueOnce(mockBusinessPlan) // getBasicSourceData
+        .mockResolvedValueOnce({ Item: null }) // getRoadmapData - SolutionMatrix (no roadmap)
+        .mockResolvedValueOnce({ Item: null }) // getRoadmapData - CVP (no roadmap)
+        .mockResolvedValueOnce({ Items: mockSwotItems }); // getSwotAnalysis - QueryCommand returns Items array
 
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-123');
 
+      // Verify mockSend was called 4 times
+      expect(mockSend).toHaveBeenCalledTimes(4);
+      
       expect(result).toBeDefined();
-      expect(result.swot?.strengths).toHaveLength(1);
-      expect(result.swot?.weaknesses).toEqual([]);
-      expect(result.swot?.opportunities).toEqual([]);
-      expect(result.swot?.threats).toEqual([]);
+      expect(result.swotAnalysis).toBeDefined();
+      expect(result.swotAnalysis?.strengths).toHaveLength(1);
+      expect(result.swotAnalysis?.weaknesses).toEqual([]);
+      expect(result.swotAnalysis?.opportunities).toEqual([]);
+      expect(result.swotAnalysis?.threats).toEqual([]);
     });
 
     it('should handle business plan with null SWOT data', async () => {
@@ -371,13 +406,14 @@ describe('SourceDataService - Branch Coverage', () => {
       };
 
       mockSend
-        .mockResolvedValueOnce(mockBusinessPlan)
-        .mockResolvedValueOnce(null); // Null SWOT response
+        .mockResolvedValueOnce(mockBusinessPlan) // getBasicSourceData
+        .mockResolvedValueOnce(mockBusinessPlan) // getRoadmapData
+        .mockResolvedValueOnce({ Items: [] }); // Empty SWOT response - QueryCommand returns empty Items array
 
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-123');
 
       expect(result).toBeDefined();
-      expect(result.swot).toBeDefined();
+      expect(result.swotAnalysis).toBeDefined();
     });
   });
 
@@ -435,7 +471,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockMatrix);
+      mockSend
+        .mockResolvedValueOnce(mockMatrix)
+        .mockResolvedValueOnce(mockMatrix);
 
       const result = await service.getSourceData(SourceType.SOLUTION_MATRIX, 'matrix-123');
 
@@ -452,7 +490,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockCVP);
+      mockSend
+        .mockResolvedValueOnce(mockCVP)
+        .mockResolvedValueOnce(mockCVP);
 
       const result = await service.getSourceData(SourceType.CVP, 'cvp-123');
 
@@ -470,7 +510,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockBusinessPlan);
+      mockSend
+        .mockResolvedValueOnce(mockBusinessPlan)
+        .mockResolvedValueOnce(mockBusinessPlan);
 
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-123');
 
@@ -489,7 +531,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockMatrix);
+      mockSend
+        .mockResolvedValueOnce(mockMatrix)
+        .mockResolvedValueOnce(mockMatrix);
 
       const result = await service.getSourceData(SourceType.SOLUTION_MATRIX, 'matrix-123');
 
@@ -527,7 +571,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockMatrix);
+      mockSend
+        .mockResolvedValueOnce(mockMatrix)
+        .mockResolvedValueOnce(mockMatrix);
 
       const result = await service.getSourceData(SourceType.SOLUTION_MATRIX, 'matrix-123');
 
@@ -558,7 +604,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockMatrix);
+      mockSend
+        .mockResolvedValueOnce(mockMatrix)
+        .mockResolvedValueOnce(mockMatrix);
 
       const result = await service.getSourceData(SourceType.SOLUTION_MATRIX, 'matrix-123');
 
@@ -589,7 +637,9 @@ describe('SourceDataService - Branch Coverage', () => {
         }
       };
 
-      mockSend.mockResolvedValueOnce(mockMatrix);
+      mockSend
+        .mockResolvedValueOnce(mockMatrix)
+        .mockResolvedValueOnce(mockMatrix);
 
       const result = await service.getSourceData(SourceType.SOLUTION_MATRIX, 'matrix-123');
 
