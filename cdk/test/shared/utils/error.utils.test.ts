@@ -570,4 +570,80 @@ describe('error.utils', () => {
       expect(result).toEqual({});
     });
   });
+
+  describe('Custom Status Code Errors (non-DomainError)', () => {
+    it('should handle error with customStatusCode 401', () => {
+      // Arrange
+      const error: any = new Error('Unauthorized access');
+      error.statusCode = 401;
+
+      // Act
+      const result = handleError(error, 'test-request-id');
+
+      // Assert
+      expect(result.statusCode).toBe(401);
+      const body = JSON.parse(result.body);
+      expect(body.error.code).toBe('UNAUTHORIZED');
+      expect(body.error.message).toBe('Unauthorized access');
+    });
+
+    it('should handle error with customStatusCode 403', () => {
+      // Arrange
+      const error: any = new Error('Forbidden resource');
+      error.statusCode = 403;
+
+      // Act
+      const result = handleError(error, 'test-request-id');
+
+      // Assert
+      // Note: unauthorizedResponse always returns 401, even for 403
+      expect(result.statusCode).toBe(401);
+      const body = JSON.parse(result.body);
+      expect(body.error.code).toBe('UNAUTHORIZED');
+      expect(body.error.message).toBe('Forbidden resource');
+    });
+
+    it('should handle error with customStatusCode 404', () => {
+      // Arrange
+      const error: any = new Error('Item not found');
+      error.statusCode = 404;
+
+      // Act
+      const result = handleError(error, 'test-request-id');
+
+      // Assert
+      expect(result.statusCode).toBe(404);
+      const body = JSON.parse(result.body);
+      expect(body.error.code).toBe('NOT_FOUND');
+    });
+
+    it('should handle error with customStatusCode 400', () => {
+      // Arrange
+      const error: any = new Error('Bad request data');
+      error.statusCode = 400;
+
+      // Act
+      const result = handleError(error, 'test-request-id');
+
+      // Assert
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.error.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('should handle error with other customStatusCode', () => {
+      // Arrange
+      const error: any = new Error('Custom error');
+      error.statusCode = 418; // I'm a teapot
+
+      // Act
+      const result = handleError(error, 'test-request-id');
+
+      // Assert
+      expect(result.statusCode).toBe(418);
+      const body = JSON.parse(result.body);
+      expect(body.error.code).toBe('CUSTOM_ERROR');
+      expect(body.error.message).toBe('Custom error');
+    });
+  });
 });

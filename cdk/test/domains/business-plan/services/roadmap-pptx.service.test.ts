@@ -307,4 +307,174 @@ describe('RoadmapPptxService', () => {
       expect(layers.get('act2')).toBe(0);
     });
   });
+
+  describe('Milestone Generation', () => {
+    it('should generate PPTX with milestones', async () => {
+      // Arrange
+      const roadmapWithMilestones: RoadmapConfig = {
+        ...mockRoadmapData,
+        workstreams: [
+          {
+            id: 'ws1',
+            name: 'Infrastructure',
+            color: '#2196F3',
+            order: 1,
+            activities: [],
+            milestones: [
+              {
+                id: 'ms1',
+                name: 'Phase 1 Complete',
+                quarter: 'Q2 2024',
+                status: 'completed' as const,
+                description: 'First milestone',
+                createdAt: '2024-01-01T00:00:00Z',
+                createdBy: 'test-user'
+              },
+              {
+                id: 'ms2',
+                name: 'Phase 2 Start',
+                quarter: 'Q3 2024',
+                status: 'planned' as const,
+                description: 'Second milestone',
+                createdAt: '2024-01-01T00:00:00Z',
+                createdBy: 'test-user'
+              }
+            ]
+          }
+        ]
+      };
+
+      // Act
+      const result = await service.generatePptx(
+        roadmapWithMilestones,
+        'Test Business Plan'
+      );
+
+      // Assert
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+      
+      // Vérifier que le buffer contient des éléments de milestone (étoile)
+      const content = result.toString('utf-8');
+      expect(content).toContain('star5'); // Forme d'étoile pour milestone
+      expect(content).toContain('Milestone'); // Nom des milestones
+    });
+
+    it('should handle milestones with different statuses', async () => {
+      // Arrange
+      const roadmapWithStatuses: RoadmapConfig = {
+        ...mockRoadmapData,
+        workstreams: [
+          {
+            id: 'ws1',
+            name: 'Test Workstream',
+            color: '#2196F3',
+            order: 1,
+            activities: [],
+            milestones: [
+              {
+                id: 'ms1',
+                name: 'Completed Milestone',
+                quarter: 'Q1 2024',
+                status: 'completed' as const,
+                description: 'Done',
+                createdAt: '2024-01-01T00:00:00Z',
+                createdBy: 'test-user'
+              },
+              {
+                id: 'ms2',
+                name: 'In Progress Milestone',
+                quarter: 'Q2 2024',
+                status: 'in-progress' as const,
+                description: 'Ongoing',
+                createdAt: '2024-01-01T00:00:00Z',
+                createdBy: 'test-user'
+              },
+              {
+                id: 'ms3',
+                name: 'Planned Milestone',
+                quarter: 'Q3 2024',
+                status: 'planned' as const,
+                description: 'Future',
+                createdAt: '2024-01-01T00:00:00Z',
+                createdBy: 'test-user'
+              }
+            ]
+          }
+        ]
+      };
+
+      // Act
+      const result = await service.generatePptx(
+        roadmapWithStatuses,
+        'Test Business Plan'
+      );
+
+      // Assert
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+      
+      // Vérifier la signature ZIP
+      const signature = result.subarray(0, 4);
+      expect(signature.toString('hex')).toBe('504b0304');
+    });
+
+    it('should handle empty milestones array', async () => {
+      // Arrange
+      const roadmapNoMilestones: RoadmapConfig = {
+        ...mockRoadmapData,
+        workstreams: mockRoadmapData.workstreams.map(ws => ({
+          ...ws,
+          milestones: []
+        }))
+      };
+
+      // Act
+      const result = await service.generatePptx(
+        roadmapNoMilestones,
+        'Test Business Plan'
+      );
+
+      // Assert
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should handle milestones in quarters outside roadmap range', async () => {
+      // Arrange
+      const roadmapOutOfRange: RoadmapConfig = {
+        ...mockRoadmapData,
+        workstreams: [
+          {
+            id: 'ws1',
+            name: 'Test Workstream',
+            color: '#2196F3',
+            order: 1,
+            activities: [],
+            milestones: [
+              {
+                id: 'ms1',
+                name: 'Out of Range',
+                quarter: 'Q1 2025', // Outside Q1-Q4 2024 range
+                status: 'planned' as const,
+                description: 'Future milestone',
+                createdAt: '2024-01-01T00:00:00Z',
+                createdBy: 'test-user'
+              }
+            ]
+          }
+        ]
+      };
+
+      // Act
+      const result = await service.generatePptx(
+        roadmapOutOfRange,
+        'Test Business Plan'
+      );
+
+      // Assert
+      expect(result).toBeInstanceOf(Buffer);
+      expect(result.length).toBeGreaterThan(0);
+    });
+  });
 });

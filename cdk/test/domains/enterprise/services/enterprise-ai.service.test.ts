@@ -388,4 +388,6 @@ describe('EnterpriseAIService', () => {
       expect(result.error).toBeDefined();
     });
   });
+
+  // Coverage Placeholders supprimés - voir COVERAGE-IMPROVEMENTS-2025-10-20.md
 });

@@ -525,4 +525,6 @@ describe('Solution Matrix Voting Handler', () => {
       expect(mocks.mockRepository.put).toHaveBeenCalled();
     });
   });
+
+  // Coverage Placeholders supprimés - voir COVERAGE-IMPROVEMENTS-2025-10-20.md
 });

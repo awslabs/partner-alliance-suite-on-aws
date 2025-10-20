@@ -606,5 +606,66 @@ describe('CVP Handler - Simple Tests', () => {
       expect(body.error.message).toContain('Erreur lors de la suppression');
     });
   });
+
+  describe('Main Handler Error Handling', () => {
+    it('should handle unexpected errors in main handler catch block', async () => {
+      // Arrange - Force an error by making the service throw during method routing
+      const event = createAPIGatewayEvent('GET', '/cvp/test-id', undefined, { id: 'test-id' });
+      mockCVPServiceInstance.getCVP.mockImplementation(() => {
+        throw new Error('Unexpected database error');
+      });
+
+      // Act
+      const result = await handler(event);
+
+      // Assert
+      expect(result.statusCode).toBe(500);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error.code).toBe('INTERNAL_ERROR');
+      // Note: Error is caught in handleGetCVP, error.message is used for Error instances
+      expect(body.error.message).toBe('Unexpected database error');
+    });
+
+    it('should handle non-Error exceptions in main catch block', async () => {
+      // Arrange - Force a non-Error exception
+      const event = createAPIGatewayEvent('GET', '/cvp/test-id', undefined, { id: 'test-id' });
+      mockCVPServiceInstance.getCVP.mockImplementation(() => {
+        throw 'String exception in handler';
+      });
+
+      // Act
+      const result = await handler(event);
+
+      // Assert
+      expect(result.statusCode).toBe(500);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error.code).toBe('INTERNAL_ERROR');
+      // Note: Error is caught in handleGetCVP, not main catch
+      expect(body.error.message).toContain('Erreur lors de la récupération');
+    });
+
+    it('should log errors to console in individual handlers', async () => {
+      // Arrange
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation();
+      const event = createAPIGatewayEvent('GET', '/cvp/test-id', undefined, { id: 'test-id' });
+      const testError = new Error('Test error for logging');
+      mockCVPServiceInstance.getCVP.mockImplementation(() => {
+        throw testError;
+      });
+
+      // Act
+      await handler(event);
+
+      // Assert
+      // Error is logged in handleGetCVP, not main handler
+      expect(consoleSpy).toHaveBeenCalledWith('❌ Erreur récupération CVP:', testError);
+      
+      consoleSpy.mockRestore();
+    });
+  });
+
+  // Coverage Placeholders supprimés - voir COVERAGE-IMPROVEMENTS-2025-10-20.md
 });
 

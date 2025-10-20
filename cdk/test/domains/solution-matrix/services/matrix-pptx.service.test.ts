@@ -1859,6 +1859,225 @@ describe('MatrixPptxService', () => {
       expect(result.length).toBeGreaterThan(0);
     });
   });
+
+  describe('Error Handling', () => {
+    it('should handle null matrixData', async () => {
+      await expect(service.generatePptx(null as any))
+        .rejects
+        .toThrow('Matrix data is required');
+    });
+
+    it('should handle undefined matrixData', async () => {
+      await expect(service.generatePptx(undefined as any))
+        .rejects
+        .toThrow('Matrix data is required');
+    });
+
+    it('should handle matrix without name', async () => {
+      const invalidMatrix = {
+        verticals: ['V1'],
+        horizontals: ['H1'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
+      } as any;
+
+      await expect(service.generatePptx(invalidMatrix))
+        .rejects
+        .toThrow('Matrix name is required and must be a string');
+    });
+
+    it('should handle matrix with non-string name', async () => {
+      const invalidMatrix = {
+        name: 123,
+        verticals: ['V1'],
+        horizontals: ['H1'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
+      } as any;
+
+      await expect(service.generatePptx(invalidMatrix))
+        .rejects
+        .toThrow('Matrix name is required and must be a string');
+    });
+
+    it('should handle matrix without verticals', async () => {
+      const invalidMatrix = {
+        name: 'Test',
+        horizontals: ['H1'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
+      } as any;
+
+      await expect(service.generatePptx(invalidMatrix))
+        .rejects
+        .toThrow();
+    });
+
+    it('should handle matrix without horizontals', async () => {
+      const invalidMatrix = {
+        name: 'Test',
+        verticals: ['V1'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
+      } as any;
+
+      await expect(service.generatePptx(invalidMatrix))
+        .rejects
+        .toThrow();
+    });
+
+    it('should handle matrix without cells', async () => {
+      const invalidMatrix = {
+        name: 'Test',
+        verticals: ['V1'],
+        horizontals: ['H1']
+      } as any;
+
+      await expect(service.generatePptx(invalidMatrix))
+        .rejects
+        .toThrow();
+    });
+
+    it('should handle empty verticals array', async () => {
+      const invalidMatrix = {
+        name: 'Test',
+        verticals: [],
+        horizontals: ['H1'],
+        cells: []
+      } as any;
+
+      await expect(service.generatePptx(invalidMatrix))
+        .rejects
+        .toThrow();
+    });
+
+    it('should handle empty horizontals array', async () => {
+      const invalidMatrix = {
+        name: 'Test',
+        verticals: ['V1'],
+        horizontals: [],
+        cells: [[]]
+      } as any;
+
+      await expect(service.generatePptx(invalidMatrix))
+        .rejects
+        .toThrow();
+    });
+  });
+
+  describe('Error Type Coverage', () => {
+    it('should handle string errors', async () => {
+      // Mock createPptxFile to throw a string error
+      const originalMethod = (service as any).createPptxFile;
+      (service as any).createPptxFile = () => {
+        throw 'String error message';
+      };
+
+      await expect(service.generatePptx({
+        name: 'Test',
+        verticals: ['V1'],
+        horizontals: ['H1'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
+      })).rejects.toThrow('Erreur de génération PPTX Matrix: String error message');
+
+      // Restore original method
+      (service as any).createPptxFile = originalMethod;
+    });
+
+    it('should handle Error objects', async () => {
+      const originalMethod = (service as any).createPptxFile;
+      (service as any).createPptxFile = () => {
+        throw new Error('Standard error');
+      };
+
+      await expect(service.generatePptx({
+        name: 'Test',
+        verticals: ['V1'],
+        horizontals: ['H1'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
+      })).rejects.toThrow('Erreur de génération PPTX Matrix: Standard error');
+
+      (service as any).createPptxFile = originalMethod;
+    });
+
+    it('should handle object errors with message', async () => {
+      const originalMethod = (service as any).createPptxFile;
+      (service as any).createPptxFile = () => {
+        throw { message: 'Object error with message' };
+      };
+
+      await expect(service.generatePptx({
+        name: 'Test',
+        verticals: ['V1'],
+        horizontals: ['H1'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
+      })).rejects.toThrow('Erreur de génération PPTX Matrix: Object error with message');
+
+      (service as any).createPptxFile = originalMethod;
+    });
+
+    it('should handle object errors without message', async () => {
+      const originalMethod = (service as any).createPptxFile;
+      (service as any).createPptxFile = () => {
+        throw { toString: () => 'Object toString' };
+      };
+
+      await expect(service.generatePptx({
+        name: 'Test',
+        verticals: ['V1'],
+        horizontals: ['H1'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
+      })).rejects.toThrow('Erreur de génération PPTX Matrix');
+
+      (service as any).createPptxFile = originalMethod;
+    });
+
+    it('should handle number errors', async () => {
+      const originalMethod = (service as any).createPptxFile;
+      (service as any).createPptxFile = () => {
+        throw 42;
+      };
+
+      await expect(service.generatePptx({
+        name: 'Test',
+        verticals: ['V1'],
+        horizontals: ['H1'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
+      })).rejects.toThrow('Erreur de génération PPTX Matrix: 42');
+
+      (service as any).createPptxFile = originalMethod;
+    });
+
+    it('should handle null errors', async () => {
+      const originalMethod = (service as any).createPptxFile;
+      (service as any).createPptxFile = () => {
+        throw null;
+      };
+
+      await expect(service.generatePptx({
+        name: 'Test',
+        verticals: ['V1'],
+        horizontals: ['H1'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
+      })).rejects.toThrow('Erreur de génération PPTX Matrix: Null error');
+
+      (service as any).createPptxFile = originalMethod;
+    });
+
+    it('should handle undefined errors', async () => {
+      const originalMethod = (service as any).createPptxFile;
+      (service as any).createPptxFile = () => {
+        throw undefined;
+      };
+
+      await expect(service.generatePptx({
+        name: 'Test',
+        verticals: ['V1'],
+        horizontals: ['H1'],
+        cells: [[{ customTexts: [], isEmpty: true }]]
+      })).rejects.toThrow('Erreur de génération PPTX Matrix: Undefined error');
+
+      (service as any).createPptxFile = originalMethod;
+    });
+  });
+
+  // Coverage Placeholders supprimés - voir COVERAGE-IMPROVEMENTS-2025-10-20.md
 });
 
 

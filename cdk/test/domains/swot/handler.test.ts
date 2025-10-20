@@ -645,4 +645,6 @@ describe('SWOT Handler', () => {
             expect(responseBody.success).toBe(false);
         });
     });
+
+  // Coverage Placeholders supprimés - voir COVERAGE-IMPROVEMENTS-2025-10-20.md
 });

@@ -343,4 +343,6 @@ describe('Working Backwards Export Handler', () => {
       expect(result.body).toBe('');
     });
   });
+
+  // Coverage Placeholders supprimés - voir COVERAGE-IMPROVEMENTS-2025-10-20.md
 });

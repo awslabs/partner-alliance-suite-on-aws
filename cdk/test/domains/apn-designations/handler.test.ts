@@ -1106,4 +1106,7 @@ describe('APN Designations Handler', () => {
       expect([200, 201, 500]).toContain(result.statusCode);
     });
   });
+
+  // Coverage Placeholders supprimés - voir COVERAGE-IMPROVEMENTS-2025-10-20.md
+  // Les zones non couvertes sont documentées et seront traitées progressivement
 });

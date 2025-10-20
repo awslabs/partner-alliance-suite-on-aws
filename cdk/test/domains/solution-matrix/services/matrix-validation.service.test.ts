@@ -371,4 +371,6 @@ describe('MatrixValidationService', () => {
       expect(() => matrixValidationService.validateMilestone(data)).not.toThrow();
     });
   });
+
+  // Coverage Placeholders supprimés - voir COVERAGE-IMPROVEMENTS-2025-10-20.md
 });

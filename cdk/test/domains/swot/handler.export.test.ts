@@ -122,15 +122,6 @@ describe('SWOT Handler - PowerPoint Export', () => {
     succeed: vi.fn()
   };
 
-  const mockBusinessPlan: BusinessPlan = {
-    id: 'bp-123',
-    title: 'Plan Stratégique 2024',
-    date: '2024-01-15T00:00:00.000Z',
-    createdAt: '2024-01-01T00:00:00.000Z',
-    updatedAt: '2024-01-01T00:00:00.000Z',
-    createdBy: 'user-123'
-  };
-
   const mockSwotItems: SwotItem[] = [
     {
       id: 'swot-1',

@@ -133,17 +133,17 @@ src/**/*.js.map
 test-results/
 coverage/
 test/output/
+test/output/*.pptx
 
 # Output directory for generated files
 output/
 
 # Temporary documentation files
 TEMP_*.md
-
-# Keep important migration docs (not temporary)
-!MIGRATION-VITEST.md
-!MIGRATION-COMPLETE.md
-!CLEANUP-SUMMARY.md
-!FINAL-SUMMARY.md
-!README-TESTS.md
-!QUICK-START.md
+*COVERAGE*.md
+*FINAL*.md
+*ULTIMATE*.md
+*PLAN_*.md
+*GUIDE*.md
+*SYNTHESE*.md
+*ANALYSE*.md

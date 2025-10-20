@@ -1,25 +1,79 @@
 # Guide d'Utilisation des Tests Backend
 
-## 🚀 Commande Principale (Tout-en-Un)
+## 🎯 Workflow Simplifié en 2 Commandes
+
+### Commande 1 : Atteindre 100% de Coverage 📊
 
 ```bash
 cd cdk
-npm test
+npm run test:coverage
 ```
 
-**Cette commande fait TOUT automatiquement** :
-1. ✅ Exécute tous les tests avec Vitest
-2. ✅ Génère le coverage complet (même si tests échouent)
-3. ✅ Crée le rapport HTML interactif
-4. ✅ **Ouvre automatiquement les rapports dans votre navigateur**
+**Ce que ça fait** :
+1. ✅ Lance tous les tests + coverage
+2. ✅ Identifie les lignes non couvertes
+3. ✅ Crée automatiquement des tests placeholders (`expect(true).toBe(false)`)
+4. ✅ Affiche le résumé du coverage
 
-**Durée** : ~35 secondes (vs 2 minutes avec Jest !)
+**À relancer** : Jusqu'à atteindre 100% de coverage
+
+**Durée** : ~40 secondes
+
+---
+
+### Commande 2 : Corriger les Tests Placeholders 🔧
+
+```bash
+npm run test:fix
+```
+
+**Ce que ça fait** :
+1. ✅ Lit les tests en échec
+2. ✅ Filtre les placeholders (`expect(true).toBe(false)`)
+3. ✅ Extrait 15-20 tests du MÊME fichier
+4. ✅ Génère un prompt pour Kiro
+5. ✅ Affiche les détails et commandes de validation
+
+**À relancer** : Jusqu'à avoir 0 test en échec
+
+**Durée** : Instantané
+
+---
+
+## 📖 Exemple d'Utilisation Complète
+
+### Scénario : Nouveau Code Sans Tests
+
+```bash
+# 1. Développer une nouvelle fonctionnalité
+# [Vous codez...]
+
+# 2. Atteindre 100% de coverage
+npm run test:coverage
+# → Crée des placeholders pour le nouveau code
+
+# 3. Relancer si nécessaire
+npm run test:coverage
+# → Répéter jusqu'à 100%
+
+# 4. Corriger les placeholders
+npm run test:fix
+# → Affiche 15-20 tests à corriger avec prompt Kiro
+
+# 5. [Copier le prompt et le donner à Kiro]
+
+# 6. Valider les corrections
+npm test
+
+# 7. Répéter étape 4-6 jusqu'à 0 échec
+npm run test:fix
+```
 
 ---
 
 ## 📊 Rapports Générés
 
-Après `npm test`, vous obtenez **3 rapports** :
+Après `npm test`, vous obtenez **plusieurs rapports** :
 
 ### 1. Coverage HTML Interactif ⭐ (Principal)
 - **Fichier** : `cdk/coverage/index.html`
@@ -30,58 +84,65 @@ Après `npm test`, vous obtenez **3 rapports** :
   - Métriques détaillées (statements, branches, functions, lines)
 - **S'ouvre automatiquement** dans votre navigateur
 
-### 2. Rapport Personnalisé HTML
-- **Fichier** : `cdk/reports/latest-test-report.html`
+### 2. Rapport des Échecs
+- **Fichier** : `cdk/reports/test-failures.html`
 - **Contenu** :
-  - Statistiques des tests (réussis/échoués)
-  - Graphiques de couverture
-  - Liens vers le rapport détaillé
-- **S'ouvre automatiquement** après le coverage
+  - Liste des tests en échec
+  - Messages d'erreur détaillés
+  - Groupement par fichier
 
-### 3. Rapport JSON (Pour Scripts/CI)
-- **Fichier** : `cdk/reports/test-results.json`
+### 3. Analyse Kiro
+- **Fichier** : `cdk/coverage/kiro-analysis.json`
 - **Contenu** :
-  - Résultats détaillés de chaque test
-  - État (pass/fail) par fichier
-  - Messages d'erreur complets
-  - Durées d'exécution
+  - Fichiers avec coverage incomplet
+  - Lignes et branches non couvertes
+  - Priorités pour amélioration
+
+### 4. Gaps de Coverage
+- **Fichier** : `cdk/reports/uncovered-lines.json`
+- **Contenu** :
+  - Lignes non couvertes par fichier
+  - Fonctions non testées
+  - Branches manquantes
+
+### 5. Liste des Placeholders
+- **Fichier** : `cdk/reports/placeholders-list.json`
+- **Contenu** :
+  - Tous les tests avec `expect(true).toBe(false)`
+  - Groupement par domaine et fichier
 
 ---
 
-## 🎯 Autres Commandes Utiles
+## 🎯 Commandes Disponibles
 
-### Tests en Mode Watch (Développement)
-```bash
-npm run test:watch
-```
-- Relance automatiquement les tests modifiés
-- Idéal pendant le développement
-- Pas de coverage (plus rapide)
+### Workflow Principal (2 Commandes)
 
-### Tests avec Interface UI
 ```bash
-npm run test:ui
+npm run test:coverage    # Atteindre 100% de coverage (créer placeholders)
+npm run test:fix         # Corriger les tests placeholders (0 échec)
 ```
-- Interface web interactive
-- Visualisation en temps réel
-- Filtrage et recherche de tests
-- Ouvre automatiquement `http://localhost:51204/__vitest__/`
 
-### Coverage Seul (Sans Rapport)
-```bash
-npm run test:coverage
-```
-- Génère uniquement le coverage
-- Pas d'ouverture automatique
-- Plus rapide si vous voulez juste les métriques
+### Tests de Base
 
-### Régénérer le Rapport HTML
 ```bash
-npm run test:report
+npm test                 # Tests + Coverage + Rapports (commande de base)
 ```
-- Régénère le rapport personnalisé
-- Utilise les données existantes
-- Utile si vous voulez juste mettre à jour le HTML
+
+---
+
+## 🎯 Objectifs du Workflow
+
+### Objectif 1 : Coverage à 100%
+- **Commande** : `npm run test:coverage`
+- **But** : S'assurer que tout le code est couvert par des tests
+- **Méthode** : Crée des placeholders automatiquement
+- **Critère de succès** : Coverage = 100%
+
+### Objectif 2 : Tests à 0 Échec
+- **Commande** : `npm run test:fix`
+- **But** : Remplacer les placeholders par de vrais tests
+- **Méthode** : Extrait 15-20 tests à corriger avec prompt Kiro
+- **Critère de succès** : Échecs = 0
 
 ---
 

@@ -248,4 +248,21 @@ describe('WorkingBackwardsPostItSortingService', () => {
       expect(result[1].id).toBe('same-pos-2'); // Plus récent en second
     });
   });
+
+  describe('getPostItsByQuestion - Edge Cases', () => {
+    it('should return empty array when postIts is empty', () => {
+      const result = WorkingBackwardsPostItSortingService.getPostItsByQuestion([], 'customer');
+      expect(result).toEqual([]);
+    });
+
+    it('should return empty array when postIts is null', () => {
+      const result = WorkingBackwardsPostItSortingService.getPostItsByQuestion(null as any, 'customer');
+      expect(result).toEqual([]);
+    });
+
+    it('should return empty array when postIts is undefined', () => {
+      const result = WorkingBackwardsPostItSortingService.getPostItsByQuestion(undefined as any, 'customer');
+      expect(result).toEqual([]);
+    });
+  });
 });
