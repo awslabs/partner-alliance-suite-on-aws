@@ -21,6 +21,8 @@
 
 import { DynamoDBClient, DescribeTableCommand, UpdateTableCommand, DeleteTableCommand, ListTablesCommand } from '@aws-sdk/client-dynamodb';
 import { CognitoIdentityProviderClient, ListUserPoolsCommand, DeleteUserPoolCommand, DescribeUserPoolCommand, DescribeUserPoolDomainCommand, DeleteUserPoolDomainCommand } from '@aws-sdk/client-cognito-identity-provider';
+import { CognitoIdentityClient, ListIdentityPoolsCommand, DeleteIdentityPoolCommand } from '@aws-sdk/client-cognito-identity';
+import { CloudFormationClient, DescribeStacksCommand } from '@aws-sdk/client-cloudformation';
 import { fromIni } from '@aws-sdk/credential-providers';
 
 // Configuration
@@ -38,7 +40,8 @@ const APP_TABLES = [
   'WorkingBackwardsPostIt',
   'BusinessPlans',
   'Swot',
-  'Narratives'
+  'Narratives',
+  'Enterprise'  // Ajouté - table manquante
 ];
 
 // Couleurs pour les logs
@@ -78,8 +81,35 @@ async function createClients() {
   
   return {
     dynamodb: new DynamoDBClient({ region: REGION, credentials }),
-    cognito: new CognitoIdentityProviderClient({ region: REGION, credentials })
+    cognito: new CognitoIdentityProviderClient({ region: REGION, credentials }),
+    cognitoIdentity: new CognitoIdentityClient({ region: REGION, credentials }),
+    cloudformation: new CloudFormationClient({ region: REGION, credentials })
   };
+}
+
+/**
+ * Récupère le nom du domaine Cognito depuis les outputs CloudFormation
+ */
+async function getCognitoDomainFromStack(cloudformation: CloudFormationClient): Promise<string | null> {
+  try {
+    const response = await cloudformation.send(new DescribeStacksCommand({
+      StackName: 'AuthStack'
+    }));
+    
+    if (response.Stacks && response.Stacks.length > 0) {
+      const stack = response.Stacks[0];
+      if (stack.Outputs) {
+        const domainOutput = stack.Outputs.find(o => o.OutputKey === 'CognitoDomainName');
+        if (domainOutput && domainOutput.OutputValue) {
+          return domainOutput.OutputValue;
+        }
+      }
+    }
+  } catch (error: any) {
+    // Stack n'existe pas ou pas d'output, ce n'est pas grave
+  }
+  
+  return null;
 }
 
 /**
@@ -128,11 +158,62 @@ async function removeDynamoDBProtection(dynamodb: DynamoDBClient): Promise<void>
 }
 
 /**
- * 2. Suppression des User Pools Cognito (avec leurs domaines)
+ * 2. Suppression des Identity Pools Cognito
  */
-async function deleteUserPoolsAndDomains(cognito: CognitoIdentityProviderClient): Promise<void> {
-  log('\n2️⃣  Suppression des User Pools Cognito et leurs domaines', 'bright');
+async function deleteIdentityPools(cognitoIdentity: CognitoIdentityClient): Promise<void> {
+  log('\n2️⃣  Suppression des Identity Pools Cognito', 'bright');
   log('─'.repeat(60), 'cyan');
+  
+  try {
+    const response = await cognitoIdentity.send(new ListIdentityPoolsCommand({ MaxResults: 60 }));
+    const identityPools = response.IdentityPools || [];
+    
+    if (identityPools.length === 0) {
+      logInfo('Aucun Identity Pool trouvé');
+      return;
+    }
+    
+    logInfo(`${identityPools.length} Identity Pools trouvés`);
+    
+    for (const pool of identityPools) {
+      try {
+        logInfo(`Suppression de l'Identity Pool ${pool.IdentityPoolName} (${pool.IdentityPoolId})...`);
+        
+        await cognitoIdentity.send(new DeleteIdentityPoolCommand({
+          IdentityPoolId: pool.IdentityPoolId!
+        }));
+        
+        logSuccess(`Identity Pool ${pool.IdentityPoolName} supprimé avec succès`);
+        
+      } catch (error: any) {
+        if (error.name === 'ResourceNotFoundException') {
+          logInfo(`Identity Pool ${pool.IdentityPoolName} déjà supprimé`);
+        } else {
+          logError(`Erreur pour ${pool.IdentityPoolName}: ${error.message}`);
+        }
+      }
+      
+      // Pause entre les suppressions
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+    
+  } catch (error: any) {
+    logError(`Erreur lors de la suppression des Identity Pools: ${error.message}`);
+  }
+}
+
+/**
+ * 3. Suppression des User Pools Cognito (avec leurs domaines)
+ */
+async function deleteUserPoolsAndDomains(cognito: CognitoIdentityProviderClient, cloudformation: CloudFormationClient): Promise<void> {
+  log('\n3️⃣  Suppression des User Pools Cognito et leurs domaines', 'bright');
+  log('─'.repeat(60), 'cyan');
+  
+  // Essayer de récupérer le nom du domaine depuis CloudFormation
+  const cognitoDomainFromStack = await getCognitoDomainFromStack(cloudformation);
+  if (cognitoDomainFromStack) {
+    logInfo(`Domaine Cognito trouvé dans CloudFormation: ${cognitoDomainFromStack}`);
+  }
   
   try {
     const response = await cognito.send(new ListUserPoolsCommand({ MaxResults: 60 }));
@@ -149,34 +230,41 @@ async function deleteUserPoolsAndDomains(cognito: CognitoIdentityProviderClient)
       try {
         logInfo(`Traitement du User Pool ${pool.Name} (${pool.Id})...`);
         
-        // Étape 1: Chercher et supprimer le domaine associé
-        try {
-          // Obtenir les détails du User Pool pour voir s'il a un domaine
-          const poolDetails = await cognito.send(new DescribeUserPoolCommand({
-            UserPoolId: pool.Id!
-          }));
-          
-          // Vérifier s'il y a un domaine configuré
-          const domainName = (poolDetails.UserPool as any)?.Domain;
-          
-          if (domainName) {
-            logInfo(`  Suppression du domaine associé: ${domainName}`);
-            
-            await cognito.send(new DeleteUserPoolDomainCommand({
-              Domain: domainName,
-              UserPoolId: pool.Id!
+        // Étape 1: Essayer de supprimer le domaine
+        let domainDeleted = false;
+        
+        // Si on a le domaine depuis CloudFormation, l'utiliser en priorité
+        if (cognitoDomainFromStack) {
+          try {
+            // Vérifier que ce domaine appartient bien à ce User Pool
+            const domainInfo = await cognito.send(new DescribeUserPoolDomainCommand({
+              Domain: cognitoDomainFromStack
             }));
             
-            logSuccess(`  Domaine ${domainName} supprimé`);
-            
-            // Attendre que la suppression se propage
-            await new Promise(resolve => setTimeout(resolve, 3000));
-          } else {
-            logInfo(`  Aucun domaine associé trouvé`);
+            if (domainInfo.DomainDescription?.UserPoolId === pool.Id) {
+              logInfo(`  Suppression du domaine ${cognitoDomainFromStack}...`);
+              
+              await cognito.send(new DeleteUserPoolDomainCommand({
+                Domain: cognitoDomainFromStack,
+                UserPoolId: pool.Id!
+              }));
+              
+              logSuccess(`  Domaine ${cognitoDomainFromStack} supprimé`);
+              domainDeleted = true;
+              
+              // Attendre que la suppression se propage (CRITIQUE !)
+              logInfo(`  Attente de la propagation (10 secondes)...`);
+              await new Promise(resolve => setTimeout(resolve, 10000));
+            }
+          } catch (error: any) {
+            if (error.name !== 'ResourceNotFoundException') {
+              logWarning(`  Erreur lors de la suppression du domaine: ${error.message}`);
+            }
           }
-          
-        } catch (poolError: any) {
-          logWarning(`  Erreur lors de la vérification du User Pool: ${poolError.message}`);
+        }
+        
+        if (!domainDeleted) {
+          logWarning(`  Aucun domaine trouvé pour ce User Pool (ou déjà supprimé)`);
         }
         
         // Étape 2: Supprimer le User Pool
@@ -191,6 +279,9 @@ async function deleteUserPoolsAndDomains(cognito: CognitoIdentityProviderClient)
       } catch (error: any) {
         if (error.name === 'ResourceNotFoundException') {
           logInfo(`User Pool ${pool.Name} déjà supprimé`);
+        } else if (error.message?.includes('has domain associated')) {
+          logError(`Erreur: Le User Pool ${pool.Name} a encore un domaine associé`);
+          logWarning(`  Essayez de supprimer manuellement le domaine via la console AWS`);
         } else {
           logError(`Erreur pour ${pool.Name}: ${error.message}`);
         }
@@ -206,10 +297,10 @@ async function deleteUserPoolsAndDomains(cognito: CognitoIdentityProviderClient)
 }
 
 /**
- * 3. Suppression des tables DynamoDB
+ * 4. Suppression des tables DynamoDB
  */
 async function deleteDynamoDBTables(dynamodb: DynamoDBClient): Promise<void> {
-  log('\n3️⃣  Suppression des tables DynamoDB', 'bright');
+  log('\n4️⃣  Suppression des tables DynamoDB', 'bright');
   log('─'.repeat(60), 'cyan');
   
   try {
@@ -274,6 +365,7 @@ async function main() {
   log('═'.repeat(60), 'cyan');
   logWarning('Ce script va supprimer DÉFINITIVEMENT les ressources suivantes:');
   log('  • Protection DynamoDB', 'yellow');
+  log('  • Identity Pools Cognito', 'yellow');
   log('  • User Pools Cognito (et leurs domaines associés)', 'yellow');
   log('  • Tables DynamoDB', 'yellow');
   log('');
@@ -300,7 +392,8 @@ async function main() {
     
     // Exécuter toutes les étapes de nettoyage
     await removeDynamoDBProtection(clients.dynamodb);
-    await deleteUserPoolsAndDomains(clients.cognito);
+    await deleteIdentityPools(clients.cognitoIdentity);
+    await deleteUserPoolsAndDomains(clients.cognito, clients.cloudformation);
     await deleteDynamoDBTables(clients.dynamodb);
     
     const endTime = Date.now();

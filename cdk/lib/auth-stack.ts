@@ -6,6 +6,7 @@ import { Construct } from 'constructs';
 export class AuthStack extends cdk.Stack {
   public readonly userPool: cognito.UserPool;
   public readonly userPoolClient: cognito.UserPoolClient;
+  public readonly userPoolDomain: cognito.UserPoolDomain;
   public readonly identityPool: cognito.CfnIdentityPool;
   public readonly authenticatedRole: iam.Role;
   public readonly unauthenticatedRole: iam.Role;
@@ -62,7 +63,7 @@ export class AuthStack extends cdk.Stack {
     const domainPrefix = `apas-${environment}-${accountSuffix}`.toLowerCase().replace(/[^a-z0-9-]/g, '-');
 
     // Domaine Cognito pour l'authentification OIDC
-    const userPoolDomain = new cognito.UserPoolDomain(this, 'UserPoolDomain', {
+    this.userPoolDomain = new cognito.UserPoolDomain(this, 'UserPoolDomain', {
       userPool: this.userPool,
       cognitoDomain: {
         domainPrefix: domainPrefix,
@@ -170,7 +171,7 @@ export class AuthStack extends cdk.Stack {
     });
 
     // S'assurer que la personnalisation UI est créée après le domaine
-    uiCustomization.addDependency(userPoolDomain.node.defaultChild as cdk.CfnResource);
+    uiCustomization.addDependency(this.userPoolDomain.node.defaultChild as cdk.CfnResource);
 
     // Création de l'Identity Pool pour permettre l'accès aux ressources AWS
     this.identityPool = new cognito.CfnIdentityPool(this, 'AWSPartnerAllianceSuiteIdentityPool', {
@@ -211,8 +212,12 @@ export class AuthStack extends cdk.Stack {
       description: 'Role for unauthenticated users (minimal permissions)',
     });
 
-    // Note: Les permissions spécifiques à l'API Gateway seront ajoutées dans ApiStack
-    // pour éviter les dépendances circulaires
+    // Permissions API Gateway pour les utilisateurs authentifiés (wildcard pour éviter dépendances circulaires)
+    this.authenticatedRole.addToPolicy(new iam.PolicyStatement({
+      effect: iam.Effect.ALLOW,
+      actions: ['execute-api:Invoke'],
+      resources: [`arn:aws:execute-api:${this.region}:${this.account}:*/*/*`]
+    }));
 
     // Attribution des rôles à l'Identity Pool
     new cognito.CfnIdentityPoolRoleAttachment(this, 'IdentityPoolRoleAttachment', {
@@ -243,13 +248,13 @@ export class AuthStack extends cdk.Stack {
     });
 
     new cdk.CfnOutput(this, 'CognitoDomainName', {
-      value: userPoolDomain.domainName,
+      value: this.userPoolDomain.domainName,
       description: 'Cognito User Pool OIDC Domain',
       exportName: 'CognitoDomainName',
     });
 
     new cdk.CfnOutput(this, 'CognitoDomainURL', {
-      value: `https://${userPoolDomain.domainName}.auth.${this.region}.amazoncognito.com`,
+      value: `https://${this.userPoolDomain.domainName}.auth.${this.region}.amazoncognito.com`,
       description: 'Cognito User Pool Domain URL',
       exportName: 'CognitoDomainURL',
     });

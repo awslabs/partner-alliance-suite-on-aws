@@ -21,10 +21,27 @@ npm run test:watch
 npm run test:report
 
 # Déploiement
-npm run deploy
+npm run deploy                    # 🚀 Déploiement complet automatique (recommandé)
+                                  #    1. Build
+                                  #    2. Deploy Backend
+                                  #    3. Generate frontend config
+                                  #    4. Build frontend
+                                  #    5. Deploy frontend
+                                  #    6. Update Cognito callbacks
+npm run deploy -- --verbose       # Mode verbose (affiche tous les détails)
+npm run deploy:cdk-only           # Déploie uniquement CDK (sans post-config)
+npm run deploy:hot                # Déploiement rapide avec hotswap (dev uniquement)
+
+# Génération de données
+npm run generate-demo-content     # Génère toutes les données de démo
+npm run clean-tables-content      # Nettoie les tables DynamoDB
+
+# Configuration frontend (dev local uniquement)
+npm run generate-frontend-config  # Génère aws-config.json pour dev local
 
 # Nettoyage
 npm run clean:commit
+npm run clean-retained-resources  # Nettoie User Pools, Identity Pools, tables
 ```
 
 ## 🧪 Tests
@@ -46,6 +63,42 @@ npm run test:report   # Génère rapport HTML + ouvre automatiquement
 - **Erreurs TypeScript** avec suggestions de correction
 - **Tests échoués** avec stack traces complets
 - **Ouverture automatique** dans le navigateur
+
+## 🌐 Configuration Frontend
+
+### Génération Automatique (Production)
+
+Le fichier `aws-config.json` est **généré automatiquement** lors du déploiement CDK :
+
+```bash
+cd cdk
+npm run deploy
+```
+
+La **FrontendStack** génère le fichier avec toutes les valeurs nécessaires :
+- User Pool ID et Client ID
+- Identity Pool ID
+- URL de l'API Gateway
+- Domaine Cognito
+- Configuration régionale
+
+**Aucun script manuel nécessaire !** ✨
+
+### Génération Manuelle (Développement Local)
+
+Pour le développement local uniquement :
+
+```bash
+cd cdk
+npm run generate-frontend-config
+```
+
+Ce script :
+1. Récupère les outputs des stacks CDK déployées
+2. Génère `frontend/src/aws-config.json`
+3. Permet de tester le frontend localement avec les vraies APIs
+
+**Documentation complète** : [docs/frontend-config-generation.md](../docs/frontend-config-generation.md)
 
 ## Scripts de Nettoyage
 

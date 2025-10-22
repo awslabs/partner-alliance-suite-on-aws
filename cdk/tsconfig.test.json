@@ -23,7 +23,7 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "moduleResolution": "node",
-    "types": ["jest", "node"],
+    "types": ["node"],
     "typeRoots": [
       "./node_modules/@types"
     ]

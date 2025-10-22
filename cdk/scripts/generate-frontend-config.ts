@@ -320,6 +320,10 @@ async function generateFrontendConfig(): Promise<void> {
     if (cognitoDomain) log(`Domaine Cognito: ${cognitoDomain}`, 'white');
     if (dynamoTableName) log(`Table DynamoDB: ${dynamoTableName}`, 'white');
     log('', 'reset');
+    log('💡 IMPORTANT:', 'yellow');
+    log('Ce fichier est généré automatiquement lors du déploiement CDK.', 'white');
+    log('Ce script est utile uniquement pour le développement local.', 'white');
+    log('', 'reset');
     log('Pour utiliser cette configuration dans votre frontend:', 'yellow');
     log('1. Importez le fichier aws-config.json dans votre code', 'white');
     log('2. Utilisez les valeurs pour configurer vos services AWS', 'white');
@@ -327,6 +331,10 @@ async function generateFrontendConfig(): Promise<void> {
     log('Exemple d\'import TypeScript:', 'yellow');
     log('import awsConfig from \'./aws-config.json\';', 'white');
     log('const { aws, cognito, api } = awsConfig;', 'white');
+    log('', 'reset');
+    log('📦 DÉPLOIEMENT:', 'cyan');
+    log('Lors du déploiement CDK (npm run deploy), le fichier aws-config.json', 'white');
+    log('est automatiquement généré et déployé avec le frontend.', 'white');
 }
 
 // Exécution du script
