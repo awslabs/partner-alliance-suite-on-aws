@@ -161,11 +161,7 @@ npm run deploy
 AWS CLI n'est pas configuré correctement pour le profil: dev
 ```
 
-**Solution** : Configurez votre profil AWS :
-
-```bash
-aws configure --profile dev
-```
+**Solution** : Vérifiez que votre profil AWS est configuré.
 
 ### Fichier non généré en production
 

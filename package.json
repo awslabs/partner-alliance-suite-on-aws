@@ -1,17 +1,30 @@
 {
   "name": "partner-alliance-suite-on-aws",
   "version": "1.0.0",
-  "description": "Partner Alliance Suite on AWS - Unified project scripts",
+  "description": "Partner Alliance Suite on AWS - Monorepo with Workspaces",
+  "private": true,
   "type": "module",
+  "workspaces": [
+    "packages/frontend",
+    "packages/cdk"
+  ],
   "scripts": {
+    "deploy": "npm run deploy -w @partner-alliance/cdk",
+    "destroy": "npm run destroy -w @partner-alliance/cdk",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "dev:frontend": "npm run dev -w @partner-alliance/frontend",
     "console:check": "node scripts/console-logs.js check all",
-    "console:check:frontend": "node scripts/console-logs.js check frontend",
-    "console:check:backend": "node scripts/console-logs.js check cdk",
+    "console:check:frontend": "node scripts/console-logs.js check packages/frontend",
+    "console:check:backend": "node scripts/console-logs.js check packages/cdk",
     "console:clean": "node scripts/console-logs.js clean all",
-    "console:clean:frontend": "node scripts/console-logs.js clean frontend",
-    "console:clean:backend": "node scripts/console-logs.js clean cdk"
+    "console:clean:frontend": "node scripts/console-logs.js clean packages/frontend",
+    "console:clean:backend": "node scripts/console-logs.js clean packages/cdk"
   },
-  "keywords": ["aws", "cdk", "svelte", "typescript"],
+  "keywords": ["aws", "cdk", "svelte", "typescript", "monorepo", "workspaces"],
   "author": "Partner Alliance Suite on AWS Team",
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "tsx": "^4.20.5"
+  }
 }

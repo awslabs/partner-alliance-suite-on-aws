@@ -28,11 +28,11 @@ const EXCLUDE_FILE_PATTERNS = ['.example.', '.test.', '.spec.', '__mocks__'];
 // Configuration des cibles
 const TARGETS = {
     frontend: {
-        path: path.join(__dirname, '..', 'frontend'),
+        path: path.join(__dirname, '..', 'packages', 'frontend'),
         name: 'Frontend'
     },
     cdk: {
-        path: path.join(__dirname, '..', 'cdk'),
+        path: path.join(__dirname, '..', 'packages', 'cdk'),
         name: 'Backend (CDK)'
     }
 };

@@ -49,12 +49,7 @@ Création du script `update-cognito-callbacks.ts` qui :
 
 ## Procédure de Résolution
 
-### Étape 1 : Authentification AWS
-```bash
-mwinit -o
-```
-
-### Étape 2 : Redéploiement Complet
+### Étape 1 : Redéploiement Complet
 ```bash
 cd cdk
 

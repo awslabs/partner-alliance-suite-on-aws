@@ -91,12 +91,7 @@ npm run invalidate-cache
 
 ## Procédure de Résolution
 
-### Étape 1 : Authentification AWS
-```bash
-mwinit -o
-```
-
-### Étape 2 : Vérifier le Build Frontend
+### Étape 1 : Vérifier le Build Frontend
 ```bash
 cd frontend
 npm run build

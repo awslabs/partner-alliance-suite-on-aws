@@ -159,11 +159,6 @@ Cette commande :
 aws sts get-caller-identity --profile dev
 ```
 
-Si erreur, réauthentifier :
-```bash
-mwinit -o
-```
-
 #### Vérifier les Logs
 Les logs de chaque étape sont affichés dans la console pendant le déploiement.
 
@@ -203,7 +198,6 @@ L'invalidation peut prendre 2-5 minutes pour se propager.
 ### ❌ À Éviter
 - Ne pas interrompre le déploiement en cours
 - Ne pas modifier manuellement les ressources AWS via la console
-- Ne pas oublier de réauthentifier avec `mwinit -o` si nécessaire
 - Ne pas utiliser `deploy:hot` en production
 
 ## Résumé
