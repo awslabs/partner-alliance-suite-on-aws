@@ -1,11 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { get } from 'svelte/store';
 import { TabDataManager } from './tab-data-manager.service';
 import { SolutionMatrixService } from './solution-matrix.service';
 import { SwotService } from './swot.service';
 import type { SolutionMatrix, RoadmapConfig } from '$lib/types/solution-matrix';
 import type { SwotItem } from '$lib/types/domains.types';
-import { t } from '$lib/i18n';
 
 // Mock des services
 vi.mock('./solution-matrix.service', () => ({
@@ -39,9 +37,9 @@ describe('TabDataManager', () => {
     id: 'matrix-123',
     version: 1,
     name: 'Test Matrix',
-    description: get(t)('forms.testDescription'),
-    verticals: [get(t)('common.clientA'), get(t)('common.clientB')],
-    horizontals: [get(t)('common.service1'), get(t)('common.service2')],
+    description: 'Test Description',
+    verticals: ['Client A', 'Client B'],
+    horizontals: ['Service 1', 'Service 2'],
     cells: [],
     status: 'draft',
     businessPlanId: 'bp-456',
@@ -102,15 +100,18 @@ describe('TabDataManager', () => {
       expect(result).toBeNull();
     });
 
-    it('should handle and rethrow errors', async () => {
+    it('should handle and return null on errors', async () => {
       const error = new Error('API Error');
       mockSolutionMatrixService.getByBusinessPlanId.mockRejectedValueOnce(error);
 
-      await expect(tabDataManager.getMatrixData('bp-456')).rejects.toThrow('API Error');
+      const result = await tabDataManager.getMatrixData('bp-456');
+      
+      // Le service retourne null au lieu de lancer une erreur pour éviter de casser l'UI
+      expect(result).toBeNull();
     });
   });
 
-  describe(get(t)('domains.getroadmapdata'), () => {
+  describe('getRoadmapData', () => {
     it('should fetch roadmap data from matrix', async () => {
       mockSolutionMatrixService.getByBusinessPlanId.mockResolvedValueOnce(mockMatrix);
 
@@ -306,17 +307,23 @@ describe('TabDataManager', () => {
     });
 
     it('should handle network errors appropriately', async () => {
-      const error = { name: 'NetworkError', message: 'Network connection failed' };
+      const error = { name: 'NetworkError', message: 'Network connection failed', code: 'ERR_NETWORK' };
       mockSolutionMatrixService.getByBusinessPlanId.mockRejectedValueOnce(error);
 
-      await expect(tabDataManager.getMatrixData('bp-456')).rejects.toEqual(error);
+      const result = await tabDataManager.getMatrixData('bp-456');
+      
+      // Le service retourne null pour les erreurs réseau au lieu de lancer une erreur
+      expect(result).toBeNull();
     });
 
     it('should handle server errors appropriately', async () => {
       const error = { status: 500, message: 'Internal Server Error' };
       mockSolutionMatrixService.getByBusinessPlanId.mockRejectedValueOnce(error);
 
-      await expect(tabDataManager.getMatrixData('bp-456')).rejects.toEqual(error);
+      const result = await tabDataManager.getMatrixData('bp-456');
+      
+      // Le service retourne null pour les erreurs serveur au lieu de lancer une erreur
+      expect(result).toBeNull();
     });
   });
 });

@@ -156,8 +156,8 @@ export class ErrorHandlerService {
 
     // Erreur réseau
     if (error.name === 'NetworkError' || 
-        error?.message.includes('network') || 
-        error?.message.includes('fetch')) {
+        error?.message?.includes('network') || 
+        error?.message?.includes('fetch')) {
       return 'NETWORK_ERROR';
     }
 
@@ -190,14 +190,45 @@ export class ErrorHandlerService {
     const errorType = this.analyzeError(error);
     const strategy = this.retryStrategies.get(errorType) || this.getDefaultStrategy();
     
+    // Vérifier si on peut encore réessayer
+    const canRetry = strategy.canRetry && 
+                     (context.retryCount === undefined || context.retryCount < (context.maxRetries || strategy.maxRetries));
+    
+    // Construire le message utilisateur personnalisé selon le contexte
+    let userMessage = strategy.userMessage;
+    
+    // Personnaliser selon le type d'erreur et le contexte
+    if (errorType === 'NOT_FOUND' && context.tabType) {
+      const tabNames: Record<string, string> = {
+        'matrix': 'matrice',
+        'roadmap': 'roadmap',
+        'swot': 'analyse SWOT'
+      };
+      const tabName = tabNames[context.tabType] || 'ressource';
+      userMessage = `La ${tabName} n'a pas été trouvée`;
+    } else if (errorType === 'NETWORK_ERROR') {
+      userMessage = 'Erreur de connexion. Vérifiez votre connexion internet.';
+    } else if (errorType === 'SERVER_ERROR') {
+      userMessage = 'Erreur du serveur. Veuillez réessayer plus tard.';
+    } else if (errorType === 'UNAUTHORIZED') {
+      userMessage = 'Vous n\'êtes pas autorisé à effectuer cette action';
+    } else if (errorType === 'VALIDATION_ERROR') {
+      userMessage = 'Les données fournies ne sont pas valides';
+    }
+    
+    // Ajouter l'opération au message si fournie
+    if (context.operation) {
+      userMessage += ` (Opération: ${context.operation})`;
+    }
+    
     return {
       type: errorType,
       message: error.message || 'Erreur inconnue',
       originalError: error,
       context,
       timestamp: new Date(),
-      canRetry: strategy.canRetry,
-      userMessage: strategy.userMessage,
+      canRetry,
+      userMessage,
       actionLabel: strategy.actionLabel
     };
   }

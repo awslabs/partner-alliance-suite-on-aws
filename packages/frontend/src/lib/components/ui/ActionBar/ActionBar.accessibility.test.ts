@@ -62,8 +62,8 @@ describe('ActionBar Accessibility Implementation', () => {
     });
 
     // Vérifier les labels spécifiques
-    expect(getAriaLabel(mockActions[0])).toBe(get(t)('actions.retour')); // Utilise tooltip
-    expect(getAriaLabel(mockActions[1])).toBe('Modifier cet élément'); // Utilise ariaLabel custom
+    expect(getAriaLabel(mockActions[0])).toBe(get(t)('common.actions.back')); // Utilise tooltip
+    expect(getAriaLabel(mockActions[1])).toBe(get(t)('actions.modifierCetElement')); // Utilise ariaLabel custom
   });
 
   // Test des exigences d'accessibilité (Exigence 9.2)
@@ -108,7 +108,7 @@ describe('ActionBar Accessibility Implementation', () => {
     };
 
     expect(spinnerAttributes.id).toBe('action-save-loading');
-    expect(spinnerAttributes['aria-label']).toBe('Chargement en cours pour Sauvegarder');
+    expect(spinnerAttributes['aria-label']).toBe(`Chargement en cours pour ${get(t)('common.actions.save')}`);
     expect(spinnerAttributes.role).toBe('status');
     expect(spinnerAttributes['aria-live']).toBe('polite');
 
@@ -199,7 +199,7 @@ describe('ActionBar Accessibility Implementation', () => {
     };
 
     expect(groupAttributes.role).toBe('group');
-    expect(groupAttributes['aria-label']).toBe('Actions disponibles');
+    expect(groupAttributes['aria-label']).toBe(get(t)('common.actions.availableActions'));
     expect(groupAttributes['data-test-id']).toBe('action-bar');
   });
 
@@ -228,7 +228,7 @@ describe('ActionBar Accessibility Implementation', () => {
       'disabled': !!(action.disabled || action.loading)
     };
 
-    expect(buttonAttributes['aria-label']).toBe('Modifier cet élément');
+    expect(buttonAttributes['aria-label']).toBe(get(t)('actions.modifierCetElement'));
     expect(buttonAttributes['data-test-id']).toBe('action-edit');
     expect(buttonAttributes.role).toBe('button');
     expect(buttonAttributes.tabindex).toBe(0);

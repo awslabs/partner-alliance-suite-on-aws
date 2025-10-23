@@ -189,7 +189,7 @@ describe('CVP Page Logic Tests', () => {
       vi.mocked(checkWorkingBackwardsCompleteness).mockReturnValue(false);
       vi.mocked(validateCVPNarrativePrerequisites).mockReturnValue({
         isValid: false,
-        errors: ['Les prérequis ne sont pas remplis']
+        errors: ['L\'analyse Working Backwards doit contenir au moins 3 questions avec du contenu substantiel']
       });
 
       const isComplete = checkWorkingBackwardsCompleteness(mockWorkingBackwardsComplete);

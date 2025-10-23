@@ -472,8 +472,8 @@ describe(getTranslation('common.enterpriseWorkflowEndToEndServiceTests'), () => 
       // Test Requirements: 7.9
       
       // Arrange - Simuler des accès concurrents
-      const enterprise1 = { ...mockCreatedEnterprise, name: getTranslation('forms.version1') };
-      const enterprise2 = { ...mockCreatedEnterprise, name: getTranslation('forms.version2'), updatedAt: '2024-01-01T00:01:00Z' };
+      const enterprise1 = { ...mockCreatedEnterprise, name: 'Version 1' };
+      const enterprise2 = { ...mockCreatedEnterprise, name: 'Version 2', updatedAt: '2024-01-01T00:01:00Z' };
 
       vi.mocked(enterpriseService.saveEnterprise)
         .mockResolvedValueOnce(enterprise1)
@@ -481,8 +481,8 @@ describe(getTranslation('common.enterpriseWorkflowEndToEndServiceTests'), () => 
 
       // Act - Sauvegardes concurrentes
       const results = await Promise.all([
-        enterpriseService.saveEnterprise({ ...mockEnterpriseData, name: getTranslation('forms.version1') }),
-        enterpriseService.saveEnterprise({ ...mockEnterpriseData, name: getTranslation('forms.version2') })
+        enterpriseService.saveEnterprise({ ...mockEnterpriseData, name: 'Version 1' }),
+        enterpriseService.saveEnterprise({ ...mockEnterpriseData, name: 'Version 2' })
       ]);
 
       // Assert - Vérifier que les deux appels sont gérés

@@ -243,11 +243,12 @@ describe('Working Backwards Helpers', () => {
 
   describe('getQuestionLabel', () => {
     it('should return correct labels for known questions', () => {
-      expect(getQuestionLabel('customer')).toBe('Qui est le client?');
-      expect(getQuestionLabel('problem')).toBe('Quel est le problème / l\'opportunité ?');
-      expect(getQuestionLabel('big_idea')).toBe('Quelle est la grande idée ?');
-      expect(getQuestionLabel('validation')).toBe('Comment est-ce que l\'on sait ce que veut le client ?');
-      expect(getQuestionLabel('experience')).toBe('A quoi ressemble l\'expérience client ?');
+      // La fonction retourne maintenant des clés i18n
+      expect(getQuestionLabel('customer')).toBe('workingBackwards.customer');
+      expect(getQuestionLabel('problem')).toBe('workingBackwards.problem');
+      expect(getQuestionLabel('big_idea')).toBe('workingBackwards.bigIdea');
+      expect(getQuestionLabel('validation')).toBe('workingBackwards.validation');
+      expect(getQuestionLabel('experience')).toBe('workingBackwards.experience');
     });
 
     it('should return the question code for unknown questions', () => {

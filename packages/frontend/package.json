@@ -14,20 +14,14 @@
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"check:prod": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.prod.json",
 		"check:filter": "node scripts/check-filtered.js",
-		"check:cvp": "npm run check:filter -- src/routes/dashboard/cvp",
-		"check:components": "npm run check:filter -- src/lib/components",
-		"check:stores": "npm run check:filter -- src/lib/stores",
-		"check:services": "npm run check:filter -- src/lib/services",
-		"check:types": "npm run check:filter -- src/lib/types",
-		"check:utils": "npm run check:filter -- src/lib/utils",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage",
+		"test:ui": "vitest --ui",
 		"i18n:add": "tsx src/lib/i18n/scripts/add-key.ts",
 		"i18n:update": "tsx src/lib/i18n/scripts/update-key.ts",
 		"i18n:remove": "tsx src/lib/i18n/scripts/remove-key.ts",
-		"i18n:coverage": "tsx src/lib/i18n/scripts/coverage.ts",
-		"test:session-sharing": "node scripts/test-session-sharing.js"
+		"i18n:coverage": "tsx src/lib/i18n/scripts/coverage.ts"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^6.0.0",

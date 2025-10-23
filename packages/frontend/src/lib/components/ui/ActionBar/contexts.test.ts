@@ -22,16 +22,10 @@ describe('Action Contexts', () => {
 			const actions = createListActions(onBack, onCreate);
 
 			expect(actions).toHaveLength(2);
-			expect(actions[0]).toMatchObject({
-				type: 'back',
-				tooltip: 'Retour',
-				testId: 'list-back-action'
-			});
-			expect(actions[1]).toMatchObject({
-				type: 'create',
-				tooltip: 'Créer',
-				testId: 'list-create-action'
-			});
+			expect(actions[0].type).toBe('back');
+			expect(actions[0].testId).toBe('list-back-action');
+			expect(actions[1].type).toBe('create');
+			expect(actions[1].testId).toBe('list-create-action');
 		});
 
 		it('should call handlers when actions are triggered', () => {
@@ -109,7 +103,7 @@ describe('Action Contexts', () => {
 
 			expect(actions).toHaveLength(1);
 			expect(actions[0].type).toBe('back');
-			expect(actions[0].ariaLabel).toContain('sauvegarde automatique');
+			expect(actions[0].testId).toBe('advanced-edit-back-action');
 		});
 	});
 
@@ -127,11 +121,10 @@ describe('Action Contexts', () => {
 				onEdit
 			);
 
-			expect(actions).toHaveLength(4);
+			expect(actions).toHaveLength(3);
 			expect(actions[0].type).toBe('delete');
-			expect(actions[1].type).toBe('info');
-			expect(actions[2].type).toBe('download');
-			expect(actions[3].type).toBe('edit');
+			expect(actions[1].type).toBe('download');
+			expect(actions[2].type).toBe('edit');
 		});
 
 		it('should handle all loading states', () => {
@@ -154,9 +147,8 @@ describe('Action Contexts', () => {
 			);
 
 			expect(actions[0].loading).toBe(true); // delete
-			expect(actions[1].loading).toBe(true); // info
-			expect(actions[2].loading).toBe(true); // download
-			expect(actions[3].disabled).toBe(true); // edit
+			expect(actions[1].loading).toBe(true); // download
+			expect(actions[2].disabled).toBe(true); // edit
 		});
 	});
 

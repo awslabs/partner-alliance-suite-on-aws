@@ -339,7 +339,7 @@ describe('Error Handling Optimizations', () => {
     
     errors.forEach(error => {
       expect(error).toContain('Impossible de');
-      expect(error).toContain('Veuillez');
+      expect(error.toLowerCase()).toContain('veuillez');
       expect(error.length).toBeGreaterThan(20); // Messages suffisamment détaillés
     });
   });

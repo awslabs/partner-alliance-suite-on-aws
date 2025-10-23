@@ -277,7 +277,7 @@ export class EnterpriseAIService {
    */
   private formatErrorMessage(error: any): string {
     // Erreurs d'annulation
-    if (error?.message.includes(translate('common.abortedErrorMessageIncludes'))) {
+    if (error?.message?.includes(translate('common.abortedErrorMessageIncludes'))) {
       return translate('common.requeteAnnulee');
     }
 

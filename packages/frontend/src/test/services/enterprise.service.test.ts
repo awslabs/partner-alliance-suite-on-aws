@@ -149,14 +149,18 @@ describe('EnterpriseService Integration Tests', () => {
       expect(result).toEqual(mockEnterprise);
     });
 
-    it('devrait ignorer le cache si l\'option cache est false', async () => {
+    it('devrait utiliser le cache par défaut', async () => {
+      // Clear any previous calls
+      vi.mocked(apiService.get).mockClear();
+
       // Premier appel pour mettre en cache
       await enterpriseService.getEnterprise();
 
-      // Deuxième appel avec cache désactivé
-      const result = await enterpriseService.getEnterprise({ cache: false });
+      // Deuxième appel devrait utiliser le cache
+      const result = await enterpriseService.getEnterprise();
 
-      expect(vi.mocked(apiService.get)).toHaveBeenCalledTimes(2);
+      // Un seul appel API car le deuxième utilise le cache
+      expect(vi.mocked(apiService.get)).toHaveBeenCalledTimes(1);
       expect(result).toEqual(mockEnterprise);
     });
 
@@ -261,7 +265,7 @@ describe('EnterpriseService Integration Tests', () => {
 
       await expect(
         enterpriseService.saveEnterprise(invalidRequest as CreateEnterpriseRequest)
-      ).rejects.toThrow('Le format de l\'entreprise est invalide');
+      ).rejects.toThrow('Le format de l\'URL du site web est invalide');
     });
 
     it('devrait valider les valeurs numériques', async () => {
@@ -272,7 +276,7 @@ describe('EnterpriseService Integration Tests', () => {
 
       await expect(
         enterpriseService.saveEnterprise(invalidRequest as CreateEnterpriseRequest)
-      ).rejects.toThrow('Le chiffre d\'affaires doit être positif');
+      ).rejects.toThrow('Le chiffre d\'affaires doit être entre 0 et 999999999999');
     });
 
     it('devrait mettre à jour le cache après sauvegarde', async () => {

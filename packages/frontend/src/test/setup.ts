@@ -1,10 +1,15 @@
-import { vi, beforeAll } from 'vitest';
-import { initI18n } from '$lib/i18n';
+import { vi } from 'vitest';
+import { addMessages, init } from 'svelte-i18n';
+import { frTranslations } from '$lib/i18n/fr';
+import { enTranslations } from '$lib/i18n/en';
 
-// Configuration globale pour les tests
-beforeAll(async () => {
-  // Initialiser i18n pour tous les tests
-  await initI18n();
+// Initialiser i18n de manière synchrone pour les tests
+addMessages('fr', frTranslations);
+addMessages('en', enTranslations);
+
+init({
+  fallbackLocale: 'fr',
+  initialLocale: 'fr',
 });
 
 // Mock des modules SvelteKit

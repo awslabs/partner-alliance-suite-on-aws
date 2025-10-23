@@ -1,9 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { get } from 'svelte/store';
 import type { RoadmapConfig } from '$lib/types/solution-matrix';
-import { t } from '$lib/i18n';
 
-describe(get(t)('domains.roadmaptabwrapper'), () => {
+describe('RoadmapTabWrapper', () => {
   const mockBusinessPlanId = 'bp-123';
   const mockRoadmap: RoadmapConfig = {
     startQuarter: 'Q1 2024',

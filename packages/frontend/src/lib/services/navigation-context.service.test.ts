@@ -201,7 +201,7 @@ describe(get(t)('common.navigationcontextservice'), () => {
       expect(result).toEqual({
         businessPlanId: mockBusinessPlanId,
         tab: 'matrix',
-        returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}?tab=matrix`
+        returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}/matrix`
       });
     });
 
@@ -213,7 +213,7 @@ describe(get(t)('common.navigationcontextservice'), () => {
       expect(result).toEqual({
         businessPlanId: mockBusinessPlanId,
         tab: 'roadmap',
-        returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}?tab=roadmap`
+        returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}/roadmap`
       });
     });
 
@@ -265,7 +265,7 @@ describe(get(t)('common.navigationcontextservice'), () => {
       expect(result).toEqual({
         businessPlanId: mockBusinessPlanId,
         tab: 'matrix',
-        returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}?tab=matrix`
+        returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}/matrix`
       });
     });
 
@@ -277,28 +277,44 @@ describe(get(t)('common.navigationcontextservice'), () => {
       expect(result).toEqual({
         businessPlanId: mockBusinessPlanId,
         tab: 'matrix',
-        returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}?tab=matrix`
+        returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}/matrix`
       });
     });
   });
 
   describe('handleReturn', () => {
     it('should navigate to return URL', async () => {
+      // Mock window.location.href pour tester la navigation
+      const originalLocation = window.location;
+      delete (window as any).location;
+      window.location = { ...originalLocation, href: '' } as any;
+
       await NavigationContextService.handleReturn(mockContext);
 
-      expect(goto).toHaveBeenCalledWith(mockContext.returnUrl);
+      expect(window.location.href).toBe(mockContext.returnUrl);
+
+      // Restore
+      window.location = originalLocation;
     });
 
     it('should handle different return URLs', async () => {
       const swotContext: NavigationContext = {
         businessPlanId: mockBusinessPlanId,
         tab: 'swot',
-        returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}?tab=swot`
+        returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}/swot`
       };
+
+      // Mock window.location.href pour tester la navigation
+      const originalLocation = window.location;
+      delete (window as any).location;
+      window.location = { ...originalLocation, href: '' } as any;
 
       await NavigationContextService.handleReturn(swotContext);
 
-      expect(goto).toHaveBeenCalledWith(swotContext.returnUrl);
+      expect(window.location.href).toBe(swotContext.returnUrl);
+
+      // Restore
+      window.location = originalLocation;
     });
   });
 
@@ -309,18 +325,18 @@ describe(get(t)('common.navigationcontextservice'), () => {
       expect(result).toEqual({
         businessPlanId: mockBusinessPlanId,
         tab: 'matrix',
-        returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}?tab=matrix`
+        returnUrl: `/dashboard/business-plan/${mockBusinessPlanId}/matrix`
       });
     });
 
     it('should create context for different tabs', () => {
       const swotResult = NavigationContextService.createContext(mockBusinessPlanId, 'swot');
       expect(swotResult.tab).toBe('swot');
-      expect(swotResult.returnUrl).toBe(`/dashboard/business-plan/${mockBusinessPlanId}?tab=swot`);
+      expect(swotResult.returnUrl).toBe(`/dashboard/business-plan/${mockBusinessPlanId}/swot`);
 
       const roadmapResult = NavigationContextService.createContext(mockBusinessPlanId, 'roadmap');
       expect(roadmapResult.tab).toBe('roadmap');
-      expect(roadmapResult.returnUrl).toBe(`/dashboard/business-plan/${mockBusinessPlanId}?tab=roadmap`);
+      expect(roadmapResult.returnUrl).toBe(`/dashboard/business-plan/${mockBusinessPlanId}/roadmap`);
     });
   });
 

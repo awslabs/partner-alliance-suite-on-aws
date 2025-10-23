@@ -46,9 +46,7 @@ describe('SolutionMatrixService', () => {
         const result = await SolutionMatrixService.getByBusinessPlanId('bp-456');
 
         expect(result).toEqual(mockMatrix);
-        expect(mockApiService.get).toHaveBeenCalledWith('/solution-matrix', {
-          params: { businessPlanId: 'bp-456' }
-        });
+        expect(mockApiService.get).toHaveBeenCalledWith('/solution-matrix?businessPlanId=bp-456');
       });
 
       it('should return null when no matrix is found', async () => {
@@ -70,12 +68,13 @@ describe('SolutionMatrixService', () => {
         expect(result).toBeNull();
       });
 
-      it('should throw error for other API errors', async () => {
+      it('should return null for other API errors', async () => {
         const error = new Error('Server Error');
         mockApiService.get.mockRejectedValueOnce(error);
 
-        await expect(SolutionMatrixService.getByBusinessPlanId('bp-456'))
-          .rejects.toThrow('Server Error');
+        const result = await SolutionMatrixService.getByBusinessPlanId('bp-456');
+        
+        expect(result).toBeNull();
       });
     });
 

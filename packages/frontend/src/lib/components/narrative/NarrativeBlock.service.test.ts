@@ -23,8 +23,6 @@ vi.mock('$lib/services/api.service', () => ({
 import { narrativeService } from '../../services/narrative.service';
 import { bedrockService } from '../../services/bedrock.service';
 import type { Narrative, NarrativeResponse, BedrockModel } from '$lib/types';
-import { get } from 'svelte/store';
-import { t } from '$lib/i18n';
 
 // Mock des services
 vi.mock('../../services/narrative.service');
@@ -38,7 +36,7 @@ vi.mock('$lib/stores/auth', () => ({
     }
 }));
 
-describe(get(t)('domains.narrativeblockServiceIntegrationTests'), () => {
+describe('NarrativeBlock Service Integration Tests', () => {
     const mockBedrockModels: BedrockModel[] = [
         {
             id: 'anthropic.claude-3-5-sonnet-20241022-v2:0',
@@ -79,7 +77,7 @@ describe(get(t)('domains.narrativeblockServiceIntegrationTests'), () => {
                 createdBy: 'test-user'
             }
         ],
-        sourceName: get(t)('domains.testCvp'),
+        sourceName: 'Test CVP',
         sourceType: 'cvp'
     };
 
@@ -95,7 +93,7 @@ describe(get(t)('domains.narrativeblockServiceIntegrationTests'), () => {
 
         vi.mocked(narrativeService.getNarrativesBySourceType).mockResolvedValue({
             narratives: mockNarrativeResponse.versions,
-            sourceName: get(t)('domains.testCvp'),
+            sourceName: 'Test CVP',
             sourceType: 'cvp'
         });
 
@@ -106,7 +104,7 @@ describe(get(t)('domains.narrativeblockServiceIntegrationTests'), () => {
         vi.restoreAllMocks();
     });
 
-    describe(get(t)('common.serviceIntegration'), () => {
+    describe('common.serviceIntegration', () => {
         it('should load available Bedrock models', async () => {
             const models = await bedrockService.getAvailableModels();
 
@@ -177,7 +175,7 @@ describe(get(t)('domains.narrativeblockServiceIntegrationTests'), () => {
         });
 
         it('should get last prompt for narrative', async () => {
-            const mockPrompt = get(t)('domains.testPromptContentForCvpNarrativeGeneration');
+            const mockPrompt = 'Test prompt content for CVP narrative generation';
             vi.mocked(narrativeService.getLastPrompt).mockResolvedValue(mockPrompt);
 
             const prompt = await narrativeService.getLastPrompt('narrative-123');
@@ -223,7 +221,7 @@ describe(get(t)('domains.narrativeblockServiceIntegrationTests'), () => {
         });
     });
 
-    describe(get(t)('domains.cvpSpecificLogic'), () => {
+    describe('domains.cvpSpecificLogic', () => {
         it('should use CVP-specific parameters for generation', async () => {
             const cvpGenerateRequest = {
                 userId: 'current-user',
@@ -251,7 +249,7 @@ describe(get(t)('domains.narrativeblockServiceIntegrationTests'), () => {
         it('should handle CVP source name updates', async () => {
             const responseWithUpdatedName = {
                 ...mockNarrativeResponse,
-                sourceName: get(t)('domains.updatedCvpName')
+                sourceName: 'Updated CVP Name'
             };
 
             vi.mocked(narrativeService.getNarrativeVersion).mockResolvedValue(responseWithUpdatedName);

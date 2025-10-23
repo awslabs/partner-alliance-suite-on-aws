@@ -365,7 +365,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       const mockNarrative = {
         id: 'narrative-001',
-        content: getTranslation('domains.narrativeAvecContexteEntrepriseTechcorpSolutionsDansLeSecteurTechnologie'),
+        content: 'Narrative avec contexte entreprise TechCorp Solutions dans le secteur Technologie',
         version: 1,
         createdAt: '2024-01-01T00:00:00Z',
         updatedAt: '2024-01-01T00:00:00Z',
@@ -426,7 +426,7 @@ describe('Enterprise Integration with Existing Features - E2E Tests', () => {
 
       const mockNarrative = {
         id: 'narrative-002',
-        content: getTranslation('domains.cvpNarrativeEnrichieAvecLeContexteDeTechcorpSolutions'),
+        content: 'CVP narrative enrichie avec le contexte de TechCorp Solutions',
         version: 1,
         createdAt: '2024-01-01T00:00:00Z',
         updatedAt: '2024-01-01T00:00:00Z',
