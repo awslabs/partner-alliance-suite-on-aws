@@ -2,12 +2,13 @@ import { APIGatewayProxyResult } from 'aws-lambda';
 import { ApiResponse, PaginatedResponse } from '../types';
 
 // Headers CORS par défaut
+// Note: Access-Control-Allow-Credentials n'est pas inclus car nous utilisons '*' pour l'origine
+// Inclure ce header avec une valeur 'false' (string) peut causer des problèmes CORS
 const DEFAULT_HEADERS = {
   'Content-Type': 'application/json',
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,Accept,Origin,Referer,User-Agent',
-  'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
-  'Access-Control-Allow-Credentials': 'false',
+  'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,Accept,Origin,Referer,User-Agent,Access-Control-Request-Method,Access-Control-Request-Headers',
+  'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS,PATCH',
 };
 
 // Métadonnées par défaut
