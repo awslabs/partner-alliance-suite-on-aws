@@ -22,3 +22,4 @@ frontend/merge-domain-translations.ts
 frontend/src/lib/i18n/backups/*
 frontend/frontend/
 packages/frontend/src/aws-config.json
+rl-report.md
