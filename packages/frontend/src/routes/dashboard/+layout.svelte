@@ -189,10 +189,10 @@
         <!-- Version mobile -->
         <div class="md:hidden">
           <div class="flex items-center space-x-2">
-            <div class="avatar avatar-placeholder">
-              <div class="bg-secondary text-neutral-content w-8 rounded-full">
+            <div class="avatar placeholder">
+              <div class="bg-secondary text-neutral-content w-8 h-8 rounded-full flex items-center justify-center text-xs">
                 {#if $currentUser}
-                  {$currentUser.email[0].toUpperCase()}
+                  <span>{$currentUser.email[0].toUpperCase()}</span>
                 {/if}
               </div>
             </div>
@@ -203,10 +203,10 @@
         <div class="hidden md:block">
           <div class="flex items-center space-x-4">
             <!-- Avatar utilisateur -->
-            <div class="avatar avatar-placeholder">
-              <div class="bg-secondary text-neutral-content w-10 rounded-full">
+            <div class="avatar placeholder">
+              <div class="bg-secondary text-neutral-content w-8 h-8 rounded-full flex items-center justify-center text-sm">
                 {#if $currentUser}
-                  {$currentUser.email[0].toUpperCase()}
+                  <span>{$currentUser.email[0].toUpperCase()}</span>
                 {/if}
               </div>
             </div>
