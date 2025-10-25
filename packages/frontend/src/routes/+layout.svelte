@@ -8,13 +8,11 @@
   import { _ } from "svelte-i18n";
   import { initI18n } from "$lib/i18n";
 
-
   onMount(async () => {
     if (browser) {
       try {
         // Initialiser le système i18n
         await initI18n();
-
       } catch (error) {
         console.error("Erreur lors de l'initialisation:", error);
       }
@@ -32,10 +30,7 @@
 </script>
 
 <svelte:head>
-  <meta
-    name="description"
-    content="Partner Alliance Suite on AWS"
-  />
+  <meta name="description" content="Partner Alliance Suite on AWS" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 </svelte:head>
 

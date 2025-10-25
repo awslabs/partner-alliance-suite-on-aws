@@ -43,6 +43,36 @@ function replaceAssetsPaths(indexPath: string, commitHash: string): boolean {
   // Remplacer tous les /_app/ par /{COMMIT_HASH}/_app/
   content = content.replace(/\/_app\//g, `/${commitHash}/_app/`);
   
+  // Remplacer les placeholders SvelteKit qui ne sont pas remplacés en mode CSR
+  content = content.replace(/%sveltekit\.locale%/g, 'fr');
+  content = content.replace(/%sveltekit\.theme%/g, 'data-theme="light"');
+  
+  console.log('✅ Placeholders SvelteKit remplacés (locale: fr, theme: light)');
+  
+  // Trouver le fichier CSS principal dans le répertoire build
+  const buildDir = path.join(__dirname, '..', 'build');
+  const assetsDir = path.join(buildDir, '_app', 'immutable', 'assets');
+  
+  if (fs.existsSync(assetsDir)) {
+    const cssFiles = fs.readdirSync(assetsDir).filter(file => file.endsWith('.css'));
+    
+    // Trouver le fichier CSS principal (généralement le plus gros, qui contient Tailwind/DaisyUI)
+    const mainCssFile = cssFiles.find(file => file.startsWith('0.')) || cssFiles[0];
+    
+    if (mainCssFile) {
+      const cssPath = `/${commitHash}/_app/immutable/assets/${mainCssFile}`;
+      
+      // Injecter la balise <link rel="stylesheet"> dans le <head>
+      const headEndTag = '</head>';
+      const cssLink = `\t<link rel="stylesheet" href="${cssPath}">\n\t${headEndTag}`;
+      content = content.replace(headEndTag, cssLink);
+      
+      console.log(`✅ Fichier CSS principal ajouté: ${cssPath}`);
+    } else {
+      console.warn('⚠️  Aucun fichier CSS trouvé dans _app/immutable/assets/');
+    }
+  }
+  
   fs.writeFileSync(indexPath, content, 'utf-8');
   
   console.log(`✅ ${occurrences} chemin(s) /_app/ remplacé(s) par /${commitHash}/_app/`);

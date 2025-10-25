@@ -1,6 +1,7 @@
-@import 'tailwindcss/base';
-@import 'tailwindcss/components';
-@import 'tailwindcss/utilities';
-
-/* Bootstrap Icons */
+/* Bootstrap Icons - DOIT être en premier (règle PostCSS) */
 @import 'bootstrap-icons/font/bootstrap-icons.css';
+
+/* Tailwind CSS - Ordre critique pour DaisyUI */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
