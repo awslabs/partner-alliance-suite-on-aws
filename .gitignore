@@ -26,6 +26,7 @@ test-*.html
 debug-*.html
 *.temp.*
 *.log
+licenses-report.json
 
 # IDE files
 .vscode/settings.json

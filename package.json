@@ -19,7 +19,8 @@
     "console:check:backend": "node scripts/console-logs.js check packages/cdk",
     "console:clean": "node scripts/console-logs.js clean all",
     "console:clean:frontend": "node scripts/console-logs.js clean packages/frontend",
-    "console:clean:backend": "node scripts/console-logs.js clean packages/cdk"
+    "console:clean:backend": "node scripts/console-logs.js clean packages/cdk",
+    "licenses:generate": "node scripts/generate-licenses-report.mjs"
   },
   "keywords": ["aws", "cdk", "svelte", "typescript", "monorepo", "workspaces"],
   "author": "Partner Alliance Suite on AWS Team",
