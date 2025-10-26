@@ -98,6 +98,29 @@ Après `npm test`, vous obtenez **plusieurs rapports** :
   - Lignes et branches non couvertes
   - Priorités pour amélioration
 
+**Structure du fichier** :
+```json
+{
+  "timestamp": "2025-10-17T07:27:39.077Z",
+  "summary": {
+    "totalFiles": 59,
+    "filesWithIssues": 43,
+    "uncoveredLines": 577,
+    "uncoveredBranches": 285
+  },
+  "files": [
+    {
+      "path": "/src/domains/solution-matrix/services/matrix-pptx.service.ts",
+      "coverage": "77%",
+      "uncoveredLines": [78, 80, 82, 86, ...],
+      "uncoveredBranches": ["77 (branch)", "79 (branch)", ...]
+    }
+  ]
+}
+```
+
+Ce rapport est généré automatiquement après `npm test` et utilisé par Kiro pour améliorer le coverage de manière ciblée.
+
 ### 4. Gaps de Coverage
 - **Fichier** : `cdk/reports/uncovered-lines.json`
 - **Contenu** :
@@ -126,7 +149,10 @@ npm run test:fix         # Corriger les tests placeholders (0 échec)
 
 ```bash
 npm test                 # Tests + Coverage + Rapports (commande de base)
+npm run coverage:kiro    # Régénérer l'analyse Kiro (sans relancer les tests)
 ```
+
+**Note** : `npm run coverage:kiro` est utile si vous voulez relancer l'analyse Kiro sans refaire tous les tests. Cette commande lit `coverage-final.json` existant et régénère `coverage/kiro-analysis.json`.
 
 ---
 
