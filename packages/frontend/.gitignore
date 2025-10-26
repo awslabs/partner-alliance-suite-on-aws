@@ -26,6 +26,11 @@ vite.config.ts.timestamp-*
 # Test coverage
 coverage/
 
+# Reports générés
+reports/
+*.report.json
+*.report.html
+
 # Temporary test files
 test-*.html
 debug-*.html

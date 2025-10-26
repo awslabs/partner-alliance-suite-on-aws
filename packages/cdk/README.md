@@ -1,11 +1,47 @@
 # Backend CDK
 
+## 🚀 Quick Start
+
+### 1. Configuration Initiale
+
+```bash
+# Copier le template de configuration
+cp .env.example .env
+
+# Modifier .env avec votre profil AWS
+# AWS_PROFILE=dev
+# AWS_REGION=us-east-1
+```
+
+### 2. Configurer AWS CLI
+
+Assurez-vous que votre profil AWS est configuré dans `~/.aws/credentials` :
+
+```ini
+[dev]
+aws_access_key_id = YOUR_ACCESS_KEY
+aws_secret_access_key = YOUR_SECRET_KEY
+region = us-east-1
+```
+
+### 3. Déployer
+
+```bash
+npm run deploy
+```
+
+**Note** : Tous les scripts utilisent automatiquement les variables définies dans `.env`. Voir [ENV_MIGRATION_GUIDE.md](./ENV_MIGRATION_GUIDE.md) pour plus de détails.
+
+---
+
 ## Structure du Projet
 
 - `src/` - Code source des fonctions Lambda
 - `lib/` - Stacks CDK (infrastructure)
 - `test/` - Tests unitaires et d'intégration
 - `scripts/` - Scripts utilitaires
+- `.env` - Configuration locale (non versionné)
+- `.env.example` - Template de configuration (versionné)
 
 ## Commandes Principales
 

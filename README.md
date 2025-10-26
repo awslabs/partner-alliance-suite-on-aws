@@ -43,6 +43,20 @@ This is a monorepo containing:
 
 For detailed setup and development instructions, see the documentation in the `docs/` directory.
 
+## Documentation
+
+Comprehensive documentation is available in the `docs/` directory:
+
+- **[Documentation Index](docs/README.md)** - Complete documentation overview
+- **[Backend/CDK Documentation](docs/cdk/)** - Infrastructure and backend services
+- **[Frontend Documentation](docs/frontend/)** - UI components and frontend architecture
+- **[Architecture Documentation](docs/architecture/)** - System architecture and design
+
+Quick links:
+- [CDK Testing Guide](docs/cdk/cdk-testing-guide.md)
+- [Frontend Type Checking](docs/frontend/frontend-type-checking.md)
+- [i18n Developer Guide](docs/frontend/frontend-i18n-developer-guide.md)
+
 ## Project Structure
 
 ```

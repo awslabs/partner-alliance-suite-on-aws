@@ -132,6 +132,7 @@ src/**/*.js.map
 # Test output
 test-results/
 coverage/
+reports/
 test/output/
 test/output/*.pptx
 

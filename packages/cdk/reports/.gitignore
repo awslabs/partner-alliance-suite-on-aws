@@ -1,8 +1,0 @@
-# Rapports de tests générés automatiquement
-*.html
-*.json
-
-# Garder le répertoire mais ignorer le contenu
-*
-!.gitignore
-!README.md
