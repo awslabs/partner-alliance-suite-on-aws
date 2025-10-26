@@ -1,3 +1,8 @@
+---
+inclusion: fileMatch
+fileMatchPattern: 'cdk/**/*'
+---
+
 # Workflow de Débogage des Tests
 
 ## 🎯 Règle d'Or

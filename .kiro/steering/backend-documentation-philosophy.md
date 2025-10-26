@@ -1,3 +1,8 @@
+---
+inclusion: fileMatch
+fileMatchPattern: 'cdk/**/*'
+---
+
 # Documentation Philosophy
 
 ## Core Principle

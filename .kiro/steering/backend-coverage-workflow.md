@@ -1,3 +1,8 @@
+---
+inclusion: fileMatch
+fileMatchPattern: 'cdk/**/*'
+---
+
 # Coverage Improvement Workflow - Backend CDK
 
 ## Déclencheur

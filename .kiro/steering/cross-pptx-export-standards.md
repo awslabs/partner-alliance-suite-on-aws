@@ -1,3 +1,8 @@
+---
+inclusion: fileMatch
+fileMatchPattern: '{cdk,frontend}/**/*'
+---
+
 # Standards d'Export PPTX
 
 ## Vue d'Ensemble

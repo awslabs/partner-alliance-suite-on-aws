@@ -1,3 +1,7 @@
+---
+inclusion: manual
+---
+
 # Priorités de Coverage - Généré automatiquement
 
 Ce fichier est généré à partir de `coverage/kiro-analysis.json` et liste les fichiers à prioriser pour améliorer le coverage.

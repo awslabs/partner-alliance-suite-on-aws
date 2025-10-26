@@ -1,3 +1,8 @@
+---
+inclusion: fileMatch
+fileMatchPattern: 'frontend/**/*'
+---
+
 # UX des Barres d'Actions
 
 ## Principes Généraux

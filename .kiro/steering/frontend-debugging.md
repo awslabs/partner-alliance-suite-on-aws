@@ -1,3 +1,8 @@
+---
+inclusion: fileMatch
+fileMatchPattern: 'frontend/**/*'
+---
+
 # Frontend Debugging & Testing Guidelines
 
 ## TypeScript Error Resolution Strategy

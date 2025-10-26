@@ -1,3 +1,8 @@
+---
+inclusion: fileMatch
+fileMatchPattern: 'frontend/**/*'
+---
+
 # Guide i18n Simplifié - OPÉRATIONNEL ✅
 
 ## Vue d'Ensemble

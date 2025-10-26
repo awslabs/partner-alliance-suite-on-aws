@@ -1,3 +1,8 @@
+---
+inclusion: fileMatch
+fileMatchPattern: 'cdk/**/*'
+---
+
 # Narrative Development Rules
 
 ## Core Principles

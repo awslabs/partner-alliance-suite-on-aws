@@ -1,3 +1,8 @@
+---
+inclusion: fileMatch
+fileMatchPattern: 'frontend/**/*'
+---
+
 # Icon System Guidelines
 
 ## Bootstrap Icons Integration

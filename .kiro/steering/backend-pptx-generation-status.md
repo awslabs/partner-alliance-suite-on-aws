@@ -1,3 +1,8 @@
+---
+inclusion: fileMatch
+fileMatchPattern: 'cdk/**/*'
+---
+
 # État de la Génération PowerPoint
 
 ## Vue d'Ensemble
