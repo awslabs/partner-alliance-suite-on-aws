@@ -30,6 +30,7 @@
     "create-test-user": "dotenv -- npx ts-node scripts/create-test-user.ts",
     "clean-retained-resources": "dotenv -- npx ts-node scripts/clean-retained-resources.ts",
     "clean-src-js": "node scripts/clean-src-js.js",
+    "check-frontend-assets": "npx ts-node scripts/check-frontend-assets.ts",
     "reload": "dotenv -- npx ts-node scripts/reload.ts"
   },
   "devDependencies": {

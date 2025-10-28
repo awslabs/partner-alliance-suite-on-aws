@@ -22,6 +22,28 @@ function log(message: string, alwaysShow = false): void {
   }
 }
 
+function checkFrontendAssets(): boolean {
+  const buildS3Path = path.join(FRONTEND_DIR, 'build-s3');
+  const fs = require('fs');
+  
+  if (!fs.existsSync(buildS3Path)) {
+    return false;
+  }
+  
+  const indexPath = path.join(buildS3Path, 'index.html');
+  if (!fs.existsSync(indexPath)) {
+    return false;
+  }
+  
+  const files = fs.readdirSync(buildS3Path);
+  const hasVersionDir = files.some((file: string) => {
+    const filePath = path.join(buildS3Path, file);
+    return fs.statSync(filePath).isDirectory() && file !== 'node_modules';
+  });
+  
+  return hasVersionDir;
+}
+
 function runCommand(command: string, description: string, step: string): void {
   if (isVerbose) {
     console.log(`\n${'='.repeat(60)}`);
@@ -140,19 +162,57 @@ async function main() {
   console.log('\n🚀 Déploiement Partner Alliance Suite\n');
 
   try {
-    // Étape 1 : Build CDK
-    runCommand('npm run build', 'Build', '[1/6]');
+    // Vérification préliminaire des assets frontend
+    if (!checkFrontendAssets()) {
+      console.log('⚠️  Assets frontend manquants, construction automatique...\n');
+      
+      // Build frontend d'urgence
+      if (!isVerbose) {
+        process.stdout.write('[0/7] Emergency Build Frontend...');
+      } else {
+        console.log(`\n${'='.repeat(60)}`);
+        console.log(`[0/7] : Build Frontend d'urgence`);
+        console.log(`${'='.repeat(60)}\n`);
+      }
+      
+      try {
+        execSync('npm run build:versioned', {
+          cwd: FRONTEND_DIR,
+          stdio: isVerbose ? 'inherit' : 'pipe',
+          env: { ...process.env }
+        });
+        
+        if (!isVerbose) {
+          console.log(' ✅');
+        } else {
+          console.log(`\n✅ Build Frontend d'urgence - Terminé\n`);
+        }
+      } catch (error: any) {
+        if (!isVerbose) {
+          console.log(' ❌');
+        }
+        console.error(`\n❌ Build Frontend d'urgence - Échec\n`);
+        console.error('Le frontend doit être construit avant le déploiement.');
+        console.error('Exécutez manuellement: cd packages/frontend && npm run build:versioned');
+        throw error;
+      }
+    } else {
+      console.log('✅ Assets frontend détectés, poursuite du déploiement...\n');
+    }
 
-    // Étape 2 : Deploy Backend
+    // Étape 1 : Build CDK
+    runCommand('npm run build', 'Build CDK', '[1/7]');
+
+    // Étape 2 : Deploy Backend (sans FrontendStack)
     runCommand(
       'npx cdk deploy AuthStack DatabaseStack CatalogLambdasStack PlanningLambdasStack AnalyticsLambdasStack ApiStack --profile dev --require-approval never',
       'Deploy Backend',
-      '[2/6]'
+      '[2/7]'
     );
 
     // Étape 3 : Générer config frontend
     if (!isVerbose) {
-      process.stdout.write('[3/6] Generate Config...');
+      process.stdout.write('[3/7] Generate Config...');
     }
     await generateFrontendConfig();
     if (!isVerbose) {
@@ -161,10 +221,10 @@ async function main() {
 
     // Étape 4 : Build Frontend avec versioning
     if (!isVerbose) {
-      process.stdout.write('[4/6] Build Frontend...');
+      process.stdout.write('[4/7] Build Frontend...');
     } else {
       console.log(`\n${'='.repeat(60)}`);
-      console.log(`[4/6] : Build Frontend (versionné)`);
+      console.log(`[4/7] : Build Frontend (versionné)`);
       console.log(`${'='.repeat(60)}\n`);
     }
     
@@ -190,15 +250,49 @@ async function main() {
       throw error;
     }
 
-    // Étape 5 : Deploy Frontend
+    // Étape 5 : Vérifier que build-s3 existe et contient les assets
+    const buildS3Path = path.join(FRONTEND_DIR, 'build-s3');
+    const fs = require('fs');
+    
+    if (!fs.existsSync(buildS3Path)) {
+      throw new Error(`Le répertoire build-s3 n'existe pas: ${buildS3Path}`);
+    }
+    
+    // Vérifier que index.html existe
+    const indexPath = path.join(buildS3Path, 'index.html');
+    if (!fs.existsSync(indexPath)) {
+      throw new Error(`index.html manquant dans build-s3: ${indexPath}`);
+    }
+    
+    // Vérifier qu'il y a au moins un répertoire de version (commit hash)
+    const files = fs.readdirSync(buildS3Path);
+    const hasVersionDir = files.some((file: string) => {
+      const filePath = path.join(buildS3Path, file);
+      return fs.statSync(filePath).isDirectory() && file !== 'node_modules';
+    });
+    
+    if (!hasVersionDir) {
+      throw new Error(`Aucun répertoire de version trouvé dans build-s3`);
+    }
+    
+    if (!isVerbose) {
+      process.stdout.write('[5/7] Verify Assets...');
+      console.log(' ✅');
+    } else {
+      console.log(`✅ Assets frontend vérifiés: ${buildS3Path}`);
+      console.log(`   - index.html: ✅`);
+      console.log(`   - Répertoires de version: ✅`);
+    }
+
+    // Étape 6 : Deploy Frontend
     runCommand(
       'npx cdk deploy FrontendStack --profile dev --require-approval never',
       'Deploy Frontend',
-      '[5/6]'
+      '[6/7]'
     );
 
-    // Étape 6 : Update Cognito callbacks
-    runCommand('npm run update-cognito-callbacks', 'Configuration', '[6/6]');
+    // Étape 7 : Update Cognito callbacks
+    runCommand('npm run update-cognito-callbacks', 'Configuration', '[7/7]');
 
     // Succès - Récupérer l'URL CloudFront
     const cloudfrontUrl = await getStackOutput('FrontendStack', 'WebsiteURL');
