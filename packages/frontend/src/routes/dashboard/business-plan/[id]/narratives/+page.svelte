@@ -32,9 +32,23 @@
 
   // Vérifier si tous les éléments sont complétés pour activer le narrative
   $: canGenerateNarrative =
-    $currentBusinessPlan?.hasSwot &&
-    $currentBusinessPlan?.hasMatrix &&
-    $currentBusinessPlan?.hasRoadmap;
+    ($currentBusinessPlan?.hasSwot ?? false) &&
+    ($currentBusinessPlan?.hasMatrix ?? false) &&
+    ($currentBusinessPlan?.hasRoadmap ?? false);
+
+  // Debug logging pour comprendre l'état du business plan
+  $: if ($currentBusinessPlan) {
+    logger.debug("Business Plan loaded", {
+      id: $currentBusinessPlan.id,
+      title: $currentBusinessPlan.title,
+      hasSwot: $currentBusinessPlan.hasSwot,
+      hasMatrix: $currentBusinessPlan.hasMatrix,
+      hasRoadmap: $currentBusinessPlan.hasRoadmap,
+      canGenerateNarrative
+    });
+  } else if ($businessPlanError) {
+    logger.error("Business Plan loading error", $businessPlanError);
+  }
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("fr-FR");
@@ -106,7 +120,7 @@
     <BusinessPlanNavigation {businessPlanId} activeSection="narratives" businessPlan={$currentBusinessPlan} />
 
     <div class="mt-8">
-          {#if canGenerateNarrative}
+          {#if canGenerateNarrative && $currentBusinessPlan}
             <NarrativeBlock
               sourceType="business-plan"
               sourceId={businessPlanId}
@@ -126,40 +140,40 @@
                   <div class="text-left space-y-2 mb-6">
                     <div class="flex items-center gap-2">
                       <Icon 
-                        name={$currentBusinessPlan.hasSwot ? "check-circle" : "x-circle"} 
+                        name={($currentBusinessPlan?.hasSwot ?? false) ? "check-circle" : "x-circle"} 
                         size="sm" 
-                        className={$currentBusinessPlan.hasSwot ? "text-success" : "text-error"} 
+                        className={($currentBusinessPlan?.hasSwot ?? false) ? "text-success" : "text-error"} 
                       />
-                      <span class={$currentBusinessPlan.hasSwot ? "text-success" : "text-base-content"}>
+                      <span class={($currentBusinessPlan?.hasSwot ?? false) ? "text-success" : "text-base-content"}>
                         Analyse SWOT
                       </span>
                     </div>
                     
                     <div class="flex items-center gap-2">
                       <Icon 
-                        name={$currentBusinessPlan.hasMatrix ? "check-circle" : "x-circle"} 
+                        name={($currentBusinessPlan?.hasMatrix ?? false) ? "check-circle" : "x-circle"} 
                         size="sm" 
-                        className={$currentBusinessPlan.hasMatrix ? "text-success" : "text-error"} 
+                        className={($currentBusinessPlan?.hasMatrix ?? false) ? "text-success" : "text-error"} 
                       />
-                      <span class={$currentBusinessPlan.hasMatrix ? "text-success" : "text-base-content"}>
+                      <span class={($currentBusinessPlan?.hasMatrix ?? false) ? "text-success" : "text-base-content"}>
                         Matrice de solutions
                       </span>
                     </div>
                     
                     <div class="flex items-center gap-2">
                       <Icon 
-                        name={$currentBusinessPlan.hasRoadmap ? "check-circle" : "x-circle"} 
+                        name={($currentBusinessPlan?.hasRoadmap ?? false) ? "check-circle" : "x-circle"} 
                         size="sm" 
-                        className={$currentBusinessPlan.hasRoadmap ? "text-success" : "text-error"} 
+                        className={($currentBusinessPlan?.hasRoadmap ?? false) ? "text-success" : "text-error"} 
                       />
-                      <span class={$currentBusinessPlan.hasRoadmap ? "text-success" : "text-base-content"}>
+                      <span class={($currentBusinessPlan?.hasRoadmap ?? false) ? "text-success" : "text-base-content"}>
                         Roadmap
                       </span>
                     </div>
                   </div>
 
                   <div class="flex gap-2 justify-center">
-                    {#if !$currentBusinessPlan.hasSwot}
+                    {#if !($currentBusinessPlan?.hasSwot ?? false)}
                       <button 
                         class="btn btn-sm btn-outline" 
                         on:click={() => goto(`/dashboard/business-plan/${businessPlanId}/swot`)}
@@ -168,7 +182,7 @@
                       </button>
                     {/if}
                     
-                    {#if !$currentBusinessPlan.hasMatrix}
+                    {#if !($currentBusinessPlan?.hasMatrix ?? false)}
                       <button 
                         class="btn btn-sm btn-outline" 
                         on:click={() => goto(`/dashboard/business-plan/${businessPlanId}/matrix`)}
@@ -177,7 +191,7 @@
                       </button>
                     {/if}
                     
-                    {#if !$currentBusinessPlan.hasRoadmap}
+                    {#if !($currentBusinessPlan?.hasRoadmap ?? false)}
                       <button 
                         class="btn btn-sm btn-outline" 
                         on:click={() => goto(`/dashboard/business-plan/${businessPlanId}/roadmap`)}

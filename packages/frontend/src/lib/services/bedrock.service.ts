@@ -33,17 +33,48 @@ export class BedrockService {
    * Récupère la liste des modèles disponibles
    */
   async getAvailableModels(): Promise<BedrockModel[]> {
-    const response = await apiService.get<ModelsResponse>(
-      `${BedrockService.BASE_URL}/models`
-    );
+    try {
+      const response = await apiService.get<any>(
+        `${BedrockService.BASE_URL}/models`
+      );
 
-    // L'API retourne directement {models: [...]}
-    if (response.data && response.data.models) {
-      return response.data.models;
+      // L'API retourne: { success: true, data: { models: [...] }, timestamp: "..." }
+      if (response && response.data && response.data.models) {
+        return response.data.models;
+      }
+
+      // Vérifier si la réponse contient directement les modèles dans data
+      if (response && response.data && Array.isArray(response.data)) {
+        return response.data;
+      }
+
+      // Vérifier si la réponse est directement un tableau de modèles
+      if (Array.isArray(response)) {
+        return response;
+      }
+
+      // Vérifier le format legacy: { data: { models: [...] } }
+      if (response && response.data && response.data.data && response.data.data.models) {
+        return response.data.data.models;
+      }
+
+      // Pas de fallback - laisser l'erreur remonter avec plus d'informations
+      throw new Error(`Format de réponse inattendu: ${JSON.stringify(response)}`);
+    } catch (error) {
+      // Améliorer la gestion d'erreur pour éviter les erreurs de propriétés undefined
+      if (error && typeof error === 'object' && 'response' in error) {
+        const axiosError = error as any;
+        if (axiosError.response && axiosError.response.status) {
+          throw new Error(`Erreur API ${axiosError.response.status}: ${axiosError.response.statusText || 'Erreur inconnue'}`);
+        }
+      }
+      
+      if (error instanceof Error) {
+        throw error;
+      }
+      
+      throw new Error(`Erreur lors du chargement des modèles: ${String(error)}`);
     }
-
-    // Pas de fallback - laisser l'erreur remonter
-    throw new Error(`Format de réponse inattendu: ${JSON.stringify(response.data)}`);
   }
 
 

@@ -65,6 +65,8 @@
   // Fonction pour charger les modèles disponibles
   async function loadAvailableModels(): Promise<void> {
     loadingModels = true;
+    error = null; // Reset error state
+    
     try {
       availableModels = await bedrockService.getAvailableModels();
       organizedModels =
@@ -74,15 +76,70 @@
       if (!selectedModel && availableModels.length > 0) {
         selectedModel = bedrockService.findDefaultModel(availableModels);
       }
+      
+      logger.debug("Modèles chargés avec succès", {
+        modelsCount: availableModels.length,
+        selectedModel: selectedModel?.name
+      });
     } catch (err) {
       logger.error(
-        $t("states.erreurCritiqueImpossibleDeChargerLesModeles"),
+        "Erreur critique: impossible de charger les modèles",
         err,
       );
-      // Pas de fallback - laisser l'erreur visible
-      error = `Impossible de charger les modèles: ${err instanceof Error ? err.message : $t("common.messages.unknownError")}`;
-      availableModels = [];
-      organizedModels = {};
+      
+      // Améliorer le message d'erreur
+      let errorMessage = "Impossible de charger les modèles";
+      
+      if (err instanceof Error) {
+        errorMessage += `: ${err.message}`;
+      } else if (typeof err === 'string') {
+        errorMessage += `: ${err}`;
+      } else if (err && typeof err === 'object') {
+        // Gérer les erreurs d'API avec plus de détails
+        const apiError = err as any;
+        if (apiError.statusCode) {
+          errorMessage += `: Erreur ${apiError.statusCode}`;
+        }
+        if (apiError.message) {
+          errorMessage += ` - ${apiError.message}`;
+        }
+      } else {
+        errorMessage += ": Erreur inconnue";
+      }
+      
+      error = errorMessage;
+      
+      // Fournir des modèles de fallback pour permettre à l'utilisateur de continuer
+      availableModels = [
+        {
+          id: 'anthropic.claude-3-5-sonnet-20241022-v2:0',
+          name: 'Claude 3.5 Sonnet',
+          provider: 'Anthropic',
+          description: 'Modèle équilibré pour la génération de texte',
+          maxTokens: 200000,
+          supportsStreaming: true
+        },
+        {
+          id: 'anthropic.claude-3-haiku-20240307-v1:0',
+          name: 'Claude 3 Haiku',
+          provider: 'Anthropic',
+          description: 'Modèle rapide et efficace',
+          maxTokens: 200000,
+          supportsStreaming: true
+        }
+      ];
+      
+      organizedModels = bedrockService.organizeModelsByProvider(availableModels);
+      
+      // Sélectionner le premier modèle comme fallback
+      if (!selectedModel && availableModels.length > 0) {
+        selectedModel = availableModels[0];
+      }
+      
+      logger.info("Modèles de fallback chargés", {
+        modelsCount: availableModels.length,
+        selectedModel: selectedModel?.name
+      });
     } finally {
       loadingModels = false;
     }
@@ -745,13 +802,20 @@
 
   // Charger les narratives au montage du composant
   onMount(() => {
-    logger.debug($t("domains.montageDuComposantNarrativeblock"), {
+    logger.debug("Montage du composant NarrativeBlock", {
       sourceType,
       sourceId,
+      sourceName
     });
 
-    loadNarratives();
-    loadAvailableModels();
+    // Charger les narratives et modèles en parallèle
+    Promise.all([
+      loadNarratives(),
+      loadAvailableModels()
+    ]).catch(err => {
+      logger.error("Erreur lors du chargement initial", err);
+      error = `Erreur lors du chargement: ${err instanceof Error ? err.message : 'Erreur inconnue'}`;
+    });
 
     // Ajouter l'écouteur d'événements clavier
     window.addEventListener("keydown", handleKeydown);
@@ -896,13 +960,19 @@
   </div>
 
   {#if error}
-    <div class="alert alert-error mb-4">
+    <div class="alert alert-warning mb-4">
       <Icon
-        name="x-circle"
+        name="exclamation-triangle"
         size="lg"
         className="stroke-current shrink-0 h-6 w-6"
       />
-      <span>{error}</span>
+      <div>
+        <h4 class="font-bold">Attention</h4>
+        <p class="text-sm">{error}</p>
+        {#if availableModels.length > 0}
+          <p class="text-xs mt-1 opacity-70">Des modèles de fallback ont été chargés. Vous pouvez continuer à utiliser la génération de narratives.</p>
+        {/if}
+      </div>
     </div>
   {/if}
 
