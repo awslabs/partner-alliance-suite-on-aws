@@ -27,6 +27,13 @@ export class CleanupStack extends cdk.Stack {
       encryption: sqs.QueueEncryption.SQS_MANAGED,
     });
 
+    // Log Group pour la Lambda (remplace logRetention deprecated)
+    const logGroup = new logs.LogGroup(this, 'CleanupLogGroup', {
+      logGroupName: `/aws/lambda/frontend-cleanup`,
+      retention: logs.RetentionDays.ONE_MONTH,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+    });
+
     // Lambda pour nettoyer les anciennes versions du frontend
     this.cleanupFunction = new lambda.Function(this, 'CleanupFunction', {
       runtime: lambda.Runtime.NODEJS_18_X,
@@ -42,7 +49,7 @@ export class CleanupStack extends cdk.Stack {
       deadLetterQueue,
       deadLetterQueueEnabled: true,
       retryAttempts: 2,
-      logRetention: logs.RetentionDays.ONE_MONTH,
+      logGroup, // Utilise le LogGroup au lieu de logRetention
     });
 
     // Permissions S3 complètes pour le nettoyage

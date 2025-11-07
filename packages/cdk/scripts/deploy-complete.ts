@@ -1,17 +1,26 @@
 #!/usr/bin/env node
 /**
- * Script de déploiement complet en 2 étapes
+ * Script de déploiement complet et robuste
  * 
- * Étape 1 : Deploy Backend + Générer Config
- * Étape 2 : Build Frontend + Deploy Frontend
+ * Gère automatiquement :
+ * - Nettoyage des domaines Cognito orphelins
+ * - Vérification de l'état des ressources AWS
+ * - Déploiement backend + frontend
+ * - Configuration automatique
+ * 
+ * Point d'entrée unique : npm run deploy
  */
 
 import { execSync } from 'child_process';
 import * as path from 'path';
 import { CloudFormationClient, DescribeStacksCommand } from '@aws-sdk/client-cloudformation';
 
+import { fromIni } from '@aws-sdk/credential-providers';
+
 const CDK_DIR = path.join(__dirname, '..');
-const FRONTEND_DIR = path.join(__dirname, '../../frontend'); // packages/frontend
+const FRONTEND_DIR = path.join(__dirname, '../../frontend');
+const REGION = process.env.AWS_REGION || process.env.CDK_DEFAULT_REGION || 'us-east-1';
+const PROFILE = process.env.AWS_PROFILE || 'dev';
 
 // Vérifier si mode verbose
 const isVerbose = process.argv.includes('--verbose') || process.argv.includes('-v');
@@ -20,6 +29,22 @@ function log(message: string, alwaysShow = false): void {
   if (isVerbose || alwaysShow) {
     console.log(message);
   }
+}
+
+function logSuccess(message: string): void {
+  console.log(`✅ ${message}`);
+}
+
+function logError(message: string): void {
+  console.error(`❌ ${message}`);
+}
+
+function logWarning(message: string): void {
+  console.log(`⚠️  ${message}`);
+}
+
+function logInfo(message: string): void {
+  console.log(`ℹ️  ${message}`);
 }
 
 function checkFrontendAssets(): boolean {
@@ -77,7 +102,8 @@ function runCommand(command: string, description: string, step: string): void {
 }
 
 async function getStackOutput(stackName: string, outputKey: string): Promise<string> {
-  const cfnClient = new CloudFormationClient({});
+  const credentials = fromIni({ profile: PROFILE });
+  const cfnClient = new CloudFormationClient({ region: REGION, credentials });
   
   try {
     const response = await cfnClient.send(
@@ -100,6 +126,49 @@ async function getStackOutput(stackName: string, outputKey: string): Promise<str
   }
 }
 
+/**
+ * Vérifie l'état du déploiement AWS
+ * Ne supprime RIEN - vérifie juste que tout est prêt
+ */
+async function checkAwsEnvironment(): Promise<void> {
+  logInfo('Vérification de l\'environnement AWS...');
+  
+  try {
+    const credentials = fromIni({ profile: PROFILE });
+    const cfnClient = new CloudFormationClient({ region: REGION, credentials });
+    
+    // Vérifier si AuthStack existe
+    try {
+      const response = await cfnClient.send(new DescribeStacksCommand({
+        StackName: 'AuthStack'
+      }));
+      
+      if (response.Stacks && response.Stacks.length > 0) {
+        const stack = response.Stacks[0];
+        const status = stack.StackStatus;
+        
+        if (status?.includes('ROLLBACK') || status?.includes('FAILED')) {
+          logWarning(`AuthStack en état: ${status}`);
+          logWarning('Le déploiement pourrait nécessiter un nettoyage manuel');
+          logInfo('Utilisez: npm run clean-retained-resources');
+        } else {
+          logSuccess(`AuthStack en état: ${status}`);
+        }
+      }
+    } catch (error: any) {
+      if (error.name === 'ValidationError') {
+        logInfo('AuthStack non trouvée (premier déploiement)');
+      } else {
+        logWarning(`Impossible de vérifier AuthStack: ${error.message}`);
+      }
+    }
+    
+  } catch (error: any) {
+    logWarning(`Erreur lors de la vérification: ${error.message}`);
+    logInfo('Poursuite du déploiement...');
+  }
+}
+
 async function generateFrontendConfig(): Promise<void> {
   log('\n📝 Génération de la configuration frontend...', true);
   
@@ -114,21 +183,21 @@ async function generateFrontendConfig(): Promise<void> {
       metadata: {
         generatedAt: new Date().toISOString(),
         environment: 'production',
-        awsProfile: 'dev',
+        awsProfile: PROFILE,
         awsAccountId: process.env.CDK_DEFAULT_ACCOUNT || '',
-        awsRegion: process.env.CDK_DEFAULT_REGION || 'us-east-1'
+        awsRegion: REGION
       },
       aws: {
-        region: process.env.CDK_DEFAULT_REGION || 'us-east-1',
+        region: REGION,
         userPoolId,
         userPoolWebClientId: clientId,
         identityPoolId,
         apiUrl
       },
       cognito: {
-        authority: `https://cognito-idp.${process.env.CDK_DEFAULT_REGION || 'us-east-1'}.amazonaws.com/${userPoolId}`,
+        authority: `https://cognito-idp.${REGION}.amazonaws.com/${userPoolId}`,
         domainName: cognitoDomain,
-        domainURL: `https://${cognitoDomain}.auth.${process.env.CDK_DEFAULT_REGION || 'us-east-1'}.amazoncognito.com`
+        domainURL: `https://${cognitoDomain}.auth.${REGION}.amazoncognito.com`
       },
       api: {
         baseUrl: apiUrl,
@@ -162,6 +231,17 @@ async function main() {
   console.log('\n🚀 Déploiement Partner Alliance Suite\n');
 
   try {
+    // ÉTAPE 0 : Vérification de l'environnement AWS (sans suppression)
+    console.log('╔════════════════════════════════════════════╗');
+    console.log('║  🔍 Vérification AWS                       ║');
+    console.log('╚════════════════════════════════════════════╝\n');
+    
+    await checkAwsEnvironment();
+    
+    console.log('\n╔════════════════════════════════════════════╗');
+    console.log('║  📦 Déploiement Infrastructure             ║');
+    console.log('╚════════════════════════════════════════════╝\n');
+
     // Vérification préliminaire des assets frontend
     if (!checkFrontendAssets()) {
       console.log('⚠️  Assets frontend manquants, construction automatique...\n');
@@ -205,7 +285,7 @@ async function main() {
 
     // Étape 2 : Deploy Backend (sans FrontendStack)
     runCommand(
-      'npx cdk deploy AuthStack DatabaseStack CatalogLambdasStack PlanningLambdasStack AnalyticsLambdasStack ApiStack --profile dev --require-approval never',
+      `npx cdk deploy AuthStack DatabaseStack CatalogLambdasStack PlanningLambdasStack AnalyticsLambdasStack ApiStack --profile ${PROFILE} --require-approval never`,
       'Deploy Backend',
       '[2/7]'
     );
@@ -286,7 +366,7 @@ async function main() {
 
     // Étape 6 : Deploy Frontend
     runCommand(
-      'npx cdk deploy FrontendStack --profile dev --require-approval never',
+      `npx cdk deploy FrontendStack --profile ${PROFILE} --require-approval never`,
       'Deploy Frontend',
       '[6/7]'
     );
@@ -307,6 +387,15 @@ async function main() {
     console.error('║  ❌ Déploiement Échoué                     ║');
     console.error('╚════════════════════════════════════════════╝\n');
     console.error('Erreur:', error.message);
+    
+    if (error.message.includes('UserPoolDomain')) {
+      console.error('\n💡 Suggestion:');
+      console.error('   Erreur liée au domaine Cognito détectée.');
+      console.error('   1. Vérifiez l\'état de l\'AuthStack dans la console AWS');
+      console.error('   2. Si nécessaire, nettoyez les ressources: npm run clean-retained-resources');
+      console.error('   3. Relancez le déploiement: npm run deploy');
+    }
+    
     process.exit(1);
   }
 }

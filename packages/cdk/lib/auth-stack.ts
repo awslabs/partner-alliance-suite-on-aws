@@ -56,13 +56,15 @@ export class AuthStack extends cdk.Stack {
     cdk.Tags.of(this.userPool).add('Environment', 'production');
 
     // Génération d'un nom de domaine unique et stable
-    // Utilise les initiales du projet (APAS) + environment + account ID
+    // Utilise les initiales du projet (APAS) + account ID uniquement
     // Note: AWS interdit l'utilisation du mot "aws" dans les préfixes de domaine
-    const environment = process.env.NODE_ENV || 'dev';
+    // IMPORTANT: Le domainPrefix doit rester CONSTANT pour éviter les erreurs de remplacement
     const accountSuffix = this.account.slice(-8); // 8 derniers chiffres de l'account ID
-    const domainPrefix = `apas-${environment}-${accountSuffix}`.toLowerCase().replace(/[^a-z0-9-]/g, '-');
+    const domainPrefix = `apas-${accountSuffix}`.toLowerCase().replace(/[^a-z0-9-]/g, '-');
 
     // Domaine Cognito pour l'authentification OIDC
+    // ATTENTION: Le UserPoolDomain ne peut pas être remplacé facilement par CloudFormation
+    // Si le domainPrefix change, il faut supprimer manuellement l'ancien domaine avant le déploiement
     this.userPoolDomain = new cognito.UserPoolDomain(this, 'UserPoolDomain', {
       userPool: this.userPool,
       cognitoDomain: {
