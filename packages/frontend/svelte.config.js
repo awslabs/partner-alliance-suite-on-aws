@@ -13,7 +13,7 @@ const config = {
 			pages: 'build',
 			assets: 'build',
 			fallback: 'index.html',
-			precompress: false,
+			precompress: true, // Enable gzip/brotli precompression
 			strict: false // Permet les URLs propres sans hash dans l'URL
 		}),
 		paths: {

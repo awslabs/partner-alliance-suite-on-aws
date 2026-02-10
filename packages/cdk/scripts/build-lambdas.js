@@ -13,16 +13,25 @@ async function buildLambdas() {
     }
     fs.mkdirSync(outDir, { recursive: true });
 
-    // Trouver tous les handlers Lambda
+    // Trouver tous les handlers Lambda (excluding index.ts barrel exports)
     const handlerPatterns = [
         'src/domains/*/handler.ts',
         'src/domains/*/handlers/*.ts',
         'src/shared/cleanup/*-handler.ts'
     ];
+    
+    // Patterns to exclude (barrel exports that duplicate code)
+    const excludePatterns = [
+        '**/index.ts',
+        '**/handlers/index.ts'
+    ];
 
     const handlerFiles = [];
     for (const pattern of handlerPatterns) {
-        const files = glob.sync(pattern, { cwd: path.join(__dirname, '..') });
+        const files = glob.sync(pattern, { 
+            cwd: path.join(__dirname, '..'),
+            ignore: excludePatterns  // Exclude barrel exports
+        });
         handlerFiles.push(...files);
     }
 
@@ -35,7 +44,7 @@ async function buildLambdas() {
         target: 'node18',
         format: 'cjs',
         bundle: true,
-        minify: false, // Garder lisible pour le debug
+        minify: true, // Minify for production (saves 20-30% bundle size)
         sourcemap: false,
         external: [
             // AWS SDK v3 est disponible dans l'environnement Lambda

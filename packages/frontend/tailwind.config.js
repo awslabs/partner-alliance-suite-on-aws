@@ -34,13 +34,13 @@ export default {
     require('@tailwindcss/typography'), // Pour le rendu Markdown
   ],
   daisyui: {
-    themes: ["light", "dark", "cupcake"],
-    darkTheme: "dark",
+    themes: ["light"], // Single theme for smaller CSS bundle (saves ~80KB)
+    darkTheme: "light",
     base: true,
     styled: true,
     utils: true,
     prefix: "",
-    logs: true,
+    logs: false, // Disable logs in production
     themeRoot: ":root",
   },
 }
