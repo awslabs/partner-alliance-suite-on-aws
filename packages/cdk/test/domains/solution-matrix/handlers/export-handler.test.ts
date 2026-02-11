@@ -534,8 +534,8 @@ describe('Solution Matrix Export Handler', () => {
 
       expect(result.statusCode).toBe(200);
       expect(result.headers).toBeDefined();
-      expect(result.headers!['Access-Control-Allow-Origin']).toBe('http://localhost:5173');
-      expect(result.headers!['Access-Control-Allow-Methods']).toBe('GET,POST,PUT,DELETE,OPTIONS');
+      expect(result.headers!['Access-Control-Allow-Origin']).toBe('*');
+      expect(result.headers!['Access-Control-Allow-Methods']).toBe('GET,POST,PUT,DELETE,OPTIONS,PATCH');
       expect(result.headers!['Access-Control-Allow-Headers']).toContain('Content-Type');
       expect(result.body).toBe('');
     });

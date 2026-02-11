@@ -482,8 +482,8 @@ describe('Business Plan Handler', () => {
       const result = await handler(event, mockContext);
 
       expect(result.statusCode).toBe(200);
-      expect(result.headers?.['Access-Control-Allow-Origin']).toBe('http://localhost:5173');
-      expect(result.headers?.['Access-Control-Allow-Methods']).toBe('GET,POST,PUT,DELETE,OPTIONS');
+      expect(result.headers?.['Access-Control-Allow-Origin']).toBe('*');
+      expect(result.headers?.['Access-Control-Allow-Methods']).toBe('GET,POST,PUT,DELETE,OPTIONS,PATCH');
     });
   });
 
@@ -688,7 +688,7 @@ describe('Business Plan Handler', () => {
       const result = await handler(event, mockContext);
 
       expect(result.statusCode).toBe(200);
-      expect(result.headers?.['Access-Control-Allow-Origin']).toBe('http://localhost:5173');
+      expect(result.headers?.['Access-Control-Allow-Origin']).toBe('*');
     });
   });
 

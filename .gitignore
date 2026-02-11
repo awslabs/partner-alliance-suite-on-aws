@@ -20,6 +20,10 @@ coverage/
 packages/cdk/coverage/
 packages/frontend/coverage/
 
+# Test reports (generated)
+reports/
+packages/cdk/reports/
+
 # Temporary files
 test-*.ps1
 test-*.html

@@ -836,8 +836,9 @@ describe('SourceDataService - Comprehensive Tests', () => {
     it('should retrieve business plan data with SWOT analysis', async () => {
       mockSend
         .mockResolvedValueOnce({ Item: mockBusinessPlanData })  // getBasicSourceData
-        .mockResolvedValueOnce({ Item: mockBusinessPlanData })  // getRoadmapData
-        .mockResolvedValueOnce({ Item: mockSwotData });         // getSwotAnalysis
+        .mockResolvedValueOnce({ Item: null })                  // getBusinessPlanRoadmap - solutionMatrix lookup
+        .mockResolvedValueOnce({ Item: null })                  // getBusinessPlanRoadmap - cvp lookup
+        .mockResolvedValueOnce({ Items: mockSwotData.items });  // getSwotAnalysis (QueryCommand returns Items array)
 
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-789');
 
@@ -854,8 +855,9 @@ describe('SourceDataService - Comprehensive Tests', () => {
     it('should handle business plan without SWOT analysis', async () => {
       mockSend
         .mockResolvedValueOnce({ Item: mockBusinessPlanData })  // getBasicSourceData
-        .mockResolvedValueOnce({ Item: mockBusinessPlanData })  // getRoadmapData
-        .mockResolvedValueOnce({ Item: null });                 // getSwotAnalysis - not found
+        .mockResolvedValueOnce({ Item: null })                  // getBusinessPlanRoadmap - solutionMatrix lookup
+        .mockResolvedValueOnce({ Item: null })                  // getBusinessPlanRoadmap - cvp lookup
+        .mockResolvedValueOnce({ Items: [] });                  // getSwotAnalysis - no items found
 
       const result = await service.getSourceData(SourceType.BUSINESS_PLAN, 'bp-789');
 
