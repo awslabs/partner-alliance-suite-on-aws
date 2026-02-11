@@ -41,6 +41,10 @@ describe('download.utils', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockCreateObjectURL.mockReturnValue('blob:mock-url');
+    // Reset mockAppendChild to default behavior (return the appended element)
+    // This is needed because vi.clearAllMocks() in vitest v4 does not reset
+    // implementations set via mockImplementation()
+    mockAppendChild.mockImplementation((el: any) => el);
   });
 
   afterEach(() => {

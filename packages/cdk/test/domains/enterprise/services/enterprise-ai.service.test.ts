@@ -17,7 +17,7 @@ let lastInvokeModelCommand: any = null;
 
 vi.mock('@aws-sdk/client-bedrock-runtime', () => ({
   BedrockRuntimeClient: vi.fn(),
-  InvokeModelCommand: vi.fn((input) => {
+  InvokeModelCommand: vi.fn(function(input) {
     lastInvokeModelCommand = input;
     return { input };
   })
@@ -46,9 +46,9 @@ describe('EnterpriseAIService', () => {
 
   beforeEach(() => {
     mockSend = vi.fn();
-    vi.mocked(BedrockRuntimeClient).mockImplementation(() => ({
+    vi.mocked(BedrockRuntimeClient).mockImplementation(function() { return {
       send: mockSend
-    } as any));
+    } as any; });
 
     service = new EnterpriseAIService();
   });

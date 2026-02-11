@@ -84,9 +84,9 @@ vi.mock('../../../src/shared/services/completion-calculator.service', () => ({
 
 // Mock SwotPptxService
 vi.mock('../../../src/domains/business-plan/services/swot-pptx.service', () => ({
-    SwotPptxService: vi.fn().mockImplementation(() => ({
+    SwotPptxService: vi.fn().mockImplementation(function() { return {
         generatePptx: mockGeneratePptx,
-    })),
+    }; }),
 }));
 
 // Import du handler après les mocks

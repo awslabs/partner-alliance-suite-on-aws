@@ -17,9 +17,9 @@ describe('SWOT Export Handler', () => {
     
     // Setup mock for SwotPptxService
     mockGeneratePptx = vi.fn();
-    MockSwotPptxService.mockImplementation(() => ({
+    MockSwotPptxService.mockImplementation(function() { return {
       generatePptx: mockGeneratePptx
-    } as any));
+    } as any; });
 
     // Base event structure
     mockEvent = {

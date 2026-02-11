@@ -33,7 +33,7 @@ vi.mock('@aws-sdk/lib-dynamodb', async () => {
 
 // Mock SwotPptxService class
 vi.mock('../../../src/domains/business-plan/services/swot-pptx.service', () => ({
-  SwotPptxService: vi.fn().mockImplementation(() => mockSwotPptxService)
+  SwotPptxService: vi.fn().mockImplementation(function() { return mockSwotPptxService; })
 }));
 
 // Mock JSZip for the new SWOT PPTX service

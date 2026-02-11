@@ -269,6 +269,7 @@ For more information about the Enterprise AI Analytics Platform:
       sourceName: 'Test CVP'
     });
     vi.mocked(narrativeService.downloadDocx).mockResolvedValue(undefined);
+    vi.mocked(narrativeService.deleteNarrative).mockResolvedValue(undefined);
   });
 
   afterEach(() => {

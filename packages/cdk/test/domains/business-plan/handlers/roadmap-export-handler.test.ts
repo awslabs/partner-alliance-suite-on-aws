@@ -9,7 +9,7 @@ vi.mock('../../../../src/domains/business-plan/services/roadmap-pptx.service');
 const mockRoadmapPptxService = {
   generatePptx: vi.fn()
 };
-(RoadmapPptxService as jest.Mock).mockImplementation(() => mockRoadmapPptxService);
+(RoadmapPptxService as jest.Mock).mockImplementation(function() { return mockRoadmapPptxService; });
 
 // Mock des variables d'environnement
 process.env.BUSINESS_PLANS_TABLE_NAME = 'test-business-plans-table';
@@ -22,7 +22,7 @@ describe('Roadmap Export Handler', () => {
     vi.clearAllMocks();
     
     // Reset the service mock implementation
-    (RoadmapPptxService as jest.Mock).mockImplementation(() => mockRoadmapPptxService);
+    (RoadmapPptxService as jest.Mock).mockImplementation(function() { return mockRoadmapPptxService; });
     
     mockContext = {
       awsRequestId: 'test-request-id',
@@ -362,7 +362,7 @@ describe('Roadmap Export Handler', () => {
       };
 
       // Mock constructor to throw error
-      (RoadmapPptxService as jest.Mock).mockImplementation(() => {
+      (RoadmapPptxService as jest.Mock).mockImplementation(function() {
         throw new Error('Service initialization failed');
       });
       

@@ -7,9 +7,9 @@ import { ExportRequest, MatrixExportData, RoadmapExportData } from '../../../../
 
 const mockGeneratePptx = vi.fn();
 vi.mock('../../../../src/domains/solution-matrix/services/matrix-pptx.service', () => ({
-  MatrixPptxService: vi.fn().mockImplementation(() => ({
+  MatrixPptxService: vi.fn().mockImplementation(function() { return {
     generatePptx: mockGeneratePptx
-  }))
+  }; })
 }));
 
 // Mock context pour les tests

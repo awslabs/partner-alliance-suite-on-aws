@@ -16,12 +16,12 @@ describe('BedrockService', () => {
 
     // Mock the send method
     mockSend = vi.fn();
-    (BedrockRuntimeClient as any).mockImplementation(() => ({
-      send: mockSend
-    }));
-    (BedrockClient as any).mockImplementation(() => ({
-      send: mockSend
-    }));
+    (BedrockRuntimeClient as any).mockImplementation(function() {
+      return { send: mockSend };
+    });
+    (BedrockClient as any).mockImplementation(function() {
+      return { send: mockSend };
+    });
 
     service = new BedrockService();
   });

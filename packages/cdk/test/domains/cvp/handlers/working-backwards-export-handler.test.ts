@@ -8,9 +8,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../../src/domains/cvp/services/working-backwards-pptx.service', () => {
   return {
-    WorkingBackwardsPptxService: vi.fn().mockImplementation(() => ({
+    WorkingBackwardsPptxService: vi.fn().mockImplementation(function() { return {
       generatePptx: vi.fn().mockResolvedValue(Buffer.from('fake-pptx-content'))
-    }))
+    }; })
   };
 });
 

@@ -23,10 +23,7 @@ export default defineConfig({
       reporter: ['text', 'json', 'html', 'lcov'],
       reportsDirectory: './coverage',
       
-      // ✅ CRUCIAL : Couvre TOUS les fichiers même non importés par les tests
-      all: true,
-      
-      // Fichiers à inclure dans la couverture
+      // Fichiers à inclure dans la couverture (replaces removed `all: true` in vitest v4)
       include: ['src/**/*.ts', 'lib/**/*.ts'],
       
       // Fichiers à exclure
@@ -64,9 +61,6 @@ export default defineConfig({
       // ✅ Continue même si les tests échouent
       skipFull: false,
       
-      // ✅ Ignore les erreurs de couverture
-      ignoreEmptyLines: true,
-      
       // ✅ FORCE la génération du coverage même avec échecs
       reportOnFailure: true,
       
@@ -89,7 +83,6 @@ export default defineConfig({
     
     // Nombre de workers (parallélisation)
     maxWorkers: 4,
-    minWorkers: 1,
     
     // Isolation des tests
     isolate: true,
