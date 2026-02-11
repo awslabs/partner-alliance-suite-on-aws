@@ -17,7 +17,7 @@ const mockCVPServiceInstance = vi.hoisted(() => ({
 }));
 
 vi.mock('../../../../src/domains/cvp/services/cvp.service', () => ({
-  CVPService: vi.fn().mockImplementation(() => mockCVPServiceInstance)
+  CVPService: function () { return mockCVPServiceInstance; }
 }));
 
 // Import du handler après les mocks

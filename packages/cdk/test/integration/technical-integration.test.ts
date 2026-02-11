@@ -1,8 +1,9 @@
 import { AWSTestHelper } from '../utils/aws-test-helper';
 import { beforeAll, describe, expect, it, test } from 'vitest';
 
+const RUN_INTEGRATION = !!process.env.RUN_INTEGRATION_TESTS;
 
-describe('Tests d\'intégration technique - Infrastructure AWS', () => {
+describe.skipIf(!RUN_INTEGRATION)('Tests d\'intégration technique - Infrastructure AWS', () => {
   let testHelper: AWSTestHelper;
   const testConfig = {
     region: 'us-east-1',

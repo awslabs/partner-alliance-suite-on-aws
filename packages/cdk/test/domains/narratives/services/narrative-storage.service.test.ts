@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
 const mockSend = vi.fn();
 
 vi.mock('@aws-sdk/client-dynamodb', () => ({
-  DynamoDBClient: vi.fn(() => ({}))
+  DynamoDBClient: vi.fn().mockImplementation(function () { return {}; })
 }));
 
 vi.mock('@aws-sdk/lib-dynamodb', () => {
@@ -17,10 +17,10 @@ vi.mock('@aws-sdk/lib-dynamodb', () => {
         send: vi.fn()
       }))
     },
-    PutCommand: vi.fn((params) => ({ name: 'PutCommand', params })),
-    GetCommand: vi.fn((params) => ({ name: 'GetCommand', params })),
-    QueryCommand: vi.fn((params) => ({ name: 'QueryCommand', params })),
-    DeleteCommand: vi.fn((params) => ({ name: 'DeleteCommand', params }))
+    PutCommand: vi.fn().mockImplementation(function (params: any) { return { name: 'PutCommand', params }; }),
+    GetCommand: vi.fn().mockImplementation(function (params: any) { return { name: 'GetCommand', params }; }),
+    QueryCommand: vi.fn().mockImplementation(function (params: any) { return { name: 'QueryCommand', params }; }),
+    DeleteCommand: vi.fn().mockImplementation(function (params: any) { return { name: 'DeleteCommand', params }; })
   };
 });
 

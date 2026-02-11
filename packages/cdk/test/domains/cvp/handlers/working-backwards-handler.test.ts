@@ -21,7 +21,7 @@ const { mockServiceInstance } = vi.hoisted(() => ({
 
 // Mock the WorkingBackwardsService
 vi.mock('../../../../src/domains/cvp/services/working-backwards.service', () => ({
-  WorkingBackwardsService: vi.fn().mockImplementation(() => mockServiceInstance)
+  WorkingBackwardsService: vi.fn().mockImplementation(function() { return mockServiceInstance; })
 }));
 
 import { 
