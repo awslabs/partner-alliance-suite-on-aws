@@ -16,6 +16,7 @@ async function buildLambdas() {
     // Trouver tous les handlers Lambda (excluding index.ts barrel exports)
     const handlerPatterns = [
         'src/domains/*/handler.ts',
+        'src/domains/*/handler-*.ts',
         'src/domains/*/handlers/*.ts',
         'src/shared/cleanup/*-handler.ts'
     ];

@@ -31,6 +31,7 @@ export class PlanningLambdasStack extends cdk.Stack {
         'bedrock:InvokeModel',
         'bedrock:InvokeModelWithResponseStream',
         'bedrock:ListFoundationModels',
+        'bedrock:GetFoundationModelAvailability',
         'bedrock:GetInferenceProfile',
         'bedrock:ListInferenceProfiles',
       ],
@@ -39,6 +40,17 @@ export class PlanningLambdasStack extends cdk.Stack {
         `arn:aws:bedrock:${this.region}:${this.account}:inference-profile/*`,
         '*',
       ],
+    });
+
+    // Politique AWS Marketplace pour l'auto-souscription aux modèles Bedrock tiers
+    const marketplacePolicy = new iam.PolicyStatement({
+      effect: iam.Effect.ALLOW,
+      actions: [
+        'aws-marketplace:Subscribe',
+        'aws-marketplace:Unsubscribe',
+        'aws-marketplace:ViewSubscriptions',
+      ],
+      resources: ['*'],
     });
 
     // Business Plans Lambda
@@ -127,5 +139,6 @@ export class PlanningLambdasStack extends cdk.Stack {
     props.tables.businessPlans.grantReadWriteData(this.narrativesFunction);
     props.tables.swot.grantReadWriteData(this.narrativesFunction);
     this.narrativesFunction.addToRolePolicy(bedrockPolicy);
+    this.narrativesFunction.addToRolePolicy(marketplacePolicy);
   }
 }

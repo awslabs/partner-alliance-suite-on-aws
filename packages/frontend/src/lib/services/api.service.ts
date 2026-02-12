@@ -139,7 +139,7 @@ export class ApiService {
         const originalRequest = error.config;
 
         // Gestion de l'expiration du token (401)
-        if (error?.response.status === 401 && !originalRequest._retry) {
+        if (error?.response?.status === 401 && !originalRequest._retry) {
           originalRequest._retry = true;
           logger.warn('Erreur 401: Token invalide ou expiré');
 

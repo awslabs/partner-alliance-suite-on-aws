@@ -30,6 +30,7 @@ export class CatalogLambdasStack extends cdk.Stack {
         'bedrock:InvokeModel',
         'bedrock:InvokeModelWithResponseStream',
         'bedrock:ListFoundationModels',
+        'bedrock:GetFoundationModelAvailability',
         'bedrock:GetInferenceProfile',
         'bedrock:ListInferenceProfiles',
       ],
@@ -38,6 +39,17 @@ export class CatalogLambdasStack extends cdk.Stack {
         `arn:aws:bedrock:${this.region}:${this.account}:inference-profile/*`,
         '*',
       ],
+    });
+
+    // Politique AWS Marketplace pour l'auto-souscription aux modèles Bedrock tiers
+    const marketplacePolicy = new iam.PolicyStatement({
+      effect: iam.Effect.ALLOW,
+      actions: [
+        'aws-marketplace:Subscribe',
+        'aws-marketplace:Unsubscribe',
+        'aws-marketplace:ViewSubscriptions',
+      ],
+      resources: ['*'],
     });
 
     // Customer References Lambda
@@ -110,5 +122,6 @@ export class CatalogLambdasStack extends cdk.Stack {
 
     props.tables.enterprise.grantReadWriteData(this.enterpriseFunction);
     this.enterpriseFunction.addToRolePolicy(bedrockPolicy);
+    this.enterpriseFunction.addToRolePolicy(marketplacePolicy);
   }
 }
