@@ -105,7 +105,7 @@ describe.skipIf(!RUN_INTEGRATION)('Tests d\'intégration technique - Infrastruct
     beforeAll(async () => {
       const outputs = await testHelper.getStackOutputs();
       apiUrl = outputs.apiUrl || '';
-    });
+    }, 30000);
 
     test('devrait supporter CORS (OPTIONS)', async () => {
       if (!apiUrl) {

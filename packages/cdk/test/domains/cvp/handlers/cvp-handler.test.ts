@@ -16,9 +16,13 @@ const mockCVPServiceInstance = vi.hoisted(() => ({
   getCVPStats: vi.fn()
 }));
 
-vi.mock('../../../../src/domains/cvp/services/cvp.service', () => ({
-  CVPService: function () { return mockCVPServiceInstance; }
-}));
+vi.mock('../../../../src/domains/cvp/services/cvp.service', () => {
+  const MockCVPService = vi.fn().mockImplementation(function(this: any) {
+    Object.assign(this, mockCVPServiceInstance);
+    return this;
+  });
+  return { CVPService: MockCVPService };
+});
 
 // Import du handler après les mocks
 import { handler } from '../../../../src/domains/cvp/handlers/cvp-handler';
@@ -662,6 +666,54 @@ describe('CVP Handler - Simple Tests', () => {
       // Error is logged in handleGetCVP, not main handler
       expect(consoleSpy).toHaveBeenCalledWith('❌ Erreur récupération CVP:', testError);
       
+      consoleSpy.mockRestore();
+    });
+
+    it('should reach main catch block with Error when httpMethod getter throws', async () => {
+      // Force an error before any sub-handler is reached by using a proxy
+      // that throws on httpMethod access
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation();
+      const trapError = new Error('Proxy trap error');
+      const badEvent = new Proxy({} as APIGatewayProxyEvent, {
+        get(_target, prop) {
+          if (prop === 'httpMethod') {
+            throw trapError;
+          }
+          return undefined;
+        }
+      });
+
+      const result = await handler(badEvent);
+
+      expect(result.statusCode).toBe(500);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error.code).toBe('INTERNAL_ERROR');
+      expect(body.error.message).toBe('Proxy trap error');
+      expect(consoleSpy).toHaveBeenCalledWith('❌ Erreur dans CVP handler:', trapError);
+
+      consoleSpy.mockRestore();
+    });
+
+    it('should reach main catch block with non-Error when httpMethod getter throws string', async () => {
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation();
+      const badEvent = new Proxy({} as APIGatewayProxyEvent, {
+        get(_target, prop) {
+          if (prop === 'httpMethod') {
+            throw 'string error in main handler';
+          }
+          return undefined;
+        }
+      });
+
+      const result = await handler(badEvent);
+
+      expect(result.statusCode).toBe(500);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error.code).toBe('INTERNAL_ERROR');
+      expect(body.error.message).toBe('Erreur inconnue');
+
       consoleSpy.mockRestore();
     });
   });

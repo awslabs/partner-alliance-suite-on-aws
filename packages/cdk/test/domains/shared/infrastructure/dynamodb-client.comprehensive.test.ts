@@ -5,9 +5,12 @@ import { beforeEach, describe, expect, it, test, vi } from 'vitest';
 
 const mockSend = vi.fn();
 
-vi.mock('@aws-sdk/client-dynamodb', () => ({
-  DynamoDBClient: vi.fn(function () { return {}; })
-}));
+vi.mock('@aws-sdk/client-dynamodb', () => {
+  const MockDynamoDBClient = vi.fn().mockImplementation(function(this: any) {
+    return this;
+  });
+  return { DynamoDBClient: MockDynamoDBClient };
+});
 
 vi.mock('@aws-sdk/lib-dynamodb', () => {
   return {
@@ -16,12 +19,12 @@ vi.mock('@aws-sdk/lib-dynamodb', () => {
         send: vi.fn()
       }))
     },
-    GetCommand: vi.fn(function (params: any) { return { name: 'GetCommand', params }; }),
-    PutCommand: vi.fn(function (params: any) { return { name: 'PutCommand', params }; }),
-    UpdateCommand: vi.fn(function (params: any) { return { name: 'UpdateCommand', params }; }),
-    DeleteCommand: vi.fn(function (params: any) { return { name: 'DeleteCommand', params }; }),
-    ScanCommand: vi.fn(function (params: any) { return { name: 'ScanCommand', params }; }),
-    QueryCommand: vi.fn(function (params: any) { return { name: 'QueryCommand', params }; })
+    GetCommand: vi.fn().mockImplementation(function(params: any) { return { name: 'GetCommand', params }; }),
+    PutCommand: vi.fn().mockImplementation(function(params: any) { return { name: 'PutCommand', params }; }),
+    UpdateCommand: vi.fn().mockImplementation(function(params: any) { return { name: 'UpdateCommand', params }; }),
+    DeleteCommand: vi.fn().mockImplementation(function(params: any) { return { name: 'DeleteCommand', params }; }),
+    ScanCommand: vi.fn().mockImplementation(function(params: any) { return { name: 'ScanCommand', params }; }),
+    QueryCommand: vi.fn().mockImplementation(function(params: any) { return { name: 'QueryCommand', params }; })
   };
 });
 

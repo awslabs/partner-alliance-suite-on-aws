@@ -20,9 +20,13 @@ const { mockServiceInstance } = vi.hoisted(() => ({
 }));
 
 // Mock the WorkingBackwardsService
-vi.mock('../../../../src/domains/cvp/services/working-backwards.service', () => ({
-  WorkingBackwardsService: vi.fn().mockImplementation(function() { return mockServiceInstance; })
-}));
+vi.mock('../../../../src/domains/cvp/services/working-backwards.service', () => {
+  const MockService = vi.fn().mockImplementation(function(this: any) {
+    Object.assign(this, mockServiceInstance);
+    return this;
+  });
+  return { WorkingBackwardsService: MockService };
+});
 
 import { 
   workingBackwardsAnalysisHandler, 
@@ -626,6 +630,123 @@ describe('Working Backwards Handlers', () => {
 
         consoleErrorSpy.mockRestore();
       });
+    });
+  });
+
+  describe('createResponse branch coverage', () => {
+    it('should use default error message when message is not provided for error response', async () => {
+      // GET without id or cvpId triggers createResponse(400, { error: '...' }) without message param
+      const event = createMockEvent('GET');
+      const result = await workingBackwardsAnalysisHandler(event);
+
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      // message defaults to 'Une erreur est survenue' when not provided
+      expect(body.message).toBe('Une erreur est survenue');
+    });
+
+    it('should use data directly when data.error is falsy in error response', async () => {
+      // Force a non-Error exception to trigger the 500 catch with details
+      const event = createMockEvent('GET', { id: 'analysis-1' });
+      mockService.getAnalysisById.mockRejectedValue('plain string error');
+
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation();
+      const result = await workingBackwardsAnalysisHandler(event);
+
+      expect(result.statusCode).toBe(500);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      // Non-Error exceptions use 'Erreur inconnue' as details
+      expect(body.details).toBe('Erreur inconnue');
+
+      consoleSpy.mockRestore();
+    });
+
+    it('should handle error response with explicit message parameter', async () => {
+      // 404 response passes a message: 'Analyse non trouvée'
+      const event = createMockEvent('GET', { id: 'nonexistent' });
+      mockService.getAnalysisById.mockResolvedValue(null);
+
+      const result = await workingBackwardsAnalysisHandler(event);
+
+      expect(result.statusCode).toBe(404);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.message).toBe('Analyse non trouvée');
+    });
+
+    it('should handle success response with explicit message', async () => {
+      // GET by cvpId with result passes message 'Analyse récupérée avec succès'
+      const event = createMockEvent('GET', {}, { cvpId: 'cvp-1' });
+      mockService.getAnalysisByCvpId.mockResolvedValue(mockAnalysis);
+
+      const result = await workingBackwardsAnalysisHandler(event);
+
+      expect(result.statusCode).toBe(200);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(true);
+      expect(body.message).toBe('Analyse récupérée avec succès');
+    });
+
+    it('should handle success response without explicit message (POST create)', async () => {
+      // POST create analysis returns 201 without explicit message
+      const createRequest = { cvpId: 'cvp-1', title: 'Test' };
+      const event = createMockEvent('POST', {}, {}, JSON.stringify(createRequest), 'user-1');
+      mockService.createAnalysis.mockResolvedValue(mockAnalysis);
+
+      const result = await workingBackwardsAnalysisHandler(event);
+
+      expect(result.statusCode).toBe(201);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(true);
+      // message is undefined for success without explicit message
+    });
+
+    it('should handle non-Error exception in postIt handler catch block', async () => {
+      const event = createMockEvent('GET', { id: 'postit-1' });
+      mockService.getPostItById.mockRejectedValue('string error in postit');
+
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation();
+      const result = await workingBackwardsPostItHandler(event);
+
+      expect(result.statusCode).toBe(500);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      // Non-Error exceptions use 'Erreur inconnue' as details
+      expect(body.details).toBe('Erreur inconnue');
+
+      consoleSpy.mockRestore();
+    });
+
+    it('should handle non-Error exception in action handler catch block', async () => {
+      const event = createMockEvent('POST', { id: 'postit-1', action: 'vote' });
+      mockService.voteForPostIt.mockRejectedValue('string error in action');
+
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation();
+      const result = await workingBackwardsPostItActionHandler(event);
+
+      expect(result.statusCode).toBe(500);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      // Non-Error exceptions use 'Erreur inconnue' as details
+      expect(body.details).toBe('Erreur inconnue');
+
+      consoleSpy.mockRestore();
+    });
+
+    it('should handle PUT postit JSON parse error with non-Error exception details', async () => {
+      const event = createMockEvent('PUT', { id: 'postit-1' }, {}, 'not json');
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation();
+
+      const result = await workingBackwardsPostItHandler(event);
+
+      expect(result.statusCode).toBe(400);
+      const body = JSON.parse(result.body);
+      expect(body.success).toBe(false);
+      expect(body.error).toBe('Format JSON invalide');
+
+      consoleSpy.mockRestore();
     });
   });
 

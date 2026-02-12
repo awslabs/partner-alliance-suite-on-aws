@@ -6,9 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
 
 const mockSend = vi.fn();
 
-vi.mock('@aws-sdk/client-dynamodb', () => ({
-  DynamoDBClient: vi.fn().mockImplementation(function () { return {}; })
-}));
+vi.mock('@aws-sdk/client-dynamodb', () => {
+  const MockDynamoDBClient = vi.fn().mockImplementation(function(this: any) {
+    return this;
+  });
+  return { DynamoDBClient: MockDynamoDBClient };
+});
 
 vi.mock('@aws-sdk/lib-dynamodb', () => {
   return {
@@ -20,6 +23,7 @@ vi.mock('@aws-sdk/lib-dynamodb', () => {
     PutCommand: vi.fn().mockImplementation(function (params: any) { return { name: 'PutCommand', params }; }),
     GetCommand: vi.fn().mockImplementation(function (params: any) { return { name: 'GetCommand', params }; }),
     QueryCommand: vi.fn().mockImplementation(function (params: any) { return { name: 'QueryCommand', params }; }),
+    ScanCommand: vi.fn().mockImplementation(function (params: any) { return { name: 'ScanCommand', params }; }),
     DeleteCommand: vi.fn().mockImplementation(function (params: any) { return { name: 'DeleteCommand', params }; })
   };
 });
@@ -664,5 +668,203 @@ describe('NarrativeStorageService - Comprehensive Tests', () => {
     });
   });
 
-  // Coverage Placeholders supprimés - voir COVERAGE-IMPROVEMENTS-2025-10-20.md
+  describe('getNarrativesByBusinessPlan', () => {
+    it('should get narratives by business plan id using index', async () => {
+      const narrativeWithBp = { ...mockNarrative, businessPlanId: 'bp-001', solutionMatrixId: undefined };
+      mockSend.mockResolvedValue({ Items: [narrativeWithBp] });
+
+      const result = await service.getNarrativesByBusinessPlan('bp-001');
+
+      expect(result).toEqual([narrativeWithBp]);
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          params: {
+            TableName: 'TestNarrativesTable',
+            IndexName: 'BusinessPlanIndex',
+            KeyConditionExpression: 'businessPlanId = :businessPlanId',
+            ExpressionAttributeValues: {
+              ':businessPlanId': 'bp-001',
+            },
+          },
+        })
+      );
+    });
+
+    it('should return empty array when no narratives found', async () => {
+      mockSend.mockResolvedValue({ Items: undefined });
+
+      const result = await service.getNarrativesByBusinessPlan('bp-none');
+
+      expect(result).toEqual([]);
+    });
+
+    it('should return empty array when Items is empty', async () => {
+      mockSend.mockResolvedValue({ Items: [] });
+
+      const result = await service.getNarrativesByBusinessPlan('bp-empty');
+
+      expect(result).toEqual([]);
+    });
+
+    it('should fallback to scan when ValidationException occurs', async () => {
+      const narrativeWithBp = { ...mockNarrative, businessPlanId: 'bp-001' };
+      // First call (query) throws ValidationException
+      mockSend.mockRejectedValueOnce(new Error('ValidationException: Index not found'));
+      // Second call (scan fallback) succeeds
+      mockSend.mockResolvedValueOnce({ Items: [narrativeWithBp] });
+
+      const result = await service.getNarrativesByBusinessPlan('bp-001');
+
+      expect(result).toEqual([narrativeWithBp]);
+      expect(mockSend).toHaveBeenCalledTimes(2);
+    });
+
+    it('should fallback to scan when ResourceNotFoundException occurs', async () => {
+      mockSend.mockRejectedValueOnce(new Error('ResourceNotFoundException'));
+      mockSend.mockResolvedValueOnce({ Items: [] });
+
+      const result = await service.getNarrativesByBusinessPlan('bp-001');
+
+      expect(result).toEqual([]);
+    });
+
+    it('should fallback to scan when Index error occurs', async () => {
+      mockSend.mockRejectedValueOnce(new Error('Index does not exist'));
+      mockSend.mockResolvedValueOnce({ Items: [] });
+
+      const result = await service.getNarrativesByBusinessPlan('bp-001');
+
+      expect(result).toEqual([]);
+    });
+
+    it('should throw for non-index related errors', async () => {
+      mockSend.mockRejectedValue(new Error('Access denied'));
+
+      await expect(service.getNarrativesByBusinessPlan('bp-001'))
+        .rejects.toThrow('Impossible de récupérer les narratives: Access denied');
+    });
+
+    it('should handle unknown errors', async () => {
+      mockSend.mockRejectedValue('some string error');
+
+      await expect(service.getNarrativesByBusinessPlan('bp-001'))
+        .rejects.toThrow('Impossible de récupérer les narratives: Erreur inconnue');
+    });
+  });
+
+  describe('scanNarrativesByBusinessPlan (fallback)', () => {
+    it('should return empty array when scan fallback also fails', async () => {
+      // First call (query) throws index error
+      mockSend.mockRejectedValueOnce(new Error('ValidationException'));
+      // Second call (scan fallback) also fails
+      mockSend.mockRejectedValueOnce(new Error('Scan failed'));
+
+      const result = await service.getNarrativesByBusinessPlan('bp-001');
+
+      expect(result).toEqual([]);
+    });
+
+    it('should scan with correct filter expression', async () => {
+      const narrativeWithBp = { ...mockNarrative, businessPlanId: 'bp-scan' };
+      mockSend.mockRejectedValueOnce(new Error('ValidationException'));
+      mockSend.mockResolvedValueOnce({ Items: [narrativeWithBp] });
+
+      const result = await service.getNarrativesByBusinessPlan('bp-scan');
+
+      expect(result).toEqual([narrativeWithBp]);
+      // Verify the scan command params
+      expect(mockSend).toHaveBeenCalledTimes(2);
+      expect(mockSend).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          params: {
+            TableName: 'TestNarrativesTable',
+            FilterExpression: 'businessPlanId = :businessPlanId',
+            ExpressionAttributeValues: {
+              ':businessPlanId': 'bp-scan',
+            },
+          },
+        })
+      );
+    });
+
+    it('should return empty array when scan returns undefined Items', async () => {
+      mockSend.mockRejectedValueOnce(new Error('ValidationException'));
+      mockSend.mockResolvedValueOnce({ Items: undefined });
+
+      const result = await service.getNarrativesByBusinessPlan('bp-001');
+
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('validateNarrative with businessPlanId', () => {
+    it('should validate narrative with businessPlanId only', async () => {
+      const validNarrative = {
+        ...mockNarrative,
+        solutionMatrixId: undefined,
+        cvpId: undefined,
+        businessPlanId: 'bp-123',
+      };
+      mockSend.mockResolvedValue({});
+
+      await expect(service.storeNarrative(validNarrative)).resolves.not.toThrow();
+    });
+
+    it('should reject narrative without any association (no solutionMatrixId, cvpId, or businessPlanId)', async () => {
+      const invalidNarrative = {
+        ...mockNarrative,
+        solutionMatrixId: undefined,
+        cvpId: undefined,
+        businessPlanId: undefined,
+      };
+
+      await expect(service.storeNarrative(invalidNarrative))
+        .rejects.toThrow('Le narrative doit être associé à une matrice de solutions ou à un CVP');
+    });
+  });
+
+  describe('getNarrativeVersions - unknown error', () => {
+    it('should handle unknown (non-Error) errors', async () => {
+      mockSend.mockRejectedValue('string error');
+
+      await expect(service.getNarrativeVersions('narrative-123'))
+        .rejects.toThrow('Impossible de récupérer les versions du narrative: Erreur inconnue');
+    });
+  });
+
+  describe('getNarrativesBySolutionMatrix - unknown error', () => {
+    it('should handle unknown (non-Error) errors', async () => {
+      mockSend.mockRejectedValue('string error');
+
+      await expect(service.getNarrativesBySolutionMatrix('matrix-456'))
+        .rejects.toThrow('Impossible de récupérer les narratives: Erreur inconnue');
+    });
+  });
+
+  describe('getNarrativesByCvp - unknown error', () => {
+    it('should handle unknown (non-Error) errors', async () => {
+      mockSend.mockRejectedValue('string error');
+
+      await expect(service.getNarrativesByCvp('cvp-789'))
+        .rejects.toThrow('Impossible de récupérer les narratives: Erreur inconnue');
+    });
+  });
+
+  describe('updateNarrative - unknown error', () => {
+    it('should handle unknown (non-Error) errors', async () => {
+      mockSend.mockRejectedValue('string error');
+
+      await expect(service.updateNarrative('narrative-123', 'content', 'user'))
+        .rejects.toThrow('Impossible de mettre à jour le narrative');
+    });
+  });
+
+  describe('deleteNarrative - unknown error', () => {
+    it('should handle unknown (non-Error) errors', async () => {
+      mockSend.mockRejectedValue('string error');
+
+      await expect(service.deleteNarrative('narrative-123'))
+        .rejects.toThrow('Impossible de supprimer le narrative');
+    });
+  });
 });
