@@ -1,0 +1,1 @@
+// Plus de redirection - cette page affiche maintenant les détails du business plan

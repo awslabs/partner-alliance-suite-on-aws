@@ -1,0 +1,56 @@
+<script lang="ts">
+  import { _ } from "$lib/i18n";
+
+  export let size: "xs" | "sm" | "md" | "lg" = "md";
+  export let color:
+    | "primary"
+    | "secondary"
+    | "accent"
+    | "neutral"
+    | "info"
+    | "success"
+    | "warning"
+    | "error" = "primary";
+  export let text: string = "";
+
+  // Classes de taille pour Daisy UI loading
+  const sizeClasses = {
+    xs: "loading-xs",
+    sm: "loading-sm",
+    md: "loading-md",
+    lg: "loading-lg",
+  };
+
+  // Classes de couleur pour Daisy UI
+  const colorClasses = {
+    primary: "text-primary",
+    secondary: "text-secondary",
+    accent: "text-accent",
+    neutral: "text-neutral",
+    info: "text-info",
+    success: "text-success",
+    warning: "text-warning",
+    error: "text-error",
+  };
+
+  // Classes de texte selon la taille
+  const textSizeClasses = {
+    xs: "text-xs",
+    sm: "text-sm",
+    md: "text-base",
+    lg: "text-lg",
+  };
+</script>
+
+<div class="flex flex-col items-center gap-2">
+  <span
+    class="loading loading-spinner {sizeClasses[size]} {colorClasses[color]}"
+    role="status"
+    aria-label={$_("common.states.loading")}
+  ></span>
+  {#if text}
+    <span class="{textSizeClasses[size]} text-base-content/70 text-center">
+      {text}
+    </span>
+  {/if}
+</div>
