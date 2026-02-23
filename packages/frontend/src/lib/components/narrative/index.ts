@@ -1,0 +1,1 @@
+export { default as NarrativeBlock } from './NarrativeBlock.svelte';

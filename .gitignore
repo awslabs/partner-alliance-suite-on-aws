@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+
+# Build artifacts
+dist/
+build/
+*.out/
+cdk.out/
+
+# SvelteKit generated files
+.svelte-kit/
+packages/frontend/.svelte-kit/
+
+# Generated documentation
+.generated/
+packages/frontend/.generated/
+
+# Test coverage
+coverage/
+packages/cdk/coverage/
+packages/frontend/coverage/
+
+# Test reports (generated)
+reports/
+packages/cdk/reports/
+
+# Temporary files
+test-*.ps1
+test-*.html
+debug-*.html
+*.temp.*
+*.log
+licenses-report.json
+
+# IDE files
+.vscode/settings.json
+.idea/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Project-specific
+lab/
+packages/frontend/src/aws-config.json
+frontend/src/lib/i18n/backups/*
+rl-report.md

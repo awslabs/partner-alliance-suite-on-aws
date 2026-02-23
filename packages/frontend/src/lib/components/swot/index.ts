@@ -1,0 +1,1 @@
+export { default as SwotEditor } from './SwotEditor.svelte';
