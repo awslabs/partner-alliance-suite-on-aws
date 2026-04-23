@@ -51,13 +51,13 @@
     "vitest": "^4.0.18"
   },
   "dependencies": {
-    "@aws-sdk/client-bedrock": "^3.865.0",
-    "@aws-sdk/client-bedrock-runtime": "^3.363.0",
-    "@aws-sdk/client-cloudformation": "^3.363.0",
+    "@aws-sdk/client-bedrock": "^3.1035.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1035.0",
+    "@aws-sdk/client-cloudformation": "^3.1035.0",
     "@aws-sdk/client-cloudfront": "^3.363.0",
     "@aws-sdk/client-cognito-identity": "^3.830.0",
     "@aws-sdk/client-cognito-identity-provider": "^3.363.0",
-    "@aws-sdk/client-dynamodb": "^3.363.0",
+    "@aws-sdk/client-dynamodb": "^3.1035.0",
     "@aws-sdk/client-sts": "^3.363.0",
     "@aws-sdk/credential-providers": "^3.830.0",
     "@aws-sdk/lib-dynamodb": "^3.363.0",
@@ -65,6 +65,6 @@
     "axios": "^1.4.0",
     "constructs": "^10.0.0",
     "jszip": "^3.10.1",
-    "uuid": "^9.0.1"
+    "uuid": "^14.0.0"
   }
 }
